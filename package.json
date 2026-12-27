@@ -25,7 +25,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:sugarpush": "PLAYWRIGHT_BRAND=sugarpush playwright test",
-    "test:all": "npm test && npm run build && npm run test:e2e"
+    "check:seo": "node scripts/check-seo-integrity.mjs --brand=hannover --dir=dist",
+    "check:seo:sugarpush": "node scripts/check-seo-integrity.mjs --brand=sugarpush --dir=dist-sugarpush",
+    "check:seo:live": "node scripts/check-seo-live.mjs",
+    "test:all": "npm test && npm run build && npm run check:seo && npm run test:e2e"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

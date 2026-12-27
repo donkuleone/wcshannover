@@ -51,6 +51,9 @@ jobs:
           CF_PAGES_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: npm run build
 
+      - name: Check SEO integrity (Hannover)
+        run: npm run check:seo
+
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v4
@@ -106,6 +109,9 @@ jobs:
         env:
           CF_PAGES_BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: npm run build:sugarpush
+
+      - name: Check SEO integrity (Sugar Push)
+        run: npm run check:seo:sugarpush
 
       - name: Cache Playwright browsers
         id: playwright-cache

@@ -1,0 +1,259 @@
+#!/usr/bin/env node
+/**
+ * Post-build SEO integrity gate for both brands:
+ *   node scripts/check-seo-integrity.mjs --brand=hannover --dir=dist
+ *   node scripts/check-seo-integrity.mjs --brand=sugarpush --dir=dist-sugarpush
+ *
+ * Zero external dependencies. Exits with code 1 if any invariant fails.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const [k, v] = a.replace(/^--/, '').split('=');
+    return [k, v ?? 'true'];
+  }),
+);
+
+const brand = args.brand === 'sugarpush' ? 'sugarpush' : 'hannover';
+const distDir = path.resolve(process.cwd(), args.dir || (brand === 'sugarpush' ? 'dist-sugarpush' : 'dist'));
+const isSugarPush = brand === 'sugarpush';
+const origin = isSugarPush ? 'https://sugarpush.dance' : 'https://www.wcs-hannover.de';
+
+const CORE_ROUTES_EN_TO_LOCAL = {
+  '/': { fr: '/fr/', pl: '/pl/' },
+  '/planner/': { fr: '/fr/planificateur/', pl: '/pl/planer/' },
+  '/events/': { fr: '/fr/evenements/', pl: '/pl/wydarzenia/' },
+  '/calendar/': { fr: '/fr/calendrier/', pl: '/pl/kalendarz/' },
+  '/map/': { fr: '/fr/carte/', pl: '/pl/mapa/' },
+  '/wsdc/': { fr: '/fr/wsdc/', pl: '/pl/wsdc/' },
+  '/world-map/': { fr: '/fr/carte-du-monde/', pl: '/pl/mapa-swiata/' },
+  '/pros/': { fr: '/fr/pros/', pl: '/pl/pros/' },
+  '/bpm/': { fr: '/fr/bpm/', pl: '/pl/bpm/' },
+  '/about/': { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
+  '/for-organizers/': { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
+};
+
+const FILE_WARN_LIMIT = 16000;
+const FILE_HARD_LIMIT = 19500;
+
+const errors = [];
+const warnings = [];
+const addError = (category, msg) => errors.push(`[${category}] ${msg}`);
+const addWarning = (category, msg) => warnings.push(`[${category}] ${msg}`);
+
+function getAttr(html, re) {
+  const m = html.match(re);
+  return m ? m[1] : '';
+}
+
+function walkFiles(dir, out = []) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) walkFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+if (!fs.existsSync(distDir)) {
+  console.error(`❌ Dist directory not found: ${distDir}`);
+  process.exit(1);
+}
+
+const allFiles = walkFiles(distDir);
+if (allFiles.length > FILE_HARD_LIMIT) {
+  addError('budget', `File count ${allFiles.length} exceeds hard limit ${FILE_HARD_LIMIT} (Cloudflare Pages max 20,000)`);
+} else if (allFiles.length > FILE_WARN_LIMIT) {
+  addWarning('budget', `File count ${allFiles.length} exceeds warning threshold ${FILE_WARN_LIMIT}`);
+}
+
+// 1. Validate sitemap.xml
+const sitemapPath = path.join(distDir, 'sitemap.xml');
+const sitemapEntries = new Map();
+const sitemapCounts = { total: 0, de: 0, en: 0, fr: 0, pl: 0 };
+
+if (!fs.existsSync(sitemapPath)) {
+  addError('sitemap', 'Missing sitemap.xml');
+} else {
+  const xml = fs.readFileSync(sitemapPath, 'utf8');
+  const blocks = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
+  sitemapCounts.total = blocks.length;
+  if (blocks.length === 0) addError('sitemap', 'sitemap.xml contains 0 <url> entries');
+
+  for (const block of blocks) {
+    const loc = getAttr(block, /<loc>([^<]+)<\/loc>/);
+    if (!loc) continue;
+    let pathname;
+    try {
+      pathname = new URL(loc).pathname;
+    } catch {
+      addError('sitemap', `Invalid <loc> URL: ${loc}`);
+      continue;
+    }
+
+    if (isSugarPush && pathname.startsWith('/en/')) {
+      addError('split-index', `Forbidden /en/ URL in sugarpush sitemap: ${loc}`);
+    }
+
+    if (pathname.startsWith('/de/')) sitemapCounts.de++;
+    else if (pathname.startsWith('/fr/')) sitemapCounts.fr++;
+    else if (pathname.startsWith('/pl/')) sitemapCounts.pl++;
+    else if (pathname.startsWith('/en/')) sitemapCounts.en++;
+    else if (isSugarPush) sitemapCounts.en++;
+    else sitemapCounts.de++;
+
+    const alts = [...block.matchAll(/<xhtml:link[^>]*hreflang="([^"]+)"[^>]*href="([^"]+)"/g)].map(
+      (m) => ({ lang: m[1], href: m[2] }),
+    );
+    sitemapEntries.set(loc, { loc, alts });
+
+    const htmlFile = path.join(distDir, pathname.replace(/^\/+/, ''), 'index.html');
+    if (!fs.existsSync(htmlFile)) {
+      addError('sitemap', `Sitemap URL missing built HTML file: ${loc} -> ${path.relative(distDir, htmlFile)}`);
+      continue;
+    }
+    const html = fs.readFileSync(htmlFile, 'utf8');
+    if (/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) {
+      addError('sitemap', `noindex page present in sitemap: ${loc}`);
+    }
+  }
+
+  // Strict hreflang reciprocity inside sitemap
+  for (const [loc, entry] of sitemapEntries) {
+    for (const a of entry.alts) {
+      if (a.lang === 'x-default') continue;
+      const target = sitemapEntries.get(a.href);
+      if (!target) {
+        addError('hreflang', `Alternate target missing from sitemap: ${loc} -> ${a.lang} (${a.href})`);
+        continue;
+      }
+      if (!target.alts.some((b) => b.href === loc)) {
+        addError('hreflang', `Non-reciprocal hreflang: ${loc} -> ${a.href} (${a.lang})`);
+      }
+    }
+  }
+}
+
+// 2. Scan all public HTML files
+const htmlFiles = allFiles.filter((f) => {
+  if (!f.endsWith(`${path.sep}index.html`)) return false;
+  const rel = path.relative(distDir, f).replace(/\\/g, '/');
+  if (rel.startsWith('admin/') || rel.startsWith('embed/')) return false;
+  return true;
+});
+
+let checkedPages = 0;
+for (const file of htmlFiles) {
+  checkedPages++;
+  const rel = path.relative(distDir, file).replace(/\\/g, '/');
+  const html = fs.readFileSync(file, 'utf8');
+
+  const lang = getAttr(html, /<html[^>]*\blang="([^"]+)"/i);
+  const title = getAttr(html, /<title>([^<]*)<\/title>/i).trim();
+  const desc = getAttr(html, /<meta[^>]*name="description"[^>]*content="([^"]*)"/i).trim();
+  const robots = getAttr(html, /<meta[^>]*name="robots"[^>]*content="([^"]*)"/i).toLowerCase();
+  const canonical = getAttr(html, /<link[^>]*rel="canonical"[^>]*href="([^"]*)"/i);
+  const h1Count = (html.match(/<h1\b/gi) || []).length;
+
+  const isNoindex = robots.includes('noindex');
+  const isCrossDomainCanonical = canonical && !canonical.startsWith(origin);
+
+  if (!lang) addError('html', `Missing <html lang>: ${rel}`);
+  if (!title) addError('meta', `Missing <title>: ${rel}`);
+  if (!desc) addError('meta', `Missing <meta name="description">: ${rel}`);
+  if (h1Count !== 1) addError('h1', `Expected 1 <h1>, found ${h1Count}: ${rel}`);
+  if (isNoindex && isCrossDomainCanonical) {
+    addError('split-index', `noindex combined with cross-domain canonical (${canonical}): ${rel}`);
+  }
+  if (isNoindex && /<link[^>]*rel="alternate"[^>]*hreflang="/i.test(html)) {
+    addError('hreflang', `hreflang tags present on noindex page: ${rel}`);
+  }
+
+  // Favicons & Apple Touch Icon (skip cross-domain canonical shells that belong to the other brand)
+  if (!isCrossDomainCanonical) {
+    if (!/<link[^>]*rel="icon"/i.test(html)) addError('favicon', `Missing <link rel="icon">: ${rel}`);
+    if (!/<link[^>]*rel="apple-touch-icon"/i.test(html)) {
+      addError('favicon', `Missing <link rel="apple-touch-icon">: ${rel}`);
+    }
+  }
+
+  // OG & Twitter Cards
+  const ogImg = getAttr(html, /<meta[^>]*property="og:image"[^>]*content="([^"]*)"/i);
+  const twImg = getAttr(html, /<meta[^>]*name="twitter:image"[^>]*content="([^"]*)"/i);
+  const twCard = getAttr(html, /<meta[^>]*name="twitter:card"[^>]*content="([^"]*)"/i);
+  if (!ogImg) {
+    addError('og', `Missing og:image: ${rel}`);
+  } else {
+    if (isSugarPush && /wcs-hannover/i.test(ogImg)) {
+      addError('brand-leak', `Hannover og:image leak on sugarpush: ${rel} (${ogImg})`);
+    }
+    try {
+      const parsedImg = new URL(ogImg);
+      if (parsedImg.origin === origin) {
+        const imgPath = path.join(distDir, parsedImg.pathname.replace(/^\/+/, ''));
+        if (!fs.existsSync(imgPath)) {
+          addError('og', `og:image file does not exist in dist: ${rel} -> ${ogImg}`);
+        }
+      }
+    } catch {
+      addError('og', `Invalid og:image URL: ${rel} -> ${ogImg}`);
+    }
+  }
+  if (!twCard) addError('twitter', `Missing twitter:card: ${rel}`);
+  if (!twImg) addError('twitter', `Missing twitter:image: ${rel}`);
+  if (ogImg && twImg && ogImg !== twImg) {
+    addError('twitter', `og:image !== twitter:image on ${rel} (${ogImg} vs ${twImg})`);
+  }
+
+  // Static wrong-language internal link check on FR/PL pages (sugarpush)
+  if (isSugarPush && (rel.startsWith('fr/') || rel.startsWith('pl/'))) {
+    const loc = rel.startsWith('fr/') ? 'fr' : 'pl';
+    const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="(\/[^"#?]*)"/g)].map((m) => m[1]);
+    for (const h of hrefs) {
+      const idx = html.indexOf(`href="${h}"`);
+      const snippet = html.slice(Math.max(0, idx - 80), idx + 120);
+      if (
+        /hreflang="/i.test(snippet) ||
+        /class="ml-lang/i.test(snippet) ||
+        />EN</i.test(snippet) ||
+        />Deutsch</i.test(snippet) ||
+        />English</i.test(snippet)
+      ) {
+        continue;
+      }
+      if (CORE_ROUTES_EN_TO_LOCAL[h] && !h.startsWith(`/${loc}/`)) {
+        addError('links', `Wrong EN core link in ${rel}: ${h} (expected ${CORE_ROUTES_EN_TO_LOCAL[h][loc]})`);
+      } else if (
+        h.startsWith('/events/') &&
+        fs.existsSync(path.join(distDir, loc, h.replace(/^\/+/, ''), 'index.html'))
+      ) {
+        addError('links', `Wrong EN event link in ${rel}: ${h} (localized /${loc}${h} exists)`);
+      } else if (
+        h.startsWith('/pros/') &&
+        fs.existsSync(path.join(distDir, loc, h.replace(/^\/+/, ''), 'index.html'))
+      ) {
+        addError('links', `Wrong EN pro link in ${rel}: ${h} (localized /${loc}${h} exists)`);
+      }
+    }
+  }
+}
+
+console.log(
+  `SEO Integrity [${brand}] — ${checkedPages} HTML pages, ${allFiles.length} total files, sitemap: ${sitemapCounts.total} URLs (de=${sitemapCounts.de}, en=${sitemapCounts.en}, fr=${sitemapCounts.fr}, pl=${sitemapCounts.pl})`,
+);
+
+if (warnings.length > 0) {
+  console.warn(`⚠️  ${warnings.length} warning(s):`);
+  for (const w of warnings.slice(0, 20)) console.warn(`  - ${w}`);
+}
+
+if (errors.length > 0) {
+  console.error(`❌ ${errors.length} SEO error(s):`);
+  for (const e of errors.slice(0, 30)) console.error(`  - ${e}`);
+  if (errors.length > 30) console.error(`  ... (+${errors.length - 30} more)`);
+  process.exit(1);
+}
+
+console.log(`✅ SEO Integrity [${brand}] passed with 0 errors.`);

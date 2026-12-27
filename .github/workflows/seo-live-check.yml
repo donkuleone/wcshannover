@@ -1,0 +1,25 @@
+name: Live SEO Check (Googlebot)
+
+on:
+  schedule:
+    # Every Monday at 06:00 UTC (07:00 CET / 08:00 CEST)
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seo-live-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run live Googlebot SEO check (Hannover + Sugar Push)
+        run: npm run check:seo:live

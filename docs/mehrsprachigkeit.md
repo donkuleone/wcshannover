@@ -171,4 +171,41 @@ Statt einer teuren $N \times N$-Übersetzungsmatrix trennen wir **drei Schichten
 * **Kein rückwirkendes Umschreiben des Bestands:** Bestehende EU-Events (z. B. Frankreich, Polen) bleiben bewusst auf **DE + EN** (`source_lang = 'de'`). Originalseiten sind weiterhin direkt verlinkt.
 * **Thema vorerst geparkt (komplexitätsarm):** Alle Grundlagen (`027_course_fields.sql`, `courses.json`, `029_event_source_lang.sql`) sind angelegt und verursachen im Alltag keinen Mehraufwand. Eine weitere Sprache (`pl`, `fr`, …) wird erst konkret umgesetzt, sobald gezielt lokale Kurse/Socials in diesem Land gestartet werden oder echte Nachfrage aus der Community kommt.
 
+---
 
+## 10. Diskussion 27.12.2026: Sprachpersistenz, Detailseiten-Umfang & UI-Sprachauswahl
+
+### 10.1 Ist-Stand Sprachpersistenz (`localStorage` vs. URL)
+* **Öffentliche Seiten (`sugarpush.dance` & `wcs-hannover.de`):** Die Sprache hängt strikt deterministisch an der URL (`getLocaleFromPath` in `src/lib/i18n.ts`). Es gibt **keinen** `localStorage`-Key für die gewählte Seitensprache und keinen automatischen Browser-Redirect.
+  * Gespeichert wird lediglich `wcs-lang-banner-dismissed` (`src/components/LanguageBanner.tsx`), um das einmalige Hinweis-Banner nach Klick/Schließen dauerhaft auszublenden.
+  * Grund: **SEO** (Google crawlt echte Sprach-URLs inkl. `hreflang` und `sitemap.xml`), eindeutige **OG-Vorschaubilder** beim Teilen, sauberes **Split-Indexing** und statisches Caching.
+* **Admin-UI (`/admin/`):** Nutzt `localStorage` unter `wcs-admin-locale` (`?lang=de|en` → `localStorage` → Browser-Sprache → Brand-Standard), da `/admin/` keine eigenen Sprach-URLs besitzt.
+
+### 10.2 Ist-Stand statische Detailseiten (Richtigstellung)
+* Aktuell wird für **jedes** aktive Angebot eine eigene statische Detailseite in **DE und EN** erzeugt (`hasEventDetailPage` in `src/lib/seo.ts` prüft nur auf nicht-leeren `titel`; `vite.config.ts` mischt `events.json` und `courses.json` über `loadMergedEventsFromDisk`).
+* Stand `public/data/` am 27.12.2026: **952 aktive Einträge** (→ ca. **1.904 statische HTML-Seiten** für DE + EN):
+  * 491 Socials/Partys (ohne WSDC/Pro)
+  * 216 Kurse (`courses.json`)
+  * 169 WSDC-Festivals
+  * 62 Pro-Events (ohne WSDC)
+  * 14 Sonstige
+
+### 10.3 Beschränkung künftiger SEO-Detailseiten (Stufe B)
+Falls weitere Sprachen nach DE/EN (Stufe A: clientseitige UI-Sprachen, 0 extra HTML-Dateien) irgendwann **echte statische SEO-Detailseiten** erhalten sollen, wird der Bauumfang gezielt begrenzt, um das Cloudflare-Pages-Limit (20.000 Dateien/Deploy) und Build-Zeiten zu schonen:
+* **Option „Nur WSDC + Pro“:** ~231 Detailseiten pro zusätzlicher Sprache statt ~952.
+* **Option „Lokal-Zuordnung (Land → Sprache)“:** z. B. französische Socials/Kurse zusätzlich unter `/fr/`, polnische unter `/pl/` – nicht jedes lokale Event in alle Sprachen multiplizieren.
+
+### 10.4 Priorisierte nächste UI-Sprachen (`sugarpush.dance`)
+* **Französisch (`fr`)** – große WCS-Szene (FR/BE/CH), höhere Nachfrage nach lokalisiertem UI.
+* **Spanisch (`es`)** – starke Community in Spanien sowie international (u. a. WSDC-Festivals).
+* **Polnisch (`pl`)** – sehr aktive, stark wachsende europäische WCS-Community.
+* Nachgelagert optional: Italienisch (`it`), Portugiesisch (`pt`); NL/SV wegen sehr hoher Englisch-Akzeptanz niedrigere Priorität.
+
+### 10.5 Sprachumschalter: Brand-Trennung
+* **`wcs-hannover.de`:** Behält dauerhaft den kompakten binären **DE | EN**-Umschalter (lokaler Fokus, nur 2 Sprachen nötig).
+* **`sugarpush.dance`:** Bei Erweiterung um FR/ES/PL (3+ Sprachen) Wechsel auf ein kompaktes **Globe-Dropdown** (`🌐 EN ▾` bzw. aktuelle Sprache als Kürzel) im Header; mobil eine ausklappbare Liste/Chip-Reihe.
+  * **DE & EN** bleiben echte `<a href="..." hreflang="de|en">`-Links (volle Crawlability & SEO).
+  * **Weitere UI-Sprachen (Stufe A)** schalten zunächst clientseitig um (z. B. `?lang=fr|es|pl` + `localStorage`-Persistenz für `sugarpush.dance`, inkl. Lazy-Loading des jeweiligen UI-Wörterbuchs per dynamic `import()`, damit das Hauptbundle schlank bleibt).
+
+### 10.6 Entscheidung / Timing
+* **Empfehlung (27.12.2026):** Weitere UI-Sprachen (`fr`, `es`, `pl`) noch **nicht** auf Vorrat live schalten, sondern erst bei konkretem Bedarf (z. B. gezielter Kurs-/Community-Rollout oder sichtbarer Traffic in den Stats), da jedes neue UI-Sprachpaket ab sofort bei allen neuen UI-Strings mitgepflegt werden muss (Wartungslast / I18n-Testabdeckung) und der Bestand an Event-Texten ohnehin noch auf DE/EN liegt.

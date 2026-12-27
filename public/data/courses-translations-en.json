@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:41:12.569Z",
-  "count": 424,
+  "generatedAt": "2026-12-27T10:44:56.063Z",
+  "count": 452,
   "translations": {
     "be-kurs-bruxelles-bwcs-ma-cond": {
       "beschreibung": "Weekly conditioning class specifically for West Coast Swing in Brussels (Etterbeek, Brussels WCS) every Tuesday starting January 12, 2027. Open to all levels (basic knowledge required); indoor shoes or socks required.",
@@ -1005,6 +1005,22 @@
       "beschreibung": "Weekly beginner West Coast Swing class with Salsapills Avignon (LaScierie, 15 Boulevard du Quai Saint-Lazare). End time to be confirmed with the school.",
       "preis": "See Salsapills pricing"
     },
+    "fr-kurs-balma-dc31-lu-n3": {
+      "beschreibung": "Weekly Level 3 West Coast Swing class with Association Danse Connexion 31 in Balma (near Toulouse, Salle compas, 4 Rue des Jardins). 2026–2027 season.",
+      "preis": "See Danse Connexion 31 pricing"
+    },
+    "fr-kurs-balma-dc31-lu-n4": {
+      "beschreibung": "Weekly WCS Choreography / Level 4 class with Association Danse Connexion 31 in Balma (Salle compas, 4 Rue des Jardins). 2026–2027 season.",
+      "preis": "See Danse Connexion 31 pricing"
+    },
+    "fr-kurs-balma-dc31-me-n1": {
+      "beschreibung": "Weekly Level 1 West Coast Swing class with Association Danse Connexion 31 in Balma (Salle compas, 4 Rue des Jardins). 2026–2027 season.",
+      "preis": "See Danse Connexion 31 pricing"
+    },
+    "fr-kurs-balma-dc31-me-n2": {
+      "beschreibung": "Weekly Level 2 West Coast Swing class with Association Danse Connexion 31 in Balma (Salle compas, 4 Rue des Jardins). 2026–2027 season.",
+      "preis": "See Danse Connexion 31 pricing"
+    },
     "fr-kurs-bordeaux-rythmesetcie-ma-deb": {
       "beschreibung": "Weekly beginner West Coast Swing class at the Rythmes & Cie school (17 Rue de Candale, Bordeaux Victoire). Taught by Raph, Camille, Julien & Juliette to pop, funk, blues, and R&B music.",
       "preis": "See 2026-2027 season rates"
@@ -1049,6 +1065,22 @@
       "beschreibung": "Weekly Intermediate West Coast Swing class with Marion & Florian (Latina Way) in Fuveau (Roque Martine, Pays d’Aix).",
       "preis": "See Latina Way pricing"
     },
+    "fr-kurs-hyeres-asptt-me-inter": {
+      "beschreibung": "Weekly West Coast Swing Level 2/3 class at Salle des Paons (ASPTT Hyères, route de l’Almanarre). End time to be confirmed with the school.",
+      "preis": "See ASPTT Hyères pricing"
+    },
+    "fr-kurs-hyeres-asptt-ve-deb": {
+      "beschreibung": "Weekly West Coast Swing Level 1 (Beginner) class at Salle des Paons (ASPTT Hyères, route de l’Almanarre). End time to be confirmed with the school.",
+      "preis": "See ASPTT Hyères pricing"
+    },
+    "fr-kurs-hyeres-minniti-je-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class at École de danse Viviane Minniti (Salle 2, 200 Rue Philémon Laugier, Hyères). 2026–2027 season.",
+      "preis": "See Minniti pricing"
+    },
+    "fr-kurs-hyeres-minniti-je-inter": {
+      "beschreibung": "Weekly intermediate West Coast Swing class at École de danse Viviane Minniti (Room 2, Hyères). 2026–2027 season.",
+      "preis": "See Minniti pricing"
+    },
     "fr-kurs-lacollesurloup-purdanse-je-deb": {
       "beschreibung": "Weekly Beginner West Coast Swing class in La Colle-sur-Loup (38 Rue George Clemenceau) with Riviera Dance Center / Purdanse. Progressive learning of fundamentals and leading/following in the Nice area.",
       "preis": "See Purdanse pricing"
@@ -1056,6 +1088,26 @@
     "fr-kurs-lacollesurloup-purdanse-me-adv": {
       "beschreibung": "Weekly Advanced West Coast Swing class by Riviera Dance Center / Purdanse in La Colle-sur-Loup (38 Rue George Clemenceau, near Vence and Nice). 2026-2027 season focused on fluidity and musicality.",
       "preis": "See Purdanse pricing"
+    },
+    "fr-kurs-lagarde-latinalma-je-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class at Latin'Alma in La Garde (near Toulon, Avenue François Arago). End time to be confirmed with the school.",
+      "preis": "See Latin'Alma pricing"
+    },
+    "fr-kurs-laseyne-arabesque-je-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class at Studio Arabesque / Espace Dance (876 Chemin de la Farlède, La Seyne-sur-Mer). 2026–2027 season.",
+      "preis": "See Studio Arabesque pricing"
+    },
+    "fr-kurs-laseyne-rsv-je-inter": {
+      "beschreibung": "Weekly intermediate West Coast Swing class with Rock and Swing Var at Espace Dance (La Seyne-sur-Mer). 2026–2027 season.",
+      "preis": "See Rock and Swing Var pricing"
+    },
+    "fr-kurs-laseyne-rsv-lu-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class with Rock and Swing Var at Espace Dance (La Seyne-sur-Mer, near Toulon). 2026–2027 season.",
+      "preis": "See Rock and Swing Var pricing"
+    },
+    "fr-kurs-laseyne-rsv-me-adv": {
+      "beschreibung": "Weekly Advanced West Coast Swing class with Rock and Swing Var at Espace Dance (La Seyne-sur-Mer). 2026–2027 season.",
+      "preis": "See Rock and Swing Var pricing"
     },
     "fr-kurs-lesangles-danseattitud-ma-all": {
       "beschreibung": "Weekly West Coast Swing class followed by an open social practice at Danse Attitud (studio 2, Les Angles, opposite Avignon). All levels, 2026–2027 season.",
@@ -1225,6 +1277,18 @@
       "beschreibung": "Weekly Beginner West Coast Swing class (progressive initiation with Andres) at Salsa Cuba Libre Nice (20 Rue Emmanuel Philibert). 2026-2027 season in the heart of Nice; end times to be confirmed with the school.",
       "preis": "See school pricing"
     },
+    "fr-kurs-ollioules-ramirez-je-inter1": {
+      "beschreibung": "Weekly intermediate West Coast Swing class at Ramirez Danse in Ollioules (1945 Route Nationale 8). 2026–2027 season.",
+      "preis": "See Ramirez Danse pricing"
+    },
+    "fr-kurs-ollioules-ramirez-je-inter2": {
+      "beschreibung": "Second weekly Thursday intermediate West Coast Swing time slot at Ramirez Danse in Ollioules (1945 RN 8). 2026–2027 season.",
+      "preis": "See Ramirez Danse pricing"
+    },
+    "fr-kurs-ollioules-ramirez-lu-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class at Ramirez Danse in Ollioules (near Toulon, 1945 RN 8). 2026–2027 season.",
+      "preis": "See Ramirez Danse pricing"
+    },
     "fr-kurs-paris-westvibes-je-approf": {
       "beschreibung": "West Coast Swing in-depth session with Rémi & Charline (West Vibes) at Studio Diabolo (Le Kremlin-Bicêtre). Advanced musicality and improvisation work; registration subject to instructors' approval.",
       "preis": "See 2026–2027 season rates"
@@ -1297,6 +1361,30 @@
       "beschreibung": "Weekly Level 4 West Coast Swing class taught by Breizh Coast Swing at Avenir de Rennes (47 bis Rue Papu). Aimed at experienced dancers looking to refine their technique, connection, and musicality.",
       "preis": "Membership-based (2026-2027 season)"
     },
+    "fr-kurs-saintcyr-dansons-ma-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class at Salle Bernard Revest (Saint-Cyr-sur-Mer, 63 Quai Victor Gélu). 2026–2027 season.",
+      "preis": "See Dansons à Saint-Cyr pricing"
+    },
+    "fr-kurs-saintcyr-dansons-ma-inter": {
+      "beschreibung": "Weekly intermediate West Coast Swing class at Salle Bernard Revest (Saint-Cyr-sur-Mer, 63 Quai Victor Gélu). 2026–2027 season.",
+      "preis": "See Dansons à Saint-Cyr pricing"
+    },
+    "fr-kurs-saintcyr-dansons-ve-practice": {
+      "beschreibung": "All-levels West Coast Swing and Kizomba practice on the 2nd and 4th Friday of the month at Capitainerie de la Madrague (Saint-Cyr-sur-Mer).",
+      "preis": "See Dansons à Saint-Cyr pricing"
+    },
+    "fr-kurs-salvetat-klc-me-adv": {
+      "beschreibung": "Weekly Advanced level West Coast Swing class at King Louis Club in La Salvetat-Saint-Gilles (room klc 1). End time to be confirmed with the school.",
+      "preis": "See King Louis Club pricing"
+    },
+    "fr-kurs-salvetat-klc-me-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class at King Louis Club in La Salvetat-Saint-Gilles (west of Toulouse, room klc 1). End time to be confirmed with the school.",
+      "preis": "See King Louis Club pricing"
+    },
+    "fr-kurs-salvetat-klc-me-inter": {
+      "beschreibung": "Weekly Intermediate West Coast Swing class at King Louis Club in La Salvetat-Saint-Gilles (room klc 1). End time to be confirmed with the dance school.",
+      "preis": "See King Louis Club pricing"
+    },
     "fr-kurs-sorgues-medialuna-lu-deb": {
       "beschreibung": "Weekly beginner West Coast Swing class at la Media Luna in Sorgues (ZA Village ERO, near Avignon). 2026–2027 season.",
       "preis": "See la Media Luna pricing"
@@ -1324,6 +1412,22 @@
     "fr-kurs-strasbourg-wcc-me-n2": {
       "beschreibung": "Weekly West Coast Swing Level 2 (intermediate) class at West Coast Connexion in Strasbourg, taught by Agnès & Ali. Structured pedagogy, technical precision, and community connection active since 2010.",
       "preis": "From €85 / season"
+    },
+    "fr-kurs-toulouse-pasorock-ma-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class with Club PasoRock in Toulouse (Maison de quartier de Rangueil, Room 2). 2026–2027 season.",
+      "preis": "See Club PasoRock pricing"
+    },
+    "fr-kurs-toulouse-pasorock-ma-inter": {
+      "beschreibung": "Weekly intermediate West Coast Swing class with Club PasoRock in Toulouse (Maison de quartier de Rangueil, Room 2). 2026–2027 season.",
+      "preis": "See Club PasoRock pricing"
+    },
+    "fr-kurs-toulouse-paturet-je-19": {
+      "beschreibung": "Weekly West Coast Swing class at École de danse Harold & Alexandra Paturet in Toulouse (Salle 4, 90 Chemin de la Flambère). Level to be confirmed with the school.",
+      "preis": "See Paturet dance school pricing"
+    },
+    "fr-kurs-toulouse-paturet-je-20": {
+      "beschreibung": "Second weekly Thursday West Coast Swing class at École de danse Harold & Alexandra Paturet in Toulouse (Salle 4, 90 Chemin de la Flambère).",
+      "preis": "See Paturet dance school pricing"
     },
     "fr-kurs-tours-wit-je-adv": {
       "beschreibung": "Weekly advanced West Coast Swing class (3+ years of dancing) in Tours city center (Salle Pluriel(le)s) with Elody and Nathan (WestInTours). Developing style, technique, and musicality.",
@@ -1695,6 +1799,10 @@
       "beschreibung": "Sunday WEST SOLO course at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań, designed for dancers wanting to work on West Coast Swing footwork, rhythm, and styling individually without a partner.",
       "preis": "200 PLN"
     },
+    "pl-kurs-rybnik-havana-pt-start": {
+      "beschreibung": "New West Coast Swing beginner group at Havana Dance Studio in Rybnik (ul. Jana Kotucza 36, starting January 15, 2027). Taught by Lucyna Kurzydem; limit of 8 couples, approx. 60 min weekly, pass 140 zł/person.",
+      "preis": "140 zł / month"
+    },
     "pl-kurs-torun-niepopalcach-cz-wcs": {
       "beschreibung": "Regular Thursday West Coast Swing class (Beginner II level) at Nie Po Palcach dance studio in Toruń (ul. Kosynierów Kościuszkowskich 4). Taught by Rafał; learn the fundamentals, rhythm, and smooth patterns in a friendly atmosphere.",
       "preis": "Per price list (registration fee 60 zł)"
@@ -1760,6 +1868,10 @@
     "pl-kurs-wroclaw-fundamentals-wt-open": {
       "beschreibung": "Weekly West Coast Swing FUNdamentals technique classes at OPEN level in Wrocław (plac Ludwika Hirszfelda 14). Focusing on fundamentals, movement quality, and body awareness in partnership.",
       "preis": "See organizer information"
+    },
+    "pl-kurs-wroclaw-westlove-cz-p0": {
+      "beschreibung": "New West Coast Swing beginner group (P0 level) with Ania and Damian (WestLove Wrocław, Tutaj MWK, plac Hirszfelda 14). No prior experience required; partner cards not accepted.",
+      "preis": "160 zł / 4 classes (60 zł single class)"
     }
   }
 }

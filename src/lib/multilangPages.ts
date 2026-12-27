@@ -215,6 +215,8 @@ function renderLangNav(
     .join('');
 }
 
+const SUGARPUSH_LOGO_SVG = `<svg width="48" height="48" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="120" rx="18" fill="#0F1A20"/><line x1="22" y1="96" x2="98" y2="96" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round"/><circle cx="44" cy="36" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M44 44C46 60 42 74 36 90M44 64L53 90M45 52L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="76" cy="38" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M68 34C74 26 86 27 90 36" stroke="#14B8A6" stroke-width="5" stroke-linecap="round"/><path d="M76 46C73 61 77 74 84 90M75 65L66 90M75 53L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="60" cy="63" r="3.2" fill="#14B8A6"/></svg>`;
+
 function renderShell(params: {
   locale: ExtraSeoLocale;
   title: string;
@@ -237,16 +239,29 @@ function renderShell(params: {
     .map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${escapeHtml(a.href)}" />`)
     .join('\n  ');
 
-  const navLinks = [
+  const navItems = [
     { href: slugs.planer![params.locale], label: dict['nav.planner'] },
     { href: slugs.events![params.locale], label: dict['nav.allEvents'] },
     { href: slugs.kalender![params.locale], label: dict['nav.calendar'] },
     { href: slugs.karte![params.locale], label: dict['nav.map'] },
     { href: slugs.wsdc![params.locale], label: dict['nav.wsdc'] },
     { href: slugs.pros![params.locale], label: dict['nav.pros'] },
-  ]
-    .map((n) => `<a href="${n.href}" class="header-nav-link">${escapeHtml(n.label)}</a>`)
+  ];
+  const navLinks = navItems.map((n) => `<a href="${n.href}">${escapeHtml(n.label)}</a>`).join('');
+  const mobilePlannerLinks = navItems
+    .slice(0, 5)
+    .map((n) => `<a href="${n.href}" class="mobile-planner-link">${escapeHtml(n.label)}</a>`)
     .join('');
+  const mobileExtraLinks = [
+    { href: slugs.worldMap![params.locale], label: copy.toolTitles.worldMap },
+    { href: slugs.pros![params.locale], label: dict['nav.pros'] },
+    { href: slugs.bpm![params.locale], label: copy.toolTitles.bpm },
+  ]
+    .map((n) => `<a href="${n.href}" class="mobile-nav-link">${escapeHtml(n.label)}</a>`)
+    .join('');
+
+  const darkToggleLabel = params.locale === 'fr' ? 'Changer le thème' : 'Zmień motyw';
+  const menuOpenLabel = params.locale === 'fr' ? 'Ouvrir le menu' : 'Otwórz menu';
 
   return `<!DOCTYPE html>
 <html lang="${copy.langAttr}" data-brand="${escapeHtml(params.brand.id)}">
@@ -270,38 +285,108 @@ function renderShell(params: {
   <meta name="twitter:description" content="${escapeHtml(params.description)}" />
   <meta name="twitter:image" content="${escapeHtml(ogImg)}" />
   <link rel="stylesheet" href="${escapeHtml(params.cssHref)}" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('wcs-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (err) {}
+    })();
+  </script>
   <script type="application/ld+json">${params.jsonLd}</script>
   <style>
-    .ml-main { max-width: 980px; margin: 0 auto; padding: 28px 16px 56px; }
-    .ml-hero { background: var(--card-bg, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 28px 24px; margin-bottom: 24px; }
-    .ml-hero h1 { font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.2; margin: 0 0 10px; }
+    .ml-main { max-width: 1024px; margin: 0 auto; padding: 24px 16px 56px; }
+    .ml-hero-banner {
+      position: relative; overflow: hidden; border-radius: 24px; padding: 36px 28px; margin-bottom: 24px;
+      background: linear-gradient(135deg, #0b1623 0%, #0f2532 58%, #0d5c5c 100%);
+      color: #f8fafc; box-shadow: 0 20px 44px rgba(11, 22, 35, 0.22);
+    }
+    .ml-hero-banner::after {
+      content: ''; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.35) 0%, transparent 70%); pointer-events: none;
+    }
+    .ml-hero-inner { position: relative; z-index: 1; max-width: 760px; }
+    .ml-hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(20, 184, 166, 0.18); border: 1px solid rgba(45, 212, 191, 0.38);
+      color: #5eead4; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 14px;
+    }
+    .ml-hero-banner h1 { font-size: clamp(1.75rem, 3.6vw, 2.55rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 12px; color: #ffffff; }
+    .ml-hero-banner p { margin: 0; color: rgba(226, 232, 240, 0.92); font-size: 1rem; line-height: 1.62; }
+    .ml-hero-stats { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .ml-hero-stat { display: flex; flex-direction: column; }
+    .ml-hero-stat strong { font-size: 1.35rem; font-weight: 800; color: #ffffff; line-height: 1.1; }
+    .ml-hero-stat span { font-size: 0.75rem; font-weight: 600; color: rgba(203, 213, 225, 0.85); margin-top: 2px; }
+    .ml-hero { background: var(--card, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 28px 24px; margin-bottom: 24px; }
+    .ml-hero h1 { font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.2; margin: 0 0 10px; color: var(--text-strong); }
     .ml-hero p { margin: 0; color: var(--muted, #475569); line-height: 1.6; }
-    .ml-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-    .ml-btn { display: inline-flex; align-items: center; padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; text-decoration: none; border: 1px solid var(--border, #cbd5e1); color: inherit; }
-    .ml-btn-primary { background: var(--pink, #14b8a6); border-color: var(--pink, #14b8a6); color: #fff; }
+    .ml-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .ml-btn { display: inline-flex; align-items: center; padding: 10px 15px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; text-decoration: none; border: 1px solid var(--border, #cbd5e1); color: inherit; background: transparent; transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease; }
+    .ml-btn:hover { transform: translateY(-1px); border-color: var(--pink, #14b8a6); }
+    .ml-hero-banner .ml-btn { border-color: rgba(255, 255, 255, 0.28); color: #f8fafc; background: rgba(255, 255, 255, 0.08); }
+    .ml-hero-banner .ml-btn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); }
+    .ml-btn-primary, .ml-hero-banner .ml-btn-primary { background: var(--pink, #14b8a6); border-color: var(--pink, #14b8a6); color: #0b1623; font-weight: 800; }
+    .ml-btn-primary:hover, .ml-hero-banner .ml-btn-primary:hover { background: #2dd4bf; border-color: #2dd4bf; color: #0b1623; }
     .ml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
-    .ml-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: var(--card-bg, #fff); border: 1px solid var(--border, #e2e8f0); text-decoration: none; color: inherit; }
-    .ml-card:hover { border-color: var(--pink, #14b8a6); }
-    .ml-card-meta { font-size: 0.8rem; font-weight: 700; color: var(--pink-text, #0f766e); }
-    .ml-card-title { font-size: 1rem; font-weight: 800; line-height: 1.3; margin: 0; }
-    .ml-card-city { font-size: 0.86rem; color: var(--muted, #475569); }
+    .ml-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: var(--card, #fff); border: 1px solid var(--border, #e2e8f0); text-decoration: none; color: inherit; transition: border-color 0.15s ease, transform 0.12s ease; }
+    .ml-card:hover { border-color: var(--pink, #14b8a6); transform: translateY(-1px); }
+    .ml-card-meta { font-size: 0.78rem; font-weight: 700; color: var(--pink-text, #0f766e); }
+    .ml-card-title { font-size: 1rem; font-weight: 800; line-height: 1.3; margin: 0; color: var(--text-strong); }
+    .ml-card-city { font-size: 0.85rem; color: var(--muted, #475569); }
     .ml-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: rgba(20,184,166,.12); color: var(--pink-text, #0f766e); }
-    .ml-note { font-size: 0.82rem; color: var(--muted, #64748b); background: rgba(148,163,184,.12); border-radius: 10px; padding: 10px 12px; margin: 14px 0; }
-    .ml-desc { line-height: 1.68; white-space: pre-line; margin: 16px 0; }
-    .ml-footer { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; border-top: 1px solid var(--border, #e2e8f0); font-size: 0.82rem; color: var(--muted, #64748b); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .ml-note { font-size: 0.84rem; color: var(--muted, #64748b); background: rgba(148,163,184,.12); border-radius: 10px; padding: 10px 12px; margin: 14px 0; }
+    .ml-desc { line-height: 1.68; white-space: pre-line; margin: 16px 0; color: var(--text); }
+    .ml-footer { max-width: 1024px; margin: 0 auto; padding: 20px 16px 40px; border-top: 1px solid var(--border, #e2e8f0); font-size: 0.82rem; color: var(--muted, #64748b); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
     .ml-footer a { color: inherit; }
+    .ml-footer a:hover { color: var(--pink); }
+    .mobile-nav-link { display: block; padding: 0.55rem 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--text-strong); border-radius: 0.75rem; }
+    .mobile-nav-link:hover { background: var(--card-soft); color: var(--pink); }
+    @media (max-width: 640px) { .ml-hero-banner { padding: 26px 20px; border-radius: 18px; } }
   </style>
 </head>
 <body>
   <header class="site-header">
-    <div class="site-header-inner">
-      <a href="${homeSlug}" class="brand-link" aria-label="${escapeHtml(dict['nav.homeAria'])}">
-        <span class="brand-title">${escapeHtml(copy.brandName)}</span>
-        <span class="brand-sub">${escapeHtml(copy.tagline)}</span>
+    <div class="wrap header-inner">
+      <a href="${homeSlug}" class="brand" aria-label="${escapeHtml(dict['nav.homeAria'])}">
+        <span class="brand-logo" data-logo-variant="header">
+          ${SUGARPUSH_LOGO_SVG}
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">${escapeHtml(params.brand.headerTitle)}</span>
+          <span class="brand-sub">${escapeHtml(copy.tagline)}</span>
+        </span>
       </a>
       <nav class="header-nav" aria-label="${escapeHtml(dict['nav.mainNavAria'])}">${navLinks}</nav>
       <div class="header-actions">
         <div id="lang-switcher" class="lang-switcher" role="group" aria-label="${escapeHtml(copy.langMenuLabel)}">${renderLangNav(params.locale, params.alternates, params.fallbackLangLinks)}</div>
+        <button type="button" id="theme-toggle-btn" class="theme-btn" aria-label="${escapeHtml(darkToggleLabel)}">
+          <svg class="theme-icon-sun" data-theme-icon="sun" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
+          </svg>
+          <svg class="theme-icon-moon" data-theme-icon="moon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
+          </svg>
+        </button>
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="${escapeHtml(menuOpenLabel)}" aria-expanded="false" aria-controls="mobile-menu">
+          <svg class="menu-icon-open" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+          <svg class="menu-icon-close" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <div class="mobile-menu-inner">
+        <div class="mobile-planner-box">
+          <span class="mobile-planner-title">${escapeHtml(dict['nav.planner'])}</span>
+          <div class="mobile-planner-grid">${mobilePlannerLinks}</div>
+        </div>
+        ${mobileExtraLinks}
       </div>
     </div>
   </header>
@@ -310,6 +395,26 @@ function renderShell(params: {
     <span>${escapeHtml(copy.footerNote)}</span>
     <span><a href="/">English</a> · <a href="/de/">Deutsch</a> · <a href="/fr/">Français</a> · <a href="/pl/">Polski</a></span>
   </footer>
+  <script>
+    (function () {
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try { localStorage.setItem('wcs-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (menuBtn && menu) {
+        menuBtn.addEventListener('click', function () {
+          var expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+          menuBtn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          menu.hidden = expanded;
+        });
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }
@@ -379,15 +484,32 @@ export function renderExtraLocaleCorePageHtml(params: {
       ? `<a class="ml-btn ml-btn-primary" href="${escapeHtml(enPath)}">${escapeHtml(copy.openInteractiveTool)}</a>`
       : `<a class="ml-btn ml-btn-primary" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.events![locale]}">${escapeHtml(dict['nav.allEvents'])}</a>`;
 
+  const wsdcCount = scopedEvents.filter((ev) => ev.wsdc).length;
+  const proCount = scopedEvents.filter((ev) => ev.pro).length;
+  const eyebrowText =
+    locale === 'fr' ? 'Sugar Push · Europe & beyond' : 'Sugar Push · Europe & beyond';
+  const statLabels =
+    locale === 'fr'
+      ? { total: 'Événements', wsdc: 'Festivals WSDC', pro: 'Workshops Pro' }
+      : { total: 'Wydarzenia', wsdc: 'Festiwale WSDC', pro: 'Warsztaty Pro' };
+
   const bodyHtml = `
-    <section class="ml-hero">
-      <h1>${escapeHtml(h1)}</h1>
-      <p>${escapeHtml(description)}</p>
-      <div class="ml-actions">
-        ${interactiveLink}
-        <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.wsdc![locale]}">WSDC</a>
-        <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.pros![locale]}">Pro Events</a>
-        <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.karte![locale]}">${escapeHtml(dict['nav.map'])}</a>
+    <section class="ml-hero-banner">
+      <div class="ml-hero-inner">
+        <span class="ml-hero-eyebrow">${escapeHtml(eyebrowText)}</span>
+        <h1>${escapeHtml(h1)}</h1>
+        <p>${escapeHtml(description)}</p>
+        <div class="ml-actions">
+          ${interactiveLink}
+          <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.wsdc![locale]}">WSDC</a>
+          <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.pros![locale]}">Pro Events</a>
+          <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.karte![locale]}">${escapeHtml(dict['nav.map'])}</a>
+        </div>
+        <div class="ml-hero-stats" aria-label="${escapeHtml(copy.upcomingCount(scopedEvents.length))}">
+          <div class="ml-hero-stat"><strong>${scopedEvents.length}</strong><span>${escapeHtml(statLabels.total)}</span></div>
+          ${wsdcCount > 0 ? `<div class="ml-hero-stat"><strong>${wsdcCount}</strong><span>${escapeHtml(statLabels.wsdc)}</span></div>` : ''}
+          ${proCount > 0 ? `<div class="ml-hero-stat"><strong>${proCount}</strong><span>${escapeHtml(statLabels.pro)}</span></div>` : ''}
+        </div>
       </div>
     </section>
     <p class="ml-note">${escapeHtml(copy.upcomingCount(scopedEvents.length))}</p>

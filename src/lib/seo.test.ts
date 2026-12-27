@@ -152,6 +152,18 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(getEventGeneratedLocales(atSocial, SUGARPUSH_BRAND_CONFIG)).toEqual(['de', 'en']);
 
     const frSlug = buildEventSlug(frSocial);
+    expect(getEventDetailPath(frSocial, 'de', SUGARPUSH_BRAND_CONFIG)).toBe(`/events/${frSlug}/`);
+    expect(getEventDetailPath(frSocial, 'en', SUGARPUSH_BRAND_CONFIG)).toBe(`/events/${frSlug}/`);
+    expect(getEventDetailPath(frSocial, 'de', HANNOVER_BRAND_CONFIG)).toBe(
+      `https://sugarpush.dance/events/${frSlug}/`,
+    );
+    expect(getEventDetailPath(frSocial, 'en', HANNOVER_BRAND_CONFIG)).toBe(
+      `https://sugarpush.dance/events/${frSlug}/`,
+    );
+    expect(getEventDetailPath(frPro, 'de', SUGARPUSH_BRAND_CONFIG)).toBe(
+      `/de/events/${buildEventSlug(frPro)}/`,
+    );
+
     const spXml = buildSitemapXml([frSocial, frPro], '2026-12-27', SUGARPUSH_BRAND_CONFIG);
     expect(spXml).toContain(`https://sugarpush.dance/events/${frSlug}/`);
     expect(spXml).not.toContain(`https://sugarpush.dance/de/events/${frSlug}/`);

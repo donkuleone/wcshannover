@@ -1,6 +1,27 @@
 {
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-27",
   "profiles": {
+    "alyssa-mckeever": {
+      "name": "Alyssa McKeever",
+      "homeBase": "Kalifornien, USA",
+      "taglineDe": "US-Champion-Follow & gefragte Social-Dancerin mit Fokus auf Bewegungsqualität",
+      "taglineEn": "Champion follower & avid social dancer focused on movement quality and connection",
+      "bioDe": "Alyssa McKeever (geb. Glanville) entdeckte das Tanzen mit acht Jahren im Lindy Hop und kam über das Nordquist-Jugendprogramm in Nordkalifornien zum West Coast Swing. Bereits mit 15 Jahren unterrichtete sie als Junior-Trainerin, erreichte rund zwei Jahre später All-Star und startete ab 2012 in der Champions-Division. Sie zählt weltweit zu den gefragtesten Social-Dancerinnen und Champion-Titelträgerinnen und unterrichtet klar strukturierte, kreative Workshops.",
+      "bioEn": "Alyssa McKeever (formerly Glanville) discovered dancing at age eight with Lindy Hop and found West Coast Swing through the Nordquist youth dance program in Northern California. She became a junior instructor at 15, reached All-Star within roughly two years, and debuted in Champions in 2012. Known as an avid social dancer and multiple Champions titleholder, she teaches clear, creative movement worldwide.",
+      "teachingFocus": [
+        "Fundamentals",
+        "Connection",
+        "Movement Quality",
+        "Social Dancing"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://seanalyssa.com/about-us/",
+        "https://www.augsburgwestiestation.com/artists"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
+    },
     "attila-kobori": {
       "homeBase": "Wien, Österreich",
       "taglineDe": "Österreichischer WSDC-Champion & Ex-Latein-S-Klasse-Tänzer aus Wien",
@@ -63,6 +84,26 @@
       ],
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
+    },
+    "bret-navarre": {
+      "name": "Bret Navarre",
+      "homeBase": "Südfrankreich",
+      "taglineDe": "Mitbegründer von Med in Swing & erfahrener Trainer mit Fokus auf WCS-Mechanik",
+      "taglineEn": "Co-organizer of Med in Swing & seasoned instructor focused on WCS mechanics",
+      "bioDe": "Bret Navarre zählt zu den prägenden Persönlichkeiten der französischen West-Coast-Swing-Szene und verbindet Hintergründe aus Ballett, Jazz, Contemporary, Latein und Ballroom. Gemeinsam mit Joëlle Navarre tanzt und unterrichtet er seit 2014 weltweit als Coach, Performer und Wertungsrichter. Als Organisator prägt er u. a. das südfranzösische WSDC-Festival Med in Swing sowie Sea Sun & Swing.",
+      "bioEn": "Bret Navarre is a longstanding pillar of the French West Coast Swing scene, blending ballet, jazz, contemporary, Latin, and ballroom roots. Partnered with Joëlle Navarre since 2014, he teaches, coaches, performs, and judges worldwide. He also helps organize major southern French events including Med in Swing and Sea Sun & Swing.",
+      "teachingFocus": [
+        "Technique & Mechanics",
+        "Pedagogy",
+        "Connection",
+        "Social Dancing"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://wcsinsomnia.si/the-team/",
+        "https://www.swingin.paris/histoire_du_west_coast_swing.html"
+      ],
+      "updatedAt": "2026-12-27"
     },
     "bryn-anderson": {
       "homeBase": "USA",
@@ -141,6 +182,26 @@
       ],
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
+    },
+    "dianeva-poirson": {
+      "name": "Dianéva Poirson",
+      "homeBase": "Lyon, Frankreich",
+      "taglineDe": "All-Star-Follow mit Fokus auf fließende Bewegungen, Anmut & Bühnenpräsenz",
+      "taglineEn": "All-Star follower celebrated for fluid movement, grace, and stage presence",
+      "bioDe": "Dianéva Poirson trainierte über 20 Jahre lang Jazz, Contemporary und Neo-Klassik, bevor sie 2011 in Cannes den West Coast Swing entdeckte. Seit 2016 unterrichtet sie und erreichte schon nach drei Jahren die WSDC-All-Star-Division (2017). Mit Teddy Sanchez erreichte sie bei The Open in Los Angeles die Top 3 (2023) sowie Top 5 (2024) im Showcase und gewann 2025 das French Open.",
+      "bioEn": "Dianéva Poirson trained for over 20 years in jazz, contemporary, and neoclassical dance before discovering West Coast Swing in Cannes in 2011. She started teaching in 2016 and reached the WSDC All-Star division in just three years (2017). Alongside Teddy Sanchez, she placed top 3 (2023) and top 5 (2024) in Showcase at The Open and won the French Open in 2025.",
+      "teachingFocus": [
+        "Fluidity",
+        "Stage Presence",
+        "Connection",
+        "Choreography"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "http://dianevateddy.com/"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "All-Star"
     },
     "emeline-rochefeuille": {
       "homeBase": "Berlin, Deutschland",
@@ -225,6 +286,27 @@
         "https://igorandfernanda.com/"
       ],
       "updatedAt": "2026-12-21",
+      "wsdcDivision": "Champion"
+    },
+    "florencia-diaz": {
+      "name": "Florencia Diaz",
+      "homeBase": "Argentinien",
+      "taglineDe": "Argentinische Champion-Tänzerin für Ausdruck, Jazz/Contemporary & TV-Bühnenerfahrung",
+      "taglineEn": "Argentine Champion dancer blending jazz, contemporary, and Latin expression",
+      "bioDe": "Florencia Diaz ist die einzige Argentinierin, die weltweit in beiden Divisions — Showcase und Classic — eine Top-3-Platzierung erreichte. Ihre ausdrucksstarke Bewegungssprache speist sich aus Jazz, Contemporary, Lateintänzen sowie großen TV-Produktionen wie „Dancing with the Stars“. Gemeinsam mit Philippe Amar unterrichtet sie weltweit mit Fokus auf Musikalität, Klarheit und Freude am Tanzen.",
+      "bioEn": "Florencia Diaz is the only Argentine dancer to reach the worldwide top 3 in both Showcase and Classic divisions. Her expressive movement draws from jazz, contemporary, Latin dance, and major TV productions such as Dancing with the Stars. Partnered with Philippe Amar, she teaches internationally with emphasis on musicality, clarity, and connection.",
+      "teachingFocus": [
+        "Expression",
+        "Musicality",
+        "Contemporary Styling",
+        "Connection"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.bestofthebestwcs.com/eventcrew.html",
+        "https://danceflowfortmyers.com/dance-teachers/"
+      ],
+      "updatedAt": "2026-12-27",
       "wsdcDivision": "Champion"
     },
     "florian-hamm": {
@@ -386,6 +468,26 @@
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
     },
+    "jason-cheung": {
+      "name": "Jason Cheung",
+      "homeBase": "Stuttgart, Deutschland",
+      "taglineDe": "Regionaler WCS-Trainer für Workshops & Community-Partys im Raum Stuttgart",
+      "taglineEn": "Regional WCS instructor hosting workshops & community parties around Stuttgart",
+      "bioDe": "Jason Cheung ist im Großraum Stuttgart als West-Coast-Swing-Trainer aktiv. Gemeinsam mit Wiltrud Schneider gestaltet er regelmäßig Abend- und Open-Level-Workshops samt anschließenden WCS-Partys im Tanzloft Stuttgart sowie bei fun & dance in Waiblingen und tritt u. a. bei regionalen Festivals wie BaroqueSwing auf.",
+      "bioEn": "Jason Cheung teaches West Coast Swing in the Stuttgart area. Alongside Wiltrud Schneider, he regularly leads evening and open-level workshops paired with social WCS parties at Tanzloft Stuttgart and fun & dance in Waiblingen, and appears at regional events such as BaroqueSwing.",
+      "teachingFocus": [
+        "Open-Level Workshops",
+        "Social Dancing",
+        "Partnering",
+        "Community Events"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://baroqueswing.com/staff",
+        "https://wcsstuttgart.dance/calendar/"
+      ],
+      "updatedAt": "2026-12-27"
+    },
     "jerome-speck": {
       "homeBase": "Köln, Deutschland",
       "taglineDe": "ADTV-Tanzlehrer, Advanced-/All-Star-Tänzer & Mitveranstalter von Carnival Swing (Köln)",
@@ -529,6 +631,27 @@
       "updatedAt": "2026-12-23",
       "wsdcDivision": "Champion"
     },
+    "keerigan-rudd": {
+      "name": "Keerigan Rudd",
+      "homeBase": "USA",
+      "taglineDe": "Champion-Leader bekannt für strukturierte Didaktik, Showmanship & WCS-Social-Media",
+      "taglineEn": "Champion leader known for structured instruction, showmanship, and WCS outreach",
+      "bioDe": "Keerigan Rudd bildet mit Mia Primavera ein internationales Champion-Paar, das West Coast Swing auch über erfolgreiche Social-Media-Kanäle einem weltweiten Publikum näherbringt. Hintergründe in Musiktheorie, Theaterkunst und Maschinenbau prägen seinen strukturierten, kreativen Unterrichtsstil. Seine Workshops verbinden klare Analyse mit Ausdruck und Spielfreude.",
+      "bioEn": "Keerigan Rudd forms an international Champion partnership with Mia Primavera, widely recognized for sharing West Coast Swing globally via social media. Backgrounds in music theory, theater arts, and mechanical engineering shape a teaching style blending structure, artistry, and showmanship.",
+      "teachingFocus": [
+        "Structure",
+        "Musicality",
+        "Showmanship",
+        "Creativity"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.keeriganandmia.com/",
+        "https://seattleswingdanceclub.com/ssdc-sundays/2026/10/seattle-west-coast-swing-mia-primavera-keerigan-rudd"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
+    },
     "kenneth-rutland": {
       "homeBase": "USA",
       "taglineDe": "NASDE-Champion & internationaler WCS-Pro mit Hip-Hop-Wurzeln (mit Bryn Anderson)",
@@ -548,6 +671,26 @@
       ],
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
+    },
+    "kyle-fitzgerald": {
+      "name": "Kyle FitzGerald",
+      "homeBase": "Toronto, Kanada",
+      "taglineDe": "US-Open-Rising-Star-Champion 2022 & Classic-Finalist mit Ballroom-Präzision",
+      "taglineEn": "2022 US Open Rising Star Champion & Classic finalist with ballroom precision",
+      "bioDe": "Kyle FitzGerald aus Toronto bringt einen Ballroom-Hintergrund in den West Coast Swing ein und gewann 2022 bei den US Open die Rising-Star-Division. Zusammen mit Melodie Paletta erreichte er das US-Open-Classic-Finale und unterrichtet europa- und nordamerikaweit. Teilnehmende schätzen seine warme, strukturierte und technisch sehr präzise Vermittlung.",
+      "bioEn": "Based in Toronto, Kyle FitzGerald brings ballroom refinement to West Coast Swing and won the 2022 US Open Rising Star division. Together with Melodie Paletta, he has reached the US Open Classic finals and teaches across Europe, the US, and Canada. He is known for warm, structured, technically precise instruction.",
+      "teachingFocus": [
+        "Precision",
+        "Structure",
+        "Blues Groove",
+        "Technique"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.swingliteracy.com/csc-kyle-melodie-intensive/",
+        "https://www.canadianswingchampionships.com/fr/west-coast-swing"
+      ],
+      "updatedAt": "2026-12-27"
     },
     "lars-weingarten": {
       "homeBase": "Bad Homburg, Deutschland",
@@ -682,6 +825,26 @@
       "updatedAt": "2026-12-23",
       "wsdcDivision": "All-Star"
     },
+    "maddy-skinner": {
+      "name": "Maddy Skinner",
+      "homeBase": "Australien",
+      "taglineDe": "Australische WCS-Trainerin für ausdrucksstarkes Solo-Movement & Partnering",
+      "taglineEn": "Australian WCS instructor focused on expressive solo movement & partnering",
+      "bioDe": "Maddy Skinner (geb. Madeleine Platts) zählt zu den bekanntesten West-Coast-Swing-Trainerinnen Australiens. Gemeinsam mit Zac Skinner unterrichtet und performt sie regelmäßig auf internationalen WSDC-Events in Australien, Asien und Europa. In ihren Workshops verbinden die beiden saubere Technik mit verspieltem Solo-Movement und lebendigem Partnering.",
+      "bioEn": "Maddy Skinner (formerly Madeleine Platts) is among Australia’s best-known West Coast Swing instructors. Alongside Zac Skinner, she regularly teaches and performs at international WSDC events across Australia, Asia, and Europe. Their classes blend clean technique with playful solo movement and dynamic partnering.",
+      "teachingFocus": [
+        "Partnering",
+        "Solo Movement",
+        "Musicality",
+        "Connection"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://rawconnection.com.au/swingtimate/",
+        "https://theopenswing.com/staff/"
+      ],
+      "updatedAt": "2026-12-27"
+    },
     "maina-vila-cobarsi": {
       "homeBase": "Frankreich",
       "taglineDe": "Französische WCS-Champion, Trainerin & Organisatorin von „Normandie On West“",
@@ -791,6 +954,27 @@
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
     },
+    "maxime-zzaoui": {
+      "name": "Maxime Zzaoui",
+      "homeBase": "Lyon, Frankreich",
+      "taglineDe": "Französischer Champion-Leader, bekannt für elegante Musikalität & klare Didaktik",
+      "taglineEn": "French Champion leader known for elegant musicality & clear pedagogy",
+      "bioDe": "Maxime Zzaoui aus Lyon begann mit fünf Jahren zu tanzen und absolvierte sechs Jahre Zeitgenössischen Tanz am Konservatorium, bevor er zum West Coast Swing wechselte. Er gewann Champions-Jack-&-Jill-Titel u. a. bei den French Open, German Open, Capital Swing und Boogie by the Bay und erreichte 2012 als erster Europäer die Top 5 im US-Open-Classic. In über 40 Ländern unterrichtet er einen klaren, zugänglichen Ansatz mit starker Connection.",
+      "bioEn": "Maxime Zzaoui from Lyon started dancing at age five and trained for six years in contemporary dance at a conservatory before switching to West Coast Swing. He has won Champions Jack & Jill titles at events including the French Open, German Open, Capital Swing, and Boogie by the Bay, and became the first European in the US Open Classic top 5 in 2012. Teaching in more than 40 countries, he emphasizes clear, connected, accessible instruction.",
+      "teachingFocus": [
+        "Connection",
+        "Musicality",
+        "Clear Technique",
+        "Social Dancing"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://danceapp.net/lt-lt/events/128/staff",
+        "https://www.augsburgwestiestation.com/artists"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
+    },
     "mejrem-halidovic": {
       "homeBase": "Bad Homburg, Deutschland",
       "taglineDe": "ADTV-Tanzlehrerin, WCS-Master-Instructor & Co-Leiterin der Tanzschule Taktgefühl",
@@ -817,6 +1001,68 @@
       ],
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Advanced"
+    },
+    "melodie-paletta": {
+      "name": "Melodie Paletta",
+      "homeBase": "Kanada / USA",
+      "taglineDe": "US-Open-Young-Adult-Champion 2019 & Classic-Finalistin mit Musical-Flair",
+      "taglineEn": "2019 US Open Young Adult Champion & Classic finalist with theatrical flair",
+      "bioDe": "Melodie Paletta gewann 2019 bei den US Open die Young-Adult-Division und bringt Erfahrung aus Musiktheater und Gesang in ihren West Coast Swing ein. Als US-Open-Classic-Finalistin an der Seite von Kyle FitzGerald unterrichtet sie weltweit in Europa und Nordamerika mit Fokus auf Storytelling, Rhythmusgefühl und klare Technik.",
+      "bioEn": "Melodie Paletta won the 2019 US Open Young Adult division and brings musical theatre and vocal training into her West Coast Swing. A US Open Classic finalist alongside Kyle FitzGerald, she teaches across Europe and North America with emphasis on storytelling, rhythm, and clear technique.",
+      "teachingFocus": [
+        "Storytelling",
+        "Musicality",
+        "Blues Groove",
+        "Technique"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.swingliteracy.com/csc-kyle-melodie-intensive/",
+        "https://halifaxwcs.ca/naughtyandnice/"
+      ],
+      "updatedAt": "2026-12-27"
+    },
+    "mia-primavera": {
+      "name": "Mia Primavera",
+      "homeBase": "USA",
+      "taglineDe": "Champion-Follow bekannt für Ausdruck, Musikalität & moderne WCS-Reichweite",
+      "taglineEn": "Champion follower known for artistry, musicality, and global WCS outreach",
+      "bioDe": "Mia Primavera tanzt und unterrichtet als Champion-Level-Tänzerin an der Seite von Keerigan Rudd weltweit auf Festivals und Intensives. Gemeinsam nutzen die beiden ihre große Social-Media-Reichweite, um West Coast Swing einem internationalen Publikum zu vermitteln. Ihr Unterricht verbindet künstlerischen Ausdruck mit klaren Strukturen und starker Bühnenpräsenz.",
+      "bioEn": "Mia Primavera competes and teaches at the Champion level alongside Keerigan Rudd at festivals and intensives worldwide. Together they use their social media reach to introduce West Coast Swing to audiences around the globe, blending artistry, structure, and engaging instruction.",
+      "teachingFocus": [
+        "Artistry",
+        "Musicality",
+        "Connection",
+        "Performance"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.keeriganandmia.com/",
+        "https://seattleswingdanceclub.com/ssdc-sundays/2026/10/seattle-west-coast-swing-mia-primavera-keerigan-rudd"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
+    },
+    "michael-kielbasa": {
+      "name": "Michael Kielbasa",
+      "homeBase": "USA",
+      "taglineDe": "Langjähriger US-Champion für zugängliche Technik & vielseitige Paartanz-Grundlagen",
+      "taglineEn": "Veteran US Champion known for accessible technique & versatile partner dancing",
+      "bioDe": "Michael Kielbasa wuchs in einer Tänzerfamilie auf, begann schon als Teenager zu unterrichten und ist seit 2003 fest auf dem internationalen West-Coast-Swing-Circuit aktiv. Durch Erfahrung in Ballroom, Latein, Salsa, Hustle und Lindy Hop gestaltet er seine Kurse in den USA, Europa, Brasilien und Australien besonders zugänglich und verständlich. 2010 zeichnete ihn die California Swing Dance Hall of Fame als Rising Star aus.",
+      "bioEn": "Raised in a family of dancers, Michael Kielbasa began teaching as a teenager and joined the West Coast Swing circuit in 2003. Drawing on ballroom, Latin, salsa, hustle, and Lindy Hop, he teaches across the US, Europe, Brazil, and Australia with clear, accessible explanations. In 2010 he received the Rising Star distinction from the California Swing Dance Hall of Fame.",
+      "teachingFocus": [
+        "Accessible Technique",
+        "Connection",
+        "Styling",
+        "Social Dancing"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://leswestiesdelisaline.odoo.com/en/les-westies-chez-les-chtis-2027",
+        "https://www.michaelkielbasa.com/"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
     },
     "nicole-ramirez": {
       "homeBase": "USA / Frankreich",
@@ -856,6 +1102,27 @@
       ],
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
+    },
+    "philippe-amar": {
+      "name": "Philippe Amar",
+      "homeBase": "Frankreich",
+      "taglineDe": "Französischer All-Star & ehem. Boogie-Woogie-Vizeweltmeister für dynamische Technik",
+      "taglineEn": "French All-Star & former world-ranked boogie-woogie dancer for dynamic technique",
+      "bioDe": "Der gebürtige Franzose Philippe Amar bringt als ehemaliger Top-Boogie-Woogie-Tänzer (Platz 2 der Weltrangliste) enorme Dynamik und Swing-Wurzeln in den West Coast Swing ein. Er zählt zu den erfolgreichsten europäischen All-Star-Wettbewerbstänzern und platzierte sich bereits in den Top 5 der Classic-Division. Gemeinsam mit Florencia Diaz unterrichtet er weltweit mit Fokus auf Technik, Connection und musikalische Kunstfertigkeit.",
+      "bioEn": "Originally from France, Philippe Amar brings deep swing roots and energy from his background as a world-ranked #2 boogie-woogie competitor. One of Europe’s most accomplished All-Star WCS competitors, he has also placed in the Classic division top 5. Alongside Florencia Diaz, he teaches internationally with a focus on refined connection, technique, and artistry.",
+      "teachingFocus": [
+        "Dynamic Movement",
+        "Technique",
+        "Connection",
+        "Musicality"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.bestofthebestwcs.com/eventcrew.html",
+        "https://danceflowfortmyers.com/dance-teachers/"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "All-Star"
     },
     "robert-royston": {
       "homeBase": "USA",
@@ -964,6 +1231,27 @@
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
     },
+    "sean-mckeever": {
+      "name": "Sean McKeever",
+      "homeBase": "Kalifornien, USA",
+      "taglineDe": "US-Champion & Hall-of-Fame-Tänzer für moderne WCS-Kreativität & saubere Basics",
+      "taglineEn": "US Champion & Hall of Fame dancer known for modern WCS creativity & clean basics",
+      "bioDe": "Sean McKeever begann in der 7. Klasse zu tanzen und baute in Nordkalifornien früh Jugendkurse auf, bevor er ab 2009 in den professionellen Routine-Divisions durchstartete. Er gewann zahlreiche Champion- und Classic-Titel bei Top-Events wie SwingDiego, Boogie by the Bay und Capital Swing und wurde 2018 in die California Swing Dance Hall of Fame aufgenommen. Mit seinem Event „Choreo Camp“ und weltweiten Workshops verbindet er klare Grundlagen mit moderner Bewegungsqualität.",
+      "bioEn": "Sean McKeever started dancing in 7th grade and began teaching youth classes in Northern California before entering professional routine divisions in 2009. He has won numerous Champion and Classic titles at major events including SwingDiego, Boogie by the Bay, and Capital Swing, and was inducted into the California Swing Dance Hall of Fame in 2018. Through workshops worldwide and his annual Choreo Camp, he blends strong fundamentals with modern movement.",
+      "teachingFocus": [
+        "Fundamentals",
+        "Modern Creativity",
+        "Musicality",
+        "Choreography"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://seanalyssa.com/about-us/",
+        "https://www.augsburgwestiestation.com/artists"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
+    },
     "semion-ovsiannikov": {
       "homeBase": "International",
       "taglineDe": "Internationaler WCS-Pro & US-Open-Classic-Finalist (Duo mit Maria Elizarova)",
@@ -1024,6 +1312,26 @@
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
     },
+    "teddy-sanchez": {
+      "name": "Teddy Sanchez",
+      "homeBase": "Lyon, Frankreich",
+      "taglineDe": "Klassisch ausgebildeter All-Star-Leader für klare Körperlinien & kreative Musikalität",
+      "taglineEn": "Conservatory-trained All-Star leader known for body lines & creative musicality",
+      "bioDe": "Teddy Sanchez begann mit sieben Jahren mit Boogie-Woogie, Rock acrobatique und Jazz und absolvierte später eine Ausbildung in klassischem und zeitgenössischem Tanz am Conservatoire National Supérieur de Musique et de Danse in Lyon. Nach einer internationalen Karriere als Solotänzer widmete er sich ab 2008 dem West Coast Swing und stieg nach Turnierstart in nur 16 Monaten bis in die All-Star-Division (2024) auf. Gemeinsam mit Dianéva Poirson erreichte er Top-5-Platzierungen im Showcase bei The Open.",
+      "bioEn": "Teddy Sanchez began dancing at age seven in boogie-woogie, acrobatic rock, and jazz before training in classical and contemporary dance at Lyon’s Conservatoire National Supérieur. After an international solo dance career, he focused on West Coast Swing from 2008 and reached the All-Star division in just 16 months (February 2024). With Dianéva Poirson, he has earned top-5 Showcase finishes at The Open.",
+      "teachingFocus": [
+        "Body Lines",
+        "Musicality",
+        "Creativity",
+        "Choreography"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "http://dianevateddy.com/"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "All-Star"
+    },
     "thibault-ramirez": {
       "homeBase": "Frankreich",
       "taglineDe": "Mehrfacher WCS-Showcase-Weltmeister & Trainer (Duo mit Nicole Ramirez)",
@@ -1043,6 +1351,67 @@
       ],
       "updatedAt": "2026-12-21",
       "wsdcDivision": "Champion"
+    },
+    "thomas-bachmann": {
+      "name": "Thomas Bachmann",
+      "homeBase": "Augsburg & München, Deutschland",
+      "taglineDe": "Gründer des Hep Cat Club & langjähriger Swing-Trainer mit tiefem Technik-Wissen",
+      "taglineEn": "Founder of Hep Cat Club & veteran Swing instructor rooted in history & technique",
+      "bioDe": "Thomas Bachmann tanzt Swing seit seiner Jugend — von Boogie-Woogie, Lindy Hop und Balboa über Jazz, Modern und Ballett bis zum West Coast Swing. Er unterrichtet seit 2005 Swing und seit 2009 auf internationalen Festivals und leitet den Hep Cat Club in Augsburg und München. Sein Unterricht verbindet fundiertes Technik- und Geschichtswissen mit moderner Kreativität.",
+      "bioEn": "Thomas Bachmann has danced Swing since his youth, spanning boogie-woogie, Lindy Hop, Balboa, jazz, modern, ballet, and West Coast Swing. Teaching since 2005 and internationally since 2009, he leads Hep Cat Club in Augsburg and Munich. His classes pair deep technical and historical knowledge with modern creativity.",
+      "teachingFocus": [
+        "Swing Fundamentals",
+        "Technique",
+        "Swing History",
+        "Creativity"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://wcs-denhaag.nl/hague-anniversary-weekender/",
+        "https://wcsinsomnia.si/the-team/"
+      ],
+      "updatedAt": "2026-12-27"
+    },
+    "torri-zzaoui": {
+      "name": "Torri Zzaoui",
+      "homeBase": "Kalifornien, USA / Lyon, Frankreich",
+      "taglineDe": "Mehrjährige US-Open-Siegerin & Hall-of-Fame-Tänzerin mit zeitloser Eleganz",
+      "taglineEn": "Multi-time US Open winner & Hall of Fame dancer with classic elegance",
+      "bioDe": "Torri Zzaoui (früher Smith) tanzt seit ihrem dritten Lebensjahr in Kalifornien und gewann sechsmal die Junior-Divisions bei den US Open. 2010 schrieb sie Geschichte, als sie im selben Jahr sowohl Classic als auch Showcase gewann, gefolgt von vier weiteren Showcase-Siegen sowie dem US-Open-Champions-J&J-Titel 2022. Die California Swing Dance Hall of Fame ehrte sie 2010 als Nova Star und 2024 als Shining Star.",
+      "bioEn": "Torri Zzaoui (formerly Smith) started dancing at age three in California and won six Young America/Young Adult titles at the US Open. In 2010 she made history by winning both Classic and Showcase in the same year, going on to dominate Showcase for the next four years and win US Open Champions J&J in 2022. She was inducted into the California Swing Dance Hall of Fame as a Nova Star (2010) and Shining Star (2024).",
+      "teachingFocus": [
+        "Elegance",
+        "Musicality",
+        "Precision",
+        "Styling"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://danceapp.net/lt-lt/events/128/staff",
+        "https://www.augsburgwestiestation.com/artists"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
+    },
+    "vanessa-bachmann": {
+      "name": "Vanessa Bachmann",
+      "homeBase": "München, Deutschland",
+      "taglineDe": "WCS-Trainerin & Health Coach mit Fokus auf Anatomie, Mindset & Vielseitigkeit",
+      "taglineEn": "WCS instructor & Health Coach focused on anatomy, mindset, and versatility",
+      "bioDe": "Vanessa Bachmann startete im Turnier-Hip-Hop, bevor sie über brasilianische Tänze 2017 zum West Coast Swing fand. Sie wurde über den Hep Cat Club in Augsburg zertifizierte Trainerin und unterrichtet heute neben wöchentlichen Kursen in München weltweit als Lehrerin und Wertungsrichterin. Als zertifizierter Health & Wellness Coach verankert sie ihren Unterricht stark in Anatomie, Stilnuancen und tänzerischem Mindset.",
+      "bioEn": "Vanessa Bachmann began as a competitive hip-hop dancer before discovering West Coast Swing in 2017 via Brazilian dances. Certified through Hep Cat Club in Augsburg, she teaches weekly in Munich and tours globally as an instructor, competitor, and judge. As a certified Health & Wellness Coach, her teaching emphasizes anatomy, stylistic nuance, and dancer mindset.",
+      "teachingFocus": [
+        "Anatomy",
+        "Mindset",
+        "Technique",
+        "Musicality"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://wcs-denhaag.nl/hague-anniversary-weekender/",
+        "https://wcsinsomnia.si/the-team/"
+      ],
+      "updatedAt": "2026-12-27"
     },
     "virginie-grondin": {
       "homeBase": "Frankreich",
@@ -1101,6 +1470,47 @@
         "https://wcsstuttgart.dance/calendar/"
       ],
       "updatedAt": "2026-12-23"
+    },
+    "wiltrud-schneider": {
+      "name": "Wiltrud Schneider",
+      "homeBase": "Stuttgart, Deutschland",
+      "taglineDe": "Regionale WCS-Trainerin für Workshops, Kurse & Partys im Raum Stuttgart",
+      "taglineEn": "Regional WCS instructor hosting workshops, classes & parties around Stuttgart",
+      "bioDe": "Wiltrud Schneider prägt die West-Coast-Swing-Szene im Großraum Stuttgart durch regelmäßige Next-Level-Kurse, Lehrgänge und Open-Level-Workshops. In Kooperation mit dem Tanzloft Stuttgart und der Tanzschule fun & dance in Waiblingen gestaltet sie gemeinsam mit Jason Cheung beliebte Workshop- und Party-Abende für die regionale Community.",
+      "bioEn": "Wiltrud Schneider shapes the West Coast Swing community in the Stuttgart region through ongoing Next Level classes, clinics, and open-level workshops. In collaboration with Tanzloft Stuttgart and fun & dance in Waiblingen, she regularly hosts workshop and social party nights alongside Jason Cheung.",
+      "teachingFocus": [
+        "Open-Level Workshops",
+        "Social Dancing",
+        "Fundamentals",
+        "Community Events"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://baroqueswing.com/staff",
+        "https://tanzloft-stuttgart.de/west-coast-swing/"
+      ],
+      "updatedAt": "2026-12-27"
+    },
+    "zac-skinner": {
+      "name": "Zac Skinner",
+      "homeBase": "Australien",
+      "taglineDe": "Australischer Champion-Leader mit Fokus auf Technik, Connection & Kreativität",
+      "taglineEn": "Australian Champion leader focused on technique, connection, and creative movement",
+      "bioDe": "Zac Skinner gehört zu den führenden West-Coast-Swing-Tänzern Australiens und tritt bei WSDC-Events in der Champions-Division an. 2025 wurde er mit dem Annie Hirsch Award ausgezeichnet. Zusammen mit Maddy Skinner unterrichtet er international in Australien, Asien und Europa mit einem Fokus auf Technik, Connection, Solo-Movement und kreativen Modern-WCS.",
+      "bioEn": "Zac Skinner is one of Australia’s leading West Coast Swing dancers and competes in the WSDC Champions division. In 2025 he received the Annie Hirsch Award. Alongside Maddy Skinner, he teaches internationally across Australia, Asia, and Europe with a focus on technique, connection, solo movement, and creative modern WCS.",
+      "teachingFocus": [
+        "Connection",
+        "Technique",
+        "Creativity",
+        "Solo Movement"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://www.5678.video/de-de/dancer/7038b5aa-64e9-11f1-ae82-def8c4e5b77f-zac-skinner",
+        "https://rawconnection.com.au/swingtimate/"
+      ],
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "Champion"
     }
   }
 }

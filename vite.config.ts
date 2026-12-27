@@ -1350,8 +1350,8 @@ function generateEventDetailPages(): Plugin {
           for (const routeKey of EXTRA_SEO_CORE_ROUTES) {
             const slugPair = SUGARPUSH_MULTILANG_ROUTE_SLUGS[routeKey];
             if (!slugPair) continue;
-            const enPath = getLocalizedRoute(routeKey, 'en', ACTIVE_BRAND);
-            const dePath = getLocalizedRoute(routeKey, 'de', ACTIVE_BRAND);
+            const enPath = getLocalizedRoute(routeKey, 'en', ACTIVE_BRAND.id);
+            const dePath = getLocalizedRoute(routeKey, 'de', ACTIVE_BRAND.id);
             const alternates = buildSugarPushCoreRouteAlternates(
               routeKey,
               enPath,

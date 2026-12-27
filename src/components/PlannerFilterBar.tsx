@@ -10,6 +10,7 @@ import {
   getPlannerClubOptions,
   getPlannerCountryOptions,
   getPlannerHomeCityOptions,
+  getPlannerRegionOptions,
   isNoKursCategories,
   resolveHomeCityCountryCode,
   togglePlannerCategory,
@@ -224,11 +225,24 @@ export function PlannerFilterBar({
         : WSDC_SCOPES.map((opt) => ({ value: opt.value, label: t(opt.labelKey, locale) })),
     [homeCountryCode, homeContinent, locale],
   );
+  const regionOptions = useMemo(
+    () => getPlannerRegionOptions(events, state, locale),
+    [events, state, locale],
+  );
   const countryOptions = useMemo(
     () => getPlannerCountryOptions(events, state, locale),
     [events, state, locale],
   );
-  const showCountryFilter = countryOptions.length > 1 || state.country !== 'all';
+  const countryAndRegionOptions = useMemo<ComboboxOption[]>(() => {
+    if (regionOptions.length === 0) return countryOptions;
+    const regionGroup = locale === 'en' ? 'Regions / Continents' : 'Regionen / Kontinente';
+    const countryGroup = locale === 'en' ? 'Countries' : 'Länder';
+    return [
+      ...regionOptions.map((r) => ({ ...r, group: regionGroup })),
+      ...countryOptions.map((c) => ({ ...c, group: countryGroup })),
+    ];
+  }, [regionOptions, countryOptions, locale]);
+  const showCountryFilter = countryOptions.length > 1 || regionOptions.length > 0 || state.country !== 'all';
   const clubOptions = useMemo(() => getPlannerClubOptions(events, state), [events, state]);
   const clubComboboxOptions = useMemo<ComboboxOption[]>(
     () => clubOptions.map((club) => ({ key: club, label: club })),
@@ -624,19 +638,48 @@ export function PlannerFilterBar({
         {showCountryFilter && (
           <div class="lg:col-span-3">
             <label for="planner-country-filter" class="sr-only">
-              {locale === 'en' ? 'Country' : 'Land'}
+              {regionOptions.length > 0
+                ? locale === 'en'
+                  ? 'Country or region'
+                  : 'Land oder Region'
+                : locale === 'en'
+                  ? 'Country'
+                  : 'Land'}
             </label>
             <SearchableCityCombobox
               id="planner-country-filter"
-              ariaLabel={locale === 'en' ? 'Country' : 'Land'}
+              ariaLabel={
+                regionOptions.length > 0
+                  ? locale === 'en'
+                    ? 'Country or region'
+                    : 'Land oder Region'
+                  : locale === 'en'
+                    ? 'Country'
+                    : 'Land'
+              }
               value={state.country}
-              options={countryOptions}
+              options={countryAndRegionOptions}
               allOption={{
                 key: 'all',
-                label: `${locale === 'en' ? 'All countries' : 'Alle Länder'}${!loading ? ` (${countryOptions.length})` : ''}`,
+                label:
+                  regionOptions.length > 0
+                    ? `${locale === 'en' ? 'All countries & regions' : 'Alle Länder & Regionen'}${!loading ? ` (${countryOptions.length})` : ''}`
+                    : `${locale === 'en' ? 'All countries' : 'Alle Länder'}${!loading ? ` (${countryOptions.length})` : ''}`,
               }}
-              searchPlaceholder={locale === 'en' ? 'Filter country...' : 'Land filtern...'}
-              emptyText={locale === 'en' ? 'No matching country found.' : 'Kein passendes Land gefunden.'}
+              searchPlaceholder={
+                regionOptions.length > 0
+                  ? locale === 'en'
+                    ? 'Filter country or region...'
+                    : 'Land oder Region filtern...'
+                  : locale === 'en'
+                    ? 'Filter country...'
+                    : 'Land filtern...'
+              }
+              emptyText={
+                locale === 'en'
+                  ? 'No matching country or region found.'
+                  : 'Kein passendes Land bzw. keine Region gefunden.'
+              }
               fullWidth
               onChange={(val) => {
                 onUpdateState({ country: val, city: 'all' });

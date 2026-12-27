@@ -1,6 +1,8 @@
+import { getContinentLabel, type ContinentCode } from './geo.ts';
 import { getCountryName, type Locale } from './i18n.ts';
 import {
   isNoKursCategories,
+  parseContinentFilterKey,
   readPlannerFilterFromSearch,
   type PlannerCategory,
   type PlannerFilterState,
@@ -82,7 +84,10 @@ export function buildDynamicFeedSearch(
   params.set('wsdc', state.wsdcScope);
 
   if (state.country && state.country !== 'all') {
-    params.set('country', state.country.toUpperCase());
+    params.set(
+      'country',
+      parseContinentFilterKey(state.country) ? state.country.toLowerCase() : state.country.toUpperCase(),
+    );
   }
   if (state.city && state.city !== 'all') {
     params.set('city', state.city);
@@ -149,7 +154,12 @@ export function describeDynamicFeed(
   const parts: string[] = [];
 
   if (state.country && state.country !== 'all') {
-    parts.push(getCountryName(state.country, locale));
+    const contCode = parseContinentFilterKey(state.country);
+    parts.push(
+      contCode
+        ? getContinentLabel(contCode as ContinentCode, locale)
+        : getCountryName(state.country, locale),
+    );
   }
   if (state.city && state.city !== 'all') {
     parts.push(labels?.cityLabel || formatCityLabel(state.city));

@@ -6,6 +6,7 @@ export interface ComboboxOption {
   key: string;
   label: string;
   count?: number;
+  group?: string;
 }
 
 export interface SearchableCityComboboxProps {
@@ -279,29 +280,41 @@ export function SearchableCityCombobox({
               filteredOptions.map((opt, idx) => {
                 const isSelected = opt.key === value;
                 const isActive = idx === activeIndex;
+                const prevGroup = idx > 0 ? filteredOptions[idx - 1]?.group : undefined;
+                const showGroupHeader = Boolean(opt.group && opt.group !== prevGroup);
                 return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    data-option-value={opt.key}
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onClick={() => selectOption(opt.key)}
-                    class={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 font-bold'
-                        : isActive
-                          ? 'bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white font-semibold'
-                          : 'text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800/70'
-                    }`}
-                  >
-                    <span class="truncate">{opt.label}</span>
-                    <span class="shrink-0 inline-flex items-center gap-1.5 text-[11px] opacity-75">
-                      {typeof opt.count === 'number' && <span>({opt.count})</span>}
-                      {isSelected && <span aria-hidden="true">✓</span>}
-                    </span>
-                  </button>
+                  <div key={opt.key}>
+                    {showGroupHeader && (
+                      <div
+                        class={`px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400 ${
+                          idx > 0 ? 'mt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70' : ''
+                        }`}
+                      >
+                        {opt.group}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      data-option-value={opt.key}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => selectOption(opt.key)}
+                      class={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left text-xs transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300 font-bold'
+                          : isActive
+                            ? 'bg-wcsNavy-150 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white font-semibold'
+                            : 'text-wcsNavy-800 dark:text-slate-200 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-800/70'
+                      }`}
+                    >
+                      <span class="truncate">{opt.label}</span>
+                      <span class="shrink-0 inline-flex items-center gap-1.5 text-[11px] opacity-75">
+                        {typeof opt.count === 'number' && <span>({opt.count})</span>}
+                        {isSelected && <span aria-hidden="true">✓</span>}
+                      </span>
+                    </button>
+                  </div>
                 );
               })
             )}

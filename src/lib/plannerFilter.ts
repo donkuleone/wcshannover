@@ -13,6 +13,7 @@ import {
   calculateHaversineKm,
   cleanRegionLabel,
   formatCityDisplayName,
+  getContinentLabel,
   normalizeKey,
   resolveContinentCode,
   resolveEventCountryCode,
@@ -592,6 +593,27 @@ function eventMatchesGlobalRadius(
  * Filtert Events anhand der Kombi-Planer-Filter (Standort + Quellen-Union, Mehrfach-Kategorien,
  * gemeinsamer Städtefilter, globaler Umkreis, Veranstalter, Suche & optional Tag).
  */
+const VALID_CONTINENT_KEYS = new Set(['eu', 'na', 'sa', 'oc', 'as', 'af']);
+
+export function parseContinentFilterKey(value: string): string | null {
+  const lower = value.trim().toLowerCase();
+  if (!lower.startsWith('continent:')) return null;
+  const code = lower.slice('continent:'.length);
+  return VALID_CONTINENT_KEYS.has(code) ? code : null;
+}
+
+export function eventMatchesCountryOrContinent(
+  ev: Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort'>,
+  filterValue: string,
+): boolean {
+  if (!filterValue || filterValue === 'all') return true;
+  const contCode = parseContinentFilterKey(filterValue);
+  if (contCode) {
+    return resolveContinentCode(getEventCountryKey(ev)) === contCode;
+  }
+  return getEventCountryKey(ev) === filterValue;
+}
+
 export function filterPlannerEvents(
   events: readonly WcsEvent[],
   state: PlannerFilterState,
@@ -605,7 +627,7 @@ export function filterPlannerEvents(
   return events.filter((ev) => {
     if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) return false;
     if (!eventMatchesCategoriesForPlanner(ev, state.categories)) return false;
-    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) return false;
+    if (!eventMatchesCountryOrContinent(ev, state.country)) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) return false;
     if (state.club !== 'all' && ev.veranstalter !== state.club) return false;
@@ -615,6 +637,46 @@ export function filterPlannerEvents(
     }
     return true;
   });
+}
+
+/**
+ * Liefert die verfügbaren Kontinente/Großregionen (nur wenn ≥ 2 Kontinente im Pool liegen)
+ * für die gruppierte Anzeige oben im Länder-Dropdown (`key: 'continent:eu'`, …).
+ */
+export function getPlannerRegionOptions(
+  events: readonly WcsEvent[],
+  state: PlannerFilterState,
+  locale: Locale = 'de',
+): PlannerCityOption[] {
+  const homeCoords = resolveHomeCityCoords(state.homeCity, events);
+  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
+  const normalizedQuery = state.search.trim().toLowerCase();
+  const map = new Map<string, PlannerCityOption>();
+  for (const ev of events) {
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) continue;
+    if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
+    if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
+    if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
+    if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
+
+    const cc = getEventCountryKey(ev);
+    const cont = resolveContinentCode(cc);
+    if (!cont) continue;
+    const key = `continent:${cont}`;
+    const existing = map.get(key);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      map.set(key, { key, label: getContinentLabel(cont, locale), count: 1 });
+    }
+  }
+  if (map.size < 2 && !parseContinentFilterKey(state.country)) {
+    return [];
+  }
+  return Array.from(map.values()).sort(
+    (a, b) => b.count - a.count || a.label.localeCompare(b.label, locale),
+  );
 }
 
 /**
@@ -669,7 +731,7 @@ export function getPlannerCityOptions(
   for (const ev of events) {
     if (!eventMatchesPlannerSources(ev, state, homeCoords, homeKey, homeCountryCode)) continue;
     if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
-    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
+    if (!eventMatchesCountryOrContinent(ev, state.country)) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, homeKey)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
     if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
@@ -711,7 +773,7 @@ export function getPlannerClubOptions(
     if (!ev.veranstalter) continue;
     if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) continue;
     if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
-    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
+    if (!eventMatchesCountryOrContinent(ev, state.country)) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
     if (normalizedQuery && !eventMatchesPlannerSearch(ev, normalizedQuery)) continue;
@@ -742,7 +804,7 @@ export function getPlannerCategoryCounts(
   for (const ev of events) {
     if (ev.wsdc || isProEvent(ev)) continue;
     if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) continue;
-    if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
+    if (!eventMatchesCountryOrContinent(ev, state.country)) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
@@ -953,10 +1015,15 @@ export function readPlannerFilterFromSearch(
     }
   }
 
-  const rawCountry = (params.get('country') || '').trim().toUpperCase();
+  const rawCountryRaw = (params.get('country') || '').trim();
+  const parsedCont = parseContinentFilterKey(rawCountryRaw);
+  const rawCountry = rawCountryRaw.toUpperCase();
   const normalizedCountry = rawCountry === 'UK' ? 'GB' : rawCountry;
-  const country =
-    normalizedCountry && /^[A-Z]{2}$/.test(normalizedCountry) ? normalizedCountry : base.country;
+  const country = parsedCont
+    ? `continent:${parsedCont}`
+    : normalizedCountry && /^[A-Z]{2}$/.test(normalizedCountry)
+      ? normalizedCountry
+      : base.country;
 
   const rawCity = (params.get('city') || '').trim();
   const city = rawCity ? normalizeKey(rawCity) : base.city;

@@ -9,6 +9,7 @@ import {
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerHomeCityOptions,
+  getPlannerRegionOptions,
   getRegionalScopeMaxKm,
   isNoKursCategories,
   readPlannerFilterFromSearch,
@@ -830,6 +831,26 @@ describe('resolveRegionalScopeForRadius', () => {
     expect(parsed.homeCity).toBe('austin');
     expect(parsed.proScope).toBe('country');
     expect(parsed.wsdcScope).toBe('continent');
+
+    const worldWsdcState: PlannerFilterState = {
+      ...DEFAULT_PLANNER_FILTER,
+      categories: [],
+      homeCity: 'austin',
+      regionalScope: 'off',
+      proScope: 'off',
+      wsdcScope: 'all',
+    };
+    expect(getPlannerRegionOptions(events, worldWsdcState, 'de').map((r) => [r.key, r.count])).toEqual([
+      ['continent:eu', 2],
+      ['continent:na', 2],
+      ['continent:oc', 1],
+    ]);
+    expect(
+      filterPlannerEvents(events, { ...worldWsdcState, country: 'continent:eu' }).map((e) => e.id),
+    ).toEqual(['wsdc-de', 'wsdc-fr']);
+    const contParsed = readPlannerFilterFromSearch('?wsdc=all&country=continent:eu');
+    expect(contParsed.country).toBe('continent:eu');
+    expect(buildPlannerFilterSearch(contParsed)).toContain('country=continent%3Aeu');
   });
 
   it('counts categories accurately in a single pass with hybrid inklParty and festival mapping', () => {

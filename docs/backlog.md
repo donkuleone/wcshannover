@@ -731,6 +731,11 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * `PlannerProScope` umfasst jetzt dieselben Stufen wie `PlannerWsdcScope` (`off | region | de | dach | eu | all`), inkl. URL-Parsing (`?pro=de|dach|eu|all`).
     * **`wcs-hannover.de`:** zeigt für Pro & WSDC `Aus | Region | DE | DACH | Europa | Alle`.
     * **`sugarpush.dance`:** zeigt für Pro & WSDC dynamische Pills ab gewähltem Standort (`homeCity`): `Aus | Region | <Land> | <Kontinent> | Alle` (z. B. `US | Nordamerika` für Austin, `AU | Ozeanien` für Sydney, `DE | Europa` für Berlin) – ohne fest verdrahtete `DE`/`DACH`-Sonderbuttons; URLs `?pro=country|continent&wsdc=country|continent` sind voll kompatibel mit `localStorage`-Standort und `.ics`-Feeds.
-  * **Umgesetzt am 27.12.2026 (Option 1):** `resolveContinentCode`/`getContinentLabel` (`src/lib/geo.ts`), `resolveHomeCityCountryCode` + `country`/`continent`-Scopes (`src/lib/plannerFilter.ts`), dynamische Pills mit Länder-Tooltip (`src/components/PlannerFilterBar.tsx`).
+  * **Umgesetzt am 27.12.2026 (Option 1 – Dynamisches Land & Kontinent + Regionen im Länder-Dropdown):**
+    * `resolveContinentCode`/`getContinentLabel` (`src/lib/geo.ts`), `resolveHomeCityCountryCode` + `country`/`continent`-Scopes (`src/lib/plannerFilter.ts`), dynamische Pills mit Länder-Tooltip (`src/components/PlannerFilterBar.tsx`).
+    * **Kontinente/Regionen oben im `#planner-country-filter`-Dropdown:** `getPlannerRegionOptions()` + `eventMatchesCountryOrContinent()` + `?country=continent:eu|na|oc|as|sa|af` (inkl. Gruppen-Überschriften in `SearchableCityCombobox.tsx` und sauberer Anzeige in `dynamicFeed.ts`). Erscheint automatisch, sobald ≥ 2 Kontinente im Pool sind – so kommen Nutzer:innen weltweit (z. B. aus den USA nach Europa oder umgekehrt) mit einem Klick auf einen anderen Kontinent, ohne die Pill-Leiste zu überladen.
+  * **Backlog-Idee *(27.12.2026)* – Mehrfachauswahl von Kontinenten/Regionen für die Reiseplanung:**
+    * *Anwendungsfall:* Für langfristige WSDC-/Festival-Reiseplanung (z. B. Timeline) sollen sich **mehrere Kontinente gleichzeitig** auswählen lassen (z. B. *„Ich lebe in den USA und möchte WSDC-Events in USA + Australien + Europa zusammen sehen“*).
+    * *Abgrenzung:* Ein eigener temporärer „Reise-Blick“-Modus/Banner (Option 3 aus den Mocks) wurde **bewusst verworfen**. Die Mehrfachauswahl (pro Layer oder im Regionen-Dropdown) bleibt als gezielter Ausbau für die Reiseplanung im Hinterkopf.
 
 

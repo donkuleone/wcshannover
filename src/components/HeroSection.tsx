@@ -378,7 +378,7 @@ export function HeroSection({
                           de: 'Kuratierter West Coast Swing Kalender für Socials, Pro-Workshops & WSDC-Festivals – mit Karte, Merkliste, Kalender-Abo und fairer Pinnwand für Tickets & Anmeldepartner. ',
                           en: 'Curated West Coast Swing calendar for socials, Pro workshops & WSDC festivals – with map, watchlist, calendar sync and a fair noticeboard for tickets & registration partners. ',
                           fr: 'Calendrier West Coast Swing organisé pour socials, workshops Pro et festivals WSDC – avec carte, favoris, abonnement calendrier et tableau d’échange équitable pour billets et partenaires. ',
-                          pl: 'Starannie prowadzony kalendarz West Coast Swing dla socialów, warsztatów Pro i festiwali WSDC – z mapą, listą obserwowanych, subskrypcją kalendarza oraz uczciwą tablicą wymiany biletów i partnerów. ',
+                          pl: 'Starannie prowadzony kalendarz West Coast Swing dla sociali, warsztatów Pro i festiwali WSDC – z mapą, listą obserwowanych, subskrypcją kalendarza oraz uczciwą tablicą wymiany biletów i partnerów. ',
                         },
                         locale,
                       )}
@@ -552,7 +552,7 @@ export function HeroSection({
                         de: 'Pro- & Trainer-Radar',
                         en: 'Pro & Teacher Radar',
                         fr: 'Radar Pros & Enseignants',
-                        pl: 'Radar Pros i instruktorów',
+                        pl: 'Radar Pro i instruktorów',
                       },
                       locale,
                     )}
@@ -665,7 +665,7 @@ export function HeroSection({
                       de: 'BPM-Zähler',
                       en: 'BPM Counter',
                       fr: 'BPM Counter',
-                      pl: 'BPM Counter',
+                      pl: 'Licznik BPM',
                     },
                     locale,
                   )}

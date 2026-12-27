@@ -1479,7 +1479,7 @@ function generateEventDetailPages(): Plugin {
               planer: {
                 title: 'Planer West Coast Swing – Sugar Push',
                 description:
-                  'Oś czasu i sprawdzanie kolizji weekendów dla festiwali WSDC, warsztatów Pro i socialów w Europie.',
+                  'Oś czasu i sprawdzanie kolizji weekendów dla festiwali WSDC, warsztatów Pro i sociali w Europie.',
                 ogLocale: 'pl_PL',
                 ogImage: `${baseOrigin}/og/pl.png`,
               },
@@ -1519,14 +1519,14 @@ function generateEventDetailPages(): Plugin {
                 ogImage: `${baseOrigin}/og/pl.png`,
               },
               pros: {
-                title: 'Pros i instruktorzy WCS – Sugar Push',
+                title: 'Pro i instruktorzy WCS – Sugar Push',
                 description:
                   'Warsztaty Pro, intensives oraz profile instruktorów West Coast Swing w Europie.',
                 ogLocale: 'pl_PL',
                 ogImage: `${baseOrigin}/og/pl.png`,
               },
               bpm: {
-                title: 'BPM Counter WCS – Sugar Push',
+                title: 'Licznik BPM WCS – Sugar Push',
                 description:
                   'Licznik BPM Tap Tempo i wskazówki muzyczne do West Coast Swing.',
                 ogLocale: 'pl_PL',

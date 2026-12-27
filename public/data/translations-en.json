@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:25:35.585Z",
-  "count": 752,
+  "generatedAt": "2026-12-27T10:54:34.600Z",
+  "count": 754,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2871,6 +2871,10 @@
       "beschreibung": "First West Coast Swing practice & social party following the 8-week beginner course at Kalifornia Dance Studio in Bydgoszcz (ul. Fordońska 12). A relaxed space to try out your first patterns on the dance floor.",
       "preis": "Included in the course fee"
     },
+    "pl-sonstiges-poznan-wcs-probna-20270110": {
+      "beschreibung": "One-off West Coast Swing trial class from scratch in Poznań (os. Oświecenia 59, Poznań Westie Team). Taught by Grzegorz W.; an ideal opportunity to learn the basics in a small group before joining a regular course.",
+      "preis": "50 zł / person"
+    },
     "pl-sonstiges-poznan-wcs-probna-20270124": {
       "beschreibung": "West Coast Swing trial lesson in an intimate group setting at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. Over an hour and a half, learn basic patterns and see if this style suits you – no partner and no prior experience needed.",
       "preis": "50 PLN"
@@ -2905,6 +2909,10 @@
     "pl-workshop-szczecin-kimama-starter-20270116": {
       "beschreibung": "Intensive beginner West Coast Swing weekend (January 16–17, 2027) at Kimama Dance Studio in Szczecin (CH Nowy Turzyn, al. Bohaterów Warszawy 40). Taught by Gosia and Artur; MultiSport, FitProfit, Medicover, and PZU Sport cards accepted.",
       "preis": "40 zł / entry (80 zł for 3h) / MultiSport"
+    },
+    "pl-workshop-wroclaw-nolimits-levelup-20270109": {
+      "beschreibung": "Saturday intensive West Coast Swing LEVEL UP workshop (P1 level, January 9, 2027, 13:30–17:20) at No Limits Dance School in Wrocław (ul. Tęczowa 25, Room 4). Taught by Anna Sikora and Damian Trepka.",
+      "preis": "According to No Limits price list"
     },
     "pt-social-lissabon-chiado-party-20270105": {
       "beschreibung": "New Year kickoff party by West Coast Swing Portugal in Lisbon's central Chiado district: From 7:15 PM to 8:30 PM, there is a free taster class with no prior experience or fixed partner required, followed by two hours of open WCS social dancing until 10:30 PM. Admission €8 directly at the door (cash, card, or MBWay) – also ideal for Westie travelers in Lisbon.",

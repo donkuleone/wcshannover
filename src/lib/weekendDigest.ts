@@ -1,7 +1,7 @@
 import { ACTIVE_BRAND, type BrandConfig } from '../brands/index.ts';
 import { eventOccursOnDate } from './filter.ts';
 import { cleanRegionLabel, formatCityDisplayName } from './geo.ts';
-import type { Locale } from './i18n.ts';
+import { getMonthShortNames, getWeekdayShortNames, pickPublic, type Locale, type PublicLocale } from './i18n.ts';
 import { getCityLandingPath } from './landingPages.ts';
 import { getEventDetailUrl } from './seo.ts';
 import type { WcsEvent } from './types.ts';
@@ -59,12 +59,12 @@ export interface DigestSelection {
 export interface SelectDigestOptions {
   maxItems?: number;
   partiesOnly?: boolean;
-  locale?: Locale;
+  locale?: PublicLocale;
   brand?: BrandConfig;
 }
 
 export interface FormatDigestMeta {
-  locale: Locale;
+  locale: PublicLocale;
   brand?: BrandConfig;
   footerUrl: string;
   /** Area label shown in the header, e.g. "Hannover & Region" or "Berlin & Area". */
@@ -188,26 +188,44 @@ function enumerateIsoDates(startIso: string, endIso: string): string[] {
   return dates;
 }
 
-export function formatDayHeading(iso: string, locale: Locale): string {
+const WEEKDAYS_LONG_FR = [
+  'Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi',
+] as const;
+const WEEKDAYS_LONG_PL = [
+  'Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota',
+] as const;
+
+export function formatDayHeading(iso: string, locale: PublicLocale): string {
   const d = parseIsoDateLocal(iso);
   if (locale === 'en') {
     return `${WEEKDAYS_LONG_EN[d.getDay()]}, ${MONTHS_SHORT_EN[d.getMonth()]} ${d.getDate()}`;
   }
+  if (locale === 'fr') {
+    return `${WEEKDAYS_LONG_FR[d.getDay()]} ${d.getDate()} ${getMonthShortNames('fr')[d.getMonth()]}`;
+  }
+  if (locale === 'pl') {
+    return `${WEEKDAYS_LONG_PL[d.getDay()]}, ${d.getDate()} ${getMonthShortNames('pl')[d.getMonth()]}`;
+  }
   return `${WEEKDAYS_LONG_DE[d.getDay()]}, ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.`;
 }
 
-export function formatWindowRangeLabel(window: DigestWindow, locale: Locale): string {
+export function formatWindowRangeLabel(window: DigestWindow, locale: PublicLocale): string {
   const start = parseIsoDateLocal(window.startIso);
   const end = parseIsoDateLocal(window.endIso);
+  const wdNames = getWeekdayShortNames(locale);
+  const monNames = getMonthShortNames(locale);
   if (window.startIso === window.endIso) {
-    return locale === 'en'
-      ? `${WEEKDAYS_SHORT_EN[start.getDay()]} ${MONTHS_SHORT_EN[start.getMonth()]} ${start.getDate()}`
-      : `${WEEKDAYS_SHORT_DE[start.getDay()]} ${pad2(start.getDate())}.${pad2(start.getMonth() + 1)}.`;
+    return locale === 'de'
+      ? `${WEEKDAYS_SHORT_DE[start.getDay()]} ${pad2(start.getDate())}.${pad2(start.getMonth() + 1)}.`
+      : `${wdNames[start.getDay()]} ${start.getDate()} ${monNames[start.getMonth()]}`;
+  }
+  if (locale === 'de') {
+    return `${WEEKDAYS_SHORT_DE[start.getDay()]} ${pad2(start.getDate())}.${pad2(start.getMonth() + 1)}. – ${WEEKDAYS_SHORT_DE[end.getDay()]} ${pad2(end.getDate())}.${pad2(end.getMonth() + 1)}.`;
   }
   if (locale === 'en') {
     return `${WEEKDAYS_SHORT_EN[start.getDay()]} ${MONTHS_SHORT_EN[start.getMonth()]} ${start.getDate()} – ${WEEKDAYS_SHORT_EN[end.getDay()]} ${MONTHS_SHORT_EN[end.getMonth()]} ${end.getDate()}`;
   }
-  return `${WEEKDAYS_SHORT_DE[start.getDay()]} ${pad2(start.getDate())}.${pad2(start.getMonth() + 1)}. – ${WEEKDAYS_SHORT_DE[end.getDay()]} ${pad2(end.getDate())}.${pad2(end.getMonth() + 1)}.`;
+  return `${wdNames[start.getDay()]} ${start.getDate()} ${monNames[start.getMonth()]} – ${wdNames[end.getDay()]} ${end.getDate()} ${monNames[end.getMonth()]}`;
 }
 
 function extractStartTime(uhrzeit: string): string {
@@ -235,36 +253,45 @@ function formatPlaceLabel(ev: WcsEvent): string {
   return venueRaw.split(',')[0]?.trim() || '';
 }
 
-function resolveCompactTag(ev: WcsEvent, locale: Locale): string {
+function resolveCompactTag(ev: WcsEvent, locale: PublicLocale): string {
   const status = String(ev.ticketStatus || '')
     .trim()
     .toLowerCase();
   if (status.includes('abgesagt') || status.includes('cancel')) {
-    return locale === 'en' ? 'Cancelled' : 'Abgesagt';
+    return pickPublic(
+      { de: 'Abgesagt', en: 'Cancelled', fr: 'Annulé', pl: 'Odwołane' },
+      locale,
+    );
   }
   if (status.includes('ausverkauft') || status.includes('sold out')) {
-    return locale === 'en' ? 'Sold out' : 'Ausverkauft';
+    return pickPublic(
+      { de: 'Ausverkauft', en: 'Sold out', fr: 'Complet', pl: 'Wyprzedane' },
+      locale,
+    );
   }
   if (ev.wsdc) return 'WSDC';
   if (ev.pro) return 'Pro';
   if (status.includes('abendkasse') || status.includes('door')) {
-    return locale === 'en' ? 'Door tickets' : 'Abendkasse';
+    return pickPublic(
+      { de: 'Abendkasse', en: 'Door tickets', fr: 'Billets sur place', pl: 'Bilety na miejscu' },
+      locale,
+    );
   }
   return '';
 }
 
-function buildMultiDaySpanLabel(ev: WcsEvent, locale: Locale): string {
+function buildMultiDaySpanLabel(ev: WcsEvent, locale: PublicLocale): string {
   if (ev.wiederholung) return '';
   if (!ev.datum || !ev.endDatum || ev.endDatum <= ev.datum) return '';
   const start = parseIsoDateLocal(ev.datum);
   const end = parseIsoDateLocal(ev.endDatum);
-  const names = locale === 'en' ? WEEKDAYS_SHORT_EN : WEEKDAYS_SHORT_DE;
+  const names = getWeekdayShortNames(locale);
   const startDay = names[start.getDay()];
   const endDay = names[end.getDay()];
   return startDay && endDay ? `${startDay}–${endDay}` : '';
 }
 
-function resolveEventUrl(ev: WcsEvent, locale: Locale, brand: BrandConfig): string | null {
+function resolveEventUrl(ev: WcsEvent, locale: PublicLocale, brand: BrandConfig): string | null {
   const detailUrl = getEventDetailUrl(ev, locale, brand);
   if (detailUrl) return detailUrl;
   const external = (ev.website || ev.anmeldung || ev.quelle || '').trim();
@@ -389,12 +416,21 @@ export function selectDigestEvents(
  */
 export function buildDigestFooterUrl(
   brand: BrandConfig,
-  locale: Locale,
+  locale: PublicLocale,
   options: { city?: string; currentUrl?: string; savedIds?: readonly string[] } = {},
 ): string {
   const base = brand.canonicalUrl.replace(/\/$/, '');
   if (options.savedIds && options.savedIds.length > 0) {
-    const plannerPath = brand.id === 'sugarpush' && locale === 'de' ? '/de/planer/' : '/planer/';
+    const plannerPath =
+      brand.id === 'sugarpush'
+        ? locale === 'de'
+          ? '/de/planer/'
+          : locale === 'fr'
+            ? '/fr/planificateur/'
+            : locale === 'pl'
+              ? '/pl/planer/'
+              : '/planer/'
+        : '/planer/';
     const uniqueIds = Array.from(
       new Set(options.savedIds.map((id) => id.trim()).filter(Boolean)),
     ).slice(0, 120);
@@ -404,13 +440,17 @@ export function buildDigestFooterUrl(
   }
   const city = (options.city || '').trim().toLowerCase();
   if (city && city !== 'all') {
-    return `${base}${getCityLandingPath(city, locale, brand)}`;
+    const landingLocale: Locale = locale === 'de' ? 'de' : 'en';
+    return `${base}${getCityLandingPath(city, landingLocale, brand)}`;
   }
   if (options.currentUrl && /^https?:\/\//i.test(options.currentUrl)) {
     return options.currentUrl;
   }
   if (brand.id === 'sugarpush') {
-    return locale === 'de' ? `${base}/de/` : `${base}/`;
+    if (locale === 'de') return `${base}/de/`;
+    if (locale === 'fr') return `${base}/fr/`;
+    if (locale === 'pl') return `${base}/pl/`;
+    return `${base}/`;
   }
   return locale === 'en' ? `${base}/en/` : `${base}/`;
 }
@@ -426,7 +466,7 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
     footerUrl,
     includeEventLinks = false,
     isWatchlist = false,
-    introLine,
+    introLine = '',
   } = meta;
   const area = (meta.areaLabel || '').trim();
   const areaSuffix = area ? ` – ${area}` : '';
@@ -434,28 +474,64 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
 
   const count = selection.totalCount;
   const title = isWatchlist
-    ? locale === 'en'
-      ? `⭐ *My WCS Plan* (${count} event${count === 1 ? '' : 's'})`
-      : `⭐ *Mein WCS-Plan* (${count} Termin${count === 1 ? '' : 'e'})`
+    ? pickPublic(
+        {
+          de: `⭐ *Mein WCS-Plan* (${count} Termin${count === 1 ? '' : 'e'})`,
+          en: `⭐ *My WCS Plan* (${count} event${count === 1 ? '' : 's'})`,
+          fr: `⭐ *Mon programme WCS* (${count} événement${count === 1 ? '' : 's'})`,
+          pl: `⭐ *Mój plan WCS* (${count})`,
+        },
+        locale,
+      )
     : selection.window.mode === 'weekend'
-      ? locale === 'en'
-        ? `🕺 *WCS Weekend${areaSuffix}* (${rangeLabel})`
-        : `🕺 *WCS Wochenende${areaSuffix}* (${rangeLabel})`
+      ? pickPublic(
+          {
+            de: `🕺 *WCS Wochenende${areaSuffix}* (${rangeLabel})`,
+            en: `🕺 *WCS Weekend${areaSuffix}* (${rangeLabel})`,
+            fr: `🕺 *Week-end WCS${areaSuffix}* (${rangeLabel})`,
+            pl: `🕺 *Weekend WCS${areaSuffix}* (${rangeLabel})`,
+          },
+          locale,
+        )
       : selection.window.mode === 'next14days'
-        ? locale === 'en'
-          ? `🕺 *WCS Next 14 Days${areaSuffix}* (${rangeLabel})`
-          : `🕺 *WCS in den nächsten 14 Tagen${areaSuffix}* (${rangeLabel})`
+        ? pickPublic(
+            {
+              de: `🕺 *WCS in den nächsten 14 Tagen${areaSuffix}* (${rangeLabel})`,
+              en: `🕺 *WCS Next 14 Days${areaSuffix}* (${rangeLabel})`,
+              fr: `🕺 *WCS – 14 prochains jours${areaSuffix}* (${rangeLabel})`,
+              pl: `🕺 *WCS – najbliższe 14 dni${areaSuffix}* (${rangeLabel})`,
+            },
+            locale,
+          )
         : selection.window.mode === 'next30days'
-          ? locale === 'en'
-            ? `🕺 *WCS Next 30 Days${areaSuffix}* (${rangeLabel})`
-            : `🕺 *WCS in den nächsten 30 Tagen${areaSuffix}* (${rangeLabel})`
+          ? pickPublic(
+              {
+                de: `🕺 *WCS in den nächsten 30 Tagen${areaSuffix}* (${rangeLabel})`,
+                en: `🕺 *WCS Next 30 Days${areaSuffix}* (${rangeLabel})`,
+                fr: `🕺 *WCS – 30 prochains jours${areaSuffix}* (${rangeLabel})`,
+                pl: `🕺 *WCS – najbliższe 30 dni${areaSuffix}* (${rangeLabel})`,
+              },
+              locale,
+            )
           : selection.window.mode === 'all'
-            ? locale === 'en'
-              ? `🕺 *Upcoming WCS Events${areaSuffix}*`
-              : `🕺 *Kommende WCS-Termine${areaSuffix}*`
-            : locale === 'en'
-              ? `🕺 *WCS Next 7 Days${areaSuffix}* (${rangeLabel})`
-              : `🕺 *WCS in den nächsten 7 Tagen${areaSuffix}* (${rangeLabel})`;
+            ? pickPublic(
+                {
+                  de: `🕺 *Kommende WCS-Termine${areaSuffix}*`,
+                  en: `🕺 *Upcoming WCS Events${areaSuffix}*`,
+                  fr: `🕺 *Prochains événements WCS${areaSuffix}*`,
+                  pl: `🕺 *Nadchodzące wydarzenia WCS${areaSuffix}*`,
+                },
+                locale,
+              )
+            : pickPublic(
+                {
+                  de: `🕺 *WCS in den nächsten 7 Tagen${areaSuffix}* (${rangeLabel})`,
+                  en: `🕺 *WCS Next 7 Days${areaSuffix}* (${rangeLabel})`,
+                  fr: `🕺 *WCS – 7 prochains jours${areaSuffix}* (${rangeLabel})`,
+                  pl: `🕺 *WCS – najbliższe 7 dni${areaSuffix}* (${rangeLabel})`,
+                },
+                locale,
+              );
 
   const lines: string[] = [];
   const trimmedIntro = (introLine || '').trim();
@@ -481,21 +557,39 @@ export function formatWhatsAppDigest(selection: DigestSelection, meta: FormatDig
 
   if (selection.omittedCount > 0) {
     lines.push(
-      locale === 'en'
-        ? `… and ${selection.omittedCount} more event${selection.omittedCount === 1 ? '' : 's'} in the calendar.`
-        : `… und ${selection.omittedCount} weitere${selection.omittedCount === 1 ? 'r Termin' : ' Termine'} im Kalender.`,
+      pickPublic(
+        {
+          de: `… und ${selection.omittedCount} weitere${selection.omittedCount === 1 ? 'r Termin' : ' Termine'} im Kalender.`,
+          en: `… and ${selection.omittedCount} more event${selection.omittedCount === 1 ? '' : 's'} in the calendar.`,
+          fr: `… et ${selection.omittedCount} autre(s) événement(s) dans le calendrier.`,
+          pl: `… i jeszcze ${selection.omittedCount} wydarzeń w kalendarzu.`,
+        },
+        locale,
+      ),
     );
     lines.push('');
   }
 
   lines.push(
     isWatchlist
-      ? locale === 'en'
-        ? '📌 Open plan, copy to yours & export .ics:'
-        : '📌 Plan öffnen, übernehmen & als .ics exportieren:'
-      : locale === 'en'
-        ? '📍 Full details, map & calendar export:'
-        : '📍 Alle Details, Karte & Kalender-Export:',
+      ? pickPublic(
+          {
+            de: '📌 Plan öffnen, übernehmen & als .ics exportieren:',
+            en: '📌 Open plan, copy to yours & export .ics:',
+            fr: '📌 Ouvrir le programme, copier & exporter en .ics :',
+            pl: '📌 Otwórz plan, skopiuj i eksportuj .ics:',
+          },
+          locale,
+        )
+      : pickPublic(
+          {
+            de: '📍 Alle Details, Karte & Kalender-Export:',
+            en: '📍 Full details, map & calendar export:',
+            fr: '📍 Détails, carte & export calendrier :',
+            pl: '📍 Szczegóły, mapa i eksport do kalendarza:',
+          },
+          locale,
+        ),
   );
   lines.push(footerUrl);
 
@@ -516,12 +610,26 @@ const CATEGORY_LABEL_EN: Record<string, string> = {
   sonstiges: 'Other',
 };
 
+const CATEGORY_LABEL_FR: Record<string, string> = {
+  party: 'Soirées',
+  kurs: 'Cours',
+  workshop: 'Stages',
+  sonstiges: 'Autre',
+};
+
+const CATEGORY_LABEL_PL: Record<string, string> = {
+  party: 'Imprezy',
+  kurs: 'Kursy',
+  workshop: 'Warsztaty',
+  sonstiges: 'Inne',
+};
+
 /**
  * Builds a calm 1-line description of the active page filter for the digest modal header.
  */
 export function formatDigestFilterSummary(
   categories: readonly string[],
-  locale: Locale,
+  locale: PublicLocale,
   options: { areaLabel?: string } = {},
 ): string {
   const parts: string[] = [];
@@ -532,11 +640,38 @@ export function formatDigestFilterSummary(
     categories.includes('sonstiges');
 
   if (categories.length === 0) {
-    parts.push(locale === 'en' ? 'All categories' : 'Alle Kategorien');
+    parts.push(
+      pickPublic(
+        {
+          de: 'Alle Kategorien',
+          en: 'All categories',
+          fr: 'Toutes catégories',
+          pl: 'Wszystkie kategorie',
+        },
+        locale,
+      ),
+    );
   } else if (isNoKurs) {
-    parts.push(locale === 'en' ? 'No classes' : 'Ohne Kurse');
+    parts.push(
+      pickPublic(
+        {
+          de: 'Ohne Kurse',
+          en: 'No classes',
+          fr: 'Sans cours',
+          pl: 'Bez kursów',
+        },
+        locale,
+      ),
+    );
   } else {
-    const labels = locale === 'en' ? CATEGORY_LABEL_EN : CATEGORY_LABEL_DE;
+    const labels =
+      locale === 'fr'
+        ? CATEGORY_LABEL_FR
+        : locale === 'pl'
+          ? CATEGORY_LABEL_PL
+          : locale === 'en'
+            ? CATEGORY_LABEL_EN
+            : CATEGORY_LABEL_DE;
     parts.push(categories.map((c) => labels[c] || c).join(', '));
   }
 

@@ -8,11 +8,13 @@ import {
 } from './filter.ts';
 import { resolveEventCountryCode } from './geo.ts';
 import {
-  MONTH_NAMES,
-  MONTH_SHORT,
-  WEEKDAY_SHORT,
   getCountryName,
+  getMonthNames,
+  getMonthShortNames,
+  getWeekdayShortNames,
+  pickPublic,
   type Locale,
+  type PublicLocale,
 } from './i18n.ts';
 import { getCleanCityName } from './travel.ts';
 import type { WcsEvent, WsdcRegion } from './types.ts';
@@ -514,34 +516,36 @@ export function detectTimelineConflicts(
  */
 export function formatTimelineDateBadge(
   ev: Pick<WcsEvent, 'datum' | 'endDatum'>,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): TimelineDateBadge {
   const start = parseIsoUtc(ev.datum);
   if (!start) return { dateText: ev.datum || '—', weekdayText: '' };
 
   const sd = String(start.getUTCDate()).padStart(2, '0');
   const sm = String(start.getUTCMonth() + 1).padStart(2, '0');
-  const sDay = WEEKDAY_SHORT[locale][start.getUTCDay()];
-  const sMonEn = MONTH_SHORT.en[start.getUTCMonth()] ?? sm;
+  const weekdays = getWeekdayShortNames(locale);
+  const monthsShort = getMonthShortNames(locale);
+  const sDay = weekdays[start.getUTCDay()];
+  const sMon = monthsShort[start.getUTCMonth()] ?? sm;
 
   if (ev.endDatum && ev.endDatum > ev.datum) {
     const end = parseIsoUtc(ev.endDatum);
     if (end) {
       const ed = String(end.getUTCDate()).padStart(2, '0');
       const em = String(end.getUTCMonth() + 1).padStart(2, '0');
-      const eDay = WEEKDAY_SHORT[locale][end.getUTCDay()];
-      const eMonEn = MONTH_SHORT.en[end.getUTCMonth()] ?? em;
+      const eDay = weekdays[end.getUTCDay()];
+      const eMon = monthsShort[end.getUTCMonth()] ?? em;
       const sameMonth =
         start.getUTCMonth() === end.getUTCMonth() &&
         start.getUTCFullYear() === end.getUTCFullYear();
       const dateText =
-        locale === 'en'
+        locale === 'de'
           ? sameMonth
-            ? `${start.getUTCDate()}–${end.getUTCDate()} ${sMonEn}`
-            : `${start.getUTCDate()} ${sMonEn}–${end.getUTCDate()} ${eMonEn}`
-          : sameMonth
             ? `${sd}.–${ed}.${sm}.`
-            : `${sd}.${sm}.–${ed}.${em}.`;
+            : `${sd}.${sm}.–${ed}.${em}.`
+          : sameMonth
+            ? `${start.getUTCDate()}–${end.getUTCDate()} ${sMon}`
+            : `${start.getUTCDate()} ${sMon}–${end.getUTCDate()} ${eMon}`;
       return {
         dateText,
         weekdayText: `${sDay}–${eDay}`,
@@ -550,7 +554,7 @@ export function formatTimelineDateBadge(
   }
 
   return {
-    dateText: locale === 'en' ? `${start.getUTCDate()} ${sMonEn}` : `${sd}.${sm}.`,
+    dateText: locale === 'de' ? `${sd}.${sm}.` : `${start.getUTCDate()} ${sMon}`,
     weekdayText: sDay,
   };
 }
@@ -632,7 +636,7 @@ function expandMonthlyOccurrences(
   ev: WcsEvent,
   todayIso: string,
   horizonMonths: number,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): TimelineOccurrence[] {
   const minIso =
     isIsoDate(ev.datum) && (!todayIso || ev.datum > todayIso) ? ev.datum : todayIso || ev.datum;
@@ -658,7 +662,10 @@ function expandMonthlyOccurrences(
         instanceKey: `${ev.id}@${iso}`,
         event: { ...ev, datum: iso, endDatum: '', wiederholung: '' },
         sourceEvent: ev,
-        occurrenceLabel: locale === 'en' ? 'Monthly' : 'Monatlich',
+        occurrenceLabel: pickPublic(
+          { de: 'Monatlich', en: 'Monthly', fr: 'Mensuel', pl: 'Co miesiąc' },
+          locale,
+        ),
       });
     }
   }
@@ -668,7 +675,7 @@ function expandMonthlyOccurrences(
 function expandBoundedWeeklyOccurrences(
   ev: WcsEvent,
   todayIso: string,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): TimelineOccurrence[] {
   if (!isIsoDate(ev.datum) || !isIsoDate(ev.endDatum) || ev.endDatum < ev.datum) {
     return [];
@@ -705,9 +712,15 @@ function expandBoundedWeeklyOccurrences(
       sourceEvent: ev,
       occurrenceLabel:
         totalCount > 1
-          ? locale === 'en'
-            ? `Session ${i + 1}/${totalCount}`
-            : `Termin ${i + 1}/${totalCount}`
+          ? pickPublic(
+              {
+                de: `Termin ${i + 1}/${totalCount}`,
+                en: `Session ${i + 1}/${totalCount}`,
+                fr: `Séance ${i + 1}/${totalCount}`,
+                pl: `Zajęcia ${i + 1}/${totalCount}`,
+              },
+              locale,
+            )
           : undefined,
     });
   }
@@ -718,7 +731,7 @@ function expandUnboundedWeeklyOccurrences(
   ev: WcsEvent,
   todayIso: string,
   horizonMonths: number,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): TimelineOccurrence[] {
   const minIso =
     isIsoDate(ev.datum) && (!todayIso || ev.datum > todayIso) ? ev.datum : todayIso || ev.datum;
@@ -739,7 +752,10 @@ function expandUnboundedWeeklyOccurrences(
         instanceKey: `${ev.id}@${iso}`,
         event: { ...ev, datum: iso, endDatum: '', wiederholung: '' },
         sourceEvent: ev,
-        occurrenceLabel: locale === 'en' ? 'Weekly' : 'Wöchentlich',
+        occurrenceLabel: pickPublic(
+          { de: 'Wöchentlich', en: 'Weekly', fr: 'Hebdomadaire', pl: 'Co tydzień' },
+          locale,
+        ),
       });
     }
   }
@@ -766,7 +782,7 @@ export function prepareTimelineEvents(
     todayIso?: string;
     monthlyHorizonMonths?: number;
     weeklyHorizonMonths?: number;
-    locale?: Locale;
+    locale?: PublicLocale;
   },
 ): {
   items: TimelineOccurrence[];
@@ -872,7 +888,7 @@ function isTimelineOccurrence(entry: WcsEvent | TimelineOccurrence): entry is Ti
  */
 export function groupTimelineEventsByMonth(
   entries: readonly (WcsEvent | TimelineOccurrence)[],
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): TimelineMonthGroup[] {
   const occurrences: TimelineOccurrence[] = entries.map((entry) =>
     isTimelineOccurrence(entry)
@@ -900,8 +916,8 @@ export function groupTimelineEventsByMonth(
         monthKey,
         year,
         monthIndex,
-        label: `${MONTH_NAMES[locale][monthIndex] ?? match[2]} ${year}`,
-        shortLabel: `${MONTH_SHORT[locale][monthIndex] ?? match[2]} ${String(year).slice(-2)}`,
+        label: `${getMonthNames(locale)[monthIndex] ?? match[2]} ${year}`,
+        shortLabel: `${getMonthShortNames(locale)[monthIndex] ?? match[2]} ${String(year).slice(-2)}`,
         items: [],
         regionalCount: 0,
         wsdcCount: 0,
@@ -921,7 +937,7 @@ export function groupTimelineEventsByMonth(
       occurrenceLabel: occ.occurrenceLabel,
       countryCode,
       countryFlag: getCountryFlag(countryCode),
-      countryName: getCountryName(countryCode, locale),
+      countryName: getCountryName(countryCode, locale === 'de' ? 'de' : 'en'),
       city: getCleanCityName(ev),
       dateBadge: formatTimelineDateBadge(ev, locale),
       conflict,

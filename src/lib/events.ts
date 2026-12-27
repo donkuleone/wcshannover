@@ -6,7 +6,7 @@ import {
   isCoordPlausibleForRegion,
   normalizeKey,
 } from './geo.ts';
-import { MONTH_SHORT, WEEKDAY_SHORT_DOT, type Locale } from './i18n.ts';
+import { getMonthShortNames, getWeekdayShortNames, pickPublic, type Locale, type PublicLocale } from './i18n.ts';
 import type {
   EventCategory,
   EventLinks,
@@ -65,34 +65,72 @@ export function getEventLinks(
  * Bei Vereins-Mitgliedschafts-/Aufnahmeantrags-Links „Mitgliedschaft“ / „Membership“,
  * bei Probetraining-/Schnupper-Links „Probetraining“ / „Trial class“, sonst „Anmeldung“ / „Register“.
  */
-export function getRegistrationLinkLabel(url: string, locale: Locale = 'de'): string {
+export function getRegistrationLinkLabel(url: string, locale: PublicLocale = 'de'): string {
   const normalized = String(url || '').trim().toLowerCase();
-  if (!normalized) return locale === 'en' ? 'Register' : 'Anmeldung';
+  if (!normalized) {
+    return pickPublic(
+      { de: 'Anmeldung', en: 'Register', fr: 'Inscription', pl: 'Zapisy' },
+      locale,
+    );
+  }
   if (
     /(mitglied|beitritt|aufnahmeantrag|aufnahme-antrag|membership|vereinsbeitritt)/i.test(
       normalized,
     )
   ) {
-    return locale === 'en' ? 'Membership' : 'Mitgliedschaft';
+    return pickPublic(
+      { de: 'Mitgliedschaft', en: 'Membership', fr: 'Adhésion', pl: 'Członkostwo' },
+      locale,
+    );
   }
   if (/(probetraining|schnupperstunde|probestunde)/i.test(normalized)) {
-    return locale === 'en' ? 'Trial class' : 'Probetraining';
+    return pickPublic(
+      { de: 'Probetraining', en: 'Trial class', fr: 'Cours d’essai', pl: 'Zajęcia próbne' },
+      locale,
+    );
   }
-  return locale === 'en' ? 'Register' : 'Anmeldung';
+  return pickPublic(
+    { de: 'Anmeldung', en: 'Register', fr: 'Inscription', pl: 'Zapisy' },
+    locale,
+  );
 }
 
-function deriveMembershipSourceLabel(url: string, locale: Locale = 'de'): string {
+function deriveMembershipSourceLabel(url: string, locale: PublicLocale = 'de'): string {
   const lower = url.toLowerCase();
-  if (/satzung/.test(lower)) return locale === 'en' ? 'Bylaws (DE)' : 'Satzung';
+  if (/satzung/.test(lower)) {
+    return pickPublic(
+      { de: 'Satzung', en: 'Bylaws (DE)', fr: 'Statuts (DE)', pl: 'Statut (DE)' },
+      locale,
+    );
+  }
   if (/beitragsordnung|beitraege|beitrag/.test(lower)) {
-    return locale === 'en' ? 'Fee schedule (DE)' : 'Beitragsordnung';
+    return pickPublic(
+      { de: 'Beitragsordnung', en: 'Fee schedule (DE)', fr: 'Barème des cotisations (DE)', pl: 'Tabela opłat (DE)' },
+      locale,
+    );
   }
-  if (/agb|geschaeftsbedingung/.test(lower)) return locale === 'en' ? 'Terms (DE)' : 'AGB';
-  if (/preis|tarif/.test(lower)) return locale === 'en' ? 'Pricing & Fees' : 'Preise & Tarife';
+  if (/agb|geschaeftsbedingung/.test(lower)) {
+    return pickPublic(
+      { de: 'AGB', en: 'Terms (DE)', fr: 'CGV (DE)', pl: 'Regulamin (DE)' },
+      locale,
+    );
+  }
+  if (/preis|tarif/.test(lower)) {
+    return pickPublic(
+      { de: 'Preise & Tarife', en: 'Pricing & Fees', fr: 'Tarifs', pl: 'Ceny i opłaty' },
+      locale,
+    );
+  }
   if (/aufnahme|beitritt|mitglied/.test(lower)) {
-    return locale === 'en' ? 'Membership info' : 'Mitgliedschafts-Infos';
+    return pickPublic(
+      { de: 'Mitgliedschafts-Infos', en: 'Membership info', fr: 'Infos d’adhésion', pl: 'Informacje o członkostwie' },
+      locale,
+    );
   }
-  return locale === 'en' ? 'Fees & Info' : 'Tarife & Infos';
+  return pickPublic(
+    { de: 'Tarife & Infos', en: 'Fees & Info', fr: 'Tarifs et infos', pl: 'Opłaty i informacje' },
+    locale,
+  );
 }
 
 /**
@@ -196,15 +234,26 @@ export function parseEventEndDate(startIso: string, uhrzeitStr: string): string 
   return candidate > startIso ? candidate : '';
 }
 
-export function formatDateDe(isoDate: string, locale: Locale = 'de'): string {
-  if (!isoDate) return locale === 'en' ? 'Ongoing / regular' : 'Laufend / regelmäßig';
+export function formatDateDe(isoDate: string, locale: PublicLocale = 'de'): string {
+  if (!isoDate) {
+    return pickPublic(
+      {
+        de: 'Laufend / regelmäßig',
+        en: 'Ongoing / regular',
+        fr: 'En continu / régulier',
+        pl: 'Regularnie / cyklicznie',
+      },
+      locale,
+    );
+  }
   const parts = isoDate.split('-').map(Number);
   if (parts.length !== 3) return isoDate;
   const d = new Date(parts[0], parts[1] - 1, parts[2]);
   if (Number.isNaN(d.getTime())) return isoDate;
-  const weekday = WEEKDAY_SHORT_DOT[locale][d.getDay()];
-  if (locale === 'en') {
-    const mon = MONTH_SHORT.en[parts[1] - 1] ?? pad2(parts[1]);
+  const rawWd = getWeekdayShortNames(locale)[d.getDay()];
+  const weekday = locale === 'de' ? `${rawWd}.` : rawWd;
+  if (locale !== 'de') {
+    const mon = getMonthShortNames(locale)[parts[1] - 1] ?? pad2(parts[1]);
     return `${weekday} ${parts[2]} ${mon} ${parts[0]}`;
   }
   return `${weekday} ${pad2(parts[2])}.${pad2(parts[1])}.${parts[0]}`;
@@ -216,14 +265,15 @@ export function extractShortTime(uhrzeit: string): string {
   return `${pad2(Number(match[1]))}:${match[2]}`;
 }
 
-function formatDateShortNoYear(isoDate: string, locale: Locale = 'de'): string {
+function formatDateShortNoYear(isoDate: string, locale: PublicLocale = 'de'): string {
   const parts = isoDate.split('-').map(Number);
   if (parts.length !== 3) return isoDate;
   const d = new Date(parts[0], parts[1] - 1, parts[2]);
   if (Number.isNaN(d.getTime())) return isoDate;
-  const weekday = WEEKDAY_SHORT_DOT[locale][d.getDay()];
-  if (locale === 'en') {
-    const mon = MONTH_SHORT.en[parts[1] - 1] ?? pad2(parts[1]);
+  const rawWd = getWeekdayShortNames(locale)[d.getDay()];
+  const weekday = locale === 'de' ? `${rawWd}.` : rawWd;
+  if (locale !== 'de') {
+    const mon = getMonthShortNames(locale)[parts[1] - 1] ?? pad2(parts[1]);
     return `${weekday} ${parts[2]} ${mon}`;
   }
   return `${weekday} ${pad2(parts[2])}.${pad2(parts[1])}.`;
@@ -231,18 +281,43 @@ function formatDateShortNoYear(isoDate: string, locale: Locale = 'de'): string {
 
 export function formatEventDateDisplay(
   ev: Pick<WcsEvent, 'datum' | 'endDatum'> & Partial<Pick<WcsEvent, 'wiederholung'>>,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): string {
-  if (!ev.datum) return locale === 'en' ? 'Ongoing / regular' : 'Laufend / regelmäßig';
+  if (!ev.datum) {
+    return pickPublic(
+      {
+        de: 'Laufend / regelmäßig',
+        en: 'Ongoing / regular',
+        fr: 'En continu / régulier',
+        pl: 'Regularnie / cyklicznie',
+      },
+      locale,
+    );
+  }
   if (ev.wiederholung) {
     if (ev.endDatum && ev.endDatum > ev.datum) {
-      return locale === 'en'
-        ? `From ${formatDateDe(ev.datum, 'en')} (until ${formatDateDe(ev.endDatum, 'en')})`
-        : `Ab ${formatDateDe(ev.datum, 'de')} (bis ${formatDateDe(ev.endDatum, 'de')})`;
+      const startText = formatDateDe(ev.datum, locale);
+      const endText = formatDateDe(ev.endDatum, locale);
+      return pickPublic(
+        {
+          de: `Ab ${startText} (bis ${endText})`,
+          en: `From ${startText} (until ${endText})`,
+          fr: `À partir du ${startText} (jusqu’au ${endText})`,
+          pl: `Od ${startText} (do ${endText})`,
+        },
+        locale,
+      );
     }
-    return locale === 'en'
-      ? `From ${formatDateDe(ev.datum, 'en')} · recurring`
-      : `Ab ${formatDateDe(ev.datum, 'de')} · regelmäßig`;
+    const startText = formatDateDe(ev.datum, locale);
+    return pickPublic(
+      {
+        de: `Ab ${startText} · regelmäßig`,
+        en: `From ${startText} · recurring`,
+        fr: `À partir du ${startText} · récurrent`,
+        pl: `Od ${startText} · cyklicznie`,
+      },
+      locale,
+    );
   }
   if (ev.endDatum && ev.endDatum > ev.datum) {
     const startYear = ev.datum.slice(0, 4);

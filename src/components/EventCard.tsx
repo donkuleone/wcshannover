@@ -401,12 +401,12 @@ function CompactDescription({
                     class="font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
                   >
                     {child.titel}
-                    {child.datum ? ` (${formatEventDateDisplay(child, locale)})` : ''}
+                    {child.datum ? ` (${formatEventDateDisplay(child, getCurrentPublicLocale())})` : ''}
                   </a>
                 ) : (
                   <span class="font-semibold">
                     {child.titel}
-                    {child.datum ? ` (${formatEventDateDisplay(child, locale)})` : ''}
+                    {child.datum ? ` (${formatEventDateDisplay(child, getCurrentPublicLocale())})` : ''}
                   </span>
                 )}
               </span>
@@ -800,7 +800,7 @@ export function EventCard({
             );
           })()}
           <span class="text-xs sm:text-[13px] font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-            {formatEventDateDisplay(event, locale)}
+            {formatEventDateDisplay(event, getCurrentPublicLocale())}
             {event.uhrzeit ? ` · ${event.uhrzeit}` : ''}
           </span>
         </div>
@@ -1197,7 +1197,7 @@ export function EventCard({
                 }
                 class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
               >
-                {getRegistrationLinkLabel(links.anmeldung, locale)} ↗
+                {getRegistrationLinkLabel(links.anmeldung, getCurrentPublicLocale())} ↗
               </a>
             )}
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { getCurrentLocale, getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
+import { getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import {
   buildDigestFooterUrl,
@@ -62,7 +62,6 @@ export function WeekendDigestModal({
   onOpenVideoGuide,
   videoGuideDuration = '1:26',
 }: WeekendDigestModalProps) {
-  const locale = getCurrentLocale();
   const pubLocale = getCurrentPublicLocale();
   const hasWatchlist = watchlistEvents.length > 0;
   const resolveInitialSource = (): DigestSource =>
@@ -109,23 +108,23 @@ export function WeekendDigestModal({
     () =>
       selectDigestEvents(activeEvents, digestWindow, {
         maxItems,
-        locale,
+        locale: pubLocale,
         brand: ACTIVE_BRAND,
       }),
-    [activeEvents, digestWindow, maxItems, locale],
+    [activeEvents, digestWindow, maxItems, pubLocale],
   );
 
   const footerUrl = useMemo(
     () =>
       isWatchlistSource
-        ? buildDigestFooterUrl(ACTIVE_BRAND, locale, {
+        ? buildDigestFooterUrl(ACTIVE_BRAND, pubLocale, {
             savedIds: watchlistEvents.map((ev) => ev.id),
           })
-        : buildDigestFooterUrl(ACTIVE_BRAND, locale, {
+        : buildDigestFooterUrl(ACTIVE_BRAND, pubLocale, {
             city,
             currentUrl: typeof window !== 'undefined' ? window.location.href : undefined,
           }),
-    [isWatchlistSource, watchlistEvents, city, locale, open],
+    [isWatchlistSource, watchlistEvents, city, pubLocale, open],
   );
 
   const introLine = isWatchlistSource && includeIntroLine
@@ -143,7 +142,7 @@ export function WeekendDigestModal({
   const generatedText = useMemo(
     () =>
       formatWhatsAppDigest(selection, {
-        locale,
+        locale: pubLocale,
         brand: ACTIVE_BRAND,
         footerUrl,
         areaLabel,
@@ -151,7 +150,7 @@ export function WeekendDigestModal({
         isWatchlist: isWatchlistSource,
         introLine,
       }),
-    [selection, locale, footerUrl, areaLabel, includeEventLinks, isWatchlistSource, introLine],
+    [selection, pubLocale, footerUrl, areaLabel, includeEventLinks, isWatchlistSource, introLine],
   );
 
   const displayText = customText ?? generatedText;

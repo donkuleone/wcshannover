@@ -130,9 +130,9 @@ export function YearTimeline({
       prepareTimelineEvents(events, {
         year: 'all',
         includeRecurring: effectiveIncludeRecurring,
-        locale,
+        locale: pubLocale,
       }),
-    [events, effectiveIncludeRecurring, locale],
+    [events, effectiveIncludeRecurring, pubLocale],
   );
 
   const availableYears = useMemo(() => {
@@ -165,13 +165,13 @@ export function YearTimeline({
     return prepareTimelineEvents(events, {
       year: effectiveYear,
       includeRecurring: false,
-      locale,
+      locale: pubLocale,
     });
-  }, [allPrepared, effectiveYear, effectiveIncludeRecurring, events, locale]);
+  }, [allPrepared, effectiveYear, effectiveIncludeRecurring, events, pubLocale]);
 
   const allMonthGroups = useMemo(
-    () => groupTimelineEventsByMonth(prepared.items, locale),
-    [prepared.items, locale],
+    () => groupTimelineEventsByMonth(prepared.items, pubLocale),
+    [prepared.items, pubLocale],
   );
 
   const totalConflictCount = useMemo(
@@ -1029,7 +1029,7 @@ export function YearTimeline({
                                 }
                                 class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
                               >
-                                {getRegistrationLinkLabel(links.anmeldung, locale)} ↗
+                                {getRegistrationLinkLabel(links.anmeldung, pubLocale)} ↗
                               </a>
                             )}
 

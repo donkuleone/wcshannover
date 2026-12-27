@@ -1,6 +1,6 @@
 import { getTodayIso, isValidHttpUrl, pad2 } from './events.ts';
 import { formatCityDisplayName, isDachCountryCode, resolveEventCountryCode } from './geo.ts';
-import { MONTH_SHORT, type Locale } from './i18n.ts';
+import { MONTH_SHORT, pickPublic, type Locale, type PublicLocale } from './i18n.ts';
 import type { WcsEvent } from './types.ts';
 
 export type TicketStatusTone = 'positive' | 'warning' | 'danger' | 'neutral';
@@ -531,26 +531,50 @@ export function parseLocationDetails(raw?: string): string[] {
 /**
  * Parst einen optionalen Video-/Aftermovie-Link (`video_url`) mit passendem Label.
  */
-export function parseVideoLink(raw?: string, locale: Locale = 'de'): VideoLinkInfo | null {
+export function parseVideoLink(raw?: string, locale: PublicLocale = 'de'): VideoLinkInfo | null {
   if (!isValidHttpUrl(raw)) return null;
   const url = String(raw).trim();
   if (/(youtube\.com|youtu\.be)/i.test(url)) {
     return {
       url,
-      label: locale === 'en' ? 'Aftermovie / Video on YouTube' : 'Aftermovie / Video auf YouTube',
+      label: pickPublic(
+        {
+          de: 'Aftermovie / Video auf YouTube',
+          en: 'Aftermovie / Video on YouTube',
+          fr: 'Aftermovie / Vidéo sur YouTube',
+          pl: 'Aftermovie / Wideo na YouTube',
+        },
+        locale,
+      ),
       platform: 'youtube',
     };
   }
   if (/vimeo\.com/i.test(url)) {
     return {
       url,
-      label: locale === 'en' ? 'Event video on Vimeo' : 'Event-Video auf Vimeo',
+      label: pickPublic(
+        {
+          de: 'Event-Video auf Vimeo',
+          en: 'Event video on Vimeo',
+          fr: 'Vidéo de l’événement sur Vimeo',
+          pl: 'Wideo z wydarzenia na Vimeo',
+        },
+        locale,
+      ),
       platform: 'vimeo',
     };
   }
   return {
     url,
-    label: locale === 'en' ? 'Watch aftermovie / event video' : 'Aftermovie / Event-Video ansehen',
+    label: pickPublic(
+      {
+        de: 'Aftermovie / Event-Video ansehen',
+        en: 'Watch aftermovie / event video',
+        fr: 'Voir l’aftermovie / la vidéo',
+        pl: 'Obejrzyj aftermovie / wideo',
+      },
+      locale,
+    ),
     platform: 'other',
   };
 }

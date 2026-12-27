@@ -410,6 +410,37 @@ export const DAY_HEADERS_MON_FIRST: Record<Locale, readonly string[]> = {
   en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
 };
 
+const MONTH_NAMES_FR = [
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
+] as const;
+const MONTH_NAMES_PL = [
+  'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
+  'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień',
+] as const;
+const MONTH_SHORT_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'] as const;
+const MONTH_SHORT_PL = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'] as const;
+const WEEKDAY_SHORT_FR = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'] as const;
+const WEEKDAY_SHORT_PL = ['ndz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.'] as const;
+
+export function getMonthNames(locale: PublicLocale): readonly string[] {
+  if (locale === 'fr') return MONTH_NAMES_FR;
+  if (locale === 'pl') return MONTH_NAMES_PL;
+  return MONTH_NAMES[locale];
+}
+
+export function getMonthShortNames(locale: PublicLocale): readonly string[] {
+  if (locale === 'fr') return MONTH_SHORT_FR;
+  if (locale === 'pl') return MONTH_SHORT_PL;
+  return MONTH_SHORT[locale];
+}
+
+export function getWeekdayShortNames(locale: PublicLocale): readonly string[] {
+  if (locale === 'fr') return WEEKDAY_SHORT_FR;
+  if (locale === 'pl') return WEEKDAY_SHORT_PL;
+  return WEEKDAY_SHORT[locale];
+}
+
 const COUNTRY_NAMES_DE: Record<string, string> = {
   DE: 'Deutschland',
   AT: 'Österreich',

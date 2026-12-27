@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T06:27:12.123Z",
-  "count": 216,
+  "generatedAt": "2026-12-27T10:07:11.429Z",
+  "count": 238,
   "translations": {
     "de-kurs-aachen-tanzforum-anfaenger-jan27": {
       "beschreibung": "Seven-week beginner course at Tanzforum Aachen led by Johannes. Teaches the 5 fundamental WCS basics, leading, sense of rhythm, and relaxed social dancing to modern pop and R&B music. No prior experience needed, partner rotation in class. Public transit: Bus lines 1, 11, 21 to stop Liebigstraße or Talbot.",
@@ -948,6 +948,74 @@
     "kurs-reinbek-schaper-wcs": {
       "beschreibung": "Ongoing West Coast Swing classes at ADTV Tanzschule Schaper in Reinbek east of Hamburg: Saturdays Level 1 (15:30–16:30) and Level 2 (16:45–17:45), as well as Sundays Club (17:15–18:15). The wide range of levels at Bergstraße 8 covers everything from beginner basics to regular club practice. Public transit: S-Bahn line S2 to Reinbek station.",
       "preis": "See tanzschuleschaper.de"
+    },
+    "pl-kurs-krakow-skalski-cz-technika-buma": {
+      "beschreibung": "Thursday West Coast Swing technique class at Skalski Dance Spot (Buma Square, ul. Wadowicka 6) in Krakow. Instructor Marcin Kowalczyk focuses on balance, weight transfer, and clean fundamental dance technique."
+    },
+    "pl-kurs-krakow-skalski-pn-footcamp": {
+      "beschreibung": "Themed Foot Camp classes at Skalski Dance School at ul. Tatarska 5 in Kraków, starting on January 18, 2027. Instructor Kasia Gierasimczuk helps develop footwork, rhythmic precision, and musical footwork variations in West Coast Swing."
+    },
+    "pl-kurs-krakow-skalski-pn-p1-tatarska": {
+      "beschreibung": "Beginner West Coast Swing P1 course at Skalski Dance School on ul. Tatarska 5 in Kraków (Sala Duża). Classes are led by Kasia Gierasimczuk and Kuba Szwiec, guiding participants step by step through WCS fundamentals, slot technique, and connection in the partnership."
+    },
+    "pl-kurs-krakow-skalski-pn-p2-buma": {
+      "beschreibung": "Regular Monday West Coast Swing P2 group at Skalski Dance Spot (Buma Square, ul. Wadowicka 6) in Krakow. Tomek Woś and Magda Kudła teach further patterns, leading and following, and solid timing on the social dance floor."
+    },
+    "pl-kurs-krakow-skalski-pn-p2-tatarska": {
+      "beschreibung": "Weekly West Coast Swing P2 group at Skalski Dance School at ul. Tatarska 5 in Krakow. Kasia Gierasimczuk and Kuba Szwiec expand the basic pattern repertoire, improve timing, and build confidence for social dancing."
+    },
+    "pl-kurs-krakow-skalski-pn-p3-buma": {
+      "beschreibung": "Monday West Coast Swing P3 class at Skalski Dance Spot (Buma Square, ul. Wadowicka 6) in Krakow. Tomek Woś and Magda Kudła deepen connection technique, smooth transitions, and confidence in social dancing."
+    },
+    "pl-kurs-krakow-skalski-pn-p4-tatarska": {
+      "beschreibung": "Monday West Coast Swing P4 group at Skalski Dance School at ul. Tatarska 5 in Krakow. Classes are taught by Maria Styszyńska and Kuba Szwiec, focusing on connection technique, conscious weight transfer, and more complex combinations."
+    },
+    "pl-kurs-krakow-skalski-sr-adv-tatarska": {
+      "beschreibung": "The highest level regular class: West Coast Swing Advanced at Skalski Dance School at ul. Tatarska 5 in Krakow. Classes are taught by Marcin Skalski, focusing on movement quality, personal expression, and advanced musical interpretation."
+    },
+    "pl-kurs-krakow-skalski-sr-p1-tatarska": {
+      "beschreibung": "Wednesday beginner West Coast Swing P1 course at Skalski Dance School (Sala Mała, ul. Tatarska 5) in Kraków. Maria Styszyńska and Amadeusz Masny introduce beginners to basic footwork, working in the slot, and comfortable connection in the partnership."
+    },
+    "pl-kurs-krakow-skalski-sr-p5-tatarska": {
+      "beschreibung": "Wednesday West Coast Swing P5 class at Skalski Dance School at ul. Tatarska 5 in Krakow (Large Hall). Marcin Kowalczyk and Lisa Shirokova develop advanced movement technique, conscious dynamics, and musical nuances."
+    },
+    "pl-kurs-krakow-skalski-sr-pkp-tatarska": {
+      "beschreibung": "Wednesday West Coast Swing PKP group for experienced dancers at Skalski Dance School at ul. Tatarska 5 in Krakow. Classes are taught by Marcin Kowalczyk and Lisa Shirokova, focusing on precision, creativity, and a high level of technique."
+    },
+    "pl-kurs-krakow-skalski-wt-p1-buma": {
+      "beschreibung": "Tuesday beginner West Coast Swing P1 course taught by Kasia and Marcin Skalski at Skalski Dance Spot (Buma Square, ul. Wadowicka 6). Right after class, the Tuesday WCS social takes place at Buma, where you can put your dancing into practice immediately."
+    },
+    "pl-kurs-krakow-skalski-wt-p2-buma": {
+      "beschreibung": "Tuesday West Coast Swing P2 group taught by Kasia and Marcin Skalski at Skalski Dance Spot (Buma Square, ul. Wadowicka 6) in Krakow. Classes build solid foundations for effortless improvisation and serve as a great warm-up for the evening WCS social."
+    },
+    "pl-kurs-krakow-skalski-wt-p4-tatarska": {
+      "beschreibung": "Tuesday West Coast Swing P4 group at Skalski Dance School at ul. Tatarska 5 in Krakow (Large Hall). Instructors Monika and Konrad focus on movement control, connection quality, and musicality in partnered dancing."
+    },
+    "pl-kurs-poznan-wcs-nd-podstawy-20270124": {
+      "beschreibung": "Regular beginner West Coast Swing course at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. Classes take place once a week for 60 minutes in a small group of up to 10 couples; no partner or previous dance experience required.",
+      "preis": "380 PLN"
+    },
+    "pl-kurs-poznan-wcs-nd-solo-20270124": {
+      "beschreibung": "Sunday WEST SOLO course at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań, designed for dancers wanting to work on West Coast Swing footwork, rhythm, and styling individually without a partner.",
+      "preis": "200 PLN"
+    },
+    "pl-kurs-warszawa-wsc-pn-open": {
+      "beschreibung": "Weekly open-level West Coast Swing class taught by Ania Stanuchowska and Robert Przygoda at Warsaw Salsa Club on ul. Nowowiejska. Partnered sessions develop musicality, pattern variations, and relaxed improvisation for dancers across various experience levels."
+    },
+    "pl-kurs-warszawa-wsc-pn-p3": {
+      "beschreibung": "Monday evening West Coast Swing P3 level class at Warsaw Salsa Club on ul. Nowowiejska 37B. Instructors Ania Stanuchowska and Robert Przygoda focus on expanding pattern vocabulary, lead-follow confidence, and smooth transitions in social dancing."
+    },
+    "pl-kurs-warszawa-wsc-pn-s1": {
+      "beschreibung": "Regular Monday West Coast Swing S1 level class at Warsaw Salsa Club in central Warsaw. Partnered classes are taught by Ania Stanuchowska (WSDC Intermediate) and Robert Przygoda, focusing on smooth connection, foundational technique, and dancing to modern pop and R&B rhythms."
+    },
+    "pl-kurs-warszawa-wsc-sr-p4": {
+      "beschreibung": "Wednesday West Coast Swing P4 level course at Warsaw Salsa Club in Warsaw. Classes are led by Kalina Kwiatkowska (WSDC All-Star) and Mateusz Jocz, combining precise movement technique, conscious partner connection, and rhythmic play with footwork."
+    },
+    "pl-kurs-warszawa-wsc-sr-s2": {
+      "beschreibung": "Advanced Wednesday West Coast Swing S2 group at Warsaw Salsa Club in Warsaw. Guided by Kalina Kwiatkowska (WSDC All-Star) and Mateusz Jocz, participants work on dynamic control, advanced connection, and individual dance style."
+    },
+    "pl-kurs-warszawa-wsc-sr-sopen": {
+      "beschreibung": "Wednesday West Coast Swing S-Open class at Warsaw Salsa Club on ul. Nowowiejska. Kalina Kwiatkowska (WSDC All-Star) and Mateusz Jocz lead partnered sessions focusing on musical interpretation, movement flow, and creative dialogue between partners."
     }
   }
 }

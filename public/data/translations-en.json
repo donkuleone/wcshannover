@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T08:16:04.961Z",
-  "count": 737,
+  "generatedAt": "2026-12-27T10:07:11.429Z",
+  "count": 742,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2846,6 +2846,25 @@
     "pl-social-warschau-wsc-sonntag": {
       "beschreibung": "Open Sunday WCS practice with DJ Robert in Sala 3 of Warsaw Salsa Club for all levels without a fixed partner (popular sports cards like MultiSport accepted; as individual Sundays vary, briefly check the weekly schedule at warsawsalsaclub.pl/grafik/). Public transit: Tram 10, 14, 15, 17, 33 or Bus 174 to Nowowiejska, alternatively approx. 15 min from Metro M1 Politechnika.",
       "preis": "According to club price list / sports cards"
+    },
+    "pl-sonstiges-poznan-wcs-probna-20270124": {
+      "beschreibung": "West Coast Swing trial lesson in an intimate group setting at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. Over an hour and a half, learn basic patterns and see if this style suits you – no partner and no prior experience needed.",
+      "preis": "50 PLN"
+    },
+    "pl-workshop-krakow-skalski-basic-variations-20270124": {
+      "beschreibung": "A 2-hour Sunday themed workshop, Basic Variations vol. 2, at Skalski Dance School at ul. Tatarska 5 in Kraków. Tomek Woś and Magda Kudła demonstrate practical variations on basic West Coast Swing patterns, ready to use on the social dance floor."
+    },
+    "pl-workshop-poznan-wcs-lets-blues-20270108": {
+      "beschreibung": "Friday BASIC+ Let's Blues thematic workshop at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. The session focuses on slower blues music, smooth connection, and musicality for dancers who already know WCS basics.",
+      "preis": "80 zł"
+    },
+    "pl-workshop-poznan-wcs-starter-20270206": {
+      "beschreibung": "Intensive weekend STARTER West Coast Swing course at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. The curriculum covers two months of regular beginner classes, allowing you to join the social dance floor right after the weekend.",
+      "preis": "300 PLN"
+    },
+    "pl-workshop-poznan-wcs-technika-musicality-20270123": {
+      "beschreibung": "Saturday open dance technique and musicality workshop at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. The class develops movement awareness, lead/follow precision, and creative expression to musical accents.",
+      "preis": "160 PLN"
     },
     "pt-social-lissabon-chiado-party-20270105": {
       "beschreibung": "New Year kickoff party by West Coast Swing Portugal in Lisbon's central Chiado district: From 7:15 PM to 8:30 PM, there is a free taster class with no prior experience or fixed partner required, followed by two hours of open WCS social dancing until 10:30 PM. Admission €8 directly at the door (cash, card, or MBWay) – also ideal for Westie travelers in Lisbon.",

@@ -215,7 +215,7 @@
           pillTag: 'Sugar Push · Co-Creation Hero Concepts',
           dataStamp: 'Live data snapshot: Dec 27, 2026 (events.json + courses.json)',
           h1Prefix: 'Interactive Hero Mockups for',
-          intro: 'Help us shape the Sugar Push landing page! Compare four new hero concepts (A–D) against the current live layout. Click the stat tiles, city pills, or tabs inside the preview to see how the hero drives the event list below (#veranstaltungen).',
+          intro: 'Help us shape the Sugar Push landing page! Compare our new hero concepts (including the A+B favorite) against the current live layout. Click the stat cards, city pills, or tabs inside the preview to see how the hero drives the event list below (#veranstaltungen).',
           unchangedNote: 'is unaffected (keeps its local Hannover carousel)',
           pageLabel: 'Page:',
           vpDesktop: 'Desktop',
@@ -259,7 +259,7 @@
           pillTag: 'Sugar Push · Hero-Neuordnung',
           dataStamp: 'Datenstand: 27.12.2026 (events.json + courses.json)',
           h1Prefix: 'Interaktive Hero-Mockups für',
-          intro: 'Vergleiche die vier neuen Konzepte (A–D) direkt mit dem heutigen Ist-Zustand. Klicke im Mockup auf Zahlen-Kacheln, Städte oder Tabs, um zu testen, wie der Hero die Event-Liste darunter (#veranstaltungen) live steuert.',
+          intro: 'Vergleiche die neuen Hero-Konzepte (inkl. neuem Favorit A+B) direkt mit dem heutigen Ist-Zustand. Klicke im Mockup auf Zahlen-Karten, Städte oder Tabs, um zu testen, wie der Hero die Event-Liste darunter (#veranstaltungen) live steuert.',
           unchangedNote: 'bleibt unverändert (lokales Hannover-Karussell)',
           pageLabel: 'Seite:',
           vpDesktop: 'Desktop',
@@ -343,6 +343,12 @@
             { id: 'local', icon: 'pin', title: 'Socials & Classes Nearby', meta: '956 socials & classes · 35 countries', cta: 'Pick city / Near me', filterLabel: 'Near London (200 km) · Socials & Classes', count: 46 },
             { id: 'pros', icon: 'users', title: 'Pro & Teacher Radar', meta: 'Track where Pros teach next', cta: 'Open Pro Radar →', filterLabel: 'Pro Events · Europe & Global', count: 63 },
             { id: 'swap', icon: 'ticket', title: 'Tickets & Partner Swap', meta: 'Fair face-value board', cta: 'Open noticeboard →', filterLabel: 'Opens /swap/ (Ticket & Partner board)', count: 232 }
+          ],
+          abCards: [
+            { icon: 'trophy', value: '169', title: 'WSDC Festivals', sub: 'Worldwide registry & trial events', cta: 'Explore WSDC →', filterLabel: 'WSDC Festivals · Worldwide', count: 169 },
+            { icon: 'users', value: '63', title: 'Pro Events & Workshops', sub: 'Intensives across Europe & beyond', cta: 'Explore Pro events →', filterLabel: 'Pro Events · Worldwide', count: 63 },
+            { icon: 'calendar', value: '485', title: 'Socials & Parties', sub: 'Across 35 countries', cta: 'Find socials →', filterLabel: 'Socials & Parties · All countries', count: 485 },
+            { icon: 'book', value: '471', title: 'Regular Classes', sub: 'Weekly classes worldwide', cta: 'Browse classes →', filterLabel: 'Regular Classes · All countries', count: 471 }
           ],
           pulseTabs: [
             { id: 'main', label: 'WSDC Europe', events: [
@@ -431,6 +437,12 @@
             { id: 'wsdc', icon: 'trophy', title: 'Festivals WSDC & Pro', meta: '14 en zone FR · 169 dans le monde', cta: 'Explorer les festivals', filterLabel: 'WSDC & Pro · Zone FR + Europe', count: 68 },
             { id: 'swap', icon: 'ticket', title: 'Billets & Partenaires', meta: 'Échange équitable & Radar Pros', cta: 'Ouvrir le tableau →', filterLabel: 'Ouvre /fr/ (Tableau billets & partenaires)', count: 100 }
           ],
+          abCards: [
+            { icon: 'book', value: '180', title: 'Cours réguliers', sub: 'dans 71 villes (FR, Romandie & BE)', cta: 'Afficher les cours →', filterLabel: 'Zone FR · Cours réguliers', count: 180 },
+            { icon: 'calendar', value: '72', title: 'Socials & Soirées', sub: 'France, Suisse romande & Wallonie', cta: 'Voir les soirées →', filterLabel: 'Zone FR · Socials & Soirées', count: 72 },
+            { icon: 'trophy', value: '14', title: 'WSDC & 9 Pro (Zone FR)', sub: 'Festivals & stages francophones', cta: 'Explorer les festivals →', filterLabel: 'Zone FR · WSDC & Pro', count: 23 },
+            { icon: 'globe', value: '169', title: 'WSDC Monde', sub: 'Tous les festivals WSDC internationaux', cta: 'Voir le calendrier mondial →', filterLabel: 'WSDC Festivals · Monde entier', count: 169 }
+          ],
           pulseTabs: [
             { id: 'main', label: 'Zone FR (100)', events: [
               { date: '31 déc.', title: 'Soirée West New Year Swing', city: 'Bordeaux', badge: 'Social' },
@@ -517,6 +529,12 @@
             { id: 'wsdc', icon: 'trophy', title: 'Festiwale WSDC & Pro', meta: '4 w Polsce · 169 na świecie', cta: 'Przeglądaj festiwale', filterLabel: 'WSDC · Polska & Europa', count: 52 },
             { id: 'swap', icon: 'ticket', title: 'Bilety i partnerzy', meta: 'Uczciwa wymiana & Radar Pros', cta: 'Otwórz tablicę →', filterLabel: 'Otwiera /pl/ (Tablica wymiany)', count: 34 }
           ],
+          abCards: [
+            { icon: 'book', value: '75', title: 'Kursów WCS', sub: 'Regularne zajęcia w 26 miastach', cta: 'Pokaż kursy →', filterLabel: 'Polska · Kursy regularne', count: 75 },
+            { icon: 'calendar', value: '17', title: 'Socials i imprezy', sub: 'Praktisy i wieczory taneczne w Polsce', cta: 'Zobacz sociale →', filterLabel: 'Polska · Socials & Praktisy', count: 17 },
+            { icon: 'users', value: '8', title: 'Warsztatów (+1 Pro)', sub: 'Weekendowe warsztaty w Polsce', cta: 'Zobacz warsztaty →', filterLabel: 'Polska · Warsztaty & Pro', count: 9 },
+            { icon: 'trophy', value: '4', title: 'WSDC w PL · 169 na świecie', sub: 'Polskie i międzynarodowe festiwale', cta: 'Przeglądaj festiwale →', filterLabel: 'WSDC · Polska & Europa', count: 52 }
+          ],
           pulseTabs: [
             { id: 'main', label: 'Polska (34)', events: [
               { date: '27 gru', title: 'Crossover Social Party (WCS)', city: 'Poznań', badge: 'Social' },
@@ -564,9 +582,62 @@
       // ---------- Concepts (EN + DE) ----------
       const CONCEPTS = [
         {
+          id: 'AB',
+          tabLabel: { en: 'A+B · Welcome & Numbers', de: 'A+B · Abholen & Zahlen' },
+          badge: { en: 'Recommended', de: 'Empfehlung' },
+          title: {
+            en: 'Hybrid A+B: “Welcome & Numbers” – Calm 2×2 Cards + Live Data Trust',
+            de: 'Hybrid A+B: „Abholen & Zahlen“ – Ruhige 2×2-Karten + Daten-Vertrauen'
+          },
+          subtitle: {
+            en: 'Combines the calm, uncluttered 2×2 layout of Concept B with the trust-building live counts and relaxed search entry of Concept A.',
+            de: 'Verbindet die ruhige, aufgeräumte 2×2-Struktur aus Konzept B mit den vertrauensbildenden Live-Zahlen und der entspannten Suche aus Konzept A.'
+          },
+          heightDesktop: '~470 px',
+          heightMobile: '~560 px',
+          heightLabel: { en: 'calm & airy onboarding for a new portal', de: 'ruhig & abholend für ein neues Portal' },
+          carouselStatus: { en: 'Removed on Sugar Push', de: 'Entfällt auf Sugar Push' },
+          summary: {
+            en: 'For a young portal that dancers do not know yet, the hero first welcomes visitors calmly and proves the strength of the dataset at a glance: four spacious cards show exact live counts (e.g. 75 classes in PL, 180 in FR, 169 WSDC worldwide) right next to a clean search bar and “Near me”. Secondary tools sit quietly in a utility strip below.',
+            de: 'Für ein junges, noch nicht allgemein bekanntes Portal holt der Hero Erstbesucher:innen erst einmal ruhig ab und beweist die Stärke unseres Datenbestands auf einen Blick: vier großzügige Karten zeigen echte Live-Zahlen (z. B. 75 Kurse in PL, 180 in FR, 169 WSDC weltweit) unterhalb einer aufgelockerten Suche mit „In meiner Nähe“. Sekundäre Tools sitzen dezent in einer ruhigen Utility-Zeile darunter.'
+          },
+          pros: {
+            en: [
+              'Strongest trust signal for first-time visitors: calm 2×2 clarity paired with prominent live data counts.',
+              'Welcoming onboarding pace – avoids the crowded “too much at once” feel of Concepts C and D.',
+              'Makes regular classes immediately discoverable (180 in FR, 75 in PL, 471 globally) in 1 click.',
+              'Solves the unknown-location issue naturally with the airy search bar, “Near me”, and quick pills.'
+            ],
+            de: [
+              'Stärkstes Vertrauens-Signal für Erstbesucher:innen: ruhige 2×2-Aufgeräumtheit gepaart mit prominenten Live-Zahlen.',
+              'Einladendes Tempo – vermeidet das gedrängte „too much“-Gefühl von Konzept C und D.',
+              'Macht reguläre Kurse sofort sichtbar (180 in FR, 75 in PL, 471 weltweit) – nur 1 Klick entfernt.',
+              'Löst das Problem des unbekannten Standorts spielerisch über die aufgelockerte Suche, „In meiner Nähe“ und dezente Quick-Pills.'
+            ]
+          },
+          cons: {
+            en: [
+              'Slightly taller than Concept A or D (~470 px desktop / ~560 px mobile) because the cards have generous breathing room.',
+              'No specific event titles above the fold – dancers see categories and live counts before scrolling into #veranstaltungen.'
+            ],
+            de: [
+              'Etwas höher als Konzept A oder D (~470 px Desktop / ~560 px Mobil), weil die Karten bewusst Luft zum Atmen haben.',
+              'Keine konkreten Event-Titel im ersten Screen – Tänzer:innen sehen erst Kategorien & Live-Zahlen und scrollen dann in #veranstaltungen.'
+            ]
+          },
+          matrix: {
+            height: '~470 px / ~560 px',
+            courses: { en: 'Yes (prominent card + count)', de: 'Ja (prominente Karte + Zahl)' },
+            location: { en: 'Yes (Search + Pills + Near me)', de: 'Ja (Suche + Pills + Near me)' },
+            eventsPreview: { en: 'No (in list below)', de: 'Nein (erst in Liste)' },
+            duplication: { en: 'None', de: 'Keine' },
+            effort: { en: 'Medium', de: 'Mittel' }
+          }
+        },
+        {
           id: 'A',
           tabLabel: { en: 'A · Command Center', de: 'A · Command Center' },
-          badge: { en: 'Recommended', de: 'Empfehlung' },
+          badge: null,
           title: {
             en: 'Concept A: “Command Center” – Live Stats + Instant Entry',
             de: 'Konzept A: „Command Center“ – Live-Zahlen + Sofort-Einstieg'
@@ -824,15 +895,16 @@
         }
       ];
 
-      // ---------- Query-Param-Defaults (?ui=en|de & ?page=en|fr|pl & ?concept=A|B|C|D|OLD) ----------
+      // ---------- Query-Param-Defaults (?ui=en|de & ?page=en|fr|pl & ?concept=AB|A+B|A|B|C|D|OLD) ----------
       const params = new URLSearchParams(window.location.search);
       const qUi = (params.get('ui') || '').toLowerCase();
       const qPage = (params.get('page') || '').toLowerCase();
-      const qConcept = (params.get('concept') || '').toUpperCase();
+      const qConceptRaw = (params.get('concept') || '').toUpperCase().trim();
+      const qConcept = qConceptRaw === 'A+B' || qConceptRaw === 'A B' ? 'AB' : qConceptRaw;
 
       const state = {
         uiLang: qUi === 'de' ? 'de' : 'en',
-        concept: CONCEPTS.some((c) => c.id === qConcept) ? qConcept : 'A',
+        concept: CONCEPTS.some((c) => c.id === qConcept) ? qConcept : 'AB',
         locale: ['en', 'fr', 'pl'].includes(qPage) ? qPage : 'pl',
         viewport: 'desktop',
         spTheme: 'dark',
@@ -959,6 +1031,68 @@
               </h2>
               <p class="text-xs sm:text-sm font-bold sp-accent-text">${loc.claim}</p>
               ${compact ? '' : `<p class="text-xs sm:text-sm sp-muted max-w-2xl leading-relaxed">${loc.lead}</p>`}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderConceptAB(loc) {
+        const isMobile = state.viewport === 'mobile';
+        const u = tUi();
+        return `
+          <div class="px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+            ${renderHeroIdentity(loc, false)}
+
+            <!-- Airy Search + Near me + subtle quick pills -->
+            <div class="space-y-2.5">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div class="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl border sp-surface text-xs shadow-xs">
+                  <span class="sp-muted">${ICONS.search}</span>
+                  <span class="sp-muted truncate">${loc.searchPlaceholder}</span>
+                </div>
+                <button type="button" data-action="near-me" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold sp-accent-btn cursor-pointer shrink-0 transition-colors">
+                  ${ICONS.pin}<span>${loc.nearMe}</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="font-semibold sp-muted mr-0.5">${loc.quickLabel}</span>
+                ${loc.pills.map((p, idx) => `
+                  <button type="button" data-pill-idx="${idx}" class="px-2.5 py-0.5 rounded-full border font-semibold cursor-pointer transition-colors ${idx === 0 ? 'sp-accent-pill' : 'sp-soft hover:opacity-85'}">${p.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Spacious 2x2 cards with prominent live data counts -->
+            <div class="grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'} gap-3">
+              ${loc.abCards.map((card, idx) => `
+                <button type="button" data-ab-idx="${idx}" class="text-left rounded-2xl border sp-surface p-4 sm:p-5 hover:opacity-95 transition-all cursor-pointer flex items-start gap-3.5 shadow-sm">
+                  <div class="w-10 h-10 rounded-xl border sp-accent-pill flex items-center justify-center shrink-0 mt-0.5">${ICONS[card.icon]}</div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="text-2xl font-extrabold tabular-nums sp-accent-text leading-none">${card.value}</span>
+                      <span class="sp-muted shrink-0">${ICONS.arrowRight}</span>
+                    </div>
+                    <div class="text-sm font-extrabold leading-snug pt-0.5">${card.title}</div>
+                    <div class="text-xs sp-muted leading-snug">${card.sub}</div>
+                    <div class="text-xs font-semibold sp-accent-text pt-1">${card.cta}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Calm secondary utility strip -->
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="sp-muted font-medium">${u.toolsPrefix}</span>
+              <button type="button" data-action="filter-swap" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-semibold sp-surface hover:opacity-90 cursor-pointer">
+                <span class="sp-accent-text">${ICONS.ticket}</span><span>${loc.tickets}</span>
+              </button>
+              <button type="button" data-action="filter-pro" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-semibold sp-surface hover:opacity-90 cursor-pointer">
+                <span class="sp-accent-text">${ICONS.users}</span><span>${loc.proRadar}</span>
+              </button>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border sp-soft sp-muted">${ICONS.calendar.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.calendarSync}</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border sp-soft sp-muted">${ICONS.pulse.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.bpm}</span>
+              ${state.viewport === 'desktop' ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border sp-soft sp-muted">${ICONS.music.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.randomSong}</span>` : ''}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border sp-soft sp-muted">${ICONS.globe.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.worldMap}</span>
             </div>
           </div>
         `;
@@ -1334,7 +1468,8 @@
         document.getElementById('preview-height-badge').textContent = `${u.heroHeight} ${state.viewport === 'mobile' ? concept.heightMobile : concept.heightDesktop} · ${concept.heightLabel[state.uiLang]}`;
 
         let heroHtml = '';
-        if (state.concept === 'A') heroHtml = renderConceptA(loc);
+        if (state.concept === 'AB') heroHtml = renderConceptAB(loc);
+        else if (state.concept === 'A') heroHtml = renderConceptA(loc);
         else if (state.concept === 'B') heroHtml = renderConceptB(loc);
         else if (state.concept === 'C') heroHtml = renderConceptC(loc);
         else if (state.concept === 'D') heroHtml = renderConceptD(loc);
@@ -1359,6 +1494,12 @@
           btn.addEventListener('click', () => {
             const d = loc.doors[Number(btn.getAttribute('data-door-idx'))];
             if (d) applyFilter(d.filterLabel, d.count);
+          });
+        });
+        body.querySelectorAll('[data-ab-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const card = loc.abCards[Number(btn.getAttribute('data-ab-idx'))];
+            if (card) applyFilter(card.filterLabel, card.count);
           });
         });
         body.querySelectorAll('[data-pulse-tab]').forEach((btn) => {
@@ -1476,7 +1617,7 @@
                       <td class="py-2.5 pr-3 text-[var(--foreground)] whitespace-nowrap">
                         <span class="inline-flex items-center gap-1.5">
                           <span class="${active ? 'text-[var(--primary)] font-bold' : ''}">${c.tabLabel[lang]}</span>
-                          ${c.id === 'A' ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">${u.recShort}</span>` : ''}
+                          ${c.id === 'AB' ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">${u.recShort}</span>` : ''}
                         </span>
                       </td>
                       <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">${c.matrix.height}</td>

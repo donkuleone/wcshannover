@@ -68,11 +68,28 @@ Statt pauschal `homeCity: 'berlin'` zu setzen, sollte der Default ohne explizite
 
 ---
 
-## 4. Die vier Hero-Konzepte (A–D) + Ist-Zustand
+## 4. Die Hero-Konzepte (`A+B`, `A`–`D`) + Ist-Zustand
 
-Alle vier Konzepte lassen `wcs-hannover.de` unberührt und ersetzen ausschließlich den Sugar-Push-Hero durch **eine gemeinsame, sprach-parametrisierte Komponente**. Zum direkten Ausprobieren: [`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html).
+Alle Konzepte lassen `wcs-hannover.de` unberührt und ersetzen ausschließlich den Sugar-Push-Hero durch **eine gemeinsame, sprach-parametrisierte Komponente**. Zum direkten Ausprobieren: [`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html).
 
-### Konzept A: „Command Center“ – Live-Zahlen + Sofort-Einstieg *(aktuelle Empfehlung)*
+### Hybrid `A + B`: „Abholen & Zahlen“ – Ruhige 2×2-Karten + Live-Daten-Vertrauen *(aktuelle Empfehlung)*
+
+Verbindet die ruhige, aufgeräumte 2×2-Struktur aus **`B`** mit den vertrauensbildenden Live-Zahlen und der entspannten Suche aus **`A`**. Standard-Tab im interaktiven Mockup (`?concept=AB` bzw. `?concept=A+B`).
+
+* **Aufbau:**
+  1. Echte Hero-Logo-Kachel (`Logo.tsx`) + `Sugar Push – You are West Coast Swing` + lokalisierter Claim & 1-Satz-Intention.
+  2. Schlanke, offene Suchzeile + **`In meiner Nähe`** + dezente Top-Städte-/Region-Pills (ohne schweren verschachtelten Rahmen).
+  3. **Großzügiges 2×2-Karten-Grid** (1-spaltig auf Mobil 390 px) mit **großer Live-Zahl** als Vertrauens-Anker:
+     * **EN (`/`):** `169` WSDC Festivals · `63` Pro Events & Workshops · `485` Socials & Parties · `471` Regular Classes.
+     * **FR (`/fr/`):** `180` Cours réguliers · `72` Socials & Soirées · `14` WSDC & 9 Pro (Zone FR) · `169` WSDC Monde.
+     * **PL (`/pl/`):** `75` Kursów WCS · `17` Socials i imprezy · `8` Warsztatów (+1 Pro) · `4` WSDC w PL · 169 na świecie.
+  4. Ruhige Utility-Zeile darunter (`Tickets & Partner`, `Pro-Radar`, `Kalender-Abo`, `BPM Counter`, `Zufallssong`, `Weltkarte`).
+* **Vorteile:** Stärkstes Vertrauens-Signal für Erstbesucher:innen, vermeidet das gedrängte „too much“-Gefühl von `C` und `D`, macht Kurse in 1 Klick sichtbar und löst das Standort-Problem entspannt.
+* **Nachteile:** Etwas höher als `A` oder `D` (~470 px Desktop / ~560 px Mobil) durch bewusst großzügige Abstände; noch keine konkreten Event-Titel vor dem Scrollen in `#veranstaltungen`.
+
+---
+
+### Konzept A: „Command Center“ – Live-Zahlen + Sofort-Einstieg
 
 Das Event-Karussell entfällt komplett. Stattdessen zeigt der Hero eine kompakte Such-/Orientierungsbox mit klickbaren Live-Zahlen und Top-Städten bzw. Regionen.
 
@@ -271,4 +288,5 @@ Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu en
 * **27.12.2026 (EN-Mockup & Outreach):** Mockup [`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) auf `EN` (Standard) + `DE`-Umschalter sowie Query-Params (`?ui=en&page=pl`) erweitert; **Skript #12** inkl. PL/EN-Outreach-Vorlagen in [`docs/video-skripte.md`](./video-skripte.md) angelegt; Priorisierungs-Begründung Polen → Frankreich in §8.1 festgehalten.
 * **27.12.2026 (Echtes Logo & Claim):** Platzhalter-Icon im Mockup durch das echte Live-Logo aus [`src/brands/sugarpush/Logo.tsx`](../src/brands/sugarpush/Logo.tsx) (Header- und Hero-Variante) ersetzt; **Claim-Regel:** Die Marken-Tagline *„You are West Coast Swing“* bleibt international auf Englisch, während der funktionale Claim (*„Every floor matters…“*) und die 1-Satz-Beschreibung der Seiten-Intention in FR/PL lokalisiert erscheinen.
 * **27.12.2026 (Erst-Review Rolf → Richtungsschwenk auf `A + B`):** Lose Erstbewertung der Mockups: **`A`** gefällt durch aufgelockerte Anmutung und sichtbare Live-Zahlen (Vertrauens-Anker für unseren starken Datenbestand zum Portalstart); **`B`** wirkt am Desktop am aufgeräumtesten (aber noch etwas zu abstrakt beim Thema Datenstärke); **`C` & `D`** fühlen sich im ersten Moment als „too much“ an und holen neue Besucher:innen zu wenig ab. **Konsequenz:** Empfehlung in §6 von `A + D` auf **`A + B`** gedreht (`C` & `D` vorerst zurückgestellt); für die PL-Co-Creation lässt sich das Feedback dadurch gezielter auf `A` / `B` / `A+B` fokussieren.
+* **27.12.2026 (Hybrid `A + B` im Mockup):** Neues Konzept **`A+B · Abholen & Zahlen`** (`id: 'AB'`, `?concept=AB` / `?concept=A+B`) als **Standard-Tab** inkl. `abCards` für EN/FR/PL, ruhiger Suchzeile + `Near me`, großzügigen 2×2-Karten mit großen Live-Zahlen, Vergleichsmatrix-Zeile und `Empfehlung`-Badge in [`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) (und im Antigravity-Artifact) eingebaut; §4 & §5 im Design-Doc synchron ergänzt.
 

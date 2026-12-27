@@ -1,4 +1,4 @@
-import { getCurrentLocale } from './i18n.ts';
+import { getCurrentPublicLocale } from './i18n.ts';
 import { applyEventTranslation, loadTranslationsForLocale } from './translations.ts';
 import type { EventsPayload, WcsEvent } from './types.ts';
 
@@ -111,13 +111,33 @@ async function applyLocaleTranslations(
   payload: EventsPayload,
   fetchImpl: typeof fetch,
 ): Promise<EventsPayload> {
-  const locale = getCurrentLocale();
-  if (locale !== 'en') return payload;
-  const translations = await loadTranslationsForLocale(locale, fetchImpl);
-  if (!translations || Object.keys(translations).length === 0) return payload;
+  const pubLocale = getCurrentPublicLocale();
+  if (pubLocale === 'de') return payload;
+  if (pubLocale === 'en') {
+    const translations = await loadTranslationsForLocale('en', fetchImpl);
+    if (!translations || Object.keys(translations).length === 0) return payload;
+    return {
+      ...payload,
+      events: payload.events.map((ev) => applyEventTranslation(ev, translations[ev.id]).event),
+    };
+  }
+  // On FR/PL: prefer native translation JSON → native sourceLang text → EN fallback.
+  const [nativeTranslations, enTranslations] = await Promise.all([
+    loadTranslationsForLocale(pubLocale, fetchImpl),
+    loadTranslationsForLocale('en', fetchImpl),
+  ]);
+  const hasNative = nativeTranslations && Object.keys(nativeTranslations).length > 0;
+  const hasEn = enTranslations && Object.keys(enTranslations).length > 0;
+  if (!hasNative && !hasEn) return payload;
   return {
     ...payload,
-    events: payload.events.map((ev) => applyEventTranslation(ev, translations[ev.id]).event),
+    events: payload.events.map((ev) => {
+      const nativeTr = hasNative ? nativeTranslations[ev.id] : undefined;
+      if (nativeTr) return applyEventTranslation(ev, nativeTr).event;
+      if ((ev.sourceLang || '').toLowerCase() === pubLocale) return ev;
+      const enTr = hasEn ? enTranslations[ev.id] : undefined;
+      return enTr ? applyEventTranslation(ev, enTr).event : ev;
+    }),
   };
 }
 
@@ -169,13 +189,18 @@ async function applyCourseLocaleTranslations(
   fetchImpl: typeof fetch,
 ): Promise<EventsPayload | null> {
   if (!payload) return null;
-  if (getCurrentLocale() !== 'en') return payload;
+  const pubLocale = getCurrentPublicLocale();
+  if (pubLocale === 'de') return payload;
   const { loadCourseTranslationsForLocale } = await import('./translations.ts');
-  const translations = await loadCourseTranslationsForLocale('en', fetchImpl);
-  if (!translations || Object.keys(translations).length === 0) return payload;
+  const enTranslations = await loadCourseTranslationsForLocale('en', fetchImpl);
+  if (!enTranslations || Object.keys(enTranslations).length === 0) return payload;
   return {
     ...payload,
-    events: payload.events.map((ev) => applyEventTranslation(ev, translations[ev.id]).event),
+    events: payload.events.map((ev) => {
+      // Preserve native FR/PL course descriptions instead of overwriting with EN.
+      if (pubLocale !== 'en' && (ev.sourceLang || '').toLowerCase() === pubLocale) return ev;
+      return applyEventTranslation(ev, enTranslations[ev.id]).event;
+    }),
   };
 }
 

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:12:31.268Z",
-  "count": 746,
+  "generatedAt": "2026-12-27T10:18:09.026Z",
+  "count": 749,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2325,6 +2325,10 @@
     "fr-social-viry-chatillon-west2move-20261231": {
       "beschreibung": "New Year's Eve edition of the popular West 2Move series at New Dance Generation in Viry-Châtillon south of Paris. In the air-conditioned studio with well-maintained parquet flooring, Westies ring in the new year together on December 31 from 20:15 to 02:00 with 100% West Coast Swing; registration details are available on the studio's website."
     },
+    "fr-workshop-lille-pavel-perrine-20270110": {
+      "beschreibung": "Fourth West in Lille workshop featuring Pavel Katunin (All-Star dancer) and Perrine at Halle de Glisse in Lille. 2:00 PM to 4:00 PM advanced level (from 3 years of WCS), followed by 4:15 PM to 6:00 PM invitational level (minimum Intermediate competitors).",
+      "preis": "25 € / workshop"
+    },
     "fr-workshop-strasbourg-storkandswing-20270312": {
       "beschreibung": "First edition of the “Stork & Swing” West Coast Swing weekend organized by West Coast Connexion in Strasbourg starting Friday, March 12, 2027. Workshops, socials, and dancing with attendees from near and far.",
       "preis": "From €90.00"
@@ -2867,6 +2871,10 @@
       "beschreibung": "Holiday & New Year's Neon preparty with a West Coast Swing practice at Nie Po Palcach dance studio in Toruń (ul. Kosynierów Kościuszkowskich 4). A great opportunity for relaxed dancing, practicing, and socializing with the local WCS community.",
       "preis": "According to studio info"
     },
+    "pl-workshop-inwald-poronin2027-int-20270219": {
+      "beschreibung": "West Coast Swing weekend camp XXV Poronin Winter 2027 (February 19–21, 2027) for intermediate level (2–5 years of dance experience) at ParkHotel Łysoń in Inwałd. 11 hours of workshops with Kasia and Marcin Skalski, 2.5 hours of guided practice with feedback, 2 parties, and 2 nights accommodation with board.",
+      "preis": "810–850 PLN (2 nights + board)"
+    },
     "pl-workshop-krakow-skalski-basic-variations-20270124": {
       "beschreibung": "A 2-hour Sunday themed workshop, Basic Variations vol. 2, at Skalski Dance School at ul. Tatarska 5 in Kraków. Tomek Woś and Magda Kudła demonstrate practical variations on basic West Coast Swing patterns, ready to use on the social dance floor."
     },
@@ -2881,6 +2889,10 @@
     "pl-workshop-poznan-wcs-technika-musicality-20270123": {
       "beschreibung": "Saturday open dance technique and musicality workshop at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. The class develops movement awareness, lead/follow precision, and creative expression to musical accents.",
       "preis": "160 PLN"
+    },
+    "pl-workshop-rzeszow-springintoswing-20270423": {
+      "beschreibung": "The fourth edition of the West Coast Swing social weekend in Podkarpacie (April 23–25, 2027, Kamień near Rzeszów). 6 hours of workshops across L2–L4 levels, additional Open Level sessions, and 2 parties. Instructors: Ardena & Leo, Kasia & Marcin Skalscy, Ania & Damian Gruszczyńscy.",
+      "preis": "Price coming soon (Full / Basic / Party Pass)"
     },
     "pt-social-lissabon-chiado-party-20270105": {
       "beschreibung": "New Year kickoff party by West Coast Swing Portugal in Lisbon's central Chiado district: From 7:15 PM to 8:30 PM, there is a free taster class with no prior experience or fixed partner required, followed by two hours of open WCS social dancing until 10:30 PM. Admission €8 directly at the door (cash, card, or MBWay) – also ideal for Westie travelers in Lisbon.",

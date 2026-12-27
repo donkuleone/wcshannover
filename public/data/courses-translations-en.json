@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:12:31.268Z",
-  "count": 329,
+  "generatedAt": "2026-12-27T10:18:09.026Z",
+  "count": 349,
   "translations": {
     "be-kurs-bruxelles-bwcs-ma-cond": {
       "beschreibung": "Weekly conditioning class specifically for West Coast Swing in Brussels (Etterbeek, Brussels WCS) every Tuesday starting January 12, 2027. Open to all levels (basic knowledge required); indoor shoes or socks required.",
@@ -107,6 +107,10 @@
     "ch-kurs-meyrin-cern-lu-inter2": {
       "beschreibung": "Weekly Intermediate 2 West Coast Swing class (minimum 1.5 years of dancing) at CERN Dancing Club in Meyrin (Geneva) with Vivien Meublat. More complex patterns and variations to pop, blues, and R&B music.",
       "preis": "See CERN Dancing Club membership"
+    },
+    "ch-kurs-neuchatel-o2dance-me-deb": {
+      "beschreibung": "New West Coast Swing beginner class (8 x 60-minute lessons, from January 6 to February 24, 2027) at O2Dance in Marin-Epagnier (Neuchâtel). Partner registration required (starts with a minimum of 3 couples). Pop, R&B, and hip-hop music.",
+      "preis": "170 CHF / person (8 lessons)"
     },
     "de-kurs-aachen-tanzforum-anfaenger-jan27": {
       "beschreibung": "Seven-week beginner course at Tanzforum Aachen led by Johannes. Teaches the 5 fundamental WCS basics, leading, sense of rhythm, and relaxed social dancing to modern pop and R&B music. No prior experience needed, partner rotation in class. Public transit: Bus lines 1, 11, 21 to stop Liebigstraße or Talbot.",
@@ -937,6 +941,50 @@
       "beschreibung": "West Coast Swing technique workshop on Wednesday evenings at Rythmes & Cie in Bordeaux (17 Rue de Candale), reserved for students already taking a regular class. Focused work on movement quality and musicality.",
       "preis": "See 2026–2027 season pricing"
     },
+    "fr-kurs-lacollesurloup-purdanse-je-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class in La Colle-sur-Loup (38 Rue George Clemenceau) with Riviera Dance Center / Purdanse. Progressive learning of fundamentals and leading/following in the Nice area.",
+      "preis": "See Purdanse pricing"
+    },
+    "fr-kurs-lacollesurloup-purdanse-me-adv": {
+      "beschreibung": "Weekly Advanced West Coast Swing class by Riviera Dance Center / Purdanse in La Colle-sur-Loup (38 Rue George Clemenceau, near Vence and Nice). 2026-2027 season focused on fluidity and musicality.",
+      "preis": "See Purdanse pricing"
+    },
+    "fr-kurs-lille-wil-di-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class on Sunday evening at Halle de Glisse (opposite Lillenium, metro Porte des Postes, Lille). Open to all without prerequisites to discover the basics of WCS.",
+      "preis": "€140 / year (discounted €95)"
+    },
+    "fr-kurs-lille-wil-je-adv": {
+      "beschreibung": "Weekly Advanced West Coast Swing class at Halle de Glisse in Lille (metro Porte des Postes). Advanced techniques: decelerations, accelerations, counter-weight, syncopations, and in-depth musical interpretation.",
+      "preis": "€140 / year (discounted €95)"
+    },
+    "fr-kurs-lille-wil-je-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class offered by West in Lille at Le BAL (34 Rue du Long Pot, metro Lille Fives). Solid fundamentals, rhythm, and connection to quickly gain confidence on the social dance floor.",
+      "preis": "€140 / year (discounted €95)"
+    },
+    "fr-kurs-lille-wil-je-inter": {
+      "beschreibung": "Weekly Intermediate West Coast Swing class (from 1 year of practice) with West in Lille at Le BAL (Lille Fives metro). Deepen your connection, styling, and musicality.",
+      "preis": "140 € / year (reduced: 95 €)"
+    },
+    "fr-kurs-lille-wil-lu-deb": {
+      "beschreibung": "Annual Beginner West Coast Swing class by the West in Lille association at Salle Concorde (65 Rue Saint-Bernard, metro Porte des Postes). No prerequisites: build solid fundamentals and gain confidence for social dancing.",
+      "preis": "€140 / year (discounted €95)"
+    },
+    "fr-kurs-lille-wil-lu-etoile": {
+      "beschreibung": "Advanced \"Étoile / Perfectionnement\" class (teacher recommendation required, limited to 30 dancers) at Halle de Glisse (Porte des Postes metro, Lille). Flow of movement, counter-balance, musicality, and competition prep.",
+      "preis": "140 € / year (reduced: 95 €)"
+    },
+    "fr-kurs-lille-wil-lu-interplus": {
+      "beschreibung": "Intermediate+ West Coast Swing class (from 2 years of regular practice) with West in Lille at Salle Concorde (Porte des Postes metro). Expand your repertoire of patterns, variations, and smooth, creative connection.",
+      "preis": "140 € / year (reduced: 95 €)"
+    },
+    "fr-kurs-lille-wil-ma-pratique": {
+      "beschreibung": "Weekly West Coast Swing practice session free for West in Lille members at Auberge de Jeunesse HI Lille (metro Porte de Valenciennes). Alternates between open social practice for all and structured practice starting from the 2nd year.",
+      "preis": "Free (membership €15 / year)"
+    },
+    "fr-kurs-lille-wil-me-inter": {
+      "beschreibung": "Intermediate West Coast Swing class (from 1 year of regular classes) at the Mairie de quartier Bois Blancs in Lille (Bois Blancs metro). Work on more advanced techniques (rock’n go, hitch’n go), styling, and musical structure.",
+      "preis": "140 € / year (reduced: 95 €)"
+    },
     "fr-kurs-montpellier-almadance-lu-deb": {
       "beschreibung": "Weekly beginner West Coast Swing class at Alma Dance (Montpellier Airport, Mauguio) with Stéphane Dominguez (All-Star competitor). Followed by a weekly practice session reserved for students; partner rotation in class.",
       "preis": "Free trial class"
@@ -960,6 +1008,18 @@
     "fr-kurs-nantes-connectandswing-me-n2": {
       "beschreibung": "Weekly West Coast Swing Level 2 class (mastery of 6- and 8-count basics) on Wednesdays in Nantes (Le Kube, 17 Rue d’Athènes) with Connect and Swing. Expanding vocabulary plus 15 min of social practice.",
       "preis": "€225 / year (student €150)"
+    },
+    "fr-kurs-nice-artystudio-ve-wcs": {
+      "beschreibung": "Weekly late-afternoon Friday West Coast Swing class at Arty'Studio in Nice (Studio 1, 25 bis Rue Gubernatis). Central location near downtown Nice.",
+      "preis": "See Arty’Studio pricing"
+    },
+    "fr-kurs-nice-lasemeuse-me-wcs": {
+      "beschreibung": "Weekly West Coast Swing class hosted by the association La Semeuse at the Espace de Vie Sociale du Vieux Nice (17 Rue de la Condamine). Friendly community atmosphere in the heart of the city.",
+      "preis": "See community rates"
+    },
+    "fr-kurs-nice-salsacubalibre-lu-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class (progressive initiation with Andres) at Salsa Cuba Libre Nice (20 Rue Emmanuel Philibert). 2026-2027 season in the heart of Nice; end times to be confirmed with the school.",
+      "preis": "See school pricing"
     },
     "fr-kurs-paris-westvibes-je-approf": {
       "beschreibung": "West Coast Swing in-depth session with Rémi & Charline (West Vibes) at Studio Diabolo (Le Kremlin-Bicêtre). Advanced musicality and improvisation work; registration subject to instructors' approval.",
@@ -1052,6 +1112,18 @@
     "fr-kurs-strasbourg-wcc-me-n2": {
       "beschreibung": "Weekly West Coast Swing Level 2 (intermediate) class at West Coast Connexion in Strasbourg, taught by Agnès & Ali. Structured pedagogy, technical precision, and community connection active since 2010.",
       "preis": "From €85 / season"
+    },
+    "fr-kurs-villeneuveloubet-fitngym-ma-adv": {
+      "beschreibung": "Weekly Advanced West Coast Swing class at Fit'N Gym Danse Club in Villeneuve-Loubet (Côte d’Azur) with Olivier & Sandra. In-depth focus on connection, styling, and musical improvisation.",
+      "preis": "1st trial class free"
+    },
+    "fr-kurs-villeneuveloubet-fitngym-ma-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class at Fit'N Gym Danse Club in Villeneuve-Loubet (between Nice and Antibes) with Olivier & Sandra. Two large dance floors and first trial class free.",
+      "preis": "1st trial class free"
+    },
+    "fr-kurs-villeneuveloubet-fitngym-ma-inter": {
+      "beschreibung": "Weekly intermediate-level West Coast Swing class at Fit'N Gym Danse Club (Villeneuve-Loubet) with Olivier & Sandra. Technical progression, musicality, and regular social dances on the Côte d’Azur.",
+      "preis": "1st trial class free"
     },
     "kurs-bi-hsp-wcs": {
       "beschreibung": "Weekly university sports course West Coast Swing (Level A1/A2) at Bielefeld University for beginners and advanced beginners. Public transit: Directly accessible from Bielefeld Hbf via Stadtbahn line 4 (direction Universität/Lohmannshof, approx. 7 min) to the \"Universität\" stop; free parking garages right across the street.",
@@ -1253,6 +1325,10 @@
       "beschreibung": "A three-hour advanced West Coast Swing block (P5 level, by instructor invitation) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Agnieszka Powell and Wayne. Intensive work on technique, musical interpretation, and high-level movement quality for experienced dancers.",
       "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
     },
+    "pl-kurs-katowice-goodmood-pn-podstawy": {
+      "beschreibung": "Regular Monday West Coast Swing beginner course (2×45 min) at Studio Tańca Good Mood in Katowice (ul. Paderewskiego 35, 2nd floor, dedicated parking). Taught by Aga and Radek; MultiSport, Medicover Sport, FitProfit, and PZU Sport cards accepted.",
+      "preis": "According to price list / MultiSport / Medicover / FitProfit"
+    },
     "pl-kurs-krakow-skalski-cz-technika-buma": {
       "beschreibung": "Thursday West Coast Swing technique class at Skalski Dance Spot (Buma Square, ul. Wadowicka 6) in Krakow. Instructor Marcin Kowalczyk focuses on balance, weight transfer, and clean fundamental dance technique."
     },
@@ -1314,6 +1390,10 @@
     "pl-kurs-nowysacz-wirdance-wt-1910": {
       "beschreibung": "Second Tuesday West Coast Swing group (beginner level, 14+ and adults) at WirDance school in Nowy Sącz (ul. Źródlana 4, Room 3). A great opportunity to learn the basics and practice steps at a convenient evening time.",
       "preis": "Per school price list"
+    },
+    "pl-kurs-opole-salsafuerte-sr-p3": {
+      "beschreibung": "Regular Wednesday West Coast Swing partner block (Intermediate S / P3 level) at Salsa Fuerte dance school in Opole (ul. Władysława Reymonta 19). Classes taught by Marcin; edition running from September 2026 until the end of June 2027.",
+      "preis": "According to school price list"
     },
     "pl-kurs-poznan-wcs-nd-podstawy-20270124": {
       "beschreibung": "Regular beginner West Coast Swing course at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. Classes take place once a week for 60 minutes in a small group of up to 10 couples; no partner or previous dance experience required.",

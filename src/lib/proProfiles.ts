@@ -3,7 +3,12 @@
  * Gemeinsame, reine Logik für Admin-API, Export (`scripts/export-d1.mjs`) und Import-Skript.
  * Das öffentliche Export-Format (`public/data/pro-profiles.json`) bleibt unverändert.
  */
-import type { ProCommunityVoice, ProCuratedProfile, ProProfilesPayload } from './pros.ts';
+import type {
+  ProCommunityVoice,
+  ProCuratedProfile,
+  ProProfilesPayload,
+  ProVideoHighlight,
+} from './pros.ts';
 
 /** Inhaltsfelder eines Profils (camelCase wie in `pro-profiles.json`). */
 export const PRO_PROFILE_CONTENT_FIELDS = [
@@ -16,12 +21,14 @@ export const PRO_PROFILE_CONTENT_FIELDS = [
   'bioEn',
   'teachingFocus',
   'communityVoices',
+  'videoHighlights',
   'sources',
 ] as const;
 
 export type ProProfileField = (typeof PRO_PROFILE_CONTENT_FIELDS)[number];
 
 const DIVISIONS = new Set(['Champion', 'All-Star', 'Advanced']);
+const VIDEO_KINDS = new Set(['recent', 'classic']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const COLUMN: Record<ProProfileField, string> = {
   name: 'name',
@@ -33,6 +40,7 @@ const COLUMN: Record<ProProfileField, string> = {
   bioEn: 'bio_en',
   teachingFocus: 'teaching_focus',
   communityVoices: 'community_voices',
+  videoHighlights: 'video_highlights',
   sources: 'sources',
 };
 
@@ -47,6 +55,7 @@ export interface ProProfileRow {
   bio_en: string;
   teaching_focus: string;
   community_voices: string;
+  video_highlights?: string;
   sources: string;
   updated_at: string;
   is_manual: number;
@@ -93,6 +102,25 @@ function voices(v: unknown): ProCommunityVoice[] {
   return out;
 }
 
+function videoHighlights(v: unknown): ProVideoHighlight[] {
+  if (!Array.isArray(v)) return [];
+  const out: ProVideoHighlight[] = [];
+  for (const item of v) {
+    if (!item || typeof item !== 'object') continue;
+    const o = item as Record<string, unknown>;
+    const title = str(o.title);
+    const url = str(o.url);
+    if (!title || !url) continue;
+    const year = str(o.year);
+    const kindRaw = str(o.kind);
+    const entry: ProVideoHighlight = { title, url };
+    if (year) entry.year = year;
+    if (VIDEO_KINDS.has(kindRaw)) entry.kind = kindRaw as ProVideoHighlight['kind'];
+    out.push(entry);
+  }
+  return out;
+}
+
 function isHttpUrl(v: string): boolean {
   try {
     const u = new URL(v);
@@ -130,6 +158,14 @@ export function normalizeProProfileFields(
         const list = voices(v);
         if (list.some((x) => x.sourceUrl && !isHttpUrl(x.sourceUrl))) {
           return { ok: false, error: 'Community-Voice-Quellen müssen gültige http(s)-URLs sein.' };
+        }
+        fields[key] = list;
+        break;
+      }
+      case 'videoHighlights': {
+        const list = videoHighlights(v);
+        if (list.some((x) => !isHttpUrl(x.url))) {
+          return { ok: false, error: 'Video-Highlights müssen gültige http(s)-URLs sein.' };
         }
         fields[key] = list;
         break;
@@ -194,6 +230,8 @@ export function mapRowToCuratedProfile(row: Record<string, unknown>): ProCurated
   set('bioEn', str(row.bio_en));
   p.teachingFocus = strList(parseJsonArray(row.teaching_focus));
   p.communityVoices = voices(parseJsonArray(row.community_voices));
+  const vids = videoHighlights(parseJsonArray(row.video_highlights));
+  if (vids.length > 0) p.videoHighlights = vids;
   p.sources = strList(parseJsonArray(row.sources));
   p.updatedAt = str(row.updated_at).slice(0, 10);
   const div = str(row.wsdc_division);
@@ -289,6 +327,7 @@ export function curatedProfileToRow(slug: string, p: ProCuratedProfile): Record<
     bioEn: p.bioEn || '',
     teachingFocus: p.teachingFocus || [],
     communityVoices: p.communityVoices || [],
+    videoHighlights: p.videoHighlights || [],
     sources: p.sources || [],
   });
   return {

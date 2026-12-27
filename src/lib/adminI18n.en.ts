@@ -799,6 +799,7 @@ export const ADMIN_EN: Record<string, string> = {
   // --- Pro-Profile (AdminProProfiles) ---
   'Pro-Profile konnten nicht geladen werden.': 'Pro profiles could not be loaded.',
   'Community Voices: ungültiges JSON.': 'Community voices: invalid JSON.',
+  'YouTube-Highlights: ungültiges JSON.': 'YouTube highlights: invalid JSON.',
   'Profil "{slug}" gespeichert – Live-Seite wird beim nächsten Sync aktualisiert.': 'Profile "{slug}" saved – live site updates with the next sync.',
   'Profil konnte nicht gespeichert werden.': 'Profile could not be saved.',
   'Profil "{slug}" entfernt (Tombstone).': 'Profile "{slug}" removed (tombstone).',
@@ -811,6 +812,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Bio (EN)': 'Bio (EN)',
   'Unterrichtsfokus': 'Teaching focus',
   'Community Voices': 'Community voices',
+  'YouTube-Highlights': 'YouTube highlights',
   'Quellen': 'Sources',
   'Feld sperren': 'Lock field',
   'Quelle: Cloudflare D1 – manuelle Änderungen schützen vor Überschreiben durch den Profil-Prompt.': 'Source: Cloudflare D1 – manual changes are protected from being overwritten by the profile prompt.',
@@ -831,6 +833,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Unterrichtsfokus (kommagetrennt)': 'Teaching focus (comma-separated)',
   'Quellen (eine URL pro Zeile)': 'Sources (one URL per line)',
   'Community Voices (JSON)': 'Community voices (JSON)',
+  'YouTube-Highlights (JSON)': 'YouTube highlights (JSON)',
   'Manuell gepflegt (Prompt überschreibt nichts)': 'Manually curated (prompt overwrites nothing)',
   'Entfernt (Tombstone, nicht öffentlich)': 'Removed (tombstone, not public)',
   'Speichern': 'Save',
@@ -995,6 +998,7 @@ export const ADMIN_SERVER_EN: Record<string, string> = {
   'Ungültige wsdcDivision (Champion | All-Star | Advanced).': 'Invalid wsdcDivision (Champion | All-Star | Advanced).',
   'Quellen müssen gültige http(s)-URLs sein.': 'Sources must be valid http(s) URLs.',
   'Community-Voice-Quellen müssen gültige http(s)-URLs sein.': 'Community voice sources must be valid http(s) URLs.',
+  'Video-Highlights müssen gültige http(s)-URLs sein.': 'Video highlights must be valid http(s) URLs.',
   'Ungültiger slug (nur a-z, 0-9 und Bindestriche).': 'Invalid slug (only a-z, 0-9 and hyphens).',
   // --- Feedback-API ---
   'Migration 020 (db/migrations/020_run_feedback.sql) ist noch nicht angewendet.':

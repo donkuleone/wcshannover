@@ -34,6 +34,7 @@ Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine private
   - `bioDe` / `bioEn`: 2–4 prägnante Sätze
   - `teachingFocus`: 2–5 kurze Schlagworte (z. B. `Connection`, `Musicality`, `Leading & Following`, `Partnering`, `Styling`)
   - `communityVoices`: 0–3 kurze Einträge mit realer `sourceLabel` und `sourceUrl` (weglassen, wenn keine seriöse Quelle gefunden wurde!)
+  - `videoHighlights`: 0–2 **reine YouTube-Links** (ohne Embed / ohne Cookie-Banner) — ideal **1× aktuell** (letzte 1–2 Jahre, Pro-Show/Finale, `kind: "recent"`) + **1× Klassiker** (hohe Aufrufe/Likes, `kind: "classic"`). Nur real verifizierte URLs eintragen.
 - **Sprachen:** Immer **DE und EN** vollständig pflegen.
 
 ## Datenformat (Body für `PUT /api/admin/pro-profiles`, Teil-Updates erlaubt)
@@ -50,6 +51,14 @@ Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine private
   "bioDe": "2–4 sachliche Sätze über Hintergrund, Stil und typische Workshop-Schwerpunkte.",
   "bioEn": "2–4 factual sentences about background, style, and typical workshop focus.",
   "teachingFocus": ["Connection", "Musicality", "Feedback"],
+  "videoHighlights": [
+    {
+      "title": "ProShow – Budafest 2026",
+      "url": "https://www.youtube.com/watch?v=...",
+      "year": "2026",
+      "kind": "recent"
+    }
+  ],
   "communityVoices": [
     {
       "summaryDe": "Paraphrasierter Eindruck aus einem öffentlichen Workshop-Rückblick.",

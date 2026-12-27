@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { ta } from '../lib/adminI18n.ts';
-import type { ProCommunityVoice } from '../lib/pros.ts';
+import type { ProCommunityVoice, ProVideoHighlight } from '../lib/pros.ts';
 import type { ProProfileField } from '../lib/proProfiles.ts';
 
 interface AdminProfile {
@@ -14,6 +14,7 @@ interface AdminProfile {
   bioEn?: string;
   teachingFocus?: string[];
   communityVoices?: ProCommunityVoice[];
+  videoHighlights?: ProVideoHighlight[];
   sources?: string[];
   updatedAtIso: string;
   isManual: boolean;
@@ -44,6 +45,7 @@ interface FormState {
   teachingFocus: string;
   sources: string;
   communityVoices: string;
+  videoHighlights: string;
   isManual: boolean;
   removed: boolean;
   lockedFields: ProProfileField[];
@@ -61,6 +63,7 @@ const EMPTY_FORM: FormState = {
   teachingFocus: '',
   sources: '',
   communityVoices: '[]',
+  videoHighlights: '[]',
   isManual: false,
   removed: false,
   lockedFields: [],
@@ -79,6 +82,7 @@ function toForm(p: AdminProfile): FormState {
     teachingFocus: (p.teachingFocus || []).join(', '),
     sources: (p.sources || []).join('\n'),
     communityVoices: JSON.stringify(p.communityVoices || [], null, 2),
+    videoHighlights: JSON.stringify(p.videoHighlights || [], null, 2),
     isManual: p.isManual,
     removed: p.removed,
     lockedFields: p.lockedFields || [],
@@ -146,6 +150,13 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
       onFeedback(ta('Community Voices: ungültiges JSON.'), true);
       return;
     }
+    let videoHighlights: unknown;
+    try {
+      videoHighlights = JSON.parse(form.videoHighlights || '[]');
+    } catch {
+      onFeedback(ta('YouTube-Highlights: ungültiges JSON.'), true);
+      return;
+    }
     setBusy(true);
     try {
       await fetchJson('/api/admin/pro-profiles', {
@@ -163,6 +174,7 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
           teachingFocus: form.teachingFocus.split(',').map((s) => s.trim()).filter(Boolean),
           sources: form.sources.split('\n').map((s) => s.trim()).filter(Boolean),
           communityVoices: voices,
+          videoHighlights,
           isManual: form.isManual,
           removed: form.removed,
           lockedFields: form.lockedFields,
@@ -203,6 +215,7 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
         { field: 'bioEn', label: ta('Bio (EN)') },
         { field: 'teachingFocus', label: ta('Unterrichtsfokus') },
         { field: 'communityVoices', label: ta('Community Voices') },
+        { field: 'videoHighlights', label: ta('YouTube-Highlights') },
         { field: 'sources', label: ta('Quellen') },
       ]
     : [];
@@ -443,6 +456,17 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
                 class={`${INPUT_CLASS} font-mono`}
                 value={form.communityVoices}
                 onInput={(e) => setField('communityVoices', (e.target as HTMLTextAreaElement).value)}
+              />
+            </label>
+            <label class="text-xs space-y-1 sm:col-span-2">
+              <span>
+                {ta('YouTube-Highlights (JSON)')} {lockBox('videoHighlights')}
+              </span>
+              <textarea
+                rows={4}
+                class={`${INPUT_CLASS} font-mono`}
+                value={form.videoHighlights}
+                onInput={(e) => setField('videoHighlights', (e.target as HTMLTextAreaElement).value)}
               />
             </label>
           </div>

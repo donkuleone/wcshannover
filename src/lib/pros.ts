@@ -19,6 +19,13 @@ export interface ProCommunityVoice {
   sourceUrl: string;
 }
 
+export interface ProVideoHighlight {
+  title: string;
+  url: string;
+  year?: string;
+  kind?: 'recent' | 'classic';
+}
+
 export interface ProCuratedProfile {
   name?: string;
   homeBase?: string;
@@ -29,6 +36,7 @@ export interface ProCuratedProfile {
   bioEn?: string;
   teachingFocus?: string[];
   communityVoices?: ProCommunityVoice[];
+  videoHighlights?: ProVideoHighlight[];
   sources?: string[];
   updatedAt?: string;
 }

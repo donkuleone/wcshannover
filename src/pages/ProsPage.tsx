@@ -856,6 +856,8 @@ export function ProsPage() {
                   ((isEn ? activeCuratedProfile.bioEn : activeCuratedProfile.bioDe) ||
                     (activeCuratedProfile.teachingFocus &&
                       activeCuratedProfile.teachingFocus.length > 0) ||
+                    (activeCuratedProfile.videoHighlights &&
+                      activeCuratedProfile.videoHighlights.length > 0) ||
                     (activeCuratedProfile.communityVoices &&
                       activeCuratedProfile.communityVoices.length > 0)) && (
                     <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4">
@@ -886,6 +888,65 @@ export function ProsPage() {
                                 {tag}
                               </span>
                             ))}
+                          </div>
+                        )}
+                      {activeCuratedProfile.videoHighlights &&
+                        activeCuratedProfile.videoHighlights.length > 0 && (
+                          <div
+                            class="space-y-2.5 pt-2 border-t border-wcsNavy-100 dark:border-slate-700/60"
+                            data-pro-video-highlights="true"
+                          >
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                              {pickPublic(
+                                {
+                                  de: 'YouTube-Highlights',
+                                  en: 'YouTube highlights',
+                                  fr: 'Sélection YouTube',
+                                  pl: 'Polecane wideo na YouTube',
+                                },
+                                pubLocale,
+                              )}
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                              {activeCuratedProfile.videoHighlights.map((vid, idx) => {
+                                const kindLabel =
+                                  vid.kind === 'recent'
+                                    ? pickPublic(
+                                        { de: 'Neu', en: 'Recent', fr: 'Récent', pl: 'Nowe' },
+                                        pubLocale,
+                                      )
+                                    : vid.kind === 'classic'
+                                      ? pickPublic(
+                                          { de: 'Klassiker', en: 'Classic', fr: 'Classique', pl: 'Klasyk' },
+                                          pubLocale,
+                                        )
+                                      : '';
+                                return (
+                                  <a
+                                    key={`${vid.url}-${idx}`}
+                                    href={vid.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() =>
+                                      trackUmamiEvent('Pro-Video-Highlight', {
+                                        pro: activePro.slug,
+                                        kind: vid.kind || 'highlight',
+                                      })
+                                    }
+                                    class="inline-flex items-center gap-1.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 px-3 py-1.5 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
+                                  >
+                                    <span aria-hidden="true" class="text-wcsPink-500">▶</span>
+                                    <span>{vid.title}</span>
+                                    {(kindLabel || vid.year) && (
+                                      <span class="text-[10px] font-bold text-wcsNavy-500 dark:text-slate-400">
+                                        ({[kindLabel, vid.year].filter(Boolean).join(' · ')})
+                                      </span>
+                                    )}
+                                    <span aria-hidden="true" class="text-wcsNavy-400">↗</span>
+                                  </a>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       {activeCuratedProfile.communityVoices &&

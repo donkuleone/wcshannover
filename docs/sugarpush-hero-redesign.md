@@ -219,7 +219,9 @@ Bei der späteren Implementierung unbedingt beachten:
 ### 8.1 Grundsatz & Ziel
 Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu entwerfen (höhere Akzeptanzbarrieren in den lokalen Szenen), binden wir die Communitys **von Anfang an per Co-Creation** ein – im Einklang mit der Leitidee der [**Community Heroes**](./community-heroes.md) (*Wertschätzung & Mitgestaltung statt zentraler Vorgabe*).
 
-* **Reihenfolge:** Erst **Polen (`PL`)**, danach analog **Frankreich (`FR`)** (inkl. Romandie & Wallonie/Brüssel).
+* **Reihenfolge & Priorisierung:** Erst **Polen (`PL`)**, danach analog **Frankreich (`FR`)** (inkl. Romandie & Wallonie/Brüssel).
+  * *Warum Polen zuerst sinnvoll ist:* (1) Kleinere, enger vernetzte Szene (~35 Veranstalter:innen / 109 Einträge vs. 280+ Einträge in ~71 Städten in FR/Romandie/Wallonie) → die richtigen „Connectors“ sind schneller erreichbar und Wirkung ist rasch sichtbar. (2) Sehr hohe **Englisch-Akzeptanz** und starke **DE–PL-Überschneidung** (Berlin, Breslau, Posen, Warschau, Budapest) → deutlich geringere Sprachhürde in Co-Creation-Gesprächen. (3) In Frankreich ist die Szene älter, größer und stärker in regionale Vereine/Kalender fragmentiert → etwas höhere Skepsis gegenüber „noch einer Plattform“ plus stärkere Erwartung nach nativem Französisch.
+  * *Vorbehalt für Frankreich:* Da FR rund 2,5× mehr Einträge hat (größter Kontinentaleuropa-Hotspot außerhalb DACH/Benelux), sollte Polen als **schneller 2–3-Wochen-Co-Creation-Pilot** dienen. Danach lässt sich Frankreich direkt mit einem **echten Praxisbeispiel** ansprechen (*„Polnische Tänzer:innen haben das bereits mitgestaltet!“*), was die Skepsis dort spürbar senkt.
 * **Ziel:** Mindestens **1–2 aktive Ansprechpersonen** pro Land gewinnen, die:
   1. mitentscheiden, welches Hero-Konzept (`A`–`D` oder Kombination) in ihrem Land am besten funktioniert (Polen darf dabei bewusst anders ticken als Frankreich),
   2. Texte, Tonalität und lokalen WCS-Slang gegenlesen,
@@ -227,7 +229,7 @@ Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu en
 
 ### 8.2 Pragmatischer 2-Stufen-Weg statt 4× Produktivcode
 * **Abwägung:** Alle 3–4 Hero-Konzepte sofort vollständig in der produktiven Preact-App mit sichtbarem Umschalter zu bauen, erzeugt unnötigen Ballast (3–4× UI-Code, Übersetzungskeys in DE/EN/FR/PL, Tests, CSS) für Varianten, von denen am Ende die meisten wieder verworfen werden.
-* **Stufe 1 (jetzt, 0 Code-Ballast):** Für die erste 5-Minuten-Feedback-Runde nutzen wir das bestehende interaktive HTML-Mockup ([`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html)). Für externe Co-Creator sollte es bei Bedarf noch auf Englisch umschaltbar gemacht werden (Erklärungen & Vor-/Nachteile aktuell deutsch).
+* **Stufe 1 (jetzt, 0 Code-Ballast):** Für die erste 5-Minuten-Feedback-Runde nutzen wir das bestehende interaktive HTML-Mockup ([`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html)) — seit 27.12.2026 **vollständig zweisprachig (Standard: `EN`, Umschalter `EN | DE`)** und per Query-Param steuerbar (z. B. `?ui=en&page=pl` für Polen oder `?ui=en&page=fr` für Frankreich).
 * **Stufe 2 (nur bei Bedarf):** Falls ein echtes Live-Klickgefühl nötig ist, werden **höchstens die 2 Favoriten** temporär hinter einem **versteckten Query-Parameter** (z. B. `?hero=a` / `?hero=c`, ohne sichtbaren Umschalter für normale Gäste) getestet. Nach der Entscheidung wird die unterlegene Variante wieder entfernt.
 
 ### 8.3 Outreach-Kanäle (Ranking für Polen)
@@ -238,11 +240,7 @@ Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu en
 
 ### 8.4 Format-Empfehlung: Kurzes Video + knapper Text
 * **Empfehlung:** Ein **45–60 Sekunden langes, lockeres Handy-/Screen-Video** (kein Hochglanz) bricht die „fremdes Tool aus Deutschland“-Barriere deutlich stärker als ein reiner Textpost – kombiniert mit einem kurzen, ehrlichen Begleittext (3–4 Sätze + Link).
-* **Video-Struktur (4 Punkte):**
-  1. *Wer:* Rolf, selbst Westie aus Hannover, baut Sugar Push kostenlos & werbefrei für die Community.
-  2. *Warum Polen:* Starke, wachsende Szene – bereits über 100 polnische Kurse & Events auf `sugarpush.dance/pl/` erfasst.
-  3. *Co-Creation:* Nichts „überstülpen“, sondern 1–2 Leute aus Polen für Feedback, Startseiten-Wahl, Text-Review und Ideen gesucht.
-  4. *CTA:* Kurze DM oder Kommentar → direkter Link zu den interaktiven Entwürfen.
+* **Ausgearbeitetes Video-Skript & Outreach-Vorlagen (PL + EN):** siehe [`docs/video-skripte.md`](./video-skripte.md) (**Skript #12: Co-Creation-Einladung Polen**).
 * **Sprache:** Video auf **Englisch** (+ idealerweise **polnische Untertitel**); Begleittext auf **Polnisch** mit kleinem EN-Hinweis.
 
 ---
@@ -264,4 +262,5 @@ Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu en
 
 * **27.12.2026 (Initial):** Erstentwurf angelegt auf Basis der Analyse von `HeroSection.tsx`, `sugarpushHighlights.ts`, `plannerFilter.ts` und dem Live-Datenstand (`events.json` + `courses.json`). Interaktive HTML-Mockups für Konzepte A–D + Ist-Zustand (EN/FR/PL, Desktop/Mobil, Hell/Dunkel) unter [`docs/assets/hero-mockups/sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) versioniert.
 * **27.12.2026 (Co-Creation):** Neue **§8 Co-Creation-Strategie** ergänzt (Polen zuerst, dann Frankreich; 2-Stufen-Ansatz statt 4× Produktivcode; Outreach-Kanal-Ranking mit 35 bereits erfassten PL-Veranstalter:innen; 45–60s-Video + kurzer Text in EN/PL). `HERO-E1` auf *In Co-Creation (Polen zuerst)* gesetzt.
+* **27.12.2026 (EN-Mockup & Outreach):** Mockup [`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) auf `EN` (Standard) + `DE`-Umschalter sowie Query-Params (`?ui=en&page=pl`) erweitert; **Skript #12** inkl. PL/EN-Outreach-Vorlagen in [`docs/video-skripte.md`](./video-skripte.md) angelegt; Priorisierungs-Begründung Polen → Frankreich in §8.1 festgehalten.
 

@@ -374,6 +374,55 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * [x] Reproduzierbare Generator-Skripte (DE & EN) unter `scripts/video/making-of-sugarpush/` ins Repo gelegt & dokumentiert.
 * [ ] Feedback zu Tonalität, Tempo, Schnitt & ggf. einer gekürzten Version (`v2`) einholen.
 
+---
+
+## Skript #12: Co-Creation-Einladung Polen (ca. 45–60 s, EN + opt. PL-Untertitel)
+
+* **Status:** Entwurf (27.12.2026) · zugehörig zu [`docs/sugarpush-hero-redesign.md`](./sugarpush-hero-redesign.md) §8
+* **Zielgruppe:** 1–2 aktive polnische WCS-Tänzer:innen, Praktis-Hosts oder Veranstalter:innen (danach Vorlage für Frankreich)
+* **Format:** Lockeres Handy-Video oder kurzes Screen-Recording mit Gesicht (kein Hochglanz!)
+* **Sprache:** Englisch (sehr hohe Akzeptanz in der aktiven PL-Szene), optional polnische Untertitel; Begleittext in Polnisch + kleinem EN-Hinweis
+
+### Sprechertext (~50 Sekunden, EN)
+
+| Abschnitt | Länge ca. | Bild / Aktion | Sprechertext (EN) |
+| :--- | :--- | :--- | :--- |
+| **01 Intro (Mensch vor Projekt)** | 10 s | Rolf in die Kamera, entspannt | „Hey everyone in Poland! I’m Rolf – a West Coast Swing dancer from Hannover, Germany. For the past couple of weeks I’ve been building a free, ad-free community calendar called Sugar Push.“ |
+| **02 Warum Polen** | 12 s | Kurzer Blick auf `sugarpush.dance/pl/` | „Poland has one of the most active and welcoming WCS scenes in Europe – we’ve already gathered over 100 Polish classes, socials, workshops, and WSDC events on sugarpush.dance/pl/.“ |
+| **03 Co-Creation** | 18 s | Kurzer Blick auf `sugarpush-hero-mockups.html?ui=en&page=pl` | „But honestly: I don’t want to sit in Germany and guess what works best for Polish dancers. That’s why I’m looking for one or two people from Poland who’d like to co-create this with me – pick the homepage layout that fits best, double-check our Polish wording, and throw in ideas for your scene.“ |
+| **04 CTA** | 10 s | Zurück in die Kamera | „No commitment, no ads, completely free for the community. If you’re curious, just send me a quick DM or drop a comment – I’ll send you the interactive preview link. See you on the dance floor!“ |
+
+### Begleittexte (Outreach-Vorlagen)
+
+#### A. Direkte 1:1-DM an Veranstalter:innen / Tanzschulen / Praktis-Hosts (EN)
+> Hi [Name]! I’m Rolf, a WCS dancer from Hannover. We’re building a free, ad-free community calendar for Europe (**sugarpush.dance**) and already listed your [classes / socials / event] on the Polish page: https://sugarpush.dance/pl/ — feel free to check if everything looks right (and let me know if anything should be updated).
+>
+> One honest question: I don’t want to guess from Germany what works best for the Polish WCS scene. Would you (or someone active in your community) be up for taking a 5-minute look at 4 interactive homepage drafts and helping us shape the Polish version? Happy to send you the link!
+
+#### B. Direkte 1:1-DM (PL)
+> Cześć [Imię]! Jestem Rolf, tancerz West Coast Swing z Hanoweru. Tworzymy darmowy, wolny od reklam kalendarz społecznościowy dla Europy (**sugarpush.dance**) i dodaliśmy już Wasze [kursy / sociale / wydarzenie] na polskiej stronie: https://sugarpush.dance/pl/ — dajcie znać, jeśli coś warto poprawić albo uzupełnić.
+>
+> Mam też szczere pytanie: nie chcę z Niemiec zgadywać, co najlepiej sprawdzi się dla polskiej sceny WCS. Czy Ty (albo ktoś aktywny z Waszej społeczności) miałby ochotę zerknąć przez 5 minut na 4 interaktywne projekty strony głównej i pomóc nam ją współtworzyć? Chętnie podeślę link! *(PS: I speak English, no German needed!)*
+
+#### C. Post für polnische WCS-Facebook-Gruppen (PL + EN-Hinweis)
+> **Szukam 1–2 osób z polskiej sceny WCS do współtworzenia sugarpush.dance/pl!**
+>
+> Cześć! Jestem Rolf, tancerz WCS z Hanoweru. Od kilku tygodni rozwijam darmowy, bezreklamowy kalendarz West Coast Swing dla Europy — **sugarpush.dance** (mamy już ponad 100 polskich kursów, sociali, warsztatów i festiwali WSDC).
+>
+> Nie chcę z Niemiec „zgadywać”, jak powinna wyglądać polska wersja. Dlatego szukam 1–2 osób z Polski, które chciałyby w wolnym tempie współtworzyć stronę:
+> - wybrać najlepszy układ strony głównej (mam 4 interaktywne prototypy),
+> - zerknąć na polskie tłumaczenia i slang WCS,
+> - podrzucić pomysły, co realnie przyda się w Polsce.
+>
+> Bez reklam, bez zobowiązań, 100% dla społeczności. Jeśli masz ochotę — napisz w komentarzu albo wyślij DM, podeślę link do prototypów! *(EN video attached below.)*
+
+### Checkliste
+* [ ] 45–60s-Video (EN) locker aufnehmen (optional PL-Untertitel einbrennen).
+* [ ] Mockup-Link teilen (`sugarpush-hero-mockups.html?ui=en&page=pl`).
+* [ ] Zuerst 5–8 persönliche DMs an bereits erfasste PL-Veranstalter:innen/Praktis-Hosts senden, danach Post in 1–2 polnischen WCS-Facebook-Gruppen.
+* [ ] Feedback in [`docs/sugarpush-hero-redesign.md`](./sugarpush-hero-redesign.md) festhalten.
+
+
 
 
 

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sugar Push – Hero-Konzepte &amp; Mockups (EN / FR / PL)</title>
+  <title>Sugar Push – Hero Redesign Concepts &amp; Mockups (EN / FR / PL)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    /* Standalone-Browser-Defaults (werden in Antigravity durch Host-Tokens überschrieben) */
+    /* Standalone browser defaults (overridden by host tokens when embedded) */
     :root {
       --background: #f1f5f9;
       --card: #ffffff;
@@ -34,7 +34,7 @@
       }
     }
 
-    /* Nur innerhalb der simulierten Sugar-Push-Vorschau (Nordic Slate & Teal) */
+    /* Simulated Sugar Push preview palette (Nordic Slate & Teal) */
     .sp-frame[data-sp-theme="light"] {
       --sp-bg: #e2ecee;
       --sp-bg-grad: linear-gradient(135deg, #e2ecee 0%, #eff4f5 50%, #e2ecee 100%);
@@ -49,8 +49,6 @@
       --sp-accent-border: rgba(13, 148, 136, 0.35);
       --sp-header: rgba(247, 250, 250, 0.96);
       --sp-list-bg: #f7fafa;
-      --sp-glow-1: rgba(13, 148, 136, 0.16);
-      --sp-glow-2: rgba(69, 98, 107, 0.14);
       --sp-warn-bg: #fef3c7;
       --sp-warn-border: #f59e0b;
       --sp-warn-text: #92400e;
@@ -69,8 +67,6 @@
       --sp-accent-border: rgba(45, 212, 191, 0.35);
       --sp-header: rgba(9, 16, 20, 0.96);
       --sp-list-bg: #091014;
-      --sp-glow-1: rgba(13, 148, 136, 0.24);
-      --sp-glow-2: rgba(45, 212, 191, 0.1);
       --sp-warn-bg: rgba(120, 53, 15, 0.35);
       --sp-warn-border: #d97706;
       --sp-warn-text: #fcd34d;
@@ -90,19 +86,10 @@
       border-color: var(--sp-border);
       color: var(--sp-text);
     }
-    .sp-muted {
-      color: var(--sp-muted);
-    }
-    .sp-accent-text {
-      color: var(--sp-accent-text);
-    }
-    .sp-accent-btn {
-      background-color: var(--sp-accent);
-      color: #ffffff;
-    }
-    .sp-accent-btn:hover {
-      background-color: #0f766e;
-    }
+    .sp-muted { color: var(--sp-muted); }
+    .sp-accent-text { color: var(--sp-accent-text); }
+    .sp-accent-btn { background-color: var(--sp-accent); color: #ffffff; }
+    .sp-accent-btn:hover { background-color: #0f766e; }
     .sp-accent-pill {
       background-color: var(--sp-accent-soft);
       border-color: var(--sp-accent-border);
@@ -124,74 +111,47 @@
       margin-right: auto;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 min-w-0">
 
-    <!-- Titel & Kontext -->
-    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
-      <div class="space-y-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <path d="M3 10h18" />
-            </svg>
-            Sugar Push · Hero-Neuordnung
-          </span>
-          <span>Datenstand: 27.12.2026 (events.json + courses.json)</span>
-        </div>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--foreground)]">
-          Interaktive Hero-Mockups für <code class="text-base sm:text-lg font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">/</code>, <code class="text-base sm:text-lg font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">/fr/</code> und <code class="text-base sm:text-lg font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">/pl/</code>
-        </h1>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-3xl">
-          Vergleiche die vier neuen Konzepte (A–D) direkt mit dem heutigen Ist-Zustand. Klicke im Mockup auf Zahlen-Kacheln, Städte oder Tabs, um zu testen, wie der Hero die Event-Liste darunter (<code class="font-mono">#veranstaltungen</code>) live steuert.
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-          <code>wcs-hannover.de</code> bleibt unverändert
-        </span>
-      </div>
-    </header>
+    <!-- Header -->
+    <header id="page-header" class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-4 border-b border-[var(--card-border)]"></header>
 
-    <!-- Steuerleiste: Konzept, Sprache, Viewport & Vorschau-Theme -->
+    <!-- Controls Bar -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
       <div class="flex flex-col gap-3">
-        <!-- Zeile 1: Konzept-Tabs -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Konzept wählen">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Choose concept">
           <div id="concept-tabs" class="flex items-center gap-1.5 whitespace-nowrap"></div>
         </div>
 
-        <!-- Zeile 2: Sprache + Viewport + Vorschau-Theme -->
         <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-[var(--card-border)]">
-          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sprache wählen">
-            <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">Seite:</span>
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Preview page">
+            <span id="page-label" class="text-xs font-semibold text-[var(--muted-foreground)] mr-1"></span>
             <div id="locale-tabs" class="flex flex-wrap items-center gap-1.5"></div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5" role="group" aria-label="Viewport">
-              <button type="button" id="vp-desktop" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer">Desktop</button>
-              <button type="button" id="vp-mobile" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer">Mobil 390px</button>
+              <button type="button" id="vp-desktop" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer"></button>
+              <button type="button" id="vp-mobile" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer"></button>
             </div>
-            <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5" role="group" aria-label="Vorschau-Theme">
-              <button type="button" id="sp-theme-light" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer">Hell</button>
-              <button type="button" id="sp-theme-dark" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer">Dunkel</button>
+            <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5" role="group" aria-label="Preview theme">
+              <button type="button" id="sp-theme-light" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer"></button>
+              <button type="button" id="sp-theme-dark" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer"></button>
+            </div>
+            <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5" role="group" aria-label="Notes language">
+              <button type="button" id="ui-lang-en" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer">EN</button>
+              <button type="button" id="ui-lang-de" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer">DE</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Simulierte Browser-Vorschau -->
+    <!-- Simulated Browser Preview -->
     <section class="space-y-2 min-w-0">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
         <span id="preview-caption" class="font-medium"></span>
@@ -200,7 +160,6 @@
 
       <div id="sp-frame" class="sp-frame" data-sp-theme="dark">
         <div id="sp-browser" class="rounded-2xl overflow-hidden border border-[var(--border)] transition-all">
-          <!-- Browser-Chrom -->
           <div class="flex items-center justify-between gap-3 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="w-2.5 h-2.5 rounded-full bg-[var(--border)]"></span>
@@ -210,62 +169,26 @@
             <div id="browser-url" class="flex-1 max-w-md truncate text-center font-mono px-3 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]"></div>
             <span id="browser-mode-label" class="shrink-0 font-semibold"></span>
           </div>
-
-          <!-- Render-Fläche der Sugar-Push-Startseite -->
           <div id="sp-preview-body" class="sp-canvas"></div>
         </div>
       </div>
     </section>
 
-    <!-- Integrierte Erklärungen, EN/FR/PL-Differenzierung & Vor-/Nachteile -->
+    <!-- Concept Explanation, EN/FR/PL Differentiation & Pros/Cons -->
     <section id="concept-details" class="space-y-4 min-w-0"></section>
 
-    <!-- Direkter Vergleich aller Konzepte -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">Direkter Vergleich aller Konzepte</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Klicke auf eine Zeile, um direkt zu diesem Mockup zu springen</span>
-      </div>
-      <div class="overflow-x-auto -mx-1 px-1">
-        <table class="w-full text-left border-collapse text-xs min-w-[680px]">
-          <thead>
-            <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
-              <th class="py-2.5 pr-3 font-semibold">Konzept</th>
-              <th class="py-2.5 px-3 font-semibold">Hero-Höhe (Desktop / Mobil)</th>
-              <th class="py-2.5 px-3 font-semibold">Kurse sichtbar?</th>
-              <th class="py-2.5 px-3 font-semibold">Standort-Problem gelöst?</th>
-              <th class="py-2.5 px-3 font-semibold">Event-Vorschau im Hero?</th>
-              <th class="py-2.5 px-3 font-semibold">Doppelung zur Liste</th>
-              <th class="py-2.5 pl-3 font-semibold">Aufwand</th>
-            </tr>
-          </thead>
-          <tbody id="comparison-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
-        </table>
-      </div>
-    </section>
+    <!-- Comparison Matrix -->
+    <section id="matrix-section" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 min-w-0"></section>
 
-    <!-- Daten- & Architektur-Hinweise -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2 text-xs text-[var(--muted-foreground)]">
-      <h3 class="text-sm font-bold text-[var(--foreground)]">Wichtige Begleitpunkte für die Umsetzung</h3>
-      <ul class="space-y-1.5 list-disc pl-5">
-        <li>
-          <strong class="text-[var(--foreground)]">Anfangsfilter in <code class="font-mono">src/lib/plannerFilter.ts</code> reparieren:</strong> Heute steht dort für Sugar Push pauschal <code class="font-mono">homeCity: 'berlin'</code> + <code class="font-mono">regionalScope: 'local'</code>. Stattdessen sollte der Startfilter ohne gespeicherten Standort sprach-/raumabhängig sein: <code class="font-mono">/</code> → Global (WSDC + Pro), <code class="font-mono">/fr/</code> → FR + Romandie + Wallonie/Brüssel, <code class="font-mono">/pl/</code> → Ganz Polen.
-        </li>
-        <li>
-          <strong class="text-[var(--foreground)]">Städtenamen deduplizieren:</strong> Im aktuellen Datenbestand tauchen vereinzelte Schreibvarianten doppelt auf (z. B. <code class="font-mono">Nantes</code>/<code class="font-mono">nantes</code>, <code class="font-mono">Poznań</code>/<code class="font-mono">poznan</code>, <code class="font-mono">Liège</code>/<code class="font-mono">liege</code>). Beim Bauen der Top-Städte-Chips über <code class="font-mono">normalizeKey()</code> sauber zusammenfassen.
-        </li>
-        <li>
-          <strong class="text-[var(--foreground)]">Einheitliche Komponente:</strong> Alle Konzepte nutzen eine einzige, datengetriebene Sugar-Push-Hero-Variante (kein 3-fach-Code für EN/FR/PL), während <code class="font-mono">wcs-hannover.de</code> sein lokales Hannover-Karussell unverändert behält.
-        </li>
-      </ul>
-    </section>
+    <!-- Implementation Notes -->
+    <section id="notes-section" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2 text-xs text-[var(--muted-foreground)]"></section>
   </div>
 
   <script>
     (function () {
       'use strict';
 
-      // ---------- Inline SVG Icons (currentColor, keine System-Emojis) ----------
+      // ---------- Inline SVG Icons (currentColor, no system emojis) ----------
       const ICONS = {
         logo: '<svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor" fill-opacity="0.14"/><path d="M9 22c3-7 6-10 9-10s4 4 4 7 2 5 5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="27" cy="12" r="2.6" fill="currentColor"/></svg>',
         search: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -285,7 +208,99 @@
         arrowLeft: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
       };
 
-      // ---------- Echte Projektdaten (events.json + courses.json, 27.12.2026) ----------
+      // ---------- UI Copy for the Mockup Studio (EN default for co-creation / DE toggle) ----------
+      const UI = {
+        en: {
+          pillTag: 'Sugar Push · Co-Creation Hero Concepts',
+          dataStamp: 'Live data snapshot: Dec 27, 2026 (events.json + courses.json)',
+          h1Prefix: 'Interactive Hero Mockups for',
+          intro: 'Help us shape the Sugar Push landing page! Compare four new hero concepts (A–D) against the current live layout. Click the stat tiles, city pills, or tabs inside the preview to see how the hero drives the event list below (#veranstaltungen).',
+          unchangedNote: 'is unaffected (keeps its local Hannover carousel)',
+          pageLabel: 'Page:',
+          vpDesktop: 'Desktop',
+          vpMobile: 'Mobile 390px',
+          themeLight: 'Light',
+          themeDark: 'Dark',
+          previewFor: 'Preview for',
+          heroHeight: 'Hero height',
+          carouselLabel: 'Carousel',
+          activeBadge: 'active',
+          defaultFilterHeading: 'Suggested default filter below:',
+          prosTitle: 'Strengths',
+          consTitle: 'Trade-offs / Risks',
+          matrixTitle: 'Side-by-side comparison of all concepts',
+          matrixHint: 'Click any row to jump directly to that mockup',
+          matrixCols: ['Concept', 'Hero height (Desktop / Mobile)', 'Classes visible?', 'Location issue solved?', 'Event preview in hero?', 'Duplication w/ list', 'Effort'],
+          recShort: 'Rec.',
+          notesTitle: 'Key context for co-creation & implementation',
+          notesItems: [
+            '<strong>Why we are asking the community first:</strong> Instead of deciding centrally in Germany how <code>/pl/</code> and <code>/fr/</code> should look, we want local dancers to pick the layout that feels right for their scene – Poland and France do not have to be identical.',
+            '<strong>Fixing the hidden default filter (<code>src/lib/plannerFilter.ts</code>):</strong> Today, Sugar Push defaults to <code>homeCity: \'berlin\'</code> + <code>regionalScope: \'local\'</code> for first-time visitors without a saved location. The new default should match the page scope: <code>/</code> → Global (WSDC + Pro), <code>/fr/</code> → FR + Romandie + Wallonia/Brussels, <code>/pl/</code> → All of Poland.',
+            '<strong>Normalizing duplicate city names:</strong> A few cities currently appear with casing/accent variants (e.g. <code>Nantes</code>/<code>nantes</code>, <code>Poznań</code>/<code>poznan</code>, <code>Liège</code>/<code>liege</code>). They will be merged via <code>normalizeKey()</code>.'
+          ],
+          menuLabel: 'Menu',
+          oldBreakTitle: 'Current mismatch:',
+          oldBreakBody: (path) => `The carousel on <code>${path}</code> always opens on <em>WSDC Europe</em> – and the event list below defaults to <strong>Berlin (+15 km)</strong> for first-time visitors.`,
+          oldSecondDesc: 'Large vertical footprint for information that appears again directly below in #veranstaltungen…',
+          filterPrefix: 'Filter:',
+          resetBtn: 'Reset',
+          toolsPrefix: 'Tools:',
+          berlinDefaultLabel: 'Berlin (Local +15 km) · Current global default!',
+          berlinDefaultWarn: (code) => code !== 'en'
+            ? `Mismatch on /${code}/: First-time visitors without a saved location land in Berlin by default!`
+            : 'Mismatch on /: First-time visitors without a saved location land in Berlin by default!',
+          nearActiveLabel: (city) => `Location active: ${city} (200 km)`,
+          swapActionLabel: 'Opens Ticket Swap & Partner Board',
+          proActionLabel: 'Pro Events · Europe & Worldwide',
+          demoSuffix: 'demo'
+        },
+        de: {
+          pillTag: 'Sugar Push · Hero-Neuordnung',
+          dataStamp: 'Datenstand: 27.12.2026 (events.json + courses.json)',
+          h1Prefix: 'Interaktive Hero-Mockups für',
+          intro: 'Vergleiche die vier neuen Konzepte (A–D) direkt mit dem heutigen Ist-Zustand. Klicke im Mockup auf Zahlen-Kacheln, Städte oder Tabs, um zu testen, wie der Hero die Event-Liste darunter (#veranstaltungen) live steuert.',
+          unchangedNote: 'bleibt unverändert (lokales Hannover-Karussell)',
+          pageLabel: 'Seite:',
+          vpDesktop: 'Desktop',
+          vpMobile: 'Mobil 390px',
+          themeLight: 'Hell',
+          themeDark: 'Dunkel',
+          previewFor: 'Vorschau für',
+          heroHeight: 'Hero-Höhe',
+          carouselLabel: 'Karussell',
+          activeBadge: 'aktiv',
+          defaultFilterHeading: 'Startfilter darunter:',
+          prosTitle: 'Vorteile',
+          consTitle: 'Nachteile / Risiken',
+          matrixTitle: 'Direkter Vergleich aller Konzepte',
+          matrixHint: 'Klicke auf eine Zeile, um direkt zu diesem Mockup zu springen',
+          matrixCols: ['Konzept', 'Hero-Höhe (Desktop / Mobil)', 'Kurse sichtbar?', 'Standort-Problem gelöst?', 'Event-Vorschau im Hero?', 'Doppelung zur Liste', 'Aufwand'],
+          recShort: 'Empf.',
+          notesTitle: 'Wichtige Begleitpunkte für Co-Creation & Umsetzung',
+          notesItems: [
+            '<strong>Co-Creation zuerst:</strong> Statt zentral aus Deutschland über <code>/pl/</code> und <code>/fr/</code> zu entscheiden, sollen lokale Tänzer:innen mitbestimmen, welches Konzept zu ihrer Szene passt – Polen und Frankreich müssen dabei nicht identisch sein.',
+            '<strong>Anfangsfilter in <code>src/lib/plannerFilter.ts</code> reparieren:</strong> Heute steht dort für Sugar Push pauschal <code>homeCity: \'berlin\'</code> + <code>regionalScope: \'local\'</code>. Der neue Default richtet sich nach dem Seiten-Scope: <code>/</code> → Global (WSDC + Pro), <code>/fr/</code> → FR + Romandie + Wallonie/Brüssel, <code>/pl/</code> → Ganz Polen.',
+            '<strong>Städtenamen deduplizieren:</strong> Vereinzelte Schreibvarianten (z. B. <code>Nantes</code>/<code>nantes</code>, <code>Poznań</code>/<code>poznan</code>, <code>Liège</code>/<code>liege</code>) werden über <code>normalizeKey()</code> sauber zusammengefasst.'
+          ],
+          menuLabel: 'Menü',
+          oldBreakTitle: 'Heutiger Bruch:',
+          oldBreakBody: (path) => `Das Karussell startet auf <code>${path}</code> immer mit <em>WSDC Europe</em> – und die Liste darunter filtert pauschal auf <strong>Berlin (+15 km)</strong>.`,
+          oldSecondDesc: 'Viel vertikaler Platz für Infos, die direkt darunter in #veranstaltungen noch einmal stehen…',
+          filterPrefix: 'Filter:',
+          resetBtn: 'Zurücksetzen',
+          toolsPrefix: 'Tools:',
+          berlinDefaultLabel: 'Berlin (Lokal +15 km) · Pauschaler Sugar-Push-Default!',
+          berlinDefaultWarn: (code) => code !== 'en'
+            ? `Bruch auf /${code}/: Besucher:innen ohne gespeicherten Standort landen unten fälschlich in Berlin!`
+            : 'Bruch auf /: Erstbesucher:innen ohne gespeicherten Standort landen unten fälschlich in Berlin!',
+          nearActiveLabel: (city) => `Standort aktiv: ${city} (200 km)`,
+          swapActionLabel: 'Öffnet Ticket-Tausch & Partnersuche',
+          proActionLabel: 'Pro Events · Europa & weltweit',
+          demoSuffix: 'demo'
+        }
+      };
+
+      // ---------- Real Project Data (events.json + courses.json, Dec 27, 2026) ----------
       const LOCALES = {
         en: {
           code: 'en',
@@ -309,7 +324,6 @@
           listSub: 'Live Calendar & Event Map',
           defaultFilterLabel: 'WSDC & Pro worldwide (no Berlin lock!)',
           defaultFilterCount: 232,
-          defaultFilterKind: 'wsdc-pro',
           stats: [
             { id: 'wsdc', value: '169', label: 'WSDC Festivals', sub: 'Worldwide', filterLabel: 'WSDC Festivals · Worldwide', count: 169 },
             { id: 'pro', value: '63', label: 'Pro Events', sub: 'Workshops & intensives', filterLabel: 'Pro Events · Worldwide', count: 63 },
@@ -355,16 +369,25 @@
             date: '30 Dec 2026 – 3 Jan 2027',
             title: 'New Years Swing Fling (WSDC Registry Event)',
             city: 'London, GB · Heathrow Marriott Hotel',
-            desc: 'Annual New Year West Coast Swing registry convention in London with Jack & Jill, workshops with international pros and late-night social dancing until dawn…',
+            desc: {
+              en: 'Annual New Year West Coast Swing registry convention in London with Jack & Jill, workshops with international pros and late-night social dancing until dawn…',
+              de: 'Jährliche Silvester-WSDC-Convention in London mit Jack & Jill, Workshops internationaler Pros und langen Social-Nächten…'
+            },
             badge: 'WSDC'
           },
           compactSummary: '1,219 events & classes · 35 countries',
-          scopeDiffText: 'Globale Startseite ohne vorgegebene Stadt. Zeigt das volle internationale Ökosystem (169 WSDC, 63 Pro, 485 Socials, 471 Kurse in 35 Ländern) und lädt zur Stadt-/Standortsuche ein.',
-          scopeFilterText: 'WSDC: Alle · Pro: Alle (oder Europa) · Socials erst bei Stadt/Near me.'
+          scopeDiffText: {
+            en: 'Global entry page with no pre-selected city. Highlights the full international ecosystem (169 WSDC, 63 Pro, 485 socials, 471 classes across 35 countries) and invites users to pick a city or share their location.',
+            de: 'Globale Startseite ohne vorgegebene Stadt. Zeigt das volle internationale Ökosystem (169 WSDC, 63 Pro, 485 Socials, 471 Kurse in 35 Ländern) und lädt zur Stadt-/Standortsuche ein.'
+          },
+          scopeFilterText: {
+            en: 'WSDC: All · Pro: All (or Europe) · Socials once a city / Near me is selected.',
+            de: 'WSDC: Alle · Pro: Alle (oder Europa) · Socials erst bei Stadt/Near me.'
+          }
         },
         fr: {
           code: 'fr',
-          label: 'FR · /fr/ (Frankophonie)',
+          label: 'FR · /fr/ (Francophonie)',
           url: 'https://sugarpush.dance/fr/',
           langBadge: 'FR',
           claim: 'Chaque piste compte – de votre ville locale aux événements mondiaux.',
@@ -382,9 +405,8 @@
           randomSong: 'Morceau aléatoire',
           listHeading: 'Événements, Socials & Cours',
           listSub: 'Calendrier en direct & carte',
-          defaultFilterLabel: 'France & Francophonie (FR + Romandie + Wallonie) · ohne Kurse',
+          defaultFilterLabel: 'France & Francophonie (sans cours)',
           defaultFilterCount: 100,
-          defaultFilterKind: 'regional-no-course',
           stats: [
             { id: 'classes', value: '180', label: 'Cours réguliers', sub: 'dans 71 villes', filterLabel: 'Zone FR · Cours réguliers', count: 180 },
             { id: 'socials', value: '72', label: 'Socials & Soirées', sub: 'FR, CH & BE', filterLabel: 'Zone FR · Socials & Soirées', count: 72 },
@@ -394,11 +416,11 @@
           quickLabel: 'Villes :',
           pills: [
             { id: 'all', label: 'Toute la zone FR (280)', filterLabel: 'France & Francophonie · Tous (sans cours)', count: 100 },
-            { id: 'paris', label: 'Paris', filterLabel: 'Paris · Tous les événements & cours', count: 24 },
-            { id: 'lyon', label: 'Lyon', filterLabel: 'Lyon · Tous les événements & cours', count: 14 },
-            { id: 'nantes', label: 'Nantes', filterLabel: 'Nantes · Tous les événements & cours', count: 21 },
-            { id: 'lille', label: 'Lille', filterLabel: 'Lille · Tous les événements & cours', count: 10 },
-            { id: 'rennes', label: 'Rennes', filterLabel: 'Rennes · Tous les événements & cours', count: 8 },
+            { id: 'paris', label: 'Paris', filterLabel: 'Paris · Événements & cours', count: 24 },
+            { id: 'lyon', label: 'Lyon', filterLabel: 'Lyon · Événements & cours', count: 14 },
+            { id: 'nantes', label: 'Nantes', filterLabel: 'Nantes · Événements & cours', count: 21 },
+            { id: 'lille', label: 'Lille', filterLabel: 'Lille · Événements & cours', count: 10 },
+            { id: 'rennes', label: 'Rennes', filterLabel: 'Rennes · Événements & cours', count: 8 },
             { id: 'geneve', label: 'Genève', filterLabel: 'Genève / Romandie · Événements & cours', count: 13 },
             { id: 'bruxelles', label: 'Bruxelles', filterLabel: 'Bruxelles · Événements & cours', count: 14 }
           ],
@@ -420,7 +442,7 @@
               { date: '5 – 10 janv.', title: 'BudaFest Open WCS', city: 'Budapest, HU', badge: 'WSDC' }
             ]},
             { id: 'near', label: 'Près de moi', events: [
-              { date: '2 janv.', title: 'Push Ton West – 100% WCS', city: 'Toulouse · démo', badge: 'Social' },
+              { date: '2 janv.', title: 'Push Ton West – 100% WCS', city: 'Toulouse', badge: 'Social' },
               { date: '4 janv.', title: 'Cours hebdo WCS Nantes', city: 'Nantes · 0 km', badge: 'Cours' },
               { date: '9 janv.', title: 'Soirée WCS Bretagne', city: 'Rennes · 97 km', badge: 'Social' }
             ]}
@@ -434,16 +456,25 @@
             date: '30 déc. 2026 – 3 janv. 2027',
             title: 'New Years Swing Fling (WSDC Registry Event)',
             city: 'London, GB · Heathrow Marriott Hotel',
-            desc: 'Wird aktuell auch auf /fr/ als erstes Highlight angezeigt – statt der 280 lokalen französischen, belgischen und Schweizer Angebote (180 Kurse, 72 Socials)…',
+            desc: {
+              en: 'Currently shown as the very first highlight on /fr/ too – hiding the 280 local French, Belgian, and Swiss entries (180 classes, 72 socials)…',
+              de: 'Wird aktuell auch auf /fr/ als erstes Highlight angezeigt – statt der 280 lokalen französischen, belgischen und Schweizer Angebote (180 Kurse, 72 Socials)…'
+            },
             badge: 'WSDC'
           },
           compactSummary: '280 offres · 180 cours · 72 socials · 14 WSDC',
-          scopeDiffText: 'Fokus auf Frankreich, Romandie (CH) und Wallonie/Brüssel (BE). Unsere 180 Kurse (64 % des Bestands!) werden sofort sichtbar statt hinter dem Filter versteckt zu bleiben.',
-          scopeFilterText: 'Frankreich & Frankophonie ohne Stadt-Zwang (100 Events + 180 Kurse auf 1 Klick) + WSDC Europa.'
+          scopeDiffText: {
+            en: 'Focuses on France, Romandy (CH), and Wallonia/Brussels (BE). Our 180 regular classes (64% of the dataset!) become immediately visible instead of staying hidden behind default filters.',
+            de: 'Fokus auf Frankreich, Romandie (CH) und Wallonie/Brüssel (BE). Unsere 180 Kurse (64 % des Bestands!) werden sofort sichtbar statt hinter dem Filter versteckt zu bleiben.'
+          },
+          scopeFilterText: {
+            en: 'France & Francophonie without forcing a city (100 events + 180 classes in 1 click) + optional WSDC Europe.',
+            de: 'Frankreich & Frankophonie ohne Stadt-Zwang (100 Events + 180 Kurse auf 1 Klick) + WSDC Europa.'
+          }
         },
         pl: {
           code: 'pl',
-          label: 'PL · /pl/ (Polen)',
+          label: 'PL · /pl/ (Poland)',
           url: 'https://sugarpush.dance/pl/',
           langBadge: 'PL',
           claim: 'Każdy parkiet ma znaczenie – od lokalnych imprez po światowe wydarzenia.',
@@ -461,9 +492,8 @@
           randomSong: 'Losowy utwór',
           listHeading: 'Wydarzenia, Socials i Kursy',
           listSub: 'Kalendarz na żywo i mapa',
-          defaultFilterLabel: 'Cała Polska (PL) · ohne Kurse',
+          defaultFilterLabel: 'Cała Polska (PL) · bez kursów',
           defaultFilterCount: 34,
-          defaultFilterKind: 'regional-no-course',
           stats: [
             { id: 'classes', value: '75', label: 'Kursów WCS', sub: 'w 26 miastach', filterLabel: 'Polska · Kursy regularne', count: 75 },
             { id: 'socials', value: '17', label: 'Socials i imprez', sub: 'cała Polska', filterLabel: 'Polska · Socials & Praktisy', count: 17 },
@@ -498,8 +528,8 @@
               { date: '5 – 10 sty', title: 'BudaFest Open WCS', city: 'Budapeszt, HU', badge: 'WSDC' }
             ]},
             { id: 'near', label: 'W pobliżu', events: [
-              { date: '29 gru', title: 'WCS Praktis z Asią i Olo', city: 'Wrocław · demo', badge: 'Social' },
-              { date: '31 gru', title: 'Mały Praktis WCS', city: 'Poznań · demo', badge: 'Social' },
+              { date: '29 gru', title: 'WCS Praktis z Asią i Olo', city: 'Wrocław', badge: 'Social' },
+              { date: '31 gru', title: 'Mały Praktis WCS', city: 'Poznań', badge: 'Social' },
               { date: '5 sty', title: 'Kurs WCS Kraków', city: 'Kraków · 0 km', badge: 'Kurs' }
             ]}
           ],
@@ -512,193 +542,315 @@
             date: '30 gru 2026 – 3 sty 2027',
             title: 'New Years Swing Fling (WSDC Registry Event)',
             city: 'London, GB · Heathrow Marriott Hotel',
-            desc: 'Wird aktuell auch auf /pl/ als erstes Highlight angezeigt – statt der 109 polnischen Angebote (75 Kurse, 17 Socials, 8 Workshops, 4 WSDC)…',
+            desc: {
+              en: 'Currently shown as the very first highlight on /pl/ too – hiding the 109 Polish entries (75 classes, 17 socials, 8 workshops, 4 WSDC)…',
+              de: 'Wird aktuell auch auf /pl/ als erstes Highlight angezeigt – statt der 109 polnischen Angebote (75 Kurse, 17 Socials, 8 Workshops, 4 WSDC)…'
+            },
             badge: 'WSDC'
           },
           compactSummary: '109 wydarzeń · 75 kursów · 17 socials · 4 WSDC',
-          scopeDiffText: 'Fokus auf ganz Polen (26 Städte). Mit 34 Events (+ 75 Kursen auf 1 Klick) ist der komplette Landesüberblick perfekt überschaubar – niemand bekommt Warschau oder Berlin aufgezwungen.',
-          scopeFilterText: 'Ganz Polen (PL) ohne Stadt-Zwang + optional WSDC Europa.'
+          scopeDiffText: {
+            en: 'Focuses on all of Poland (26 cities). With 34 events (+ 75 classes in 1 click), the entire national overview stays super crisp – nobody gets forced into Warsaw or Berlin.',
+            de: 'Fokus auf ganz Polen (26 Städte). Mit 34 Events (+ 75 Kursen auf 1 Klick) ist der komplette Landesüberblick perfekt überschaubar – niemand bekommt Warschau oder Berlin aufgezwungen.'
+          },
+          scopeFilterText: {
+            en: 'All of Poland (PL) without forcing a city + optional WSDC Europe.',
+            de: 'Ganz Polen (PL) ohne Stadt-Zwang + optional WSDC Europa.'
+          }
         }
       };
 
-      // ---------- Konzepte inkl. Erklärungen, Vor-/Nachteile & Vergleichsmatrix ----------
+      // ---------- Concepts (EN + DE) ----------
       const CONCEPTS = [
         {
           id: 'A',
-          tabLabel: 'A · Command Center',
-          badge: 'Empfehlung',
-          title: 'Konzept A: „Command Center“ – Live-Zahlen + Sofort-Einstieg',
-          subtitle: 'Das Event-Karussell entfällt komplett. Stattdessen zeigt der Hero eine kompakte Such-/Orientierungsbox mit klickbaren Live-Zahlen und Top-Städten bzw. Regionen.',
+          tabLabel: { en: 'A · Command Center', de: 'A · Command Center' },
+          badge: { en: 'Recommended', de: 'Empfehlung' },
+          title: {
+            en: 'Concept A: “Command Center” – Live Stats + Instant Entry',
+            de: 'Konzept A: „Command Center“ – Live-Zahlen + Sofort-Einstieg'
+          },
+          subtitle: {
+            en: 'Removes the heavy event carousel completely. Replaces it with a compact search & navigation box featuring clickable live counts and top cities/regions.',
+            de: 'Das Event-Karussell entfällt komplett. Stattdessen zeigt der Hero eine kompakte Such-/Orientierungsbox mit klickbaren Live-Zahlen und Top-Städten bzw. Regionen.'
+          },
           heightDesktop: '~420 px',
           heightMobile: '~480 px',
-          heightLabel: 'ca. 45 % kompakter als heute',
-          carouselStatus: 'Entfällt auf Sugar Push',
-          summary: 'Jeder Klick auf eine Zahlen-Kachel (z. B. „180 Cours“ oder „75 Kursów“) oder eine Stadt-Pill setzt direkt den Filter in der Liste darunter und scrollt sanft zu #veranstaltungen. So lösen wir gleichzeitig das unbekannte-Standort-Problem und machen unseren größten Datenschatz (Kurse!) auf den ersten Blick sichtbar.',
-          pros: [
-            'Keine Doppelung mehr zur Event-Liste direkt darunter – die eigentliche Kalender-/Karten-Ansicht rückt spürbar nach oben.',
-            'Macht den größten lokalen Bestand endlich sichtbar: 180 Kurse in FR (64 %) und 75 Kurse in PL (69 %) sind nur noch 1 Klick entfernt.',
-            'Löst das Problem des unbekannten Standorts spielerisch über Suchfeld, „In meiner Nähe“ und direkte Stadt-/Region-Pills.',
-            'Sehr klares, ruhiges Design – wirkt wie ein echtes internationales Produkt statt wie ein lokales Hannover-Portal.'
-          ],
-          cons: [
-            'Im allerersten Bildschirm stehen noch keine konkreten Event-Titel (man sieht Zahlen & Städte statt „French Open 2027“).',
-            'Benötigt eine kleine Such-/Städte-Autocomplete-Logik sowie die Normalisierung doppelter Städtenamen (z. B. Nantes/nantes).'
-          ],
+          heightLabel: { en: '~45% more compact than today', de: 'ca. 45 % kompakter als heute' },
+          carouselStatus: { en: 'Removed on Sugar Push', de: 'Entfällt auf Sugar Push' },
+          summary: {
+            en: 'Clicking any stat tile (e.g. “75 Kursów” or “180 Cours”) or city pill updates the filter for #veranstaltungen below and scrolls smoothly to the list. It solves the unknown-location problem and surfaces our biggest local treasure (regular classes!) right above the fold.',
+            de: 'Jeder Klick auf eine Zahlen-Kachel (z. B. „180 Cours“ oder „75 Kursów“) oder eine Stadt-Pill setzt direkt den Filter in der Liste darunter und scrollt sanft zu #veranstaltungen. So lösen wir gleichzeitig das unbekannte-Standort-Problem und machen unseren größten Datenschatz (Kurse!) auf den ersten Blick sichtbar.'
+          },
+          pros: {
+            en: [
+              'No duplication with the event list directly below – the interactive calendar & map move noticeably higher.',
+              'Makes regular classes finally discoverable: 180 classes in FR (64%) and 75 in PL (69%) are just 1 click away.',
+              'Solves the unknown-location issue naturally with search, “Near me”, and direct city/region pills.',
+              'Calm, modern layout that feels like an international product rather than a single-city portal.'
+            ],
+            de: [
+              'Keine Doppelung mehr zur Event-Liste direkt darunter – die eigentliche Kalender-/Karten-Ansicht rückt spürbar nach oben.',
+              'Macht den größten lokalen Bestand endlich sichtbar: 180 Kurse in FR (64 %) und 75 Kurse in PL (69 %) sind nur noch 1 Klick entfernt.',
+              'Löst das Problem des unbekannten Standorts spielerisch über Suchfeld, „In meiner Nähe“ und direkte Stadt-/Region-Pills.',
+              'Sehr klares, ruhiges Design – wirkt wie ein internationales Produkt statt wie ein lokales Hannover-Portal.'
+            ]
+          },
+          cons: {
+            en: [
+              'No specific event titles visible in the very first viewport (users see counts & cities before individual events).',
+              'Needs a small city search/selection helper and city-name normalization (e.g. Nantes/nantes).'
+            ],
+            de: [
+              'Im allerersten Bildschirm stehen noch keine konkreten Event-Titel (man sieht Zahlen & Städte statt „French Open 2027“).',
+              'Benötigt eine kleine Such-/Städte-Autocomplete-Logik sowie die Normalisierung doppelter Städtenamen (z. B. Nantes/nantes).'
+            ]
+          },
           matrix: {
             height: '~420 px / ~480 px',
-            courses: 'Ja (prominente Kachel)',
-            location: 'Ja (Suche + Pills + Near me)',
-            eventsPreview: 'Nein (erst in Liste)',
-            duplication: 'Keine',
-            effort: 'Mittel'
+            courses: { en: 'Yes (prominent tile)', de: 'Ja (prominente Kachel)' },
+            location: { en: 'Yes (Search + Pills + Near me)', de: 'Ja (Suche + Pills + Near me)' },
+            eventsPreview: { en: 'No (in list below)', de: 'Nein (erst in Liste)' },
+            duplication: { en: 'None', de: 'Keine' },
+            effort: { en: 'Medium', de: 'Mittel' }
           }
         },
         {
           id: 'B',
-          tabLabel: 'B · 4 Türen (Intent)',
+          tabLabel: { en: 'B · 4 Doors (Intent)', de: 'B · 4 Türen (Intent)' },
           badge: null,
-          title: 'Konzept B: „4 Türen“ – Aufgabenorientierte Einstiegs-Karten',
-          subtitle: 'Vier prägnante Karten zeigen auf einen Blick, was Sugar Push alles kann – statt einer langen Button-Reihe plus schwerem Karussell.',
+          title: {
+            en: 'Concept B: “4 Doors” – Task-Based Intent Cards',
+            de: 'Konzept B: „4 Türen“ – Aufgabenorientierte Einstiegs-Karten'
+          },
+          subtitle: {
+            en: 'Four clear cards show the entire Sugar Push ecosystem at a glance – replacing both the long button row and the heavy carousel.',
+            de: 'Vier prägnante Karten zeigen auf einen Blick, was Sugar Push alles kann – statt einer langen Button-Reihe plus schwerem Karussell.'
+          },
           heightDesktop: '~430 px',
           heightMobile: '~510 px',
-          heightLabel: 'deutlich aufgeräumter als heute',
-          carouselStatus: 'Entfällt auf Sugar Push',
-          summary: 'Tänzer:innen kommen mit vier klaren Zielen auf Sugar Push (Socials, Kurse, Festivals/WSDC, Tickets/Pros). Auf EN global stehen die internationalen Werkzeuge vorn, auf FR/PL sind die ersten zwei Türen lokal gedreht („Soirées & Socials“ und „Cours réguliers“).',
-          pros: [
-            'Kommuniziert das gesamte Ökosystem von Sugar Push (nicht nur Kalender, sondern auch Kurse, Pro-Radar & faire Pinnwand) sofort.',
-            'Räumt die aktuelle Button-Flut im Hero massiv auf – BPM Counter & Zufallssong rutschen in eine dezente Utility-Zeile.',
-            'Stark für Erstbesucher:innen, die Sugar Push über einen Link oder Google zum ersten Mal öffnen.'
-          ],
-          cons: [
-            'Weniger direkter Stadt-Einstieg als bei Konzept A – wer gezielt „Lyon“ oder „Kraków“ sucht, braucht 1 Klick mehr.',
-            'Auf EN global gibt es weiterhin keinen schnellen Regionen-Umschalter direkt im Hero.'
-          ],
+          heightLabel: { en: 'much cleaner than today', de: 'deutlich aufgeräumter als heute' },
+          carouselStatus: { en: 'Removed on Sugar Push', de: 'Entfällt auf Sugar Push' },
+          summary: {
+            en: 'Dancers arrive with four main intents (socials, classes, WSDC/Pro festivals, tickets/pros). On global EN, international tools lead; on /fr/ and /pl/, the first two doors focus locally on socials and regular classes.',
+            de: 'Tänzer:innen kommen mit vier klaren Zielen auf Sugar Push (Socials, Kurse, Festivals/WSDC, Tickets/Pros). Auf EN global stehen die internationalen Werkzeuge vorn, auf FR/PL sind die ersten zwei Türen lokal gedreht („Soirées & Socials“ und „Cours réguliers“).'
+          },
+          pros: {
+            en: [
+              'Communicates the full ecosystem (calendar, classes, Pro Radar, fair ticket board) in one glance.',
+              'Declutters the hero button row – BPM Counter, Random Track & Calendar Sync move into a subtle utility strip.',
+              'Strong onboarding experience for first-time visitors arriving from search or a shared link.'
+            ],
+            de: [
+              'Kommuniziert das gesamte Ökosystem von Sugar Push (nicht nur Kalender, sondern auch Kurse, Pro-Radar & faire Pinnwand) sofort.',
+              'Räumt die aktuelle Button-Flut im Hero massiv auf – BPM Counter & Zufallssong rutschen in eine dezente Utility-Zeile.',
+              'Stark für Erstbesucher:innen, die Sugar Push über einen Link oder Google zum ersten Mal öffnen.'
+            ]
+          },
+          cons: {
+            en: [
+              'One extra click to reach a specific city (e.g. Kraków or Lyon) compared to Concept A.',
+              'Less direct region switching directly inside the hero on the global EN page.'
+            ],
+            de: [
+              'Weniger direkter Stadt-Einstieg als bei Konzept A – wer gezielt „Lyon“ oder „Kraków“ sucht, braucht 1 Klick mehr.',
+              'Auf EN global gibt es weiterhin keinen schnellen Regionen-Umschalter direkt im Hero.'
+            ]
+          },
           matrix: {
             height: '~430 px / ~510 px',
-            courses: 'Ja (eigene Tür auf FR/PL)',
-            location: 'Teilweise (via Tür + Near me)',
-            eventsPreview: 'Nein (erst in Liste)',
-            duplication: 'Keine',
-            effort: 'Gering–Mittel'
+            courses: { en: 'Yes (dedicated door on FR/PL)', de: 'Ja (eigene Tür auf FR/PL)' },
+            location: { en: 'Partial (door + Near me)', de: 'Teilweise (via Tür + Near me)' },
+            eventsPreview: { en: 'No (in list below)', de: 'Nein (erst in Liste)' },
+            duplication: { en: 'None', de: 'Keine' },
+            effort: { en: 'Low–Medium', de: 'Gering–Mittel' }
           }
         },
         {
           id: 'C',
-          tabLabel: 'C · Live-Puls (Hybrid)',
+          tabLabel: { en: 'C · Live Pulse (Hybrid)', de: 'C · Live-Puls (Hybrid)' },
           badge: null,
-          title: 'Konzept C: „Schlanker Live-Puls“ – Zahlen + 3-Zeilen-Vorschau',
-          subtitle: 'Der goldene Mittelweg: Links kompakte Live-Stat-Pills & Städte, rechts eine ultrakompakte 3-Zeilen-„Next Up“-Liste statt des wuchtigen 2-Karten-Karussells.',
+          title: {
+            en: 'Concept C: “Slim Live Pulse” – Stats + 3-Row Preview',
+            de: 'Konzept C: „Schlanker Live-Puls“ – Zahlen + 3-Zeilen-Vorschau'
+          },
+          subtitle: {
+            en: 'The hybrid middle ground: live stat pills & cities on the left, paired with a compact 3-row “Next Up” list instead of the bulky 2-card carousel.',
+            de: 'Der goldene Mittelweg: Links kompakte Live-Stat-Pills & Städte, rechts eine ultrakompakte 3-Zeilen-„Next Up“-Liste statt des wuchtigen 2-Karten-Karussells.'
+          },
           heightDesktop: '~400 px',
           heightMobile: '~560 px',
-          heightLabel: 'ca. 40 % kompakter als das alte Karussell',
-          carouselStatus: 'Ersetzt durch 3-Zeilen-Liste',
-          summary: 'Wenn das lebendige Kalender-Gefühl („Hier findet wirklich diese Woche etwas statt!“) oben erhalten bleiben soll, ist die 3-Zeilen-Liste ideal: nur Datum, Titel, Stadt und Badge – keine langen Beschreibungen, keine Google-Maps-Buttons im Hero. Der Default-Tab wechselt sprachabhängig (EN: WSDC Europe, FR: Zone FR, PL: Polska).',
-          pros: [
-            'Verbindet beide Welten: sofortige Zahlen/Relevanz + echtes „Da ist ja richtig was los!“-Gefühl mit echten Terminen.',
-            'Auf /fr/ und /pl/ erscheinen oben endlich sofort französische bzw. polnische Events statt nur fremder WSDC-Festivals.',
-            'Schaltet nahtlos auf „In meiner Nähe“ um, sobald ein Standort geteilt wird.'
-          ],
-          cons: [
-            'Etwas höhere visuelle Dichte als Konzept A oder D, vor allem auf schmalen Smartphones (~390 px).',
-            'Kleine Rest-Doppelung zur Event-Liste direkt darunter (3 Termine tauchen doppelt auf).'
-          ],
+          heightLabel: { en: '~40% more compact than the old carousel', de: 'ca. 40 % kompakter als das alte Karussell' },
+          carouselStatus: { en: 'Replaced by 3-row list', de: 'Ersetzt durch 3-Zeilen-Liste' },
+          summary: {
+            en: 'If you want immediate proof that real events are happening this week, the 3-row list keeps that pulse alive without long descriptions or Maps buttons in the hero. The default tab adapts per language (EN: WSDC Europe, FR: Zone FR, PL: Polska).',
+            de: 'Wenn das lebendige Kalender-Gefühl („Hier findet wirklich diese Woche etwas statt!“) oben erhalten bleiben soll, ist die 3-Zeilen-Liste ideal: nur Datum, Titel, Stadt und Badge – keine langen Beschreibungen, keine Google-Maps-Buttons im Hero. Der Default-Tab wechselt sprachabhängig (EN: WSDC Europe, FR: Zone FR, PL: Polska).'
+          },
+          pros: {
+            en: [
+              'Combines both worlds: instant numbers/navigation plus real upcoming event titles right at the top.',
+              'Immediately shows Polish and French events on /pl/ and /fr/ instead of only foreign WSDC festivals.',
+              'Switches cleanly to “Near me” once a visitor shares their location.'
+            ],
+            de: [
+              'Verbindet beide Welten: sofortige Zahlen/Relevanz + echtes „Da ist ja richtig was los!“-Gefühl mit echten Terminen.',
+              'Auf /fr/ und /pl/ erscheinen oben endlich sofort französische bzw. polnische Events statt nur fremder WSDC-Festivals.',
+              'Schaltet nahtlos auf „In meiner Nähe“ um, sobald ein Standort geteilt wird.'
+            ]
+          },
+          cons: {
+            en: [
+              'Slightly higher visual density than A or D, especially on narrow phones (~390 px).',
+              'Minor overlap with the full event list directly below (3 events appear twice).'
+            ],
+            de: [
+              'Etwas höhere visuelle Dichte als Konzept A oder D, vor allem auf schmalen Smartphones (~390 px).',
+              'Kleine Rest-Doppelung zur Event-Liste direkt darunter (3 Termine tauchen doppelt auf).'
+            ]
+          },
           matrix: {
             height: '~400 px / ~560 px',
-            courses: 'Ja (kompakter Stat-Pill)',
-            location: 'Ja (Pills + Near me-Tab)',
-            eventsPreview: 'Ja (3 kompakte Zeilen)',
-            duplication: 'Gering (3 Zeilen)',
-            effort: 'Mittel'
+            courses: { en: 'Yes (compact stat pill)', de: 'Ja (kompakter Stat-Pill)' },
+            location: { en: 'Yes (Pills + Near me tab)', de: 'Ja (Pills + Near me-Tab)' },
+            eventsPreview: { en: 'Yes (3 compact rows)', de: 'Ja (3 kompakte Zeilen)' },
+            duplication: { en: 'Low (3 rows)', de: 'Gering (3 Zeilen)' },
+            effort: { en: 'Medium', de: 'Mittel' }
           }
         },
         {
           id: 'D',
-          tabLabel: 'D · Ultra-Kompakt',
+          tabLabel: { en: 'D · Ultra-Compact', de: 'D · Ultra-Kompakt' },
           badge: null,
-          title: 'Konzept D: „Ultra-Kompakt“ – Liste & Karte direkt „above the fold“',
-          subtitle: 'Kein bildschirmfüllender 100svh-Hero mehr. Nur ein elegantes Kopfband (~220–260 px) – direkt darunter starten Filter, Karte und Event-Liste.',
+          title: {
+            en: 'Concept D: “Ultra-Compact” – List & Map Above the Fold',
+            de: 'Konzept D: „Ultra-Kompakt“ – Liste & Karte direkt „above the fold“'
+          },
+          subtitle: {
+            en: 'No full-height 100svh hero at all. Just a sleek header strip (~220–260 px) so filters, map, and events start immediately in the first viewport.',
+            de: 'Kein bildschirmfüllender 100svh-Hero mehr. Nur ein elegantes Kopfband (~220–260 px) – direkt darunter starten Filter, Karte und Event-Liste.'
+          },
           heightDesktop: '~235 px',
           heightMobile: '~310 px',
-          heightLabel: 'Liste & Filter sofort im ersten Viewport!',
-          carouselStatus: 'Entfällt komplett',
-          summary: 'Die pragmatischste Utility-First-Variante (bekannt von Bandsintown, Airbnb oder Resident Advisor). Besucher:innen landen praktisch sofort in der interaktiven Liste/Timeline und verlieren auf Mobile keine 1–2 Scroll-Seiten.',
-          pros: [
-            'Schnellster Weg zum eigentlichen Nutzen – null Scroll-Widerstand auf Desktop und Smartphone.',
-            'Null Redundanz: jedes Event existiert genau einmal auf der Seite.',
-            'Geringster Pflege- und Umsetzungsaufwand – das Karussell wird einfach durch ein schlankes Stat-/Quick-Filter-Band ersetzt.'
-          ],
-          cons: [
-            'Weniger Marken-Bühne / Storytelling-Wirkung beim allerersten Besuch (dafür gibt es aber /about/ und die Kurz-Tour).',
-            'Auf sehr kleinen Bildschirmen wirkt der dichte Einstieg etwas „nüchterner“ als Konzept A oder C.'
-          ],
+          heightLabel: { en: 'List & filters visible immediately!', de: 'Liste & Filter sofort im ersten Viewport!' },
+          carouselStatus: { en: 'Removed completely', de: 'Entfällt komplett' },
+          summary: {
+            en: 'The most pragmatic utility-first option (similar to Bandsintown, Airbnb, or Resident Advisor). Dancers reach the interactive event list instantly with zero extra scrolling on mobile.',
+            de: 'Die pragmatischste Utility-First-Variante (bekannt von Bandsintown, Airbnb oder Resident Advisor). Besucher:innen landen praktisch sofort in der interaktiven Liste/Timeline und verlieren auf Mobile keine 1–2 Scroll-Seiten.'
+          },
+          pros: {
+            en: [
+              'Fastest path to the core utility – zero scroll friction on desktop and mobile.',
+              'Zero redundancy: every event appears exactly once on the page.',
+              'Lowest build and maintenance effort.'
+            ],
+            de: [
+              'Schnellster Weg zum eigentlichen Nutzen – null Scroll-Widerstand auf Desktop und Smartphone.',
+              'Null Redundanz: jedes Event existiert genau einmal auf der Seite.',
+              'Geringster Pflege- und Umsetzungsaufwand – das Karussell wird einfach durch ein schlankes Stat-/Quick-Filter-Band ersetzt.'
+            ]
+          },
+          cons: {
+            en: [
+              'Less brand/storytelling presence on a very first visit (though /about/ and the Quick Tour cover that).',
+              'Feels noticeably more utilitarian on small screens than Concept A or C.'
+            ],
+            de: [
+              'Weniger Marken-Bühne / Storytelling-Wirkung beim allerersten Besuch (dafür gibt es aber /about/ und die Kurz-Tour).',
+              'Auf sehr kleinen Bildschirmen wirkt der dichte Einstieg etwas „nüchterner“ als Konzept A oder C.'
+            ]
+          },
           matrix: {
             height: '~235 px / ~310 px',
-            courses: 'Ja (in Stat-Bar)',
-            location: 'Ja (Quick-Bar + Liste sichtbar)',
-            eventsPreview: 'Direkt in der echten Liste',
-            duplication: 'Keine',
-            effort: 'Gering'
+            courses: { en: 'Yes (in stat bar)', de: 'Ja (in Stat-Bar)' },
+            location: { en: 'Yes (Quick bar + visible list)', de: 'Ja (Quick-Bar + Liste sichtbar)' },
+            eventsPreview: { en: 'Directly in the live list', de: 'Direkt in der echten Liste' },
+            duplication: { en: 'None', de: 'Keine' },
+            effort: { en: 'Low', de: 'Gering' }
           }
         },
         {
           id: 'OLD',
-          tabLabel: 'Ist-Zustand (Heute)',
-          badge: 'Vergleich',
-          title: 'Ist-Zustand (Heute): Hannover-Karussell + Berlin-Default',
-          subtitle: 'So wirkt die aktuelle Startseite heute auf /, /fr/ und /pl/ – inklusive der vier konkreten Brüche, die wir gerade analysiert haben.',
+          tabLabel: { en: 'Current (Today)', de: 'Ist-Zustand (Heute)' },
+          badge: { en: 'Baseline', de: 'Vergleich' },
+          title: {
+            en: 'Current State (Today): Hannover Carousel + Berlin Default',
+            de: 'Ist-Zustand (Heute): Hannover-Karussell + Berlin-Default'
+          },
+          subtitle: {
+            en: 'How the live page currently behaves on /, /fr/, and /pl/ – including the four core mismatches we want to fix.',
+            de: 'So wirkt die aktuelle Startseite heute auf /, /fr/ und /pl/ – inklusive der vier konkreten Brüche, die wir gerade analysiert haben.'
+          },
           heightDesktop: '~690 px',
           heightMobile: '~760 px',
-          heightLabel: 'fast 1 voller Bildschirm (min-h 100svh)',
-          carouselStatus: 'Großes 1–2er-Blätter-Karussell aktiv',
-          summary: 'Das Karussell wurde 1:1 von wcs-hannover.de übernommen (wo der Ort feststeht). Auf sugarpush.dance führt das dazu, dass /fr/ und /pl/ oben mit „WSDC Europe“ starten und die Liste darunter ohne gespeicherten Standort pauschal auf „Berlin (Lokal +15 km)“ gefiltert ist.',
-          pros: [
-            'Auf wcs-hannover.de (mit festem Ort Hannover) funktioniert das Karussell weiterhin sehr gut.',
-            'Bestehender Code läuft bereits ohne Umbau.'
-          ],
-          cons: [
-            'Falsches Default-Signal auf /fr/ und /pl/: zeigt oben fremde WSDC-Festivals statt der 280 FR- bzw. 109 PL-Angebote.',
-            'Versteckter Berlin-Bug: DEFAULT_PLANNER_FILTER filtert unten pauschal auf Berlin (+15 km).',
-            '180 FR-Kurse und 75 PL-Kurse sind per Default unsichtbar (NO_KURS_CATEGORIES) und im Hero nicht verlinkt.',
-            'Starke Doppelung zur Event-Liste darunter und sehr hoher Scroll-Aufwand auf Mobile (68–79 svh).'
-          ],
+          heightLabel: { en: 'nearly 1 full screen (min-h 100svh)', de: 'fast 1 voller Bildschirm (min-h 100svh)' },
+          carouselStatus: { en: 'Large 1–2 card carousel active', de: 'Großes 1–2er-Blätter-Karussell aktiv' },
+          summary: {
+            en: 'The carousel was inherited 1:1 from wcs-hannover.de (where the city is always Hannover). On sugarpush.dance, /fr/ and /pl/ therefore open with “WSDC Europe” and the list below defaults to “Berlin (+15 km)” for visitors without a saved city.',
+            de: 'Das Karussell wurde 1:1 von wcs-hannover.de übernommen (wo der Ort feststeht). Auf sugarpush.dance führt das dazu, dass /fr/ und /pl/ oben mit „WSDC Europe“ starten und die Liste darunter ohne gespeicherten Standort pauschal auf „Berlin (Lokal +15 km)“ gefiltert ist.'
+          },
+          pros: {
+            en: [
+              'Still works great on wcs-hannover.de where the city is fixed to Hannover.',
+              'Existing code is already live.'
+            ],
+            de: [
+              'Auf wcs-hannover.de (mit festem Ort Hannover) funktioniert das Karussell weiterhin sehr gut.',
+              'Bestehender Code läuft bereits ohne Umbau.'
+            ]
+          },
+          cons: {
+            en: [
+              'Wrong default signal on /fr/ and /pl/: highlights foreign WSDC festivals instead of 280 FR / 109 PL local entries.',
+              'Hidden Berlin bug: DEFAULT_PLANNER_FILTER locks first-time visitors to Berlin (+15 km).',
+              '180 FR classes and 75 PL classes stay hidden by default (NO_KURS_CATEGORIES) with no hero entry.',
+              'Heavy duplication with the event list below and lots of mobile scrolling (68–79 svh).'
+            ],
+            de: [
+              'Falsches Default-Signal auf /fr/ und /pl/: zeigt oben fremde WSDC-Festivals statt der 280 FR- bzw. 109 PL-Angebote.',
+              'Versteckter Berlin-Bug: DEFAULT_PLANNER_FILTER filtert unten pauschal auf Berlin (+15 km).',
+              '180 FR-Kurse und 75 PL-Kurse sind per Default unsichtbar (NO_KURS_CATEGORIES) und im Hero nicht verlinkt.',
+              'Starke Doppelung zur Event-Liste darunter und sehr hoher Scroll-Aufwand auf Mobile (68–79 svh).'
+            ]
+          },
           matrix: {
             height: '~690 px / ~760 px',
-            courses: 'Nein (versteckt)',
-            location: 'Nein (Default: Berlin)',
-            eventsPreview: 'Ja (schweres Karussell)',
-            duplication: 'Hoch',
-            effort: '—'
+            courses: { en: 'No (hidden)', de: 'Nein (versteckt)' },
+            location: { en: 'No (default: Berlin)', de: 'Nein (Default: Berlin)' },
+            eventsPreview: { en: 'Yes (heavy carousel)', de: 'Ja (schweres Karussell)' },
+            duplication: { en: 'High', de: 'Hoch' },
+            effort: { en: '—', de: '—' }
           }
         }
       ];
 
-      // ---------- State ----------
+      // ---------- Query-Param-Defaults (?ui=en|de & ?page=en|fr|pl & ?concept=A|B|C|D|OLD) ----------
+      const params = new URLSearchParams(window.location.search);
+      const qUi = (params.get('ui') || '').toLowerCase();
+      const qPage = (params.get('page') || '').toLowerCase();
+      const qConcept = (params.get('concept') || '').toUpperCase();
+
       const state = {
-        concept: 'A',
-        locale: 'fr',
+        uiLang: qUi === 'de' ? 'de' : 'en',
+        concept: CONCEPTS.some((c) => c.id === qConcept) ? qConcept : 'A',
+        locale: ['en', 'fr', 'pl'].includes(qPage) ? qPage : 'pl',
         viewport: 'desktop',
         spTheme: 'dark',
         pulseTab: 'main',
         activeFilter: null
       };
 
-      function getLocaleData() {
-        return LOCALES[state.locale];
-      }
-
-      function getConceptData(id) {
-        return CONCEPTS.find((c) => c.id === (id || state.concept)) || CONCEPTS[0];
-      }
+      const tUi = () => UI[state.uiLang];
+      const getLocaleData = () => LOCALES[state.locale];
+      const getConceptData = (id) => CONCEPTS.find((c) => c.id === (id || state.concept)) || CONCEPTS[0];
 
       function resetFilterForLocale() {
         const loc = getLocaleData();
+        const u = tUi();
         if (state.concept === 'OLD') {
           state.activeFilter = {
-            label: 'Berlin (Lokal +15 km) · Pauschaler Sugar-Push-Default!',
+            label: u.berlinDefaultLabel,
             count: 24,
-            warning: state.locale !== 'en'
-              ? 'Bruch auf /' + state.locale + '/: Besucher:innen ohne gespeicherten Standort landen unten fälschlich in Berlin!'
-              : 'Bruch auf /: Erstbesucher:innen ohne gespeicherten Standort landen unten fälschlich in Berlin!'
+            warning: u.berlinDefaultWarn(state.locale)
           };
         } else {
           state.activeFilter = {
@@ -714,9 +866,42 @@
         renderPreview();
       }
 
-      // ---------- Helper: Header innerhalb der simulierten Sugar-Push-Vorschau ----------
+      function renderHeader() {
+        const u = tUi();
+        document.documentElement.lang = state.uiLang;
+        document.getElementById('page-header').innerHTML = `
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--muted-foreground)]">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18" />
+                </svg>
+                ${u.pillTag}
+              </span>
+              <span>${u.dataStamp}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--foreground)]">
+              ${u.h1Prefix}
+              <code class="text-base sm:text-lg font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">/</code>,
+              <code class="text-base sm:text-lg font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">/fr/</code>,
+              <code class="text-base sm:text-lg font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">/pl/</code>
+            </h1>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-3xl">${u.intro}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <code>wcs-hannover.de</code> ${u.unchangedNote}
+            </span>
+          </div>
+        `;
+      }
+
       function renderSpHeader(loc) {
         const isMobile = state.viewport === 'mobile';
+        const u = tUi();
         return `
           <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b" style="background: var(--sp-header); border-color: var(--sp-border);">
             <div class="flex items-center gap-2 min-w-0">
@@ -726,7 +911,7 @@
             ${isMobile ? `
               <div class="flex items-center gap-1.5 text-xs shrink-0">
                 <span class="px-2 py-0.5 rounded-md border font-semibold sp-soft">${loc.langBadge}</span>
-                <span class="px-2 py-0.5 rounded-md border font-semibold sp-soft">Menü</span>
+                <span class="px-2 py-0.5 rounded-md border font-semibold sp-soft">${u.menuLabel}</span>
               </div>
             ` : `
               <div class="flex items-center gap-3 text-xs font-medium sp-muted">
@@ -745,16 +930,13 @@
         return `
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button type="button" data-action="browse" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold sp-accent-btn cursor-pointer transition-colors">
-              <span>${loc.ctaBrowse}</span>
-              ${ICONS.arrowDown}
+              <span>${loc.ctaBrowse}</span>${ICONS.arrowDown}
             </button>
             <button type="button" data-action="filter-swap" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-semibold sp-surface hover:opacity-90 cursor-pointer">
-              <span class="sp-accent-text">${ICONS.ticket}</span>
-              <span>${loc.tickets}</span>
+              <span class="sp-accent-text">${ICONS.ticket}</span><span>${loc.tickets}</span>
             </button>
             <button type="button" data-action="filter-pro" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-semibold sp-surface hover:opacity-90 cursor-pointer">
-              <span class="sp-accent-text">${ICONS.users}</span>
-              <span>${loc.proRadar}</span>
+              <span class="sp-accent-text">${ICONS.users}</span><span>${loc.proRadar}</span>
             </button>
             <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium sp-soft sp-muted">${ICONS.calendar.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.calendarSync}</span>
             <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium sp-soft sp-muted">${ICONS.pulse.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.bpm}</span>
@@ -775,44 +957,33 @@
         `;
       }
 
-      // ---------- Konzepte-Renderer ----------
       function renderConceptA(loc) {
         const isMobile = state.viewport === 'mobile';
         return `
           <div class="px-4 sm:px-6 py-5 sm:py-6 space-y-4">
             ${renderHeroIdentity(loc, false)}
-
-            <!-- Command Center Box -->
             <div class="rounded-2xl border sp-surface p-3.5 sm:p-4 space-y-3.5 shadow-sm">
-              <!-- Suchzeile + Near me -->
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div class="flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border sp-soft text-xs">
                   <span class="sp-muted">${ICONS.search}</span>
                   <span class="sp-muted truncate">${loc.searchPlaceholder}</span>
                 </div>
                 <button type="button" data-action="near-me" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold sp-accent-btn cursor-pointer shrink-0">
-                  ${ICONS.pin}
-                  <span>${loc.nearMe}</span>
+                  ${ICONS.pin}<span>${loc.nearMe}</span>
                 </button>
               </div>
-
-              <!-- Quick Cities / Regions -->
               <div class="flex flex-wrap items-center gap-1.5 text-xs">
                 <span class="font-semibold sp-muted mr-1">${loc.quickLabel}</span>
                 ${loc.pills.map((p, idx) => `
-                  <button type="button" data-pill-idx="${idx}" class="px-2.5 py-1 rounded-full border font-semibold cursor-pointer transition-colors ${idx === 0 ? 'sp-accent-pill' : 'sp-soft hover:opacity-85'}">
-                    ${p.label}
-                  </button>
+                  <button type="button" data-pill-idx="${idx}" class="px-2.5 py-1 rounded-full border font-semibold cursor-pointer transition-colors ${idx === 0 ? 'sp-accent-pill' : 'sp-soft hover:opacity-85'}">${p.label}</button>
                 `).join('')}
               </div>
-
-              <!-- Klickbare Live-Zahlen-Kacheln -->
               <div class="grid ${isMobile ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'} gap-2 pt-1 border-t" style="border-color: var(--sp-border);">
                 ${loc.stats.map((s, idx) => `
-                  <button type="button" data-stat-idx="${idx}" class="group text-left rounded-xl border p-2.5 sm:p-3 sp-soft hover:border-[var(--sp-accent)] transition-colors cursor-pointer space-y-0.5">
+                  <button type="button" data-stat-idx="${idx}" class="group text-left rounded-xl border p-2.5 sm:p-3 sp-soft transition-colors cursor-pointer space-y-0.5">
                     <div class="flex items-center justify-between gap-1">
                       <span class="text-lg sm:text-xl font-extrabold tabular-nums sp-accent-text">${s.value}</span>
-                      <span class="sp-muted group-hover:sp-accent-text transition-colors">${ICONS.arrowRight}</span>
+                      <span class="sp-muted">${ICONS.arrowRight}</span>
                     </div>
                     <div class="text-xs font-bold leading-snug">${s.label}</div>
                     <div class="text-xs sp-muted leading-snug">${s.sub}</div>
@@ -820,7 +991,6 @@
                 `).join('')}
               </div>
             </div>
-
             ${renderUtilityStrip(loc)}
           </div>
         `;
@@ -828,23 +998,19 @@
 
       function renderConceptB(loc) {
         const isMobile = state.viewport === 'mobile';
+        const u = tUi();
         return `
           <div class="px-4 sm:px-6 py-5 sm:py-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               ${renderHeroIdentity(loc, false)}
               <button type="button" data-action="near-me" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold sp-accent-btn cursor-pointer shrink-0">
-                ${ICONS.pin}
-                <span>${loc.nearMe}</span>
+                ${ICONS.pin}<span>${loc.nearMe}</span>
               </button>
             </div>
-
-            <!-- 4 Intent-Karten -->
             <div class="grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'} gap-2.5">
               ${loc.doors.map((d, idx) => `
                 <button type="button" data-door-idx="${idx}" class="text-left rounded-2xl border sp-surface p-3.5 sm:p-4 hover:opacity-95 transition-all cursor-pointer flex items-start gap-3">
-                  <div class="w-9 h-9 rounded-xl border sp-accent-pill flex items-center justify-center shrink-0">
-                    ${ICONS[d.icon]}
-                  </div>
+                  <div class="w-9 h-9 rounded-xl border sp-accent-pill flex items-center justify-center shrink-0">${ICONS[d.icon]}</div>
                   <div class="min-w-0 flex-1 space-y-1">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-sm font-extrabold leading-snug">${d.title}</span>
@@ -856,10 +1022,8 @@
                 </button>
               `).join('')}
             </div>
-
-            <!-- Schlanke Utility-Zeile -->
             <div class="flex flex-wrap items-center gap-2 text-xs pt-1">
-              <span class="sp-muted font-medium">Tools:</span>
+              <span class="sp-muted font-medium">${u.toolsPrefix}</span>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border sp-soft sp-muted">${ICONS.calendar.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.calendarSync}</span>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border sp-soft sp-muted">${ICONS.pulse.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.bpm}</span>
               <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border sp-soft sp-muted">${ICONS.music.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.randomSong}</span>
@@ -875,50 +1039,39 @@
         return `
           <div class="px-4 sm:px-6 py-5 sm:py-6">
             <div class="grid ${isMobile ? 'grid-cols-1 gap-4' : 'grid-cols-1 lg:grid-cols-12 gap-5 items-center'}">
-              <!-- Links: Marke, Live-Stat-Pills & Städte -->
               <div class="${isMobile ? '' : 'lg:col-span-7'} space-y-3.5">
                 ${renderHeroIdentity(loc, false)}
-
                 <div class="flex flex-wrap gap-1.5 text-xs">
                   ${loc.stats.map((s, idx) => `
                     <button type="button" data-stat-idx="${idx}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border sp-surface hover:opacity-90 cursor-pointer font-semibold">
-                      <span class="font-extrabold tabular-nums sp-accent-text">${s.value}</span>
-                      <span>${s.label}</span>
+                      <span class="font-extrabold tabular-nums sp-accent-text">${s.value}</span><span>${s.label}</span>
                     </button>
                   `).join('')}
                 </div>
-
                 <div class="flex flex-wrap items-center gap-1.5 text-xs">
                   <span class="font-semibold sp-muted mr-0.5">${loc.quickLabel}</span>
                   ${loc.pills.slice(0, isMobile ? 5 : 6).map((p, idx) => `
                     <button type="button" data-pill-idx="${idx}" class="px-2.5 py-1 rounded-full border font-semibold cursor-pointer ${idx === 0 ? 'sp-accent-pill' : 'sp-soft'}">${p.label}</button>
                   `).join('')}
                 </div>
-
                 <div class="flex flex-wrap items-center gap-2 text-xs pt-0.5">
                   <button type="button" data-action="browse" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold sp-accent-btn cursor-pointer">
-                    <span>${loc.ctaBrowse}</span>
-                    ${ICONS.arrowDown}
+                    <span>${loc.ctaBrowse}</span>${ICONS.arrowDown}
                   </button>
                   <button type="button" data-action="filter-swap" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-semibold sp-surface cursor-pointer">
-                    <span class="sp-accent-text">${ICONS.ticket}</span>
-                    <span>${loc.tickets}</span>
+                    <span class="sp-accent-text">${ICONS.ticket}</span><span>${loc.tickets}</span>
                   </button>
                   <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium sp-soft sp-muted">${ICONS.pulse.replace('w-4 h-4', 'w-3.5 h-3.5')} ${loc.bpm}</span>
                 </div>
               </div>
-
-              <!-- Rechts: Ultrakompakte 3-Zeilen-„Next Up“-Liste -->
               <div class="${isMobile ? '' : 'lg:col-span-5'} rounded-2xl border sp-surface p-3.5 space-y-2.5 shadow-sm">
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${loc.pulseTabs.map((tab) => `
                     <button type="button" data-pulse-tab="${tab.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold cursor-pointer ${activeTab.id === tab.id ? 'sp-accent-pill' : 'sp-soft sp-muted'}">
-                      ${tab.id === 'near' ? ICONS.pin : ''}
-                      <span>${tab.label}</span>
+                      ${tab.id === 'near' ? ICONS.pin : ''}<span>${tab.label}</span>
                     </button>
                   `).join('')}
                 </div>
-
                 <div class="divide-y" style="border-color: var(--sp-border);">
                   ${activeTab.events.map((ev) => `
                     <div class="flex items-center justify-between gap-2.5 py-2 text-xs">
@@ -930,10 +1083,8 @@
                     </div>
                   `).join('')}
                 </div>
-
                 <button type="button" data-action="browse" class="w-full text-left text-xs font-semibold sp-accent-text inline-flex items-center gap-1 cursor-pointer pt-0.5">
-                  <span>${loc.ctaBrowse} (${loc.defaultFilterCount})</span>
-                  ${ICONS.arrowDown}
+                  <span>${loc.ctaBrowse} (${loc.defaultFilterCount})</span>${ICONS.arrowDown}
                 </button>
               </div>
             </div>
@@ -956,29 +1107,24 @@
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-xs shrink-0">
                 <button type="button" data-action="filter-swap" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-semibold sp-surface cursor-pointer">
-                  <span class="sp-accent-text">${ICONS.ticket}</span>
-                  <span>${loc.tickets}</span>
+                  <span class="sp-accent-text">${ICONS.ticket}</span><span>${loc.tickets}</span>
                 </button>
                 <button type="button" data-action="filter-pro" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-semibold sp-surface cursor-pointer">
-                  <span class="sp-accent-text">${ICONS.users}</span>
-                  <span>${loc.proRadar}</span>
+                  <span class="sp-accent-text">${ICONS.users}</span><span>${loc.proRadar}</span>
                 </button>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-medium sp-soft sp-muted">${ICONS.pulse.replace('w-4 h-4', 'w-3.5 h-3.5')} BPM</span>
               </div>
             </div>
-
-            <!-- Schlanke Quick-Filter- & Live-Stat-Zeile -->
             <div class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t text-xs" style="border-color: var(--sp-border);">
               <button type="button" data-action="near-me" class="inline-flex items-center gap-1 px-3 py-1 rounded-full font-bold sp-accent-btn cursor-pointer">
-                ${ICONS.pin}
-                <span>${loc.nearMe}</span>
+                ${ICONS.pin}<span>${loc.nearMe}</span>
               </button>
               ${loc.stats.map((s, idx) => `
                 <button type="button" data-stat-idx="${idx}" class="px-2.5 py-1 rounded-full border font-semibold sp-surface cursor-pointer tabular-nums">
                   <span class="sp-accent-text">${s.value}</span> ${s.label}
                 </button>
               `).join('')}
-              ${state.viewport === 'desktop' ? `<span class="mx-1 sp-muted">|</span>` : ''}
+              ${state.viewport === 'desktop' ? '<span class="mx-1 sp-muted">|</span>' : ''}
               ${loc.pills.slice(1, state.viewport === 'mobile' ? 4 : 6).map((p, idx) => `
                 <button type="button" data-pill-idx="${idx + 1}" class="px-2.5 py-1 rounded-full border font-medium sp-soft cursor-pointer">${p.label}</button>
               `).join('')}
@@ -990,22 +1136,18 @@
       function renderConceptOld(loc) {
         const isMobile = state.viewport === 'mobile';
         const ev = loc.oldCarouselEvent;
+        const u = tUi();
+        const path = loc.code === 'en' ? '/' : `/${loc.code}/`;
         return `
           <div class="px-4 sm:px-6 py-5 sm:py-6 space-y-5">
             <div class="space-y-3">
               ${renderHeroIdentity(loc, false)}
               ${renderUtilityStrip(loc)}
             </div>
-
-            <!-- Warnhinweis zum heutigen Ist-Zustand -->
             <div class="rounded-xl border px-3 py-2 text-xs font-medium sp-warn-box flex items-start gap-2">
               ${ICONS.warn}
-              <span>
-                <strong>Heutiger Bruch:</strong> Das Karussell startet auf <code class="font-mono">/${loc.code === 'en' ? '' : loc.code + '/'}</code> immer mit <em>WSDC Europe</em> – und die Liste darunter filtert pauschal auf <strong>Berlin (+15 km)</strong>.
-              </span>
+              <span><strong>${u.oldBreakTitle}</strong> ${u.oldBreakBody(path)}</span>
             </div>
-
-            <!-- Altes 1-2er Blätter-Karussell -->
             <div class="rounded-3xl border sp-surface p-4 sm:p-5 space-y-3 shadow-sm">
               <div class="flex items-center justify-between gap-2">
                 <div>
@@ -1018,14 +1160,12 @@
                   <span class="px-2 py-1 rounded-lg border sp-soft">${ICONS.arrowRight}</span>
                 </div>
               </div>
-
               <div class="flex flex-wrap gap-1.5 text-xs">
                 <span class="px-2.5 py-1 rounded-full font-semibold sp-accent-btn">WSDC Europe (12)</span>
                 <span class="px-2.5 py-1 rounded-full border font-semibold sp-soft">WSDC Global (12)</span>
                 <span class="px-2.5 py-1 rounded-full border font-semibold sp-soft">Pro Events (12)</span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border font-semibold sp-soft">${ICONS.pin} ${loc.nearMe}</span>
               </div>
-
               <div class="grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'} gap-3 pt-1">
                 <div class="rounded-2xl border sp-soft p-3.5 space-y-2">
                   <div class="flex items-center justify-between gap-2 text-xs">
@@ -1034,7 +1174,7 @@
                   </div>
                   <div class="text-sm font-extrabold leading-snug">${ev.title}</div>
                   <div class="text-xs sp-muted">${ev.city}</div>
-                  <p class="text-xs sp-muted leading-relaxed">${ev.desc}</p>
+                  <p class="text-xs sp-muted leading-relaxed">${ev.desc[state.uiLang]}</p>
                   <div class="flex flex-wrap gap-1.5 pt-1 text-xs">
                     <span class="px-2 py-0.5 rounded-md border sp-surface">Google Maps ↗</span>
                     <span class="px-2 py-0.5 rounded-md border sp-surface">Route ↗</span>
@@ -1049,7 +1189,7 @@
                     </div>
                     <div class="text-sm font-extrabold leading-snug">SwingVester (WSDC Registry Event)</div>
                     <div class="text-xs sp-muted">Wels, AT</div>
-                    <p class="text-xs sp-muted leading-relaxed">Viel vertikaler Platz für Infos, die direkt darunter in #veranstaltungen noch einmal stehen…</p>
+                    <p class="text-xs sp-muted leading-relaxed">${u.oldSecondDesc}</p>
                     <div class="flex flex-wrap gap-1.5 pt-1 text-xs">
                       <span class="px-2 py-0.5 rounded-md border sp-surface">Google Maps ↗</span>
                       <span class="px-2 py-0.5 rounded-md border sp-surface">Route ↗</span>
@@ -1063,9 +1203,9 @@
         `;
       }
 
-      // ---------- Vorschau der Event-Liste darunter (#veranstaltungen) ----------
       function renderListPreview(loc) {
         const af = state.activeFilter;
+        const u = tUi();
         const rows = loc.upcomingList.slice(0, state.concept === 'D' ? 3 : 2);
         return `
           <div class="border-t px-4 sm:px-6 py-4 space-y-3 sp-list-section">
@@ -1076,20 +1216,17 @@
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-semibold ${af.warning ? 'sp-warn-box' : 'sp-accent-pill'}">
-                  <span>Filter: ${af.label}</span>
+                  <span>${u.filterPrefix} ${af.label}</span>
                   <span class="tabular-nums font-extrabold">(${af.count})</span>
                 </span>
-                <button type="button" data-action="reset-filter" class="px-2 py-1 rounded-md border sp-soft sp-muted hover:opacity-85 cursor-pointer">Zurücksetzen</button>
+                <button type="button" data-action="reset-filter" class="px-2 py-1 rounded-md border sp-soft sp-muted hover:opacity-85 cursor-pointer">${u.resetBtn}</button>
               </div>
             </div>
-
             ${af.warning ? `
               <div class="rounded-lg border px-3 py-1.5 text-xs sp-warn-box flex items-center gap-2">
-                ${ICONS.warn}
-                <span>${af.warning}</span>
+                ${ICONS.warn}<span>${af.warning}</span>
               </div>
             ` : ''}
-
             <div class="grid grid-cols-1 ${state.viewport === 'mobile' ? '' : 'sm:grid-cols-2'} gap-2">
               ${rows.map((ev) => `
                 <div class="rounded-xl border sp-soft px-3 py-2.5 flex items-center justify-between gap-3 text-xs">
@@ -1105,8 +1242,10 @@
         `;
       }
 
-      // ---------- Render Controls ----------
       function renderControls() {
+        const u = tUi();
+        document.getElementById('page-label').textContent = u.pageLabel;
+
         const tabsEl = document.getElementById('concept-tabs');
         tabsEl.innerHTML = CONCEPTS.map((c) => {
           const active = c.id === state.concept;
@@ -1114,16 +1253,14 @@
             ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-xs'
             : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]';
           const badgeHtml = c.badge
-            ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold ${active ? 'bg-white/20 text-[var(--primary-foreground)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]'}">${c.badge}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold ${active ? 'bg-white/20 text-[var(--primary-foreground)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]'}">${c.badge[state.uiLang]}</span>`
             : '';
           return `
             <button type="button" data-concept="${c.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${cls}">
-              <span>${c.tabLabel}</span>
-              ${badgeHtml}
+              <span>${c.tabLabel[state.uiLang]}</span>${badgeHtml}
             </button>
           `;
         }).join('');
-
         tabsEl.querySelectorAll('[data-concept]').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.concept = btn.getAttribute('data-concept');
@@ -1139,13 +1276,8 @@
           const cls = active
             ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
             : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]';
-          return `
-            <button type="button" data-locale="${l.code}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${cls}">
-              ${l.label}
-            </button>
-          `;
+          return `<button type="button" data-locale="${l.code}" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${cls}">${l.label}</button>`;
         }).join('');
-
         localeEl.querySelectorAll('[data-locale]').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.locale = btn.getAttribute('data-locale');
@@ -1160,34 +1292,36 @@
 
         const vpD = document.getElementById('vp-desktop');
         const vpM = document.getElementById('vp-mobile');
+        vpD.textContent = u.vpDesktop;
+        vpM.textContent = u.vpMobile;
         vpD.className = `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${state.viewport === 'desktop' ? activeBtnCls : idleBtnCls}`;
         vpM.className = `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${state.viewport === 'mobile' ? activeBtnCls : idleBtnCls}`;
 
         const thL = document.getElementById('sp-theme-light');
         const thD = document.getElementById('sp-theme-dark');
+        thL.textContent = u.themeLight;
+        thD.textContent = u.themeDark;
         thL.className = `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${state.spTheme === 'light' ? activeBtnCls : idleBtnCls}`;
         thD.className = `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${state.spTheme === 'dark' ? activeBtnCls : idleBtnCls}`;
+
+        const uEn = document.getElementById('ui-lang-en');
+        const uDe = document.getElementById('ui-lang-de');
+        uEn.className = `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${state.uiLang === 'en' ? activeBtnCls : idleBtnCls}`;
+        uDe.className = `px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${state.uiLang === 'de' ? activeBtnCls : idleBtnCls}`;
       }
 
-      // ---------- Render Preview ----------
       function renderPreview() {
         const concept = getConceptData();
         const loc = getLocaleData();
+        const u = tUi();
 
-        const frame = document.getElementById('sp-frame');
-        frame.setAttribute('data-sp-theme', state.spTheme);
-
-        const browser = document.getElementById('sp-browser');
-        if (state.viewport === 'mobile') {
-          browser.classList.add('sp-mobile-frame');
-        } else {
-          browser.classList.remove('sp-mobile-frame');
-        }
+        document.getElementById('sp-frame').setAttribute('data-sp-theme', state.spTheme);
+        document.getElementById('sp-browser').classList.toggle('sp-mobile-frame', state.viewport === 'mobile');
 
         document.getElementById('browser-url').textContent = loc.url;
-        document.getElementById('browser-mode-label').textContent = state.viewport === 'mobile' ? '390 px' : 'Desktop';
-        document.getElementById('preview-caption').textContent = `${concept.title} · Vorschau für ${loc.label}`;
-        document.getElementById('preview-height-badge').textContent = `Hero-Höhe ${state.viewport === 'mobile' ? concept.heightMobile : concept.heightDesktop} · ${concept.heightLabel}`;
+        document.getElementById('browser-mode-label').textContent = state.viewport === 'mobile' ? '390 px' : u.vpDesktop;
+        document.getElementById('preview-caption').textContent = `${concept.title[state.uiLang]} · ${u.previewFor} ${loc.label}`;
+        document.getElementById('preview-height-badge').textContent = `${u.heroHeight} ${state.viewport === 'mobile' ? concept.heightMobile : concept.heightDesktop} · ${concept.heightLabel[state.uiLang]}`;
 
         let heroHtml = '';
         if (state.concept === 'A') heroHtml = renderConceptA(loc);
@@ -1199,28 +1333,24 @@
         const body = document.getElementById('sp-preview-body');
         body.innerHTML = renderSpHeader(loc) + heroHtml + renderListPreview(loc);
 
-        // Interaktive Klick-Handler im Mockup verdrahten
         body.querySelectorAll('[data-stat-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const s = loc.stats[Number(btn.getAttribute('data-stat-idx'))];
             if (s) applyFilter(s.filterLabel, s.count);
           });
         });
-
         body.querySelectorAll('[data-pill-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const p = loc.pills[Number(btn.getAttribute('data-pill-idx'))];
             if (p) applyFilter(p.filterLabel, p.count);
           });
         });
-
         body.querySelectorAll('[data-door-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const d = loc.doors[Number(btn.getAttribute('data-door-idx'))];
             if (d) applyFilter(d.filterLabel, d.count);
           });
         });
-
         body.querySelectorAll('[data-pulse-tab]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-pulse-tab');
@@ -1232,16 +1362,15 @@
             }
           });
         });
-
         body.querySelectorAll('[data-action]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const act = btn.getAttribute('data-action');
             if (act === 'near-me') {
-              applyFilter(`Standort aktiv: ${loc.nearMeDemoLabel} (200 km)`, loc.nearMeDemoCount);
+              applyFilter(u.nearActiveLabel(loc.nearMeDemoLabel), loc.nearMeDemoCount);
             } else if (act === 'filter-swap') {
-              applyFilter('Öffnet Ticket-Tausch & Partnersuche', loc.defaultFilterCount);
+              applyFilter(u.swapActionLabel, loc.defaultFilterCount);
             } else if (act === 'filter-pro') {
-              applyFilter('Pro Events · Europa & weltweit', 63);
+              applyFilter(u.proActionLabel, 63);
             } else if (act === 'reset-filter' || act === 'browse') {
               resetFilterForLocale();
               renderPreview();
@@ -1250,73 +1379,54 @@
         });
       }
 
-      // ---------- Render Erklärungen, EN/FR/PL-Differenzierung & Vor-/Nachteile ----------
       function renderDetails() {
         const c = getConceptData();
+        const u = tUi();
+        const lang = state.uiLang;
         const el = document.getElementById('concept-details');
 
         el.innerHTML = `
-          <!-- Erklärung -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${c.title}</h2>
-                ${c.badge ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">${c.badge}</span>` : ''}
+                <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${c.title[lang]}</h2>
+                ${c.badge ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">${c.badge[lang]}</span>` : ''}
               </div>
               <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
-                Karussell: ${c.carouselStatus}
+                ${u.carouselLabel}: ${c.carouselStatus[lang]}
               </span>
             </div>
-            <p class="text-xs sm:text-sm font-medium text-[var(--foreground)]">${c.subtitle}</p>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${c.summary}</p>
+            <p class="text-xs sm:text-sm font-medium text-[var(--foreground)]">${c.subtitle[lang]}</p>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${c.summary[lang]}</p>
           </div>
 
-          <!-- Differenzierung EN vs. FR vs. PL -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             ${Object.values(LOCALES).map((l) => `
               <div class="bg-[var(--card)] border ${l.code === state.locale ? 'border-[var(--primary)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-2 cursor-pointer transition-colors" data-jump-locale="${l.code}">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">${l.label}</span>
-                  ${l.code === state.locale ? `<span class="text-xs font-semibold text-[var(--primary)]">aktiv</span>` : ''}
+                  ${l.code === state.locale ? `<span class="text-xs font-semibold text-[var(--primary)]">${u.activeBadge}</span>` : ''}
                 </div>
-                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${l.scopeDiffText}</p>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${l.scopeDiffText[lang]}</p>
                 <div class="pt-2 border-t border-[var(--card-border)] text-xs">
-                  <span class="font-semibold text-[var(--foreground)]">Startfilter darunter:</span>
-                  <span class="text-[var(--muted-foreground)]"> ${l.scopeFilterText}</span>
+                  <span class="font-semibold text-[var(--foreground)]">${u.defaultFilterHeading}</span>
+                  <span class="text-[var(--muted-foreground)]"> ${l.scopeFilterText[lang]}</span>
                 </div>
               </div>
             `).join('')}
           </div>
 
-          <!-- Vor- und Nachteile -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2.5">
-              <h3 class="text-sm font-bold text-[var(--foreground)] flex items-center gap-1.5">
-                ${ICONS.check}
-                <span>Vorteile</span>
-              </h3>
+              <h3 class="text-sm font-bold text-[var(--foreground)] flex items-center gap-1.5">${ICONS.check}<span>${u.prosTitle}</span></h3>
               <ul class="space-y-2 text-xs sm:text-sm text-[var(--muted-foreground)]">
-                ${c.pros.map((item) => `
-                  <li class="flex items-start gap-2 leading-relaxed">
-                    ${ICONS.check}
-                    <span>${item}</span>
-                  </li>
-                `).join('')}
+                ${c.pros[lang].map((item) => `<li class="flex items-start gap-2 leading-relaxed">${ICONS.check}<span>${item}</span></li>`).join('')}
               </ul>
             </div>
-
             <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2.5">
-              <h3 class="text-sm font-bold text-[var(--foreground)] flex items-center gap-1.5">
-                ${ICONS.warn}
-                <span>Nachteile / Risiken</span>
-              </h3>
+              <h3 class="text-sm font-bold text-[var(--foreground)] flex items-center gap-1.5">${ICONS.warn}<span>${u.consTitle}</span></h3>
               <ul class="space-y-2 text-xs sm:text-sm text-[var(--muted-foreground)]">
-                ${c.cons.map((item) => `
-                  <li class="flex items-start gap-2 leading-relaxed">
-                    ${ICONS.warn}
-                    <span>${item}</span>
-                  </li>
-                `).join('')}
+                ${c.cons[lang].map((item) => `<li class="flex items-start gap-2 leading-relaxed">${ICONS.warn}<span>${item}</span></li>`).join('')}
               </ul>
             </div>
           </div>
@@ -1332,30 +1442,47 @@
         });
       }
 
-      // ---------- Render Vergleichsmatrix ----------
       function renderMatrix() {
-        const tbody = document.getElementById('comparison-tbody');
-        tbody.innerHTML = CONCEPTS.map((c) => {
-          const active = c.id === state.concept;
-          return `
-            <tr data-row-concept="${c.id}" class="cursor-pointer transition-colors ${active ? 'bg-[var(--background)] font-semibold' : 'hover:bg-[var(--background)]/60'}">
-              <td class="py-2.5 pr-3 text-[var(--foreground)] whitespace-nowrap">
-                <span class="inline-flex items-center gap-1.5">
-                  <span class="${active ? 'text-[var(--primary)] font-bold' : ''}">${c.tabLabel}</span>
-                  ${c.badge === 'Empfehlung' ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">Empf.</span>` : ''}
-                </span>
-              </td>
-              <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">${c.matrix.height}</td>
-              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.courses}</td>
-              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.location}</td>
-              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.eventsPreview}</td>
-              <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.duplication}</td>
-              <td class="py-2.5 pl-3 text-[var(--muted-foreground)] whitespace-nowrap">${c.matrix.effort}</td>
-            </tr>
-          `;
-        }).join('');
-
-        tbody.querySelectorAll('[data-row-concept]').forEach((row) => {
+        const u = tUi();
+        const lang = state.uiLang;
+        const sec = document.getElementById('matrix-section');
+        sec.innerHTML = `
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${u.matrixTitle}</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">${u.matrixHint}</span>
+          </div>
+          <div class="overflow-x-auto -mx-1 px-1">
+            <table class="w-full text-left border-collapse text-xs min-w-[680px]">
+              <thead>
+                <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                  ${u.matrixCols.map((col, idx) => `<th class="py-2.5 ${idx === 0 ? 'pr-3' : idx === 6 ? 'pl-3' : 'px-3'} font-semibold">${col}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--card-border)]">
+                ${CONCEPTS.map((c) => {
+                  const active = c.id === state.concept;
+                  return `
+                    <tr data-row-concept="${c.id}" class="cursor-pointer transition-colors ${active ? 'bg-[var(--background)] font-semibold' : 'hover:bg-[var(--background)]/60'}">
+                      <td class="py-2.5 pr-3 text-[var(--foreground)] whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5">
+                          <span class="${active ? 'text-[var(--primary)] font-bold' : ''}">${c.tabLabel[lang]}</span>
+                          ${c.id === 'A' ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">${u.recShort}</span>` : ''}
+                        </span>
+                      </td>
+                      <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums whitespace-nowrap">${c.matrix.height}</td>
+                      <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.courses[lang]}</td>
+                      <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.location[lang]}</td>
+                      <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.eventsPreview[lang]}</td>
+                      <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${c.matrix.duplication[lang]}</td>
+                      <td class="py-2.5 pl-3 text-[var(--muted-foreground)] whitespace-nowrap">${c.matrix.effort[lang]}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        sec.querySelectorAll('[data-row-concept]').forEach((row) => {
           row.addEventListener('click', () => {
             state.concept = row.getAttribute('data-row-concept');
             state.pulseTab = 'main';
@@ -1366,30 +1493,31 @@
         });
       }
 
+      function renderNotes() {
+        const u = tUi();
+        document.getElementById('notes-section').innerHTML = `
+          <h3 class="text-sm font-bold text-[var(--foreground)]">${u.notesTitle}</h3>
+          <ul class="space-y-1.5 list-disc pl-5">
+            ${u.notesItems.map((item) => `<li>${item}</li>`).join('')}
+          </ul>
+        `;
+      }
+
       function renderAll() {
+        renderHeader();
         renderControls();
         renderPreview();
         renderDetails();
         renderMatrix();
+        renderNotes();
       }
 
-      // Viewport & Vorschau-Theme Buttons
-      document.getElementById('vp-desktop').addEventListener('click', () => {
-        state.viewport = 'desktop';
-        renderAll();
-      });
-      document.getElementById('vp-mobile').addEventListener('click', () => {
-        state.viewport = 'mobile';
-        renderAll();
-      });
-      document.getElementById('sp-theme-light').addEventListener('click', () => {
-        state.spTheme = 'light';
-        renderAll();
-      });
-      document.getElementById('sp-theme-dark').addEventListener('click', () => {
-        state.spTheme = 'dark';
-        renderAll();
-      });
+      document.getElementById('vp-desktop').addEventListener('click', () => { state.viewport = 'desktop'; renderAll(); });
+      document.getElementById('vp-mobile').addEventListener('click', () => { state.viewport = 'mobile'; renderAll(); });
+      document.getElementById('sp-theme-light').addEventListener('click', () => { state.spTheme = 'light'; renderAll(); });
+      document.getElementById('sp-theme-dark').addEventListener('click', () => { state.spTheme = 'dark'; renderAll(); });
+      document.getElementById('ui-lang-en').addEventListener('click', () => { state.uiLang = 'en'; resetFilterForLocale(); renderAll(); });
+      document.getElementById('ui-lang-de').addEventListener('click', () => { state.uiLang = 'de'; resetFilterForLocale(); renderAll(); });
 
       resetFilterForLocale();
       renderAll();

@@ -1,0 +1,53 @@
+WCS Hannover – Kurs-Radar Frankreich, Romandie & Wallonie (wöchentlich): Dies ist ein geplanter Auftrag für den wöchentlichen West-Coast-Swing-Kurs-Radar im französischsprachigen Raum (`FR`, Romandie `CH`, Wallonie/Brüssel `BE`).
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel „Global × Alle Sprachen, Lokal × 2“ und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate.
+
+## Schwerpunkt & Cluster-Rotation (1 Cluster pro Lauf, nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
+* **`0` → Cluster `FR-Nord-Paris-BE`:** Île-de-France (Paris, Palaiseau, Boulogne, Saint-Denis, Versailles), Lille/Hauts-de-France, Normandie, Bretagne (Rennes, Nantes) **sowie Wallonie & Brüssel (`BE`)** (Bruxelles, Liège, Namur, Charleroi, Mons, Louvain-la-Neuve).
+* **`1` → Cluster `FR-Südost-CH`:** Lyon, Grenoble, Annecy, Bourg-lès-Valence, Marseille, Aix-en-Provence, Pélissanne, Nice/Côte d’Azur, Villeneuve-Loubet, Montpellier **sowie Romandie (`CH`)** (Genève, Lausanne, Neuchâtel, Fribourg, Vevey, Montreux, Nyon, Sion).
+* **`2` → Cluster `FR-Südwest-Mitte`:** Toulouse, Bordeaux, Strasbourg, Nancy, Metz, Dijon, Tours, Orléans, Clermont-Ferrand, Angers, Reims.
+
+*(Bei einem expliziten Initial-Seed darf ein Cluster gezielt übersteuert werden.)*
+
+## Abgrenzung (wichtig!)
+* **Nur reguläre Kurse (`kategorie = kurs`) im französischsprachigen Raum** (`country_code = "FR"`, sowie Romandie in `CH` und Wallonie/Brüssel in `BE` — **keine** Kurse in der Deutschschweiz oder in Flandern!).
+* Keine Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_west_fr_be.txt`, `prompts/update_socials_at_ch.txt` und `prompts/update_wsdc_pro.txt`.
+* **Sprachregel (`v5.0.0`, verbindlich):** Neue französischsprachige Kurse werden **ausschließlich** in **Französisch (`source_lang = "fr"`) + Englisch** abgebildet (`scripts/translate-d1.mjs --lang en` übersetzt automatisch `fr → en`). **Keine** Übersetzung ins Deutsche (`de`)!
+
+## Aufgaben pro Lauf (Sweet Spot: Qualität & Token-Sparsamkeit)
+1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**
+   * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`- und `party`-Zeilen in D1).
+   * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):**
+     * `"West Coast Swing" (cours OR école OR planning OR inscription) <Stadt>`
+     * `WCS (cours débutant OR niveau OR horaires) <Stadt>`
+   * **Verifizierte Watchlist (Ankerquellen):**
+     * **FR allgemein (nur zur Discovery, immer live gegen die Schule gegenprüfen!):** OuVibrer (`https://ouvibrer.fr/cours/west-coast-swing` bzw. `https://ouvibrer.fr/soirees/west-coast-swing`).
+     * **FR konkret:** Swing Lyon (`https://swinglyon.fr/`), Breizh Coast Swing (`https://breizhcoastswing.fr/les-activites-de-lassociation/`), Belle Fée Danse / WIP Palaiseau (`https://bellefeedanse.fr/west-coast-swing-in-palaiseau`), Centre de Danse Olivier Terisse (`https://danse-terisse.com/`), Fit'N Gym Danse Club (`https://fitngym-danse.com/`), Rocking'Hop (`https://rockinghop.fr/`).
+     * **Wallonie & Brüssel (`BE`):** Swingside Liège (`https://www.swingside.be/cours-stages-pratiques/`), BWCS (`https://www.brusselswcs.be/`), Friday Swing Brussels (`https://fridayswing.brussels/`), WestyBelgium (`https://westybelgium.wixsite.com/westy`).
+   * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
+   * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.
+2. **Pflichtfelder bei jeder Kurs-Zeile (vollständig nach `prompts/sheet_rules.md`):**
+   * `kategorie = "kurs"`, `country_code` = `"FR"` / `"CH"` / `"BE"`, `wsdc = false`, `pro = false`, **`source_lang = "fr"`**.
+   * `id` nach Schema `<land>-kurs-<stadt>-<anbieter>-<kurzname>` (ohne Akzente/Sonderzeichen, kleingeschrieben).
+   * `region_label` = reiner Ortsname **ohne** `· ~… km` und ohne `(FR)`/`(CH)`/`(BE)`.
+   * **`beschreibung` nativ auf Französisch, ≥ 180 Zeichen** (Richtwert 180–350 Zeichen, Lead-First, inklusive Level-Fokus, Ablauf/Partnerwechsel und verifiziertem ÖPNV-/Standort-Hinweis, wenn belegt – niemals raten!). **Nicht** auf Deutsch schreiben.
+   * **`wiederholung`:** Bei allen laufenden wöchentlichen Kursen und mehrwöchigen Kursreihen setzen (z. B. `Montags`, `Dienstags`, … im kanonischen Feldformat für Timeline-Ausrollung), damit Kalender & Timeline alle Kurstage korrekt ausrollen.
+   * **Alle strukturierten Kursfelder (§2b):**
+     * `course_weekday` (`mon`..`sun`, kommagetrennt bei Mehrfachangaben)
+     * `course_start_time` / `course_end_time` (`HH:MM`)
+     * `course_level` (`beginner`, `improver`, `intermediate`, `advanced`, `all_levels`, `practice`, kommagetrennt bei Kombi-Kursen)
+     * `course_format` (`laufend`, `kursreihe`, `schnupperkurs`, `probestunde`)
+     * `course_entry` (`jederzeit`, `fester_start`, `probestunde`, `auf_anfrage`)
+     * `course_partner` (`rotation`, `egal`, `fester_partner`, `unbekannt`)
+     * `course_language` (`fr`, ggf. `fr,en`)
+     * `last_verified_at` = heutiges Datum (`YYYY-MM-DD`)
+     * `verify_status` = `"ok"`
+   * **`lat` / `lng`:** über Nominatim (max. 1 Request/s) aus dem verifizierten `ort` ergänzen.
+   * **Bestandsschutz:** `status = manuell` niemals auf `noinfo` setzen. Eindeutig bestätigte bestehende Kurse mit `last_verified_at` + `verify_status = "ok"` auffrischen.
+
+## Abschluss
+* Alle Änderungen über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen (exportiert D1 → `courses.json` + `courses-translations-en.json` und übersetzt neue Kurse automatisch **`FR → EN`**).
+* Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1, §5) mit **`source = courses_fr`** ausführen (im Summary das bearbeitete Cluster nennen!).
+* **Run-Feedback (`prompts/sheet_rules.md` §5):** Bis zu 3 wiederverwendbare Hinweise per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id`.

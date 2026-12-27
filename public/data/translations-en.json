@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T06:27:12.123Z",
-  "count": 733,
+  "generatedAt": "2026-12-27T07:11:29.621Z",
+  "count": 736,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -852,6 +852,18 @@
       "beschreibung": "Relaxed monthly Sunday afternoon social by Main Coast Swing at Würzburg's KLEKS-Haus for all Westies and curious newcomers. Dance to modern pop, R&B, and blues tracks regardless of gender and without fixed partners; indoor change of shoes required. Accessible via tram lines 1 and 5 to the Grombühl district.",
       "highlight": "Potluck tea dance: the organizers provide the tea, and guests bring contributions to the shared afternoon buffet.",
       "preis": "Pay what you want & can (suggested 5 €, free for members)"
+    },
+    "de-workshop-bonn-bonntanzt-crashkurs-20270109": {
+      "beschreibung": "Three-hour West Coast Swing beginner crash course at the bonn tanzt dance school in central Bonn. The workshop is explicitly aimed at participants without prior experience and teaches the first steps, the typical slot rhythm, and fundamental patterns in a relaxed atmosphere as a compact introduction to the dance.",
+      "preis": "€42 per person"
+    },
+    "de-workshop-bonn-bonntanzt-crashkurs-20270213": {
+      "beschreibung": "Compact three-hour beginner crash course for West Coast Swing in February at bonn tanzt at Belderberg. Without prior experience, the basics of footwork, connection, and initial patterns are built step by step — ideal for getting to know this modern partner dance on a Saturday afternoon.",
+      "preis": "€42 per person"
+    },
+    "de-workshop-muenchen-kizztalk-pdu-20270206": {
+      "beschreibung": "Cross-style workshop day at the Pineapple Tower (5th floor) in Munich-Neuhausen-Nymphenburg featuring a total of 18 workshops across three halls – including West Coast Swing as well as Kizomba, UrbanKiz, Bachata, Tango, and Afro. With the Full Pass, participants can switch flexibly between parallel classes; starting at 20:30, the separate three-floor party follows (Hall 3: West Coast Swing).",
+      "preis": "Full Pass €50 (+ €1.25 fee, incl. party)"
     },
     "de-workshop-schwerin-tanzfestival-mv-jan27": {
       "beschreibung": "Three-day mixed dance festival at Tanzstudio Schlebusch in Schwerin's old town, featuring dedicated West Coast Swing workshops in Level 1, 2, and 3 with Knut Tänzer. In addition, the schedule includes workshops in Salsa, Bachata, Lindy Hop, Discofox, Standard, and Latin, making it especially worthwhile for versatile dancers from Mecklenburg-Vorpommern.\n\nThe workshop days are accompanied by a Welcome Party (Latin Night) on Friday evening from 20:00, as well as a large dance night on Saturday evening at Tanzstudio Schlebusch (Geschwister-Scholl-Straße 2). According to the organizer website, an Early Bird rate is available for the full weekend."

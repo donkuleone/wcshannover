@@ -7,6 +7,7 @@ import {
   getProRadarUrl,
   mergeCuratedPros,
   parseProEntries,
+  parseProGroups,
 } from './pros.ts';
 import type { WcsEvent } from './types.ts';
 import { BRAND_CONFIGS } from '../brands/index.ts';
@@ -55,16 +56,56 @@ describe('src/lib/pros', () => {
     expect(getProInitials('Hélène & Matt')).toBe('HM');
   });
 
-  it('keeps couples intact and normalizes alias variants', () => {
+  it('splits couples into individual pros with surname inheritance and alias overrides', () => {
     const parsed = parseProEntries(
-      'Lea Hoerner, Sean & Alyssa McKeever, Hélène & Matt, Jerome Speck, Lea Hörner',
+      'Lea Hoerner, Sean & Alyssa McKeever, Maxime & Torri Zzaoui, Hélène & Matt, Jerome Speck, Lea Hörner',
     );
     expect(parsed).toEqual([
       'Lea Hörner',
-      'Sean & Alyssa McKeever',
-      'Hélène & Matt',
+      'Sean McKeever',
+      'Alyssa McKeever',
+      'Maxime Zzaoui',
+      'Torri Zzaoui',
+      'Hélène Mickle',
+      'Matt Mickle',
       'Jérôme Speck',
     ]);
+  });
+
+  it('preserves teaching-team grouping via parseProGroups while resolving individual slugs', () => {
+    const groups = parseProGroups(
+      'Sean McKeever & Alyssa Glanville, Maxime & Torri Zzaoui, Ben Morris',
+    );
+    expect(groups).toEqual([
+      {
+        members: [
+          { slug: 'sean-mckeever', name: 'Sean McKeever' },
+          { slug: 'alyssa-mckeever', name: 'Alyssa McKeever' },
+        ],
+      },
+      {
+        members: [
+          { slug: 'maxime-zzaoui', name: 'Maxime Zzaoui' },
+          { slug: 'torri-zzaoui', name: 'Torri Zzaoui' },
+        ],
+      },
+      {
+        members: [{ slug: 'ben-morris', name: 'Ben Morris' }],
+      },
+    ]);
+  });
+
+  it('resolves verified first-name-only pairs and keeps unresolved ones safe', () => {
+    expect(parseProEntries('Joel & Chantelle, Flo & Michelle, João & Nana')).toEqual([
+      'Joel Torgeson',
+      'Chantelle Pianetta',
+      'Florian Gräbe',
+      'Michelle Braun',
+      'João Parada',
+      'Savana Barreau',
+    ]);
+    // Unknown first-name-only pair without surname must NOT create junk single-name profiles
+    expect(parseProEntries('Wiltrud & Jason')).toEqual(['Wiltrud & Jason']);
   });
 
   it('aggregates upcoming visible events and computes co-teachers', () => {

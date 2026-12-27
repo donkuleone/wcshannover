@@ -797,4 +797,45 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * Optional im E-Mail-Footer ein kleiner Sprachumschalter-Hinweis (*„Prefer English? / Wolisz po polsku?“*).
     * **Admin-Mails bleiben deutsch** (unverändert laut `GEMINI.md`).
 
+* **Pro-Profile: Paar-/Duo-Einträge in Einzelpersonen-Profile aufsplitten *(aufgenommen am 27.12.2026 · Code, Redirects & Prompts umgesetzt; D1-Bio-Split offen)*:**
+  * **Ausgangslage / Bestandsaufnahme (`public/data/events.json` & `pro-profiles.json`, Stand 27.12.2026):**
+    * **85 von 283 Pro-Einträgen (~30 %)** in `ev.trainer` sind Paar-/Duo-Einträge mit `&` (davon **83 ohne Beschreibung/Bio**, nur 2 kuratiert: `sean-and-alyssa-mckeever` und `wiltrud-and-jason`).
+    * **Massive Dubletten & Fragmentierung:** Bei vielen bekannten Paaren existieren **beide Personen schon solo mit Profil**, trotzdem taucht zusätzlich das Duo ohne Bio auf — teils in beiden Reihenfolgen:
+      * `Jakub Jakoubek & Emeline Rochefeuille` (2) **und** `Emeline Rochefeuille & Jakub Jakoubek` (1) vs. Solo-Profile mit 8 bzw. 10 Events
+      * `Daniel Pavlov & Lauren Jones` (2) vs. Solo 10 / 8
+      * `Jordan Frisbee & Tatiana Mollmann` (2) vs. Solo 5 / 6
+      * `Maxence Martin & Virginie Grondin` (2) vs. Solo 10 / 8
+      * `Semion Ovsiannikov & Maria Elizarova` (2) vs. Solo 11 / 11
+      * `Thibault Ramirez & Nicole Ramirez` (2) vs. Solo 7 / 7
+      * `Fernanda Dubiel & Igor Pitangui` (1) vs. Solo 11 / 11
+      * `Florian Hamm & Lotte Meier` (1) vs. Solo 4 / 4
+    * **Kurz-/Nachnamens-Varianten:** z. B. `Teddy Sanchez & Dianéva Poirson` (4) + `Teddy & Dianeva` (2) + beide solo; `Bret & Joelle Navarre` (2) + `Bret & Joëlle` (1); `Philippe & Florencia` (3) + `Florencia Diaz & Philippe Amar` (1).
+    * **Ursache:** `parseProEntries` in `src/lib/pros.ts` lässt `&`-Paare absichtlich zusammen, und mehrere Prompts (`prompts/update_qa_enrichment.txt`, `update_pro_asia.txt`, `update_pro_oceania.txt`, `update_pro_latam_other.txt`) weisen explizit an: *„Paare mit `&` zusammenlassen“*.
+  * **Bewertung / Vorteile (Antigravity):**
+    1. **Saubere Daten & weniger Pflegeaufwand:** Ein Pro = ein Profil, eine Bio, keine `A & B` / `B & A`-Dubletten.
+    2. **Vollständige Event-Zahlen & Co-Teacher-Logik:** Wenn ein Paar zusammen unterrichtet, zählen beide Events für die jeweilige Einzelperson, und die Partner:in erscheint automatisch oben unter `coTeachers` (*„unterrichtet häufig mit …“*).
+    3. **Besseres SEO / weniger Thin Content:** Statt 83 leerer Duo-Seiten entstehen weniger, dafür dichtere und besser befüllte Einzelprofile.
+  * **Entscheidungen (Rolf, 27.12.2026):**
+    1. **Alle aufsplitten:** Grundsätzlich sollen alle Paar-/Duo-Einträge auf Einzelpersonen-Profile aufgesplittet werden (bessere Bios, klarere Zuordnung *wer unterrichtet wo*).
+    2. **Bestehende Duo-Profile (`sean-and-alyssa-mckeever`, `wiltrud-and-jason`):** Ebenfalls in Einzelprofile aufsplitten (+ 301-Redirects/Verweis-Seiten für alte URLs gegen tote Links). Bei unklarer Zuordnung (z. B. Bio-Texte, aktueller Nachname wie `alyssa-glanville` vs. `alyssa-mckeever`) vorab kurz mit Rolf rücksprechen.
+    3. **Parser & Nachnamensvererbung (`src/lib/pros.ts`):** Nachnamensvererbung (z. B. `Maxime & Torri Zzaoui` → `Maxime Zzaoui`, `Torri Zzaoui`) mit aufnehmen; gleichzeitig die Datenbasis sauber halten und klare Prompt-Regeln pflegen.
+    4. **Sonderfall „nur Vornamen“:** Bei Paaren ohne Nachnamen (z. B. `Joel & Chantelle`, `Arnaud & Marina`, `Flo & Michelle`, `Chris & Alexis`) per Recherche klären, welche konkreten Personen gemeint sind, und mit Vor- und Nachnamen auflösen.
+    5. **NEU — Paar-Semantik in der Event-Anzeige bewahren (Einzeln verlinken statt zusammenkleben):**
+       * **Fachlicher Hintergrund:** Steht in einem Event `X & Y`, bedeutet das für Tanzende eine wichtige Information: *Diese beiden Einzelpersonen unterrichten dort **zusammen** als Teaching-Team*. Diese Information darf beim Aufsplitten nicht verloren gehen.
+       * **Konsequenz für Datenmodell & Anzeige:**
+         * Im Feld `ev.trainer` bleibt `&` als **Team-Syntax** sinnvoll (ideal: voll ausgeschriebene Namen wie `Maxence Martin & Virginie Grondin`), damit die Information *„unterrichten zusammen“* erhalten bleibt — es werden also **nicht** alle `&` blind in Kommas umgewandelt.
+         * Die **Pro-Aggregation & Profile** (`src/lib/pros.ts`) splitten `&`-Gruppen konsequent in Einzelpersonen-Profile auf (inkl. Nachnamensvererbung).
+         * Die **Event-Anzeige** (Event-Detailseite, Pro-Tags/Chips, künftig auch Timeline) rendert die Gruppe weiterhin erkennbar als Paar (`[X] & [Y]`), verlinkt aber **jeden Einzelnamen separat** auf sein eigenes Einzelprofil (`/pros/x/` und `/pros/y/`) statt auf ein gemeinsames Duo-Profil.
+         * **Edge Case YouTube-Suche / UI:** Prüfen, ob neben den Einzel-Links ein dezenter gemeinsamer Kontext (z. B. `X & Y` optisch gekoppelt als ein Chip/Gruppe) sinnvoll ist, damit auf Mobilgeräten beim Umbruch nicht `X` und `& Y` auseinanderreißen.
+  * **Umgesetzt (27.12.2026):**
+    * **`src/lib/pros.ts` (+ `src/lib/pros.test.ts`):** `parseProGroups()` bewahrt Teaching-Team-Gruppierungen (`&`), `splitProTeamNames()` ergänzt **Nachnamensvererbung**, `PRO_PAIR_SPLIT_OVERRIDES` löst verifizierte Vornamens-/Geburtsnamens-Paare auf (u. a. `Sean & Alyssa McKeever`, `Markus & Tren`, `Hélène & Matt`, `Joel & Chantelle`, `Keerigan & Mia`, `Jesse & Ariel`, `Tuomas & Reetta`, `Conny & Dado`, `Flo & Michelle`, `João & Nana`, `Teddy & Dianeva`, `Bret & Joëlle`, `Philippe & Florencia`, `Joshua & Rachel`, `Kyle & Melodie`, `Lionel & Amandine`, `Zac & Maddy`). `PRO_ALIAS_DISPLAY_NAMES` vereinheitlicht Einzelnamen-Varianten. Ergebnis auf `events.json`: **283 → 247 Profile**, **86 → 10 unaufgelöste Vornamens-Paare**.
+    * **Event-Anzeige (`EventCard.tsx`, `HeroHighlights.tsx`, `eventPageTemplate.ts`):** Paare bleiben visuell als `[X] & [Y]` gekoppelt, jeder Einzelname verlinkt jedoch separat auf sein Einzelprofil.
+    * **Redirects (`public/brands/sugarpush/_redirects`):** 301-Weiterleitungen für alte Duo- und Alias-Slugs auf die neuen Einzelprofile.
+    * **Prompts (`prompts/sheet_rules.md`, `update_qa_enrichment.txt`, `update_pro_{asia,oceania,latam_other}.txt`):** `&` bleibt Team-Syntax, beide Vor- und Nachnamen müssen voll ausgeschrieben werden.
+  * **Noch offen (Datenpflege in D1):**
+    * Die **10 unaufgelösten reinen Vornamens-Paare** (ohne belegten Nachnamen, sicherheitshalber zusammen gelassen): `Wiltrud & Jason` (5), `Alexandre & Christelle` (2), `Zsolt & Timea` (1), `Veronika & Yuliy` (1), `Chris & Alexis` (1), `Jérôme & Aymie` (1), `Ludovic & Karin` (1), `Olivier & Natasha` (1), `Arnaud & Marina` (1), `Guillaume & Barbara` (1).
+    * In D1/`pro_profiles` die Einzel-Bios für `sean-mckeever` und `alyssa-mckeever` anlegen (und `sean-and-alyssa-mckeever` entfernen, sobald die Redirects live sind).
+    * **Idee (Rolf, 27.12.2026) — kompakte „Unaufgelöste Paare“-Liste im Admin-Tab `Pro-Profile`:** Da aktuell nur **10 Paare** offen sind, lohnt sich keine eigene schwere Queue/DB-Tabelle. Sinnvoll wäre aber ein kleiner klappbarer Bereich im bestehenden Tab *Pro-Profile*, der live aus `events.json` alle noch nicht aufgesplitteten `&`-Einträge (inkl. Event-Links) auflistet, damit Rolf bekannte Nachnamen direkt nachtragen kann (oder sie einfach kurz im Chat diktiert).
+
+
 

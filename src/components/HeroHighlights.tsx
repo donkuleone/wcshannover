@@ -27,12 +27,11 @@ import {
   stepHighlightIndex,
 } from '../lib/heroHighlights.ts';
 import { getCurrentLocale, getCurrentPublicLocale, pickPublic, t } from '../lib/i18n.ts';
-import { buildProSlug, getProRadarUrl } from '../lib/pros.ts';
+import { getProRadarUrl, parseProGroups } from '../lib/pros.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
   classifyTicketStatus,
   isEarlyBirdStatus,
-  parseTrainerList,
 } from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
@@ -393,7 +392,6 @@ function DetailCard({
   const detailPath = getEventDetailPath(ev, getCurrentPublicLocale());
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
-  const trainers = parseTrainerList(ev.trainer);
   const highlightText = String(ev.highlight || '').trim();
   const hasEnrichmentInfo = Boolean(highlightText);
   const minLines = 3;
@@ -593,44 +591,59 @@ function DetailCard({
       <div class="shrink-0">
         <WhereWho ev={ev} stacked={big && !compact} />
       </div>
-      {big && trainers.length > 0 && (
-        <p
-          data-hero-trainers-preview="true"
-          title={trainers.join(', ')}
-          class="text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300 truncate shrink-0"
-        >
-          <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">
-            {ev.wsdc || isProEvent(ev) ? t('card.pros', locale) : t('card.trainers', locale)}
-          </span>{' '}
-          {trainers.map((name, i) => {
-            const proUrl = getProRadarUrl(buildProSlug(name), getCurrentPublicLocale());
-            const isExternal = proUrl.startsWith('http');
-            return (
-              <span key={name}>
-                {i > 0 && ', '}
-                <a
-                  href={proUrl}
-                  target={isExternal ? '_blank' : undefined}
-                  rel={isExternal ? 'noopener noreferrer' : undefined}
-                  title={pickPublic(
-                    {
-                      de: `Alle kommenden Termine mit ${name} im Pro-Radar`,
-                      en: `All upcoming events with ${name} in Pro Radar`,
-                      fr: `Tous les prochains événements avec ${name} dans le Radar Pros`,
-                      pl: `Wszystkie nadchodzące wydarzenia z ${name} w Radarze Pros`,
-                    },
-                    getCurrentPublicLocale(),
-                  )}
-                  onClick={() => trackUmamiEvent('Pro-Radar (HeroHighlight)', { trainer: name })}
-                  class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
-                >
-                  {name}
-                </a>
+      {big && (() => {
+        const trainerGroups = parseProGroups(ev.trainer);
+        if (trainerGroups.length === 0) return null;
+        const pubLocale = getCurrentPublicLocale();
+        const plainSummary = trainerGroups
+          .map((g) => g.members.map((m) => m.name).join(' & '))
+          .join(', ');
+        return (
+          <p
+            data-hero-trainers-preview="true"
+            title={plainSummary}
+            class="text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300 truncate shrink-0"
+          >
+            <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">
+              {ev.wsdc || isProEvent(ev) ? t('card.pros', locale) : t('card.trainers', locale)}
+            </span>{' '}
+            {trainerGroups.map((group, gi) => (
+              <span key={group.members.map((m) => m.slug).join('&')}>
+                {gi > 0 && ', '}
+                {group.members.map((member, mi) => {
+                  const proUrl = getProRadarUrl(member.slug, pubLocale);
+                  const isExternal = proUrl.startsWith('http');
+                  return (
+                    <span key={member.slug}>
+                      {mi > 0 && ' & '}
+                      <a
+                        href={proUrl}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noopener noreferrer' : undefined}
+                        title={pickPublic(
+                          {
+                            de: `Alle kommenden Termine mit ${member.name} im Pro-Radar`,
+                            en: `All upcoming events with ${member.name} in Pro Radar`,
+                            fr: `Tous les prochains événements avec ${member.name} dans le Radar Pros`,
+                            pl: `Wszystkie nadchodzące wydarzenia z ${member.name} w Radarze Pros`,
+                          },
+                          pubLocale,
+                        )}
+                        onClick={() =>
+                          trackUmamiEvent('Pro-Radar (HeroHighlight)', { trainer: member.name })
+                        }
+                        class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
+                      >
+                        {member.name}
+                      </a>
+                    </span>
+                  );
+                })}
               </span>
-            );
-          })}
-        </p>
-      )}
+            ))}
+          </p>
+        );
+      })()}
       {big && ev.preis && (
         <p class="inline-flex items-start gap-1 min-w-0 text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-300 shrink-0">
           <BanknoteIcon />

@@ -62,7 +62,7 @@ import {
 } from './geo.ts';
 import { getLocalizedRoute, t } from './i18n.ts';
 import { getOrganizerAnchorHref } from './organizers.ts';
-import { buildProSlug, getProRadarUrl } from './pros.ts';
+import { getProRadarUrl, parseProGroups } from './pros.ts';
 import {
   buildEventSlug,
   buildSingleEventDetailJsonLd,
@@ -82,7 +82,6 @@ import {
   classifyTicketStatus,
   isEarlyBirdStatus,
   parseLocationDetails,
-  parseTrainerList,
   parseVideoLink,
   resolveHotelStayDates,
   shouldShowBahnDeLink,
@@ -770,13 +769,16 @@ html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
 }
 .chip-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .trainer-chip {
-  display: inline-flex; align-items: center; gap: 0.25rem;
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.2rem;
   padding: 0.28rem 0.65rem; border-radius: 9999px;
   font-size: 0.78rem; font-weight: 600;
   background: var(--card); border: 1px solid var(--border); color: var(--text-strong);
   transition: border-color 0.15s ease, color 0.15s ease;
 }
-.trainer-chip:hover { border-color: var(--wsdc); color: var(--wsdc-text); }
+.trainer-chip:hover { border-color: var(--wsdc); }
+.trainer-chip-link { color: inherit; text-decoration: none; transition: color 0.15s ease; }
+.trainer-chip-link:hover { color: var(--wsdc-text); text-decoration: underline; }
+.trainer-chip-sep { color: var(--muted); font-weight: 400; }
 .fact-chip {
   display: inline-flex; align-items: center;
   padding: 0.24rem 0.6rem; border-radius: 9999px;
@@ -2066,11 +2068,11 @@ export function renderStaticEventDetailHtml(
       ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>${isEn && !hasEnTranslation ? `<p class="desc-german-hint" data-german-desc-hint="true">${L.germanDescHint}</p>` : ''}` : ''}
 
       ${(() => {
-        const trainers = parseTrainerList(ev.trainer);
+        const trainerGroups = parseProGroups(ev.trainer);
         const locationTags = parseLocationDetails(ev.locationDetails);
         const videoLink = parseVideoLink(ev.videoUrl);
         const highlightText = String(ev.highlight || '').trim();
-        if (trainers.length === 0 && locationTags.length === 0 && !videoLink && !highlightText) {
+        if (trainerGroups.length === 0 && locationTags.length === 0 && !videoLink && !highlightText) {
           return '';
         }
         const highlightHtml = highlightText
@@ -2080,19 +2082,24 @@ export function renderStaticEventDetailHtml(
         </div>`
           : '';
         const trainersHtml =
-          trainers.length > 0
+          trainerGroups.length > 0
             ? `<div class="facts-row" data-event-trainers="true">
           <span class="facts-label">${isWsdc || isProWorkshop ? L.guestPros : L.trainers}</span>
           <div class="chip-list">
-            ${trainers
-              .map((name) => {
-                const proUrl = getProRadarUrl(buildProSlug(name), locale);
-                const isExternal = proUrl.startsWith('http');
-                const extAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-                const titleText = isEn
-                  ? `All upcoming events with ${name} in Pro Radar`
-                  : `Alle kommenden Termine mit ${name} im Pro-Radar`;
-                return `<a class="trainer-chip" href="${escapeHtml(proUrl)}"${extAttrs} title="${escapeHtml(titleText)}" data-umami-event="Pro-Radar (Detailseite)" data-umami-event-trainer="${escapeHtml(name)}">${escapeHtml(name)} <span aria-hidden="true">${isExternal ? '↗' : '→'}</span></a>`;
+            ${trainerGroups
+              .map((group) => {
+                const memberLinks = group.members
+                  .map((member) => {
+                    const proUrl = getProRadarUrl(member.slug, locale);
+                    const isExternal = proUrl.startsWith('http');
+                    const extAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+                    const titleText = isEn
+                      ? `All upcoming events with ${member.name} in Pro Radar`
+                      : `Alle kommenden Termine mit ${member.name} im Pro-Radar`;
+                    return `<a class="trainer-chip-link" href="${escapeHtml(proUrl)}"${extAttrs} title="${escapeHtml(titleText)}" data-umami-event="Pro-Radar (Detailseite)" data-umami-event-trainer="${escapeHtml(member.name)}">${escapeHtml(member.name)} <span aria-hidden="true">${isExternal ? '↗' : '→'}</span></a>`;
+                  })
+                  .join('<span class="trainer-chip-sep" aria-hidden="true"> &amp; </span>');
+                return `<span class="trainer-chip" data-trainer-group="${group.members.length > 1 ? 'pair' : 'solo'}">${memberLinks}</span>`;
               })
               .join('')}
           </div>

@@ -61,7 +61,7 @@ export interface ProRadarOptions {
 const DACH_COUNTRIES = new Set(['DE', 'AT', 'CH']);
 
 /**
- * Optionale Alias-Tabelle für bekannte Schreibvarianten.
+ * Optionale Alias-Tabelle für bekannte Schreib- und Namensvarianten (Einzelpersonen).
  * Schlüssel = slugifizierte Variante, Wert = bevorzugter Anzeigename.
  */
 const PRO_ALIAS_DISPLAY_NAMES: Record<string, string> = {
@@ -69,10 +69,56 @@ const PRO_ALIAS_DISPLAY_NAMES: Record<string, string> = {
   'lea-horner': 'Lea Hörner',
   'lea-hoerner': 'Lea Hörner',
   'raphael-pile': 'Raphaël Pile',
-  'helene-and-matt': 'Hélène & Matt',
-  'helene-matt': 'Hélène & Matt',
   'inga-kurcisa': 'Inga Kurciša',
+  'joao-parada': 'João Parada',
+  'dianeva-poirson': 'Dianéva Poirson',
+  'joelle-navarre': 'Joëlle Navarre',
+  'christopher-piffel': 'Chris Piffel',
+  'stella-maria-schletterer': 'Stella Schletterer',
+  'alyssa-glanville': 'Alyssa McKeever',
+  'maddy-platts': 'Maddy Skinner',
+  'zack-skinner': 'Zac Skinner',
+  'zac-skinner': 'Zac Skinner',
+  'kyle-fitzgerald': 'Kyle FitzGerald',
 };
+
+/**
+ * Verifizierte Auflösungen für bekannte Paare, die in Event-Lineups oft nur mit
+ * Vornamen, Spitznamen oder Geburtsnamen auftauchen.
+ * Schlüssel = slugifizierter Paar-String, Wert = volle Einzelnamen in Team-Reihenfolge.
+ */
+const PRO_PAIR_SPLIT_OVERRIDES: Record<string, readonly string[]> = {
+  'sean-and-alyssa-mckeever': ['Sean McKeever', 'Alyssa McKeever'],
+  'sean-mckeever-and-alyssa-glanville': ['Sean McKeever', 'Alyssa McKeever'],
+  'markus-and-tren': ['Markus Smith', 'Tren Veal'],
+  'helene-and-matt': ['Hélène Mickle', 'Matt Mickle'],
+  'helene-matt': ['Hélène Mickle', 'Matt Mickle'],
+  'joel-and-chantelle': ['Joel Torgeson', 'Chantelle Pianetta'],
+  'keerigan-and-mia': ['Keerigan Rudd', 'Mia Primavera'],
+  'jesse-and-ariel': ['Jesse Lopez', 'Ariel Peck'],
+  'tuomas-and-reetta': ['Tuomas Sillanpää', 'Reetta Koivuniemi'],
+  'conny-and-dado': ['Conny Ibrakovic', 'Dado Ibrakovic'],
+  'flo-and-michelle': ['Florian Gräbe', 'Michelle Braun'],
+  'joao-and-nana': ['João Parada', 'Savana Barreau'],
+  'teddy-and-dianeva': ['Teddy Sanchez', 'Dianéva Poirson'],
+  'bret-and-joelle': ['Bret Navarre', 'Joëlle Navarre'],
+  'philippe-and-florencia': ['Philippe Amar', 'Florencia Diaz'],
+  'joshua-and-rachel': ['Joshua Schubert', 'Rachel Schubert'],
+  'kyle-and-melodie': ['Kyle FitzGerald', 'Melodie Paletta'],
+  'lionel-and-amandine': ['Lionel Giannone', 'Amandine Giannone'],
+  'zac-and-maddy': ['Zac Skinner', 'Maddy Skinner'],
+  'zac-skinner-and-maddy-platts': ['Zac Skinner', 'Maddy Skinner'],
+  'zack-and-maddy-skinner': ['Zac Skinner', 'Maddy Skinner'],
+};
+
+export interface ProMember {
+  slug: string;
+  name: string;
+}
+
+export interface ProGroup {
+  members: ProMember[];
+}
 
 /**
  * Normalisiert Text für Vergleiche/Suche: entfernt Akzente, konvertiert Umlaute, kleingeschrieben.
@@ -134,27 +180,117 @@ export function getProInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function normalizeSingleProMember(rawName: string): ProMember | null {
+  const stripped = stripParenthetical(rawName);
+  if (!stripped) return null;
+  const slug = buildProSlug(stripped);
+  if (!slug || slug === 'pro') return null;
+  const displayName = PRO_ALIAS_DISPLAY_NAMES[slug] || stripped;
+  const canonicalSlug = buildProSlug(displayName);
+  return { slug: canonicalSlug, name: displayName };
+}
+
 /**
- * Zerlegt das `trainer`-Feld sauber in deduplizierte Pro-/Paar-Einträge.
- * Bewahrt `&`-Paare absichtlich zusammen (z. B. "Sean & Alyssa McKeever",
- * "Hélène & Matt", "Paul Warden & Coleen Man"), damit keine kaputten Fragmente entstehen.
+ * Zerlegt einen einzelnen Team-Eintrag (z. B. "Maxime & Torri Zzaoui") in Einzelnamen
+ * unter Berücksichtigung verifizierter Paar-Overrides und Nachnamensvererbung.
+ * Unaufgelöste reine Vornamens-Paare (z. B. "Wiltrud & Jason") bleiben sicher zusammen,
+ * damit keine kaputten Ein-Wort-Profile entstehen.
  */
-export function parseProEntries(raw?: string): string[] {
+function splitProTeamNames(rawEntry: string): string[] {
+  const stripped = stripParenthetical(rawEntry);
+  if (!stripped) return [];
+
+  const entrySlug = buildProSlug(stripped);
+  const override = PRO_PAIR_SPLIT_OVERRIDES[entrySlug];
+  if (override) {
+    return [...override];
+  }
+
+  const hasSeparator = /\s*&\s*|\s+(?:and|und|\+)\s+/i.test(stripped);
+  if (!hasSeparator) {
+    return [stripped];
+  }
+
+  const rawParts = stripped
+    .split(/\s*&\s*|\s+(?:and|und|\+)\s+/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (rawParts.length < 2) {
+    return [stripped];
+  }
+
+  const lastWords = rawParts[rawParts.length - 1].split(/\s+/).filter(Boolean);
+  const inheritedSurname = lastWords.length >= 2 ? lastWords[lastWords.length - 1] : '';
+
+  const expanded = rawParts.map((part) => {
+    const words = part.split(/\s+/).filter(Boolean);
+    if (words.length === 1 && inheritedSurname) {
+      return `${part} ${inheritedSurname}`;
+    }
+    return part;
+  });
+
+  // Sicherheitsnetz: Wenn nach der Nachnamensvererbung noch ein reiner Vorname übrig ist,
+  // lieber als Paar behalten statt ein mehrdeutiges Vornamens-Profil zu erzeugen.
+  if (expanded.some((name) => name.split(/\s+/).filter(Boolean).length < 2)) {
+    return [stripped];
+  }
+
+  return expanded;
+}
+
+/**
+ * Zerlegt das `trainer`-Feld in Teaching-Gruppen (`ProGroup[]`).
+ * Die Team-Semantik von `&` bleibt in jeder Gruppe erhalten (z. B. `[[X, Y], [Z]]`),
+ * sodass Events weiterhin anzeigen können, wer **zusammen** unterrichtet — während
+ * jedes Mitglied seinen eigenen Einzel-Slug für das Pro-Radar erhält.
+ */
+export function parseProGroups(raw?: string): ProGroup[] {
   if (!raw) return [];
-  const seen = new Set<string>();
-  const result: string[] = [];
+  const groups: ProGroup[] = [];
+  const seenTeamKeys = new Set<string>();
 
   for (const part of String(raw).split(/[,;|\n]+/)) {
     const stripped = stripParenthetical(part);
     if (!stripped) continue;
 
-    const slug = buildProSlug(stripped);
-    const displayName = PRO_ALIAS_DISPLAY_NAMES[slug] || stripped;
-    const dedupeKey = buildProSlug(displayName);
-    if (!dedupeKey || seen.has(dedupeKey)) continue;
+    const memberNames = splitProTeamNames(stripped);
+    const members: ProMember[] = [];
+    const seenInGroup = new Set<string>();
 
-    seen.add(dedupeKey);
-    result.push(displayName);
+    for (const memberName of memberNames) {
+      const member = normalizeSingleProMember(memberName);
+      if (!member || seenInGroup.has(member.slug)) continue;
+      seenInGroup.add(member.slug);
+      members.push(member);
+    }
+
+    if (members.length === 0) continue;
+    const teamKey = members.map((m) => m.slug).join('&');
+    if (seenTeamKeys.has(teamKey)) continue;
+    seenTeamKeys.add(teamKey);
+    groups.push({ members });
+  }
+
+  return groups;
+}
+
+/**
+ * Zerlegt das `trainer`-Feld sauber in deduplizierte Einzel-Pro-Namen.
+ * Paare mit `&` werden auf Einzelpersonen aufgesplittet (inkl. Nachnamensvererbung),
+ * damit jede Person ihr eigenes Profil, vollständige Event-Zahlen und Co-Teacher erhält.
+ */
+export function parseProEntries(raw?: string): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const group of parseProGroups(raw)) {
+    for (const member of group.members) {
+      if (seen.has(member.slug)) continue;
+      seen.add(member.slug);
+      result.push(member.name);
+    }
   }
   return result;
 }

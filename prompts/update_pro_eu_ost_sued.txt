@@ -17,6 +17,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
      * **PL:** `https://www.westlove.pl/` (Wrocław: *Westowy Karnawał* & *Summer Chillout*)
      * **HU:** `https://www.freeswing.hu/`, `https://wcshirek.hu/tag/tabor/`
      * **IT:** `https://dancevibestudio.it/west-coast-swing-bootcamp/`, `https://www.westcoastswingmilan.com/`, `https://swingfever.it/festival-swing/`
+     * **SI:** `https://wcs.kinesisrei.si/` (u. a. *Winter Westie Weekend*, `https://winterwestieweekend.dance/`)
    * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
    * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** (rotierend, damit nicht immer dieselben 2–3 Länder abgefragt werden!) gezielte Suchen mit **landesüblichen Begriffen** durch:
      * **PL:** `"West Coast Swing" (warsztaty OR obóz OR intensyw OR weekend OR festiwal) 2027 (Warszawa OR Kraków OR Gdańsk OR Wrocław OR Poznań)`

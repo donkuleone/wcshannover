@@ -34,6 +34,29 @@ export const ALLOWED_EVENT_CATEGORIES = new Set([
   'sonstiges',
 ]);
 
+export const ALLOWED_INKL_PARTY = new Set(['offen', 'teilnehmer']);
+
+const GENERIC_TICKET_STATUS_PLACEHOLDERS = new Set([
+  'verfügbar',
+  'verfuegbar',
+  'offen',
+  'open',
+  'available',
+]);
+
+/** Normalisiert `inklParty` auf die erlaubten Werte (`offen`, `teilnehmer` oder leer). */
+export function normalizeInklParty(raw: unknown): string {
+  const val = String(raw ?? '').trim().toLowerCase();
+  return ALLOWED_INKL_PARTY.has(val) ? val : '';
+}
+
+/** Bereinigt generische Platzhalter wie `verfügbar`/`offen` in `ticketStatus`, erhält Freitext. */
+export function normalizeTicketStatus(raw: unknown): string {
+  const val = String(raw ?? '').trim();
+  if (!val) return '';
+  return GENERIC_TICKET_STATUS_PLACEHOLDERS.has(val.toLowerCase()) ? '' : val;
+}
+
 export type SubmissionAction = 'approve' | 'reject';
 
 export interface AdminIdentity {
@@ -392,11 +415,11 @@ export function normalizeAdminEventInput(
     region: String(raw.region ?? '').trim(),
     regionLabel: cleanRegionLabel(String(raw.regionLabel ?? raw.region_label ?? '')),
     countryCode: String(raw.countryCode ?? raw.country_code ?? '').trim(),
-    inklParty: String(raw.inklParty ?? raw.inkl_party ?? '').trim(),
+    inklParty: normalizeInklParty(raw.inklParty ?? raw.inkl_party),
     parentId: String(raw.parentId ?? raw.parent_id ?? '').trim(),
     mitgliedschaftQuelle: String(raw.mitgliedschaftQuelle ?? raw.mitgliedschaft_quelle ?? '').trim(),
     hotelUrl: String(raw.hotelUrl ?? raw.hotel_url ?? '').trim(),
-    ticketStatus: String(raw.ticketStatus ?? raw.ticket_status ?? '').trim(),
+    ticketStatus: normalizeTicketStatus(raw.ticketStatus ?? raw.ticket_status),
     videoUrl: String(raw.videoUrl ?? raw.video_url ?? '').trim(),
     anmeldungModus: String(raw.anmeldungModus ?? raw.anmeldung_modus ?? '').trim(),
     locationDetails: String(raw.locationDetails ?? raw.location_details ?? '').trim(),

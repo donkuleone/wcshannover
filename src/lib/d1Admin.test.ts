@@ -252,4 +252,46 @@ describe('Cloudflare D1 admin helpers', () => {
       'aktiv',
     );
   });
+
+  it('normalizes inklParty and strips generic ticketStatus placeholders (#3)', () => {
+    const base = {
+      titel: 'Test Weekender',
+      kategorie: 'workshop',
+      datum: '2027-02-12',
+      ort: 'Ljubljana',
+    };
+
+    const resInvalid = normalizeAdminEventInput({
+      ...base,
+      inklParty: 'true',
+      ticketStatus: 'verfuegbar',
+    });
+    expect(resInvalid.ok).toBe(true);
+    if (resInvalid.ok) {
+      expect(resInvalid.row.inkl_party).toBe('');
+      expect(resInvalid.row.ticket_status).toBe('');
+    }
+
+    const resValid = normalizeAdminEventInput({
+      ...base,
+      inklParty: ' Offen ',
+      ticketStatus: 'Early Bird bis 31.12.2026',
+    });
+    expect(resValid.ok).toBe(true);
+    if (resValid.ok) {
+      expect(resValid.row.inkl_party).toBe('offen');
+      expect(resValid.row.ticket_status).toBe('Early Bird bis 31.12.2026');
+    }
+
+    const resOpenPlaceholder = normalizeAdminEventInput({
+      ...base,
+      inklParty: 'teilnehmer',
+      ticketStatus: 'offen',
+    });
+    expect(resOpenPlaceholder.ok).toBe(true);
+    if (resOpenPlaceholder.ok) {
+      expect(resOpenPlaceholder.row.inkl_party).toBe('teilnehmer');
+      expect(resOpenPlaceholder.row.ticket_status).toBe('');
+    }
+  });
 });

@@ -19,6 +19,9 @@ Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
 1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**
    * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`-Zeilen und `party`-Zeilen desselben Clusters in D1).
    * Ergänze gezielt fehlende Tanzschulen, Vereine und freie WCS-Crews in den Schwerpunktstädten des Clusters (per Web-Suche, z. B. `"West Coast Swing" Kurse <Stadt>`).
+   * **Verifizierte Cluster-Verzeichnisse & Ankerquellen:**
+     * `DE-Nord-Ost`: `https://westcoastswing-dresden.de/tanzschulen` (Übersicht für Sachsen, Sachsen-Anhalt, Thüringen & Süd-Brandenburg).
+     * `DE-West`: `https://westiecommunity.de/` (Köln/NRW), `https://wcs.einfach-besser-tanzen.net/nw/` (NRW), `https://wcs.einfach-besser-tanzen.net/he/` (Hessen). Für Trier / Saarland primär `https://www.tanzschule-zentz.de/` prüfen (das DP-Wired-Widget auf `tanzloft-trier.de/stundenplan-kurse/stundenplan` liefert teils Fehler).
    * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
    * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan hinter einem Buchungs-Widget (Eversports, Fitogram, DanceCloud) oder rein auf Social Media liegt und nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.
 2. **Pflichtfelder bei jeder Kurs-Zeile (vollständig nach `prompts/sheet_rules.md`):**

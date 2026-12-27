@@ -237,7 +237,10 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * Die bestehende Split-Indexing-Grenze bleibt unverändert: `wcs-hannover.de` hält die kanonische Hoheit für regionale Events ≤ 175 km; `sugarpush.dance` verantwortet `/fr/` & `/pl/` inklusive Sitemap.
 * **OG-Images:** Neue teilbare Seiten (z. B. `/fr/`-Kernseiten) erhalten beim Rollout eigene `1200×630`-OG-Bilder (`npm run og:all`).
 
-### 11.4 Phasenplan (Ziel: FR & PL live vor SEO-Wiedervorlage 15.01.2027)
+### 11.4 Phasenplan & Release-Ziel **`v5.0.0`** (vor SEO-Wiedervorlage 15.01.2027)
+> **Release-Meilenstein (`v5.0.0`):** Die gesamte Initiative – beginnend mit dem Aufräumen des Split-Indexing (**Stufe 0**) bis zum Live-Rollout in weitere Länder mit hoher Hebelwirkung (**Frankreich `fr`** inkl. Romandie/Wallonie und **Polen `pl`**) – wird als **Version 5 (`v5.0.0`)** gebündelt (Ausgangsbasis: `v4.2.0`).
+
+0. **Stufe 0 – Split-Indexing-Cleanup & DE-Altlasten entfernen** (PR #19, siehe 11.6)
 1. **Phase A – Frankreich (`fr`) & Architektur-Grundlagen**
    * Globales Sprach-Dropdown (`🌐 EN ▾`) auf `sugarpush.dance` einführen (`wcs-hannover.de` bleibt beim binären DE/EN-Schalter).
    * UI-Sprachpaket `fr` + Enum-Labels (Lazy-Load) sowie verallgemeinerte Übersetzungs-Exports (`translations-<lang>.json`) aufbauen.

@@ -28,7 +28,7 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
      * **Trójmiasto (Gdynia/Gdańsk):** Dance Fusion (`https://www.dancefusion.com.pl/grafik/`), So!Salsa Gdańsk (`https://sosalsa.pl/west-coast-swing,190,pl`).
      * **Posen:** WCS Poznań (`https://west-coast-swing-poznan.pl/grafik/`).
      * **Toruń & Nowy Sącz:** Nie Po Palcach Toruń (`https://www.niepopalcach.pl/grafik/`), WirDance Nowy Sącz (`https://www.wirdance.pl/grafik/`).
-     * **Breslau:** Dance Fever / WCS Wrocław Love (`https://westcoastswingwroclaw.love/`), WestLove Breslau (`https://www.westlove.pl/`), Just Move Breslau (`https://justmovedance.pl/wydarzenia/`).
+     * **Breslau, Opole, Schlesien & Rzeszów:** Dance Fever / WCS Wrocław Love (`https://westcoastswingwroclaw.love/`), WestLove Breslau (`https://www.westlove.pl/`), Just Move Breslau (`https://justmovedance.pl/wydarzenia/`), Salsa Fuerte Opole (`https://salsafuerte.pl/event-category/west-coast-swing/`), Good Mood Katowice (`https://e-swing.it/events/west-coast-swing-od-podstaw-19-10-2026-nowy-kurs-tanca-katowice/138608`), Tance.Rze Rzeszów (`https://tancerze.art/`).
      * **Aggregator (nur zur Discovery, immer live gegen die Schule gegenprüfen!):** Swingify (`https://swingify.app/events`).
    * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
    * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.

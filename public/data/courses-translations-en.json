@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:21:35.768Z",
-  "count": 371,
+  "generatedAt": "2026-12-27T10:25:35.585Z",
+  "count": 393,
   "translations": {
     "be-kurs-bruxelles-bwcs-ma-cond": {
       "beschreibung": "Weekly conditioning class specifically for West Coast Swing in Brussels (Etterbeek, Brussels WCS) every Tuesday starting January 12, 2027. Open to all levels (basic knowledge required); indoor shoes or socks required.",
@@ -929,6 +929,58 @@
       "mitgliedschaft": "Dance school contract / Adult rates: €59/month (12 mo.), €64/month (6 mo.), or €69/month (3 mo.) per person (specialty courses usually require a min. 3-month term; no regular classes during school holidays). Exact WCS rate tier according to registration & terms.",
       "preis": "See organizer website (registration required)"
     },
+    "fr-kurs-aix-rockcaliente-je-adv": {
+      "beschreibung": "Weekly West Coast Swing Advanced class on Thursday evenings at Rock'Caliente (Gymnase de la Nativité, Aix-en-Provence) with Stéphane & Audrey G.",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-je-deb": {
+      "beschreibung": "Weekly West Coast Swing Beginner class on Thursdays at Gymnase de la Nativité (Salle Danse, Aix-en-Provence) with Stéphane & Audrey G. (Rock'Caliente).",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-je-inter": {
+      "beschreibung": "Weekly Level 2-3 West Coast Swing class (Intermediate/Advanced) at Rock'Caliente (Gymnase de la Nativité, Aix-en-Provence) with Stéphane & Audrey G.",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-lu-deb": {
+      "beschreibung": "Weekly West Coast Swing Beginner class at Rock'Caliente in Aix-en-Provence (Centre Social La Provence) with Vincent C. & Laurine. First trial class free.",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-lu-inter": {
+      "beschreibung": "Weekly Intermediate West Coast Swing class in Aix-en-Provence (Centre Social La Provence, Rock'Caliente) with Vincent C. & Laurine.",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-me-deb": {
+      "beschreibung": "Weekly West Coast Swing Beginner class on Wednesday evenings at Centre Sportif Z5 in Aix-en-Provence (Salle Soleil) with Jérôme & Audrey G. (Rock'Caliente).",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-me-inter": {
+      "beschreibung": "Weekly Intermediate West Coast Swing class at Centre Sportif Z5 (Salle Soleil, Aix-en-Provence) with Jérôme & Audrey G. (Rock'Caliente).",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-me-n4": {
+      "beschreibung": "Weekly Level 4 West Coast Swing class (Advanced) at Rock'Caliente (Centre Sportif Z5, Aix-en-Provence) with Jérôme & Audrey G.",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-rockcaliente-me-n5": {
+      "beschreibung": "Weekly Expert West Coast Swing class (Level 5) at Rock'Caliente at Centre Sportif Z5 in Aix-en-Provence with Jérôme & Audrey G.",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aix-virevolte-ve-deb": {
+      "beschreibung": "Weekly West Coast Swing Beginner class at Virevolte Danse (Aix-en-Provence – Les Milles, large parking lot in front of the studio). No prior experience required, partner rotation, and first trial class free.",
+      "preis": "First trial class free"
+    },
+    "fr-kurs-aubagne-instantdanse-lu-deb": {
+      "beschreibung": "Weekly West Coast Swing Beginner class at Instant Danse in Aubagne (510 Avenue de Jouques, near Marseille) with Marine.",
+      "preis": "See Instant Danse pricing"
+    },
+    "fr-kurs-aubagne-instantdanse-lu-inter": {
+      "beschreibung": "Weekly Intermediate West Coast Swing class at Instant Danse in Aubagne (near Marseille) with Marine.",
+      "preis": "See Instant Danse pricing"
+    },
+    "fr-kurs-aubagne-instantdanse-lu-tech": {
+      "beschreibung": "Weekly West Coast Swing Technique & Musicality workshop at Studio Instant Danse in Aubagne (510 Avenue de Jouques) with Marine.",
+      "preis": "See Instant Danse pricing"
+    },
     "fr-kurs-bordeaux-rythmesetcie-ma-deb": {
       "beschreibung": "Weekly beginner West Coast Swing class at the Rythmes & Cie school (17 Rue de Candale, Bordeaux Victoire). Taught by Raph, Camille, Julien & Juliette to pop, funk, blues, and R&B music.",
       "preis": "See 2026-2027 season rates"
@@ -940,6 +992,14 @@
     "fr-kurs-bordeaux-rythmesetcie-me-tech": {
       "beschreibung": "West Coast Swing technique workshop on Wednesday evenings at Rythmes & Cie in Bordeaux (17 Rue de Candale), reserved for students already taking a regular class. Focused work on movement quality and musicality.",
       "preis": "See 2026–2027 season pricing"
+    },
+    "fr-kurs-fuveau-latinaway-ma-deb": {
+      "beschreibung": "Weekly West Coast Swing Beginner class with Marion & Florian (Latina Way) in Fuveau (Roque Martine, near Aix-en-Provence and Marseille).",
+      "preis": "See Latina Way pricing"
+    },
+    "fr-kurs-fuveau-latinaway-ma-inter": {
+      "beschreibung": "Weekly Intermediate West Coast Swing class with Marion & Florian (Latina Way) in Fuveau (Roque Martine, Pays d’Aix).",
+      "preis": "See Latina Way pricing"
     },
     "fr-kurs-lacollesurloup-purdanse-je-deb": {
       "beschreibung": "Weekly Beginner West Coast Swing class in La Colle-sur-Loup (38 Rue George Clemenceau) with Riviera Dance Center / Purdanse. Progressive learning of fundamentals and leading/following in the Nice area.",
@@ -1004,6 +1064,26 @@
     "fr-kurs-marseille-bbn1-je-tech": {
       "beschreibung": "Weekly West Coast Swing Technique & Musicality workshop at BeBop N°1 (Plan de Campagne, Cabriès / Marseille) with Marine. Exploring musical nuances, frame, and creativity.",
       "preis": "See BBN1 rates"
+    },
+    "fr-kurs-martigues-freedanse-lu-wcs1": {
+      "beschreibung": "Weekly West Coast Swing Level 1 (Beginner) class at Free Danse in Martigues (Salle Dal Canto, 241 Avenue Clément Escoffier) with Jérôme & Véronique.",
+      "preis": "See Free Danse pricing"
+    },
+    "fr-kurs-martigues-freedanse-lu-wcs2": {
+      "beschreibung": "Weekly West Coast Swing Level 2 (Intermediate) class at Free Danse in Martigues (Salle Dal Canto) with Jérôme & Véronique.",
+      "preis": "See Free Danse pricing"
+    },
+    "fr-kurs-mions-mbdance-lu-inter": {
+      "beschreibung": "Weekly Intermediate West Coast Swing class at MB Dance (Mions, Lyon metropolitan area, 136 Route d’Heyrieux). Official schedule for the 2026–2027 season.",
+      "preis": "See 2026-2027 season passes"
+    },
+    "fr-kurs-mions-mbdance-lu-start": {
+      "beschreibung": "Weekly Beginner West Coast Swing class (\"Start\") at MB Dance (Mions / Saint-Priest / Lyon). Learning fundamentals and rhythm for the 2026–2027 season.",
+      "preis": "See 2026-2027 season passes"
+    },
+    "fr-kurs-mions-mbdance-ma-xperience": {
+      "beschreibung": "Weekly Advanced West Coast Swing class (\"Xperience\") at MB Dance (136 Route d’Heyrieux, Mions / Lyon metropolitan area). Technique, fluidity, and musicality for experienced dancers.",
+      "preis": "See 2026-2027 season passes"
     },
     "fr-kurs-montpellier-almadance-lu-deb": {
       "beschreibung": "Weekly beginner West Coast Swing class at Alma Dance (Montpellier Airport, Mauguio) with Stéphane Dominguez (All-Star competitor). Followed by a weekly practice session reserved for students; partner rotation in class.",
@@ -1409,6 +1489,10 @@
       "beschreibung": "A three-hour advanced West Coast Swing block (P5 level, by instructor invitation) at Dance Fusion in Gdynia (ul. Poleska 25). Taught by Agnieszka Powell and Wayne. Intensive work on technique, musical interpretation, and high-level movement quality for experienced dancers.",
       "preis": "Class pass / MultiSport / FitProfit / Medicover Sport"
     },
+    "pl-kurs-gliwice-letsdance-wt-wcs": {
+      "beschreibung": "Regular Tuesday West Coast Swing classes at the Let's Dance dance school in Gliwice (Al. Jana Nowaka-Jeziorańskiego 5G). The season runs from September 1, 2026, to June 22, 2027. Contact: recepcja@lets-dance.pl, phone: +48 573 063 903.",
+      "preis": "Per school price list"
+    },
     "pl-kurs-katowice-goodmood-pn-podstawy": {
       "beschreibung": "Regular Monday West Coast Swing beginner course (2×45 min) at Studio Tańca Good Mood in Katowice (ul. Paderewskiego 35, 2nd floor, dedicated parking). Taught by Aga and Radek; MultiSport, Medicover Sport, FitProfit, and PZU Sport cards accepted.",
       "preis": "According to price list / MultiSport / Medicover / FitProfit"
@@ -1548,6 +1632,10 @@
     "pl-kurs-wroclaw-dancefever-sr-p2": {
       "beschreibung": "West Coast Swing intermediate classes (Level 2) at Dance Fever dance school in Wrocław (ul. Stalowa 82). Taught by Julia and Radek. More technique, musicality, lead-follow quality, and freedom in social dancing.",
       "preis": "According to the school's price list (starts monthly)"
+    },
+    "pl-kurs-wroclaw-fundamentals-wt-open": {
+      "beschreibung": "Weekly West Coast Swing FUNdamentals technique classes at OPEN level in Wrocław (plac Ludwika Hirszfelda 14). Focusing on fundamentals, movement quality, and body awareness in partnership.",
+      "preis": "See organizer information"
     }
   }
 }

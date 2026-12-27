@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:21:35.768Z",
-  "count": 751,
+  "generatedAt": "2026-12-27T10:25:35.585Z",
+  "count": 752,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2901,6 +2901,10 @@
     "pl-workshop-rzeszow-springintoswing-20270423": {
       "beschreibung": "The fourth edition of the West Coast Swing social weekend in Podkarpacie (April 23–25, 2027, Kamień near Rzeszów). 6 hours of workshops across L2–L4 levels, additional Open Level sessions, and 2 parties. Instructors: Ardena & Leo, Kasia & Marcin Skalscy, Ania & Damian Gruszczyńscy.",
       "preis": "Price coming soon (Full / Basic / Party Pass)"
+    },
+    "pl-workshop-szczecin-kimama-starter-20270116": {
+      "beschreibung": "Intensive beginner West Coast Swing weekend (January 16–17, 2027) at Kimama Dance Studio in Szczecin (CH Nowy Turzyn, al. Bohaterów Warszawy 40). Taught by Gosia and Artur; MultiSport, FitProfit, Medicover, and PZU Sport cards accepted.",
+      "preis": "40 zł / entry (80 zł for 3h) / MultiSport"
     },
     "pt-social-lissabon-chiado-party-20270105": {
       "beschreibung": "New Year kickoff party by West Coast Swing Portugal in Lisbon's central Chiado district: From 7:15 PM to 8:30 PM, there is a free taster class with no prior experience or fixed partner required, followed by two hours of open WCS social dancing until 10:30 PM. Admission €8 directly at the door (cash, card, or MBWay) – also ideal for Westie travelers in Lisbon.",

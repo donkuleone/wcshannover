@@ -151,3 +151,18 @@ export function shouldTranslateEventToTargetLang(
   }
   return false;
 }
+
+/**
+ * Entscheidet, ob für ein Event auf `sugarpush.dance` eine statische `/fr/events/<slug>/`-
+ * bzw. `/pl/events/<slug>/`-Detailseite erzeugt und verlinkt wird.
+ * Im Unterschied zu `shouldTranslateEventToTargetLang` liefert diese Funktion auch dann `true`,
+ * wenn das Event bereits nativ auf Französisch bzw. Polnisch vorliegt (z. B. lokale Kurse in PL/FR).
+ */
+export function shouldBuildExtraLocaleEventPage(
+  ev: EventScopeInput,
+  targetLang: 'fr' | 'pl',
+): boolean {
+  if (isFlagTrue(ev.wsdc) || isFlagTrue(ev.pro)) return true;
+  if (targetLang === 'fr') return isFrenchSpeakingLocalEvent(ev);
+  return isPolishSpeakingLocalEvent(ev);
+}

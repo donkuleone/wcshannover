@@ -8,6 +8,7 @@ import {
   resolveEventCountryCode,
 } from './geo.ts';
 import { getRouteMappings } from './i18n.ts';
+import { shouldBuildExtraLocaleEventPage } from './localeScope.ts';
 import { classifyTicketStatus, parseTrainerList } from './travel.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -175,12 +176,18 @@ export function buildEventSlug(
 
 export function getEventDetailPath(
   ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
-    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm'>>,
-  locale: 'de' | 'en' = 'de',
+    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm' | 'sourceLang'>>,
+  locale: 'de' | 'en' | 'fr' | 'pl' = 'de',
   brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {
   if (!hasEventDetailPage(ev)) return null;
   const slug = buildEventSlug(ev);
+  if (brand.id === 'sugarpush' && (locale === 'fr' || locale === 'pl')) {
+    if (shouldBuildExtraLocaleEventPage(ev, locale)) {
+      return `/${locale}/events/${slug}/`;
+    }
+    return `/events/${slug}/`;
+  }
   if (isNonDachLocalSocial(ev)) {
     if (brand.id === 'sugarpush') {
       // Stufe 0: EN-only auf sugarpush.dance (kein totes /de/events/<slug>/)
@@ -202,8 +209,8 @@ export function getEventDetailPath(
 
 export function getEventDetailUrl(
   ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
-    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm'>>,
-  locale: 'de' | 'en' = 'de',
+    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm' | 'sourceLang'>>,
+  locale: 'de' | 'en' | 'fr' | 'pl' = 'de',
   brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {
   const relPath = getEventDetailPath(ev, locale, brand);

@@ -149,7 +149,7 @@ export function BoardPostModal({
   if (!open) return null;
 
   const selectedEvent = eventId ? events.find((ev) => ev.id === eventId) : undefined;
-  const selectedHref = selectedEvent ? getEventDetailPath(selectedEvent, locale) : null;
+  const selectedHref = selectedEvent ? getEventDetailPath(selectedEvent, getCurrentPublicLocale()) : null;
 
   const resetForAnother = () => {
     setLevel('Newcomer');

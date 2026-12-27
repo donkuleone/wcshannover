@@ -3,7 +3,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
 import { getCategoryLabel, getInklPartyLabel, isProEvent } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
-import { getCurrentLocale, t, type Locale } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, t, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
   buildTimelineMonthBlocks,
@@ -657,7 +657,7 @@ export function YearTimeline({
                     } = item;
                     const isPro = isProEvent(ev);
                     const visual = getTimelineEventVisual(ev, locale);
-                    const detailPath = getEventDetailPath(sourceEvent, locale);
+                    const detailPath = getEventDetailPath(sourceEvent, getCurrentPublicLocale());
                     const links = getEventLinks(ev);
                     const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
                     const trainers = parseTrainerList(ev.trainer);

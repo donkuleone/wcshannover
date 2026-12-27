@@ -13,7 +13,7 @@ import { formatCityDisplayName } from './geo.ts';
 import { SUGARPUSH_MULTILANG_ROUTE_SLUGS, type RouteKey } from './i18n.ts';
 import { FR_DICT } from './i18n.fr.ts';
 import { PL_DICT } from './i18n.pl.ts';
-import { shouldTranslateEventToTargetLang } from './localeScope.ts';
+import { shouldBuildExtraLocaleEventPage } from './localeScope.ts';
 import { formatEventDateDisplay } from './events.ts';
 import {
   buildEventSlug,
@@ -153,8 +153,8 @@ export function getSugarPushEventLocales(ev: WcsEvent, brand: BrandConfig): Arra
   const ordered: Array<'en' | 'de' | 'fr' | 'pl'> = [];
   if (base.includes('en')) ordered.push('en');
   if (base.includes('de')) ordered.push('de');
-  if (shouldTranslateEventToTargetLang(ev, 'fr')) ordered.push('fr');
-  if (shouldTranslateEventToTargetLang(ev, 'pl')) ordered.push('pl');
+  if (shouldBuildExtraLocaleEventPage(ev, 'fr')) ordered.push('fr');
+  if (shouldBuildExtraLocaleEventPage(ev, 'pl')) ordered.push('pl');
   return ordered;
 }
 
@@ -491,7 +491,7 @@ export function renderExtraLocaleCorePageHtml(params: {
   const alternates = buildSugarPushCoreRouteAlternates(routeKey, enPath, dePath, brand);
 
   const scopedEvents = events
-    .filter((ev) => shouldTranslateEventToTargetLang(ev, locale) || ev.wsdc || ev.pro)
+    .filter((ev) => shouldBuildExtraLocaleEventPage(ev, locale) || ev.wsdc || ev.pro)
     .filter((ev) => (routeKey === 'wsdc' ? Boolean(ev.wsdc) : true))
     .filter((ev) => (routeKey === 'pros' ? Boolean(ev.pro) : true));
 

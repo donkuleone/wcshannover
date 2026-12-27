@@ -469,6 +469,23 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
         );
       }
 
+      // Verify hydrated event detail links stay in the active language whenever a localized page exists
+      const distDir = path.resolve(process.cwd(), 'dist-sugarpush');
+      const cardEventHrefs = await page
+        .locator('main a[href^="/events/"]')
+        .evaluateAll((els) => els.slice(0, 40).map((el) => el.getAttribute('href') || ''));
+      for (const href of cardEventHrefs) {
+        const cleanSlug = href.replace(/^\/events\/|\/$/g, '');
+        if (!cleanSlug || cleanSlug.includes('/')) continue;
+        const localizedExists = fs.existsSync(
+          path.join(distDir, c.locale, 'events', cleanSlug, 'index.html'),
+        );
+        expect(
+          localizedExists,
+          `Hydrated event link leaked to EN on ${c.home}: ${href} (/${c.locale}${href} exists!)`,
+        ).toBe(false);
+      }
+
       const homeText = await page.locator('main').innerText();
       expect(homeText).not.toContain('Click any day for details');
       expect(homeText).not.toContain('Click pins for details & directions');

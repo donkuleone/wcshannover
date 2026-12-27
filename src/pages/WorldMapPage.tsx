@@ -9,7 +9,7 @@ import { fetchBoardCountsOnce, getCachedBoardCounts } from '../lib/boardClient.t
 import { loadCoursesWithTranslations, loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks, getTodayIso } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
-import { getCurrentLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, t, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import {
@@ -804,7 +804,7 @@ export function WorldMapPage() {
   const hasBoardEntries = Boolean(
     selectedBoardCounts && (selectedBoardCounts.tickets > 0 || selectedBoardCounts.pairup > 0),
   );
-  const selectedDetailPath = selectedEvent ? getEventDetailPath(selectedEvent, locale) : null;
+  const selectedDetailPath = selectedEvent ? getEventDetailPath(selectedEvent, getCurrentPublicLocale()) : null;
   const selectedLinks = selectedEvent ? getEventLinks(selectedEvent) : null;
   const selectedTicketBadge = selectedEvent
     ? classifyTicketStatus(selectedEvent.ticketStatus, undefined, locale)

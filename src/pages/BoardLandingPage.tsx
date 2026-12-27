@@ -54,7 +54,7 @@ import {
 } from '../lib/boardLanding.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import { getCountryName, getCurrentLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
+import { getCountryName, getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
@@ -355,7 +355,8 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
       const end = ev.endDatum || ev.datum;
       return /^\d{4}-\d{2}-\d{2}$/.test(ev.datum) && (!todayIso || end >= todayIso);
     });
-    const withPage = upcoming.filter((ev) => getEventDetailPath(ev, locale) !== null);
+    const pubLoc = getCurrentPublicLocale();
+    const withPage = upcoming.filter((ev) => getEventDetailPath(ev, pubLoc) !== null);
     return withPage.sort((a, b) => a.datum.localeCompare(b.datum));
   }, [events, todayIso, locale]);
 
@@ -368,7 +369,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
   }, [effectivePosts]);
 
   const pickedEvent = pickedEventId ? eventById.get(pickedEventId) : undefined;
-  const pickedHref = pickedEvent ? getEventDetailPath(pickedEvent, locale) : null;
+  const pickedHref = pickedEvent ? getEventDetailPath(pickedEvent, getCurrentPublicLocale()) : null;
   const filteredEvent = filters.event ? eventById.get(filters.event) : undefined;
 
   const shareUrl = buildBoardLandingShareUrl(preset, locale, {
@@ -1095,7 +1096,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                       <ul class="grid gap-3 sm:grid-cols-2" data-board-list>
                         {focusSplit.focusPosts.map((post) => {
                           const ev = eventById.get(post.eventId);
-                          const detailPath = ev ? getEventDetailPath(ev, locale) : null;
+                          const detailPath = ev ? getEventDetailPath(ev, getCurrentPublicLocale()) : null;
                           const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
                           const distKm = focusSplit.distanceByPostId.get(post.id);
                           const meta = [post.level, formatStoredBoardPriceDisplay(post.price), post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
@@ -1287,7 +1288,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                                 <ul class="space-y-2 pt-2 border-t border-wcsNavy-200 dark:border-slate-700">
                                   {group.posts.map((post) => {
                                     const ev = eventById.get(post.eventId);
-                                    const detailPath = ev ? getEventDetailPath(ev, locale) : null;
+                                    const detailPath = ev ? getEventDetailPath(ev, getCurrentPublicLocale()) : null;
                                     const href = detailPath ? `${detailPath}#board-reply=${encodeURIComponent(post.id)}` : null;
                                     const meta = [post.level, formatStoredBoardPriceDisplay(post.price), post.displayName, formatBoardPostAge(post.createdAt, locale)].filter((v) => v && String(v).trim());
                                     return (

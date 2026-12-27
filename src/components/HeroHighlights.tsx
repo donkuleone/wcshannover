@@ -389,7 +389,7 @@ function DetailCard({
   isPinnedParty?: boolean;
 }) {
   const locale = getCurrentLocale();
-  const detailPath = getEventDetailPath(ev, locale);
+  const detailPath = getEventDetailPath(ev, getCurrentPublicLocale());
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
   const trainers = parseTrainerList(ev.trainer);

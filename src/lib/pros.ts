@@ -2,7 +2,7 @@ import type { BrandConfig } from '../brands/index.ts';
 import { ACTIVE_BRAND } from './config.ts';
 import { getTodayIso, isValidHttpUrl } from './events.ts';
 import { detectEventCountryCode } from './geo.ts';
-import type { Locale } from './i18n.ts';
+import type { Locale, PublicLocale } from './i18n.ts';
 import { isProEvent } from './filter.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -163,8 +163,15 @@ export function parseProEntries(raw?: string): string[] {
  * Liefert den lokalen Pfad zur Pro-Radar-Übersichts- oder Profilseite auf Sugar Push.
  * EN liegt auf Sugar Push im Root (`/pros/`), DE unter `/de/pros/`.
  */
-export function getProRadarLocalPath(slug?: string, locale: Locale = 'en'): string {
-  const prefix = locale === 'de' ? '/de/pros' : '/pros';
+export function getProRadarLocalPath(slug?: string, locale: PublicLocale = 'en'): string {
+  const prefix =
+    locale === 'de'
+      ? '/de/pros'
+      : locale === 'fr'
+        ? '/fr/pros'
+        : locale === 'pl'
+          ? '/pl/pros'
+          : '/pros';
   if (!slug) return `${prefix}/`;
   return `${prefix}/${encodeURIComponent(slug)}/`;
 }

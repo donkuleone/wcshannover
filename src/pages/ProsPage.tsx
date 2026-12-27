@@ -6,7 +6,7 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
-import { getCurrentLocale, getLocalizedRoute } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute } from '../lib/i18n.ts';
 import {
   aggregatePros,
   findProBySlug,
@@ -33,7 +33,7 @@ function readInitialProSlugFromLocation(): string | null {
   if (queryPro) return queryPro;
 
   const clean = window.location.pathname.replace(/\/+$/, '');
-  const match = clean.match(/^(?:\/(?:de|en))?\/pros\/([^/]+)$/);
+  const match = clean.match(/^(?:\/(?:de|en|fr|pl))?\/pros\/([^/]+)$/);
   if (match && match[1]) {
     try {
       return decodeURIComponent(match[1]);
@@ -108,15 +108,52 @@ export function ProsPage() {
         setLoadError(err instanceof Error ? err.message : String(err));
         setLoading(false);
       });
-    fetch('/data/pro-profiles.json')
+    const pub = getCurrentPublicLocale();
+    const profilesPromise = fetch('/data/pro-profiles.json')
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: ProProfilesPayload | null) => {
+      .catch(() => null);
+    const translationsPromise =
+      pub === 'fr' || pub === 'pl'
+        ? fetch(`/data/pro-profiles-translations-${pub}.json`)
+            .then((res) => (res.ok ? res.json() : null))
+            .catch(() => null)
+        : Promise.resolve(null);
+
+    Promise.all([profilesPromise, translationsPromise]).then(
+      ([data, trData]: [
+        ProProfilesPayload | null,
+        {
+          translations?: Record<
+            string,
+            { tagline?: string; bio?: string; teachingFocus?: string[] }
+          >;
+        } | null,
+      ]) => {
         if (!active || !data || typeof data !== 'object' || !data.profiles) return;
-        setCuratedProfiles(data.profiles);
-      })
-      .catch(() => {
-        // Kuratiertes Profil-JSON ist optional
-      });
+        const trMap = trData && typeof trData.translations === 'object' ? trData.translations : null;
+        if (!trMap) {
+          setCuratedProfiles(data.profiles);
+          return;
+        }
+        const merged: ProProfilesPayload['profiles'] = {};
+        for (const [slug, profile] of Object.entries(data.profiles)) {
+          const tr = trMap[slug];
+          if (!tr) {
+            merged[slug] = profile;
+            continue;
+          }
+          merged[slug] = {
+            ...profile,
+            ...(tr.tagline ? { taglineEn: tr.tagline } : {}),
+            ...(tr.bio ? { bioEn: tr.bio } : {}),
+            ...(Array.isArray(tr.teachingFocus) && tr.teachingFocus.length > 0
+              ? { teachingFocus: tr.teachingFocus }
+              : {}),
+          };
+        }
+        setCuratedProfiles(merged);
+      },
+    );
     return () => {
       active = false;
     };

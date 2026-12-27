@@ -1387,14 +1387,20 @@ function generateEventDetailPages(): Plugin {
           for (const pro of pros) {
             const deHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'de')}`;
             const enHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'en')}`;
+            const frHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'fr')}`;
+            const plHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'pl')}`;
             const alternates = [
               { hreflang: 'de', href: deHref },
               { hreflang: 'en', href: enHref },
+              { hreflang: 'fr', href: frHref },
+              { hreflang: 'pl', href: plHref },
               { hreflang: 'x-default', href: enHref },
             ];
             proSitemapEntries.push(
               { loc: enHref, changefreq: 'weekly', priority: '0.7', alternates },
               { loc: deHref, changefreq: 'weekly', priority: '0.7', alternates },
+              { loc: frHref, changefreq: 'weekly', priority: '0.7', alternates },
+              { loc: plHref, changefreq: 'weekly', priority: '0.7', alternates },
             );
           }
         }
@@ -1945,6 +1951,26 @@ function generateProProfilePages(): Plugin {
         }
       }
 
+      const readOptionalProTranslations = (
+        lang: 'fr' | 'pl',
+      ): Record<string, { tagline?: string; bio?: string }> => {
+        const p = path.resolve(process.cwd(), `public/data/pro-profiles-translations-${lang}.json`);
+        if (!fs.existsSync(p)) return {};
+        try {
+          const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as {
+            translations?: Record<string, { tagline?: string; bio?: string }>;
+          };
+          return parsed?.translations && typeof parsed.translations === 'object'
+            ? parsed.translations
+            : {};
+        } catch {
+          return {};
+        }
+      };
+
+      const frTranslations = readOptionalProTranslations('fr');
+      const plTranslations = readOptionalProTranslations('pl');
+
       const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
       const pros = mergeCuratedPros(aggregatePros(payload.events, { todayIso }), curatedProfiles);
       const deTemplate = fs.readFileSync(deTemplatePath, 'utf8');
@@ -1953,19 +1979,31 @@ function generateProProfilePages(): Plugin {
 
       const renderProPage = (
         template: string,
+        htmlLang: 'de' | 'en' | 'fr' | 'pl',
+        ogLocale: string,
         proName: string,
         title: string,
         description: string,
         canonicalUrl: string,
         deUrl: string,
         enUrl: string,
+        frUrl: string,
+        plUrl: string,
         backLabel: string,
         backHref: string,
       ): string => {
         const titleEsc = escapeHtml(title);
         const descEsc = escapeHtml(description);
         const nameEsc = escapeHtml(proName);
+        const hreflangBlock = [
+          `<link rel="alternate" hreflang="de" href="${deUrl}" />`,
+          `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
+          `<link rel="alternate" hreflang="fr" href="${frUrl}" />`,
+          `<link rel="alternate" hreflang="pl" href="${plUrl}" />`,
+          `<link rel="alternate" hreflang="x-default" href="${enUrl}" />`,
+        ].join('\n  ');
         return template
+          .replace(/<html\s+lang="[^"]*"/i, `<html lang="${htmlLang}"`)
           .replace(/<title>[\s\S]*?<\/title>/i, `<title>${titleEsc}</title>`)
           .replace(
             /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
@@ -1976,17 +2014,12 @@ function generateProProfilePages(): Plugin {
             `<link rel="canonical" href="${canonicalUrl}" />`,
           )
           .replace(
-            /<link\s+rel="alternate"\s+hreflang="de"\s+href="[^"]*"\s*\/?>/i,
-            `<link rel="alternate" hreflang="de" href="${deUrl}" />`,
+            /(?:[ \t]*<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>\r?\n?)+/i,
+            `  ${hreflangBlock}\n`,
           )
           .replace(
-            /<link\s+rel="alternate"\s+hreflang="en"\s+href="[^"]*"\s*\/?>/i,
-            `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
-          )
-          .replace(/\s*<link\s+rel="alternate"\s+hreflang="(?:fr|pl)"\s+href="[^"]*"\s*\/?>/gi, '')
-          .replace(
-            /<link\s+rel="alternate"\s+hreflang="x-default"\s+href="[^"]*"\s*\/?>/i,
-            `<link rel="alternate" hreflang="x-default" href="${enUrl}" />`,
+            /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:locale" content="${ogLocale}" />`,
           )
           .replace(
             /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
@@ -2020,10 +2053,16 @@ function generateProProfilePages(): Plugin {
 
       for (const pro of pros) {
         const curated = curatedProfiles[pro.slug];
+        const frTr = frTranslations[pro.slug];
+        const plTr = plTranslations[pro.slug];
         const enRel = getProRadarLocalPath(pro.slug, 'en');
         const deRel = getProRadarLocalPath(pro.slug, 'de');
+        const frRel = getProRadarLocalPath(pro.slug, 'fr');
+        const plRel = getProRadarLocalPath(pro.slug, 'pl');
         const enUrl = `${baseOrigin}${enRel}`;
         const deUrl = `${baseOrigin}${deRel}`;
+        const frUrl = `${baseOrigin}${frRel}`;
+        const plUrl = `${baseOrigin}${plRel}`;
 
         const enDesc =
           curated?.taglineEn ||
@@ -2033,6 +2072,14 @@ function generateProProfilePages(): Plugin {
           curated?.taglineDe ||
           curated?.bioDe?.slice(0, 155) ||
           `Kommende West-Coast-Swing-Workshops, Intensives & Festivals mit ${pro.name} (${pro.eventCount} Termine).`;
+        const frDesc =
+          frTr?.tagline ||
+          frTr?.bio?.slice(0, 155) ||
+          `Prochains workshops, intensives & festivals West Coast Swing avec ${pro.name} (${pro.eventCount} événements).`;
+        const plDesc =
+          plTr?.tagline ||
+          plTr?.bio?.slice(0, 155) ||
+          `Nadchodzące warsztaty, intensives i festiwale West Coast Swing z ${pro.name} (${pro.eventCount} wydarzeń).`;
 
         const enDir = path.join(OUT_DIR, enRel.replace(/^\/+/, ''));
         fs.mkdirSync(enDir, { recursive: true });
@@ -2040,12 +2087,16 @@ function generateProProfilePages(): Plugin {
           path.join(enDir, 'index.html'),
           renderProPage(
             enTemplate,
+            'en',
+            'en_US',
             pro.name,
             `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
             enDesc,
             enUrl,
             deUrl,
             enUrl,
+            frUrl,
+            plUrl,
             '← Back to all pros',
             '/pros/',
           ),
@@ -2058,21 +2109,69 @@ function generateProProfilePages(): Plugin {
           path.join(deDir, 'index.html'),
           renderProPage(
             deTemplate,
+            'de',
+            'de_DE',
             pro.name,
             `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
             deDesc,
             deUrl,
             deUrl,
             enUrl,
+            frUrl,
+            plUrl,
             '← Zurück zu allen Pros',
             '/de/pros/',
+          ),
+          'utf8',
+        );
+
+        const frDir = path.join(OUT_DIR, frRel.replace(/^\/+/, ''));
+        fs.mkdirSync(frDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(frDir, 'index.html'),
+          renderProPage(
+            enTemplate,
+            'fr',
+            'fr_FR',
+            pro.name,
+            `${pro.name} – Workshops & Festivals West Coast Swing | Sugar Push`,
+            frDesc,
+            frUrl,
+            deUrl,
+            enUrl,
+            frUrl,
+            plUrl,
+            '← Retour à tous les Pros',
+            '/fr/pros/',
+          ),
+          'utf8',
+        );
+
+        const plDir = path.join(OUT_DIR, plRel.replace(/^\/+/, ''));
+        fs.mkdirSync(plDir, { recursive: true });
+        fs.writeFileSync(
+          path.join(plDir, 'index.html'),
+          renderProPage(
+            enTemplate,
+            'pl',
+            'pl_PL',
+            pro.name,
+            `${pro.name} – Warsztaty i festiwale West Coast Swing | Sugar Push`,
+            plDesc,
+            plUrl,
+            deUrl,
+            enUrl,
+            frUrl,
+            plUrl,
+            '← Powrót do wszystkich Pros',
+            '/pl/pros/',
           ),
           'utf8',
         );
       }
 
       console.log(
-        `✓ [${ACTIVE_BRAND.id}] Statische Pro-Profilseiten generiert (${pros.length} Pros × DE/EN = ${pros.length * 2} Seiten)`,
+        `✓ [${ACTIVE_BRAND.id}] Statische Pro-Profilseiten generiert (${pros.length} Pros × DE/EN/FR/PL = ${pros.length * 4} Seiten)`,
       );
     },
   };

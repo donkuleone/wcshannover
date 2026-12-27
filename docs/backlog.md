@@ -16,10 +16,12 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * Beispiel: *Hamburg Christmas Swing* — Inhalte aus der Besonderheit wiederholen sich teilweise in der Beschreibung.
   * Ziel: Bei Gelegenheit redaktionell schärfen (entweder klare Arbeitsteilung: `beschreibung` = Überblick/Infos, `highlight` = echtes Einzel-Highlight — oder Doppelung in Prompts/`prompts/sheet_rules.md` klarer abgrenzen).
 
-* **Pro-Profilseiten (`/pros/<slug>/`) in Polnisch (`pl`) & Französisch (`fr`) *(aufgenommen am 27.12.2026, offen)*:**
-  * **Ist-Stand:** Die statischen Pro-Profilseiten auf `sugarpush.dance` werden aktuell ausschließlich in **DE und EN** generiert (`310 Pros × 2 = 620` HTML-Dateien im Build vom 27.12.2026). FR/PL haben bislang nur ihre Übersichts-Kernseite (`/fr/pros/`, `/pl/pros/`).
-  * **Einschätzung:** **Ja, sehr sinnvoll** — insbesondere für bekannte internationale Pros und lokale Trainer:innen, die häufig in FR/PL unterrichten. Mit `310 × 2 = 620` zusätzlichen statischen Seiten bleibt das Cloudflare-Pages-Free-Tier-Limit (20.000 Dateien) weiterhin völlig entspannt.
-  * **Umsetzungsidee:** Zunächst UI-Chrome der Pro-Seiten in FR/PL + bestehende Bio in EN als ehrlicher Fallback (oder optional nur für kuratierte Top-Pros / in FR & PL aktive Pros echte Bio-Übersetzungen per `event_translations`-ähnlichem Muster). Vor Umsetzung reziprokes `hreflang`, `sitemap.xml` und OG-Images prüfen.
+* **Pro-Profilseiten (`/pros/<slug>/`) in Polnisch (`pl`) & Französisch (`fr`) *(✅ umgesetzt auf `main` am 27.12.2026)*:**
+  * **Umgesetzt:**
+    * Wiederverwendbares Batch-Übersetzungsskript [`scripts/translate-pro-profiles.mjs`](../scripts/translate-pro-profiles.mjs) (Gemini `gemini-3.5-flash-lite`, SHA-256-Delta-Cache, Batches à 12 Profile).
+    * Alle **51 kuratierten Pro-Profile** nach **FR & PL** übersetzt (`public/data/pro-profiles-translations-fr.json`, `public/data/pro-profiles-translations-pl.json`).
+    * Alle **310 Pro-Profilseiten** auf `sugarpush.dance` statisch in **DE, EN, FR & PL** erzeugt (`310 × 4 = 1.240` Seiten) — inkl. reziprokem 4-Sprachen-`hreflang`, übersetzten Meta-Descriptions, Aufnahme in `dist-sugarpush/sitemap.xml` und Lazy-Overlay in [`src/pages/ProsPage.tsx`](../src/pages/ProsPage.tsx) (0 extra Requests auf DE/EN).
+    * `wcs-hannover.de` bleibt unverändert (Split-Indexing gewahrt).
 
 * **Sugar-Push-Hero `A+B` (EN global): Mobile-Nützlichkeit der `35 Countries on World Map`-Kachel *(Notiz 27.12.2026, beobachten)*:**
   * **Überlegung (Rolf):** Auf dem Smartphone ist die interaktive Weltkarte (*„35 Countries on World Map“*) ggf. weniger pragmatisch als eine reine Listen-/Such-Aktion. Gleichzeitig wäre es verwirrend, auf Desktop und Mobil komplett unterschiedliche Kacheln anzuzeigen.

@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "lang": "pl",
+  "generatedAt": "2026-12-27T16:38:08.365Z",
+  "model": "gemini-3.5-flash-lite",
+  "count": 51,
+  "translations": {
+    "attila-kobori": {
+      "tagline": "Austriacki mistrz WSDC i były tancerz klasy S w tańcach latynoamerykańskich z Wiednia",
+      "bio": "Wychowany w rodzinie muzyków, Attila Kobori zaczął tańczyć w Wiedniu w wieku 15 lat i do 2022 roku reprezentował Austrię jako czołowy zawodnik WDSF w międzynarodowych tańcach latynoamerykańskich w klasie S. Uczy i tworzy choreografie od 2012 roku. West Coast Swing odkrył w 2017 roku i szybko awansował do dywizji WSDC Champions jako lider (WSDC #15581, 5 punktów Champions, w tym podia w 2026 roku na UK WCS Champs i Scandinavian Open). Poza nauczaniem w swoim macierzystym studiu w Wiedniu, podróżuje po Europie, skupiając się na improwizacji, muzykalności oraz wszechstronnym ruchu czerpanym z salsy, bachaty, Lindy Hop i baletu.",
+      "teachingFocus": [
+        "Improvisation",
+        "Musicality",
+        "Social Dancing",
+        "Versatile Movement"
+      ],
+      "sourceHash": "719b44cb5d2552cc051d6c3020fa640cd85988a2ce92c9f14ffe739a66dc0972"
+    },
+    "aymeline-felmy": {
+      "tagline": "Pro WCS z korzeniami w osteopatii i fizjoterapii oraz wyrafinowaną świadomością ruchu",
+      "bio": "Aymeline Felmy-Martin odkryła West Coast Swing w 2008 roku, zrobiła przerwę na studia osteopatii i fizjoterapii, a na międzynarodową scenę powróciła około 2016 roku. Jej anatomia i wykształcenie kształtują jej podejście do nauczania oparte na odczuciach, fizycznym dialogu i płynnej jakości ruchu – często u boku Maxence'a Martina.",
+      "teachingFocus": [
+        "Body Awareness",
+        "Connection",
+        "Fluid Movement",
+        "Musicality"
+      ],
+      "sourceHash": "fd310551027410af897453d053eb9916d8deb18e0f139e83f38a8318299d2441"
+    },
+    "ben-morris": {
+      "tagline": "Wielokrotny mistrz US Open w WCS i Lindy Hop (Galeria Sław)",
+      "bio": "Tańcząc swing od dwunastego roku życia (zarówno Lindy Hop, jak i West Coast Swing), Ben Morris jest wielokrotnym mistrzem US Open i świata, wprowadzonim do California Swing Dance Hall of Fame. Znany na całym świecie ze swojej przystępnej energii, skupia się na płynnym połączeniu, ruchu ciała i muzykalności gotowej na social.",
+      "teachingFocus": [
+        "Body Motion",
+        "Elasticity",
+        "Musicality",
+        "Accessible Breakdowns"
+      ],
+      "sourceHash": "cf3bedf4976a7228d04a75f65b8dc616c6c1910b4ac98210863cc254561d14d6"
+    },
+    "bryn-anderson": {
+      "tagline": "Mistrzyni NASDE i światowej klasy instruktorka WCS (w parze z Kennethem „KP” Rutlandem)",
+      "bio": "Bryn Anderson zaczął tańczyć West Coast Swing w wieku pięciu lat i szkoliła się wszechstronnie w balecie, jazzu, tańcu współczesnym i latynoamerykańskim. W parze z Kennethem „KP” Rutlandem od 2017 roku (mistrzowie NASDE, czołowi finaliści The Open), uczy na całym świecie, łącząc klasyczne fundamenty WCS ze stylami ulicznymi i współczesnymi.",
+      "teachingFocus": [
+        "Fundamentals",
+        "Street & Contemporary Fusion",
+        "Musicality",
+        "Connection"
+      ],
+      "sourceHash": "dfb30a2cdb66d7c2d01cea447142037e4a98dd69f1735e640450f167b32aab86"
+    },
+    "christina-landowski": {
+      "tagline": "Nauczycielka tańca ADTV, zawodnik All-Star i wszechstronna edukatorka switch (Lead & Follow)",
+      "bio": "Christina Landowski jest certyfikowaną instruktorką tańca ADTV z Niemiec, rywalizującą na poziomie WSDC All-Star. Znana w całej Europie ze swojej wszechstronności w obu rolach (prowadzenia i podążania), często uczy i rywalizuje w dywizjach switching, kładąc nacisk na solidną technikę, mechanikę ciała i muzykalność.",
+      "teachingFocus": [
+        "Lead & Follow Switching",
+        "Technique",
+        "Body Mechanics",
+        "Musicality"
+      ],
+      "sourceHash": "ac6d9b0943ae325a943776449eb42ab6862e80cff2ad8c2fddc83cc8d483d359"
+    },
+    "chuck-brown": {
+      "tagline": "Mistrz WCS, certyfikowany sędzia główny WSDC i współdyrektor „The After Party”",
+      "bio": "Z prawie trzydcestoletnim stażem w West Coast Swing, Chuck Brown jest utytułowanym tancerzem Champion, certyfikowanym sędzią głównym WSDC oraz międzynarodowym edukatorem. Jako współdyrektor The After Party (TAP), znany jest ze swojej muzykalności „Emotion in Motion”, intensywnych warsztatów w stanie flow oraz programu szkoleniowego dla sędziów EyePower.",
+      "teachingFocus": [
+        "Emotional Musicality",
+        "Flow & Connection",
+        "Judging",
+        "Community"
+      ],
+      "sourceHash": "5e5881f35e1a48c2a2cb998636df7817715e0b5daee457aa94a2b09f93889bea"
+    },
+    "daniel-pavlov": {
+      "tagline": "Międzynarodowy mistrz WCS i nastawiony na detale trener techniki (z Lauren Jones)",
+      "bio": "Daniel Pavlov łączy korzenie w Lindy Hop, hip-hopie i capoeirze w West Coast Swing i rywalizuje na poziomie Champion. Wraz z Lauren Jones uczy na głównych europejskich festiwalach (w tym BudaFest, Baltic Swing i Spring Time Swing), znany ze skrupulatnej dbałości o detale techniczne.",
+      "teachingFocus": [
+        "Technical Precision",
+        "Detail Work",
+        "Partnering",
+        "Musicality"
+      ],
+      "sourceHash": "92bc6c0c143c17788b279e03d40e37e66bc522610686b7eac1806eab2ffd3647"
+    },
+    "emeline-rochefeuille": {
+      "tagline": "Międzynarodowa artystka i edukatorka WCS (połowa duetu „J'Em” z Jakubem Jakoubkiem)",
+      "bio": "Pochodząca z Reunionu, a mieszkająca w Berlinie Emeline Rochefeuille to międzynarodowo uznana tancerka WCS, choreografka i artystka ruchu. Jej przeszłość obejmuje taneczne formy Ballroom/Latin, taneczne formy współczesne, modern, brazylijski Zouk oraz kontakt-improwizację przed odkryciem WCS w 2014 roku. Wraz z Jakubem Jakoubkiem („J'Em”) uczy na całym świecie, skupiając się na płynności, świadomej komunikacji i organicznej improwizacji muzycznej.",
+      "teachingFocus": [
+        "Movement Quality",
+        "Musicality",
+        "Improvisation",
+        "Mindful Connection"
+      ],
+      "sourceHash": "6b05ebb104e3a496c885652fc0266f2be3a981b34764a9b8374c9f7e9fb7fbba"
+    },
+    "fabienne-easton": {
+      "tagline": "Współzałożycielka EastonSwing (Wielka Brytania) z ponad 25-letnim stażem w WCS (z Lee Eastonem)",
+      "bio": "Razem z Lee Eastonem, Fabienne Easton założyła EastonSwing w Wielkiej Brytanii i przez ponad 25 lat kształtowała brytyjską oraz europejską scenę WCS. Na międzynarodowych festiwalach uczą strukturalnego programu nauczania, obejmującego zarówno podstawowe fundamenty, jak i intensywne warsztaty z kreatywnych koncepcji.",
+      "teachingFocus": [
+        "Fundamentals",
+        "Curriculum Structure",
+        "Musicality",
+        "Connection"
+      ],
+      "sourceHash": "9add1400cc4726f4b11651299d6ac41c3a5c70e5146c9c22171ca4f7e876f423"
+    },
+    "fabio-zanardelli": {
+      "tagline": "Nauczyciel ADTV i instruktor WCS (weRK36 Berlin) z korzeniami w hip-hopie i tańcu towarzyskim",
+      "bio": "Fabio Zanardelli uczy zawodowo od 2016 roku, czerpiąc z korzeni w hip-hopie, stylach miejskich, tańcu współczesnym oraz tańcu towarzyskim/Latin. W Tanzschule weRK36 w Berlinie prowadzi zajęcia z West Coast Swing na wszystkich poziomanie – od początkujących po zaawansowanych – i aktywnie rywalizuje na europejskim cyklu WSDC.",
+      "teachingFocus": [
+        "Dynamics",
+        "Musicality",
+        "Urban Crossover",
+        "Technique"
+      ],
+      "sourceHash": "d2004a2a73f1ee19bbbb7e9bb66e92331a0dab431466898368aa5c0d553d874d"
+    },
+    "fernanda-dubiel": {
+      "tagline": "Pochodząca z Brazylii mistrzyni skupiona na stylizacji followerki i obrotach (z Igorem Pitangui)",
+      "bio": "Urodzona w Kurytybie w Brazylii i mieszkająca w Polsce, Fernanda Dubiel rozpoczęła naukę baletu w wieku sześciu lat, a w West Coast Swing zakochała się w wieku dziewięciu lat. Do dywizji Champion zakwalifikowała się w 2024 roku (w tym wystąpiła w finałach The Open Classic) i podróżuje po świecie z Igorem Pitangui, ucząc stylizacji followerki, podstaw obrotów, połączenia i ekspresji.",
+      "teachingFocus": [
+        "Follower Styling",
+        "Spins & Turns",
+        "Connection",
+        "Musicality"
+      ],
+      "sourceHash": "3fd3458fe57782aec2d2bee07ff5e893a9441ea7214d8403801eda24cc818f02"
+    },
+    "florian-hamm": {
+      "tagline": "Zawodowy All-Star, organizator WCS Wednesdays i analityczny trener biomechaniki",
+      "bio": "Florian Hamm zaczął tańczyć w Grazu w 2018 roku, obecnie mieszka w Berlinie i rywalizuje w dywizji WSDC All-Star. Wykształcony muzycznie (fortepian i skrzypce) oraz jako nauczyciel jogi, wnosi analityczny, oparty na anatomii styl nauczania do swojej berlińskiej serii „WCS Wednesdays” oraz warsztatów w całej Europie.",
+      "teachingFocus": [
+        "Biomechanics",
+        "Structure",
+        "Musicality",
+        "Foundations"
+      ],
+      "sourceHash": "07ec4d195cbfff0d2c71deb042f128901f688e16170e8ec14306fed69bddd0a6"
+    },
+    "florian-simon": {
+      "tagline": "Konkurent w dywizji All-Star, instruktor ADTV i Master Instructor WCS Academy z muzycznym backgroundem",
+      "bio": "Florian Simon łączy dwunastoletnie wykształcenie w klasycznej grze na wiolonczeli z formalną pedagogiką tańca (certyfikowany instruktor ADTV, 2018). Skupiony na West Coast Swing od 2017 roku, tańczy w dywizji All-Star, posiada certyfikat Master Instructor przyznany przez WCS Academy / Global PDIA i regularnie uczy w Tanzschule Dresen w Düsseldorfie oraz na warsztatach i festiwalach w Niemczech i całej Europie.",
+      "teachingFocus": [
+        "Musicality",
+        "Technical Precision",
+        "Connection",
+        "Social Dancing"
+      ],
+      "sourceHash": "e218898712f01ea3c7b805161047a1565a1352a0c5fc5143398a0aebcd4fd84f"
+    },
+    "fran-vidal": {
+      "tagline": "Instruktor i konkurent WCS z korzeniami w tańcu sportowym i naukach o sporcie",
+      "bio": "Fran Vidal zaczynał w tańcu sportowym jako dziecko i posiada wykształcenie w zakresie aktywności fizycznej i nauk o sporcie. Jest aktywny na europejskim  arku WCS jako zawodnik i instruktor; w parze z Sarą Mouchon prowadzi regularne zajęcia, warsztaty tematyczne oraz cykliczne wydarzenia, takie jak Los Saraos West Coast Swing, obok udziału w najważniejszych hiszpańskich i europejskich festiwalach.",
+      "teachingFocus": [
+        "Technical Foundations",
+        "Partnering",
+        "Body Mechanics",
+        "Social Dancing"
+      ],
+      "sourceHash": "548a3a384364cda4a18f06356383236c9866375ec5ad0285468cd342cb2962e7"
+    },
+    "hanna-junk": {
+      "tagline": "Konkurentka All-Star z korzeniami w tańcach latynoamerykańskich klasy S i współorganizator Carnival Swing",
+      "bio": "Hanna Junk tańczy od szóstego roku życia, posiadając za sobą sportową przeszłość w tańcach latynoamerykańskich klasy S (DOSB Trainer C), zanim w 2023 roku skupiła się na West Coast Swing. Wykorzystując swoje fundamenty techniczne, szybko dotarła do dywizji WSDC All-Stars. Razem z Jérôme'em Spekiem uczy w Kolonii (m.in. w Tanzschule Tanzraum), gości na europejskich warsztatach i współorganizuje lokalne weekendy swingowe.",
+      "teachingFocus": [
+        "Footwork",
+        "Spins & Balance",
+        "Musicality",
+        "Dynamic Partnering"
+      ],
+      "sourceHash": "4b3b43127f18318effa76933d2f54c77a8fb5054887ea53c6b5c4a3e8e6408ab"
+    },
+    "igor-pitangui": {
+      "tagline": "Międzynarodowy mistrz WCS i dyrektor Global Grand Prix WCS Championships",
+      "bio": "Igor Pitangui ma ponad 15 lat doświadczenia w West Coast Swing, jest powszechnie znany ze swojej wszechstronności w roli Leadera i Follower oraz kieruje Global Grand Prix WCS Championships. Razem z Fernandą Dubiel uczył w ponad 30 krajach, skupiając się na connection, musicality i dynamicznym ruchu.",
+      "teachingFocus": [
+        "Connection",
+        "Musicality",
+        "Dynamic Movement",
+        "Both Roles"
+      ],
+      "sourceHash": "c0b7f054aa6f6b3a83f65c0674170b79001a9e0e77db1097da85b24821278af6"
+    },
+    "irina-puzanova": {
+      "tagline": "Międzynarodowa mistryni WCS, Chief Judge i pierwsza w Rosji posiadaczka klasy WSDC All-Star",
+      "bio": "Tańcząca od siódmego roku życia Irina Puzanova przeszła do West Coast Swing około 2010 roku po sukcesach w Discofoxie i Hustle, stając się pierwszą w Rosji osobą z dywizją WSDC All-Star i zdobywając tytuły na poziomie Champion, w tym na mistrzostwach Europy i Wielkiej Brytanii. Podróżuje po świecie jako instruktorka i Chief Judge, skupiając się na technice i tańcu społecznym.",
+      "teachingFocus": [
+        "Technique",
+        "Judging",
+        "Musicality",
+        "Social Dancing"
+      ],
+      "sourceHash": "65126a137c814f43bc626e47010812cf045c5c2cf8db2451380182d9c650100b"
+    },
+    "jakub-jakoubek": {
+      "tagline": "Międzynarodowy artysta i instruktor WCS z Czech (połowa duetu „J'Em” z Emeline Rochefeuille)",
+      "bio": "Pochodzący z Czech i mieszkający w Berlinie Jakub Jakoubek wnosi do West Coast Swing mocne zaplecze tańców standardowych i latynoamerykańskich. Od 2016 roku tworzy połowę uznanego duetu „J'Em” z Emeline Rochefeuille (mają na koncie m.in. wygraną w dywizji Classic na The Open), ucząc organicznego ruchu, dialogu w parze, improwizacji i musicality na całym świecie.",
+      "teachingFocus": [
+        "Organic Movement",
+        "Partner Dialogue",
+        "Musicality",
+        "Improvisation"
+      ],
+      "sourceHash": "aad1d777dad28828f32f05f5cecb12d166ec28f723bbe98efa6fbbf74a7a480e"
+    },
+    "jerome-speck": {
+      "tagline": "Nauczyciel ADTV, konkurent Advanced/All-Star i współorganizator Carnival Swing (Kolonia)",
+      "bio": "Jérôme Speck to mieszkający w Kolonii nauczyciel tańca ADTV (magister psychologii), który zaczął tańczyć West Coast Swing w Lyonie w 2017 roku. Startując w dywizji Advanced/All-Star (WSDC #16959), regularnie uczy u boku Hanny Junk w Tanzschule Tanzraum oraz w całej Europie, współorganizując jednocześnie kolońskie wydarzenia, takie jak Carnival Swing i Cologne Swing Weekend.",
+      "teachingFocus": [
+        "Mechanics",
+        "Cause & Effect",
+        "Dynamic Movement",
+        "Connection"
+      ],
+      "sourceHash": "42e22d6c80bdc4a6fc572826a6586a66002e6b04f2deb41345f22a6af1efc70a"
+    },
+    "joao-parada": {
+      "tagline": "Międzynarodowy pro WCS z Brazylii (połowa duetu „João & Nana” z Savaną Barreau)",
+      "bio": "Pochodzący z południowej Brazylii João Parada zaczął tańczyć w wieku ośmiu lat, próbując tańców ludowych, Zouka, salsy, forró, Samba de Gafieira oraz argentyńskiego tanga, zanim w 2012 roku odkrył West Coast Swing. W parze z Savaną Barreau uczy i rywalizuje na całym świecie, kładąc nacisk na dialog w parze, czystą technikę i osobiste wyczucie musicality.",
+      "teachingFocus": [
+        "Partner Dialogue",
+        "Musicality",
+        "Body Awareness",
+        "Crossover Movement"
+      ],
+      "sourceHash": "b4b7280849285230217b94efce87b3d35a2edde70991fc665cb47b47e3b69929"
+    },
+    "jordan-frisbee": {
+      "tagline": "11-krotny mistrz US Open Classic i ikona pionierów WCS (w parze z Tatianą Mollmann)",
+      "bio": "Jordan Frisbee odkrył West Coast Swing w Kalifornii w wieku jedenastu lat i tańczy w parze z Tatianą Mollmann od 2000 roku (11-krotni mistrzowie US Open Classic, członkowi Hall of Fame). Ucząc niemal w każdy weekend na całym świecie oraz poprzez JT Swing Online, słyną z przekuwania skomplikowanej mechaniki w przejrzysty, muzykalny tanec.",
+      "teachingFocus": [
+        "Slot Mechanics",
+        "Musicality",
+        "Connection",
+        "Classic Mastery"
+      ],
+      "sourceHash": "12ffe69a5e7116efdadc234c6264e2d4a8107c6a05643194f8ad8461dddacbef"
+    },
+    "joscha-brick": {
+      "tagline": "Mieszkający w Norymberdze konkurent All-Star i trener skupiony na socialu i connection",
+      "bio": "Joscha Brick to wykwalifikowany nauczyciel tańca mieszkający w Norymberdze, który odkrył West Coast Swing w 2017 roku. Startując w dywizji WSDC All-Star/Champions (w tym ze zwycięstwem w Advanced Jack & Jill na Bavarian Open), prowadzi regularne zajęcia od 2018 roku — m.in. w Super Secret Moves e.V. — a także warsztaty, intensivy i treningi personalne w całej Europie.",
+      "teachingFocus": [
+        "Social Dancing",
+        "Connection",
+        "Spins & Turns",
+        "Coaching"
+      ],
+      "sourceHash": "7c5dfe05c5f7e2622d001f9400540422221700f41af8947cce0cda20de87e47e"
+    },
+    "joshua-schubert": {
+      "tagline": "Nauczyciel WCS z Fryburga, właściciel szkoły tańca i międzynarodowy pro (z Maïną Vilą Cobarsi)",
+      "bio": "Mieszkający we Fryburgu w Niemczech Joshua Schubert uczy West Coast Swing od ponad dekady i prowadzi własną szkołę tańca. W parze z Maïną Vilą Cobarsi rywalizuje i uczy w całej Europie (finały The Open Classic, BudaFest, Paris Swing Classic), stawiając na connection, technikę i poczucie humoru.",
+      "teachingFocus": [
+        "Connection",
+        "Technique",
+        "Supportive Coaching",
+        "Musicality"
+      ],
+      "sourceHash": "e361c2b90fe6eaceeb22d809a766fa37b06eee65b97bc08496af079c2242f816"
+    },
+    "karin-kakun": {
+      "tagline": "Tytułowana zawodniczka WSDC Champion, choreografka i założycielka WesTLV (Tel Awiw)",
+      "bio": "Karin Kakun posiada uniwersytecki dyplom taneczny, ponad 14 lat doświadczenia w nauczaniu (m.in. WCS, hip-hop i stretching) oraz tytuł mistrzyni Izraela w salsie, zanim w 2014 roku odkryła West Coast Swing. Założyła i prowadzi szkołę społecznościową WesTLV w Tel Awiwie, a jako Follower rywalizuje w dywizji WSDC Champions (WSDC #10956, 18 punktów Champions i 105 All-Stars). W całej Europie regularnie uczy, tworzy choreografie i sędziuje na dużych festiwalach.",
+      "teachingFocus": [
+        "Connection",
+        "Choreography",
+        "Musicality",
+        "Hip-Hop & Mobility"
+      ],
+      "sourceHash": "a0a5c5738b32d4c7ef6eea48c5b62b284db2ddd7d70828f33959de43cffd38a8"
+    },
+    "kenneth-rutland": {
+      "tagline": "Mistrz NASDE i międzynarodowy pro WCS z korzeniami w hip-hopie (w parze z Bryn Anderson)",
+      "bio": "Kenneth „KP” Rutland dorastał, tańcząc hip-hop, a także zgłębiał salsę, bachatę, kizombę i DFW Swingout, zanim w 2015 roku skupił się na West Coast Swing. W parze z Bryn Anderson od 2017 roku (mistrzowie NASDE, czołowe miejsca na The Open), uczy na całym świecie, łącząc izolacje, wariacje rytmiczne i stylizację streetdance z płynną techniką WCS.",
+      "teachingFocus": [
+        "Izolacje",
+        "Hip-Hop Fusion",
+        "Muzykalność",
+        "Wariacje rytmiczne"
+      ],
+      "sourceHash": "85430c866c614bf6477d806c3951a242182671df692eab9d0fa65d9641e04063"
+    },
+    "lars-weingarten": {
+      "tagline": "Nauczyciel ADTV, wieloletni instruktor WCS i współdyrektor Tanzschule Taktgefühl",
+      "bio": "Lars Weingarten jest nauczycielem tańca ADTV i trenerem tańca sportowego, który tańczy i uczy West Coast Swing od 2012 roku. Przez lata działał w zespole szkoleniowym nauczycieli ADTV (współkierując działem WCS w latach 2018–2022) i współprowadzi Tanzschule Taktgefühl w Bad Homburg razem z Mejrem Halidovic. W swoim nauczaniu łączy precyzję techniczną z tańcem społecznym i komunikacją w parze.",
+      "teachingFocus": [
+        "Szkolenie nauczycieli",
+        "Social Dancing",
+        "Precyzja techniczna",
+        "Komunikacja"
+      ],
+      "sourceHash": "cf888fe69c21c91cbedf8af5003f585d252bdfed56eccc0921ba9f2f8a3edf32"
+    },
+    "lauren-jones": {
+      "tagline": "Doświadczona nauczycielka WCS, MC i zawodniczka All-Star (w parze z Danielem Pavlovem)",
+      "bio": "Lauren Jones rywalizuje w dywizji WSDC All-Star i jest poszukiwaną instruktorką oraz MC w całej Europie. Ucząc u boku Daniela Pavlova, słynie z jasnych, dobrze ustrukturyzowanych progresji warsztatowych, które stanowią wyzwanie i motywują tancerzy na każdym poziomie.",
+      "teachingFocus": [
+        "Ustrukturyzowane progresje",
+        "Connection",
+        "Social Dancing",
+        "Muzykalność"
+      ],
+      "sourceHash": "7c92544edd83742727c0f0dadae228b7f5b645dbc36d95e37befca5488098021"
+    },
+    "lea-hoerner": {
+      "tagline": "Instruktorka WCS i zawodniczka Advanced/All-Star ucząca na weekendach warsztatowych w Niemczech i Europie",
+      "bio": "Lea Hörner to niemiecka tancerka West Coast Swing, instruktorka (WCS Academy / PDIA Intermediate Instructor) oraz zawodniczka aktywna na poziomie Advanced/All-Star. Regularnie uczy na weekendach warsztatowych i festiwalach w Niemczech – m.in. w Hamburgu, Hanowerze, Monachium i Norymberdze – często współpracując z takimi instruktorami jak Joscha Brick i Florian Simon.",
+      "teachingFocus": [
+        "Weekendy warsztatowe",
+        "Social Dancing",
+        "Partnering",
+        "Doświadczenie turniejowe"
+      ],
+      "sourceHash": "2a81443c10160708a4867d0a92d6d5d98a596962b1e49c260cb4bb44561c2474"
+    },
+    "lee-easton": {
+      "tagline": "Współzałożyciel EastonSwing (Wielka Brytania), finalista US Open Classic i międzynarodowy MC",
+      "bio": "Pochodzący z Enfield w Londynie Lee Easton zaczynał tańczyć w wieku 15 lat line dance i Country Couples (zdobywając tytuł UCWDC Superstar World Champion) i od ponad 25 lat kształtuje brytyjską scenę West Coast Swing. Razem z Fabienne Easton założył EastonSwing, prowadząc cotygodniowe zajęcia w całej Wielkiej Brytanii, kursy online oraz wydarzenia takie jak Midland Swing Open, Detonation, Trinity Swing i Flowstate. Dwukrotny finalista US Open Classic, instruktor i MC, który przekmienia solidną technikę w jasne progresje – od ruchu, przez connection, po ekspresję – oraz wspiera przyjazny dla początkujących program „Zero to Hero”.",
+      "teachingFocus": [
+        "Przystępna technika",
+        "Struktura programowa",
+        "Connection & Expression",
+        "Prowadzenie imprez i społeczność"
+      ],
+      "sourceHash": "3fc255a5dd3d011d9bf4c0819ab8d3e1abcf2d9dcd0ef03c98a80233a38bde71"
+    },
+    "leo-nguyen": {
+      "tagline": "Niemiecki All-Star WSDC, wielokrotny mistrz hip-hopu i instruktor ADTV",
+      "bio": "Pochodzący z Wietnamu i mieszkający w Niemczech od 16. roku życia Leo Nguyen zaczął tańczyć hip-hop w wieku 13 lat i zdobywał tytuły mistrza Niemiec oraz południowych Niemiec przez siedem lat z rzędu. Certyfikowany nauczyciel tańca, wykładowca ADTV Hip-Hop & Commercial oraz główny trener District Crew, odkrył West Coast Swing w 2018 roku i rywalizuje jako lider w dywizji WSDC All-Star (WSDC #20603, w tym wygrana w Advanced na BudaFest 2026). Często ucząc u boku Aline Koch, wplata w WCS groove, bounce, fale, gliding i kreatywny footwork, pracując jednocześnie jako fotograf eventowy.",
+      "teachingFocus": [
+        "Ruch miejski",
+        "Praca ciała",
+        "Kreatywny footwork",
+        "Styling i wyczucie czasu"
+      ],
+      "sourceHash": "389e5014cb433d8946625bf6aee81f195069cbc25357052e8e4f0e7ee69fd22c"
+    },
+    "lotte-meier": {
+      "tagline": "Mieszkająca w Berlinie All-Star WSDC łącząca psychologię i pedagogikę w nauczaniu WCS",
+      "bio": "Mieszkająca w Berlinie Lotte Meier w dzieciństwie trenowała gimnastykę sportową, zanim w nastoletnim wieku zaczęła odkrywać hip-hop, salsę i uczyć tańca solo. W West Coast Swing rywalizuje jako followerka w dywizji WSDC All-Star (WSDC #19457, 74 punkty All-Star), zdobywając podia i wygrane w latach 2025–2026 na takich wydarzeniach jak BeeMAD, Slovenian Open, Bavarian Open, SwingVester i Westie Spring Thing. Kształtowana przez swoje wykształcenie psychologiczne, pedagogiczne i terapeutyczne – oraz ucząc często u boku Floriana Hamma – tworzy wspierającą przestrzeń skupioną na świadomości ciała, zdrowym rozwoju i ekspresyjnej muzykalności.",
+      "teachingFocus": [
+        "Świadomość ciała",
+        "Ekspresja muzyczna",
+        "Connection",
+        "Zdrowe uczenie się"
+      ],
+      "sourceHash": "299096cfefe352db1ad6771b99c15918eb2def995c44c3e32e5e5f79a3d8f1f5"
+    },
+    "maina-vila-cobarsi": {
+      "tagline": "Francuska mistrzyni WCS, edukatorka i organizator „Normandie On West”",
+      "bio": "Maïna Vila Cobarsi to francuska mistrzyni West Coast Swing, edukatorka i organizator wydarzeń (w tym Normandie On West). W parze z Joshuą Schubertem rywalizuje i uczy w całej Europie (m.in. finały The Open Classic) oraz współtworzy programy online z lady stylingu.",
+      "teachingFocus": [
+        "Styling i ekspresja",
+        "Connection",
+        "Głębia techniczna",
+        "Muzykalność"
+      ],
+      "sourceHash": "523d7d2fc5501fc01440070596478349aa3ed0b43b07f795d8b9c8b476614108"
+    },
+    "marc-heldt": {
+      "tagline": "Nauczyciel ADTV, Global PDIA Master Instructor i zawodnik All-Star (Tanzschule Dresen)",
+      "bio": "Marc Heldt to jeden z najbardziej wpływowych instruktorów West Coast Swing w Niemczech i Europie. Wywodzący się z tańca turniejowego Standard i Latin (niemiecka kadra narodowa juniorów), współprowadzi Tanzschule Dresen w Düsseldorfie, a WCS odkrył w 2010 roku. Certyfikowany jako GSDTA Specialist Teacher (Skippy Blair) oraz Global PDIA Master Instructor, szkoli nowych nauczycieli WCS, jednocześnie rywalizując na poziomie All-Star i uczący międzynarodowo.",
+      "teachingFocus": [
+        "Struktura i technika",
+        "Szkolenie nauczycieli",
+        "GSDTA / PDIA",
+        "Social i sędziowanie"
+      ],
+      "sourceHash": "63b9ffc04f4da28f9d20dea86fbfec010104baf310683f0d468f0cf7f1c3d7e8"
+    },
+    "maria-elizarova": {
+      "tagline": "Międzynarodowa pro WCS i finalistka US Open Classic (w parze z Siemionem Owsiannikowem)",
+      "bio": "Maria Elizarova rozpoczęła naukę tańca w 2007 roku (hustle/discofox, salsa i choreografia solo), zanim skupiła się na West Coast Swing. W parze z Siemionem Owsiannikowem od 2013 roku (2. miejsce na US Open Classic 2018), uczy na całym świecie, łącząc wpływy tańca współczesnego, miejskiego i zouka z wszechstronnym stylingiem i głębią muzyczną.",
+      "teachingFocus": [
+        "Styling",
+        "Głębia muzyczna",
+        "Swoboda ruchu",
+        "Partnering"
+      ],
+      "sourceHash": "1a3ded081de1a1aed01178427cebf0c2406e86801afa66534bb6af26b12c3326"
+    },
+    "marina-motronenko": {
+      "tagline": "Zawodniczka WSDC Champions i doświadczona edukatorka z korzeniami w tańcu towarzyskim i balecie",
+      "bio": "Marina Motronenko tańczy i występuję na scenie od ponad 30 lat. Zaczynała w wieku sześciu lat od gimnastyki artystycznej, przez osiem lat trenowała sportowy taniec towarzyski oraz uczyła się jazzu, tańca nowoczesnego i baletu klasycznego. Po odkryciu salsy, zouka, tanga i discofoxa w 2007 roku, w 2008 roku w pełni poświęciła się West Coast Swing i od 2011 roku uczy międzynarodowo. Zarejestrowana w dywizji WSDC Champions jako followerka (WSDC #7592, 154 punkty All-Star i 2 punkty Champions), ma na koncie m.in. wygraną w All-Stars na The Open 2018 oraz 2. miejsce w Champions na Spring Time Swing 2026.",
+      "teachingFocus": [
+        "Technika",
+        "Jakość ruchu",
+        "Muzykalność",
+        "Partnering"
+      ],
+      "sourceHash": "4327b420ac9a4e5c61bee04dab4d11c64f9e3bf2b782609765679ca94c10188e"
+    },
+    "maxence-martin": {
+      "tagline": "Pionier WCS poziomu Champion z Francji (nagroda Westie Award „Best International Dancer”)",
+      "bio": "Posiadacz czarnego pasa w judo, który zaczynał od Lindy Hop, Maxence Martin rozpoczął intensywny trening w Kalifornii w 2007 roku. Jako jeden z pierwszych europejskich tancerzy, którzy przebili się do elitarnej dywizji Champions, otrzymał nagrodę Westie Award dla „Najlepszego Tancerza Międzynarodowego”. Gości jako gwiazda na festiwalach na całym świecie, prowadząc warsztaty skupione na mechanice ciała, dynamice w parze i czystym footworku.",
+      "teachingFocus": [
+        "Mechanika ciała",
+        "Dynamika w parze",
+        "Footwork",
+        "Muzykalność"
+      ],
+      "sourceHash": "87913894c4931e53a2ca6d76f3b1302d827f30e4e4c8ab9cad8d3590757f4c99"
+    },
+    "mejrem-halidovic": {
+      "tagline": "Instruktor ADTV, WCS Master Instructor i współdyrektor Tanzschule Taktgefühl",
+      "bio": "Mejrem Halidovic jest certyfikowanym instruktorem tańca ADTV oraz WCS Master Instructorem (Global PDIA / WCS Academy) od 2014 roku. Razem z Larsem Weingartenem współprowadzi szkołę Tanzschule Taktgefühl w Bad Homburg oraz uczy na festiwalach, weekendowych warsztatach i wyjazdach tanecznych w Niemczech i całej Europie, skupiając się na czystej mechanice ruchu, muzykalności, świadomości ciała i wyraźnej connection.",
+      "teachingFocus": [
+        "Technika",
+        "Muzykalność",
+        "Świadomość ciała",
+        "Connection"
+      ],
+      "sourceHash": "f1a0c3e67900e037186be7848bfac2f571931146d8591db9eb49d9792a367a15"
+    },
+    "nicole-ramirez": {
+      "tagline": "Wielokrotna mistrzyni świata WCS Showcase i choreografka (z Thibault Ramirez)",
+      "bio": "Nicole Ramirez posiada bogate doświadczenie w tańcu solowym i w parach (w tym występy w programach Dancing with the Stars oraz So You Think You Can Dance). Razem ze swoim mężem Thibault Ramirez jest wielokrotną mistrzynią świata w kategorii Showcase na The Open, prowadząc warsztaty na całym świecie oraz strukturalne programy online.",
+      "teachingFocus": [
+        "Technika",
+        "Ekspresja twórcza",
+        "Timing",
+        "Muzykalność"
+      ],
+      "sourceHash": "77fc02c6aa6b88a770756048cbb02ca8a5c4c0e51a2b6a886e09aa81a0245ec2"
+    },
+    "olivier-massart": {
+      "tagline": "Francuski pro WCS, główny sędzia (Chief Judge) i choreograf International WCS Rally",
+      "bio": "Olivier Massart jest jednym z najbardziej doświadczonych instruktorów, głównych sędziów i choreografów West Coast Swing we Francji. Razem z Virginie Massart tworzy od 2014 roku coroczną choreografię na globalny International West Coast Swing Rally oraz uczy connection, techniki i interpretacji w całej Europie.",
+      "teachingFocus": [
+        "Lead & Follow",
+        "Choreografia",
+        "Sędziowanie",
+        "Muzykalność"
+      ],
+      "sourceHash": "e00929d2752ccc7190a6fac9a6addd156bad790f8b5cbf5ce9b7d4eadee0f811"
+    },
+    "robert-royston": {
+      "tagline": "8-krotny mistrz US Open, ikona WSDC Hall of Fame i twórca Royston Method",
+      "bio": "Rozpoczynając przygodę ze swingiem i tańcem country w 1985 roku (WCS w 1987), Robert Royston jest jedną z najbardziej wpływowych postaci w tym tańcu. Ma na swoim koncie osiem tytułów US Open w pięciu dywizjach oraz wprowadzenie do California Swing Dance Hall of Fame (1999) i WSDC Hall of Fame (2011). Jako lider na poziomie Champion (WSDC #764, 423 punkty Championa) łączy choreografię dla Broadwayu, filmu i teledysków (m.in. Swing!, Love N' Dancing oraz „Love Story” Taylor Swift) ze swoją nowojorską firmą produkcyjną Royston Method. Na całym świecie uczy intensywnych zajęć z fizyki tańca (Dance Physics) i muzykalności oraz od lat jest głównym konferansjerem (emcee) The Open.",
+      "teachingFocus": [
+        "Fizyka tańca",
+        "Muzykalność",
+        "Analiza techniczna",
+        "Prowadzenie imprez i występy"
+      ],
+      "sourceHash": "260c371ac11316b08cc50497e9b3f8951c4178fd96a63874fec5bc943edbba72"
+    },
+    "sara-mouchon": {
+      "tagline": "Tancerka All-Star i kluczowa postać budująca społeczność hiszpańskiej sceny WCS",
+      "bio": "Sara Mouchon ma ponad 30-letnie doświadczenie taneczne w zakresie baletu, jazzu i tańca towarzyskiego, a West Coast Swing odkryła w 2009 roku. Tańcząc na poziomie WSDC All-Star, jest powszechnie znana z wkładu w budowanie hiszpańskiej społeczności Westies. Razem z Franem Vidalem regularnie uczy w Madrycie i Barcelonie (m.in. na Los Saraos, BeeMAD i Madrid Westie Fest) oraz w całej Europie.",
+      "teachingFocus": [
+        "Muzykalność",
+        "Swoboda twórcza",
+        "Budowanie społeczności",
+        "Social Dancing"
+      ],
+      "sourceHash": "5a431e5291bbda6c41f8e1740c16bf83dc16d7cc183e6e6f1142b6faa2a244ba"
+    },
+    "sarah-latton": {
+      "tagline": "Zawodowa tancerka („Let's Dance”), 3-krotna mistrzyni w Latin Showdance i instruktorka WCS",
+      "bio": "Sarah Latton to znana niemiecka tancerka profesjonalna (występująca w programie RTL „Let’s Dance”), trzykrotna mistrzyni w Latin Showdance oraz certyfikowana instruktorka tańca. Po 17 latach spędzonych w tańcu turniejowym latynoamerykańskim, mocno zaangażowała się w West Coast Swing – zdobywając 3. miejsce na The Open Swing Dance Championships (Sophisticated Routine z Marcem Heldtem) oraz prowadząc warsztaty w Niemczech.",
+      "teachingFocus": [
+        "Technika",
+        "Styling",
+        "Connection",
+        "Muzykalność"
+      ],
+      "sourceHash": "fa7dcead66509c5b46e00cb3bd1a6ddcd9b24530aed4fb6cdcd5e1d78211ba6f"
+    },
+    "savana-barreau": {
+      "tagline": "Francuska artystka i edukatorka WCS (tworzy duet „João & Nana” z João Paradą)",
+      "bio": "Savana „Nana” Barreau rozpoczęła naukę tańca jazzowego w wieku czterech lat, a następnie intensywnie trenowała tanec współczesny, klasyczny i hip-hop we francuskim konserwatorium. W parze z João Paradą uczy i występuje na całym świecie, skupiając się na connection, ekspresji twórczej i głębokiej interpretacji muzycznej.",
+      "teachingFocus": [
+        "Interpretacja muzyczna",
+        "Ekspresja twórcza",
+        "Connection",
+        "Taniec współczesny"
+      ],
+      "sourceHash": "4b79d7257f0e44b33f06f63f51cb7b1a26ef07f669aad304e034f0714e4f6b5a"
+    },
+    "sean-and-alyssa-mckeever": {
+      "tagline": "Amerykańscy mistrzowie znani z nowoczesnej kreatywności w WCS i silnych podstaw",
+      "bio": "Sean i Alyssa McKeever (z d. Glanville) poznali się w młodzieżowym programie tańca towarzyskiego w północnej Kalifornii i dziś należą do czołowych małżeńskich par Championów WCS na świecie (Hall of Fame, czołowe miejsca na US Open). Na całym świecie uczą połączenia czystych podstaw, kreatywnej muzykalności i nowoczesnego ruchu.",
+      "teachingFocus": [
+        "Podstawy",
+        "Nowoczesna kreatywność",
+        "Muzykalność",
+        "Connection"
+      ],
+      "sourceHash": "170554bfbec0eaefdfbbedb986a2a3d50d1ab3d8fb67337a262eb13d62ec3aca"
+    },
+    "semion-ovsiannikov": {
+      "tagline": "Międzynarodowy pro WCS i finalista US Open Classic (w parze z Marią Elizarovą)",
+      "bio": "Semion Ovsiannikov rozpoczął od tańców towarzyskich i latynoamerykańskich w wieku ośmiu lat, po czym odkrywał salsę, bachatę i discofox, aż ostatecznie w pełni poświęcił się West Coast Swing. Od 2013 roku tworzy parę z Marią Elizarovą (finaliści US Open Classic, 2. miejsce w 2018 roku) i uczy na całym świecie, kładąc nacisk na muzykalność, płynne connection i poczucie humoru.",
+      "teachingFocus": [
+        "Muzykalność",
+        "Connection",
+        "Przenikanie stylów współczesnych",
+        "Dialog"
+      ],
+      "sourceHash": "767699b4134e9a26a37a88adb374c560751c591eebf85e0e3f1e847cf089ba9b"
+    },
+    "stefanie-tschom": {
+      "tagline": "Mieszkająca w Berlinie tancerka WSDC All-Star, instruktorka i coach z dynamiczną osobowością",
+      "bio": "Mieszkająca w Berlinie Stefanie „Steffi” Tschom tańczy w dywizji WSDC All-Star i regularnie dociera do finałów na głównych europejskich imprezach (Bavarian Open, Global Grand Prix, Warsaw Halloween Swing). Często uczy w parze z Chuckiem Brownem, łącząc solidną technikę z żywiołową energią i muzykalnością.",
+      "teachingFocus": [
+        "Dynamiczna muzykalność",
+        "Technika",
+        "Zabawa ruchem",
+        "Connection"
+      ],
+      "sourceHash": "87038055914d1d7f8e4466520dc463d5ee0778c7fbf5bdc1345383d99d6d6e3c"
+    },
+    "tatiana-mollmann": {
+      "tagline": "11-krotna mistrzyni US Open Classic i ikona WCS Hall of Fame (z Jordanem Frisbee)",
+      "bio": "Wywodząca się z baletu i gimnastyki Tatiana Mollmann odkryła West Coast Swing w wieku jedenastu lat i od 2000 roku kształtuje ten nowoczesny tanec u boku Jordana Frisbee (11-krotni mistrzowie US Open Classic, Hall of Fame). Na całym świecie znana jest ze swoich izolacji, stylingu, muzykalności i szczegółowych analiz technicznych.",
+      "teachingFocus": [
+        "Izolacje i styling",
+        "Muzykalność",
+        "Technika",
+        "Connection"
+      ],
+      "sourceHash": "8db5d38cb84fd585448173267bbea90da45d2876eabaa307437074cc495fdab5"
+    },
+    "thibault-ramirez": {
+      "tagline": "Wielokrotny mistrz świata WCS Showcase i edukator (z Nicole Ramirez)",
+      "bio": "Wychowany w rodzinie nauczycieli tańca w Tulonie we Francji, Thibault Ramirez zaczynał od Boogie-Woogie, zanim przeszedł na West Coast Swing. Razem ze swoją żoną Nicole Ramirez jest wielokrotnym mistrzem świata w kategorii Showcase na The Open i podróżuje przez ponad 40 weekendów w roku, ucząc elastyczności, timingu i muzykalności.",
+      "teachingFocus": [
+        "Elastyczność",
+        "Timing i praca stóp",
+        "Kunszt Showcase",
+        "Connection"
+      ],
+      "sourceHash": "07d811d20a81e778fcd1abac5f4e8a2a3284cee252c51be653f1093b9e4fada6"
+    },
+    "virginie-grondin": {
+      "tagline": "Czołowa francuska tancerka i instruktorka WCS z korzeniami w tańcu klasycznym i współczesnym",
+      "bio": "Virginie Grondin zaczęła treningi w wieku pięciu lat, tańcząc rock 'n' roll, boogie-woogie, modern jazz, taniec klasyczny i współczesny, zanim w 2007 roku odkryła West Coast Swing. Jako jedna z wiodących europejskich tancerek WCS – z tytułami m.in. z UK Open i czołowymi lokatami na głównych wydarzeniach w USA – często partneruje Maxence'owi Martinowi, ucząc na całym świecie interpretacji muzycznej, płynnego połączenia oraz mechaniki ruchu.",
+      "teachingFocus": [
+        "Interpretacja muzyczna",
+        "Mechanika ruchu",
+        "Connection",
+        "Współczesny styl"
+      ],
+      "sourceHash": "bc399b56535329c3e3575ac5a570a9686733d5d4350411d3c8c6091360ba54ed"
+    },
+    "virginie-massart": {
+      "tagline": "Francuska instruktorka WCS i współchoreografka International WCS Rally",
+      "bio": "Virginie Massart od wielu lat uczy u boku Oliviera Massarta na europejskich festiwalach, bootcampach i warsztatach. Od 2014 roku duet ten tworzy coroczną choreografię do International West Coast Swing Rally, kładąc nacisk na connection, przejrzystość prowadzenia oraz ekspresową muzykalność.",
+      "teachingFocus": [
+        "Connection",
+        "Choreografia",
+        "Muzykalność",
+        "Ekspresja"
+      ],
+      "sourceHash": "ad6200a560657d4c013c856f6d8689a2bf89beb16d3c65d44ec97f25d4a8f195"
+    },
+    "wiltrud-and-jason": {
+      "tagline": "Regionalny duet instruktorów WCS prowadzący warsztaty i imprezy w okolicach Stuttgartu i Waiblingen",
+      "bio": "Wiltrud i Jason to regionalny duet nauczycielski West Coast Swing działający w rejonie Stuttgartu. Współpracując z Tanzloft Stuttgart oraz ADTV-Tanzschule fun & dance w Waiblingen, regularnie prowadzą warsztaty na poziomie Open-Level oraz średniozaawansowanym i zaawansowanym w połączeniu z potówkami social WCS. Wiltrud prowadzi również stałe zajęcia Next Level w Tanzloft Stuttgart.",
+      "teachingFocus": [
+        "Warsztaty Open-Level",
+        "Social Dancing",
+        "Wydarzenia społecznościowe",
+        "Partnerowanie"
+      ],
+      "sourceHash": "4f0188bf29492e401f2e72217f594f3b2f2b4347f92804598481cd34931447cd"
+    }
+  }
+}

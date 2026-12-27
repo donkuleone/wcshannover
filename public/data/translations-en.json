@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T06:16:46.179Z",
-  "count": 731,
+  "generatedAt": "2026-12-27T06:25:08.055Z",
+  "count": 732,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -615,6 +615,9 @@
     "de-social-esslingen-tanzes-20270625": {
       "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (June edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In an informal setting, beginners and experienced dancers alike can enjoy social dancing and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to Esslingen train station.",
       "preis": "10 €"
+    },
+    "de-social-flensburg-tangothek": {
+      "beschreibung": "Weekly West Coast Swing social dancing (swing party) at Tanzschule Tangothek in Flensburg-Engelsby. The focus is on social dancing with rotating partners to diverse 4/4 music, reinforcing newly learned patterns in a relaxed atmosphere, and connecting with the local WCS community."
     },
     "de-social-frankfurt-monikabauer-20270124": {
       "beschreibung": "Open dance day and evening party at Tanzschule Monika Bauer in Frankfurt, featuring taster workshops and open dancing including West Coast Swing. Starting at 20:00, the afternoon transitions into an open party with a welcome drink – guided partner rotations make joining in easy, even without a fixed dance partner. Located just a short walk from Frankfurt Hauptbahnhof.",

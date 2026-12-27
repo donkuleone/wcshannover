@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T02:12:30.537Z",
-  "count": 210,
+  "generatedAt": "2026-12-27T06:25:08.055Z",
+  "count": 214,
   "translations": {
     "de-kurs-aachen-tanzforum-anfaenger-jan27": {
       "beschreibung": "Seven-week beginner course at Tanzforum Aachen led by Johannes. Teaches the 5 fundamental WCS basics, leading, sense of rhythm, and relaxed social dancing to modern pop and R&B music. No prior experience needed, partner rotation in class. Public transit: Bus lines 1, 11, 21 to stop Liebigstraße or Talbot.",
@@ -179,6 +179,14 @@
       "beschreibung": "Two-part beginner workshop/course (2 × 90 minutes incl. break) for West Coast Swing at ADTV-Tanzschule Overrath in Essen. Covers the basic level and initial patterns to blues, pop, and contemporary music. Couple and solo registration possible.",
       "preis": "€45 / person (couples) / €60 solo (2 × 90 min.)"
     },
+    "de-kurs-flensburg-tangothek-anfaenger-jan27": {
+      "beschreibung": "Nine-week West Coast Swing beginner course at Tanzschule Tangothek in Flensburg-Engelsby. The focus is on basic 6-count and 8-count patterns, musical timing in 4/4, and clear lead-follow connection with partner rotation. Registration via phone at 0461 62222 or by email to the dance school.",
+      "preis": "110 € (9×60 min)"
+    },
+    "de-kurs-flensburg-tangothek-level-2": {
+      "beschreibung": "Ongoing West Coast Swing beyond-basics class (Level 2) at Tanzschule Tangothek in Flensburg-Engelsby. Building on the fundamentals from the beginner course, the program covers advanced patterns, styling, and relaxed social dancing with partner rotation. Inquiries and registration by phone at 0461 62222 or by email.",
+      "preis": "110 € (9×60 min)"
+    },
     "de-kurs-frankfurt-tanzt-advanced-di": {
       "beschreibung": "Advanced weekly West Coast Swing class at Frankfurt Tanzt (Reuterweg 16) with Lars. More demanding technique, musicality, and playful improvisation with partner rotation—immediately followed by the Invitational level.",
       "mitgliedschaft": "WCS Membership €79/month (all classes + party, cancel monthly, no minimum contract), Light €19/week (1 day/week), Easy €29/week (2 days/week). 7-day trial €29.",
@@ -245,6 +253,16 @@
     "de-kurs-karlsruhe-tanzloft-technik": {
       "beschreibung": "Weekly West Coast Swing Technique Special from Level 2 up at Tanzloft Karlsruhe (Saal 3). Focus on movement quality, connection, balance, and precise leading/following as an ideal complement to regular improver classes.",
       "preis": "61 € / month (52 € up to age 23, all partner dance classes)"
+    },
+    "de-kurs-kiel-tanzen-in-kiel-level-2": {
+      "beschreibung": "Weekly West Coast Swing class with prior experience at Tanzen in Kiel e.V. in Kiel-Suchsdorf. ADTV dance instructor Joscha Larson and instructor Svea Lucht build on the fundamentals in Saal 1, further refining technique, connection, and partnership. A free and non-binding trial month starts on Wednesday, 13.01.2027, as well as on 03.02.2027.",
+      "mitgliedschaft": "21–27 €/month for new members (additional fee 10 €/month for members from other club divisions); free & non-binding trial month available.",
+      "preis": "21–27 €/month (additional fee 10 € for club members)"
+    },
+    "de-kurs-kiel-tanzen-in-kiel-level-3": {
+      "beschreibung": "Weekly advanced West Coast Swing class at Tanzen in Kiel e.V. in Kiel-Suchsdorf. Ahead of the session with Joscha Larson and Svea Lucht, open warm-up dancing for Level 3 begins at 20:15 in Saal 1. Starting via a free, non-binding trial month is possible from Wednesday, 13.01.2027, as well as from 03.02.2027.",
+      "mitgliedschaft": "21–27 €/month for new members (additional fee 10 €/month for members from other club divisions); free & non-binding trial month available.",
+      "preis": "21–27 €/month (additional fee 10 € for club members)"
     },
     "de-kurs-koblenz-melanie-l1-jan27": {
       "beschreibung": "Four-week WCS beginner course at Tanzen-Koblenz in Rauental. Covers the essential basics, rhythm feel (walks and triple steps), as well as initial lead and connection techniques in a relaxed atmosphere for beginners with no prior experience. Public transit: Bus lines to stop Rauental Moselweiß / Saarplatz, a few minutes' ride from Koblenz Hbf.",

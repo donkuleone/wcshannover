@@ -155,6 +155,15 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     2. Prüfen, ob **`/submit/?mode=change...`**, **`/planer/?saved=mine`**, **`/api/board-action`** und **`/de/karte/?...`** aus den Berichten abgeflossen sind.
     3. Prüfen, ob die **95 Pro-Profilseiten** (aus `208 Pros × DE/EN = 416 Seiten`) nachgerückt sind – falls viele dauerhaft in *„Gecrawlt – zurzeit nicht indexiert“* bleiben, Bio/Inhalt/interne Verlinkung gezielt stärken.
     4. **CTR & Snippets:** Bei Top-10-Impressionen mit wenig Klicks (z. B. `wsdc events`, große 2027er WSDC-Events, `/events/muenchen/`) gezielt `title` & `meta description` schärfen.
+* **SEO / Google Search Console Check (`www.wcs-hannover.de`) & Slug-Redirects — *Wiedervorlage: 14.01.2027 (aufgenommen 27.12.2026)*:**
+  * **Stand (27.12.2026, GSC-Datenstand 25.12.2026, *Alle bekannten Seiten*):**
+    * **Indexierung:** **1.853 indexiert** *(+964 ggü. 889 am 21.12.)* / **974 nicht indexiert** (davon **671** *Alternative Seite mit richtigem kanonischen Tag*, **127** `noindex`, **58** *Gecrawlt – zurzeit nicht indexiert*, **47** *Gefunden – zurzeit nicht indexiert*, **38** Weiterleitungen, **33** 404s; Impressionen stabil 91–138/Tag).
+    * **Drilldowns (27.12.2026):** *Gefunden – nicht indexiert* (47): `2` EN-Seiten (`/en/bpm/`, `/en/network/`) + `45` reguläre Events/Kurse/Socials. *404* (33): `10` vergangene Events (18.–22.12.), `2` Test-Events, `/events/london/`, `20` künftige/laufende URLs (davon **14** als aktive Events mit geändertem Slug identifiziert, z. B. durch `regionLabel`/Titel-Korrekturen).
+  * **Sofortfix umgesetzt (27.12.2026):** **15 verifizierte `301`-Redirects** in `public/brands/hannover/_redirects` (14 URLs, inkl. Mechelen/Leuven split-indexing-konform → `sugarpush.dance`) und `public/brands/sugarpush/_redirects` (`bad-driburg`, `ev-baddriburg-stuewe-fortg-mar27`).
+  * **Offenes Ticket – Automatische Slug-Redirect-Historie:**
+    * Ursache: `buildEventSlug()` (`src/lib/seo.ts`) hasht `ev.id|ev.datum|ev.titel`; jede Titel-/Datums-/Ortslabel-Änderung ändert die URL und erzeugt ohne Redirect einen 404.
+    * Ziel: Bei Slug-Änderung eines aktiven Events automatisch den alten Slug speichern (z. B. `event_slug_redirects` in D1 oder Build-Zeit-Snapshot) und daraus `_redirects`-Einträge für beide Brands generieren – mit **Cloudflare-Pages-Limit-Wächter** (max. 2.000 statische Regeln, z. B. Cap bei 1.800 + automatischer Bereinigung vergangener Events).
+    * *Alternativ langfristig:* Hash in `buildEventSlug()` nur auf `ev.id` stützen (erst nach sorgfältiger Migration + 301s für bestehende URLs, nicht abrupt!).
 
 ## Event-Meldung & Veranstalter-Self-Service
 

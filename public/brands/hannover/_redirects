@@ -15,3 +15,19 @@
 /events/laufend-praktis-sobotni-wcs-skalski-dance-school-krakow-1uuag7/ https://sugarpush.dance/events/laufend-praktis-sobotni-wcs-skalski-dance-school-krakow-1uuag7/ 301
 /en/events/2027-01-15-avec-social-fridays-wcs-room-helsinki-1h1yyb/ https://sugarpush.dance/events/2027-01-15-avec-social-fridays-wcs-room-helsinki-1h1yyb/ 301
 /events/2027-01-17-sunday-west-coast-social-barcelona-1wkkba/ https://sugarpush.dance/events/2027-01-17-sunday-west-coast-social-barcelona-1wkkba/ 301
+
+# GSC 404 cleanup (27.12.2026): active events with changed slugs (verified via getEventDetailPath)
+/events/2027-02-14-west-coast-swing-basics-workshop-bad-driburg-19y8p2/ /events/2027-02-14-west-coast-swing-basics-workshop-bad-driburg-113pvo/ 301
+/events/2027-05-14-swingmany-festival-west-coast-swing-2027-bad-hom-bad-homburg-gicu5y/ /events/2027-05-14-swingmany-festival-west-coast-swing-2027-bad-homburg-hurqou/ 301
+/events/2027-08-26-swing-creation-hamburg-2027-wsdc-registry-event-16r86w/ /events/2027-08-26-swing-creation-hamburg-2027-wsdc-registry-event-7v46eo/ 301
+/events/laufend-west-coast-swing-social-night-duesseldorf-k23ztf/ /events/2027-01-07-west-coast-swing-social-night-duesseldorf-15p9sy/ 301
+/en/events/2027-01-29-westowy-karnawa-2027-breslau-pl-haf8y6/ /en/events/2027-01-29-westowy-karnawa-2027-breslau-haf8y6/ 301
+/events/2027-01-31-wcs-oefenmatinee-mechelen-be-1ddwwo/ https://sugarpush.dance/events/2027-01-31-oefenmatinee-na-wcs-bootcamp-mechelen-3ipbx4/ 301
+/en/events/2027-01-23-stage-de-west-coast-swing-amandine-lionel-gianno-besancon-fr-1sg22i/ /en/events/2027-01-23-stage-de-west-coast-swing-amandine-lionel-gianno-besancon-1sg22i/ 301
+/events/2027-02-28-west-coast-swing-basics-workshop-bad-driburg-11e89s/ /events/2027-02-28-west-coast-swing-basics-workshop-bad-driburg-qccalz/ 301
+/events/2027-04-24-wcs-dansmatinee-leuven-be-769xql/ https://sugarpush.dance/events/2027-04-24-wcs-dansmatinee-leuven-769xql/ 301
+/events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-1uwdrr/ /events/laufend-mein-tanzstudio-west-coast-swing-party-hamburg-150q94/ 301
+/events/2027-08-26-symphony-swing-2027-bonn-1fihxy/ /events/2027-08-26-symphony-swing-2027-bonn-h6d62d/ 301
+/events/2027-11-26-tanznacht-last-friday-swing-hamburg-harburg-1neng3/ /events/2027-11-26-tanznacht-last-friday-swing-hamburg-13584k/ 301
+/events/2027-04-23-tanznacht-last-friday-swing-hamburg-harburg-17in2e/ /events/2027-04-23-tanznacht-last-friday-swing-hamburg-96mdz4/ 301
+/events/2027-01-22-chaos-swing-festival-2027-dresden-6n911u/ /events/2027-01-22-chaos-swing-festival-2027-dresden-myajw6/ 301

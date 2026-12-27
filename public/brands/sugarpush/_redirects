@@ -114,4 +114,5 @@
 /pros/olivier-and-natasha/ /pros/olivier-harouard/ 301
 /de/pros/olivier-and-natasha/ /de/pros/olivier-harouard/ 301
 
-
+# GSC 404 cleanup (27.12.2026): active event with changed slug (verified via getEventDetailPath)
+/events/2027-03-07-west-coast-swing-mit-vorkenntnissen-bad-driburg-svd8tl/ /events/2027-03-07-west-coast-swing-mit-vorkenntnissen-bad-driburg-mwa01e/ 301

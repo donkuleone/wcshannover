@@ -730,7 +730,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Symmetrische Engine („Ein Motor, zwei Presets“):**
     * `PlannerProScope` umfasst jetzt dieselben Stufen wie `PlannerWsdcScope` (`off | region | de | dach | eu | all`), inkl. URL-Parsing (`?pro=de|dach|eu|all`).
     * **`wcs-hannover.de`:** zeigt für Pro & WSDC `Aus | Region | DE | DACH | Europa | Alle`.
-    * **`sugarpush.dance`:** zeigt für Pro & WSDC nur noch `Aus | Region | Europa | Alle` (ohne `DE`/`DACH`-Sonderbuttons; kompatible URLs wie `?pro=de` funktionieren technisch weiter).
-  * **Offene Verfeinerung / Follow-up *(27.12.2026)*:** Für internationale Nutzer:innen außerhalb Europas (z. B. **USA**, **Australien**) prüfen, wie sie ihre relevanten Regionen schnell als Shortcut finden (z. B. Kontinente/Regionen oder dynamische Vorschläge nach Standort/Land), ohne die Filterleiste auf `sugarpush.dance` zu überladen.
+    * **`sugarpush.dance`:** zeigt für Pro & WSDC dynamische Pills ab gewähltem Standort (`homeCity`): `Aus | Region | <Land> | <Kontinent> | Alle` (z. B. `US | Nordamerika` für Austin, `AU | Ozeanien` für Sydney, `DE | Europa` für Berlin) – ohne fest verdrahtete `DE`/`DACH`-Sonderbuttons; URLs `?pro=country|continent&wsdc=country|continent` sind voll kompatibel mit `localStorage`-Standort und `.ics`-Feeds.
+  * **Umgesetzt am 27.12.2026 (Option 1):** `resolveContinentCode`/`getContinentLabel` (`src/lib/geo.ts`), `resolveHomeCityCountryCode` + `country`/`continent`-Scopes (`src/lib/plannerFilter.ts`), dynamische Pills mit Länder-Tooltip (`src/components/PlannerFilterBar.tsx`).
 
 

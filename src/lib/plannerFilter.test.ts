@@ -781,6 +781,57 @@ describe('resolveRegionalScopeForRadius', () => {
     expect(parsed.wsdcScope).toBe('all');
   });
 
+  it('filters Pro and WSDC dynamically by homeCity country and continent', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'wsdc-us', wsdc: true, countryCode: 'US', region: 'Austin', ort: 'Austin', distanceKm: 8200 }),
+      makeEvent({ id: 'wsdc-ca', wsdc: true, countryCode: 'CA', region: 'Toronto', ort: 'Toronto', distanceKm: 6300 }),
+      makeEvent({ id: 'wsdc-de', wsdc: true, countryCode: 'DE', region: 'Berlin', ort: 'Berlin', distanceKm: 280 }),
+      makeEvent({ id: 'wsdc-fr', wsdc: true, countryCode: 'FR', region: 'Paris', ort: 'Paris', distanceKm: 750 }),
+      makeEvent({ id: 'wsdc-au', wsdc: true, countryCode: 'AU', region: 'Sydney', ort: 'Sydney', distanceKm: 16000 }),
+      makeEvent({ id: 'pro-us', pro: true, countryCode: 'US', region: 'Boston', ort: 'Boston', distanceKm: 5800 }),
+      makeEvent({ id: 'pro-fr', pro: true, countryCode: 'FR', region: 'Lyon', ort: 'Lyon', distanceKm: 850 }),
+    ];
+
+    const usState: PlannerFilterState = {
+      ...DEFAULT_PLANNER_FILTER,
+      categories: [],
+      homeCity: 'austin',
+      regionalScope: 'off',
+      proScope: 'country',
+      wsdcScope: 'continent',
+    };
+    expect(filterPlannerEvents(events, usState).map((e) => e.id)).toEqual([
+      'wsdc-us',
+      'wsdc-ca',
+      'pro-us',
+    ]);
+
+    const auState: PlannerFilterState = {
+      ...usState,
+      homeCity: 'sydney',
+      proScope: 'off',
+      wsdcScope: 'country',
+    };
+    expect(filterPlannerEvents(events, auState).map((e) => e.id)).toEqual(['wsdc-au']);
+
+    const euState: PlannerFilterState = {
+      ...usState,
+      homeCity: 'paris',
+      proScope: 'country',
+      wsdcScope: 'continent',
+    };
+    expect(filterPlannerEvents(events, euState).map((e) => e.id)).toEqual([
+      'wsdc-de',
+      'wsdc-fr',
+      'pro-fr',
+    ]);
+
+    const parsed = readPlannerFilterFromSearch('?home=austin&pro=country&wsdc=continent');
+    expect(parsed.homeCity).toBe('austin');
+    expect(parsed.proScope).toBe('country');
+    expect(parsed.wsdcScope).toBe('continent');
+  });
+
   it('counts categories accurately in a single pass with hybrid inklParty and festival mapping', () => {
     const events: WcsEvent[] = [
       makeEvent({ id: 'p1', kategorie: 'party', titel: 'Friday Swing Social' }),

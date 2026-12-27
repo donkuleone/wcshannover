@@ -14,6 +14,7 @@ import {
   cleanRegionLabel,
   formatCityDisplayName,
   normalizeKey,
+  resolveContinentCode,
   resolveEventCountryCode,
 } from './geo.ts';
 import { getCountryName, type Locale } from './i18n.ts';
@@ -50,8 +51,8 @@ export function arePlannerCategoriesEqual(
 export const LOCAL_RADIUS_KM = 15;
 
 export type PlannerRegionalScope = 'off' | 'local' | '50' | '100' | 'region' | '300' | 'all';
-export type PlannerProScope = 'off' | 'region' | 'de' | 'dach' | 'eu' | 'all';
-export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu' | 'all';
+export type PlannerProScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
+export type PlannerWsdcScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
 
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; NO_KURS_CATEGORIES = Keine Kurse (Default); sonst Mehrfachauswahl. */
@@ -60,9 +61,9 @@ export interface PlannerFilterState {
   homeCity: string;
   /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km), 300 km oder Alle (unbegrenzt). */
   regionalScope: PlannerRegionalScope;
-  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort), DE, DACH, Europa oder Alle (weltweit). */
+  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort), Land des Standorts / DE, DACH, Kontinent / Europa oder Alle (weltweit). */
   proScope: PlannerProScope;
-  /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), DE, DACH, Europa oder Alle (weltweit). */
+  /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), Land des Standorts / DE, DACH, Kontinent / Europa oder Alle (weltweit). */
   wsdcScope: PlannerWsdcScope;
   /** Einheitlicher Länderfilter ('all' oder ISO-2 Code wie 'DE', 'FR', 'US'). */
   country: string;
@@ -381,31 +382,142 @@ function eventMatchesRegionalScope(
   return distKm !== null && distKm <= maxKm;
 }
 
+const FALLBACK_CITY_COUNTRY: Readonly<Record<string, string>> = {
+  hannover: 'DE',
+  hildesheim: 'DE',
+  braunschweig: 'DE',
+  garbsen: 'DE',
+  hameln: 'DE',
+  hamburg: 'DE',
+  berlin: 'DE',
+  muenchen: 'DE',
+  koeln: 'DE',
+  frankfurt: 'DE',
+  stuttgart: 'DE',
+  duesseldorf: 'DE',
+  dresden: 'DE',
+  leipzig: 'DE',
+  wien: 'AT',
+  graz: 'AT',
+  zuerich: 'CH',
+  basel: 'CH',
+  bern: 'CH',
+  genf: 'CH',
+  paris: 'FR',
+  lyon: 'FR',
+  london: 'GB',
+  amsterdam: 'NL',
+  bruessel: 'BE',
+  stockholm: 'SE',
+  oslo: 'NO',
+  helsinki: 'FI',
+  madrid: 'ES',
+  barcelona: 'ES',
+  rom: 'IT',
+  mailand: 'IT',
+  warschau: 'PL',
+  budapest: 'HU',
+  sydney: 'AU',
+  melbourne: 'AU',
+  austin: 'US',
+  boston: 'US',
+  seattle: 'US',
+  toronto: 'CA',
+  vancouver: 'CA',
+};
+
+function normalizeIso2(code: string | null | undefined): string | null {
+  const cc = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return null;
+  return cc === 'UK' ? 'GB' : cc;
+}
+
+/**
+ * Leitet den ISO-2-Ländercode (UK → GB) des gewählten Standorts (`homeCity`) ab.
+ * Bevorzugt echte Event-Einträge (Match auf `region` oder `ort`) und nutzt eine kleine Fallback-Tabelle.
+ */
+export function resolveHomeCityCountryCode(
+  homeCity: string,
+  events?: readonly (Pick<WcsEvent, 'countryCode'> &
+    Partial<Pick<WcsEvent, 'region' | 'regionLabel' | 'ort'>>)[],
+): string | null {
+  const normalizedHome = normalizeKey(homeCity || '');
+  if (!normalizedHome) return null;
+
+  if (events) {
+    for (const ev of events) {
+      const regionKey = ev.region ? normalizeKey(ev.region) : '';
+      const ortKey = ev.ort ? normalizeKey(ev.ort) : '';
+      if (regionKey === normalizedHome || ortKey === normalizedHome) {
+        const resolved = normalizeIso2(resolveEventCountryCode(ev));
+        if (resolved) return resolved;
+      }
+    }
+  }
+
+  return FALLBACK_CITY_COUNTRY[normalizedHome] ?? null;
+}
+
+function eventMatchesProOrWsdcScope(
+  ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'distanceKm' | 'countryCode'> &
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort'>>,
+  scope: PlannerProScope | PlannerWsdcScope,
+  homeCity: string,
+  resolvedCoords: readonly [number, number],
+  normalizedHome: string,
+  homeCountryCode: string | null,
+): boolean {
+  if (scope === 'off') return false;
+  if (scope === 'region') {
+    const distKm = getEventDistanceFromHomeKm(ev, homeCity, resolvedCoords, normalizedHome);
+    return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
+  }
+  if (scope === 'country') {
+    if (!homeCountryCode) return false;
+    return normalizeIso2(resolveEventCountryCode(ev)) === homeCountryCode;
+  }
+  if (scope === 'continent') {
+    const homeContinent = resolveContinentCode(homeCountryCode);
+    if (!homeContinent) return false;
+    return resolveContinentCode(resolveEventCountryCode(ev)) === homeContinent;
+  }
+  return eventMatchesWsdcRegion(ev, scope);
+}
+
 export function eventMatchesPlannerSources(
   ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'distanceKm' | 'countryCode'> &
     Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort'>>,
   state: Pick<PlannerFilterState, 'homeCity' | 'regionalScope' | 'proScope' | 'wsdcScope'>,
   homeCoords?: readonly [number, number],
   normalizedHomeOverride?: string,
+  homeCountryCodeOverride?: string | null,
 ): boolean {
   const resolvedCoords = homeCoords ?? resolveHomeCityCoords(state.homeCity);
   const normalizedHome = normalizedHomeOverride ?? normalizeKey(state.homeCity || 'hannover');
+  const resolvedHomeCountry =
+    homeCountryCodeOverride !== undefined
+      ? homeCountryCodeOverride
+      : resolveHomeCityCountryCode(state.homeCity);
 
   if (ev.wsdc) {
-    if (state.wsdcScope === 'off') return false;
-    if (state.wsdcScope === 'region') {
-      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords, normalizedHome);
-      return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
-    }
-    return eventMatchesWsdcRegion(ev, state.wsdcScope);
+    return eventMatchesProOrWsdcScope(
+      ev,
+      state.wsdcScope,
+      state.homeCity,
+      resolvedCoords,
+      normalizedHome,
+      resolvedHomeCountry,
+    );
   }
   if (isProEvent(ev)) {
-    if (state.proScope === 'off') return false;
-    if (state.proScope === 'region') {
-      const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords, normalizedHome);
-      return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
-    }
-    return eventMatchesWsdcRegion(ev, state.proScope);
+    return eventMatchesProOrWsdcScope(
+      ev,
+      state.proScope,
+      state.homeCity,
+      resolvedCoords,
+      normalizedHome,
+      resolvedHomeCountry,
+    );
   }
   return eventMatchesRegionalScope(ev, state.regionalScope, state.homeCity, resolvedCoords, normalizedHome);
 }
@@ -488,9 +600,10 @@ export function filterPlannerEvents(
   const ignoreDate = options?.ignoreDate ?? false;
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   return events.filter((ev) => {
-    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) return false;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) return false;
     if (!eventMatchesCategoriesForPlanner(ev, state.categories)) return false;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) return false;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) return false;
@@ -515,10 +628,11 @@ export function getPlannerCountryOptions(
 ): PlannerCityOption[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   const map = new Map<string, PlannerCityOption>();
   for (const ev of events) {
-    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) continue;
     if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
     if (state.club !== 'all' && ev.veranstalter !== state.club) continue;
@@ -549,10 +663,11 @@ export function getPlannerCityOptions(
 ): PlannerCityOption[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const homeKey = normalizeKey(state.homeCity || 'hannover');
+  const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   const map = new Map<string, PlannerCityOption>();
   for (const ev of events) {
-    if (!eventMatchesPlannerSources(ev, state, homeCoords, homeKey)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, homeKey, homeCountryCode)) continue;
     if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, homeKey)) continue;
@@ -589,11 +704,12 @@ export function getPlannerClubOptions(
 ): string[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   const set = new Set<string>();
   for (const ev of events) {
     if (!ev.veranstalter) continue;
-    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) continue;
     if (!eventMatchesCategoriesForPlanner(ev, state.categories)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
@@ -614,6 +730,7 @@ export function getPlannerCategoryCounts(
 ): PlannerCategoryCounts {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
   const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   let all = 0;
   let noKurs = 0;
@@ -624,7 +741,7 @@ export function getPlannerCategoryCounts(
 
   for (const ev of events) {
     if (ev.wsdc || isProEvent(ev)) continue;
-    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome)) continue;
+    if (!eventMatchesPlannerSources(ev, state, homeCoords, normalizedHome, homeCountryCode)) continue;
     if (state.country !== 'all' && getEventCountryKey(ev) !== state.country) continue;
     if (state.city !== 'all' && getEventCityKey(ev) !== state.city) continue;
     if (!eventMatchesGlobalRadius(ev, state.maxRadius, state.homeCity, homeCoords, normalizedHome)) continue;
@@ -704,7 +821,9 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
   const wsdcRegion: FilterState['wsdcRegion'] =
     state.wsdcScope === 'dach' || state.wsdcScope === 'eu' || state.wsdcScope === 'all'
       ? state.wsdcScope
-      : 'de';
+      : state.wsdcScope === 'country' || state.wsdcScope === 'continent'
+        ? 'all'
+        : 'de';
   const regionalRadius = getRegionalScopeMaxKm(state.regionalScope);
   const maxRadius = state.maxRadius !== null ? state.maxRadius : regionalRadius;
 
@@ -789,8 +908,10 @@ export function readPlannerFilterFromSearch(
     proScope = 'off';
   } else if (
     rawPro === 'region' ||
+    rawPro === 'country' ||
     rawPro === 'de' ||
     rawPro === 'dach' ||
+    rawPro === 'continent' ||
     rawPro === 'eu' ||
     rawPro === 'all'
   ) {
@@ -808,8 +929,10 @@ export function readPlannerFilterFromSearch(
   if (
     rawWsdc === 'off' ||
     rawWsdc === 'region' ||
+    rawWsdc === 'country' ||
     rawWsdc === 'de' ||
     rawWsdc === 'dach' ||
+    rawWsdc === 'continent' ||
     rawWsdc === 'eu' ||
     rawWsdc === 'all'
   ) {

@@ -333,6 +333,54 @@ export function isEuropeanCountryCode(countryCode: string): boolean {
   return EUROPEAN_COUNTRY_CODES.has(cc);
 }
 
+export type ContinentCode = 'eu' | 'na' | 'sa' | 'oc' | 'as' | 'af';
+
+const NORTH_AMERICA_COUNTRY_CODES = new Set([
+  'US', 'CA', 'MX', 'CR', 'PA', 'GT', 'BZ', 'SV', 'HN', 'NI', 'CU', 'DO', 'HT', 'JM', 'PR', 'BS', 'BB', 'TT',
+]);
+
+const SOUTH_AMERICA_COUNTRY_CODES = new Set([
+  'BR', 'AR', 'CL', 'CO', 'PE', 'UY', 'PY', 'BO', 'EC', 'VE', 'GY', 'SR',
+]);
+
+const OCEANIA_COUNTRY_CODES = new Set([
+  'AU', 'NZ', 'FJ', 'PG', 'WS', 'TO', 'VU',
+]);
+
+const ASIA_COUNTRY_CODES = new Set([
+  'JP', 'KR', 'CN', 'TW', 'HK', 'MO', 'SG', 'TH', 'VN', 'MY', 'ID', 'PH', 'IN', 'PK', 'BD', 'LK',
+  'IL', 'AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'JO', 'LB', 'TR', 'KZ', 'UZ', 'GE', 'AM', 'AZ', 'RU',
+]);
+
+const AFRICA_COUNTRY_CODES = new Set([
+  'ZA', 'EG', 'MA', 'TN', 'DZ', 'KE', 'NG', 'GH', 'ET', 'TZ', 'UG', 'SN', 'CI', 'CM', 'AO', 'MZ', 'NA', 'BW', 'MU', 'RE',
+]);
+
+export function resolveContinentCode(countryCode: string | null | undefined): ContinentCode | null {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  if (!cc) return null;
+  if (EUROPEAN_COUNTRY_CODES.has(cc)) return 'eu';
+  if (NORTH_AMERICA_COUNTRY_CODES.has(cc)) return 'na';
+  if (SOUTH_AMERICA_COUNTRY_CODES.has(cc)) return 'sa';
+  if (OCEANIA_COUNTRY_CODES.has(cc)) return 'oc';
+  if (ASIA_COUNTRY_CODES.has(cc)) return 'as';
+  if (AFRICA_COUNTRY_CODES.has(cc)) return 'af';
+  return null;
+}
+
+const CONTINENT_LABELS: Record<ContinentCode, { de: string; en: string }> = {
+  eu: { de: 'Europa', en: 'Europe' },
+  na: { de: 'Nordamerika', en: 'North America' },
+  sa: { de: 'Südamerika', en: 'South America' },
+  oc: { de: 'Ozeanien', en: 'Oceania' },
+  as: { de: 'Asien', en: 'Asia' },
+  af: { de: 'Afrika', en: 'Africa' },
+};
+
+export function getContinentLabel(continent: ContinentCode, locale: 'de' | 'en' = 'de'): string {
+  return CONTINENT_LABELS[continent][locale];
+}
+
 export function detectEventCountryCode(
   regionKey: string,
   regionLabel: string,

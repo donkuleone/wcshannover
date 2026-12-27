@@ -355,9 +355,13 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('[data-planner-pro="dach"]')).toHaveCount(0);
     await expect(page.locator('[data-planner-wsdc="de"]')).toHaveCount(0);
     await expect(page.locator('[data-planner-wsdc="dach"]')).toHaveCount(0);
+    await expect(page.locator('[data-planner-pro="country"]')).toBeVisible();
+    await expect(page.locator('[data-planner-pro="continent"]')).toBeVisible();
+    await expect(page.locator('[data-planner-wsdc="country"]')).toBeVisible();
+    await expect(page.locator('[data-planner-wsdc="continent"]')).toBeVisible();
     await page.locator('[data-planner-regional="region"]').click();
-    await page.locator('[data-planner-pro="eu"]').click();
-    await page.locator('[data-planner-wsdc="eu"]').click();
+    await page.locator('[data-planner-pro="continent"]').click();
+    await page.locator('[data-planner-wsdc="continent"]').click();
 
     if (isMobile) {
       await page.locator('#mobile-tab-map').click();
@@ -375,8 +379,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     await page.goto('/planner/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-planner-regional="region"]').click();
-    await page.locator('[data-planner-pro="eu"]').click();
-    await page.locator('[data-planner-wsdc="eu"]').click();
+    await page.locator('[data-planner-pro="continent"]').click();
+    await page.locator('[data-planner-wsdc="continent"]').click();
     await page.locator('#planner-tab-map').click();
     await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
       timeout: 10_000,
@@ -386,8 +390,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await page.locator('[data-planner-wsdc="all"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
 
-    // Option B: Parties category must keep active Pro & WSDC (e.g. WSDC = EU) bubbles visible
-    await page.locator('[data-planner-wsdc="eu"]').click();
+    // Option B: Parties category must keep active Pro & WSDC (e.g. WSDC = continent) bubbles visible
+    await page.locator('[data-planner-wsdc="continent"]').click();
     await page.locator('[data-planner-category="party"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
   });

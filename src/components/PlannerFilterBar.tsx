@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
-import { calculateHaversineKm } from '../lib/geo.ts';
-import { getCurrentLocale, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
+import { calculateHaversineKm, getContinentLabel, resolveContinentCode } from '../lib/geo.ts';
+import { getCountryName, getCurrentLocale, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
 import {
   arePlannerCategoriesEqual,
   getPlannerCategoryCounts,
@@ -11,6 +11,7 @@ import {
   getPlannerCountryOptions,
   getPlannerHomeCityOptions,
   isNoKursCategories,
+  resolveHomeCityCountryCode,
   togglePlannerCategory,
   type PlannerCategory,
   type PlannerFilterState,
@@ -160,6 +161,69 @@ export function PlannerFilterBar({
     [events, state],
   );
   const homeCityOptions = useMemo(() => getPlannerHomeCityOptions(events), [events]);
+  const homeCountryCode = useMemo(
+    () => resolveHomeCityCountryCode(state.homeCity, events),
+    [state.homeCity, events],
+  );
+  const homeContinent = useMemo(
+    () => resolveContinentCode(homeCountryCode),
+    [homeCountryCode],
+  );
+  const buildDynamicScopeOptions = <T extends PlannerProScope | PlannerWsdcScope>(
+    kind: 'pro' | 'wsdc',
+  ): ReadonlyArray<{ value: T; label: string; title?: string }> => {
+    const items: Array<{ value: T; label: string; title?: string }> = [
+      { value: 'off' as T, label: t(`filter.${kind}.off`, locale) },
+      { value: 'region' as T, label: t(`filter.${kind}.region`, locale) },
+    ];
+    if (homeCountryCode) {
+      const countryLabel =
+        homeCountryCode === 'GB'
+          ? locale === 'en'
+            ? 'United Kingdom'
+            : 'Großbritannien'
+          : getCountryName(homeCountryCode, locale) || homeCountryCode;
+      items.push({
+        value: 'country' as T,
+        label: homeCountryCode,
+        title:
+          locale === 'en'
+            ? `Only events in ${countryLabel}`
+            : `Nur Events in ${countryLabel}`,
+      });
+    }
+    if (homeContinent) {
+      const contLabel = getContinentLabel(homeContinent, locale);
+      items.push({
+        value: 'continent' as T,
+        label: contLabel,
+        title:
+          locale === 'en'
+            ? `Events in ${contLabel}`
+            : `Events in ${contLabel}`,
+      });
+    }
+    items.push({ value: 'all' as T, label: t(`filter.${kind}.all`, locale) });
+    return items;
+  };
+  const proScopeOptions = useMemo<
+    ReadonlyArray<{ value: PlannerProScope; label: string; title?: string }>
+  >(
+    () =>
+      ACTIVE_BRAND.id === 'sugarpush'
+        ? buildDynamicScopeOptions<PlannerProScope>('pro')
+        : PRO_SCOPES.map((opt) => ({ value: opt.value, label: t(opt.labelKey, locale) })),
+    [homeCountryCode, homeContinent, locale],
+  );
+  const wsdcScopeOptions = useMemo<
+    ReadonlyArray<{ value: PlannerWsdcScope; label: string; title?: string }>
+  >(
+    () =>
+      ACTIVE_BRAND.id === 'sugarpush'
+        ? buildDynamicScopeOptions<PlannerWsdcScope>('wsdc')
+        : WSDC_SCOPES.map((opt) => ({ value: opt.value, label: t(opt.labelKey, locale) })),
+    [homeCountryCode, homeContinent, locale],
+  );
   const countryOptions = useMemo(
     () => getPlannerCountryOptions(events, state, locale),
     [events, state, locale],
@@ -477,7 +541,7 @@ export function PlannerFilterBar({
             }
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            {PRO_SCOPES.map((opt) => {
+            {proScopeOptions.map((opt) => {
               const active = state.proScope === opt.value;
               return (
                 <button
@@ -485,6 +549,7 @@ export function PlannerFilterBar({
                   type="button"
                   data-planner-pro={opt.value}
                   aria-pressed={active}
+                  title={opt.title}
                   onClick={() => {
                     onUpdateState({ proScope: opt.value });
                     trackUmamiEvent('Planer: Pro-Events', { bereich: opt.value });
@@ -497,14 +562,14 @@ export function PlannerFilterBar({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
-                  {t(opt.labelKey, locale)}
+                  {opt.label}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* WSDC Aus / Region / DE / DACH / Europa */}
+        {/* WSDC Aus / Region / Land+Kontinent (Sugar Push) bzw. DE/DACH/Europa (Hannover) / Alle */}
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-violet-700 dark:text-violet-300">
             ★ {t('filter.wsdcLabel', locale)}
@@ -519,7 +584,7 @@ export function PlannerFilterBar({
             }
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            {WSDC_SCOPES.map((opt) => {
+            {wsdcScopeOptions.map((opt) => {
               const active = state.wsdcScope === opt.value;
               return (
                 <button
@@ -527,6 +592,7 @@ export function PlannerFilterBar({
                   type="button"
                   data-planner-wsdc={opt.value}
                   aria-pressed={active}
+                  title={opt.title}
                   onClick={() => {
                     onUpdateState({ wsdcScope: opt.value });
                     trackUmamiEvent('Planer: WSDC', { bereich: opt.value });
@@ -539,7 +605,7 @@ export function PlannerFilterBar({
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
-                  {t(opt.labelKey, locale)}
+                  {opt.label}
                 </button>
               );
             })}

@@ -169,8 +169,10 @@ export function describeDynamicFeed(
   if (state.wsdcScope !== 'off') {
     const wsdcMap: Record<Exclude<typeof state.wsdcScope, 'off'>, string> = {
       region: locale === 'en' ? 'WSDC nearby' : 'WSDC Region',
+      country: locale === 'en' ? 'WSDC country' : 'WSDC Land',
       de: 'WSDC DE',
       dach: 'WSDC DACH',
+      continent: locale === 'en' ? 'WSDC continent' : 'WSDC Kontinent',
       eu: locale === 'en' ? 'WSDC Europe' : 'WSDC Europa',
       all: locale === 'en' ? 'WSDC Worldwide' : 'WSDC weltweit',
     };
@@ -178,15 +180,16 @@ export function describeDynamicFeed(
   }
 
   if (state.proScope !== 'off') {
-    parts.push(
-      state.proScope === 'de'
-        ? locale === 'en'
-          ? 'Pro events (DE)'
-          : 'Pro-Events (DE)'
-        : locale === 'en'
-          ? 'Pro nearby'
-          : 'Pro Region',
-    );
+    const proMap: Record<Exclude<typeof state.proScope, 'off'>, string> = {
+      region: locale === 'en' ? 'Pro nearby' : 'Pro Region',
+      country: locale === 'en' ? 'Pro country' : 'Pro Land',
+      de: locale === 'en' ? 'Pro events (DE)' : 'Pro-Events (DE)',
+      dach: 'Pro DACH',
+      continent: locale === 'en' ? 'Pro continent' : 'Pro Kontinent',
+      eu: locale === 'en' ? 'Pro Europe' : 'Pro Europa',
+      all: locale === 'en' ? 'Pro Worldwide' : 'Pro weltweit',
+    };
+    parts.push(proMap[state.proScope]);
   }
 
   if (state.categories.length > 0 && !isNoKursCategories(state.categories)) {

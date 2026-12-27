@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T02:12:32.421Z",
+  "updatedAt": "2026-12-27T04:06:33.233Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2021,7 +2021,7 @@
     {
       "date": "2026-12-27",
       "totals": {
-        "total": 935,
+        "total": 936,
         "socials": 486,
         "openWorkshopParties": 20,
         "socialsTotal": 506,
@@ -2030,7 +2030,7 @@
         "festivals": 33,
         "sonstiges": 2,
         "proEvents": 61,
-        "wsdcEvents": 168,
+        "wsdcEvents": 169,
         "recurring": 285
       },
       "scopes": {
@@ -2038,11 +2038,11 @@
         "overregionalDe": 230,
         "dach": 502,
         "europe": 842,
-        "globalNonEurope": 93
+        "globalNonEurope": 94
       },
       "coverage": {
         "countries": 34,
-        "cities": 284,
+        "cities": 285,
         "euWithSocials": 24,
         "euNoSocials": 0,
         "euLowSocials": 5,
@@ -2185,7 +2185,7 @@
           3
         ],
         "US": [
-          70,
+          71,
           0
         ],
         "ZA": [

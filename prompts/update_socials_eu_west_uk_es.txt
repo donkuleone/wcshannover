@@ -6,7 +6,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
 * **Länder:** Vereinigtes Königreich (`GB`), Irland (`IE`), Spanien (`ES`), Portugal (`PT`).
 * **Schwerpunkt-Städte:** London, Manchester, Bristol, Birmingham, Leeds, Edinburgh, Glasgow, Cambridge, Oxford, Dublin, Cork, Madrid, Barcelona, Valencia, Sevilla, Málaga, Bilbao, Lissabon, Porto.
 
-## Fokus dieses Laufs (ausschließlich offene WCS-Partys, Socials & Practice-Abende)
+## Fokus dieses Laufs (offene WCS-Partys, Socials, Practice-Abende & substanzielle Non-Pro-Workshops)
 1. **Bekannte Veranstalter aus `Events` live prüfen (Priorität 1):**
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen im Cluster `EU-West-UK-ES` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
@@ -27,7 +27,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).
 
 ## Bewusst NICHT Teil dieses Laufs
-* **Keine** regulären Wochenkurse, Kursstarts oder reine Anfänger-Workshops aufnehmen (nur offene Socials/Partys; ein kurzer Vor-Party-Taster gehört als Info in die Party-Beschreibung).
+* **Keine** regulären Wochenkurse, Kursstarts oder kurzen Vor-Party-Taster (< 2 h → gehören als Info in die Party-Beschreibung). **Ausnahme (erwünscht):** substanzielle offene **Non-Pro-Workshops** (`kategorie = workshop`, `wsdc = false`, `pro = false`, ID `<land>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`, **≥ 2–3 h** Tages-/Themen-Workshop, *Beginners Day* oder Community-Weekender) auf denselben live geprüften Veranstalterseiten.
 * **Keine** WSDC-Festivals (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
 * **Keine** Socials anderer Cluster (`DE`, `AT`, `CH`, `NL`, `EU-West-FR-BE`, `EU-Nord`, `EU-Ost`, `EU-Sued`).
 

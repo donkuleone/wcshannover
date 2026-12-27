@@ -749,3 +749,4 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     2. **Weltkarte als „Länder-Sprungbrett“:** Im Länder-/Cluster-Popup auf `WorldMapPage.tsx` ein Link *„Alle Events in diesem Land →“* direkt zu `/planer/?reg=all&pro=all&wsdc=all&country=IT`.
     3. **Länder-Sprung aus der Freitextsuche:** Tippt jemand z. B. `Italien` / `Italy` ins Suchfeld, erscheint über den Treffern ein dezenter Chip *„Gesamtangebot in Italien anzeigen (n Events)“*.
     4. **Länder-Übersichtsseiten als eigene Einstiegspunkte (SEO + Navigation):** Bestehende WSDC-Länder-Landingpages (`sugarpush.dance`) perspektivisch um eine kompakte Länder-Übersicht ergänzen.
+  * **Favorisierte Richtung *(27.12.2026)*:** Eine **Kombination aus Option 1 und Option 3** wirkt besonders stimmig (immer vollständiges Länder-Dropdown mit Auto-Ausweitung + dezenter Direkt-Chip bei Ländernamen in der Freitextsuche).

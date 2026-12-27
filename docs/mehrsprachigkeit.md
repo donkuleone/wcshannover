@@ -306,3 +306,8 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
   2. **Frankreich (`FR`, inkl. Romandie & Wallonie/Brüssel):** Danach denselben Kurs-Ausbau analog durchführen (`prompts/update_courses_fr.txt`, `source = courses_fr`, Rotation `FR-Nord-Paris-BE` / `FR-Südost-CH` / `FR-Südwest-Mitte`).
 * **Sprachregel (verbindlich):** Neue Kurse in Polen und Frankreich werden **ausschließlich** in **Englisch (`en`) + ihrer Landessprache (`source_lang = 'pl'` bzw. `'fr'`)** gepflegt – **keine** Übersetzung ins Deutsche (`de`).
 * **Ergebnis:** Polen und Frankreich sind danach jeweils vollständig mit WSDC, Pro, Socials **und** Kursen auf `sugarpush.dance/pl/` bzw. `/fr/` abgebildet.
+
+### 11.11 Folge-Konzept: Sugar-Push-Hero & sprachabhängiger Startfilter (27.12.2026)
+* Da das geerbte Hannover-Highlights-Karussell auf `sugarpush.dance` (`/`, `/fr/`, `/pl/`) vier Brüche erzeugt (u. a. pauschales `WSDC Europe`, `berlin`-Default-Filter in `src/lib/plannerFilter.ts`, versteckte Kurse), liegt ein eigenes Living Design Document mit vier Alternativkonzepten (`A`–`D`), EN/FR/PL-Differenzierung, Vergleichsmatrix und offenen Entscheidungen (`HERO-E1`–`HERO-E6`) unter [`docs/sugarpush-hero-redesign.md`](./sugarpush-hero-redesign.md).
+* Interaktive HTML-Mockups zum direkten Vergleichen (EN / FR / PL, Desktop / Mobil 390px, Hell / Dunkel): [`docs/assets/hero-mockups/sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html).
+

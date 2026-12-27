@@ -1,0 +1,232 @@
+# Sugar Push (`sugarpush.dance`) – Design-Dokument: Hero-Redesign & Startfilter (EN / FR / PL)
+
+**Status:** Entwurf / In Diskussion (Living Document)  
+**Stand:** 27.12.2026  
+**Plattform:** `sugarpush.dance` (`/`, `/fr/`, `/pl/`, perspektivisch `/de/`)  
+**Abgrenzung:** `wcs-hannover.de` bleibt **unverändert** beim bewährten lokalen Hannover-Highlights-Karussell.  
+**Interaktive Mockups:** [`docs/assets/hero-mockups/sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) (direkt im Browser öffnen: Konzepte A–D + Ist-Zustand, EN/FR/PL, Desktop/Mobil 390px, Hell/Dunkel)
+
+> **Living-Doc-Zweck:** Dieses Dokument sammelt Diagnose, Datenbasis, Hero-Konzepte, Mockups, Vor-/Nachteile und offene Entscheidungen (`HERO-E1`–`HERO-E6`). Neue Entscheidungen und Iterationen werden hier laufend fortgeschrieben.
+
+---
+
+## 1. Ausgangslage & ehrliche Diagnose (Ist-Zustand)
+
+Das aktuelle Highlights-Karussell in [`src/components/HeroSection.tsx`](../src/components/HeroSection.tsx) stammt historisch aus `wcs-hannover.de`. Dort funktioniert es gut, weil der **Ort feststeht** (*Hannover & Region*) und jede:r sofort wissen will: *„Wo kann ich diese Woche tanzen?“*
+
+Auf `sugarpush.dance` erzeugt dasselbe Muster dagegen **vier konkrete Brüche**:
+
+1. **Unbekannter Standort, falsches Default-Signal:**
+   * Auf `/`, `/fr/` und `/pl/` startet die Box identisch mit **„WSDC Europe“** ([`HeroSection.tsx`](../src/components/HeroSection.tsx), [`src/lib/sugarpushHighlights.ts`](../src/lib/sugarpushHighlights.ts)).
+   * Wer aus Lyon, Paris, Warschau oder Krakau kommt, sieht zuerst fremde WSDC-Festivals – und **kein einziges Signal**, dass wir bereits **280 Angebote im frankophonen Raum** (davon 231 in FR) bzw. **109 Angebote in Polen** führen.
+2. **Doppelung & vertikale Schwere:**
+   * Das Karussell nimmt auf Mobil fast einen kompletten Bildschirm (`68–79 svh`, Sektion `min-h-[calc(100svh-...)]`) ein, zeigt im Grunde dieselben Event-Karten wie direkt darunter in `#veranstaltungen` – nur in einem schmalen 1–2er-Blätterfenster – und schiebt die eigentliche interaktive Liste/Timeline weit nach unten.
+3. **Versteckter Default-Filter-Bug in der Liste darunter:**
+   * In `DEFAULT_PLANNER_FILTER` ([`src/lib/plannerFilter.ts`](../src/lib/plannerFilter.ts)) steht für Sugar Push aktuell pauschal `homeCity: 'berlin'` + `regionalScope: 'local'`.
+   * Erstbesucher:innen ohne `localStorage` auf `/`, `/fr/` oder `/pl/` bekommen unten in der Liste also standardmäßig **Berlin (+15 km)** vorgefiltert.
+4. **Größter lokaler Datenschatz ist standardmäßig unsichtbar:**
+   * In FR (64 %) und PL (69 %) sind **regelmäßige Kurse** der zahlenmäßig größte Teil des Bestands – in der Liste unten sind Kurse aber per Default ausgeblendet (`NO_KURS_CATEGORIES`), damit sie die Event-Timeline nicht fluten. Ohne sichtbaren Einstieg im Hero merken viele Besucher:innen gar nicht, dass diese Kurse existieren.
+
+---
+
+## 2. Datenbasis (Stand 27.12.2026)
+
+Quelle: `public/data/events.json` + `public/data/courses.json` (aktive, nicht abgelaufene Einträge):
+
+| Scope / Seite | Gesamt aktiv | Städte | Kurse (`kurs`) | Socials (`party`) | Workshops | Festivals ges. (davon WSDC) | Pro (ohne WSDC) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Global EN (`/`)** | **1.219** | 35 Länder | 471 | 485 | — | 169 WSDC | 63 |
+| **Frankophoner Raum (`/fr/`)** *(FR + Romandie + Wallonie/Brüssel; davon 231 allein in FR)* | **280** | ~71 | **180** *(64 %)* | **72** | 7 | 19 (**14 WSDC**) | 9 |
+| **Polen (`/pl/`)** | **109** | ~26 | **75** *(69 %)* | **17** | 8 | 5 (**4 WSDC**) | 1 |
+
+*(Für `/de/` auf `sugarpush.dance` gilt dasselbe Prinzip perspektivisch für den DACH-Raum.)*
+
+**Reale Beispiel-Termine (Stand 27.12.2026, auch in den interaktiven Mockups genutzt):**
+* **WSDC Europe:** *New Years Swing Fling* (London, GB, 30.12.–03.01.), *SwingVester* (Wels, AT, 30.12.–04.01.), *Westie Gala* (Stockholm, SE, 31.12.–04.01.), *BudaFest Open WCS* (Budapest, HU, 05.01.–10.01.)
+* **WSDC Global:** *UCWDC Country Dance Worlds* (Dallas, US, 28.12.–03.01.), *Floorplay Swing Vacation* (Orlando, US, 30.12.–03.01.), *Spotlight New Year's* (Nashville, US, 30.12.–03.01.)
+* **FR:** *Soirée West New Year Swing* (Bordeaux, 31.12.), *West 2Move – 100% WCS* (Viry-Châtillon, 31.12.), *Push Ton West* (Toulouse, 02.01.), *New Year Swing – WCS & Shag* (Fabrègues, 02.01.)
+* **PL:** *Crossover Social Party (WCS-Floor)* (Poznań, 27.12.), *West Coast Swing Praktis z Asią i Olo* (Wrocław, 29.12.), *Neonowe preparty · WCS Practice* (Toruń, 30.12.), *Mały Praktis WCS – Poznań Tańczy Westa* (Poznań, 31.12.)
+
+---
+
+## 3. Anfangsfilter-Konzept (ohne Stadt zu raten)
+
+**Grundregel (Prioritätskette):**
+
+`URL-Query-Parameter` **>** `gespeicherter localStorage-Standort` **>** `sprach-/raumbezogener Default`
+
+Statt pauschal `homeCity: 'berlin'` zu setzen, sollte der Default ohne explizite Nutzerwahl **auf Raum-/Sprach-Ebene** starten:
+
+| Seite | Vorgeschlagener Anfangsfilter für `#veranstaltungen` | Begründung |
+| :--- | :--- | :--- |
+| **`/` (EN, Global)** | `WSDC: Alle` · `Pro: Alle` (oder `Europa`) · `Socials: Aus` bis Stadt/`Near me` gewählt wird | Globaler Überblick (232 Top-Events) ohne Berlin-Zwang; prominenter `Pick your city / Near me`-Einstieg direkt im Hero |
+| **`/fr/` (FR)** | **Frankreich & Frankophonie** (`FR` + Romandie + Wallonie/Brüssel), ohne Stadt-Zwang, ohne Kurse (`100` Events + 1-Klick-Toggle auf `180` Kurse) + optional `WSDC Europa` | Füllt Liste & Karte sinnvoll über den gesamten frankophonen Raum, ohne eine Stadt vorzuschreiben |
+| **`/pl/` (PL)** | **Ganz Polen (`PL`)**, ohne Stadt-Zwang, ohne Kurse (`34` Events + 1-Klick-Toggle auf `75` Kurse) + optional `WSDC Europa` | Extrem übersichtlicher Landesüberblick; niemand aus Krakau oder Danzig bekommt Warschau oder Berlin aufgezwungen |
+| **`/de/` (DE, optional analog)** | **DACH-Raum** ohne Stadt-Zwang (+ optional `WSDC Europa`) | Konsistentes Prinzip über alle `sugarpush.dance`-Sprachseiten hinweg |
+
+**Datenhygiene-Hinweis für Stadt-Chips:** Im aktuellen Bestand existieren vereinzelte Schreibvarianten doppelt (z. B. `Nantes`/`nantes`, `Poznań`/`poznan`, `Liège`/`liege`). Beim Erzeugen der Top-Städte-Chips müssen Städte über `normalizeKey()` sauber dedupliziert werden, damit jede Stadt genau einmal erscheint.
+
+---
+
+## 4. Die vier Hero-Konzepte (A–D) + Ist-Zustand
+
+Alle vier Konzepte lassen `wcs-hannover.de` unberührt und ersetzen ausschließlich den Sugar-Push-Hero durch **eine gemeinsame, sprach-parametrisierte Komponente**. Zum direkten Ausprobieren: [`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html).
+
+### Konzept A: „Command Center“ – Live-Zahlen + Sofort-Einstieg *(aktuelle Empfehlung)*
+
+Das Event-Karussell entfällt komplett. Stattdessen zeigt der Hero eine kompakte Such-/Orientierungsbox mit klickbaren Live-Zahlen und Top-Städten bzw. Regionen.
+
+```text
+[Logo]  Sugar Push – You are West Coast Swing
+        Claim + kurzer 1-Zeiler
+
+┌──────────────────────────────────────────────────────────────────────┐
+│  [ Stadt oder Land suchen… ]                  [ In meiner Nähe ]     │
+│  Quick-Städte (FR/PL): Toute la zone FR · Paris · Lyon · Nantes · … │
+├──────────────────┬──────────────────┬──────────────────┬─────────────┤
+│  180 Cours       │  72 Socials      │  14 WSDC & 9 Pro │  169 WSDC   │
+│  in 71 Städten → │  FR, CH & BE →   │  Zone FR →       │  Weltweit →  │
+└──────────────────┴──────────────────┴──────────────────┴─────────────┘
+```
+
+* **Differenzierung:**
+  * **EN (`/`):** Globale KPI-Kacheln (`169 WSDC Festivals` · `63 Pro Events` · `485 Socials` · `471 Regular Classes`). Quick-Hubs statt Städten: `Worldwide (1,219)`, `Europe`, `North America`, `World Map ↗`.
+  * **FR (`/fr/`):** `180 Cours` · `72 Socials` · `14 WSDC & 9 Pro` · `169 WSDC Monde`. Quick-Städte: `Toute la zone FR`, `Paris`, `Lyon`, `Nantes`, `Lille`, `Rennes`, `Genève`, `Bruxelles`.
+  * **PL (`/pl/`):** `75 Kursów` · `17 Socials` · `8 Warsztatów (+1 Pro)` · `4 WSDC w PL`. Quick-Städte: `Cała Polska`, `Warszawa`, `Kraków`, `Wrocław`, `Trójmiasto`, `Poznań`, `Łódź`.
+* **Interaktion:** Jeder Klick auf eine Zahlen-Kachel oder Stadt-Pill stellt den Filter in `#veranstaltungen` live um (z. B. Klick auf `75 Kursów` → Kategorie `Kurse` + `PL`) und scrollt sanft zur Liste.
+* **Vorteile:**
+  * Keine Doppelung mehr zur Event-Liste direkt darunter – die Kalender-/Karten-Ansicht rückt spürbar nach oben.
+  * Macht den größten lokalen Bestand endlich sichtbar (180 FR-Kurse / 75 PL-Kurse nur 1 Klick entfernt).
+  * Löst das Problem des unbekannten Standorts spielerisch über Suchfeld, `In meiner Nähe` und Stadt-/Region-Pills.
+  * Klares, ruhiges Produkt-Design mit internationaler Wirkung.
+* **Nachteile:**
+  * Im ersten Bildschirm stehen noch keine konkreten Event-Titel (Zahlen & Städte statt *„French Open 2027“*).
+  * Erfordert eine kleine Such-/Städte-Auswahl-Logik sowie die Normalisierung doppelter Städtenamen.
+
+---
+
+### Konzept B: „4 Türen“ – Aufgabenorientierte Intent-Karten
+
+Vier prägnante Karten (2×2 auf Desktop, 1-spaltig auf Mobil) ersetzen Button-Reihe und Karussell.
+
+* **EN (`/`, global):**
+  1. *WSDC & Global Festivals* (`169 WSDC · 63 Pro events`)
+  2. *Socials & Classes Nearby* (`956 socials & classes · 35 countries`)
+  3. *Pro & Teacher Radar* → `/pros/`
+  4. *Tickets & Partner Swap* → `/swap/`
+* **FR (`/fr/`) & PL (`/pl/`, lokal gedreht):**
+  1. *Soirées & Socials* / *Socials i warsztaty*
+  2. *Cours réguliers* / *Kursy regularne* (macht die 180 / 75 Kurse prominent sichtbar!)
+  3. *Festivals WSDC & Pro*
+  4. *Billets & Partenaires* / *Bilety i partnerzy*
+* **Vorteile:**
+  * Kommuniziert das gesamte Ökosystem von Sugar Push (Kalender, Kurse, Pro-Radar, faire Pinnwand) auf einen Blick.
+  * Räumt die überladene Hero-Button-Leiste auf (`BPM Counter`, `Zufallssong`, `Kalender-Abo`, `Weltkarte` wandern in eine dezente Utility-Zeile).
+  * Sehr einsteigerfreundlich für Erstbesucher:innen.
+* **Nachteile:**
+  * Weniger direkter Stadt-Einstieg als Konzept A (1 Klick mehr für gezielte Stadtsuche).
+  * Auf EN global kein sofortiger Regionen-Umschalter im Hero.
+
+---
+
+### Konzept C: „Schlanker Live-Puls“ (Hybrid: Live-Stats + 3-Zeilen-Vorschau)
+
+Der Mittelweg: Links kompakte Live-Stat-Pills & Städte, rechts eine ultrakompakte **3-Zeilen-„Next Up“-Liste** (nur Datum · Titel · Stadt · Badge, ohne langen Beschreibungstext oder Google-Maps-Buttons im Hero).
+
+```text
+Links (60%):                             Rechts (40%):
+[Logo] Sugar Push                        ┌─ NÄCHSTE TERMINE (Tabs) ─────────────┐
+Claim & 1-Zeiler                         │ [Polska (34)] [WSDC Europa] [Nähe]   │
+                                         │                                      │
+[75 Kursów] [17 Socials] [8 Warsztatów]  │ 27 gru  Crossover Social · Poznań    │
+[4 WSDC w PL]                            │ 29 gru  WCS Praktis · Wrocław        │
+                                         │ 30 gru  Neonowe preparty · Toruń     │
+Städte: Cała Polska · Warszawa · …       │ Przeglądaj wydarzenia (34) ↓         │
+                                         └──────────────────────────────────────┘
+```
+
+* **Differenzierung:** Default-Tab ist sprachabhängig (**EN:** `WSDC Europe`, **FR:** `Zone FR (100)`, **PL:** `Polska (34)`). Sobald ein Standort geteilt wird, schaltet das Panel nahtlos auf `In meiner Nähe` um.
+* **Vorteile:**
+  * Verbindet Zahlen/Relevanz mit echtem *„Hier ist wirklich was los!“*-Gefühl durch echte Termine.
+  * Zeigt auf `/fr/` und `/pl/` oben endlich sofort französische bzw. polnische Events.
+* **Nachteile:**
+  * Höhere visuelle Dichte als Konzept A oder D, vor allem auf schmalen Smartphones (~390 px).
+  * Geringe Rest-Doppelung zur Liste darunter (3 Termine erscheinen zweimal).
+
+---
+
+### Konzept D: „Ultra-Kompakt“ (Utility-First)
+
+Kein `min-h-[100svh]`-Hero mehr, sondern nur ein schlankes Kopfband (~235 px Desktop / ~310 px Mobil): Logo + Claim + kompakte Tool-Buttons, darunter eine einzelne Zeile mit `In meiner Nähe`, klickbaren Live-Zahlen-Pills und Top-Städten. Direkt darunter beginnen Filter, Karte und Liste **noch im ersten Viewport**.
+
+* **Vorteile:**
+  * Schnellster Weg zum eigentlichen Nutzen – null Scroll-Widerstand auf Desktop und Mobil.
+  * Null Redundanz, geringster Umsetzungs- und Pflegeaufwand.
+* **Nachteile:**
+  * Weniger Marken-Bühne / Storytelling-Wirkung beim allerersten Besuch (dafür gibt es aber `/about/` und die Kurz-Tour).
+  * Auf kleinen Bildschirmen wirkt der Einstieg deutlich nüchterner als Konzept A oder C.
+
+---
+
+### Referenz: Ist-Zustand (Heute)
+
+* **Hero-Höhe:** ~690 px (Desktop) / ~760 px (Mobil, fast voller Bildschirm).
+* **Karussell:** Großes 1–2er-Blätter-Karussell, startet überall mit `WSDC Europe`.
+* **Liste darunter:** Pauschal `Berlin (+15 km)` als Default für alle Erstbesucher:innen.
+* **Kurse:** Im Hero nicht verlinkt, in der Liste per `NO_KURS_CATEGORIES` versteckt.
+
+---
+
+## 5. Direkte Vergleichsmatrix
+
+| Konzept | Hero-Höhe (Desktop / Mobil) | Kurse sichtbar? | Standort-Problem gelöst? | Event-Vorschau im Hero? | Doppelung zur Liste | Aufwand |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **A · Command Center** *(Empf.)* | ~420 px / ~480 px | Ja (prominente Kachel) | Ja (Suche + Pills + Near me) | Nein (erst in Liste) | Keine | Mittel |
+| **B · 4 Türen (Intent)** | ~430 px / ~510 px | Ja (eigene Tür auf FR/PL) | Teilweise (via Tür + Near me) | Nein (erst in Liste) | Keine | Gering–Mittel |
+| **C · Live-Puls (Hybrid)** | ~400 px / ~560 px | Ja (kompakter Stat-Pill) | Ja (Pills + Near-me-Tab) | Ja (3 kompakte Zeilen) | Gering (3 Zeilen) | Mittel |
+| **D · Ultra-Kompakt** | ~235 px / ~310 px | Ja (in Stat-Bar) | Ja (Quick-Bar + Liste sichtbar) | Direkt in der echten Liste | Keine | Gering |
+| **Ist-Zustand (Heute)** | ~690 px / ~760 px | Nein (versteckt) | Nein (Default: Berlin) | Ja (schweres Karussell) | Hoch | — |
+
+---
+
+## 6. Aktuelle Empfehlung (Sweet Spot)
+
+1. **Das volle `min-h-[100svh]`-Blätter-Karussell auf `sugarpush.dance` verabschieden** (auf `wcs-hannover.de` bleibt es unverändert!).
+2. **Konzept A („Command Center“) mit kompakterer Hero-Höhe aus Konzept D** umsetzen – optional ergänzt um eine sehr schlanke **3-Zeilen-„Next Up“-Liste** auf Desktop (aus Konzept C), falls wir echte Event-Titel im ersten Blick wollen.
+3. **Zwingend gekoppelt mit dem Startfilter-Fix in [`src/lib/plannerFilter.ts`](../src/lib/plannerFilter.ts):**
+   * Kein pauschales `berlin` mehr auf Sugar Push!
+   * `/` → Global (WSDC + Pro), `/fr/` → FR + Romandie + Wallonie/Brüssel, `/pl/` → Ganz Polen (jeweils mit 1-Klick-Einstieg für die Kurse).
+4. **Doppelte Stadtnamen beim Bauen der Quick-Chips über `normalizeKey()` deduplizieren.**
+
+---
+
+## 7. Technische Leitplanken & Invarianten (`GEMINI.md`)
+
+Bei der späteren Implementierung unbedingt beachten:
+
+* **Einheitliche Komponente:** Eine einzige, sprach- und datenparametrisierte Sugar-Push-Hero-Komponente (kein 3-fach-Code für EN/FR/PL). `wcs-hannover.de` bleibt 100 % unverändert.
+* **Keine statischen Hannover-Entfernungen:** Für Ortsnamen ohne Berechnungskontext immer `formatCityDisplayName()` nutzen; Kilometerangaben nur dynamisch bei explizitem Standort via `calculateHaversineKm`.
+* **Markenfarbene Inline-SVGs:** Keine System-Emojis als Icons; alle neuen Icons als Inline-SVG mit `currentColor`.
+* **i18n & Tests:** Alle neuen Texte direkt für DE/EN/FR/PL pflegen (`src/lib/i18n*.ts`); vor dem Commit `npm run test:all` + Sugar-Push-Build prüfen.
+* **SEO & Split-Indexing:** Reine Hero-/Filter-UX-Änderung ändert weder URLs noch `hreflang`, Canonicals oder `sitemap.xml` – bestehendes Split-Indexing bleibt unangetastet.
+* **Analytics:** Neue Klick-Pfade sauber mit Umami-Events versehen (weiterhin doppelt abgesichert gegen Previews/Tests).
+* **Performance & Free-Tier:** Reine clientseitige Aggregation über die bereits geladenen `events.json` / `courses.json` in $O(N)$ – keine zusätzlichen API-Calls oder statischen Dateien.
+
+---
+
+## 8. Offene Entscheidungen & Diskussionsprotokoll
+
+### Offene Entscheidungen (`HERO-E1`–`HERO-E6`)
+
+| ID | Frage | Optionen | Aktueller Vorschlag | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **`HERO-E1`** | Welches Hero-Konzept setzen wir auf `sugarpush.dance` um? | `A` / `B` / `C` / `D` / Hybrid (z. B. A+D oder A+C) | **A + D** (kompaktes Command Center ohne `100svh`) | Offen |
+| **`HERO-E2`** | Wie lauten die Default-Startfilter ohne `localStorage`/URL-Param? | `/`: Global WSDC+Pro vs. alle; `/fr/`: FR+Romandie+Wallonie; `/pl/`: PL; `/de/`: DACH | Raum-/Sprach-Defaults statt `berlin` (siehe §3) | Offen |
+| **`HERO-E3`** | Wie verhält sich der Klick auf die Kurse-Kachel/Pill? | (a) Schaltet Kategorie auf `['kurs']`, (b) schaltet Kurse zusätzlich ein, (c) eigene `/courses/`-Ansicht | **(a)** `['kurs']` im aktiven Raumfilter + sanftes Scrollen | Offen |
+| **`HERO-E4`** | Welche sekundären Tool-Buttons bleiben prominent im Hero? | `Tickets & Partner`, `Pro Radar`, `Kalender-Abo`, `BPM Counter`, `Zufallssong`, `Weltkarte`, `Quick Tour` | Primär `Browse` + `Near me`; restliche kompakt in Utility-Zeile | Offen |
+| **`HERO-E5`** | Wie werden Top-Städte-Chips auf `/fr/` und `/pl/` gewählt? | Statisch kuratiert vs. dynamisch Top-N nach Anzahl (dedupliziert via `normalizeKey()`) | Dynamisch Top-6/7 dedupliziert + „Alle“ | Offen |
+| **`HERO-E6`** | Brauchen wir echte Event-Titel im Hero (Desktop/Mobil)? | Nein (A/D) vs. 3-Zeilen-„Next Up“-Liste (C) | Erst nach Feedback zu den Mockups entscheiden | Offen |
+
+### Diskussions- & Änderungsprotokoll
+
+* **27.12.2026 (Initial):** Erstentwurf angelegt auf Basis der Analyse von `HeroSection.tsx`, `sugarpushHighlights.ts`, `plannerFilter.ts` und dem Live-Datenstand (`events.json` + `courses.json`). Interaktive HTML-Mockups für Konzepte A–D + Ist-Zustand (EN/FR/PL, Desktop/Mobil, Hell/Dunkel) unter [`docs/assets/hero-mockups/sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) versioniert.

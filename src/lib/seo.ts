@@ -174,13 +174,21 @@ export function buildEventSlug(
 }
 
 export function getEventDetailPath(
-  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
-    kategorie?: WcsEvent['kategorie'];
-  },
+  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
+    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm'>>,
   locale: 'de' | 'en' = 'de',
   brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {
   if (!hasEventDetailPage(ev)) return null;
+  const slug = buildEventSlug(ev);
+  if (isNonDachLocalSocial(ev)) {
+    if (brand.id === 'sugarpush') {
+      // Stufe 0: EN-only auf sugarpush.dance (kein totes /de/events/<slug>/)
+      return `/events/${slug}/`;
+    }
+    // Split-Indexing: wcs-hannover.de verweist für ausländische Socials direkt auf sugarpush.dance
+    return `${brand.seo.partnerCanonicalUrl.replace(/\/$/, '')}/events/${slug}/`;
+  }
   const prefix =
     brand.id === 'sugarpush'
       ? locale === 'de'
@@ -189,18 +197,18 @@ export function getEventDetailPath(
       : locale === 'en'
         ? '/en/events/'
         : '/events/';
-  return `${prefix}${buildEventSlug(ev)}/`;
+  return `${prefix}${slug}/`;
 }
 
 export function getEventDetailUrl(
-  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
-    kategorie?: WcsEvent['kategorie'];
-  },
+  ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
+    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm'>>,
   locale: 'de' | 'en' = 'de',
   brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {
   const relPath = getEventDetailPath(ev, locale, brand);
   if (!relPath) return null;
+  if (/^https?:\/\//i.test(relPath)) return relPath;
   return `${brand.canonicalUrl.replace(/\/$/, '')}${relPath}`;
 }
 

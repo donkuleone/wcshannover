@@ -1,9 +1,17 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-26T16:59:42.803Z",
-  "count": 200,
+  "generatedAt": "2026-12-27T02:12:30.537Z",
+  "count": 210,
   "translations": {
+    "de-kurs-aachen-tanzforum-anfaenger-jan27": {
+      "beschreibung": "Seven-week beginner course at Tanzforum Aachen led by Johannes. Teaches the 5 fundamental WCS basics, leading, sense of rhythm, and relaxed social dancing to modern pop and R&B music. No prior experience needed, partner rotation in class. Public transit: Bus lines 1, 11, 21 to stop Liebigstraße or Talbot.",
+      "preis": "76 € (7 sessions, 65 € discounted)"
+    },
+    "de-kurs-aachen-tanzforum-s2-jan27": {
+      "beschreibung": "Nine-week Level 2 intermediate course at Tanzforum Aachen with instructor Klara for all dancers confident with the basic patterns. Focuses on variety of patterns, smooth transitions, slot presence, and musical accents with partner rotation during class. Public transit: Stop Liebigstraße or Aachen-Rothe Erde train station (approx. 15-minute walk).",
+      "preis": "97 € (9 sessions, 82 € discounted)"
+    },
     "de-kurs-augsburg-hepcat-l1": {
       "beschreibung": "Beginner course (Level 1, 8 weekly sessions) at Hep Cat Club Augsburg right by the main station/Helio. Covers the fundamentals and essential basic patterns of West Coast Swing with no prior experience required. Solo registration (with a waitlist for balanced roles) is possible.",
       "preis": "€119 (8 sessions of 60 min.)"
@@ -111,6 +119,14 @@
       "beschreibung": "Assisted practice and social dancing by the TU Darmstadt University Sports Centre (block 11.01.–20.03.2027, course 1261528, language: English). Ideal for consolidating material from the Basics and Continuous courses in a relaxed atmosphere with rotating dance partners.",
       "preis": "See USZ registration"
     },
+    "de-kurs-dortmund-goedde-club": {
+      "beschreibung": "Year-round West Coast Swing club at Tanzstudio Gödde in Dortmund city center, led by Peter Hühner (ADTV specialist dance instructor). For advanced Leaders and Followers, focusing on lead & follow, modern musicality, and pattern execution. Public transit: U-Bahn Stadtgarten (U41, U42, U45, U46, U47, U49), just a few minutes' walk from Südwall.",
+      "preis": "Monthly club membership (beginners 70 € for 6x60 min.)"
+    },
+    "de-kurs-dortmund-pilny-club": {
+      "beschreibung": "Ongoing West Coast Swing club at ADTV Tanzschule Pilny in Dortmund-Lütgendortmund for dancers with at least 10 months of experience. Focuses on lead and follow to modern acoustic and pop music with moderate partner rotation. Taster class available upon request. Public transit: S-Bahn S4 (stop Dortmund-Lütgendortmund) or bus 378/388.",
+      "preis": "121 € / person (taster class 15 € / couple)"
+    },
     "de-kurs-dresden-drrc-anfaenger": {
       "beschreibung": "Compact beginner course in a small group (max. 4–5 couples, usually with two instructors) at 1. Dresdner Rock’n’Roll-Club e.V. Across four 90-minute sessions, Sugar Push, Left Side Pass, Underarm Turn, Hammerlock, and Basic Whip are taught – the ideal introduction to weekly social training.",
       "preis": "€45 per person (4×90 min)"
@@ -126,6 +142,10 @@
     "de-kurs-duesseldorf-dresen-s1": {
       "beschreibung": "Weekly West Coast Swing beginner course (Level 1) at Tanzschule Dresen in Düsseldorf with no prior experience required. The same content is taught across four weekly slots (Mon, Thu, Fri, Sun) – ideal for flexible schedule changes or repeating classes. Registration is also possible without a fixed partner.",
       "preis": "See website"
+    },
+    "de-kurs-duesseldorf-dresen-s1-jan27": {
+      "beschreibung": "Level 1 beginner course at Tanzschule Dresen in Düsseldorf-Pempelfort. Covering WCS fundamentals (Sugar Push, Passes, Whip) with rotating partners across four parallel weekly sessions. The flat-rate pass allows flexible attendance at all sessions. Public transit: U-Bahn Nordstraße (U78, U79) or Tram Sternstraße.",
+      "preis": "54 € / month (flat rate)"
     },
     "de-kurs-duesseldorf-dresen-s2": {
       "beschreibung": "Improver course Level 2 (10 weeks of classes) at Tanzschule Dresen in Düsseldorf for dancers after the beginner course. With the monthly flat rate, you can practice up to five times a week (Mon, Tue, Thu, Fri, Sun) to solidly build fundamentals and first variations. Registration is also possible without a fixed partner.",
@@ -225,6 +245,14 @@
     "de-kurs-karlsruhe-tanzloft-technik": {
       "beschreibung": "Weekly West Coast Swing Technique Special from Level 2 up at Tanzloft Karlsruhe (Saal 3). Focus on movement quality, connection, balance, and precise leading/following as an ideal complement to regular improver classes.",
       "preis": "61 € / month (52 € up to age 23, all partner dance classes)"
+    },
+    "de-kurs-koblenz-melanie-l1-jan27": {
+      "beschreibung": "Four-week WCS beginner course at Tanzen-Koblenz in Rauental. Covers the essential basics, rhythm feel (walks and triple steps), as well as initial lead and connection techniques in a relaxed atmosphere for beginners with no prior experience. Public transit: Bus lines to stop Rauental Moselweiß / Saarplatz, a few minutes' ride from Koblenz Hbf.",
+      "preis": "70 € (4 x 60 min.)"
+    },
+    "de-kurs-koblenz-melanie-l2-feb27": {
+      "beschreibung": "Four-week Level 2 intermediate course at Tanzen-Koblenz for dancers who have completed the beginner level. Expansion of pattern repertoire, clean footwork, footwork variations, and deeper musicality to current pop and acoustic tracks. Public transit: Stop Moselweiß or Saarplatz (bus 2/12), approx. 10 minutes from Koblenz Hauptbahnhof.",
+      "preis": "70 € (4 x 60 min.)"
     },
     "de-kurs-koeln-csc-schnupper-jan27": {
       "beschreibung": "Beginner taster workshop by Cologne Swing Connection in Cologne (location: Tor 28 on Machabäerstraße). Beyond this intro, the school offers a flexible class system from Level 2 to Level 4 as well as technique, social, and focus classes with the option to switch between dates.",
@@ -341,6 +369,10 @@
       "beschreibung": "Advanced weekly West Coast Swing Club 2 by CIRCULO Dance School Munich at Tanzsportclub Savoy. The focus is on sophisticated technique, individual styling, musicality, more complex partnerwork, and pattern variations within a fixed group. Registration and participation strictly in couples.",
       "preis": "Monthly club fee (see website)"
     },
+    "de-kurs-neunkirchen-zentz-l1-jan27": {
+      "beschreibung": "Level 1 beginner course at Tanzschule Zentz in Neunkirchen (Saar) with instructor Benny and guest pros. Covers all WCS basics, clean connection, and fluid dancing to modern pop, R&B, and acoustic music. Frequent partner rotation in class; sign-up is possible solo or as a couple. Public transit: Wiebelskirchen train station (RB 73/74) or a few bus minutes from Neunkirchen Hbf.",
+      "preis": "59 € / month (cancelable monthly, free taster class)"
+    },
     "de-kurs-nuernberg-koepke-s1-mi": {
       "beschreibung": "Beginner course by Tanzschule Köpke (course wcsM62, 6 × 60 minutes) for dancers with no prior WCS experience at Monis Haus voll Musik (Nürnberg St. Peter). Covers the fundamentals and first patterns of West Coast Swing to modern music. Solo registration as Leader or Follower, as well as couple registration, is possible.",
       "preis": "€95 / person (€85 students; taster class €15)"
@@ -408,6 +440,14 @@
     "de-kurs-wiesbaden-weber-club": {
       "beschreibung": "Ongoing West Coast Swing Club at ADTV-Tanzschule Weber in Wiesbaden. Saturdays from 15:00 to 16:45, couples continuously work on technique, variations, and patterns. Registration upon personal consultation with the dance school.",
       "preis": "See website"
+    },
+    "de-kurs-wuppertal-schaeferkoch-s1-jan27": {
+      "beschreibung": "Six-week beginner course at ADTV Tanzschule Schäfer-Koch in Wuppertal's Luisenviertel. The curriculum covers all WCS basics from Left Side Pass to Whip with regular partner rotation. Thanks to a flexible class system, multiple class days per week can be attended. Public transit: Approx. 5-minute walk from Schwebebahn / bus stop Robert-Daum-Platz.",
+      "preis": "75 € (6 x 60 min., 55 € discounted)"
+    },
+    "de-kurs-wuppertal-schaeferkoch-s2": {
+      "beschreibung": "Ongoing Level 2 intermediate course at Tanzschule Schäfer-Koch in Wuppertal-Elberfeld for dancers with basic knowledge. Deepens technique, connection, and new variations across 24 themed weeks, with flexible entry and rotating class days. Public transit: A few minutes' walk from Robert-Daum-Platz (Schwebebahn 60) or Wuppertal Hbf.",
+      "preis": "37.50 € / month (35 € discounted)"
     },
     "ev-ahrensburg-edvardsson-beg-jan27": {
       "beschreibung": "6-week West Coast Swing beginner specialty course on Tuesday evenings at Edvardsson DIE Tanzschule in the heart of Ahrensburg. Designed for dancers with no prior experience, the course covers fundamental basics, the elastic slot connection, and first social dance patterns – centrally located at Am alten Markt 14. Public transit: bus stop Ahrensburg, Am Alten Markt (including bus lines 476, 569, 8110; bus 569 connects to Ahrensburg station and U Ahrensburg West / U1).",

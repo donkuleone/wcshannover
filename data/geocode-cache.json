@@ -11,6 +11,12 @@
     "query": "Adalbertsteinweg 208, 52066 Aachen",
     "updatedAt": "2026-12-18"
   },
+  "aachen|tanzforum aachen, liebigstraße 9, 52070 aachen": {
+    "lat": 50.789579,
+    "lng": 6.11304,
+    "query": "Tanzforum Aachen, Liebigstraße 9, 52070 Aachen (DE)",
+    "updatedAt": "2026-12-27"
+  },
   "aarhus|skovvangskolen, skovvangsvej 150, 8200 aarhus n": {
     "lat": 56.175534,
     "lng": 10.208733,
@@ -617,6 +623,18 @@
     "query": "Hyatt Regency DFW, DFW Airport, Texas, DFW Airport (US)",
     "updatedAt": "2026-12-17"
   },
+  "dortmund|adtv tanzschule pilny, lütgendortmunder straße 40, 44388 dortmund": {
+    "lat": 51.49865,
+    "lng": 7.3492,
+    "query": "Lütgendortmunder Straße 40, 44388 Dortmund (DE)",
+    "updatedAt": "2026-12-27"
+  },
+  "dortmund|adtv-tanzstudio-gödde, südwall 11-13, 44137 dortmund": {
+    "lat": 51.510042,
+    "lng": 7.463295,
+    "query": "Südwall 11-13, 44137 Dortmund (DE)",
+    "updatedAt": "2026-12-27"
+  },
   "dresden|adtv tanzschule fischer (filiale cossebaude), dresdner straße 47, 01156 dresden": {
     "lat": 51.087234,
     "lng": 13.639686,
@@ -1078,6 +1096,12 @@
     "lng": -80.489486,
     "query": "THEMUSEUM, Kitchener, Ontario, Kitchener (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "koblenz|tanzen-koblenz (marco & melanie), im rauental 20, 56073 koblenz": {
+    "lat": 50.362934,
+    "lng": 7.583197,
+    "query": "Im Rauental 20, 56073 Koblenz (DE)",
+    "updatedAt": "2026-12-27"
   },
   "koeln|adtv & creadance tanzzentrum weißhausstraße, weißhausstraße 21, 50939 köln": {
     "lat": 50.920075,
@@ -1606,6 +1630,12 @@
     "lng": -86.68301,
     "query": "Sheraton Music City, Nashville, TN, Nashville (US)",
     "updatedAt": "2026-12-17"
+  },
+  "neunkirchen|tanzschule zentz, bexbacher str. 8-12, 66540 neunkirchen": {
+    "lat": 49.369297,
+    "lng": 7.189115,
+    "query": "Bexbacher Str. 8-12, 66540 Neunkirchen (DE)",
+    "updatedAt": "2026-12-27"
   },
   "neustadt|tanzcentrum kressler, marktstraße 26–27, 31535 neustadt am rübenberge": {
     "lat": 52.504725,
@@ -2386,6 +2416,12 @@
     "lng": 9.947022,
     "query": "Matterstockstr. 32, 97080 Würzburg",
     "updatedAt": "2026-12-18"
+  },
+  "wuppertal|adtv tanzschule schäfer-koch, laurentiusstraße 27, 42103 wuppertal": {
+    "lat": 51.255707,
+    "lng": 7.141063,
+    "query": "ADTV Tanzschule Schäfer-Koch, Laurentiusstraße 27, 42103 Wuppertal (DE)",
+    "updatedAt": "2026-12-27"
   },
   "zuerich|club silbando, förrlibuckstrasse 62, 8005 zürich": {
     "lat": 47.392403,

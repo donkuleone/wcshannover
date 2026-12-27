@@ -237,15 +237,21 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * Die bestehende Split-Indexing-Grenze bleibt unverändert: `wcs-hannover.de` hält die kanonische Hoheit für regionale Events ≤ 175 km; `sugarpush.dance` verantwortet `/fr/` & `/pl/` inklusive Sitemap.
 * **OG-Images:** Neue teilbare Seiten (z. B. `/fr/`-Kernseiten) erhalten beim Rollout eigene `1200×630`-OG-Bilder (`npm run og:all`).
 
-### 11.4 Phasenplan
-1. **Phase A – Frankreich (`fr`) pilotieren**
+### 11.4 Phasenplan (Ziel: FR & PL live vor SEO-Wiedervorlage 15.01.2027)
+1. **Phase A – Frankreich (`fr`) & Architektur-Grundlagen**
    * Globales Sprach-Dropdown (`🌐 EN ▾`) auf `sugarpush.dance` einführen (`wcs-hannover.de` bleibt beim binären DE/EN-Schalter).
-   * UI-Sprachpaket `fr` + Enum-Labels (Lazy-Load) ergänzen.
-   * Echte SEO-Kernseiten unter `/fr/` + Detailseiten für **WSDC/Pro + FR-Events** (`source_lang = 'fr'`) + reziprokes `hreflang` & `sitemap.xml`.
-   * Französischen Kurs- & Social-Radar gezielt vertiefen.
-   * Nach einigen Wochen in Umami & GSC messen (Traffic, Verweildauer, geteilte Links, Anfragen).
-2. **Phase B – Polen (`pl`) nach dem erprobten Muster**
-   * Sobald `fr` sauber läuft, dasselbe Template für `pl` (`/pl/` + WSDC/Pro + PL-Events mit `source_lang = 'pl'`) ausrollen.
+   * UI-Sprachpaket `fr` + Enum-Labels (Lazy-Load) sowie verallgemeinerte Übersetzungs-Exports (`translations-<lang>.json`) aufbauen.
+   * Echte SEO-Kernseiten unter `/fr/` + Detailseiten für **WSDC/Pro weltweit + FR-Socials/-Kurse** (`source_lang = 'fr'`, inkl. BE-Wallonie & Romandie) + reziprokes `hreflang` & `sitemap.xml`.
+2. **Phase B – Polen (`pl`) nach demselben Muster**
+   * UI-Sprachpaket `pl` + Enum-Labels ergänzen.
+   * SEO-Kernseiten unter `/pl/` + Detailseiten für **WSDC/Pro weltweit + PL-Socials/-Kurse** (`source_lang = 'pl'`) + reziprokes `hreflang` & `sitemap.xml`.
 3. **Phase C – Optional: Spanien (`es`)**
-   * Erst bewerten, wenn `fr` und `pl` Traktion zeigen oder ein globalerer WSDC-Schub geplant ist.
+   * Erst bewerten, wenn `fr` und `pl` nach dem **15.01.2027** Traktion zeigen oder ein globalerer WSDC-Schub geplant ist.
 
+### 11.5 Verbindliche Leitlinie „Global × Alle Sprachen, Lokal × 2“ (27.12.2026)
+* **Globale Events (`WSDC` + `Pro`):** Werden perspektivisch in **allen** aktiven `sugarpush.dance`-Sprachen (`EN`, `DE`, `FR`, `PL`, …) übersetzt und statisch erzeugt.
+* **Lokale Events (`Socials` & `Kurse`):** Werden für **neue** Einträge nur noch in **Englisch (`EN`, Brückensprache) + ihrer eigenen Landessprache (`source_lang`)** angelegt – **keine** Pflicht-Übersetzung ausländischer Socials/Kurse ins Deutsche oder andere Drittsprachen (z. B. FR-Social → `FR + EN`, PL-Social → `PL + EN`, DACH-Social → `DE + EN`).
+  * *Effekt:* Lineares statt quadratisches Wachstum (immer nur 2 Detailseiten pro lokalem Event), dauerhaft sicher im Cloudflare-Pages-Free-Tier (20.000 Dateien).
+  * *Kein Konflikt mit `wcs-hannover.de`:* Dort stehen ohnehin nur regionale Events (≤ 175 km, DE/EN) sowie DACH-WSDC-Festivals (globale Schicht, DE/EN).
+* **Altbestand bleibt unangetastet:** Bereits existierende, ggf. indexierte `/de/events/...`-Seiten ausländischer Socials werden **nicht** hart gelöscht (keine unnötigen 404s / SEO-Verluste). Die neue Regel greift sauber für künftige Einträge.
+* **Ehrliche Anzeige auf `/de/`, `/fr/`, `/pl/`:** Verlinkungen auf Events ohne eigene Zielsprachseite führen direkt auf die vorhandene Sprachversion (i. d. R. `EN`) mit dezentem Sprach-Badge.

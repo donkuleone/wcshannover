@@ -686,16 +686,12 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Hinweis:** `expandBoundedCoursesForList` (Einzeltermine befristeter Kursserien) bleibt ausdrücklich unverändert; das Paging greift erst nach der Expansion.
   * **Beobachten (Mobil-Scrolling bei 200+ geladenen Karten):** Falls nach mehrfachem Klick auf *„Weitere 50 anzeigen“* (ab ~200+ `<EventCard>`-DOM-Knoten) das schnelle Scrollen auf Mobilgeräten weiterhin spürbar ruckelt, als nächsten kleinen Schritt CSS `content-visibility: auto` (+ `contain-intrinsic-size`) auf Event-Karten oder echte Fenster-Virtualisierung evaluieren.
 
-* **UI-/UX-Konzept: Redundanz zwischen `Regional`-Filter (`regionalScope`) und `Entfernung` (`maxRadius`) auflösen *(aufgenommen am 26.12.2026)*:**
-  * **Ausgangslage / Problem:** In `src/components/PlannerFilterBar.tsx` existieren zwei überlappende Entfernungs-Kontrollen gleichzeitig:
-    1. Oben **`REGIONAL_SCOPES`** (`off | local | 50 | 100 | region | all`) – filtert *nur* reguläre regionale Events (nicht Pro/WSDC).
-    2. Unten **`#planner-radius-filter` (`maxRadius`)** – filtert *global* über alle aktiven Quellen ab `homeCity`.
-    * **Reibungspunkt:** Will man z. B. Distanzen `> 150 km` oder einen größeren Umkreis (z. B. `250 km`) sehen, muss man oben zuerst `Regional: All` wählen und unten über `Entfernung` wieder einschränken. Zwei Filter wirken auf dieselbe Achse (*„Wie weit will ich fahren?“*), was unintuitiv und redundant ist.
-  * **Einschätzung / Meinung (26.12.2026):** Das aktuelle Zusammenspiel ist historisch gewachsen (erst reiner Regional-Scope, später globaler `maxRadius`-Filter ab `homeCity`) und erzeugt heute eine echte UX-Falle, weil `regionalScope` den Pool **still vorab** abschneidet, bevor `maxRadius` überhaupt greift. **Empfehlung: Entfernungs-Steuerung an genau einer Stelle bündeln** – `maxRadius` sollte die *Single Source of Truth* für Kilometer sein.
-  * **Mögliche Ziel-Varianten zum Abwägen:**
-    * *Variante A (empfohlen – klare Trennung „Was?“ vs. „Wie weit?“):* Oben nur noch **Event-Typen/Quellen** als klare An/Aus- bzw. Scope-Schalter (`Reguläre Events` an/aus, `Pro-Events`, `WSDC-Festivals`). Alle Kilometer-Schwellen (`0 km`, `50 km`, `100 km`, `175 km`, `300 km`, `Alle Entfernungen`, optional Bereich/Presets) liegen **ausschließlich** im gemeinsamen Umkreis-Filter ab `homeCity`.
-    * *Variante B (kleiner Zwischenschritt / Auto-Sync) – ✅ Umgesetzt am 26.12.2026:* `resolveRegionalScopeForRadius()` in `src/lib/plannerFilter.ts` hebt `regionalScope` automatisch auf `'all'` an, sobald im unteren Umkreis-Dropdown (`#planner-radius-filter`) ein Radius größer als der aktive `regionalScope` gewählt wird (Ausnahme: `'off'` bleibt unangetastet, weil reguläre Events dort bewusst ausgeblendet wurden).
-    * *Variante C (Brand-spezifisch):* Auf `wcs-hannover.de` kompakte Umkreis-Pills (`Lokal`, `50 km`, `100 km`, `175 km`, `Alle`), auf `sugarpush.dance` Fokus auf Land/Stadt + optionaler Umkreis ab gewähltem Standort – ohne doppelte Kilometer-Leiste.
+* **UI-/UX-Konzept: Redundanz zwischen `Regional`-Filter (`regionalScope`) und `Entfernung` (`maxRadius`) auflösen *(✅ Umgesetzt am 27.12.2026: Drei-Layer-Prinzip ohne globales Dropdown)*:**
+  * **Entscheidung (27.12.2026):** Für den persönlichen Interessenkalender (*„Lokal im Umkreis + Pro DE + WSDC EU“*) sind die drei unabhängigen Reichweiten-Layer (`Regulär`, `★ Pro`, `★ WSDC`) bewusst erhalten geblieben. Ein globales `maxRadius`-Dropdown widerspricht diesem Prinzip.
+  * **Umsetzung:**
+    * Das redundante Dropdown **`#planner-radius-filter`** wurde aus `src/components/PlannerFilterBar.tsx` entfernt.
+    * `REGIONAL_SCOPES` wurde um **`300 km`** ergänzt (`Aus | Lokal (15 km) | 50 km | 100 km | Region (175 km) | 300 km | Alle`; bewusst kein `0 km`).
+    * Der URL-Parameter `?radius=...` bleibt in `src/lib/plannerFilter.ts` für gespeicherte Links & dynamische `.ics`-Feeds abwärtskompatibel erhalten.
   * **Nutzungsszenarien (Ergänzung 26.12.2026):**
     * **Regelfall:** Die meisten Nutzer:innen kommen über einen konkreten Standort (*„Ich bin in Stadt X – was ist im Umkreis los?“*).
     * **Ausnahmefall / Analyse:** Überregionale Abfragen wie `Regional: All` + `Kurse` (z. B. Kursabdeckung, Lücken & Ballungszentren in ganz Deutschland) sind vor allem Analyse- oder Neugier-Szenarien.
@@ -729,20 +725,12 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Idee:** `deploy-sugarpush` auf `needs: [build-test-sugarpush]` umstellen (mit eigenem `npm test`-Step für Vitest, ~8 s), damit Sugar Push nach ~1 Min. direkt deployen kann, ohne auf die längere Hannover-Playwright-Suite zu warten.
   * **Meinung / Abwägung:** Bei ~2 Min. Gesamtlaufzeit ist das gemeinsame Gate als Sicherheitsnetz für synchronen Deploy beider Domains (gemeinsame API/D1-Logik) an sich sinnvoll. Entkoppeln lohnt sich vor allem, wenn die ~45–55 s schnellere Live-Schaltung für `sugarpush.dance` wichtiger ist als die strikte Gleichschaltung beider Brands.
 
-* **Sugar Push Filter-Konzept überdenken & Bug `Pro-Events = DE` beheben *(🔴 Hohe Priorität · aufgenommen am 26.12.2026)*:**
-  * **Kontext:** Durch das rasante Wachstum des Datenbestands (regional → DE → Europa → weltweit) sind die ursprünglich für Hannover entworfenen Filterstufen nicht sauber mitgewachsen.
-  * **Akuter Bug (bestätigt in `src/lib/plannerFilter.ts:402-409`):** Bei `proScope === 'de'` gibt `eventMatchesPlannerSources()` pauschal `return true` zurück – **ohne Länderprüfung** (`countryCode === 'DE'`). Deshalb erscheinen unter **`Pro-Events: DE`** auch alle **24 nicht-deutschen Pro-Events** (u. a. USA, Kanada, Südafrika, FR, GB, ES, IT, NO, PL, HU, AT, CH, BE, NL, LU).
-  * **Konzept-Problem auf `sugarpush.dance`:** Die Quellen-Pills (`Pro-Events`: `Aus / Region / DE`, `WSDC`: `Aus / Region / DE / DACH / Europa / Alle`) sind noch stark aus der Hannover-/DACH-Perspektive gedacht. Auf einer internationalen Plattform wirkt z. B. `Region` neben `DE` und `DACH` bei `WSDC` und fehlendes `EU` / `Welt` bei `Pro` unrund und inkonsistent.
-  * **Meine Meinung / Empfehlung:**
-    1. **Sofort-Fix (Bug):** Bei `proScope === 'de'` wirklich nur `countryCode === 'DE'` durchlassen **oder** die Pill ehrlich um weitere Stufen ergänzen (`Aus / Region / DE / Europa / Alle` analog zu `WSDC`) – das Label muss exakt halten, was es verspricht.
-    2. **Strukturell für `sugarpush.dance`:** Auf der internationalen Brand weg von fest verdrahteten `DE`/`DACH`-Sonderstufen in den Quellen-Pills – stattdessen klare globale Stufen (`Aus / Umkreis / Alle`, ggf. `Europa`) und **Länder/Regionen zentral über den gemeinsamen Länder-/Umkreis-Filter** steuern. Für `wcs-hannover.de` bleiben die kompakten DE-/DACH-Shortcuts sinnvoll.
-    3. Alle Änderungen immer gegen alle 4 Ansichten (**Liste, Timeline, Kalender, Karte**) und beide Brands (`wcs-hannover.de` & `sugarpush.dance`) durchtesten.
-  * **Architektur-Einschätzung „Vereinheitlichen vs. Brand-spezifisch?“ *(ergänzt am 26.12.2026)*:**
-    * **Empfehlung: „Ein Motor, zwei Presets“** – die **Filter-Logik** bleibt 100 % einheitlich, die **sichtbaren Scope-Pills & Defaults** dürfen pro Brand variieren.
-    * **Was einheitlich bleiben muss (`src/lib/plannerFilter.ts`):** Eine einzige Filter-Engine mit ehrlichen Scopes für *beide* Quellen (`off | region | de | dach | eu | all` für WSDC **und** Pro – inklusive echter `countryCode === 'DE'`-Prüfung). So bleiben geteilte URLs (`?pro=de&wsdc=eu`), Tests und API/Feeds über beide Domains kompatibel und wartbar.
-    * **Wo Unterschiede Sinn machen (`src/brands/<brand>/`):**
-      * **`wcs-hannover.de`:** Bewusst mit Hannover-/DE-/DACH-Brille – regionale Shortcuts (`Region`, `DE`, `DACH`, `Europa`, `Alle`) sparen Klicks für die Hauptzielgruppe und behalten den regionalen Charakter.
-      * **`sugarpush.dance`:** Keine feste „Heimatnation“ – globale Stufen (`Aus / Umkreis / Europa / Alle`) in den Pills; einzelne Länder (`DE`, `FR`, `US` …) sauber über das gemeinsame Länder-Dropdown statt fest verdrahteter `DE`/`DACH`-Sonderbuttons.
-    * **Vorteil:** Minimale Pflegekosten (keine doppelte Logik), aber auf beiden Plattformen ein Filter-UI, das sich natürlich zur jeweiligen Zielgruppe und zum gewachsenen weltweiten Datenbestand anfühlt.
+* **Sugar Push Filter-Konzept überdenken & Bug `Pro-Events = DE` beheben *(✅ Umgesetzt am 27.12.2026)*:**
+  * **Bugfix (`src/lib/plannerFilter.ts`):** `eventMatchesPlannerSources()` delegiert für `isProEvent(ev)` bei `de | dach | eu | all` jetzt an `eventMatchesWsdcRegion(ev, state.proScope)` statt pauschal `true` zurückzugeben. `Pro-Events = DE` filtert damit strikt nach `countryCode === 'DE'`.
+  * **Symmetrische Engine („Ein Motor, zwei Presets“):**
+    * `PlannerProScope` umfasst jetzt dieselben Stufen wie `PlannerWsdcScope` (`off | region | de | dach | eu | all`), inkl. URL-Parsing (`?pro=de|dach|eu|all`).
+    * **`wcs-hannover.de`:** zeigt für Pro & WSDC `Aus | Region | DE | DACH | Europa | Alle`.
+    * **`sugarpush.dance`:** zeigt für Pro & WSDC nur noch `Aus | Region | Europa | Alle` (ohne `DE`/`DACH`-Sonderbuttons; kompatible URLs wie `?pro=de` funktionieren technisch weiter).
+  * **Offene Verfeinerung / Follow-up *(27.12.2026)*:** Für internationale Nutzer:innen außerhalb Europas (z. B. **USA**, **Australien**) prüfen, wie sie ihre relevanten Regionen schnell als Shortcut finden (z. B. Kontinente/Regionen oder dynamische Vorschläge nach Standort/Land), ohne die Filterleiste auf `sugarpush.dance` zu überladen.
 
 

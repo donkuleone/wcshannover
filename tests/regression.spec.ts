@@ -1471,13 +1471,18 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(proCard).toBeVisible();
     await expect(proCard).toContainText('★ Pro-Event');
 
-    // 3. Nur Pro (Regional Aus + WSDC Aus + Pro DE): zeigt alle 3 Pro-Events, setzt ?pro=de & unterstützt globalen Umkreisfilter
+    // 3. Nur Pro (Regional Aus + WSDC Aus + Pro DE): zeigt alle 3 Pro-Events, setzt ?pro=de; globales Dropdown entfernt, 300-km-Pill vorhanden
     await page.locator('#planner-regional-control [data-planner-regional="off"]').click();
     await page.locator('#planner-wsdc-control [data-planner-wsdc="off"]').click();
     await expect(page).toHaveURL(/pro=de/);
     await expect(page.locator('#veranstaltungen article')).toHaveCount(3);
+    await expect(page.locator('#planner-radius-filter')).toHaveCount(0);
+    await expect(
+      page.locator('#planner-regional-control [data-planner-regional="300"]'),
+    ).toBeVisible();
 
-    await page.locator('#planner-radius-filter').selectOption('300');
+    // Legacy-URL ?radius=300 bleibt abwärtskompatibel für gespeicherte Links & .ics-Feeds
+    await page.goto('/?reg=off&wsdc=off&pro=de&radius=300', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article')).toHaveCount(2);
     await expect(page.locator('#event-pro-e2e-hannover')).toBeVisible();
     await expect(page.locator('#event-pro-e2e-dus')).toBeVisible();

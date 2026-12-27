@@ -732,6 +732,7 @@ describe('resolveRegionalScopeForRadius', () => {
     expect(getRegionalScopeMaxKm('50')).toBe(50);
     expect(getRegionalScopeMaxKm('100')).toBe(100);
     expect(getRegionalScopeMaxKm('region')).toBe(175);
+    expect(getRegionalScopeMaxKm('300')).toBe(300);
     expect(getRegionalScopeMaxKm('off')).toBeNull();
     expect(getRegionalScopeMaxKm('all')).toBeNull();
   });
@@ -741,6 +742,7 @@ describe('resolveRegionalScopeForRadius', () => {
     expect(resolveRegionalScopeForRadius('50', 100)).toBe('all');
     expect(resolveRegionalScopeForRadius('100', 250)).toBe('all');
     expect(resolveRegionalScopeForRadius('region', 250)).toBe('all');
+    expect(resolveRegionalScopeForRadius('300', 500)).toBe('all');
   });
 
   it('keeps regionalScope unchanged when radius fits, is cleared, or scope is off/all', () => {
@@ -748,9 +750,35 @@ describe('resolveRegionalScopeForRadius', () => {
     expect(resolveRegionalScopeForRadius('50', 50)).toBe('50');
     expect(resolveRegionalScopeForRadius('100', 50)).toBe('100');
     expect(resolveRegionalScopeForRadius('region', 100)).toBe('region');
+    expect(resolveRegionalScopeForRadius('300', 250)).toBe('300');
     expect(resolveRegionalScopeForRadius('50', null)).toBe('50');
     expect(resolveRegionalScopeForRadius('off', 250)).toBe('off');
     expect(resolveRegionalScopeForRadius('all', 50)).toBe('all');
+  });
+
+  it('filters Pro events strictly by countryCode for de, dach, eu, and all', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'pro-de', pro: true, countryCode: 'DE', region: 'Berlin', ort: 'Berlin', distanceKm: 280 }),
+      makeEvent({ id: 'pro-at', pro: true, countryCode: 'AT', region: 'Wien', ort: 'Wien', distanceKm: 650 }),
+      makeEvent({ id: 'pro-fr', pro: true, countryCode: 'FR', region: 'Paris', ort: 'Paris', distanceKm: 750 }),
+      makeEvent({ id: 'pro-us', pro: true, countryCode: 'US', region: 'Austin', ort: 'Austin', distanceKm: 8200 }),
+    ];
+    const base: PlannerFilterState = {
+      ...DEFAULT_PLANNER_FILTER,
+      categories: [],
+      regionalScope: 'off',
+      wsdcScope: 'off',
+    };
+
+    expect(filterPlannerEvents(events, { ...base, proScope: 'de' }).map((e) => e.id)).toEqual(['pro-de']);
+    expect(filterPlannerEvents(events, { ...base, proScope: 'dach' }).map((e) => e.id)).toEqual(['pro-de', 'pro-at']);
+    expect(filterPlannerEvents(events, { ...base, proScope: 'eu' }).map((e) => e.id)).toEqual(['pro-de', 'pro-at', 'pro-fr']);
+    expect(filterPlannerEvents(events, { ...base, proScope: 'all' }).map((e) => e.id)).toEqual(['pro-de', 'pro-at', 'pro-fr', 'pro-us']);
+
+    const parsed = readPlannerFilterFromSearch('?reg=300&pro=eu&wsdc=all');
+    expect(parsed.regionalScope).toBe('300');
+    expect(parsed.proScope).toBe('eu');
+    expect(parsed.wsdcScope).toBe('all');
   });
 
   it('counts categories accurately in a single pass with hybrid inklParty and festival mapping', () => {

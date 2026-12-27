@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
-import { RADIUS_OPTIONS } from '../lib/filter.ts';
 import { calculateHaversineKm } from '../lib/geo.ts';
 import { getCurrentLocale, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
 import {
@@ -12,7 +11,6 @@ import {
   getPlannerCountryOptions,
   getPlannerHomeCityOptions,
   isNoKursCategories,
-  resolveRegionalScopeForRadius,
   togglePlannerCategory,
   type PlannerCategory,
   type PlannerFilterState,
@@ -80,23 +78,43 @@ const REGIONAL_SCOPES: ReadonlyArray<{
   { value: '50', labelKey: 'filter.regional.50', titleKey: 'filter.regional.50Title' },
   { value: '100', labelKey: 'filter.regional.100', titleKey: 'filter.regional.100Title' },
   { value: 'region', labelKey: 'filter.regional.region', titleKey: 'filter.regional.regionTitle' },
+  { value: '300', labelKey: 'filter.regional.300', titleKey: 'filter.regional.300Title' },
   { value: 'all', labelKey: 'filter.regional.all', titleKey: 'filter.regional.allTitle' },
 ];
 
-const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; labelKey: TranslationKey }> = [
-  { value: 'off', labelKey: 'filter.pro.off' },
-  { value: 'region', labelKey: 'filter.pro.region' },
-  { value: 'de', labelKey: 'filter.pro.de' },
-];
+const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; labelKey: TranslationKey }> =
+  ACTIVE_BRAND.id === 'sugarpush'
+    ? [
+        { value: 'off', labelKey: 'filter.pro.off' },
+        { value: 'region', labelKey: 'filter.pro.region' },
+        { value: 'eu', labelKey: 'filter.pro.eu' },
+        { value: 'all', labelKey: 'filter.pro.all' },
+      ]
+    : [
+        { value: 'off', labelKey: 'filter.pro.off' },
+        { value: 'region', labelKey: 'filter.pro.region' },
+        { value: 'de', labelKey: 'filter.pro.de' },
+        { value: 'dach', labelKey: 'filter.pro.dach' },
+        { value: 'eu', labelKey: 'filter.pro.eu' },
+        { value: 'all', labelKey: 'filter.pro.all' },
+      ];
 
-const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; labelKey: TranslationKey }> = [
-  { value: 'off', labelKey: 'filter.wsdc.off' },
-  { value: 'region', labelKey: 'filter.wsdc.region' },
-  { value: 'de', labelKey: 'filter.wsdc.de' },
-  { value: 'dach', labelKey: 'filter.wsdc.dach' },
-  { value: 'eu', labelKey: 'filter.wsdc.eu' },
-  { value: 'all', labelKey: 'filter.wsdc.all' },
-];
+const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; labelKey: TranslationKey }> =
+  ACTIVE_BRAND.id === 'sugarpush'
+    ? [
+        { value: 'off', labelKey: 'filter.wsdc.off' },
+        { value: 'region', labelKey: 'filter.wsdc.region' },
+        { value: 'eu', labelKey: 'filter.wsdc.eu' },
+        { value: 'all', labelKey: 'filter.wsdc.all' },
+      ]
+    : [
+        { value: 'off', labelKey: 'filter.wsdc.off' },
+        { value: 'region', labelKey: 'filter.wsdc.region' },
+        { value: 'de', labelKey: 'filter.wsdc.de' },
+        { value: 'dach', labelKey: 'filter.wsdc.dach' },
+        { value: 'eu', labelKey: 'filter.wsdc.eu' },
+        { value: 'all', labelKey: 'filter.wsdc.all' },
+      ];
 
 const HOME_QUICK_PICKS: readonly string[] =
   ACTIVE_BRAND.id === 'sugarpush'
@@ -447,7 +465,7 @@ export function PlannerFilterBar({
         </div>
 
         {/* Pro-Events Aus / Region / DE */}
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-teal-700 dark:text-teal-300">
             ★ {t('filter.proLabel', locale)}
           </span>
@@ -457,7 +475,7 @@ export function PlannerFilterBar({
             aria-label={
               locale === 'en' ? 'Filter Pro Events by region' : 'Pro-Events nach Region wählen'
             }
-            class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+            class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
             {PRO_SCOPES.map((opt) => {
               const active = state.proScope === opt.value;
@@ -535,10 +553,10 @@ export function PlannerFilterBar({
         </div>
       )}
 
-      {/* Zeile 3: Land (bei >1 Land), globaler Umkreis, Veranstalter, Suche & Reset */}
+      {/* Zeile 3: Land (bei >1 Land), Veranstalter, Suche & Reset */}
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
         {showCountryFilter && (
-          <div class="lg:col-span-2">
+          <div class="lg:col-span-3">
             <label for="planner-country-filter" class="sr-only">
               {locale === 'en' ? 'Country' : 'Land'}
             </label>
@@ -562,44 +580,8 @@ export function PlannerFilterBar({
           </div>
         )}
 
-        {/* Globaler Umkreis-Dropdown (filtert gesamten Ergebnissatz ab gewähltem Standort) */}
-        <div class={showCountryFilter ? 'lg:col-span-2' : 'lg:col-span-3'}>
-          <label for="planner-radius-filter" class="sr-only">
-            {t('filter.radiusLabel', locale)}
-          </label>
-          <select
-            id="planner-radius-filter"
-            value={state.maxRadius === null ? 'all' : String(state.maxRadius)}
-            onChange={(e) => {
-              const val = (e.currentTarget as HTMLSelectElement).value;
-              const nextMaxRadius = val === 'all' ? null : Number(val);
-              const nextRegionalScope = resolveRegionalScopeForRadius(
-                state.regionalScope,
-                nextMaxRadius,
-              );
-              onUpdateState({
-                maxRadius: nextMaxRadius,
-                ...(nextRegionalScope !== state.regionalScope
-                  ? { regionalScope: nextRegionalScope }
-                  : {}),
-              });
-              trackUmamiEvent('Planer: Umkreis', { km: val });
-            }}
-            class="w-full rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-wcsNavy-900 dark:text-slate-100 focus:outline-none focus:border-wcsPink-500"
-          >
-            <option value="all">{locale === 'en' ? 'All distances' : 'Alle Entfernungen'}</option>
-            {RADIUS_OPTIONS.map((km) => (
-              <option key={km} value={String(km)}>
-                {km === 0
-                  ? `${locale === 'en' ? 'Only' : 'Nur'} ${homeCityOptions.find((h) => h.key === state.homeCity)?.label ?? (locale === 'en' ? 'location' : 'Standort')} (0 km)`
-                  : t('filter.radiusUpTo', locale, { km })}
-              </option>
-            ))}
-          </select>
-        </div>
-
         {/* Durchsuchbare Veranstalter-Combobox */}
-        <div class={showCountryFilter ? 'lg:col-span-3' : 'lg:col-span-4'}>
+        <div class={showCountryFilter ? 'lg:col-span-3' : 'lg:col-span-5'}>
           <label for="planner-club-filter" class="sr-only">
             {t('filter.clubLabel', locale)}
           </label>
@@ -627,7 +609,7 @@ export function PlannerFilterBar({
         </div>
 
         {/* Suche + Reset */}
-        <div class="lg:col-span-5 flex items-center gap-2">
+        <div class={showCountryFilter ? 'lg:col-span-6 flex items-center gap-2' : 'lg:col-span-7 flex items-center gap-2'}>
           <label for="planner-search-input" class="sr-only">
             {t('filter.searchPlaceholder', locale)}
           </label>

@@ -49,18 +49,18 @@ export function arePlannerCategoriesEqual(
 /** Radius für die Einstellung „Lokal“ (gewählte Stadt + direktes Umland in km Luftlinie). */
 export const LOCAL_RADIUS_KM = 15;
 
-export type PlannerRegionalScope = 'off' | 'local' | '50' | '100' | 'region' | 'all';
-export type PlannerProScope = 'off' | 'region' | 'de';
+export type PlannerRegionalScope = 'off' | 'local' | '50' | '100' | 'region' | '300' | 'all';
+export type PlannerProScope = 'off' | 'region' | 'de' | 'dach' | 'eu' | 'all';
 export type PlannerWsdcScope = 'off' | 'region' | 'de' | 'dach' | 'eu' | 'all';
 
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; NO_KURS_CATEGORIES = Keine Kurse (Default); sonst Mehrfachauswahl. */
   categories: PlannerCategory[];
-  /** Bezugs-Standort für Regional-Umkreis (Lokal +15 km / 50 / 100 km / Region 175 km). */
+  /** Bezugs-Standort für Regional-Umkreis (Lokal +15 km / 50 / 100 km / Region 175 km / 300 km). */
   homeCity: string;
-  /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km) oder Alle (unbegrenzt). */
+  /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km), 300 km oder Alle (unbegrenzt). */
   regionalScope: PlannerRegionalScope;
-  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort) oder DE-weit. */
+  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort), DE, DACH, Europa oder Alle (weltweit). */
   proScope: PlannerProScope;
   /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), DE, DACH, Europa oder Alle (weltweit). */
   wsdcScope: PlannerWsdcScope;
@@ -405,7 +405,7 @@ export function eventMatchesPlannerSources(
       const distKm = getEventDistanceFromHomeKm(ev, state.homeCity, resolvedCoords, normalizedHome);
       return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
     }
-    return true;
+    return eventMatchesWsdcRegion(ev, state.proScope);
   }
   return eventMatchesRegionalScope(ev, state.regionalScope, state.homeCity, resolvedCoords, normalizedHome);
 }
@@ -660,6 +660,8 @@ export function getRegionalScopeMaxKm(scope: PlannerRegionalScope): number | nul
       return 100;
     case 'region':
       return REGIONAL_RADIUS_KM;
+    case '300':
+      return 300;
     case 'off':
     case 'all':
       return null;
@@ -772,6 +774,7 @@ export function readPlannerFilterFromSearch(
     rawReg === '50' ||
     rawReg === '100' ||
     rawReg === 'region' ||
+    rawReg === '300' ||
     rawReg === 'all'
   ) {
     regionalScope = rawReg;
@@ -784,9 +787,15 @@ export function readPlannerFilterFromSearch(
   const rawPro = (params.get('pro') || '').toLowerCase();
   if (rawPro === 'off' || rawPro === '0' || rawPro === 'false') {
     proScope = 'off';
-  } else if (rawPro === 'region') {
-    proScope = 'region';
-  } else if (rawPro === 'de' || rawPro === '1' || rawPro === 'true' || rawPro === 'include') {
+  } else if (
+    rawPro === 'region' ||
+    rawPro === 'de' ||
+    rawPro === 'dach' ||
+    rawPro === 'eu' ||
+    rawPro === 'all'
+  ) {
+    proScope = rawPro;
+  } else if (rawPro === '1' || rawPro === 'true' || rawPro === 'include') {
     proScope = 'de';
   } else if (rawPro === 'only') {
     proScope = 'de';

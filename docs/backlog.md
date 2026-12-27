@@ -164,6 +164,10 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     * Ursache: `buildEventSlug()` (`src/lib/seo.ts`) hasht `ev.id|ev.datum|ev.titel`; jede Titel-/Datums-/Ortslabel-Änderung ändert die URL und erzeugt ohne Redirect einen 404.
     * Ziel: Bei Slug-Änderung eines aktiven Events automatisch den alten Slug speichern (z. B. `event_slug_redirects` in D1 oder Build-Zeit-Snapshot) und daraus `_redirects`-Einträge für beide Brands generieren – mit **Cloudflare-Pages-Limit-Wächter** (max. 2.000 statische Regeln, z. B. Cap bei 1.800 + automatischer Bereinigung vergangener Events).
     * *Alternativ langfristig:* Hash in `buildEventSlug()` nur auf `ev.id` stützen (erst nach sorgfältiger Migration + 301s für bestehende URLs, nicht abrupt!).
+* **Bundesland-Landingpages (selektiver SEO-Pilot) — *Idee, Wiedervorlage nach 14.01.2027 (aufgenommen 27.12.2026)*:**
+  * **Nur für 4–5 starke Flächenländer** prüfen (z. B. **NRW, Bayern, Baden-Württemberg, Hessen**, ggf. **Sachsen**) – **nicht** für alle 16 (Stadtstaaten Berlin/Hamburg/Bremen würden bestehende Stadt-Landingpages in `src/lib/landingPages.ts` nur doppeln; dünne Bundesländer wären *Thin Content*).
+  * **Erst nach dem GSC-Check am 14.01.2027**, sobald `sugarpush.dance` stabil rankt (Live-Sitemap aktuell bereits `3.671` URLs).
+  * **Split-Indexing & Mehrwert:** Überregionale Flächenländer → `sugarpush.dance`; **Niedersachsen** vorab sauber gegen `wcs-hannover.de` abgrenzen. Jede Seite braucht echte eigene Inhalte (Einleitung + Übersicht aktiver Städte/Communities + kombinierte Events), nicht nur eine Filterliste.
 
 ## Event-Meldung & Veranstalter-Self-Service
 

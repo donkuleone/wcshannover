@@ -581,6 +581,29 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       expect(orgsText).not.toContain('Build your integration');
       expect(orgsText).not.toContain('Choose a format');
       expect(orgsText).not.toContain('Search your event');
+
+      // 5. Local event detail page: switcher only links to actually generated language files (no 404s)
+      const distDir2 = path.resolve(process.cwd(), 'dist-sugarpush');
+      const localEventsDir = path.join(distDir2, c.locale, 'events');
+      const firstLocalSlug = fs
+        .readdirSync(localEventsDir, { withFileTypes: true })
+        .find((d) => d.isDirectory() && (d.name.startsWith('202') || d.name.startsWith('laufend-')))
+        ?.name;
+      if (firstLocalSlug) {
+        await page.goto(`/${c.locale}/events/${firstLocalSlug}/`, { waitUntil: 'networkidle' });
+        const switcherHrefs = await page
+          .locator('#lang-switcher a[href]')
+          .evaluateAll((els) => els.map((el) => el.getAttribute('href') || ''));
+        expect(switcherHrefs.length).toBeGreaterThan(0);
+        for (const rawHref of switcherHrefs) {
+          const pathname = new URL(rawHref, 'https://sugarpush.dance').pathname;
+          const targetFile = path.join(distDir2, pathname.replace(/^\/+/, ''), 'index.html');
+          expect(
+            fs.existsSync(targetFile),
+            `Broken lang-switcher link on /${c.locale}/events/${firstLocalSlug}/ → ${pathname}`,
+          ).toBe(true);
+        }
+      }
     }
 
     expect(errors).toEqual([]);

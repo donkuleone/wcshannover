@@ -353,13 +353,15 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 
 4. **Daten, Übersetzungs-Pipeline & SSG / SEO:**
    * Event- & Pro-Übersetzungen: `db/migrations/`, `scripts/translate-d1.mjs` (Export `translations-<lang>.json`), Pro-Profilseiten-Build.
-   * Routing & SSG: `src/lib/multilangPages.ts` (`EXTRA_SEO_CORE_ROUTES`), `vite.config.ts` (`coreRouteByFile`, `localizedCoreMeta`), `hreflang` (inkl. `x-default`), `sitemap.xml`.
+   * Routing & SSG: `src/lib/multilangPages.ts` (`EXTRA_SEO_CORE_ROUTES`, `formatEventDateDisplay(event, locale)`), `vite.config.ts` (`coreRouteByFile`, `localizedCoreMeta`), `hreflang` (inkl. `x-default`), `sitemap.xml`.
+   * Stadt- & WSDC-Länder-Landingpages (`src/lib/landingPages.ts`): `COUNTRY_SLUGS`, `COUNTRY_NAMES_<LANG>`, `getCityLandingLocales()` (native Landessprache) & `getWsdcCountryLandingLocales()` (alle Sprachen auf `sugarpush.dance`).
+   * **Brückensprachen-Fallback (keine 404s auf lokalen Events):** Statische Event-Detailseiten (`eventPageTemplate.ts`, `multilangPages.ts`) zeigen im `#lang-switcher` nur tatsächlich erzeugte Sprachvarianten (`onlyAvailableLangs: true`) plus `data-event-langs-note`; `Header.tsx` (`resolvePublicLocaleHref()`) fällt bei fehlender Zielsprache auf `EN` (`/events/<slug>/`) zurück.
    * OG-Images (`npm run og:all`) & Favicon prüfen.
    * Free-Tier-Check: Gesamtdateizahl in `dist-sugarpush/` deutlich unter Cloudflare Pages Limit (20.000 Dateien).
 
 5. **Absicherung (Tests):**
-   * `npm test && npm run build && npm run build:sugarpush`
+   * `npm test && npm run build && npm run build:sugarpush` (inkl. `isDe?`/`isEn?`-Guardrail in `src/lib/i18n.test.ts` und Fallback-/Notiz-Tests in `src/lib/multilangPages.test.ts`).
    * `npm run check:seo && npm run check:seo:sugarpush`
-   * **Playwright-Zero-English-Smoke-Test** (prüft gerenderte `/<lang>/`-Seiten nach Preact-Hydration auf durchgerutschte EN-/DE-Strings).
+   * **Playwright-Zero-English-Smoke-Test** (`tests/sugarpush-smoke.spec.ts`: prüft gerenderte `/<lang>/`-Seiten nach Preact-Hydration auf durchgerutschte EN-/DE-Strings, Timeline-Monate, Fullscreen-Stacking, `EmbedBuilder` und verifiziert, dass `#lang-switcher`-Links auf Event-Detailseiten keine 404s liefern).
    * **Sprach-Link-Stabilität:** Aus `/<lang>/` heraus führen Event-, Pro-, Pro-Radar- und BPM-Links stabil wieder in `/<lang>/` (sofern dort vorhanden).
    * Bewusst **nicht** übersetzen: `Built in Hannover` im Footer (Markensignatur), Admin-UI (`DE`/`EN` only).

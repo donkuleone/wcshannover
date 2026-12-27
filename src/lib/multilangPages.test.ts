@@ -128,5 +128,59 @@ describe('multilangPages (/fr/ & /pl/ on sugarpush.dance)', () => {
     expect(detailHtml).toContain('<html lang="pl"');
     expect(detailHtml).toContain('Międzynarodowy festiwal WCS w Paryżu.');
     expect(detailHtml).toContain('hreflang="fr"');
+    expect(detailHtml).not.toContain('data-event-langs-note="true"');
+  });
+
+  it('shows available-languages note, localizes date, and omits missing locales in switcher for local events', () => {
+    const plSocial = makeEvent({
+      id: 'pl-local-1',
+      titel: 'Kraków Social',
+      wsdc: false,
+      pro: false,
+      countryCode: 'PL',
+      region: 'krakow',
+      regionLabel: 'Kraków',
+      kategorie: 'party',
+      datum: '2027-04-10',
+      endDatum: '',
+    });
+    const plHtml = renderExtraLocaleEventDetailHtml({
+      locale: 'pl',
+      event: plSocial,
+      localizedFields: { beschreibung: 'Wieczorna impreza WCS w Krakowie.' },
+      brand: SUGARPUSH_BRAND_CONFIG,
+      cssHref: '/assets/event-detail.css',
+    });
+    expect(plHtml).toContain('kwi 2027');
+    expect(plHtml).not.toContain('Apr 2027');
+    expect(plHtml).toContain('data-event-langs-note="true"');
+    expect(plHtml).toContain('Dostępne w:');
+    expect(plHtml).not.toMatch(/id="lang-switcher"[\s\S]*?href="[^"]*\/de\/events\//);
+    expect(plHtml).not.toMatch(/id="lang-switcher"[\s\S]*?href="[^"]*\/fr\/events\//);
+
+    const frSocial = makeEvent({
+      id: 'fr-local-1',
+      titel: 'Nantes Social',
+      wsdc: false,
+      pro: false,
+      countryCode: 'FR',
+      region: 'nantes',
+      regionLabel: 'Nantes',
+      kategorie: 'party',
+      datum: '2027-04-10',
+      endDatum: '',
+    });
+    const frHtml = renderExtraLocaleEventDetailHtml({
+      locale: 'fr',
+      event: frSocial,
+      localizedFields: { beschreibung: 'Soirée WCS à Nantes.' },
+      brand: SUGARPUSH_BRAND_CONFIG,
+      cssHref: '/assets/event-detail.css',
+    });
+    expect(frHtml).toContain('avr. 2027');
+    expect(frHtml).toContain('data-event-langs-note="true"');
+    expect(frHtml).toContain('Disponible en :');
+    expect(frHtml).not.toMatch(/id="lang-switcher"[\s\S]*?href="[^"]*\/de\/events\//);
+    expect(frHtml).not.toMatch(/id="lang-switcher"[\s\S]*?href="[^"]*\/pl\/events\//);
   });
 });

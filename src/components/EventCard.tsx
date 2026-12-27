@@ -34,6 +34,7 @@ import { cleanRegionLabel, formatRadiusKm } from '../lib/geo.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import {
   getCurrentLocale,
+  getCurrentPublicLocale,
   pickPublic,
   t,
   translateLocationDetailTag,
@@ -896,7 +897,7 @@ export function EventCard({
                   : t('card.trainers', locale)}
               </span>
               {cardTrainers.map((name) => {
-                const proUrl = getProRadarUrl(buildProSlug(name), locale);
+                const proUrl = getProRadarUrl(buildProSlug(name), getCurrentPublicLocale());
                 const isExternal = proUrl.startsWith('http');
                 return (
                   <a

@@ -1809,6 +1809,15 @@ export function getAlternatePublicLocalePath(
     return `${targetPath}${search}${hash}`;
   }
 
+  // Pro-Profilseite (/pros/<slug>/, /de/pros/<slug>/, /fr/pros/<slug>/, /pl/pros/<slug>/)
+  const proMatch = /^(?:\/(de|fr|pl))?\/pros\/([^/]+)\/$/.exec(norm);
+  if (proMatch && proMatch[2]) {
+    const slug = proMatch[2];
+    const targetPath =
+      targetLocale === 'en' ? `/pros/${slug}/` : `/${targetLocale}/pros/${slug}/`;
+    return `${targetPath}${search}${hash}`;
+  }
+
   // Prüfen, ob der aktuelle Pfad einer bekannten Kernroute entspricht
   const mappings = getRouteMappings(brandId);
   for (const route of mappings) {

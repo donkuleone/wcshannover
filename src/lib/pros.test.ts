@@ -10,6 +10,7 @@ import {
 } from './pros.ts';
 import type { WcsEvent } from './types.ts';
 import { BRAND_CONFIGS } from '../brands/index.ts';
+import { getAlternatePublicLocalePath } from './i18n.ts';
 import { buildSitemapXml } from './seo.ts';
 
 function makeEvent(overrides: Partial<WcsEvent>): WcsEvent {
@@ -112,11 +113,32 @@ describe('src/lib/pros', () => {
     expect(getProRadarUrl('lea-hoerner', 'de', BRAND_CONFIGS.sugarpush)).toBe(
       '/de/pros/lea-hoerner/',
     );
+    expect(getProRadarUrl('lea-hoerner', 'fr', BRAND_CONFIGS.sugarpush)).toBe(
+      '/fr/pros/lea-hoerner/',
+    );
+    expect(getProRadarUrl('lea-hoerner', 'pl', BRAND_CONFIGS.sugarpush)).toBe(
+      '/pl/pros/lea-hoerner/',
+    );
     expect(getProRadarUrl('lea-hoerner', 'de', BRAND_CONFIGS.hannover)).toBe(
       'https://sugarpush.dance/de/pros/lea-hoerner/',
     );
     expect(getProRadarUrl('lea-hoerner', 'en', BRAND_CONFIGS.hannover)).toBe(
       'https://sugarpush.dance/pros/lea-hoerner/',
+    );
+  });
+
+  it('preserves Pro slug when switching languages on Sugar Push', () => {
+    expect(getAlternatePublicLocalePath('/pl/pros/joao-parada/', 'fr', '', '', 'sugarpush')).toBe(
+      '/fr/pros/joao-parada/',
+    );
+    expect(getAlternatePublicLocalePath('/pl/pros/joao-parada/', 'en', '', '', 'sugarpush')).toBe(
+      '/pros/joao-parada/',
+    );
+    expect(getAlternatePublicLocalePath('/pros/joao-parada/', 'de', '', '', 'sugarpush')).toBe(
+      '/de/pros/joao-parada/',
+    );
+    expect(getAlternatePublicLocalePath('/fr/pros/joao-parada/', 'pl', '?x=1', '#top', 'sugarpush')).toBe(
+      '/pl/pros/joao-parada/?x=1#top',
     );
   });
 

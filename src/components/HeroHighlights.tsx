@@ -26,7 +26,7 @@ import {
   normalizeHighlightStartIndex,
   stepHighlightIndex,
 } from '../lib/heroHighlights.ts';
-import { getCurrentLocale, t } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, t } from '../lib/i18n.ts';
 import { buildProSlug, getProRadarUrl } from '../lib/pros.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
@@ -592,7 +592,7 @@ function DetailCard({
             {ev.wsdc || isProEvent(ev) ? t('card.pros', locale) : t('card.trainers', locale)}
           </span>{' '}
           {trainers.map((name, i) => {
-            const proUrl = getProRadarUrl(buildProSlug(name), locale);
+            const proUrl = getProRadarUrl(buildProSlug(name), getCurrentPublicLocale());
             const isExternal = proUrl.startsWith('http');
             return (
               <span key={name}>

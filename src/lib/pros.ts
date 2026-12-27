@@ -2,7 +2,7 @@ import type { BrandConfig } from '../brands/index.ts';
 import { ACTIVE_BRAND } from './config.ts';
 import { getTodayIso, isValidHttpUrl } from './events.ts';
 import { detectEventCountryCode } from './geo.ts';
-import type { Locale, PublicLocale } from './i18n.ts';
+import type { PublicLocale } from './i18n.ts';
 import { isProEvent } from './filter.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -178,12 +178,12 @@ export function getProRadarLocalPath(slug?: string, locale: PublicLocale = 'en')
 
 /**
  * Liefert die klickbare URL zu einem Pro-Profil unter Wahrung der Split-Indexing-Grenzen:
- * - Auf `sugarpush.dance`: relativer Pfad (`/pros/<slug>/` bzw. `/de/pros/<slug>/`)
+ * - Auf `sugarpush.dance`: relativer Pfad (`/pros/<slug>/`, `/de/pros/<slug>/`, `/fr/pros/<slug>/`, `/pl/pros/<slug>/`)
  * - Auf `wcs-hannover.de`: direkter Cross-Brand-Link zu `https://sugarpush.dance/...`
  */
 export function getProRadarUrl(
   slug?: string,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
   brand: BrandConfig = ACTIVE_BRAND,
 ): string {
   const path = getProRadarLocalPath(slug, locale);

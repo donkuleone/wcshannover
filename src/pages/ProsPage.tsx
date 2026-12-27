@@ -61,6 +61,7 @@ function getMonogramToneClass(slug: string): string {
 
 export function ProsPage() {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const isEn = locale === 'en';
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
@@ -274,7 +275,7 @@ export function ProsPage() {
     setActiveSlug(slug);
     setCopiedLink(false);
     if (typeof window !== 'undefined') {
-      const target = getProRadarLocalPath(slug || undefined, locale);
+      const target = getProRadarLocalPath(slug || undefined, pubLocale);
       window.history.pushState(null, '', target);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -282,7 +283,7 @@ export function ProsPage() {
 
   const handleCopyShareLink = async (pro: ProSummary) => {
     if (typeof window === 'undefined') return;
-    const url = `${window.location.origin}${getProRadarLocalPath(pro.slug, locale)}`;
+    const url = `${window.location.origin}${getProRadarLocalPath(pro.slug, pubLocale)}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
@@ -356,7 +357,7 @@ export function ProsPage() {
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
-  const overviewPath = getProRadarLocalPath(undefined, locale);
+  const overviewPath = getProRadarLocalPath(undefined, pubLocale);
 
   return (
     <div class="min-h-screen flex flex-col">
@@ -701,7 +702,7 @@ export function ProsPage() {
                       {activePro.coTeachers.slice(0, 12).map((co) => (
                         <a
                           key={co.slug}
-                          href={getProRadarLocalPath(co.slug, locale)}
+                          href={getProRadarLocalPath(co.slug, pubLocale)}
                           onClick={(e) => {
                             e.preventDefault();
                             navigateToPro(co.slug);
@@ -844,7 +845,7 @@ export function ProsPage() {
               {filteredPros.map((pro) => (
                 <a
                   key={pro.slug}
-                  href={getProRadarLocalPath(pro.slug, locale)}
+                  href={getProRadarLocalPath(pro.slug, pubLocale)}
                   onClick={(e) => {
                     e.preventDefault();
                     navigateToPro(pro.slug);

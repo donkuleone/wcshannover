@@ -774,11 +774,21 @@ export function buildSitemapXml(
         }));
     });
 
+  const mergedAlternatesByLoc = new Map<string, Array<{ hreflang: string; href: string }>>();
+  for (const extra of extraEntries) {
+    if (!extra.alternates?.length) continue;
+    for (const alt of extra.alternates) {
+      if (alt.hreflang === 'x-default') continue;
+      mergedAlternatesByLoc.set(alt.href, extra.alternates);
+    }
+  }
+
   const entries = [...staticEntries, ...extraEntries, ...eventUrls]
     .map((u) => {
-      const altLines = u.alternates
+      const effectiveAlts = mergedAlternatesByLoc.get(u.loc) ?? u.alternates;
+      const altLines = effectiveAlts
         ? '\n' +
-          u.alternates
+          effectiveAlts
             .map(
               (alt) =>
                 `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${alt.href}" />`,

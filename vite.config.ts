@@ -1652,6 +1652,31 @@ function generateEventDetailPages(): Plugin {
                     /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
                     `<meta name="twitter:image" content="${escapeAttr(meta.ogImage)}" />`,
                   );
+                // Rewrite static pre-hydration links inside <div id="app"> to localized FR/PL targets
+                const bodyMarker = '<div id="app">';
+                const bodyIdx = html.indexOf(bodyMarker);
+                if (bodyIdx >= 0) {
+                  const headPart = html.slice(0, bodyIdx);
+                  let bodyPart = html.slice(bodyIdx);
+                  // Core routes
+                  for (const [k, pair] of Object.entries(SUGARPUSH_MULTILANG_ROUTE_SLUGS)) {
+                    if (!pair) continue;
+                    const enHref = getLocalizedRoute(k as RouteKey, 'en', ACTIVE_BRAND.id);
+                    const targetHref = pair[extraLoc];
+                    if (enHref && targetHref && enHref !== targetHref) {
+                      bodyPart = bodyPart.replace(
+                        new RegExp(`href="${enHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
+                        `href="${targetHref}"`,
+                      );
+                    }
+                  }
+                  // Event detail links (only rewrite when the localized FR/PL page was generated)
+                  bodyPart = bodyPart.replace(/href="\/events\/([^/"#?]+)\/"/g, (full, slug) => {
+                    const localFile = path.join(outDir, extraLoc, 'events', slug, 'index.html');
+                    return fs.existsSync(localFile) ? `href="/${extraLoc}/events/${slug}/"` : full;
+                  });
+                  html = headPart + bodyPart;
+                }
               } else {
                 html = renderExtraLocaleCorePageHtml({
                   locale: extraLoc,

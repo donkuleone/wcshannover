@@ -835,8 +835,18 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Noch offen (Datenpflege in D1):**
     * **27.12.2026 Nachtrag:** Weitere **8 Paare** per Web-Recherche aufgelöst & in `PRO_PAIR_SPLIT_OVERRIDES` + `_redirects` ergänzt (`Wiltrud Schneider & Jason Cheung`, `Alexandre Peducasse & Christelle Antenucci`, `Ludovic Pelegrin & Karin Kakun`, `Zsolt Vajda & Timea Gombos`, `Jérôme Fernandez & Aymeline Felmy`, `Arnaud Perga & Marina Motronenko`, `Guillaume Perez & Barbara Oliva Lanza`, `Olivier Harouard & Natasha Devyatkina`).
     * Es bleiben nur noch **2 unaufgelöste reine Vornamens-Paare** übrig: `Veronika & Yuliy` (1, Yuliy = `Yuliy Khorolinskyy`, Veronikas Nachname offen) und `Chris & Alexis` (1, West In Lyon).
-    * In D1/`pro_profiles` die Einzel-Bios für `sean-mckeever`, `alyssa-mckeever`, `wiltrud-schneider` und `jason-cheung` anlegen (und die alten Duo-Bios `sean-and-alyssa-mckeever` / `wiltrud-and-jason` entfernen, sobald die Redirects live sind).
+    * **27.12.2026 — 20 Top-Einzelprofile direkt in D1 kuratiert (`pro_profiles`):** `sean-mckeever`, `alyssa-mckeever`, `zac-skinner`, `maddy-skinner`, `maxime-zzaoui`, `torri-zzaoui`, `teddy-sanchez`, `dianeva-poirson`, `keerigan-rudd`, `mia-primavera`, `philippe-amar`, `florencia-diaz`, `michael-kielbasa`, `thomas-bachmann`, `vanessa-bachmann`, `wiltrud-schneider`, `jason-cheung`, `kyle-fitzgerald`, `melodie-paletta`, `bret-navarre` (belegte Quellen, DE/EN, verifizierte WSDC-Divisionen; `pro-profiles.json` wird beim nächsten Sync automatisch aktualisiert). Die 2 alten Duo-Einträge (`sean-and-alyssa-mckeever`, `wiltrud-and-jason`) können nach Livegang der Redirects entfernt werden.
     * **Idee (Rolf, 27.12.2026) — kompakte „Unaufgelöste Paare“-Liste im Admin-Tab `Pro-Profile`:** Da aktuell nur noch **2 Paare** offen sind, lohnt sich keine eigene schwere Queue/DB-Tabelle. Sinnvoll wäre bei Bedarf höchstens ein kleiner klappbarer Hinweis im bestehenden Tab *Pro-Profile*.
+
+* **Pro-Profile: Kuratierte YouTube-Highlight-Links (ohne Embed / ohne Cookie-Banner) *(aufgenommen am 27.12.2026 · Idee)*:**
+  * **Ziel:** Auf den Einzelprofilen (`/pros/<slug>/`, DE/EN/FR/PL) optional **1–2 kuratierte YouTube-Links** zeigen, damit Tänzer:innen in 5 Sekunden ein Gefühl für Tanzstil & Qualität bekommen.
+  * **Datenschutz / Cookie-Banner:** Ausschließliche Nutzung **reiner externer Links** (`target="_blank" rel="noopener noreferrer"`, **kein YouTube-Embed/iframe**). Vor dem Klick fließt keinerlei Datenverkehr an Google/YouTube → **kein Cookie-Banner nötig**, konsistent zum bestehenden `videoUrl`-Prinzip auf Event-Detailseiten.
+  * **Auswahl-Regel (API-Key-frei):**
+    * **1× aktuell** (letzte 1–2 Jahre, z. B. Pro-Show / Strictly-/Champion-Finale — zeigt den Stil *heute*).
+    * **1× Klassiker / Top-Performance** (hohe Aufrufe/Likes — ikonischer Tanz oder Signature-Routine).
+    * **Kein API-Key:** Automatisiertes Sortieren über die YouTube Data API widerspricht der API-Key-freien Architektur; stattdessen kuratiert der wöchentliche `pro_profiles`-Prompt die Links per regulärer Suche und prüft die URLs.
+  * **Datenmodell-Vorschlag (`pro_profiles`):** Optionales Array `videoHighlights: [{ title, url, year, kind: 'recent' | 'classic' }]`; Darstellung im UI als ruhige Pill-Links (`▶ Show / Finale ↗`).
+
 
 
 

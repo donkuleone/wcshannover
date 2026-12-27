@@ -217,6 +217,8 @@ function renderLangNav(
 
 const SUGARPUSH_LOGO_SVG = `<svg width="48" height="48" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="120" height="120" rx="18" fill="#0F1A20"/><line x1="22" y1="96" x2="98" y2="96" stroke="#14B8A6" stroke-width="4.5" stroke-linecap="round"/><circle cx="44" cy="36" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M44 44C46 60 42 74 36 90M44 64L53 90M45 52L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="76" cy="38" r="7.5" stroke="#F7FAFA" stroke-width="3.8"/><path d="M68 34C74 26 86 27 90 36" stroke="#14B8A6" stroke-width="5" stroke-linecap="round"/><path d="M76 46C73 61 77 74 84 90M75 65L66 90M75 53L60 63" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="60" cy="63" r="3.2" fill="#14B8A6"/></svg>`;
 
+const SUGARPUSH_HERO_LOGO_SVG = `<div class="ml-hero-logo" data-logo-variant="hero" data-brand-logo="sugarpush"><svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="sugar push. – West Coast Swing"><rect width="220" height="220" rx="22" fill="#0F1A20"/><text x="110" y="34" text-anchor="middle" fill="#86A4AD" font-family="Inter, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.2">WEST COAST SWING</text><line x1="44" y1="156" x2="176" y2="156" stroke="#14B8A6" stroke-width="4" stroke-linecap="round"/><circle cx="84" cy="76" r="10.5" stroke="#F7FAFA" stroke-width="4"/><path d="M84 87C87 108 82 128 73 150M84 114L96 150M85 97L108 112" stroke="#F7FAFA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 97L66 113" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="134" cy="79" r="10.5" stroke="#F7FAFA" stroke-width="4"/><path d="M123 73C131 62 148 64 153 76C155 82 149 87 143 85" stroke="#14B8A6" stroke-width="5.5" stroke-linecap="round"/><path d="M134 90C130 110 135 129 144 150M133 116L121 150M133 99L108 112" stroke="#F7FAFA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M133 99L151 114" stroke="#F7FAFA" stroke-width="3.8" stroke-linecap="round"/><circle cx="108" cy="112" r="4" fill="#14B8A6"/><text x="110" y="192" text-anchor="middle" fill="#F7FAFA" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="22" letter-spacing="-0.4">sugar push<tspan fill="#14B8A6">.</tspan></text></svg></div>`;
+
 function renderShell(params: {
   locale: ExtraSeoLocale;
   title: string;
@@ -300,36 +302,79 @@ function renderShell(params: {
   <style>
     .ml-main { max-width: 1024px; margin: 0 auto; padding: 24px 16px 56px; }
     .ml-hero-banner {
-      position: relative; overflow: hidden; border-radius: 24px; padding: 36px 28px; margin-bottom: 24px;
-      background: linear-gradient(135deg, #0b1623 0%, #0f2532 58%, #0d5c5c 100%);
-      color: #f8fafc; box-shadow: 0 20px 44px rgba(11, 22, 35, 0.22);
+      position: relative; overflow: hidden; border-radius: 24px; padding: 32px 26px; margin-bottom: 24px;
+      background: linear-gradient(135deg, #edf2f8 0%, #f4f7fb 52%, #e6f6f4 100%);
+      border: 1px solid #cbd5e1; color: #0f172a;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    html.dark .ml-hero-banner {
+      background: linear-gradient(135deg, #0b1623 0%, #102033 55%, #0c3d40 100%);
+      border-color: #1e293b; color: #f8fafc;
+      box-shadow: 0 20px 44px rgba(2, 6, 23, 0.42);
     }
     .ml-hero-banner::after {
-      content: ''; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px;
-      background: radial-gradient(circle, rgba(20, 184, 166, 0.35) 0%, transparent 70%); pointer-events: none;
+      content: ''; position: absolute; right: -90px; top: -90px; width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, transparent 70%); pointer-events: none;
     }
-    .ml-hero-inner { position: relative; z-index: 1; max-width: 760px; }
-    .ml-hero-eyebrow {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-      background: rgba(20, 184, 166, 0.18); border: 1px solid rgba(45, 212, 191, 0.38);
-      color: #5eead4; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 14px;
+    .ml-hero-row {
+      position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center;
     }
-    .ml-hero-banner h1 { font-size: clamp(1.75rem, 3.6vw, 2.55rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 12px; color: #ffffff; }
-    .ml-hero-banner p { margin: 0; color: rgba(226, 232, 240, 0.92); font-size: 1rem; line-height: 1.62; }
-    .ml-hero-stats { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    @media (min-width: 640px) {
+      .ml-hero-row { flex-direction: row; align-items: center; text-align: left; gap: 28px; }
+    }
+    .ml-hero-logo {
+      width: 168px; height: 168px; border-radius: 24px; background: #0f1a20; flex-shrink: 0;
+      border: 2px solid #cbd5e1; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24), 0 0 0 4px rgba(20, 184, 166, 0.25);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    html.dark .ml-hero-logo {
+      border-color: #334155; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(20, 184, 166, 0.35);
+    }
+    @media (min-width: 640px) { .ml-hero-logo { width: 196px; height: 196px; } }
+    .ml-hero-logo svg { width: 100%; height: 100%; padding: 10px; display: block; }
+    .ml-hero-copy { min-width: 0; flex: 1; }
+    .ml-hero-banner h1 {
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.025em;
+      margin: 0 0 8px; color: #0f172a;
+    }
+    html.dark .ml-hero-banner h1 { color: #ffffff; }
+    .ml-hero-accent { color: #0d9488; }
+    html.dark .ml-hero-accent { color: #2dd4bf; }
+    .ml-hero-claim {
+      margin: 0 0 10px; font-size: 0.96rem; font-weight: 700; color: #0d9488;
+    }
+    html.dark .ml-hero-claim { color: #2dd4bf; }
+    .ml-hero-banner p.ml-hero-lead {
+      margin: 0; font-size: 0.92rem; line-height: 1.6; color: #334155; max-width: 620px;
+    }
+    html.dark .ml-hero-banner p.ml-hero-lead { color: #cbd5e1; }
+    .ml-hero-about {
+      display: inline-block; margin-left: 4px; text-decoration: underline; text-decoration-style: dotted;
+      text-underline-offset: 4px; font-weight: 600; color: #475569;
+    }
+    html.dark .ml-hero-about { color: #94a3b8; }
+    .ml-hero-about:hover { color: #14b8a6; }
+    .ml-hero-stats {
+      position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px;
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(15, 23, 42, 0.1);
+    }
+    @media (min-width: 640px) { .ml-hero-stats { justify-content: flex-start; } }
+    html.dark .ml-hero-stats { border-top-color: rgba(255, 255, 255, 0.12); }
     .ml-hero-stat { display: flex; flex-direction: column; }
-    .ml-hero-stat strong { font-size: 1.35rem; font-weight: 800; color: #ffffff; line-height: 1.1; }
-    .ml-hero-stat span { font-size: 0.75rem; font-weight: 600; color: rgba(203, 213, 225, 0.85); margin-top: 2px; }
+    .ml-hero-stat strong { font-size: 1.35rem; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    html.dark .ml-hero-stat strong { color: #ffffff; }
+    .ml-hero-stat span { font-size: 0.75rem; font-weight: 600; color: #64748b; margin-top: 2px; }
+    html.dark .ml-hero-stat span { color: #94a3b8; }
     .ml-hero { background: var(--card, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 18px; padding: 28px 24px; margin-bottom: 24px; }
     .ml-hero h1 { font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.2; margin: 0 0 10px; color: var(--text-strong); }
     .ml-hero p { margin: 0; color: var(--muted, #475569); line-height: 1.6; }
-    .ml-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-    .ml-btn { display: inline-flex; align-items: center; padding: 10px 15px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; text-decoration: none; border: 1px solid var(--border, #cbd5e1); color: inherit; background: transparent; transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease; }
-    .ml-btn:hover { transform: translateY(-1px); border-color: var(--pink, #14b8a6); }
-    .ml-hero-banner .ml-btn { border-color: rgba(255, 255, 255, 0.28); color: #f8fafc; background: rgba(255, 255, 255, 0.08); }
-    .ml-hero-banner .ml-btn:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.45); }
-    .ml-btn-primary, .ml-hero-banner .ml-btn-primary { background: var(--pink, #14b8a6); border-color: var(--pink, #14b8a6); color: #0b1623; font-weight: 800; }
-    .ml-btn-primary:hover, .ml-hero-banner .ml-btn-primary:hover { background: #2dd4bf; border-color: #2dd4bf; color: #0b1623; }
+    .ml-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+    @media (min-width: 640px) { .ml-actions { justify-content: flex-start; } }
+    .ml-btn { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 11px; font-weight: 700; font-size: 0.85rem; text-decoration: none; border: 1px solid #cbd5e1; color: #0f172a; background: rgba(255,255,255,0.75); transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease; }
+    html.dark .ml-btn { border-color: rgba(255, 255, 255, 0.22); color: #f8fafc; background: rgba(255, 255, 255, 0.07); }
+    .ml-btn:hover { transform: translateY(-1px); border-color: #14b8a6; }
+    .ml-btn-primary, html.dark .ml-btn-primary { background: #14b8a6; border-color: #14b8a6; color: #0b1623; font-weight: 800; }
+    .ml-btn-primary:hover, html.dark .ml-btn-primary:hover { background: #2dd4bf; border-color: #2dd4bf; color: #0b1623; }
     .ml-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
     .ml-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: var(--card, #fff); border: 1px solid var(--border, #e2e8f0); text-decoration: none; color: inherit; transition: border-color 0.15s ease, transform 0.12s ease; }
     .ml-card:hover { border-color: var(--pink, #14b8a6); transform: translateY(-1px); }
@@ -344,7 +389,7 @@ function renderShell(params: {
     .ml-footer a:hover { color: var(--pink); }
     .mobile-nav-link { display: block; padding: 0.55rem 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--text-strong); border-radius: 0.75rem; }
     .mobile-nav-link:hover { background: var(--card-soft); color: var(--pink); }
-    @media (max-width: 640px) { .ml-hero-banner { padding: 26px 20px; border-radius: 18px; } }
+    @media (max-width: 640px) { .ml-hero-banner { padding: 24px 18px; border-radius: 18px; } }
   </style>
 </head>
 <body>
@@ -486,29 +531,39 @@ export function renderExtraLocaleCorePageHtml(params: {
 
   const wsdcCount = scopedEvents.filter((ev) => ev.wsdc).length;
   const proCount = scopedEvents.filter((ev) => ev.pro).length;
-  const eyebrowText =
-    locale === 'fr' ? 'Sugar Push · Europe & beyond' : 'Sugar Push · Europe & beyond';
   const statLabels =
     locale === 'fr'
       ? { total: 'Événements', wsdc: 'Festivals WSDC', pro: 'Workshops Pro' }
       : { total: 'Wydarzenia', wsdc: 'Festiwale WSDC', pro: 'Warsztaty Pro' };
+  const aboutLabel = locale === 'fr' ? 'À propos du projet →' : 'O projekcie →';
+  const heroHeadingHtml =
+    routeKey === 'home'
+      ? `Sugar Push <span class="ml-hero-accent">You are West Coast Swing</span>`
+      : escapeHtml(h1);
+  const heroClaimHtml =
+    routeKey === 'home'
+      ? `<p class="ml-hero-claim">Every floor matters – from your hometown to global events.</p>`
+      : '';
 
   const bodyHtml = `
     <section class="ml-hero-banner">
-      <div class="ml-hero-inner">
-        <span class="ml-hero-eyebrow">${escapeHtml(eyebrowText)}</span>
-        <h1>${escapeHtml(h1)}</h1>
-        <p>${escapeHtml(description)}</p>
-        <div class="ml-actions">
-          ${interactiveLink}
-          <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.wsdc![locale]}">WSDC</a>
-          <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.pros![locale]}">Pro Events</a>
-          <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.karte![locale]}">${escapeHtml(dict['nav.map'])}</a>
-        </div>
-        <div class="ml-hero-stats" aria-label="${escapeHtml(copy.upcomingCount(scopedEvents.length))}">
-          <div class="ml-hero-stat"><strong>${scopedEvents.length}</strong><span>${escapeHtml(statLabels.total)}</span></div>
-          ${wsdcCount > 0 ? `<div class="ml-hero-stat"><strong>${wsdcCount}</strong><span>${escapeHtml(statLabels.wsdc)}</span></div>` : ''}
-          ${proCount > 0 ? `<div class="ml-hero-stat"><strong>${proCount}</strong><span>${escapeHtml(statLabels.pro)}</span></div>` : ''}
+      <div class="ml-hero-row">
+        ${SUGARPUSH_HERO_LOGO_SVG}
+        <div class="ml-hero-copy">
+          <h1>${heroHeadingHtml}</h1>
+          ${heroClaimHtml}
+          <p class="ml-hero-lead">${escapeHtml(description)}${routeKey === 'home' ? ` <a class="ml-hero-about" href="/about/">${escapeHtml(aboutLabel)}</a>` : ''}</p>
+          <div class="ml-actions">
+            ${interactiveLink}
+            <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.wsdc![locale]}">WSDC</a>
+            <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.pros![locale]}">Pro Events</a>
+            <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.karte![locale]}">${escapeHtml(dict['nav.map'])}</a>
+          </div>
+          <div class="ml-hero-stats" aria-label="${escapeHtml(copy.upcomingCount(scopedEvents.length))}">
+            <div class="ml-hero-stat"><strong>${scopedEvents.length}</strong><span>${escapeHtml(statLabels.total)}</span></div>
+            ${wsdcCount > 0 ? `<div class="ml-hero-stat"><strong>${wsdcCount}</strong><span>${escapeHtml(statLabels.wsdc)}</span></div>` : ''}
+            ${proCount > 0 ? `<div class="ml-hero-stat"><strong>${proCount}</strong><span>${escapeHtml(statLabels.pro)}</span></div>` : ''}
+          </div>
         </div>
       </div>
     </section>

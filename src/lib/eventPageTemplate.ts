@@ -49,12 +49,15 @@ import {
   getParentEvent,
   isOverregionalProEvent,
   isProEvent,
-  isRegionalEvent,
+  REGIONAL_RADIUS_KM,
   type EventRelationIndex,
 } from './filter.ts';
 import {
+  CITY_COORDS,
+  calculateHaversineKm,
   formatCityDisplayName,
   isDachCountryCode,
+  normalizeKey,
   resolveEventCountryCode,
 } from './geo.ts';
 import { getLocalizedRoute, t } from './i18n.ts';
@@ -102,15 +105,35 @@ function truncateMeta(str: string, maxLen = 158): string {
   return `${clean.slice(0, maxLen - 1).trimEnd()}…`;
 }
 
+function normalizeCityBucketKey(region?: string | null): string {
+  return normalizeKey(String(region ?? '').replace(/[łŁ]/g, 'l'));
+}
+
+function resolveEventCoordsForRelated(
+  ev: Pick<WcsEvent, 'lat' | 'lng' | 'region'>,
+): readonly [number, number] | null {
+  if (
+    typeof ev.lat === 'number' &&
+    Number.isFinite(ev.lat) &&
+    typeof ev.lng === 'number' &&
+    Number.isFinite(ev.lng)
+  ) {
+    return [ev.lat, ev.lng];
+  }
+  const key = normalizeCityBucketKey(ev.region);
+  return key ? (CITY_COORDS[key] ?? null) : null;
+}
+
 export interface EventDetailRenderContext {
   relations: EventRelationIndex;
   wsdcByCountry: Map<string, WcsEvent[]>;
   wsdcDach: WcsEvent[];
   wsdcNonDach: WcsEvent[];
   proByRegion: Map<string, WcsEvent[]>;
+  proByCountry: Map<string, WcsEvent[]>;
   proAll: WcsEvent[];
-  regionalByRegion: Map<string, WcsEvent[]>;
-  regionalAll: WcsEvent[];
+  nonWsdcByRegion: Map<string, WcsEvent[]>;
+  nonWsdcByCountry: Map<string, WcsEvent[]>;
 }
 
 /**
@@ -125,46 +148,43 @@ export function buildEventDetailRenderContext(
   const wsdcDach: WcsEvent[] = [];
   const wsdcNonDach: WcsEvent[] = [];
   const proByRegion = new Map<string, WcsEvent[]>();
+  const proByCountry = new Map<string, WcsEvent[]>();
   const proAll: WcsEvent[] = [];
-  const regionalByRegion = new Map<string, WcsEvent[]>();
-  const regionalAll: WcsEvent[] = [];
+  const nonWsdcByRegion = new Map<string, WcsEvent[]>();
+  const nonWsdcByCountry = new Map<string, WcsEvent[]>();
+
+  const pushBucket = (map: Map<string, WcsEvent[]>, key: string, ev: WcsEvent): void => {
+    if (!key) return;
+    let list = map.get(key);
+    if (!list) {
+      list = [];
+      map.set(key, list);
+    }
+    list.push(ev);
+  };
 
   for (const ev of allEvents) {
     if (!hasEventDetailPage(ev)) continue;
+    const cc = resolveEventCountryCode(ev);
+    const cityKey = normalizeCityBucketKey(ev.region);
 
     if (ev.wsdc) {
-      const cc = resolveEventCountryCode(ev);
-      let ccList = wsdcByCountry.get(cc);
-      if (!ccList) {
-        ccList = [];
-        wsdcByCountry.set(cc, ccList);
-      }
-      ccList.push(ev);
+      pushBucket(wsdcByCountry, cc, ev);
       if (isDachCountryCode(cc)) {
         wsdcDach.push(ev);
       } else {
         wsdcNonDach.push(ev);
       }
+      continue;
     }
+
+    pushBucket(nonWsdcByRegion, cityKey, ev);
+    pushBucket(nonWsdcByCountry, cc, ev);
 
     if (isProEvent(ev)) {
       proAll.push(ev);
-      let regList = proByRegion.get(ev.region);
-      if (!regList) {
-        regList = [];
-        proByRegion.set(ev.region, regList);
-      }
-      regList.push(ev);
-    }
-
-    if (isRegionalEvent(ev)) {
-      regionalAll.push(ev);
-      let regList = regionalByRegion.get(ev.region);
-      if (!regList) {
-        regList = [];
-        regionalByRegion.set(ev.region, regList);
-      }
-      regList.push(ev);
+      pushBucket(proByRegion, cityKey, ev);
+      pushBucket(proByCountry, cc, ev);
     }
   }
 
@@ -174,22 +194,24 @@ export function buildEventDetailRenderContext(
     wsdcDach,
     wsdcNonDach,
     proByRegion,
+    proByCountry,
     proAll,
-    regionalByRegion,
-    regionalAll,
+    nonWsdcByRegion,
+    nonWsdcByCountry,
   };
 }
 
 function appendUpToFour(
   out: WcsEvent[],
   list: readonly WcsEvent[] | undefined,
-  currentId: string,
-  exclude?: (ev: WcsEvent) => boolean,
+  seenIds: Set<string>,
+  predicate?: (ev: WcsEvent) => boolean,
 ): void {
   if (!list || out.length >= 4) return;
   for (const ev of list) {
-    if (ev.id === currentId) continue;
-    if (exclude && exclude(ev)) continue;
+    if (seenIds.has(ev.id)) continue;
+    if (predicate && !predicate(ev)) continue;
+    seenIds.add(ev.id);
     out.push(ev);
     if (out.length >= 4) return;
   }
@@ -200,65 +222,104 @@ function pickRelatedEvents(
   allEvents: readonly WcsEvent[],
   context?: EventDetailRenderContext,
 ): WcsEvent[] {
-  if (context) {
-    const out: WcsEvent[] = [];
-    if (current.wsdc) {
-      const currentCc = resolveEventCountryCode(current);
-      appendUpToFour(out, context.wsdcByCountry.get(currentCc), current.id);
-      appendUpToFour(out, context.wsdcDach, current.id, (ev) => resolveEventCountryCode(ev) === currentCc);
-      appendUpToFour(out, context.wsdcNonDach, current.id, (ev) => resolveEventCountryCode(ev) === currentCc);
-      return out;
-    }
+  const seenIds = new Set<string>([current.id]);
+  const out: WcsEvent[] = [];
+  const currentCc = resolveEventCountryCode(current);
+  const currentCityKey = normalizeCityBucketKey(current.region);
 
-    if (isOverregionalProEvent(current)) {
-      appendUpToFour(out, context.proByRegion.get(current.region), current.id);
-      appendUpToFour(out, context.proAll, current.id, (ev) => ev.region === current.region);
-      appendUpToFour(out, context.regionalAll, current.id);
-      return out;
-    }
-
-    appendUpToFour(out, context.regionalByRegion.get(current.region), current.id);
-    appendUpToFour(out, context.regionalAll, current.id, (ev) => ev.region === current.region);
+  if (current.wsdc) {
+    const byCountry = context
+      ? context.wsdcByCountry.get(currentCc)
+      : allEvents.filter(
+          (ev) => ev.wsdc && hasEventDetailPage(ev) && resolveEventCountryCode(ev) === currentCc,
+        );
+    const dach = context
+      ? context.wsdcDach
+      : allEvents.filter(
+          (ev) => ev.wsdc && hasEventDetailPage(ev) && isDachCountryCode(resolveEventCountryCode(ev)),
+        );
+    const nonDach = context
+      ? context.wsdcNonDach
+      : allEvents.filter(
+          (ev) => ev.wsdc && hasEventDetailPage(ev) && !isDachCountryCode(resolveEventCountryCode(ev)),
+        );
+    appendUpToFour(out, byCountry, seenIds);
+    appendUpToFour(out, dach, seenIds);
+    appendUpToFour(out, nonDach, seenIds);
     return out;
   }
 
-  if (current.wsdc) {
-    const currentCc = resolveEventCountryCode(current);
-    const wsdcCandidates = allEvents.filter(
-      (ev) => ev.id !== current.id && ev.wsdc && hasEventDetailPage(ev),
-    );
-    const sameCountry = wsdcCandidates.filter(
-      (ev) => resolveEventCountryCode(ev) === currentCc,
-    );
-    const otherDach = wsdcCandidates.filter((ev) => {
-      const cc = resolveEventCountryCode(ev);
-      return cc !== currentCc && isDachCountryCode(cc);
-    });
-    const otherEu = wsdcCandidates.filter((ev) => {
-      const cc = resolveEventCountryCode(ev);
-      return cc !== currentCc && !isDachCountryCode(cc);
-    });
-    return [...sameCountry, ...otherDach, ...otherEu].slice(0, 4);
-  }
+  const sameCityNonWsdc = context
+    ? context.nonWsdcByRegion.get(currentCityKey)
+    : currentCityKey
+      ? allEvents.filter(
+          (ev) =>
+            !ev.wsdc &&
+            hasEventDetailPage(ev) &&
+            normalizeCityBucketKey(ev.region) === currentCityKey,
+        )
+      : [];
+  const sameCountryNonWsdc = context
+    ? context.nonWsdcByCountry.get(currentCc)
+    : currentCc
+      ? allEvents.filter(
+          (ev) => !ev.wsdc && hasEventDetailPage(ev) && resolveEventCountryCode(ev) === currentCc,
+        )
+      : [];
 
   if (isOverregionalProEvent(current)) {
-    const proCandidates = allEvents.filter(
-      (ev) => ev.id !== current.id && isProEvent(ev) && hasEventDetailPage(ev),
-    );
-    const sameCity = proCandidates.filter((ev) => ev.region === current.region);
-    const otherCities = proCandidates.filter((ev) => ev.region !== current.region);
-    const regionalFallback = allEvents.filter(
-      (ev) => ev.id !== current.id && isRegionalEvent(ev) && hasEventDetailPage(ev),
-    );
-    return [...sameCity, ...otherCities, ...regionalFallback].slice(0, 4);
+    const sameCityPro = context
+      ? context.proByRegion.get(currentCityKey)
+      : currentCityKey
+        ? allEvents.filter(
+            (ev) =>
+              isProEvent(ev) &&
+              hasEventDetailPage(ev) &&
+              normalizeCityBucketKey(ev.region) === currentCityKey,
+          )
+        : [];
+    const sameCountryPro = context
+      ? context.proByCountry.get(currentCc)
+      : currentCc
+        ? allEvents.filter(
+            (ev) => isProEvent(ev) && hasEventDetailPage(ev) && resolveEventCountryCode(ev) === currentCc,
+          )
+        : [];
+    const allPro = context
+      ? context.proAll
+      : allEvents.filter((ev) => isProEvent(ev) && hasEventDetailPage(ev));
+
+    appendUpToFour(out, sameCityPro, seenIds);
+    appendUpToFour(out, sameCountryPro, seenIds);
+    appendUpToFour(out, allPro, seenIds);
+    appendUpToFour(out, sameCityNonWsdc, seenIds);
+    appendUpToFour(out, sameCountryNonWsdc, seenIds);
+    return out;
   }
 
-  const candidates = allEvents.filter(
-    (ev) => ev.id !== current.id && isRegionalEvent(ev) && hasEventDetailPage(ev),
+  const originCoords = resolveEventCoordsForRelated(current);
+  const preferNonCourse = current.kategorie !== 'kurs';
+  const isNearby = (ev: WcsEvent): boolean => {
+    if (!originCoords) return false;
+    const coords = resolveEventCoordsForRelated(ev);
+    return coords !== null && calculateHaversineKm(originCoords, coords) <= REGIONAL_RADIUS_KM;
+  };
+  const isNonCourse = (ev: WcsEvent): boolean => ev.kategorie !== 'kurs';
+
+  appendUpToFour(out, sameCityNonWsdc, seenIds, preferNonCourse ? isNonCourse : undefined);
+  appendUpToFour(
+    out,
+    sameCountryNonWsdc,
+    seenIds,
+    (ev) => isNearby(ev) && (!preferNonCourse || isNonCourse(ev)),
   );
-  const sameCity = candidates.filter((ev) => ev.region === current.region);
-  const otherCities = candidates.filter((ev) => ev.region !== current.region);
-  return [...sameCity, ...otherCities].slice(0, 4);
+  if (preferNonCourse) {
+    appendUpToFour(out, sameCityNonWsdc, seenIds);
+    appendUpToFour(out, sameCountryNonWsdc, seenIds, isNonCourse);
+  }
+  appendUpToFour(out, sameCountryNonWsdc, seenIds, isNearby);
+  appendUpToFour(out, sameCountryNonWsdc, seenIds);
+  return out;
 }
 
 const SHARED_INLINE_CSS = `
@@ -1485,12 +1546,28 @@ export function renderStaticEventDetailHtml(
 
   const plannerDropdownHtml = `<div class="nav-planner-dropdown" id="nav-planner-dropdown"><button type="button" id="nav-planner-dropdown-btn" class="header-nav-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-planner-dropdown-menu"><span>${L.plannerLabel}</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg></button><div id="nav-planner-dropdown-menu" class="nav-planner-menu" role="menu" aria-label="${L.plannerLabel}" hidden>${plannerDropdownItemsHtml}</div></div>`;
 
+  const navLabelKeys: Record<string, 'nav.events' | 'nav.history' | 'nav.about' | 'nav.imprint' | 'nav.shop'> = {
+    '#veranstaltungen': 'nav.events',
+    '#geschichte': 'nav.history',
+    '/about/': 'nav.about',
+    '#impressum': 'nav.imprint',
+  };
+  const resolveNavHref = (href: string): string => {
+    if (href === '/about/') return getLocalizedRoute('about', locale);
+    if (href.startsWith('#')) return `${homeHref}${href}`;
+    return href;
+  };
+  const getNavLabel = (item: (typeof NAV_ITEMS)[number]): string => {
+    const key = item.external ? 'nav.shop' : navLabelKeys[item.href];
+    return key ? t(key, locale) : item.label;
+  };
+
   const navHtml =
     plannerDropdownHtml +
     NAV_ITEMS.map((item) =>
       item.external
-        ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Navigation)">${escapeHtml(item.label)}</a>`
-        : `<a href="${escapeHtml(homeHref + item.href)}">${escapeHtml(item.label)}</a>`,
+        ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Navigation)">${escapeHtml(getNavLabel(item))}</a>`
+        : `<a href="${escapeHtml(resolveNavHref(item.href))}">${escapeHtml(getNavLabel(item))}</a>`,
     ).join('');
 
   const mobilePlannerLinksHtml = PLANNER_NAV_ITEMS.map((item) => {
@@ -1512,21 +1589,25 @@ export function renderStaticEventDetailHtml(
 
   const mobileNavLinksHtml = NAV_ITEMS.map((item) =>
     item.external
-      ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" class="mobile-nav-link" data-umami-event="Shop (Mobil-Menü)">${escapeHtml(item.label)}</a>`
-      : `<a href="${escapeHtml(homeHref + item.href)}" class="mobile-nav-link">${escapeHtml(item.label)}</a>`,
+      ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" class="mobile-nav-link" data-umami-event="Shop (Mobil-Menü)">${escapeHtml(getNavLabel(item))}</a>`
+      : `<a href="${escapeHtml(resolveNavHref(item.href))}" class="mobile-nav-link">${escapeHtml(getNavLabel(item))}</a>`,
   ).join('');
 
   const footerNavHtml = NAV_ITEMS.map((item) =>
     item.external
-      ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Footer)">${escapeHtml(item.label)}</a>`
-      : `<a href="${escapeHtml(homeHref + item.href)}">${escapeHtml(item.label)}</a>`,
+      ? `<a href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer" data-umami-event="Shop (Footer)">${escapeHtml(getNavLabel(item))}</a>`
+      : `<a href="${escapeHtml(resolveNavHref(item.href))}">${escapeHtml(getNavLabel(item))}</a>`,
   ).join('');
 
   const relatedHeading = isWsdc
     ? L.relatedWsdc
     : isOverregionalPro
       ? L.relatedPro
-      : L.relatedRegional;
+      : cityName
+        ? isEn
+          ? `More West Coast Swing dates in &amp; around ${escapeHtml(cityName)}`
+          : `Weitere West-Coast-Swing-Termine in &amp; um ${escapeHtml(cityName)}`
+        : L.relatedRegional;
   const landingLinksHtml =
     Array.isArray(options.landingLinks) && options.landingLinks.length > 0
       ? `<p style="margin-top:0.85rem;font-size:0.82rem;color:var(--muted);">${options.landingLinks
@@ -1556,7 +1637,7 @@ export function renderStaticEventDetailHtml(
             return `<a class="${relClass}" href="${escapeHtml(relPath)}" data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine" data-umami-event-wsdc="${relWsdcFlag}" data-umami-event-pro="${relProFlag}">
           <div class="related-date">${escapeHtml(formatEventDateDisplay(rel, locale))}${rel.uhrzeit ? ` · ${escapeHtml(rel.uhrzeit)}` : ''}</div>
           <div class="related-title">${escapeHtml(rel.titel)}</div>
-          <div class="related-meta">${escapeHtml(rel.regionLabel || rel.ort || relCity)}</div>
+          <div class="related-meta">${escapeHtml(relCity || rel.ort)}</div>
         </a>`;
           })
           .join('\n        ')}
@@ -1796,7 +1877,7 @@ export function renderStaticEventDetailHtml(
               : ''
           }
         </div>
-        ${ev.regionLabel ? `<span class="region-pill">${escapeHtml(ev.regionLabel)}</span>` : ''}
+        ${cityName ? `<span class="region-pill">${escapeHtml(cityName)}</span>` : ''}
       </div>
 
       <h1>${escapeHtml(ev.titel)}</h1>

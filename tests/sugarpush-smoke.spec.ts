@@ -609,6 +609,29 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       }
     }
 
+    // 6. Non-Hannover (Kraków) EN fallback event page: related cards must stay local, no ~ km, no //about/
+    const enEventsDir = path.join(distDir2, 'events');
+    const krakowPartySlug = fs
+      .readdirSync(enEventsDir, { withFileTypes: true })
+      .find((d) => d.isDirectory() && d.name.includes('krakow') && d.name.includes('swing-sparkle'))
+      ?.name;
+    expect(krakowPartySlug, 'Expected a Kraków party detail page in dist-sugarpush/events/').toBeTruthy();
+    if (krakowPartySlug) {
+      const krakowHtml = fs.readFileSync(
+        path.join(enEventsDir, krakowPartySlug, 'index.html'),
+        'utf8',
+      );
+      expect(krakowHtml).not.toContain('href="//about/"');
+      await page.goto(`/events/${krakowPartySlug}/`, { waitUntil: 'networkidle' });
+      await expect(page.locator('#related-heading')).toContainText('Kraków');
+      const relatedText = await page.locator('.related-grid').innerText();
+      expect(relatedText).not.toContain('Braunschweig');
+      expect(relatedText).not.toContain('Hannover');
+      expect(relatedText).not.toContain('Paderborn');
+      const regionPillText = await page.locator('.region-pill').first().innerText();
+      expect(regionPillText).not.toContain('~');
+    }
+
     expect(errors).toEqual([]);
   });
 });

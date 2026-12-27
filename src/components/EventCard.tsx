@@ -662,26 +662,40 @@ export function EventCard({
           {hasOccurrenceBadge && (
             <span
               data-course-occurrence={`${occurrenceIndex}/${occurrenceTotal}`}
-              title={`${
-                locale === 'en'
-                  ? `Session ${occurrenceIndex} of ${occurrenceTotal}`
-                  : `Termin ${occurrenceIndex} von ${occurrenceTotal}`
-              }${recurrenceDisplay ? ` (${recurrenceDisplay})` : ''}`}
+              title={`${pickPublic(
+                {
+                  de: `Termin ${occurrenceIndex} von ${occurrenceTotal}`,
+                  en: `Session ${occurrenceIndex} of ${occurrenceTotal}`,
+                  fr: `Séance ${occurrenceIndex} sur ${occurrenceTotal}`,
+                  pl: `Spotkanie ${occurrenceIndex} z ${occurrenceTotal}`,
+                },
+                getCurrentPublicLocale(),
+              )}${recurrenceDisplay ? ` (${recurrenceDisplay})` : ''}`}
               class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
-              {locale === 'en'
-                ? `Session ${occurrenceIndex} of ${occurrenceTotal}`
-                : `Termin ${occurrenceIndex} von ${occurrenceTotal}`}
+              {pickPublic(
+                {
+                  de: `Termin ${occurrenceIndex} von ${occurrenceTotal}`,
+                  en: `Session ${occurrenceIndex} of ${occurrenceTotal}`,
+                  fr: `Séance ${occurrenceIndex} sur ${occurrenceTotal}`,
+                  pl: `Spotkanie ${occurrenceIndex} z ${occurrenceTotal}`,
+                },
+                getCurrentPublicLocale(),
+              )}
             </span>
           )}
           {courseSessionCount !== null && (
             <span
               data-course-sessions={String(courseSessionCount)}
-              title={`${
-                locale === 'en'
-                  ? `${courseSessionCount} class sessions`
-                  : `${courseSessionCount} Kurstermine`
-              }${recurrenceDisplay ? ` (${recurrenceDisplay})` : ''}`}
+              title={`${pickPublic(
+                {
+                  de: `${courseSessionCount} Kurstermine`,
+                  en: `${courseSessionCount} class sessions`,
+                  fr: `${courseSessionCount} séances de cours`,
+                  pl: `${courseSessionCount} zajęć w kursie`,
+                },
+                getCurrentPublicLocale(),
+              )}${recurrenceDisplay ? ` (${recurrenceDisplay})` : ''}`}
               class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
             >
               {t('card.sessionsCount', locale, { count: courseSessionCount })}
@@ -905,11 +919,15 @@ export function EventCard({
                     href={proUrl}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener noreferrer' : undefined}
-                    title={
-                      locale === 'en'
-                        ? `All upcoming events with ${name} in Pro Radar`
-                        : `Alle kommenden Termine mit ${name} im Pro-Radar`
-                    }
+                    title={pickPublic(
+                      {
+                        de: `Alle kommenden Termine mit ${name} im Pro-Radar`,
+                        en: `All upcoming events with ${name} in Pro Radar`,
+                        fr: `Tous les prochains événements avec ${name} dans le Radar Pros`,
+                        pl: `Wszystkie nadchodzące wydarzenia z ${name} w Radarze Pros`,
+                      },
+                      getCurrentPublicLocale(),
+                    )}
                     onClick={() => trackUmamiEvent('Pro-Radar (EventCard)', { trainer: name })}
                     class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
                   >
@@ -979,17 +997,27 @@ export function EventCard({
             type="button"
             onClick={handleShare}
             data-share-url={permalink}
-            aria-label={
-              locale === 'en'
-                ? `Share or copy link to "${event.titel}"`
-                : `Link zu „${event.titel}“ teilen oder kopieren`
-            }
+            aria-label={pickPublic(
+              {
+                de: `Link zu „${event.titel}“ teilen oder kopieren`,
+                en: `Share or copy link to "${event.titel}"`,
+                fr: `Partager ou copier le lien vers « ${event.titel} »`,
+                pl: `Udostępnij lub skopiuj link do „${event.titel}”`,
+              },
+              getCurrentPublicLocale(),
+            )}
             title={
               shareCopied
                 ? t('common.copied', locale)
-                : locale === 'en'
-                  ? 'Share or copy permalink'
-                  : 'Permalink teilen oder kopieren'
+                : pickPublic(
+                    {
+                      de: 'Permalink teilen oder kopieren',
+                      en: 'Share or copy permalink',
+                      fr: 'Partager ou copier le permalien',
+                      pl: 'Udostępnij lub skopiuj link',
+                    },
+                    getCurrentPublicLocale(),
+                  )
             }
             class={`event-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
               shareCopied
@@ -1025,9 +1053,10 @@ export function EventCard({
             )}
             <span>
               {shareCopied
-                ? locale === 'en'
-                  ? 'Copied'
-                  : 'Kopiert'
+                ? pickPublic(
+                    { de: 'Kopiert', en: 'Copied', fr: 'Copié', pl: 'Skopiowano' },
+                    getCurrentPublicLocale(),
+                  )
                 : t('common.share', locale)}
             </span>
           </button>
@@ -1038,22 +1067,46 @@ export function EventCard({
               data-watchlist-toggle={canonicalEvent.id}
               aria-pressed={isSaved}
               aria-label={
-                locale === 'en'
-                  ? isSaved
-                    ? `Remove “${canonicalEvent.titel}” from watchlist`
-                    : `Save “${canonicalEvent.titel}” to watchlist`
-                  : isSaved
-                    ? `„${canonicalEvent.titel}“ von der Merkliste entfernen`
-                    : `„${canonicalEvent.titel}“ zur Merkliste hinzufügen`
+                isSaved
+                  ? pickPublic(
+                      {
+                        de: `„${canonicalEvent.titel}“ von der Merkliste entfernen`,
+                        en: `Remove “${canonicalEvent.titel}” from watchlist`,
+                        fr: `Retirer « ${canonicalEvent.titel} » des favoris`,
+                        pl: `Usuń „${canonicalEvent.titel}” z zapisanych`,
+                      },
+                      getCurrentPublicLocale(),
+                    )
+                  : pickPublic(
+                      {
+                        de: `„${canonicalEvent.titel}“ zur Merkliste hinzufügen`,
+                        en: `Save “${canonicalEvent.titel}” to watchlist`,
+                        fr: `Ajouter « ${canonicalEvent.titel} » aux favoris`,
+                        pl: `Zapisz „${canonicalEvent.titel}” na liście`,
+                      },
+                      getCurrentPublicLocale(),
+                    )
               }
               title={
-                locale === 'en'
-                  ? isSaved
-                    ? 'Remove from watchlist'
-                    : 'Add to watchlist'
-                  : isSaved
-                    ? 'Von Merkliste entfernen'
-                    : 'Zur Merkliste hinzufügen'
+                isSaved
+                  ? pickPublic(
+                      {
+                        de: 'Von Merkliste entfernen',
+                        en: 'Remove from watchlist',
+                        fr: 'Retirer des favoris',
+                        pl: 'Usuń z zapisanych',
+                      },
+                      getCurrentPublicLocale(),
+                    )
+                  : pickPublic(
+                      {
+                        de: 'Zur Merkliste hinzufügen',
+                        en: 'Add to watchlist',
+                        fr: 'Ajouter aux favoris',
+                        pl: 'Dodaj do zapisanych',
+                      },
+                      getCurrentPublicLocale(),
+                    )
               }
               class={`event-watchlist-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                 isSaved

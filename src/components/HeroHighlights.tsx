@@ -26,7 +26,7 @@ import {
   normalizeHighlightStartIndex,
   stepHighlightIndex,
 } from '../lib/heroHighlights.ts';
-import { getCurrentLocale, getCurrentPublicLocale, t } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic, t } from '../lib/i18n.ts';
 import { buildProSlug, getProRadarUrl } from '../lib/pros.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
@@ -113,11 +113,15 @@ function CategoryBadge({
       {courseSessionCount !== null && (
         <span
           data-course-sessions={String(courseSessionCount)}
-          title={`${
-            locale === 'en'
-              ? `${courseSessionCount} class sessions`
-              : `${courseSessionCount} Kurstermine`
-          } (${ev.wiederholung})`}
+          title={`${pickPublic(
+            {
+              de: `${courseSessionCount} Kurstermine`,
+              en: `${courseSessionCount} class sessions`,
+              fr: `${courseSessionCount} séances de cours`,
+              pl: `${courseSessionCount} zajęć w kursie`,
+            },
+            getCurrentPublicLocale(),
+          )} (${ev.wiederholung})`}
           class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 border bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/30"
         >
           {t('card.sessionsCount', locale, { count: courseSessionCount })}
@@ -525,9 +529,15 @@ function DetailCard({
   };
 
   const regionalPartyBadgeLabel = isPinnedParty
-    ? locale === 'en'
-      ? 'Next nearby party'
-      : 'Nächste Party im Umkreis'
+    ? pickPublic(
+        {
+          de: 'Nächste Party im Umkreis',
+          en: 'Next nearby party',
+          fr: 'Prochaine soirée à proximité',
+          pl: 'Najbliższa impreza w okolicy',
+        },
+        getCurrentPublicLocale(),
+      )
     : undefined;
 
   return (
@@ -601,11 +611,15 @@ function DetailCard({
                   href={proUrl}
                   target={isExternal ? '_blank' : undefined}
                   rel={isExternal ? 'noopener noreferrer' : undefined}
-                  title={
-                    locale === 'en'
-                      ? `All upcoming events with ${name} in Pro Radar`
-                      : `Alle kommenden Termine mit ${name} im Pro-Radar`
-                  }
+                  title={pickPublic(
+                    {
+                      de: `Alle kommenden Termine mit ${name} im Pro-Radar`,
+                      en: `All upcoming events with ${name} in Pro Radar`,
+                      fr: `Tous les prochains événements avec ${name} dans le Radar Pros`,
+                      pl: `Wszystkie nadchodzące wydarzenia z ${name} w Radarze Pros`,
+                    },
+                    getCurrentPublicLocale(),
+                  )}
                   onClick={() => trackUmamiEvent('Pro-Radar (HeroHighlight)', { trainer: name })}
                   class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
                 >
@@ -852,7 +866,15 @@ export function HeroHighlights({
             </span>
             <span class="min-w-0 block">
               <span class="block text-[10px] font-bold uppercase tracking-wide text-wcsPink-600 dark:text-wcsPink-400 truncate">
-                {locale === 'en' ? 'Next nearby party' : 'Nächste Party im Umkreis'}
+                {pickPublic(
+                  {
+                    de: 'Nächste Party im Umkreis',
+                    en: 'Next nearby party',
+                    fr: 'Prochaine soirée à proximité',
+                    pl: 'Najbliższa impreza w okolicy',
+                  },
+                  getCurrentPublicLocale(),
+                )}
                 {pinnedPartyEvent.distanceKm != null ? ` · ~${pinnedPartyEvent.distanceKm} km` : ''}
               </span>
               <span class="block text-[11px] font-semibold text-wcsNavy-900 dark:text-white truncate">

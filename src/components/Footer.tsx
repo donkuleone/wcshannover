@@ -135,7 +135,16 @@ export function Footer({ isSubpage = false }: FooterProps) {
         ) : (
           <div class="pt-3 border-t border-wcsNavy-200/50 dark:border-slate-800/60 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
             <div>
-              Built in Hannover · {locale === 'en' ? 'Local scene:' : 'Regionalszene:'}{' '}
+              Built in Hannover ·{' '}
+              {pickPublic(
+                {
+                  de: 'Regionalszene:',
+                  en: 'Local scene:',
+                  fr: 'Scène locale :',
+                  pl: 'Lokalna scena:',
+                },
+                locale,
+              )}{' '}
               <a
                 href="https://www.wcs-hannover.de/"
                 target="_blank"

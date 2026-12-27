@@ -883,7 +883,14 @@ export function SugarPushHeroAB({
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex items-baseline justify-between gap-2">
                     <span class="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none text-wcsPink-600 dark:text-wcsPink-400">
-                      {loading ? '…' : card.value.toLocaleString(locale === 'en' ? 'en-US' : locale)}
+                      {loading
+                        ? '…'
+                        : card.value.toLocaleString(
+                            (() => {
+                              const p = getCurrentPublicLocale();
+                              return p === 'en' ? 'en-US' : p === 'fr' ? 'fr-FR' : p === 'pl' ? 'pl-PL' : 'de-DE';
+                            })(),
+                          )}
                     </span>
                     <svg
                       class="w-4 h-4 text-wcsNavy-400 dark:text-slate-500 group-hover:text-wcsPink-500 transition-colors shrink-0"

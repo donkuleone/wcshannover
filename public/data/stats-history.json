@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T20:50:05.421Z",
+  "updatedAt": "2026-12-27T01:06:36.726Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2007,6 +2007,182 @@
         "SI": [
           5,
           4
+        ],
+        "US": [
+          70,
+          0
+        ],
+        "ZA": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "totals": {
+        "total": 925,
+        "socials": 486,
+        "openWorkshopParties": 20,
+        "socialsTotal": 506,
+        "kurse": 200,
+        "workshops": 36,
+        "festivals": 33,
+        "sonstiges": 2,
+        "proEvents": 61,
+        "wsdcEvents": 168,
+        "recurring": 275
+      },
+      "scopes": {
+        "regionalHannover": 157,
+        "overregionalDe": 220,
+        "dach": 492,
+        "europe": 832,
+        "globalNonEurope": 93
+      },
+      "coverage": {
+        "countries": 34,
+        "cities": 280,
+        "euWithSocials": 24,
+        "euNoSocials": 0,
+        "euLowSocials": 5,
+        "euMissing": 5
+      },
+      "quality": {
+        "missingCoords": 0,
+        "cityFallbackCoords": 156,
+        "missingDescription": 0,
+        "missingLinks": 0,
+        "manualStatus": 2
+      },
+      "byCountry": {
+        "AT": [
+          20,
+          16
+        ],
+        "AU": [
+          4,
+          0
+        ],
+        "BE": [
+          23,
+          20
+        ],
+        "BG": [
+          3,
+          2
+        ],
+        "BR": [
+          1,
+          0
+        ],
+        "CA": [
+          9,
+          0
+        ],
+        "CH": [
+          77,
+          75
+        ],
+        "CZ": [
+          6,
+          4
+        ],
+        "DE": [
+          395,
+          142
+        ],
+        "DK": [
+          3,
+          3
+        ],
+        "EE": [
+          1,
+          1
+        ],
+        "ES": [
+          16,
+          13
+        ],
+        "FI": [
+          15,
+          12
+        ],
+        "FR": [
+          75,
+          57
+        ],
+        "GB": [
+          46,
+          39
+        ],
+        "HU": [
+          13,
+          8
+        ],
+        "IE": [
+          1,
+          1
+        ],
+        "IS": [
+          1,
+          1
+        ],
+        "IT": [
+          9,
+          6
+        ],
+        "KR": [
+          1,
+          0
+        ],
+        "LU": [
+          7,
+          6
+        ],
+        "MY": [
+          1,
+          0
+        ],
+        "NL": [
+          26,
+          23
+        ],
+        "NO": [
+          22,
+          18
+        ],
+        "NZ": [
+          1,
+          0
+        ],
+        "PL": [
+          22,
+          17
+        ],
+        "PT": [
+          5,
+          4
+        ],
+        "RO": [
+          2,
+          2
+        ],
+        "RU": [
+          3,
+          0
+        ],
+        "SE": [
+          40,
+          33
+        ],
+        "SG": [
+          2,
+          0
+        ],
+        "SI": [
+          4,
+          3
         ],
         "US": [
           70,

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:18:09.026Z",
-  "count": 749,
+  "generatedAt": "2026-12-27T10:21:35.768Z",
+  "count": 751,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2325,6 +2325,10 @@
     "fr-social-viry-chatillon-west2move-20261231": {
       "beschreibung": "New Year's Eve edition of the popular West 2Move series at New Dance Generation in Viry-Châtillon south of Paris. In the air-conditioned studio with well-maintained parquet flooring, Westies ring in the new year together on December 31 from 20:15 to 02:00 with 100% West Coast Swing; registration details are available on the studio's website."
     },
+    "fr-workshop-lezennes-westieschtis-20270205": {
+      "beschreibung": "West Coast Swing weekend \"Les Westies chez les Ch'tis 2027\" from February 5 to 7, 2027 in Lezennes (Lille metropolitan area), organized by Les Westies d'Elisaline. Workshops, practices, and socials.",
+      "preis": "See website for details"
+    },
     "fr-workshop-lille-pavel-perrine-20270110": {
       "beschreibung": "Fourth West in Lille workshop featuring Pavel Katunin (All-Star dancer) and Perrine at Halle de Glisse in Lille. 2:00 PM to 4:00 PM advanced level (from 3 years of WCS), followed by 4:15 PM to 6:00 PM invitational level (minimum Intermediate competitors).",
       "preis": "25 € / workshop"
@@ -2862,6 +2866,10 @@
     "pl-social-warschau-wsc-sonntag": {
       "beschreibung": "Open Sunday WCS practice with DJ Robert in Sala 3 of Warsaw Salsa Club for all levels without a fixed partner (popular sports cards like MultiSport accepted; as individual Sundays vary, briefly check the weekly schedule at warsawsalsaclub.pl/grafik/). Public transit: Tram 10, 14, 15, 17, 33 or Bus 174 to Nowowiejska, alternatively approx. 15 min from Metro M1 Politechnika.",
       "preis": "According to club price list / sports cards"
+    },
+    "pl-sonstiges-bydgoszcz-pierwsza-impreza-20270305": {
+      "beschreibung": "First West Coast Swing practice & social party following the 8-week beginner course at Kalifornia Dance Studio in Bydgoszcz (ul. Fordońska 12). A relaxed space to try out your first patterns on the dance floor.",
+      "preis": "Included in the course fee"
     },
     "pl-sonstiges-poznan-wcs-probna-20270124": {
       "beschreibung": "West Coast Swing trial lesson in an intimate group setting at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. Over an hour and a half, learn basic patterns and see if this style suits you – no partner and no prior experience needed.",

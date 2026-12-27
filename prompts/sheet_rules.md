@@ -38,7 +38,8 @@ Diese Datei ist die verbindliche **Single Source of Truth** für alle automatisi
 * **E (`titel`):** Prägnanter, offizieller Veranstaltungs- oder Kursname — **keinen** redundanten Ortszusatz in Klammern anhängen wie `(Hannover)`, `(Garbsen)`, `(Münster)` oder `(Hameln)`, da Stadt/Ort bereits in `G/H/I` stehen; Ortsnamen im Titel nur belassen, wenn sie offizieller Bestandteil des Event-Namens sind (z. B. `Hamburg Christmas Swing`, `Drunken Sailor Hamburg`).
 * **F (`kategorie`):** `party`, `kurs`, `workshop`, `festival`, `sonstiges`.
   * `festival` für alle WSDC-Events sowie große mehrtägige regionale/überregionale WCS-Festivals/Weekender.
-  * `workshop` u. a. für regionale Workshops und Pro-Events/Intensives mit WSDC-Advanced/All-Star/Champion-Trainer:innen.
+  * `workshop` u. a. für regionale Workshops, substanzielle Non-Pro-Workshops (`≥ 2–3 h`, Bootcamps, Crashkurse, *Beginners Days*) und Pro-Events/Intensives mit WSDC-Advanced/All-Star/Champion-Trainer:innen.
+  * `sonstiges` für einmalige **Teaser- und Schnupperveranstaltungen**, *Open House* / *Tag der offenen Tür*, Eröffnungsfeiern oder Community-Specials mit WCS-Schnupperangebot (sofern kein regulärer Kurs, keine reine Party und kein eigenständiger ≥ 2–3 h-Workshop).
 * **G (`region`):** Kleinbuchstaben-Slug der Stadt/Region (z. B. `hannover`, `hamburg`, `dresden`).
 * **H (`regionLabel`):** **Reiner Ortsname ohne Kilometerangabe und ohne `(XX)`-Länderkürzel** (z. B. `Stade`, `Dresden`, `Wels`, `Genf`, `Paris`). Das Land steht ausschließlich in Spalte `S` (`countryCode`, ISO-2), die Luftlinie (`distanceKm`) wird automatisch aus den Koordinaten (`lat`/`lng`, Spalten `T`/`U`) berechnet. Der Admin-API-Guardrail (`cleanRegionLabel()`) entfernt Altlast-Suffixe zusätzlich beim Schreiben. *(Die frühere `Stadt · ~XXX km`-Konvention ist abgeschafft, siehe `docs/region-label-bereinigung.md`.)*
 * **I (`ort`):** Konkrete Location / Adresse.

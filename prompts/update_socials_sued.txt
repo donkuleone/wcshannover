@@ -19,7 +19,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende überregionale
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).
 
 ## Bewusst NICHT Teil dieses Laufs
-* **Keine** regulären Wochenkurse, Kursstarts oder kurzen Vor-Party-Taster (< 2 h → gehören als Info in die Party-Beschreibung). **Ausnahme (erwünscht):** substanzielle offene **Non-Pro-Workshops** (`kategorie = workshop`, `wsdc = false`, `pro = false`, ID `<land>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`, **≥ 2–3 h** Tages-/Themen-Workshop, *Beginners Day* oder Community-Weekender) auf denselben live geprüften Veranstalterseiten.
+* **Keine** regulären Wochenkurse, Kursstarts oder kurzen Vor-Party-Taster (< 2 h → gehören als Info in die Party-Beschreibung). **Ausnahmen (erwünscht als Beifang auf denselben live geprüften Veranstalterseiten):** (1) substanzielle offene **Non-Pro-Workshops** (`kategorie = workshop`, `wsdc = false`, `pro = false`, ID `<land>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`, **≥ 2–3 h** Tages-/Themen-Workshop, Bootcamp, Crashkurs, *Beginners Day* oder Community-Weekender) sowie (2) einmalige **Teaser-/Schnupperveranstaltungen** (`kategorie = sonstiges`, `wsdc = false`, `pro = false`, ID `<land>-sonstiges-<stadt>-<kurzname>-<jjjjmmtt>`, z. B. *Open House*, *Tag der offenen Tür*, Eröffnungsfeier mit WCS-Schnupperangebot).
 * **Keine** WSDC-Festivals oder DE-weite Pro-Events (`pro = ja`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
 
 ## Abschluss

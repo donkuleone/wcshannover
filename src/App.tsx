@@ -961,7 +961,7 @@ export function App() {
           ) : (
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Linke Spalte (Desktop lg+): Monatskalender + Interaktive Event-Karte */}
-              <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+              <div class="lg:col-span-4 space-y-4 lg:sticky lg:top-24 has-[.wcs-calendar-card-expanded]:z-[70] has-[.wcs-map-card-expanded]:z-[70]">
                 {compactSidebar && (
                   <div
                     id="sidebar-view-tabs"

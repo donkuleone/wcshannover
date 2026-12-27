@@ -314,7 +314,7 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 ### 11.12 FR/PL-Rollout für `About` & `For Organizers` + Audit übriger Seiten (27.12.2026)
 * **Neu in FR & PL (11 statt 9 Kernseiten):**
   * `about`: `/fr/a-propos/` & `/pl/o-projekcie/` (`src/pages/AboutPage.tsx`, vollständig lokalisiert über `getCurrentPublicLocale()` / `pickPublic()`).
-  * `forOrganizers`: `/fr/pour-les-organisateurs/` & `/pl/dla-organizatorow/` (`src/pages/ForOrganizersPage.tsx` + `src/components/Footer.tsx`; der interaktive `EmbedBuilder` & die Website-Mockups laufen auf FR/PL zunächst sauber auf Englisch via `isDe={false}`).
+  * `forOrganizers`: `/fr/pour-les-organisateurs/` & `/pl/dla-organizatorow/` (`src/pages/ForOrganizersPage.tsx` + `src/components/Footer.tsx`; `EmbedBuilder`, `BoardEventCombobox` und `OrganizerSiteMockups` sind seit `8346566` ebenfalls vollständig DE/EN/FR/PL lokalisiert).
 * **SEO & Routing:** Slugs in `SUGARPUSH_MULTILANG_ROUTE_SLUGS` (`src/lib/i18n.ts`), Routen in `EXTRA_SEO_CORE_ROUTES` (`src/lib/multilangPages.ts`), reziproke 4-Sprachen-`hreflang`-Tags (`en|de|fr|pl|x-default`) auf allen 8 Dateien via `coreRouteByFile` & `localizedCoreMeta` (`vite.config.ts`), Aufnahme in `dist-sugarpush/sitemap.xml` (Gesamt-Deploy: **3.911 Dateien**).
 * **Noch ohne FR/PL-Pendant auf `sugarpush.dance` (Stand 27.12.2026, außerhalb Events & Pros):**
   * `swap-board/` (`/de/swap-board/`)
@@ -324,4 +324,42 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
   * 10 WSDC-Länder-Landingpages unter `wsdc/` & 10 Städte-Landingpages (nur DE/EN)
   * Bewusst **nicht** FR/PL: `admin/` (DE/EN, Cloudflare Access), `embed/`, `feeds/` (`.ics`). (`network/` / `veranstalter/` existieren im fertigen `dist-sugarpush/` nicht.)
 
+## 12. Checkliste für weitere Sprachen (z. B. Spanisch `es`) & Framework-Bewertung (27.12.2026)
 
+### 12.1 Einschätzung: Brauchen wir ein neues i18n-Framework?
+**Nein** — eine Migration auf `i18next` / `react-i18next` o. Ä. wäre für 1–2 weitere Sprachen (z. B. Spanisch `es`) überdimensioniert. Das eigentliche Gerüst existiert bereits:
+1. **`PublicLocale`** (`src/lib/i18n.ts`) + **`pickPublic({ de, en, fr, pl }, publicLocale)`** erzwingen über **TypeScript (`tsc --noEmit`)** automatisch, dass jede neue Sprache überall nachgezogen wird, sobald sie in den Union-Type aufgenommen wird.
+2. **Wörterbücher** `src/lib/i18n.<lang>.ts` (`t()` löst im Browser auf `sugarpush.dance` automatisch FR/PL/… auf).
+3. **Datums-/Format-Helfer** (`getBcp47Locale`, `getMonthNames`, `getMonthShortNames`, `getWeekdayShortNames`) in `src/lib/i18n.ts`.
+
+**Warum uns bei FR/PL trotzdem so viel durchgerutscht ist:** Nicht wegen eines fehlenden Frameworks, sondern weil ältere Komponenten und Helfer `t()`/`pickPublic()` mit binären **`isDe`- / `isEn`-Checks** und `'de' | 'en'`-Signaturen umgangen haben (`App.tsx`, `filter.ts`, `EmbedBuilder.tsx`, `Board*.tsx`, `WorldMapPage.tsx`, `timeline.ts`, `weekendDigest.ts`). Da diese Hotspots jetzt konvertiert sind, ist **Spanisch (`es`) ein Bruchteil des Aufwands** — die meiste Arbeit übernimmt `tsc --noEmit` automatisch.
+
+### 12.2 Kompakte Checkliste für jede neue Sprache (`<lang>`, z. B. `es`)
+
+1. **TypeScript-Kern & Wörterbuch (triggert den Compiler-Check):**
+   * `'<lang>'` in `PublicLocale` (`src/lib/i18n.ts`) ergänzen.
+   * `src/lib/i18n.<lang>.ts` anlegen und in `t()`, `getBcp47Locale()`, `getMonthNames()`, `getMonthShortNames()`, `getWeekdayShortNames()` sowie `SUGARPUSH_MULTILANG_ROUTE_SLUGS` einhängen.
+   * `tsc --noEmit` ausführen — der Compiler listet danach **sofort alle** `pickPublic(...)`- und `Record<PublicLocale, ...>`-Stellen auf.
+
+2. **Binäre Rest-Fallen per `rg` ausschließen (alles in `src/`, inkl. `App.tsx`!):**
+   * `rg -n "\bisDe\b|\bisEn\b|locale === 'de'|locale === 'en'" src/App.tsx src/components/ src/pages/ src/lib/ --glob '!Admin*' --glob '!*.test.*'`
+   * Besonders prüfen: `src/lib/filter.ts` (`getCategoryLabel`, `getInklPartyLabel`, `getInklPartyTooltip`), `src/lib/events.ts`, `src/lib/timeline.ts`, `src/lib/weekendDigest.ts`, `src/lib/travel.ts`, `src/lib/publicErrors.ts`.
+
+3. **Wichtigste UI-Bereiche gezielt gegenprüfen (typische Durchrutsch-Stellen):**
+   * Startseite (`App.tsx`): Trefferzähler (*`N events found`*), *`Updated:`* + Datums-/Zeitformat, Empty State, Feature-Cards.
+   * Karten & Badges: `EventCard.tsx`, `HeroHighlights.tsx`, `YearTimeline.tsx` (Monate & Wochentage), `MonthCalendar.tsx` (Monate, *Fullscreen*, Footer), `EventMap.tsx` (Header/Footer), `WorldMapPage.tsx`.
+   * Modale & Dialoge: `SubmitEventModal`, `EditEventPanel`, `ChangeReportPanel`, `FlyerDropzone`, `VerifySubmissionPanel`, `HeroRequestCard`, `WeekendDigestModal`, `CalendarSubscribeModal`, `BoardPostModal`.
+   * Sonderseiten: `ForOrganizersPage` (`EmbedBuilder`, `BoardEventCombobox`, `OrganizerSiteMockups`), `AboutPage`, `PlannerPage`, `BoardLandingPage`, `BpmCounter`.
+
+4. **Daten, Übersetzungs-Pipeline & SSG / SEO:**
+   * Event- & Pro-Übersetzungen: `db/migrations/`, `scripts/translate-d1.mjs` (Export `translations-<lang>.json`), Pro-Profilseiten-Build.
+   * Routing & SSG: `src/lib/multilangPages.ts` (`EXTRA_SEO_CORE_ROUTES`), `vite.config.ts` (`coreRouteByFile`, `localizedCoreMeta`), `hreflang` (inkl. `x-default`), `sitemap.xml`.
+   * OG-Images (`npm run og:all`) & Favicon prüfen.
+   * Free-Tier-Check: Gesamtdateizahl in `dist-sugarpush/` deutlich unter Cloudflare Pages Limit (20.000 Dateien).
+
+5. **Absicherung (Tests):**
+   * `npm test && npm run build && npm run build:sugarpush`
+   * `npm run check:seo && npm run check:seo:sugarpush`
+   * **Playwright-Zero-English-Smoke-Test** (prüft gerenderte `/<lang>/`-Seiten nach Preact-Hydration auf durchgerutschte EN-/DE-Strings).
+   * **Sprach-Link-Stabilität:** Aus `/<lang>/` heraus führen Event-, Pro-, Pro-Radar- und BPM-Links stabil wieder in `/<lang>/` (sofern dort vorhanden).
+   * Bewusst **nicht** übersetzen: `Built in Hannover` im Footer (Markensignatur), Admin-UI (`DE`/`EN` only).

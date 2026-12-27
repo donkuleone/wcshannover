@@ -230,18 +230,33 @@ export function selectCityLandingPages(
     }
   }
 
-  return [...buckets.entries()]
+  const selected = [...buckets.entries()]
     .filter(([, b]) => b.events.length >= minEvents)
     .sort((a, b) => b[1].events.length - a[1].events.length || a[0].localeCompare(b[0]))
-    .slice(0, maxPages)
-    .map(([slug, b]) => ({
-      kind: 'city' as const,
-      key: slug,
-      slug,
-      cityName: b.cityName,
-      countryCode: b.countryCode,
-      events: sortLandingEvents(b.events),
-    }));
+    .slice(0, maxPages);
+
+  // Split-Indexing-konform: WSDC-Events zählen nicht gegen die regionale Schwelle,
+  // erscheinen aber zusätzlich auf einer bereits ausgewählten Stadtseite (Link auf Detailseite).
+  if (!isSugarPush && selected.length > 0) {
+    const selectedBySlug = new Map(selected);
+    for (const ev of events) {
+      if (!ev.wsdc || !hasEventDetailPage(ev)) continue;
+      const slug = slugifyAscii(String(ev.region || '').trim().toLowerCase());
+      const bucket = slug ? selectedBySlug.get(slug) : undefined;
+      if (bucket && !bucket.events.some((e) => e.id === ev.id)) {
+        bucket.events.push(ev);
+      }
+    }
+  }
+
+  return selected.map(([slug, b]) => ({
+    kind: 'city' as const,
+    key: slug,
+    slug,
+    cityName: b.cityName,
+    countryCode: b.countryCode,
+    events: sortLandingEvents(b.events),
+  }));
 }
 
 export function selectWsdcCountryLandingPages(
@@ -400,7 +415,12 @@ main { flex: 1; padding-top: 1.5rem; padding-bottom: 3rem; }
 h1 { margin: 0 0 0.5rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: clamp(1.45rem, 3vw, 2.05rem); font-weight: 800; color: var(--text-strong); line-height: 1.18; }
 .intro { margin: 0 0 0.9rem; font-size: 0.95rem; line-height: 1.55; color: var(--muted); max-width: 68ch; }
 .hero-stats { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 1.1rem; }
-.hero-stat { display: inline-flex; align-items: center; padding: 0.22rem 0.6rem; border-radius: 9999px; font-size: 0.74rem; font-weight: 700; color: var(--text-strong); background: var(--card-soft); border: 1px solid var(--border); }
+.hero-stat { display: inline-flex; align-items: center; padding: 0.28rem 0.68rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; color: var(--text-strong); background: var(--card-soft); border: 1px solid var(--border); font-family: inherit; }
+.hero-stat-btn { cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+.hero-stat-btn:hover { border-color: var(--pink); color: var(--pink-text); }
+.hero-stat-btn[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+.hero-stat-btn[aria-pressed="true"]:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #fff; }
+.event-item[hidden] { display: none; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0; }
 .btn { display: inline-flex; align-items: center; padding: 0.55rem 0.95rem; border-radius: 0.75rem; font-size: 0.84rem; font-weight: 700; border: 1px solid var(--border); background: var(--card); color: var(--text-strong); transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
 .btn-primary { background: var(--pink); border-color: var(--pink); color: #fff; }
@@ -642,11 +662,12 @@ export function renderLandingPageHtml(
         : isPro
           ? '★ Pro'
           : getCategoryLabel(ev.kategorie, locale);
+      const filterCat = isWsdc ? 'wsdc' : isPro ? 'pro' : ev.kategorie;
       const meta = [ev.uhrzeit, ev.ort || ev.regionLabel, ev.veranstalter]
         .filter(Boolean)
         .map(escapeHtml)
         .join(' · ');
-      return `      <a class="${itemClass}" href="${escapeHtml(detailPath)}">
+      return `      <a class="${itemClass}" data-filter-cat="${escapeHtml(filterCat)}" href="${escapeHtml(detailPath)}">
         <div class="event-top">
           <span class="event-date">${escapeHtml(formatEventDateDisplay(ev, locale))}</span>
           <span class="badge" style="background:${badgeColor}">${escapeHtml(badgeText)}</span>
@@ -780,6 +801,7 @@ export function renderLandingPageHtml(
   const workshopCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'workshop').length;
   const courseCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'kurs').length;
   const festivalCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'festival').length;
+  const otherCount = page.events.filter((ev) => !ev.wsdc && !isProEvent(ev) && ev.kategorie === 'sonstiges').length;
 
   const heroIconSvg = isCountry ? SPARKLE_ICON_SVG : LOCATION_PIN_ICON_SVG;
   const heroEyebrowLabel = isCountry
@@ -802,50 +824,90 @@ export function renderLandingPageHtml(
         locale,
       );
 
-  const heroStatChips: string[] = [];
+  const cityFilterChips: Array<{ key: string; label: string }> = [];
+  if (!isCountry) {
+    if (wsdcCount > 0) cityFilterChips.push({ key: 'wsdc', label: `★ ${wsdcCount} WSDC` });
+    if (proCount > 0) cityFilterChips.push({ key: 'pro', label: `★ ${proCount} Pro` });
+    if (festivalCount > 0) {
+      cityFilterChips.push({
+        key: 'festival',
+        label: `${festivalCount} ${pickPublic({ de: festivalCount === 1 ? 'Festival' : 'Festivals', en: festivalCount === 1 ? 'Festival' : 'Festivals', fr: festivalCount === 1 ? 'Festival' : 'Festivals', pl: 'Festiwale' }, locale)}`,
+      });
+    }
+    if (partyCount > 0) {
+      cityFilterChips.push({
+        key: 'party',
+        label: `${partyCount} ${pickPublic({ de: partyCount === 1 ? 'Party' : 'Partys', en: partyCount === 1 ? 'Social' : 'Socials', fr: partyCount === 1 ? 'Soirée' : 'Soirées', pl: 'Sociale' }, locale)}`,
+      });
+    }
+    if (workshopCount > 0) {
+      cityFilterChips.push({
+        key: 'workshop',
+        label: `${workshopCount} ${pickPublic({ de: workshopCount === 1 ? 'Workshop' : 'Workshops', en: workshopCount === 1 ? 'Workshop' : 'Workshops', fr: workshopCount === 1 ? 'Stage' : 'Stages', pl: 'Warsztaty' }, locale)}`,
+      });
+    }
+    if (courseCount > 0) {
+      cityFilterChips.push({
+        key: 'kurs',
+        label: `${courseCount} ${pickPublic({ de: courseCount === 1 ? 'Kurs' : 'Kurse', en: courseCount === 1 ? 'Class' : 'Classes', fr: courseCount === 1 ? 'Cours' : 'Cours', pl: 'Kursy' }, locale)}`,
+      });
+    }
+    if (otherCount > 0) {
+      cityFilterChips.push({
+        key: 'sonstiges',
+        label: `${otherCount} ${pickPublic({ de: 'Sonstiges', en: 'Other', fr: 'Autres', pl: 'Inne' }, locale)}`,
+      });
+    }
+  }
+
+  let heroStatsHtml = '';
+  let filterScriptHtml = '';
   if (isCountry) {
     const cities = new Set(page.events.map((ev) => String(ev.region || '').trim().toLowerCase()).filter(Boolean));
     if (cities.size > 0) {
-      heroStatChips.push(
-        pickPublic(
-          {
-            de: `${cities.size} Städte`,
-            en: `${cities.size} cities`,
-            fr: `${cities.size} villes`,
-            pl: `${cities.size} miast`,
-          },
-          locale,
-        ),
+      const cityLabel = pickPublic(
+        {
+          de: `${cities.size} Städte`,
+          en: `${cities.size} cities`,
+          fr: `${cities.size} villes`,
+          pl: `${cities.size} miast`,
+        },
+        locale,
       );
+      heroStatsHtml = `      <div class="hero-stats"><span class="hero-stat">${escapeHtml(cityLabel)}</span></div>\n`;
     }
-  } else {
-    if (wsdcCount > 0) heroStatChips.push(`★ ${wsdcCount} WSDC`);
-    if (proCount > 0) heroStatChips.push(`★ ${proCount} Pro`);
-    if (festivalCount > 0) {
-      heroStatChips.push(
-        `${festivalCount} ${pickPublic({ de: festivalCount === 1 ? 'Festival' : 'Festivals', en: festivalCount === 1 ? 'Festival' : 'Festivals', fr: festivalCount === 1 ? 'Festival' : 'Festivals', pl: 'Festiwale' }, locale)}`,
-      );
-    }
-    if (partyCount > 0) {
-      heroStatChips.push(
-        `${partyCount} ${pickPublic({ de: partyCount === 1 ? 'Party' : 'Partys', en: partyCount === 1 ? 'Social' : 'Socials', fr: partyCount === 1 ? 'Soirée' : 'Soirées', pl: 'Sociale' }, locale)}`,
-      );
-    }
-    if (workshopCount > 0) {
-      heroStatChips.push(
-        `${workshopCount} ${pickPublic({ de: workshopCount === 1 ? 'Workshop' : 'Workshops', en: workshopCount === 1 ? 'Workshop' : 'Workshops', fr: workshopCount === 1 ? 'Stage' : 'Stages', pl: 'Warsztaty' }, locale)}`,
-      );
-    }
-    if (courseCount > 0) {
-      heroStatChips.push(
-        `${courseCount} ${pickPublic({ de: courseCount === 1 ? 'Kurs' : 'Kurse', en: courseCount === 1 ? 'Class' : 'Classes', fr: courseCount === 1 ? 'Cours' : 'Cours', pl: 'Kursy' }, locale)}`,
-      );
-    }
+  } else if (cityFilterChips.length > 0) {
+    const allLabel = pickPublic(
+      {
+        de: `Alle (${count})`,
+        en: `All (${count})`,
+        fr: `Tout (${count})`,
+        pl: `Wszystkie (${count})`,
+      },
+      locale,
+    );
+    const chipGroupAria = pickPublic(
+      {
+        de: 'Events nach Kategorie filtern',
+        en: 'Filter events by category',
+        fr: 'Filtrer les événements par catégorie',
+        pl: 'Filtruj wydarzenia według kategorii',
+      },
+      locale,
+    );
+    const chipsMarkup = [
+      `<button type="button" class="hero-stat hero-stat-btn" data-filter-btn="all" aria-pressed="true">${escapeHtml(allLabel)}</button>`,
+      ...cityFilterChips.map(
+        (c) => `<button type="button" class="hero-stat hero-stat-btn" data-filter-btn="${escapeHtml(c.key)}" aria-pressed="false">${escapeHtml(c.label)}</button>`,
+      ),
+    ].join('');
+    heroStatsHtml = `      <div class="hero-stats" role="group" aria-label="${escapeHtml(chipGroupAria)}">${chipsMarkup}</div>\n`;
+    filterScriptHtml = `\n  <script>(function(){var btns=document.querySelectorAll('[data-filter-btn]');var items=document.querySelectorAll('.event-list .event-item[data-filter-cat]');if(!btns.length||!items.length)return;btns.forEach(function(btn){btn.addEventListener('click',function(){var f=btn.getAttribute('data-filter-btn');btns.forEach(function(b){b.setAttribute('aria-pressed',b===btn?'true':'false');});items.forEach(function(el){el.hidden=f!=='all'&&el.getAttribute('data-filter-cat')!==f;});});});})();</script>`;
   }
-  const heroStatsHtml =
-    heroStatChips.length > 0
-      ? `      <div class="hero-stats">${heroStatChips.map((chip) => `<span class="hero-stat">${escapeHtml(chip)}</span>`).join('')}</div>\n`
-      : '';
+
+  const primaryCtaHtml = isCountry
+    ? `        <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>\n`
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="${locale}" data-brand="${escapeHtml(brand.id)}">
@@ -910,8 +972,7 @@ ${ogAlternateTags}
       <h1>${escapeHtml(h1)}</h1>
       <p class="intro">${escapeHtml(intro)}</p>
 ${heroStatsHtml}      <div class="cta-row">
-        <a class="btn btn-primary" href="${escapeHtml(filterCtaHref)}" rel="nofollow">${escapeHtml(filterCtaLabel)}</a>
-        <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">${escapeHtml(timelineLabel)}</a>
+${primaryCtaHtml}        <a class="btn" href="${escapeHtml(timelineCtaHref)}" rel="nofollow" aria-label="${escapeHtml(timelineAria)}">${escapeHtml(timelineLabel)}</a>
         <a class="btn" href="${escapeHtml(calendarCtaHref)}" rel="nofollow" aria-label="${escapeHtml(calendarAria)}">${escapeHtml(calendarLabel)}</a>
         <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${escapeHtml(mapLabel)}</a>
       </div>
@@ -926,7 +987,7 @@ ${eventsHtml}
       <span>${escapeHtml(brand.title)}</span>
       <span><a href="${escapeHtml(homeHref)}">${escapeHtml(homeLabel)}</a> · <a href="${escapeHtml(getLandingRouteHref('events', locale, brand))}">${escapeHtml(pickPublic({ de: 'Events', en: 'Events', fr: 'Événements', pl: 'Wydarzenia' }, locale))}</a> · <a href="${escapeHtml(getLandingRouteHref('wsdc', locale, brand))}">WSDC</a></span>
     </div>
-  </footer>
+  </footer>${filterScriptHtml}
   ${brand.umamiWebsiteId ? buildInlineReadEngagementScript('Landingpage') : ''}
 </body>
 </html>

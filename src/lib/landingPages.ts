@@ -18,7 +18,7 @@ import { formatEventDateDisplay } from './events.ts';
 import { isProEvent, isRegionalEvent } from './filter.ts';
 import { formatCityDisplayName, resolveEventCountryCode } from './geo.ts';
 import { getCountryName, getLocalizedRoute, type Locale } from './i18n.ts';
-import { getEventDetailPath, hasEventDetailPage } from './seo.ts';
+import { getEventDetailPath, getEventDetailUrl, hasEventDetailPage } from './seo.ts';
 import type { WcsEvent } from './types.ts';
 
 export const HANNOVER_CITY_MIN_EVENTS = 5;
@@ -474,7 +474,7 @@ export function renderLandingPageHtml(
             '@type': 'ListItem',
             position: idx + 1,
             name: ev.titel,
-            url: `${baseOrigin}${getEventDetailPath(ev, locale, brand) || hubHref}`,
+            url: getEventDetailUrl(ev, locale, brand) || `${baseOrigin}${hubHref}`,
           })),
         },
       ],

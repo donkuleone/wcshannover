@@ -18,11 +18,12 @@ Pflege die kuratierten Profile in **Cloudflare D1** (Tabelle `pro_profiles`, Adm
 Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine privaten Daten):
 - Offizielle Trainer-/Paar-Website, Linktree oder Studio-Bio
 - Offizielle Event-Lineup-Beschreibungen (WSDC-Festivals, Workshop-Wochenenden)
-- **YouTube** (`"<Vorname 1>" "<Vorname 2>" West Coast Swing` / `WCS` — hilft besonders zuverlässig, um bei reinen Vornamens-Paaren beide vollen Namen über Pro-Show-/Turniertitel zu finden)
+- **Websuche** (`"<Name>" WCS` bzw. `West Coast Swing`, ggf. + Stadt/Tanzschule/Event-Kontext) — Pflichtkombination zu YouTube, gerade wenn nur Vornamen oder kurze Bios vorliegen
+- **YouTube** (`"<Vorname 1>" ["<Vorname 2>"] WCS` / `West Coast Swing`) — **immer** ergänzend zur Websuche nutzen: hilft besonders zuverlässig, um sowohl bei einzelnen Vornamen als auch bei Vornamens-Paaren die vollen Namen, Partner:innen und Tanzschulen über Pro-Show-/Turnier-/Workshop-Titel zu finden (und gleichzeitig `videoHighlights` zu entdecken)
 - **Turnierergebnisse** (`scoring.dance`, offizielle Festival-Resultate) zur Namens- und Division-Verifizierung
 - Öffentliche Instagram-Bios / YouTube-Interviews / Podcast-Beschreibungen
 - Öffentliche Reddit-Threads (`r/WestCoastSwing`) oder Facebook-/Blog-Workshop-Rückblicke (nur sachliche, konstruktive Eindrücke zu Unterrichtsstil, Fokus & Atmosphäre)
-- **Umgang mit noch unaufgelösten Vornamens-Paaren:** Wenn sich trotz Event-/Studio-Suche, YouTube und `scoring.dance` keine Nachnamen eindeutig belegen lassen (z. B. neue/lokale Teaching-Duos), niemals raten — stattdessen als offenen Punkt in `feedback` melden oder das Paar unverändert belassen.
+- **Umgang mit noch unaufgelösten Vornamen/Paaren:** Wenn sich trotz Websuche (Event-/Studio-Bios + `<Name> WCS`), YouTube-Suche (`<Name> WCS`) und `scoring.dance` keine Nachnamen eindeutig belegen lassen (z. B. neue/lokale Teaching-Duos), niemals raten — stattdessen als offenen Punkt in `feedback` melden oder unverändert belassen.
 
 ## Verbindliche Qualitäts- & Fairness-Regeln
 - **Keine erfundenen Zitate oder Fakten:** Jede Aussage muss durch eine reale URL in `sources` (bzw. `sourceUrl` bei `communityVoices`) belegt sein.

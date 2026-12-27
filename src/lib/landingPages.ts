@@ -430,6 +430,14 @@ h1 { margin: 0 0 0.5rem; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; 
 .btn:hover { border-color: var(--pink); color: var(--pink); }
 .btn-primary:hover { color: #fff; }
 .btn-copied { border-color: var(--pink); color: var(--pink-text); }
+.cal-dropdown { position: relative; display: inline-flex; }
+.cal-chevron { width: 14px; height: 14px; transition: transform 0.15s ease; }
+.cal-dropdown button[aria-expanded="true"] .cal-chevron { transform: rotate(180deg); }
+.cal-menu { position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 30; min-width: 220px; background: var(--card); border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.35rem; box-shadow: 0 12px 28px rgba(15, 21, 36, 0.16); display: grid; gap: 0.15rem; }
+.cal-menu[hidden] { display: none; }
+.cal-menu-item { display: flex; align-items: center; gap: 0.5rem; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text-strong); font-family: inherit; font-size: 0.83rem; font-weight: 600; padding: 0.55rem 0.7rem; border-radius: 0.6rem; cursor: pointer; transition: background 0.12s ease, color 0.12s ease; }
+.cal-menu-item:hover { background: var(--pink-soft); color: var(--pink-text); }
+.cal-menu-item svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--pink-text); }
 @media (max-width: 640px) {
   main { padding-top: 1.15rem; padding-bottom: 2.25rem; }
   .landing-hero { padding: 1rem 1.05rem; border-radius: 1rem; }
@@ -918,7 +926,9 @@ export function renderLandingPageHtml(
         <a class="btn" href="${escapeHtml(mapCtaHref)}" rel="nofollow" aria-label="${escapeHtml(mapAria)}">${escapeHtml(mapLabel)}</a>`;
   } else {
     const cityHost = baseOrigin.replace(/^https?:\/\//, '');
+    const httpsIcsUrl = `${baseOrigin}/feeds/city-${page.slug}.ics`;
     const webcalUrl = `webcal://${cityHost}/feeds/city-${page.slug}.ics`;
+    const googleCalUrl = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcalUrl)}`;
     const subscribeLabel = pickPublic(
       {
         de: `${page.cityName}-Kalender abonnieren`,
@@ -926,6 +936,18 @@ export function renderLandingPageHtml(
         fr: `S'abonner au calendrier (${page.cityName})`,
         pl: `Subskrybuj kalendarz (${page.cityName})`,
       },
+      locale,
+    );
+    const appleCalLabel = pickPublic(
+      { de: 'Apple Kalender / Webcal', en: 'Apple Calendar / Webcal', fr: 'Calendrier Apple / Webcal', pl: 'Kalendarz Apple / Webcal' },
+      locale,
+    );
+    const googleCalLabel = pickPublic(
+      { de: 'Google Kalender', en: 'Google Calendar', fr: 'Google Agenda', pl: 'Kalendarz Google' },
+      locale,
+    );
+    const copyIcsLabel = pickPublic(
+      { de: 'ICS-Link kopieren', en: 'Copy ICS link', fr: 'Copier le lien ICS', pl: 'Kopiuj link ICS' },
       locale,
     );
     const whatsappLabel = pickPublic(
@@ -955,11 +977,19 @@ export function renderLandingPageHtml(
       },
       locale,
     );
+    const chevronSvg = `<svg class="cal-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>`;
     const shareIconSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-    ctaRowHtml = `        <a class="btn btn-primary" href="${escapeHtml(webcalUrl)}" rel="nofollow">${CALENDAR_ICON_SVG}<span>${escapeHtml(subscribeLabel)}</span></a>
+    ctaRowHtml = `        <div class="cal-dropdown">
+          <button type="button" id="cal-subscribe-btn" class="btn btn-primary" aria-expanded="false" aria-controls="cal-subscribe-menu">${CALENDAR_ICON_SVG}<span>${escapeHtml(subscribeLabel)}</span>${chevronSvg}</button>
+          <div id="cal-subscribe-menu" class="cal-menu" role="menu" hidden>
+            <a class="cal-menu-item" role="menuitem" href="${escapeHtml(webcalUrl)}" rel="nofollow">${CALENDAR_ICON_SVG}<span>${escapeHtml(appleCalLabel)}</span></a>
+            <a class="cal-menu-item" role="menuitem" href="${escapeHtml(googleCalUrl)}" target="_blank" rel="noopener nofollow">${CALENDAR_ICON_SVG}<span>${escapeHtml(googleCalLabel)}</span></a>
+            <button type="button" id="copy-ics-btn" class="cal-menu-item" role="menuitem" data-ics-url="${escapeHtml(httpsIcsUrl)}" data-copied-label="${escapeHtml(copiedLabel)}">${shareIconSvg}<span>${escapeHtml(copyIcsLabel)}</span></button>
+          </div>
+        </div>
         <button type="button" id="copy-whatsapp-btn" class="btn" data-share-title="${escapeHtml(h1)}" data-share-url="${escapeHtml(canonicalUrl)}" data-copied-label="${escapeHtml(copiedLabel)}">${shareIconSvg}<span>${escapeHtml(whatsappLabel)}</span></button>
         <a class="btn" href="${escapeHtml(homeHref)}">${escapeHtml(exploreLabel)}</a>`;
-    shareScriptHtml = `\n  <script>(function(){var btn=document.getElementById('copy-whatsapp-btn');if(!btn)return;var labelEl=btn.querySelector('span');var orig=labelEl?labelEl.textContent:'';btn.addEventListener('click',function(){var title=btn.getAttribute('data-share-title')||'';var url=btn.getAttribute('data-share-url')||'';var active=document.querySelector('[data-filter-btn][aria-pressed="true"]');var activeKey=active?active.getAttribute('data-filter-btn'):'all';var activeText=active&&activeKey!=='all'?(' · '+active.textContent.replace(/^\\s+|\\s+$/g,'')):'';var lines=['*'+title+activeText+'*',''];var items=document.querySelectorAll('.event-list .event-item');var shown=0;items.forEach(function(el){if(el.hidden||shown>=12)return;var d=el.querySelector('.event-date');var t=el.querySelector('.event-title');if(!t)return;lines.push('• '+(d?d.textContent.trim()+': ':'')+t.textContent.trim());shown++;});if(items.length>shown){lines.push('…');}lines.push('',url);var text=lines.join('\\n');var done=function(){if(labelEl){labelEl.textContent=btn.getAttribute('data-copied-label')||'Copied!';}btn.classList.add('btn-copied');setTimeout(function(){if(labelEl){labelEl.textContent=orig;}btn.classList.remove('btn-copied');},2200);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);});}else{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}});})();</script>`;
+    shareScriptHtml = `\n  <script>(function(){var copyText=function(text,onDone){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(onDone).catch(function(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onDone();}catch(e){}document.body.removeChild(ta);});}else{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');onDone();}catch(e){}document.body.removeChild(ta);}};var calBtn=document.getElementById('cal-subscribe-btn');var calMenu=document.getElementById('cal-subscribe-menu');if(calBtn&&calMenu){var closeMenu=function(){calMenu.hidden=true;calBtn.setAttribute('aria-expanded','false');};calBtn.addEventListener('click',function(e){e.stopPropagation();var open=calMenu.hidden;calMenu.hidden=!open;calBtn.setAttribute('aria-expanded',open?'true':'false');});document.addEventListener('click',function(e){if(!calMenu.hidden&&!calMenu.contains(e.target)&&e.target!==calBtn){closeMenu();}});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!calMenu.hidden){closeMenu();calBtn.focus();}});}var icsBtn=document.getElementById('copy-ics-btn');if(icsBtn){var icsSpan=icsBtn.querySelector('span');var icsOrig=icsSpan?icsSpan.textContent:'';icsBtn.addEventListener('click',function(){var url=icsBtn.getAttribute('data-ics-url')||'';copyText(url,function(){if(icsSpan){icsSpan.textContent=icsBtn.getAttribute('data-copied-label')||'Copied!';}setTimeout(function(){if(icsSpan){icsSpan.textContent=icsOrig;}},2000);});});}var btn=document.getElementById('copy-whatsapp-btn');if(!btn)return;var labelEl=btn.querySelector('span');var orig=labelEl?labelEl.textContent:'';btn.addEventListener('click',function(){var title=btn.getAttribute('data-share-title')||'';var url=btn.getAttribute('data-share-url')||'';var active=document.querySelector('[data-filter-btn][aria-pressed="true"]');var activeKey=active?active.getAttribute('data-filter-btn'):'all';var activeText=active&&activeKey!=='all'?(' · '+active.textContent.replace(/^\\s+|\\s+$/g,'')):'';var lines=['*'+title+activeText+'*',''];var items=document.querySelectorAll('.event-list .event-item');var shown=0;items.forEach(function(el){if(el.hidden||shown>=12)return;var d=el.querySelector('.event-date');var t=el.querySelector('.event-title');if(!t)return;lines.push('• '+(d?d.textContent.trim()+': ':'')+t.textContent.trim());shown++;});if(items.length>shown){lines.push('…');}lines.push('',url);copyText(lines.join('\\n'),function(){if(labelEl){labelEl.textContent=btn.getAttribute('data-copied-label')||'Copied!';}btn.classList.add('btn-copied');setTimeout(function(){if(labelEl){labelEl.textContent=orig;}btn.classList.remove('btn-copied');},2200);});});})();</script>`;
   }
 
   return `<!DOCTYPE html>

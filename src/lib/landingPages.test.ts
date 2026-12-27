@@ -153,8 +153,16 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(hhHtml).not.toContain('href="/planer/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg"');
     expect(hhHtml).not.toContain('href="/kalender/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg"');
     expect(hhHtml).not.toContain('href="/karte/?cats=all&amp;reg=all&amp;pro=all&amp;wsdc=all&amp;city=hamburg"');
+    expect(hhHtml).toContain('id="cal-subscribe-btn"');
     expect(hhHtml).toContain('href="webcal://www.wcs-hannover.de/feeds/city-hamburg.ics" rel="nofollow"');
+    expect(hhHtml).toContain(
+      'href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fwww.wcs-hannover.de%2Ffeeds%2Fcity-hamburg.ics"',
+    );
+    expect(hhHtml).toContain('id="copy-ics-btn"');
     expect(hhHtml).toContain('Hamburg-Kalender abonnieren');
+    expect(hhHtml).toContain('Apple Kalender / Webcal');
+    expect(hhHtml).toContain('Google Kalender');
+    expect(hhHtml).toContain('ICS-Link kopieren');
     expect(hhHtml).toContain('id="copy-whatsapp-btn"');
     expect(hhHtml).toContain('Für WhatsApp kopieren');
     expect(hhHtml).toContain('Mehr Events entdecken →');

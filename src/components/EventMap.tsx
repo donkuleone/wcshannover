@@ -18,7 +18,13 @@ import {
   formatCityDisplayName,
   formatRadiusKm,
 } from '../lib/geo.ts';
-import { getCurrentLocale, t, type Locale } from '../lib/i18n.ts';
+import {
+  getCurrentLocale,
+  getCurrentPublicLocale,
+  pickPublic,
+  t,
+  type Locale,
+} from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -159,6 +165,7 @@ export function EventMap({
   fullPageHref,
 }: EventMapProps) {
   const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
@@ -576,12 +583,19 @@ export function EventMap({
                   </h3>
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 mt-0.5">
                     {loading
-                      ? locale === 'en'
-                        ? 'Loading...'
-                        : 'Lade...'
-                      : locale === 'en'
-                        ? `${matchedSpotCount} ${matchedSpotCount === 1 ? 'location' : 'locations'} in view`
-                        : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+                      ? pickPublic(
+                          { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Ładowanie…' },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`,
+                            en: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'location' : 'locations'} in view`,
+                            fr: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'lieu affiché' : 'lieux affichés'}`,
+                            pl: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'lokalizacja w widoku' : 'lokalizacji w widoku'}`,
+                          },
+                          pubLocale,
+                        )}
                   </p>
                 </div>
 
@@ -610,14 +624,20 @@ export function EventMap({
                       onClick={() => handleQuickZoom('Europe')}
                       class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                     >
-                      {locale === 'en' ? 'Europe' : 'Europa'}
+                      {pickPublic(
+                        { de: 'Europa', en: 'Europe', fr: 'Europe', pl: 'Europa' },
+                        pubLocale,
+                      )}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickZoom('World')}
                       class="min-h-[36px] px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                     >
-                      {locale === 'en' ? 'World' : 'Welt'}
+                      {pickPublic(
+                        { de: 'Welt', en: 'World', fr: 'Monde', pl: 'Świat' },
+                        pubLocale,
+                      )}
                     </button>
                   </>
                 ) : (
@@ -668,12 +688,19 @@ export function EventMap({
                   </h3>
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 mt-0.5">
                     {loading
-                      ? locale === 'en'
-                        ? 'Loading...'
-                        : 'Lade...'
-                      : locale === 'en'
-                        ? `${matchedSpotCount} ${matchedSpotCount === 1 ? 'location' : 'locations'} in view`
-                        : `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`}
+                      ? pickPublic(
+                          { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Ładowanie…' },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'Standort' : 'Standorte'} im Fokus`,
+                            en: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'location' : 'locations'} in view`,
+                            fr: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'lieu affiché' : 'lieux affichés'}`,
+                            pl: `${matchedSpotCount} ${matchedSpotCount === 1 ? 'lokalizacja w widoku' : 'lokalizacji w widoku'}`,
+                          },
+                          pubLocale,
+                        )}
                   </p>
                 </div>
 
@@ -699,7 +726,12 @@ export function EventMap({
                       d="M3.75 9V5.25A1.5 1.5 0 0 1 5.25 3.75H9M15 3.75h3.75a1.5 1.5 0 0 1 1.5 1.5V9M20.25 15v3.75a1.5 1.5 0 0 1-1.5 1.5H15M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V15"
                     />
                   </svg>
-                  <span>{locale === 'en' ? 'Fullscreen' : 'Vollbild'}</span>
+                  <span>
+                    {pickPublic(
+                      { de: 'Vollbild', en: 'Fullscreen', fr: 'Plein écran', pl: 'Pełny ekran' },
+                      pubLocale,
+                    )}
+                  </span>
                 </button>
               </div>
 
@@ -712,14 +744,20 @@ export function EventMap({
                       onClick={() => handleQuickZoom('Europe')}
                       class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                     >
-                      {locale === 'en' ? 'Europe' : 'Europa'}
+                      {pickPublic(
+                        { de: 'Europa', en: 'Europe', fr: 'Europe', pl: 'Europa' },
+                        pubLocale,
+                      )}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickZoom('World')}
                       class="px-2.5 py-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 cursor-pointer"
                     >
-                      {locale === 'en' ? 'World' : 'Welt'}
+                      {pickPublic(
+                        { de: 'Welt', en: 'World', fr: 'Monde', pl: 'Świat' },
+                        pubLocale,
+                      )}
                     </button>
                   </>
                 ) : (
@@ -775,7 +813,10 @@ export function EventMap({
               id="map-loading-overlay"
               class="absolute inset-0 z-30 flex items-center justify-center bg-wcsNavy-50/80 dark:bg-wcsNavy-900/80 text-xs font-bold text-wcsNavy-700 dark:text-slate-300"
             >
-              {locale === 'en' ? 'Loading...' : 'Lade...'}
+              {pickPublic(
+                { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Ładowanie…' },
+                pubLocale,
+              )}
             </div>
           )}
         </div>
@@ -783,9 +824,15 @@ export function EventMap({
         {/* Fußzeile: Hinweis & Große Karte */}
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400">
           <span>
-            {locale === 'en'
-              ? 'Click pins for details & directions'
-              : 'Pins anklicken für Details & Route'}
+            {pickPublic(
+              {
+                de: 'Pins anklicken für Details & Route',
+                en: 'Click pins for details & directions',
+                fr: 'Cliquez sur un repère pour les détails et l’itinéraire',
+                pl: 'Kliknij znacznik, aby zobaczyć szczegóły i trasę',
+              },
+              pubLocale,
+            )}
           </span>
           {!expanded && fullPageHref && (
             <a

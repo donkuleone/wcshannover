@@ -27,8 +27,12 @@ import {
   DAY_HEADERS_MON_FIRST,
   MONTH_NAMES,
   getCurrentLocale,
+  getCurrentPublicLocale,
+  pickPublic,
   t,
 } from '../lib/i18n.ts';
+import { FR_MONTH_NAMES } from '../lib/i18n.fr.ts';
+import { PL_MONTH_NAMES } from '../lib/i18n.pl.ts';
 import type { EventCategory, WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 
@@ -83,8 +87,19 @@ export function MonthCalendar({
   fullPageHref,
 }: MonthCalendarProps) {
   const locale = getCurrentLocale();
-  const monthNames = MONTH_NAMES[locale];
-  const dayHeaders = DAY_HEADERS_MON_FIRST[locale];
+  const pubLocale = getCurrentPublicLocale();
+  const monthNames: readonly string[] =
+    pubLocale === 'fr'
+      ? FR_MONTH_NAMES.map((m) => m.charAt(0).toUpperCase() + m.slice(1))
+      : pubLocale === 'pl'
+        ? PL_MONTH_NAMES.map((m) => m.charAt(0).toUpperCase() + m.slice(1))
+        : MONTH_NAMES[locale];
+  const dayHeaders: readonly string[] =
+    pubLocale === 'fr'
+      ? ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di']
+      : pubLocale === 'pl'
+        ? ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd']
+        : DAY_HEADERS_MON_FIRST[locale];
   const todayIso = useMemo(() => getTodayIso(), []);
   const [{ year: viewYear, month: viewMonth }, setViewDate] = useState(() => ({
     year: Number(todayIso.slice(0, 4)),
@@ -519,12 +534,19 @@ export function MonthCalendar({
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                     {loading
-                      ? locale === 'en'
-                        ? 'Loading...'
-                        : 'Lade...'
-                      : locale === 'en'
-                        ? `${monthEventCount} ${monthEventCount === 1 ? 'event' : 'events'} in ${monthNames[viewMonth]}`
-                        : `${monthEventCount} ${monthEventCount === 1 ? 'Termin' : 'Termine'} im ${monthNames[viewMonth]}`}
+                      ? pickPublic(
+                          { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Ładowanie…' },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: `${monthEventCount} ${monthEventCount === 1 ? 'Termin' : 'Termine'} im ${monthNames[viewMonth]}`,
+                            en: `${monthEventCount} ${monthEventCount === 1 ? 'event' : 'events'} in ${monthNames[viewMonth]}`,
+                            fr: `${monthEventCount} ${monthEventCount === 1 ? 'événement' : 'événements'} en ${monthNames[viewMonth].toLowerCase()}`,
+                            pl: `${monthEventCount} ${monthEventCount === 1 ? 'wydarzenie' : 'wydarzeń'} · ${monthNames[viewMonth]}`,
+                          },
+                          pubLocale,
+                        )}
                   </p>
                   {selectedDate && (
                     <button
@@ -532,7 +554,15 @@ export function MonthCalendar({
                       onClick={() => onSelectDate(null)}
                       class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                     >
-                      {locale === 'en' ? '· Clear day filter ✕' : '· Tagesfilter aufheben ✕'}
+                      {pickPublic(
+                        {
+                          de: '· Tagesfilter aufheben ✕',
+                          en: '· Clear day filter ✕',
+                          fr: '· Effacer le filtre du jour ✕',
+                          pl: '· Wyczyść filtr dnia ✕',
+                        },
+                        pubLocale,
+                      )}
                     </button>
                   )}
                 </div>
@@ -658,9 +688,10 @@ export function MonthCalendar({
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
                   <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                     {loading
-                      ? locale === 'en'
-                        ? 'Loading...'
-                        : 'Lade...'
+                      ? pickPublic(
+                          { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Ładowanie…' },
+                          pubLocale,
+                        )
                       : monthEventCount === 1
                         ? t('calendar.eventCount', locale)
                         : t('calendar.eventsCount', locale, { count: monthEventCount })}
@@ -671,7 +702,15 @@ export function MonthCalendar({
                       onClick={() => onSelectDate(null)}
                       class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
                     >
-                      {locale === 'en' ? '· Clear day filter ✕' : '· Tagesfilter aufheben ✕'}
+                      {pickPublic(
+                        {
+                          de: '· Tagesfilter aufheben ✕',
+                          en: '· Clear day filter ✕',
+                          fr: '· Effacer le filtre du jour ✕',
+                          pl: '· Wyczyść filtr dnia ✕',
+                        },
+                        pubLocale,
+                      )}
                     </button>
                   )}
                 </div>
@@ -734,7 +773,12 @@ export function MonthCalendar({
                       d="M3.75 9V5.25A1.5 1.5 0 0 1 5.25 3.75H9M15 3.75h3.75a1.5 1.5 0 0 1 1.5 1.5V9M20.25 15v3.75a1.5 1.5 0 0 1-1.5 1.5H15M9 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5V15"
                     />
                   </svg>
-                  <span>{locale === 'en' ? 'Fullscreen' : 'Vollbild'}</span>
+                  <span>
+                    {pickPublic(
+                      { de: 'Vollbild', en: 'Fullscreen', fr: 'Plein écran', pl: 'Pełny ekran' },
+                      pubLocale,
+                    )}
+                  </span>
                 </button>
               </div>
             </div>
@@ -804,7 +848,10 @@ export function MonthCalendar({
 
         {loading ? (
           <p class="text-xs text-wcsNavy-500 dark:text-slate-400 py-8 text-center">
-            {locale === 'en' ? 'Loading...' : 'Lade...'}
+            {pickPublic(
+              { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Ładowanie…' },
+              pubLocale,
+            )}
           </p>
         ) : !isWide ? (
           <>
@@ -843,9 +890,15 @@ export function MonthCalendar({
                       }}
                       title={
                         hasEvents
-                          ? locale === 'en'
-                            ? `${info!.count} event(s) on ${cell.day} ${monthNames[viewMonth]} ${viewYear}`
-                            : `${info!.count} Termin(e) am ${cell.day}.${pad2(viewMonth + 1)}.${viewYear}`
+                          ? pickPublic(
+                              {
+                                de: `${info!.count} Termin(e) am ${cell.day}.${pad2(viewMonth + 1)}.${viewYear}`,
+                                en: `${info!.count} event(s) on ${cell.day} ${monthNames[viewMonth]} ${viewYear}`,
+                                fr: `${info!.count} événement(s) le ${cell.day} ${monthNames[viewMonth].toLowerCase()} ${viewYear}`,
+                                pl: `${info!.count} wydarzeń · ${cell.day} ${monthNames[viewMonth]} ${viewYear}`,
+                              },
+                              pubLocale,
+                            )
                           : undefined
                       }
                       class={`h-10 rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-all ${
@@ -880,7 +933,15 @@ export function MonthCalendar({
             {fullPageHref && (
               <div class="flex items-center justify-between gap-2 text-[11px] text-wcsNavy-500 dark:text-slate-400 pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <span>
-                  {locale === 'en' ? 'Click a day to filter' : 'Tag anklicken zum Filtern'}
+                  {pickPublic(
+                    {
+                      de: 'Tag anklicken zum Filtern',
+                      en: 'Click a day to filter',
+                      fr: 'Cliquez sur un jour pour filtrer',
+                      pl: 'Kliknij dzień, aby filtrować',
+                    },
+                    pubLocale,
+                  )}
                 </span>
                 <a
                   id="calendar-fullpage-link"
@@ -1091,17 +1152,29 @@ export function MonthCalendar({
                       class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors cursor-pointer"
                     >
                       {selectedDate === previewDate
-                        ? locale === 'en'
-                          ? 'Day filter active · Go to list'
-                          : 'Tagesfilter aktiv · Zur Liste'
+                        ? pickPublic(
+                            {
+                              de: 'Tagesfilter aktiv · Zur Liste',
+                              en: 'Day filter active · Go to list',
+                              fr: 'Filtre du jour actif · Voir la liste',
+                              pl: 'Filtr dnia aktywny · Przejdź do listy',
+                            },
+                            pubLocale,
+                          )
                         : t('calendar.applyToList', locale)}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewDate(null)}
-                      aria-label={
-                        locale === 'en' ? 'Close day details' : 'Tagesdetails schließen'
-                      }
+                      aria-label={pickPublic(
+                        {
+                          de: 'Tagesdetails schließen',
+                          en: 'Close day details',
+                          fr: 'Fermer les détails du jour',
+                          pl: 'Zamknij szczegóły dnia',
+                        },
+                        pubLocale,
+                      )}
                       class="px-2 py-1 rounded-lg text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 cursor-pointer"
                     >
                       ✕
@@ -1281,23 +1354,47 @@ export function MonthCalendar({
             ) : (
               <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400 shrink-0 pt-1 border-t border-wcsNavy-200/70 dark:border-slate-700/70">
                 <span>
-                  {locale === 'en'
-                    ? 'Click any day for details, links & calendar export'
-                    : 'Tag anklicken für alle Details, Links & Kalender-Export'}
+                  {pickPublic(
+                    {
+                      de: 'Tag anklicken für alle Details, Links & Kalender-Export',
+                      en: 'Click any day for details, links & calendar export',
+                      fr: 'Cliquez sur un jour pour les détails, liens et export calendrier',
+                      pl: 'Kliknij dowolny dzień, aby zobaczyć szczegóły, linki i eksport do kalendarza',
+                    },
+                    pubLocale,
+                  )}
                 </span>
                 <span class="sm:hidden">
-                  {locale === 'en'
-                    ? 'Swipe ← / → to switch months'
-                    : '← / → Wischen für Monatswechsel'}
+                  {pickPublic(
+                    {
+                      de: '← / → Wischen für Monatswechsel',
+                      en: 'Swipe ← / → to switch months',
+                      fr: 'Glissez ← / → pour changer de mois',
+                      pl: 'Przesuń ← / →, aby zmienić miesiąc',
+                    },
+                    pubLocale,
+                  )}
                 </span>
                 <span class="hidden sm:inline">
                   {expanded
-                    ? locale === 'en'
-                      ? '← / → switch month · Escape to close'
-                      : '← / → Monat wechseln · Escape zum Schließen'
-                    : locale === 'en'
-                      ? 'Swipe or click ‹ / › to switch months'
-                      : 'Wischen oder ‹ / › für Monatswechsel'}
+                    ? pickPublic(
+                        {
+                          de: '← / → Monat wechseln · Escape zum Schließen',
+                          en: '← / → switch month · Escape to close',
+                          fr: '← / → changer de mois · Échap pour fermer',
+                          pl: '← / → zmień miesiąc · Escape, aby zamknąć',
+                        },
+                        pubLocale,
+                      )
+                    : pickPublic(
+                        {
+                          de: 'Wischen oder ‹ / › für Monatswechsel',
+                          en: 'Swipe or click ‹ / › to switch months',
+                          fr: 'Glissez ou cliquez ‹ / › pour changer de mois',
+                          pl: 'Przesuń lub kliknij ‹ / ›, aby zmienić miesiąc',
+                        },
+                        pubLocale,
+                      )}
                 </span>
               </div>
             )}

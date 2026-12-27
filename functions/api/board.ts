@@ -377,8 +377,12 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
       );
       const details = buildBoardPostEmailDetails(data, data.locale);
 
+      const rawMailLocale = String(body.locale || '').trim().toLowerCase();
+      const mailLocale: 'de' | 'en' | 'fr' | 'pl' =
+        rawMailLocale === 'fr' || rawMailLocale === 'pl' ? rawMailLocale : data.locale;
       const mail = buildBoardConfirmEmail({
         locale: data.locale,
+        mailLocale,
         displayName: data.displayName,
         eventTitle: data.eventTitle,
         badgeLabel,

@@ -31,7 +31,7 @@ import {
 } from '../lib/board.ts';
 import { DICE_ICON_SVG, INFO_ICON_SVG, SPARKLE_ICON_SVG } from '../lib/brandIcons.ts';
 import { BOARD_LANDING_EVENTS, type BoardLandingPreset } from '../lib/boardLanding.ts';
-import type { Locale } from '../lib/i18n.ts';
+import { getCurrentPublicLocale, type Locale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import { BoardEventCombobox } from './BoardEventCombobox';
@@ -408,7 +408,7 @@ export function BoardPostModal({
           displayName: cleanName,
           summaryVariant,
           email: cleanEmail,
-          locale,
+          locale: getCurrentPublicLocale(),
           hp,
         }),
       });

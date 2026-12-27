@@ -25,7 +25,7 @@ import {
 } from '../lib/googleMapsLink.ts';
 import { ACTIVE_BRAND } from '../lib/config.ts';
 import { CITY_DISPLAY_NAMES, normalizeKey } from '../lib/geo.ts';
-import { getCurrentLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, t, type TranslationKey } from '../lib/i18n.ts';
 import { localizeError } from '../lib/publicErrors.ts';
 import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 import { FlyerDropzone } from './FlyerDropzone.tsx';
@@ -611,7 +611,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
     const payload: Record<string, unknown> = {
       mode,
       sourceBrand: ACTIVE_BRAND.id,
-      locale,
+      locale: getCurrentPublicLocale(),
       ...(cleanEmail ? { submitterEmail: cleanEmail } : {}),
       title: cleanTitle,
       club: cleanClub,

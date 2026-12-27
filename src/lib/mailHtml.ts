@@ -100,7 +100,7 @@ export function renderMailLayout(params: {
   accentColor?: string;
   bodyHtml: string;
   footerText: string;
-  lang?: 'de' | 'en';
+  lang?: 'de' | 'en' | 'fr' | 'pl';
 }): string {
   const accentColor = params.accentColor || '#4f46e5';
   const lang = params.lang || 'en';

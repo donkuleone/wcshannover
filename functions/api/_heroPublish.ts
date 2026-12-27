@@ -80,7 +80,7 @@ export async function prepareHeroConfirmation(
     titel: params.titel,
     verifyUrl: buildVerifySubmissionUrl(brandMeta.baseUrl, brandMeta.brand, locale, rawToken),
     sourceBrand: params.payload.sourceBrand,
-    locale,
+    locale: params.payload.publicLocale ?? locale,
   });
   return sendResendEmail({
     apiKey: resendApiKey,

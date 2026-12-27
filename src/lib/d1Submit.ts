@@ -200,6 +200,8 @@ export function validateEventSubmissionPayload(
   }
   const sourceBrand = normalizeSourceBrand(raw.sourceBrand, options?.origin);
   const locale = normalizeSubmissionLocale(raw.locale, sourceBrand);
+  const rawPubLocale = cleanSingle(raw.locale, 10).toLowerCase();
+  const publicLocale = rawPubLocale === 'fr' || rawPubLocale === 'pl' ? rawPubLocale : undefined;
 
   const veranstalter = cleanSingle(raw.club ?? raw.veranstalter, 100);
   const ort = cleanSingle(raw.location ?? raw.ort, 180);
@@ -298,6 +300,7 @@ export function validateEventSubmissionPayload(
     ...(mode ? { mode } : {}),
     sourceBrand,
     locale,
+    ...(publicLocale ? { publicLocale } : {}),
     ...(submitterEmail ? { submitterEmail } : {}),
     ...(flyer ? { hasFlyer: true } : {}),
     titel,

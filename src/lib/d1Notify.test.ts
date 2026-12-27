@@ -154,7 +154,7 @@ describe('Cloudflare D1 email notifications', () => {
     expect(rejectedDe.subject).toBe('Zu deiner Community-Hero-Anfrage (Sugar Push)');
   });
 
-  it('builds the Community Hero confirmation email (DE/EN) with the verify link', () => {
+  it('builds the Community Hero confirmation email (DE/EN/FR/PL) with the verify link', () => {
     const de = buildSubmissionVerifyEmail({ titel: 'Friday Social', verifyUrl: 'https://www.wcs-hannover.de/melden/#verify=abc', sourceBrand: 'hannover' });
     expect(de.subject).toBe('Bitte bestätigen, damit es live geht: Friday Social (WCS Hannover)');
     expect(de.text).toContain('https://www.wcs-hannover.de/melden/#verify=abc');
@@ -163,6 +163,14 @@ describe('Cloudflare D1 email notifications', () => {
     expect(en.subject).toBe('Please confirm to publish: Friday Social (Sugar Push)');
     expect(en.text).toContain('valid for 48 hours');
     expect(en.text).not.toMatch(/Hallo|Bitte/);
+    const fr = buildSubmissionVerifyEmail({ titel: 'Friday Social', verifyUrl: 'https://sugarpush.dance/submit/#verify=abc', sourceBrand: 'sugarpush', locale: 'fr' });
+    expect(fr.subject).toBe('Merci de confirmer pour publier : Friday Social (Sugar Push)');
+    expect(fr.text).toContain('48 heures');
+    expect(fr.html).toContain('Confirmer et publier');
+    const pl = buildSubmissionVerifyEmail({ titel: 'Friday Social', verifyUrl: 'https://sugarpush.dance/submit/#verify=abc', sourceBrand: 'sugarpush', locale: 'pl' });
+    expect(pl.subject).toBe('Potwierdź publikację: Friday Social (Sugar Push)');
+    expect(pl.text).toContain('48 godzin');
+    expect(pl.html).toContain('Potwierdź i opublikuj');
     expect(de.html).toContain('href="https://www.wcs-hannover.de/melden/#verify=abc"');
     expect(en.html).toContain('Confirm and publish');
   });

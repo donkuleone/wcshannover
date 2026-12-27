@@ -126,11 +126,21 @@ export function buildEventSubmissionEmail(data: NormalizedEventSubmission): Noti
 }
 
 export type MailLocale = 'de' | 'en';
+export type PublicMailLocale = 'de' | 'en' | 'fr' | 'pl';
 
 /** Sprache der Mail an Melder:innen: explizit (`payload.locale`), sonst Brand-Standard (Sugar Push EN, Hannover DE). */
 export function resolveMailLocale(locale: unknown, sourceBrand?: unknown): MailLocale {
   const normalized = String(locale || '').trim().toLowerCase();
   if (normalized === 'de' || normalized === 'en') return normalized;
+  return resolveBrandMailMeta(sourceBrand).brand === 'sugarpush' ? 'en' : 'de';
+}
+
+/** Erweiterte Mail-Sprache für Double-Opt-In-/Vertrauensmails (DE/EN/FR/PL), sonst Brand-Standard. */
+export function resolvePublicMailLocale(locale: unknown, sourceBrand?: unknown): PublicMailLocale {
+  const normalized = String(locale || '').trim().toLowerCase();
+  if (normalized === 'de' || normalized === 'en' || normalized === 'fr' || normalized === 'pl') {
+    return normalized;
+  }
   return resolveBrandMailMeta(sourceBrand).brand === 'sugarpush' ? 'en' : 'de';
 }
 
@@ -368,8 +378,91 @@ export function buildSubmissionVerifyEmail(params: {
   locale?: unknown;
 }): SubmitterDecisionEmail {
   const brandMeta = resolveBrandMailMeta(params.sourceBrand);
-  const locale = resolveMailLocale(params.locale, params.sourceBrand);
+  const locale = resolvePublicMailLocale(params.locale, params.sourceBrand);
   const titel = String(params.titel || '').trim();
+  const accent = getBrandAccentColor(brandMeta.brand);
+  const footerText = `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`;
+
+  if (locale === 'fr') {
+    return {
+      from: brandMeta.from,
+      subject: `Merci de confirmer pour publier : ${titel} (${brandMeta.brandName})`,
+      text: [
+        'Bonjour,',
+        '',
+        `merci d’avoir proposé « ${titel} » – en tant que Community Hero, votre événement peut être publié immédiatement.`,
+        'Merci de confirmer que cette proposition vient bien de vous :',
+        '',
+        params.verifyUrl,
+        '',
+        'Après confirmation, l’événement est mis en ligne aussitôt (lien valable 48 heures). Si vous n’êtes pas à l’origine de cet envoi, ignorez simplement cet e-mail – rien ne sera publié.',
+        '',
+        'Avec toute notre reconnaissance,',
+        `L’équipe ${brandMeta.brandName}`,
+      ].join('\n'),
+      html: renderMailLayout({
+        brandName: brandMeta.brandName,
+        accentColor: accent,
+        lang: 'fr',
+        bodyHtml: [
+          renderMailParagraph('Bonjour,'),
+          renderMailParagraph(
+            `merci d’avoir proposé « ${titel} » – en tant que Community Hero, votre événement peut être publié immédiatement.`,
+          ),
+          renderMailButtonGroup(
+            '',
+            [{ label: 'Confirmer et publier', url: params.verifyUrl, variant: 'primary' }],
+            accent,
+          ),
+          renderMailParagraph(
+            'Après confirmation, l’événement est mis en ligne aussitôt (lien valable 48 heures). Si vous n’êtes pas à l’origine de cet envoi, ignorez simplement cet e-mail – rien ne sera publié.',
+            true,
+          ),
+        ].join(''),
+        footerText,
+      }),
+    };
+  }
+  if (locale === 'pl') {
+    return {
+      from: brandMeta.from,
+      subject: `Potwierdź publikację: ${titel} (${brandMeta.brandName})`,
+      text: [
+        'Cześć,',
+        '',
+        `dziękujemy za zgłoszenie „${titel}” – jako Community Hero możesz opublikować wydarzenie od razu.`,
+        'Potwierdź proszę, że to zgłoszenie pochodzi od Ciebie:',
+        '',
+        params.verifyUrl,
+        '',
+        'Po potwierdzeniu wydarzenie pojawi się natychmiast na stronie (link jest ważny 48 godzin). Jeśli to nie Ty wysłałeś(-aś) to zgłoszenie, po prostu zignoruj tę wiadomość – nic nie zostanie opublikowane.',
+        '',
+        'Z podziękowaniami,',
+        `Zespół ${brandMeta.brandName}`,
+      ].join('\n'),
+      html: renderMailLayout({
+        brandName: brandMeta.brandName,
+        accentColor: accent,
+        lang: 'pl',
+        bodyHtml: [
+          renderMailParagraph('Cześć,'),
+          renderMailParagraph(
+            `dziękujemy za zgłoszenie „${titel}” – jako Community Hero możesz opublikować wydarzenie od razu.`,
+          ),
+          renderMailButtonGroup(
+            '',
+            [{ label: 'Potwierdź i opublikuj', url: params.verifyUrl, variant: 'primary' }],
+            accent,
+          ),
+          renderMailParagraph(
+            'Po potwierdzeniu wydarzenie pojawi się natychmiast na stronie (link jest ważny 48 godzin). Jeśli to nie Ty wysłałeś(-aś) to zgłoszenie, po prostu zignoruj tę wiadomość – nic nie zostanie opublikowane.',
+            true,
+          ),
+        ].join(''),
+        footerText,
+      }),
+    };
+  }
   if (locale === 'en') {
     return {
       from: brandMeta.from,
@@ -389,7 +482,7 @@ export function buildSubmissionVerifyEmail(params: {
       ].join('\n'),
       html: renderMailLayout({
         brandName: brandMeta.brandName,
-        accentColor: getBrandAccentColor(brandMeta.brand),
+        accentColor: accent,
         lang: 'en',
         bodyHtml: [
           renderMailParagraph('Hi,'),
@@ -399,14 +492,14 @@ export function buildSubmissionVerifyEmail(params: {
           renderMailButtonGroup(
             '',
             [{ label: 'Confirm and publish', url: params.verifyUrl, variant: 'primary' }],
-            getBrandAccentColor(brandMeta.brand),
+            accent,
           ),
           renderMailParagraph(
             'After your confirmation the event is published immediately (the link is valid for 48 hours). If you did not submit this event, simply ignore this email – nothing will be published.',
             true,
           ),
         ].join(''),
-        footerText: `${brandMeta.brandName} · ${brandMeta.baseUrl.replace(/^https?:\/\/(www\.)?/, '')}`,
+        footerText,
       }),
     };
   }

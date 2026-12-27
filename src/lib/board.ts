@@ -1457,6 +1457,7 @@ export function buildBoardManageLinks(
 
 export function buildBoardConfirmEmail(params: {
   locale: BoardLocale;
+  mailLocale?: 'de' | 'en' | 'fr' | 'pl';
   displayName: string;
   eventTitle: string;
   badgeLabel: string;
@@ -1464,10 +1465,95 @@ export function buildBoardConfirmEmail(params: {
   details?: readonly string[];
   confirmUrl: string;
 }): { subject: string; text: string; html: string } {
-  const { locale, displayName, eventTitle, badgeLabel, confirmUrl } = params;
+  const { displayName, eventTitle, badgeLabel, confirmUrl } = params;
+  const mailLocale = params.mailLocale ?? params.locale;
   const previewText = (params.summary || '').trim() || badgeLabel;
   const detailItems = (params.details || []).map((d) => String(d || '').trim()).filter(Boolean);
-  if (locale === 'de') {
+  if (mailLocale === 'fr') {
+    return {
+      subject: `Merci de confirmer votre annonce – ${eventTitle}`,
+      text: [
+        `Bonjour ${displayName},`,
+        '',
+        `vous avez créé une nouvelle annonce sur le tableau Sugar Push pour « ${eventTitle} » :`,
+        '',
+        previewText,
+        ...(detailItems.length > 0 ? ['', 'Détails de votre annonce :', ...detailItems.map((item) => `• ${item}`)] : []),
+        '',
+        'Cliquez ici pour confirmer et publier immédiatement votre annonce :',
+        confirmUrl,
+        '',
+        'Votre adresse e-mail reste totalement confidentielle.',
+        'Si vous n’êtes pas à l’origine de cette demande, ignorez simplement cet e-mail.',
+        '',
+        '– sugarpush.dance',
+      ].join('\n'),
+      html: renderMailLayout({
+        brandName: 'Sugar Push',
+        accentColor: '#0d9488',
+        lang: 'fr',
+        bodyHtml: [
+          renderMailParagraph(`Bonjour ${displayName},`),
+          renderMailParagraph(
+            `vous avez créé une nouvelle annonce sur le tableau Sugar Push pour « ${eventTitle} » :`,
+          ),
+          renderMailNoteBox(badgeLabel, previewText),
+          ...(detailItems.length > 0 ? [renderMailBulletList(detailItems)] : []),
+          renderMailButtonGroup(
+            '',
+            [{ label: 'Confirmer et publier l’annonce', url: confirmUrl, variant: 'primary' }],
+            '#0d9488',
+          ),
+          renderMailParagraph('Votre adresse e-mail reste totalement confidentielle.', true),
+          renderMailParagraph('Si vous n’êtes pas à l’origine de cette demande, ignorez simplement cet e-mail.', true),
+        ].join(''),
+        footerText: 'Sugar Push · sugarpush.dance',
+      }),
+    };
+  }
+  if (mailLocale === 'pl') {
+    return {
+      subject: `Potwierdź swoje ogłoszenie – ${eventTitle}`,
+      text: [
+        `Cześć ${displayName},`,
+        '',
+        `dodano nowe ogłoszenie na tablicy Sugar Push dla „${eventTitle}”:`,
+        '',
+        previewText,
+        ...(detailItems.length > 0 ? ['', 'Szczegóły ogłoszenia:', ...detailItems.map((item) => `• ${item}`)] : []),
+        '',
+        'Kliknij tutaj, aby potwierdzić i od razu opublikować ogłoszenie:',
+        confirmUrl,
+        '',
+        'Twój adres e-mail pozostaje całkowicie prywatny.',
+        'Jeśli to nie Ty, po prostu zignoruj tę wiadomość.',
+        '',
+        '– sugarpush.dance',
+      ].join('\n'),
+      html: renderMailLayout({
+        brandName: 'Sugar Push',
+        accentColor: '#0d9488',
+        lang: 'pl',
+        bodyHtml: [
+          renderMailParagraph(`Cześć ${displayName},`),
+          renderMailParagraph(
+            `dodano nowe ogłoszenie na tablicy Sugar Push dla „${eventTitle}”:`,
+          ),
+          renderMailNoteBox(badgeLabel, previewText),
+          ...(detailItems.length > 0 ? [renderMailBulletList(detailItems)] : []),
+          renderMailButtonGroup(
+            '',
+            [{ label: 'Potwierdź i opublikuj ogłoszenie', url: confirmUrl, variant: 'primary' }],
+            '#0d9488',
+          ),
+          renderMailParagraph('Twój adres e-mail pozostaje całkowicie prywatny.', true),
+          renderMailParagraph('Jeśli to nie Ty, po prostu zignoruj tę wiadomość.', true),
+        ].join(''),
+        footerText: 'Sugar Push · sugarpush.dance',
+      }),
+    };
+  }
+  if (mailLocale === 'de') {
     return {
       subject: `Bitte bestätige deinen Pinnwand-Eintrag – ${eventTitle}`,
       text: [

@@ -6,3 +6,7 @@
 # Internal stats moved into the Cloudflare Access protected Admin dashboard
 /stats /admin/?tab=stats 301
 /stats/ /admin/?tab=stats 301
+
+# Stufe 0 (27.12.2026): Non-DACH local social /de/ pages with >=1 GSC impression redirect to EN
+/de/events/2026-12-27-chill-swing-buli-ferivel-budapest-1r44fy/ /events/2026-12-27-chill-swing-buli-ferivel-budapest-1r44fy/ 301
+/de/events/2027-03-20-enfield-westie-party-london-11ubln/ /events/2027-03-20-enfield-westie-party-london-11ubln/ 301

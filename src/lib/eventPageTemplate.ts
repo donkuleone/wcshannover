@@ -66,6 +66,7 @@ import {
   getEventCanonicalUrl,
   getEventDetailPath,
   getEventDetailUrl,
+  getEventGeneratedLocales,
   hasEventDetailPage,
   isDatedEvent,
   isIndexableEventPage,
@@ -1335,8 +1336,12 @@ export function renderStaticEventDetailHtml(
   const dateDisplay = formatEventDateDisplay(ev, locale);
   const slug = buildEventSlug(ev);
   const detailPath = getEventDetailPath(ev, locale) || `${isEn ? '/en' : ''}/events/${slug}/`;
+  const generatedLocales = getEventGeneratedLocales(ev, ACTIVE_BRAND);
   const altLocale: 'de' | 'en' = isEn ? 'de' : 'en';
-  const altDetailPath = getEventDetailPath(ev, altLocale) || `${altLocale === 'en' ? '/en' : ''}/events/${slug}/`;
+  const hasAltLocalePage = generatedLocales.includes(altLocale);
+  const altDetailPath = hasAltLocalePage
+    ? getEventDetailPath(ev, altLocale) || `${altLocale === 'en' ? '/en' : ''}/events/${slug}/`
+    : getLocalizedRoute('events', altLocale);
   const detailUrl = getEventDetailUrl(ev, locale) || `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${detailPath}`;
   const sugarPushTargetPath =
     getEventDetailPath(ev, locale, SUGARPUSH_BRAND_CONFIG) || (locale === 'de' ? '/de/' : '/');
@@ -1423,7 +1428,8 @@ export function renderStaticEventDetailHtml(
 
   const detailLd = buildSingleEventDetailJsonLd(ev, { locale });
   const homeCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${homeHref}`;
-  const shouldEmitHreflang = !isPreview && (ACTIVE_BRAND.id === 'sugarpush' || isIndexable);
+  const shouldEmitHreflang =
+    !isPreview && hasAltLocalePage && (ACTIVE_BRAND.id === 'sugarpush' || isIndexable);
   const jsonLdGraph = {
     '@context': 'https://schema.org',
     '@graph': [

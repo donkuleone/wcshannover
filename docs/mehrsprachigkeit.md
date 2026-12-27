@@ -253,5 +253,18 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * **Lokale Events (`Socials` & `Kurse`):** Werden für **neue** Einträge nur noch in **Englisch (`EN`, Brückensprache) + ihrer eigenen Landessprache (`source_lang`)** angelegt – **keine** Pflicht-Übersetzung ausländischer Socials/Kurse ins Deutsche oder andere Drittsprachen (z. B. FR-Social → `FR + EN`, PL-Social → `PL + EN`, DACH-Social → `DE + EN`).
   * *Effekt:* Lineares statt quadratisches Wachstum (immer nur 2 Detailseiten pro lokalem Event), dauerhaft sicher im Cloudflare-Pages-Free-Tier (20.000 Dateien).
   * *Kein Konflikt mit `wcs-hannover.de`:* Dort stehen ohnehin nur regionale Events (≤ 175 km, DE/EN) sowie DACH-WSDC-Festivals (globale Schicht, DE/EN).
-* **Altbestand bleibt unangetastet:** Bereits existierende, ggf. indexierte `/de/events/...`-Seiten ausländischer Socials werden **nicht** hart gelöscht (keine unnötigen 404s / SEO-Verluste). Die neue Regel greift sauber für künftige Einträge.
+* **Altbestand bleibt unangetastet:** Bereits existierende, ggf. indexierte `/de/events/...`-Seiten ausländischer Socials werden nur nach GSC-Abgleich sauber bereinigt (siehe 11.6). Die neue Regel greift sauber für künftige Einträge.
 * **Ehrliche Anzeige auf `/de/`, `/fr/`, `/pl/`:** Verlinkungen auf Events ohne eigene Zielsprachseite führen direkt auf die vorhandene Sprachversion (i. d. R. `EN`) mit dezentem Sprach-Badge.
+
+### 11.6 Stufe 0 umgesetzt (Branch `fix/split-indexing-non-dach-cleanup`, 27.12.2026)
+* **GSC-Abgleich gegen 269 ausländische Non-WSDC/Non-Pro-Socials:**
+  * `sugarpush.dance` (`/de/events/...`): **2 URLs** mit je 1 Imp., **0 Klicks** (`HU`, `GB`).
+  * `wcs-hannover.de` (`/events/...` & `/en/events/...`): **12 URLs** (7 DE, 5 EN) mit insg. 15 Imp., **0 Klicks**.
+* **Code-Fix (`src/lib/seo.ts`, `vite.config.ts`, `src/lib/eventPageTemplate.ts`):**
+  * Neue Helfer `isNonDachLocalSocial()` und `getEventGeneratedLocales()`.
+  * `wcs-hannover.de`: Ausländische Non-WSDC/Non-Pro-Socials werden weder statisch gebaut noch in der Sitemap indexiert (Split-Indexing-Bug in `isIndexableEventPage` behoben).
+  * `sugarpush.dance`: Ausländische Non-WSDC/Non-Pro-Socials werden vorerst nur noch in `EN` gebaut (ohne `/de/events/<slug>/` und ohne totes `hreflang="de"`).
+* **301-Redirects für die 14 GSC-URLs mit ≥ 1 Impression:**
+  * `public/brands/sugarpush/_redirects` (2 Regeln → `/events/<slug>/`).
+  * `public/brands/hannover/_redirects` (12 Regeln → `https://sugarpush.dance/events/<slug>/`).
+

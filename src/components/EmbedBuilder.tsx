@@ -21,6 +21,7 @@ import {
 } from '../lib/organizerEmbed.ts';
 import { formatEventDateDisplay } from '../lib/events.ts';
 import { formatCityDisplayName } from '../lib/geo.ts';
+import { pickPublic, type PublicLocale } from '../lib/i18n.ts';
 import { buildEventSlug, hasEventDetailPage } from '../lib/seo.ts';
 import type { EventsPayload, WcsEvent } from '../lib/types.ts';
 
@@ -140,13 +141,13 @@ export function EmbedBuilder({
   onDataModeChange?: (mode: PreviewDataMode) => void;
   onSelectedEventChange?: (ev: SelectedEmbedEvent | null) => void;
 }) {
-  const lang: 'de' | 'en' = isDe ? 'de' : 'en';
+  const uiLocale: PublicLocale = initialLang ?? (isDe ? 'de' : 'en');
   const [exampleId, setExampleId] = useState<ExampleEventId>('midnight');
   const example = EXAMPLE_EVENTS[exampleId];
 
   const [format, setFormat] = useState<EmbedFormat>('nudge');
   const [variant, setVariant] = useState<EmbedVariant>('webcomponent');
-  const [embedLang, setEmbedLang] = useState<EmbedLang>(initialLang ?? lang);
+  const [embedLang, setEmbedLang] = useState<EmbedLang>(uiLocale);
   const [theme, setTheme] = useState<EmbedTheme>('auto');
   const [events, setEvents] = useState<WcsEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState('');
@@ -220,15 +221,15 @@ export function EmbedBuilder({
 
   const displayExample = useMemo(
     () =>
-      selectedEventMeta
+      selectedEventMeta && selectedEvent
         ? {
             ...example,
             name: selectedEventMeta.title,
             dateLabel: {
               de: selectedEventMeta.dateLabel.de,
               en: selectedEventMeta.dateLabel.en,
-              fr: selectedEventMeta.dateLabel.en,
-              pl: selectedEventMeta.dateLabel.en,
+              fr: formatEventDateDisplay(selectedEvent, 'fr'),
+              pl: formatEventDateDisplay(selectedEvent, 'pl'),
             },
             place: {
               de: selectedEventMeta.place,
@@ -238,7 +239,7 @@ export function EmbedBuilder({
             },
           }
         : example,
-    [example, selectedEventMeta],
+    [example, selectedEventMeta, selectedEvent],
   );
 
   useEffect(() => {
@@ -321,49 +322,153 @@ export function EmbedBuilder({
   const frameWidth = mobile ? 375 : null;
 
   const formats: Array<{ value: EmbedFormat; label: string; hint: string }> = [
-    { value: 'link', label: isDe ? 'Link' : 'Link', hint: isDe ? 'Kein Code nötig' : 'No code needed' },
-    { value: 'badge', label: isDe ? 'E-Mail-Badge' : 'Email badge', hint: isDe ? 'Live-Bild (PNG)' : 'Live image (PNG)' },
-    { value: 'nudge', label: 'Nudge', hint: isDe ? '1-Zeilen-Hinweis' : 'One-line hint' },
-    { value: 'board', label: isDe ? 'Pinnwand-Liste' : 'Board list', hint: isDe ? 'Live-Liste inline' : 'Inline live list' },
+    {
+      value: 'link',
+      label: pickPublic({ de: 'Link', en: 'Link', fr: 'Lien', pl: 'Link' }, uiLocale),
+      hint: pickPublic(
+        { de: 'Kein Code nötig', en: 'No code needed', fr: 'Sans code', pl: 'Bez kodu' },
+        uiLocale,
+      ),
+    },
+    {
+      value: 'badge',
+      label: pickPublic(
+        { de: 'E-Mail-Badge', en: 'Email badge', fr: 'Badge e-mail', pl: 'Badge e-mail' },
+        uiLocale,
+      ),
+      hint: pickPublic(
+        { de: 'Live-Bild (PNG)', en: 'Live image (PNG)', fr: 'Image live (PNG)', pl: 'Obrazek live (PNG)' },
+        uiLocale,
+      ),
+    },
+    {
+      value: 'nudge',
+      label: 'Nudge',
+      hint: pickPublic(
+        { de: '1-Zeilen-Hinweis', en: 'One-line hint', fr: 'Info sur 1 ligne', pl: 'Wskazówka 1-linijkowa' },
+        uiLocale,
+      ),
+    },
+    {
+      value: 'board',
+      label: pickPublic(
+        { de: 'Pinnwand-Liste', en: 'Board list', fr: 'Liste du tableau', pl: 'Lista ogłoszeń' },
+        uiLocale,
+      ),
+      hint: pickPublic(
+        { de: 'Live-Liste inline', en: 'Inline live list', fr: 'Liste live intégrée', pl: 'Lista live inline' },
+        uiLocale,
+      ),
+    },
   ];
 
   const formatTitle: Record<EmbedFormat, string> = {
-    link: isDe ? 'Direktlink zur Pinnwand (#board)' : 'Direct link to the board (#board)',
-    badge: isDe ? 'E-Mail-Badge: Live-Bild für Mail & CMS' : 'Email badge: live image for email & CMS',
-    nudge: isDe ? 'Nudge: Hinweis neben dem Anmelde-Button' : 'Nudge: hint next to your register button',
-    board: isDe ? 'Pinnwand-Liste auf eurer Seite' : 'Board list on your page',
+    link: pickPublic(
+      {
+        de: 'Direktlink zur Pinnwand (#board)',
+        en: 'Direct link to the board (#board)',
+        fr: 'Lien direct vers le tableau (#board)',
+        pl: 'Bezpośredni link do tablicy (#board)',
+      },
+      uiLocale,
+    ),
+    badge: pickPublic(
+      {
+        de: 'E-Mail-Badge: Live-Bild für Mail & CMS',
+        en: 'Email badge: live image for email & CMS',
+        fr: 'Badge e-mail : image live pour e-mail & CMS',
+        pl: 'Badge e-mail: obrazek live do maila i CMS',
+      },
+      uiLocale,
+    ),
+    nudge: pickPublic(
+      {
+        de: 'Nudge: Hinweis neben dem Anmelde-Button',
+        en: 'Nudge: hint next to your register button',
+        fr: 'Nudge : indication près de votre bouton d’inscription',
+        pl: 'Nudge: wskazówka obok przycisku rejestracji',
+      },
+      uiLocale,
+    ),
+    board: pickPublic(
+      {
+        de: 'Pinnwand-Liste auf eurer Seite',
+        en: 'Board list on your page',
+        fr: 'Liste du tableau sur votre site',
+        pl: 'Lista ogłoszeń na Twojej stronie',
+      },
+      uiLocale,
+    ),
   };
   const formatDesc: Record<EmbedFormat, string> = {
-    link: isDe
-      ? 'Verlinkt direkt auf #board eurer Event-Seite – in der Wartelisten-Mail, den Ticket-FAQ, der Instagram-Bio oder in Community-Gruppen.'
-      : 'Link straight to #board on your event page – in waitlist emails, ticket FAQs, your Instagram bio, or community groups.',
-    badge: isDe
-      ? 'Ein automatisch aktualisiertes PNG-Bild (kein JavaScript nötig) – funktioniert in Gmail, Outlook, Apple Mail, Newsletter-Tools und Markdown. Wählt kompakt (1 Zeile) oder Karte mit Button (2 Zeilen).'
-      : 'An auto-updating PNG image (no JavaScript needed) – works in Gmail, Outlook, Apple Mail, newsletter tools, and Markdown. Choose compact (1 line) or card with button (2 lines).',
-    nudge: isDe
-      ? 'Eine Zeile wie „2 Tickets zur Weitergabe · 3 Follower suchen einen Leader“. Gibt es nichts zu zeigen, verschwindet sie komplett.'
-      : 'One line like “2 tickets available · 3 Followers looking for a Leader”. If there is nothing to show, it disappears entirely.',
-    board: isDe
-      ? 'Die aktuelle Pinnwand als Liste, mit Filter und Links zu „Eintrag erstellen“ und „Nachricht“. Schreibaktionen laufen auf sugarpush.dance.'
-      : 'The current board as a list with filters and links to “New post” and “Message”. Write actions happen on sugarpush.dance.',
+    link: pickPublic(
+      {
+        de: 'Verlinkt direkt auf #board eurer Event-Seite – in der Wartelisten-Mail, den Ticket-FAQ, der Instagram-Bio oder in Community-Gruppen.',
+        en: 'Link straight to #board on your event page – in waitlist emails, ticket FAQs, your Instagram bio, or community groups.',
+        fr: 'Renvoie directement vers #board sur la page de votre événement : e-mails de liste d’attente, FAQ billetterie, bio Instagram ou groupes.',
+        pl: 'Linkuje bezpośrednio do #board na stronie wydarzenia — w mailu o liście rezerwowej, FAQ biletowym, bio na Instagramie lub grupach.',
+      },
+      uiLocale,
+    ),
+    badge: pickPublic(
+      {
+        de: 'Ein automatisch aktualisiertes PNG-Bild (kein JavaScript nötig) – funktioniert in Gmail, Outlook, Apple Mail, Newsletter-Tools und Markdown. Wählt kompakt (1 Zeile) oder Karte mit Button (2 Zeilen).',
+        en: 'An auto-updating PNG image (no JavaScript needed) – works in Gmail, Outlook, Apple Mail, newsletter tools, and Markdown. Choose compact (1 line) or card with button (2 lines).',
+        fr: 'Une image PNG mise à jour automatiquement (sans JavaScript) — compatible Gmail, Outlook, Apple Mail, newsletters et Markdown. Format compact (1 ligne) ou carte avec bouton (2 lignes).',
+        pl: 'Automatycznie aktualizowany obrazek PNG (bez JavaScriptu) — działa w Gmail, Outlook, Apple Mail, newsletterach i Markdown. Wybierz kompakt (1 linia) lub kartę z przyciskiem (2 linie).',
+      },
+      uiLocale,
+    ),
+    nudge: pickPublic(
+      {
+        de: 'Eine Zeile wie „2 Tickets zur Weitergabe · 3 Follower suchen einen Leader“. Gibt es nichts zu zeigen, verschwindet sie komplett.',
+        en: 'One line like “2 tickets available · 3 Followers looking for a Leader”. If there is nothing to show, it disappears entirely.',
+        fr: 'Une ligne du type « 2 billets disponibles · 3 Followers cherchent un Leader ». S’il n’y a rien à afficher, elle disparaît totalement.',
+        pl: 'Jedna linijka, np. „2 bilety dostępne · 3 Follower szukają Leadera”. Jeśli nie ma nic do pokazania, znika całkowicie.',
+      },
+      uiLocale,
+    ),
+    board: pickPublic(
+      {
+        de: 'Die aktuelle Pinnwand als Liste, mit Filter und Links zu „Eintrag erstellen“ und „Nachricht“. Schreibaktionen laufen auf sugarpush.dance.',
+        en: 'The current board as a list with filters and links to “New post” and “Message”. Write actions happen on sugarpush.dance.',
+        fr: 'Le tableau actuel sous forme de liste avec filtres et liens vers « Nouvelle annonce » et « Message ». Les actions se font sur sugarpush.dance.',
+        pl: 'Aktualna tablica jako lista z filtrami i linkami do „Nowe ogłoszenie” oraz „Wiadomość”. Wysyłanie działa na sugarpush.dance.',
+      },
+      uiLocale,
+    ),
   };
 
   return (
     <section class="space-y-5" data-embed-builder>
       <div class="text-center space-y-1">
         <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white">
-          {isDe ? 'Einbindung zusammenstellen' : 'Build your integration'}
+          {pickPublic(
+            {
+              de: 'Einbindung zusammenstellen',
+              en: 'Build your integration',
+              fr: 'Configurer votre intégration',
+              pl: 'Skonfiguruj integrację',
+            },
+            uiLocale,
+          )}
         </h2>
         <p class="text-xs sm:text-sm text-wcsNavy-500 dark:text-slate-400">
-          {isDe
-            ? '1 Format wählen · 2 Event suchen & Einstellungen anpassen · 3 Code kopieren.'
-            : '1 Choose a format · 2 Search your event & adjust settings · 3 Copy the code.'}
+          {pickPublic(
+            {
+              de: '1 Format wählen · 2 Event suchen & Einstellungen anpassen · 3 Code kopieren.',
+              en: '1 Choose a format · 2 Search your event & adjust settings · 3 Copy the code.',
+              fr: '1 Choisissez un format · 2 Recherchez votre événement & ajustez les options · 3 Copiez le code.',
+              pl: '1 Wybierz format · 2 Wyszukaj wydarzenie i ustaw opcje · 3 Skopiuj kod.',
+            },
+            uiLocale,
+          )}
         </p>
       </div>
 
       {/* Schritt 1: Format + Beispiel-Event */}
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label={isDe ? 'Format' : 'Format'} class="flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Format" class="flex flex-wrap gap-2">
           {formats.map((f) => (
             <button
               key={f.value}
@@ -384,9 +489,27 @@ export function EmbedBuilder({
           ))}
         </div>
         <div class="flex items-center gap-2 text-xs text-wcsNavy-600 dark:text-slate-300">
-          <span class="font-semibold">{isDe ? 'Beispiel-Event:' : 'Example event:'}</span>
+          <span class="font-semibold">
+            {pickPublic(
+              {
+                de: 'Beispiel-Event:',
+                en: 'Example event:',
+                fr: 'Événement d’exemple :',
+                pl: 'Przykładowe wydarzenie:',
+              },
+              uiLocale,
+            )}
+          </span>
           <Segmented<ExampleEventId>
-            label={isDe ? 'Beispiel-Event' : 'Example event'}
+            label={pickPublic(
+              {
+                de: 'Beispiel-Event',
+                en: 'Example event',
+                fr: 'Événement d’exemple',
+                pl: 'Przykładowe wydarzenie',
+              },
+              uiLocale,
+            )}
             value={exampleId}
             onChange={pickExample}
             options={[
@@ -411,31 +534,61 @@ export function EmbedBuilder({
                 htmlFor="embed-event-search"
                 class="block font-semibold text-wcsNavy-700 dark:text-slate-300"
               >
-                {isDe ? 'Event auswählen' : 'Select your event'}
+                {pickPublic(
+                  {
+                    de: 'Event auswählen',
+                    en: 'Select your event',
+                    fr: 'Choisissez votre événement',
+                    pl: 'Wybierz swoje wydarzenie',
+                  },
+                  uiLocale,
+                )}
               </label>
               <BoardEventCombobox
                 events={pickableEvents}
                 selectedEvent={selectedEvent}
                 onSelect={handleSelectEvent}
                 postCounts={EMPTY_POST_COUNTS}
-                locale={lang}
+                locale={uiLocale}
                 inputId="embed-event-search"
               />
               <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                 {selectedEvent
-                  ? isDe
-                    ? 'Event-ID und Event-URL werden automatisch im Code eingetragen.'
-                    : 'Event ID and Event URL are filled into the code automatically.'
-                  : isDe
-                    ? 'Aktuell wird ein fiktives Beispiel-Event verwendet. Suche oben nach eurem Event für den fertigen Code.'
-                    : 'Currently using a fictional example event. Search for your event above to generate your real code.'}
+                  ? pickPublic(
+                      {
+                        de: 'Event-ID und Event-URL werden automatisch im Code eingetragen.',
+                        en: 'Event ID and Event URL are filled into the code automatically.',
+                        fr: 'L’identifiant et l’URL de l’événement sont renseignés automatiquement dans le code.',
+                        pl: 'ID oraz URL wydarzenia są uzupełniane w kodzie automatycznie.',
+                      },
+                      uiLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: 'Aktuell wird ein fiktives Beispiel-Event verwendet. Suche oben nach eurem Event für den fertigen Code.',
+                        en: 'Currently using a fictional example event. Search for your event above to generate your real code.',
+                        fr: 'Un événement fictif est utilisé pour le moment. Recherchez votre événement ci-dessus pour générer votre code.',
+                        pl: 'Obecnie używane jest przykładowe wydarzenie. Wyszukaj swoje wydarzenie powyżej, aby wygenerować gotowy kod.',
+                      },
+                      uiLocale,
+                    )}
               </p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {format !== 'link' && (
                 <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                  <span>{isDe ? 'Event-ID (automatisch)' : 'Event ID (automatic)'}</span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Event-ID (automatisch)',
+                        en: 'Event ID (automatic)',
+                        fr: 'ID de l’événement (auto)',
+                        pl: 'ID wydarzenia (auto)',
+                      },
+                      uiLocale,
+                    )}
+                  </span>
                   <input
                     type="text"
                     value={eventId}
@@ -447,9 +600,17 @@ export function EmbedBuilder({
                 </label>
               )}
               <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                <span>{isDe ? 'Sprache' : 'Language'}</span>
+                <span>
+                  {pickPublic(
+                    { de: 'Sprache', en: 'Language', fr: 'Langue', pl: 'Język' },
+                    uiLocale,
+                  )}
+                </span>
                 <Segmented<EmbedLang>
-                  label={isDe ? 'Sprache' : 'Language'}
+                  label={pickPublic(
+                    { de: 'Sprache', en: 'Language', fr: 'Langue', pl: 'Język' },
+                    uiLocale,
+                  )}
                   value={embedLang}
                   onChange={changeLang}
                   options={[
@@ -461,7 +622,17 @@ export function EmbedBuilder({
                 />
               </div>
               <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300 sm:col-span-2">
-                <span>{isDe ? 'Event-URL auf sugarpush.dance (automatisch, mit #board)' : 'Event URL on sugarpush.dance (automatic, with #board)'}</span>
+                <span>
+                  {pickPublic(
+                    {
+                      de: 'Event-URL auf sugarpush.dance (automatisch, mit #board)',
+                      en: 'Event URL on sugarpush.dance (automatic, with #board)',
+                      fr: 'URL de l’événement sur sugarpush.dance (auto, avec #board)',
+                      pl: 'URL wydarzenia na sugarpush.dance (auto, z #board)',
+                    },
+                    uiLocale,
+                  )}
+                </span>
                 <input
                   type="url"
                   value={eventUrl}
@@ -474,7 +645,12 @@ export function EmbedBuilder({
 
               {format !== 'link' && (
                 <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                  <span>Theme</span>
+                  <span>
+                    {pickPublic(
+                      { de: 'Theme', en: 'Theme', fr: 'Thème', pl: 'Motyw' },
+                      uiLocale,
+                    )}
+                  </span>
                   {format === 'badge' ? (
                     <Segmented<'light' | 'dark'>
                       label="Theme"
@@ -502,15 +678,43 @@ export function EmbedBuilder({
 
               {(format === 'badge' || format === 'nudge' || format === 'board') && (
                 <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                  <span>{isDe ? 'Anzeigen (show)' : 'Show (show)'}</span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Anzeigen (show)',
+                        en: 'Show (show)',
+                        fr: 'Afficher (show)',
+                        pl: 'Pokaż (show)',
+                      },
+                      uiLocale,
+                    )}
+                  </span>
                   <Segmented<NudgeShow>
                     label="show"
                     value={nudgeShow}
                     onChange={setNudgeShow}
                     options={[
-                      { value: 'all', label: isDe ? 'alles' : 'all' },
-                      { value: 'tickets', label: 'Tickets' },
-                      { value: 'partners', label: isDe ? 'Partner' : 'Partners' },
+                      {
+                        value: 'all',
+                        label: pickPublic(
+                          { de: 'alles', en: 'all', fr: 'tout', pl: 'wszystko' },
+                          uiLocale,
+                        ),
+                      },
+                      {
+                        value: 'tickets',
+                        label: pickPublic(
+                          { de: 'Tickets', en: 'Tickets', fr: 'Billets', pl: 'Bilety' },
+                          uiLocale,
+                        ),
+                      },
+                      {
+                        value: 'partners',
+                        label: pickPublic(
+                          { de: 'Partner', en: 'Partners', fr: 'Partenaires', pl: 'Partnerzy' },
+                          uiLocale,
+                        ),
+                      },
                     ]}
                   />
                 </div>
@@ -519,26 +723,73 @@ export function EmbedBuilder({
               {format === 'badge' && (
                 <>
                   <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                    <span>{isDe ? 'Layout' : 'Layout'}</span>
+                    <span>
+                      {pickPublic(
+                        { de: 'Layout', en: 'Layout', fr: 'Disposition', pl: 'Układ' },
+                        uiLocale,
+                      )}
+                    </span>
                     <Segmented<BadgeLayout>
-                      label={isDe ? 'Layout' : 'Layout'}
+                      label="Layout"
                       value={badgeLayout}
                       onChange={setBadgeLayout}
                       options={[
-                        { value: '1', label: isDe ? '1 Zeile' : '1 line' },
-                        { value: '2', label: isDe ? '2 Zeilen' : '2 lines' },
+                        {
+                          value: '1',
+                          label: pickPublic(
+                            { de: '1 Zeile', en: '1 line', fr: '1 ligne', pl: '1 linia' },
+                            uiLocale,
+                          ),
+                        },
+                        {
+                          value: '2',
+                          label: pickPublic(
+                            { de: '2 Zeilen', en: '2 lines', fr: '2 lignes', pl: '2 linie' },
+                            uiLocale,
+                          ),
+                        },
                       ]}
                     />
                   </div>
                   <div class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                    <span>{isDe ? 'Bei 0 Einträgen' : 'When empty'}</span>
+                    <span>
+                      {pickPublic(
+                        {
+                          de: 'Bei 0 Einträgen',
+                          en: 'When empty',
+                          fr: 'Si vide',
+                          pl: 'Gdy puste',
+                        },
+                        uiLocale,
+                      )}
+                    </span>
                     <Segmented<BadgeEmpty>
-                      label={isDe ? 'Bei 0 Einträgen' : 'When empty'}
+                      label={pickPublic(
+                        {
+                          de: 'Bei 0 Einträgen',
+                          en: 'When empty',
+                          fr: 'Si vide',
+                          pl: 'Gdy puste',
+                        },
+                        uiLocale,
+                      )}
                       value={badgeEmpty}
                       onChange={setBadgeEmpty}
                       options={[
-                        { value: 'hint', label: isDe ? 'Hinweis' : 'Hint' },
-                        { value: 'hide', label: isDe ? 'Ausblenden' : 'Hide' },
+                        {
+                          value: 'hint',
+                          label: pickPublic(
+                            { de: 'Hinweis', en: 'Hint', fr: 'Info', pl: 'Podpowiedź' },
+                            uiLocale,
+                          ),
+                        },
+                        {
+                          value: 'hide',
+                          label: pickPublic(
+                            { de: 'Ausblenden', en: 'Hide', fr: 'Masquer', pl: 'Ukryj' },
+                            uiLocale,
+                          ),
+                        },
                       ]}
                     />
                   </div>
@@ -547,7 +798,17 @@ export function EmbedBuilder({
 
               {format === 'nudge' && (
                 <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                  <span>{isDe ? 'Erst ab Anzahl (min)' : 'Only from count (min)'}</span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Erst ab Anzahl (min)',
+                        en: 'Only from count (min)',
+                        fr: 'À partir de (min)',
+                        pl: 'Pokaż od liczby (min)',
+                      },
+                      uiLocale,
+                    )}
+                  </span>
                   <input
                     type="number"
                     min="1"
@@ -562,7 +823,17 @@ export function EmbedBuilder({
               {format === 'board' && (
                 <>
                   <label class="flex flex-col gap-1 font-semibold text-wcsNavy-700 dark:text-slate-300">
-                    <span>{isDe ? 'Max. Einträge (limit)' : 'Max entries (limit)'}</span>
+                    <span>
+                      {pickPublic(
+                        {
+                          de: 'Max. Einträge (limit)',
+                          en: 'Max entries (limit)',
+                          fr: 'Max. d’annonces (limit)',
+                          pl: 'Maks. wpisów (limit)',
+                        },
+                        uiLocale,
+                      )}
+                    </span>
                     <input
                       type="number"
                       min="1"
@@ -580,7 +851,17 @@ export function EmbedBuilder({
                       class="rounded border-slate-300"
                       data-embed-field="show-filters"
                     />
-                    <span>{isDe ? 'Filter-Buttons anzeigen' : 'Show filter buttons'}</span>
+                    <span>
+                      {pickPublic(
+                        {
+                          de: 'Filter-Buttons anzeigen',
+                          en: 'Show filter buttons',
+                          fr: 'Afficher les filtres',
+                          pl: 'Pokaż przyciski filtrów',
+                        },
+                        uiLocale,
+                      )}
+                    </span>
                   </label>
                   <label class="flex items-center gap-2 font-semibold text-wcsNavy-700 dark:text-slate-300">
                     <input
@@ -589,7 +870,17 @@ export function EmbedBuilder({
                       onChange={(e) => setShowDisclaimer((e.target as HTMLInputElement).checked)}
                       class="rounded border-slate-300"
                     />
-                    <span>{isDe ? 'Hinweistext anzeigen' : 'Show disclaimer'}</span>
+                    <span>
+                      {pickPublic(
+                        {
+                          de: 'Hinweistext anzeigen',
+                          en: 'Show disclaimer',
+                          fr: 'Afficher l’avertissement',
+                          pl: 'Pokaż informację prawną',
+                        },
+                        uiLocale,
+                      )}
+                    </span>
                   </label>
                 </>
               )}
@@ -597,14 +888,43 @@ export function EmbedBuilder({
 
             {format !== 'link' && format !== 'badge' && (
               <div class="flex flex-wrap items-center gap-2 text-xs text-wcsNavy-700 dark:text-slate-300">
-                <span class="font-semibold">{isDe ? 'Einbindung:' : 'Integration:'}</span>
+                <span class="font-semibold">
+                  {pickPublic(
+                    {
+                      de: 'Einbindung:',
+                      en: 'Integration:',
+                      fr: 'Intégration :',
+                      pl: 'Integracja:',
+                    },
+                    uiLocale,
+                  )}
+                </span>
                 <Segmented<EmbedVariant>
-                  label={isDe ? 'Einbindung' : 'Integration'}
+                  label={pickPublic(
+                    {
+                      de: 'Einbindung',
+                      en: 'Integration',
+                      fr: 'Intégration',
+                      pl: 'Integracja',
+                    },
+                    uiLocale,
+                  )}
                   value={variant}
                   onChange={setVariant}
                   options={[
                     { value: 'webcomponent', label: 'Web Component' },
-                    { value: 'loader', label: isDe ? 'JS-Loader (DIV)' : 'JS loader (DIV)' },
+                    {
+                      value: 'loader',
+                      label: pickPublic(
+                        {
+                          de: 'JS-Loader (DIV)',
+                          en: 'JS loader (DIV)',
+                          fr: 'Chargeur JS (DIV)',
+                          pl: 'JS loader (DIV)',
+                        },
+                        uiLocale,
+                      ),
+                    },
                   ]}
                 />
               </div>
@@ -612,12 +932,24 @@ export function EmbedBuilder({
             {format !== 'link' && format !== 'badge' && (
               <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
                 {variant === 'webcomponent'
-                  ? isDe
-                    ? 'Empfohlen: eigenes Tag mit Shadow DOM, keine CSS-Konflikte.'
-                    : 'Recommended: custom tag with Shadow DOM, no CSS clashes.'
-                  : isDe
-                    ? 'Fallback, falls euer CMS unbekannte HTML-Tags entfernt – gleiche Optik.'
-                    : 'Fallback if your CMS strips unknown HTML tags – same look.'}
+                  ? pickPublic(
+                      {
+                        de: 'Empfohlen: eigenes Tag mit Shadow DOM, keine CSS-Konflikte.',
+                        en: 'Recommended: custom tag with Shadow DOM, no CSS clashes.',
+                        fr: 'Recommandé : balise dédiée avec Shadow DOM, sans conflit CSS.',
+                        pl: 'Zalecane: własny tag z Shadow DOM, brak konfliktów CSS.',
+                      },
+                      uiLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: 'Fallback, falls euer CMS unbekannte HTML-Tags entfernt – gleiche Optik.',
+                        en: 'Fallback if your CMS strips unknown HTML tags – same look.',
+                        fr: 'Alternative si votre CMS supprime les balises inconnues — rendu identique.',
+                        pl: 'Alternatywa, jeśli Twój CMS usuwa nieznane tagi HTML — identyczny wygląd.',
+                      },
+                      uiLocale,
+                    )}
               </p>
             )}
 
@@ -625,24 +957,57 @@ export function EmbedBuilder({
               <div class="flex flex-wrap items-center justify-between gap-2">
                 {format === 'badge' ? (
                   <Segmented<'html' | 'url' | 'markdown'>
-                    label={isDe ? 'Ausgabeformat' : 'Output format'}
+                    label={pickPublic(
+                      {
+                        de: 'Ausgabeformat',
+                        en: 'Output format',
+                        fr: 'Format de sortie',
+                        pl: 'Format wyjściowy',
+                      },
+                      uiLocale,
+                    )}
                     value={badgeOutput}
                     onChange={setBadgeOutput}
                     options={[
                       { value: 'html', label: 'HTML' },
-                      { value: 'url', label: isDe ? 'Bild-URL' : 'Image URL' },
+                      {
+                        value: 'url',
+                        label: pickPublic(
+                          { de: 'Bild-URL', en: 'Image URL', fr: 'URL de l’image', pl: 'URL obrazka' },
+                          uiLocale,
+                        ),
+                      },
                       { value: 'markdown', label: 'Markdown' },
                     ]}
                   />
                 ) : (
                   <span class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
-                    {format === 'link' ? (isDe ? 'HTML-Link' : 'HTML link') : 'Code'}
+                    {format === 'link'
+                      ? pickPublic(
+                          { de: 'HTML-Link', en: 'HTML link', fr: 'Lien HTML', pl: 'Link HTML' },
+                          uiLocale,
+                        )
+                      : pickPublic(
+                          { de: 'Code', en: 'Code', fr: 'Code', pl: 'Kod' },
+                          uiLocale,
+                        )}
                   </span>
                 )}
                 <CopyButton
                   text={snippet}
-                  label={isDe ? 'Code kopieren' : 'Copy code'}
-                  copiedLabel={isDe ? 'Kopiert!' : 'Copied!'}
+                  label={pickPublic(
+                    {
+                      de: 'Code kopieren',
+                      en: 'Copy code',
+                      fr: 'Copier le code',
+                      pl: 'Kopiuj kod',
+                    },
+                    uiLocale,
+                  )}
+                  copiedLabel={pickPublic(
+                    { de: 'Kopiert!', en: 'Copied!', fr: 'Copié !', pl: 'Skopiowano!' },
+                    uiLocale,
+                  )}
                 />
               </div>
               <pre
@@ -653,21 +1018,46 @@ export function EmbedBuilder({
               </pre>
               {format === 'badge' && (
                 <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                  {isDe
-                    ? 'Funktioniert als PNG in Gmail, Outlook & Apple Mail. E-Mail-Clients cachen Bilder kurzzeitig (5 Min Cache).'
-                    : 'Works as PNG in Gmail, Outlook & Apple Mail. Email clients cache images briefly (5 min cache).'}
+                  {pickPublic(
+                    {
+                      de: 'Funktioniert als PNG in Gmail, Outlook & Apple Mail. E-Mail-Clients cachen Bilder kurzzeitig (5 Min Cache).',
+                      en: 'Works as PNG in Gmail, Outlook & Apple Mail. Email clients cache images briefly (5 min cache).',
+                      fr: 'Fonctionne en PNG dans Gmail, Outlook et Apple Mail. Les clients e-mail mettent l’image en cache brièvement (5 min).',
+                      pl: 'Działa jako PNG w Gmailu, Outlooku i Apple Mail. Klienci poczty krótko buforują obrazki (5 min cache).',
+                    },
+                    uiLocale,
+                  )}
                 </p>
               )}
               {format === 'link' && (
                 <div class="space-y-2 pt-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
-                      {isDe ? 'Textbaustein (Mail, Social Media)' : 'Text snippet (email, social media)'}
+                      {pickPublic(
+                        {
+                          de: 'Textbaustein (Mail, Social Media)',
+                          en: 'Text snippet (email, social media)',
+                          fr: 'Texte prêt à l’emploi (e-mail, réseaux)',
+                          pl: 'Gotowy tekst (e-mail, social media)',
+                        },
+                        uiLocale,
+                      )}
                     </span>
                     <CopyButton
                       text={buildLinkText(cfg)}
-                      label={isDe ? 'Text kopieren' : 'Copy text'}
-                      copiedLabel={isDe ? 'Kopiert!' : 'Copied!'}
+                      label={pickPublic(
+                        {
+                          de: 'Text kopieren',
+                          en: 'Copy text',
+                          fr: 'Copier le texte',
+                          pl: 'Kopiuj tekst',
+                        },
+                        uiLocale,
+                      )}
+                      copiedLabel={pickPublic(
+                        { de: 'Kopiert!', en: 'Copied!', fr: 'Copié !', pl: 'Skopiowano!' },
+                        uiLocale,
+                      )}
                     />
                   </div>
                   <pre class="rounded-xl bg-wcsNavy-950 text-slate-100 p-4 text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap">
@@ -681,24 +1071,63 @@ export function EmbedBuilder({
           {/* Rechts: Live-Vorschau */}
           <div class="space-y-3 min-w-0" data-embed-preview>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{isDe ? 'Live-Vorschau' : 'Live preview'}</h4>
+              <h4 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+                {pickPublic(
+                  {
+                    de: 'Live-Vorschau',
+                    en: 'Live preview',
+                    fr: 'Aperçu en direct',
+                    pl: 'Podgląd na żywo',
+                  },
+                  uiLocale,
+                )}
+              </h4>
               <div class="flex flex-wrap items-center gap-2">
                 <Segmented<'light' | 'dark'>
-                  label={isDe ? 'Hell/Dunkel' : 'Light/Dark'}
+                  label={pickPublic(
+                    {
+                      de: 'Hell/Dunkel',
+                      en: 'Light/Dark',
+                      fr: 'Clair/Sombre',
+                      pl: 'Jasny/Ciemny',
+                    },
+                    uiLocale,
+                  )}
                   value={previewDark ? 'dark' : 'light'}
                   onChange={(v) => setPreviewDark(v === 'dark')}
                   options={[
-                    { value: 'light', label: isDe ? 'Hell' : 'Light' },
-                    { value: 'dark', label: isDe ? 'Dunkel' : 'Dark' },
+                    {
+                      value: 'light',
+                      label: pickPublic(
+                        { de: 'Hell', en: 'Light', fr: 'Clair', pl: 'Jasny' },
+                        uiLocale,
+                      ),
+                    },
+                    {
+                      value: 'dark',
+                      label: pickPublic(
+                        { de: 'Dunkel', en: 'Dark', fr: 'Sombre', pl: 'Ciemny' },
+                        uiLocale,
+                      ),
+                    },
                   ]}
                 />
                 <Segmented<'desktop' | 'mobile'>
-                  label={isDe ? 'Breite' : 'Width'}
+                  label={pickPublic(
+                    { de: 'Breite', en: 'Width', fr: 'Largeur', pl: 'Szerokość' },
+                    uiLocale,
+                  )}
                   value={mobile ? 'mobile' : 'desktop'}
                   onChange={(v) => setMobile(v === 'mobile')}
                   options={[
                     { value: 'desktop', label: 'Desktop' },
-                    { value: 'mobile', label: isDe ? 'Mobil' : 'Mobile' },
+                    {
+                      value: 'mobile',
+                      label: pickPublic(
+                        { de: 'Mobil', en: 'Mobile', fr: 'Mobile', pl: 'Telefon' },
+                        uiLocale,
+                      ),
+                    },
                   ]}
                 />
                 <button
@@ -707,24 +1136,78 @@ export function EmbedBuilder({
                   data-embed-popup-open
                   class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-wcsNavy-200 dark:border-slate-700 bg-white dark:bg-wcsNavy-900 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 cursor-pointer"
                 >
-                  {isDe ? 'Im Pop-up öffnen ↗' : 'Open in pop-up ↗'}
+                  {pickPublic(
+                    {
+                      de: 'Im Pop-up öffnen ↗',
+                      en: 'Open in pop-up ↗',
+                      fr: 'Ouvrir en pop-up ↗',
+                      pl: 'Otwórz w oknie ↗',
+                    },
+                    uiLocale,
+                  )}
                 </button>
               </div>
             </div>
             {format !== 'link' && (
               <div class="flex flex-wrap items-center justify-between gap-2" data-embed-data-toggle>
                 <span class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
-                  {isDe ? 'Datenstand:' : 'Data state:'}
+                  {pickPublic(
+                    {
+                      de: 'Datenstand:',
+                      en: 'Data state:',
+                      fr: 'État des données :',
+                      pl: 'Stan danych:',
+                    },
+                    uiLocale,
+                  )}
                 </span>
                 <Segmented<PreviewDataMode>
-                  label={isDe ? 'Vorschaudaten' : 'Preview data'}
+                  label={pickPublic(
+                    {
+                      de: 'Vorschaudaten',
+                      en: 'Preview data',
+                      fr: 'Données d’aperçu',
+                      pl: 'Dane podglądu',
+                    },
+                    uiLocale,
+                  )}
                   value={dataMode}
                   onChange={setDataMode}
                   options={[
-                    { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
-                    { value: 'empty', label: isDe ? 'Leer / < min' : 'Empty / < min' },
+                    {
+                      value: 'sample',
+                      label: pickPublic(
+                        {
+                          de: 'Mit Einträgen',
+                          en: 'With entries',
+                          fr: 'Avec annonces',
+                          pl: 'Z wpisami',
+                        },
+                        uiLocale,
+                      ),
+                    },
+                    {
+                      value: 'empty',
+                      label: pickPublic(
+                        {
+                          de: 'Leer / < min',
+                          en: 'Empty / < min',
+                          fr: 'Vide / < min',
+                          pl: 'Puste / < min',
+                        },
+                        uiLocale,
+                      ),
+                    },
                     ...(selectedEvent
-                      ? [{ value: 'live' as const, label: isDe ? 'Live' : 'Live' }]
+                      ? [
+                          {
+                            value: 'live' as const,
+                            label: pickPublic(
+                              { de: 'Live', en: 'Live', fr: 'En direct', pl: 'Na żywo' },
+                              uiLocale,
+                            ),
+                          },
+                        ]
                       : []),
                   ]}
                 />
@@ -734,21 +1217,47 @@ export function EmbedBuilder({
               doc={previewDoc}
               width={frameWidth}
               height={frameHeight}
-              title={isDe ? 'Live-Vorschau der Einbindung' : 'Live preview of the integration'}
+              title={pickPublic(
+                {
+                  de: 'Live-Vorschau der Einbindung',
+                  en: 'Live preview of the integration',
+                  fr: 'Aperçu en direct de l’intégration',
+                  pl: 'Podgląd integracji na żywo',
+                },
+                uiLocale,
+              )}
               interactive={isInteractive}
             />
             <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
               {isInteractive
-                ? isDe
-                  ? 'Interaktive Live-Vorschau: Klicks öffnen euer echtes Event in einem neuen Tab (ohne Tracking).'
-                  : 'Interactive live preview: clicks open your real event in a new tab (no tracking).'
+                ? pickPublic(
+                    {
+                      de: 'Interaktive Live-Vorschau: Klicks öffnen euer echtes Event in einem neuen Tab (ohne Tracking).',
+                      en: 'Interactive live preview: clicks open your real event in a new tab (no tracking).',
+                      fr: 'Aperçu interactif : les clics ouvrent votre vrai événement dans un nouvel onglet (sans suivi).',
+                      pl: 'Interaktywny podgląd: kliknięcia otwierają prawdziwe wydarzenie w nowej karcie (bez śledzenia).',
+                    },
+                    uiLocale,
+                  )
                 : dataMode === 'sample'
-                  ? isDe
-                    ? 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.'
-                    : 'Fictional sample data. Clicks are disabled in the preview.'
-                  : isDe
-                    ? 'Zustand ohne Einträge bzw. unter der Mindestanzahl (min).'
-                    : 'State with zero entries or below minimum count (min).'}
+                  ? pickPublic(
+                      {
+                        de: 'Fiktive Beispieldaten. Klicks sind in der Vorschau deaktiviert.',
+                        en: 'Fictional sample data. Clicks are disabled in the preview.',
+                        fr: 'Données d’exemple fictives. Les clics sont désactivés dans l’aperçu.',
+                        pl: 'Przykładowe fikcyjne dane. Kliknięcia w podglądzie są wyłączone.',
+                      },
+                      uiLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: 'Zustand ohne Einträge bzw. unter der Mindestanzahl (min).',
+                        en: 'State with zero entries or below minimum count (min).',
+                        fr: 'État sans annonce ou sous le nombre minimal (min).',
+                        pl: 'Stan bez wpisów lub poniżej minimalnej liczby (min).',
+                      },
+                      uiLocale,
+                    )}
             </p>
           </div>
         </div>
@@ -758,7 +1267,15 @@ export function EmbedBuilder({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={isDe ? 'Große Vorschau' : 'Large preview'}
+          aria-label={pickPublic(
+            {
+              de: 'Große Vorschau',
+              en: 'Large preview',
+              fr: 'Grand aperçu',
+              pl: 'Duży podgląd',
+            },
+            uiLocale,
+          )}
           data-embed-popup
           class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           onClick={(e) => {
@@ -772,12 +1289,24 @@ export function EmbedBuilder({
                   displayExample.name,
                   displayExample.place[embedLang],
                   selectedEventMeta
-                    ? isDe
-                      ? 'Beispiel-Layout'
-                      : 'example layout'
-                    : isDe
-                      ? 'fiktives Beispiel'
-                      : 'fictional example',
+                    ? pickPublic(
+                        {
+                          de: 'Beispiel-Layout',
+                          en: 'example layout',
+                          fr: 'mise en page d’exemple',
+                          pl: 'przykładowy układ',
+                        },
+                        uiLocale,
+                      )
+                    : pickPublic(
+                        {
+                          de: 'fiktives Beispiel',
+                          en: 'fictional example',
+                          fr: 'exemple fictif',
+                          pl: 'fikcyjny przykład',
+                        },
+                        uiLocale,
+                      ),
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -786,14 +1315,52 @@ export function EmbedBuilder({
                 {format !== 'link' && (
                   <div data-embed-popup-data-toggle>
                     <Segmented<PreviewDataMode>
-                      label={isDe ? 'Vorschaudaten im Pop-up' : 'Popup preview data'}
+                      label={pickPublic(
+                        {
+                          de: 'Vorschaudaten im Pop-up',
+                          en: 'Popup preview data',
+                          fr: 'Données d’aperçu du pop-up',
+                          pl: 'Dane podglądu w oknie',
+                        },
+                        uiLocale,
+                      )}
                       value={dataMode}
                       onChange={setDataMode}
                       options={[
-                        { value: 'sample', label: isDe ? 'Mit Einträgen' : 'With entries' },
-                        { value: 'empty', label: isDe ? 'Leer / < min' : 'Empty / < min' },
+                        {
+                          value: 'sample',
+                          label: pickPublic(
+                            {
+                              de: 'Mit Einträgen',
+                              en: 'With entries',
+                              fr: 'Avec annonces',
+                              pl: 'Z wpisami',
+                            },
+                            uiLocale,
+                          ),
+                        },
+                        {
+                          value: 'empty',
+                          label: pickPublic(
+                            {
+                              de: 'Leer / < min',
+                              en: 'Empty / < min',
+                              fr: 'Vide / < min',
+                              pl: 'Puste / < min',
+                            },
+                            uiLocale,
+                          ),
+                        },
                         ...(selectedEvent
-                          ? [{ value: 'live' as const, label: isDe ? 'Live' : 'Live' }]
+                          ? [
+                              {
+                                value: 'live' as const,
+                                label: pickPublic(
+                                  { de: 'Live', en: 'Live', fr: 'En direct', pl: 'Na żywo' },
+                                  uiLocale,
+                                ),
+                              },
+                            ]
                           : []),
                       ]}
                     />
@@ -804,7 +1371,11 @@ export function EmbedBuilder({
                   onClick={() => setPopupOpen(false)}
                   class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold cursor-pointer"
                 >
-                  {isDe ? 'Schließen' : 'Close'} ×
+                  {pickPublic(
+                    { de: 'Schließen', en: 'Close', fr: 'Fermer', pl: 'Zamknij' },
+                    uiLocale,
+                  )}{' '}
+                  ×
                 </button>
               </div>
             </div>
@@ -813,7 +1384,15 @@ export function EmbedBuilder({
                 doc={previewDoc}
                 width={mobile ? 375 : null}
                 height={format === 'board' ? 640 : 380}
-                title={isDe ? 'Große Live-Vorschau' : 'Large live preview'}
+                title={pickPublic(
+                  {
+                    de: 'Große Live-Vorschau',
+                    en: 'Large live preview',
+                    fr: 'Grand aperçu en direct',
+                    pl: 'Duży podgląd na żywo',
+                  },
+                  uiLocale,
+                )}
                 interactive={isInteractive}
               />
             </div>

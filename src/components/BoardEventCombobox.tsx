@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatCityDisplayName } from '../lib/geo.ts';
-import type { Locale } from '../lib/i18n.ts';
+import { getBcp47Locale, pickPublic, type PublicLocale } from '../lib/i18n.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
 interface BoardEventComboboxProps {
@@ -8,17 +8,17 @@ interface BoardEventComboboxProps {
   selectedEvent: WcsEvent | undefined;
   onSelect: (eventId: string) => void;
   postCounts: Map<string, number>;
-  locale: Locale;
+  locale: PublicLocale;
   inputId?: string;
 }
 
 const DEFAULT_VISIBLE = 10;
 const SEARCH_VISIBLE = 15;
 
-function formatShortDate(iso: string, locale: Locale): string {
+function formatShortDate(iso: string, locale: PublicLocale): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
   const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-GB', {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(getBcp47Locale(locale), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -31,12 +31,12 @@ function formatPickerLocation(ev: Pick<WcsEvent, 'region' | 'regionLabel' | 'cou
   return [city, ev.countryCode].filter(Boolean).join(', ');
 }
 
-function buildSearchHaystack(ev: WcsEvent, locale: Locale): string {
+function buildSearchHaystack(ev: WcsEvent, locale: PublicLocale): string {
   const shortDe = formatShortDate(ev.datum, 'de');
   const shortEn = formatShortDate(ev.datum, 'en');
   const longMonth = /^\d{4}-\d{2}-\d{2}$/.test(ev.datum)
     ? new Date(Date.UTC(+ev.datum.slice(0, 4), +ev.datum.slice(5, 7) - 1, +ev.datum.slice(8, 10))).toLocaleDateString(
-        locale === 'de' ? 'de-DE' : 'en-GB',
+        getBcp47Locale(locale),
         { month: 'long', timeZone: 'UTC' },
       )
     : '';
@@ -64,7 +64,6 @@ export function BoardEventCombobox({
   locale,
   inputId = 'board-event-search',
 }: BoardEventComboboxProps) {
-  const isDe = locale === 'de';
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -158,10 +157,21 @@ export function BoardEventCombobox({
     }
   };
 
-  const formatCountBadge = (count: number) => {
-    if (isDe) return count === 1 ? '1 Eintrag' : `${count} Einträge`;
-    return count === 1 ? '1 post' : `${count} posts`;
-  };
+  const formatCountBadge = (count: number) =>
+    count === 1
+      ? pickPublic(
+          { de: '1 Eintrag', en: '1 post', fr: '1 annonce', pl: '1 wpis' },
+          locale,
+        )
+      : pickPublic(
+          {
+            de: `${count} Einträge`,
+            en: `${count} posts`,
+            fr: `${count} annonces`,
+            pl: `Wpisy: ${count}`,
+          },
+          locale,
+        );
 
   if (selectedEvent) {
     const count = postCounts.get(selectedEvent.id) ?? 0;
@@ -187,7 +197,15 @@ export function BoardEventCombobox({
         <button
           type="button"
           onClick={clear}
-          aria-label={isDe ? 'Event-Auswahl ändern' : 'Change selected event'}
+          aria-label={pickPublic(
+            {
+              de: 'Event-Auswahl ändern',
+              en: 'Change selected event',
+              fr: 'Changer l’événement sélectionné',
+              pl: 'Zmień wybrane wydarzenie',
+            },
+            locale,
+          )}
           data-board-picker-clear
           class="shrink-0 w-8 h-8 inline-flex items-center justify-center rounded-lg text-wcsNavy-500 hover:text-wcsNavy-900 hover:bg-wcsNavy-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-wcsNavy-800 transition-colors cursor-pointer"
         >
@@ -222,10 +240,24 @@ export function BoardEventCombobox({
           aria-expanded={open}
           aria-controls={open ? listId : undefined}
           aria-activedescendant={open && activeIndex >= 0 ? `${inputId}-opt-${activeIndex}` : undefined}
-          aria-label={isDe ? 'Event suchen und auswählen' : 'Search and select event'}
-          placeholder={
-            isDe ? 'Event, Stadt oder Monat suchen …' : 'Search event, city or month …'
-          }
+          aria-label={pickPublic(
+            {
+              de: 'Event suchen und auswählen',
+              en: 'Search and select event',
+              fr: 'Rechercher et sélectionner un événement',
+              pl: 'Wyszukaj i wybierz wydarzenie',
+            },
+            locale,
+          )}
+          placeholder={pickPublic(
+            {
+              de: 'Event, Stadt oder Monat suchen …',
+              en: 'Search event, city or month …',
+              fr: 'Rechercher un événement, une ville ou un mois …',
+              pl: 'Szukaj wydarzenia, miasta lub miesiąca …',
+            },
+            locale,
+          )}
           value={query}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
@@ -245,18 +277,44 @@ export function BoardEventCombobox({
         >
           {visible.length === 0 ? (
             <p class="px-3.5 py-3 text-sm text-wcsNavy-500 dark:text-slate-400" data-board-picker-empty>
-              {isDe
-                ? 'Kein passendes Event gefunden. Probiere einen anderen Begriff.'
-                : 'No matching event found. Try another keyword.'}
+              {pickPublic(
+                {
+                  de: 'Kein passendes Event gefunden. Probiere einen anderen Begriff.',
+                  en: 'No matching event found. Try another keyword.',
+                  fr: 'Aucun événement correspondant trouvé. Essayez un autre mot-clé.',
+                  pl: 'Nie znaleziono pasującego wydarzenia. Spróbuj innego słowa.',
+                },
+                locale,
+              )}
             </p>
           ) : (
-            <ul id={listId} role="listbox" aria-label={isDe ? 'Passende Events' : 'Matching events'}>
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label={pickPublic(
+                {
+                  de: 'Passende Events',
+                  en: 'Matching events',
+                  fr: 'Événements correspondants',
+                  pl: 'Pasujące wydarzenia',
+                },
+                locale,
+              )}
+            >
               {tokens.length === 0 && (
                 <li
                   aria-hidden="true"
                   class="px-3.5 pt-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wide text-wcsNavy-400 dark:text-slate-500"
                 >
-                  {isDe ? 'Nächste Events' : 'Upcoming events'}
+                  {pickPublic(
+                    {
+                      de: 'Nächste Events',
+                      en: 'Upcoming events',
+                      fr: 'Prochains événements',
+                      pl: 'Nadchodzące wydarzenia',
+                    },
+                    locale,
+                  )}
                 </li>
               )}
               {visible.map((item, idx) => {
@@ -299,9 +357,15 @@ export function BoardEventCombobox({
                   aria-hidden="true"
                   class="px-3.5 py-2 text-xs text-wcsNavy-500 dark:text-slate-400 bg-wcsNavy-50/70 dark:bg-wcsNavy-800/40"
                 >
-                  {isDe
-                    ? `+${remaining} weitere Treffer – suche genauer, um sie einzugrenzen.`
-                    : `+${remaining} more matches – type more to narrow down.`}
+                  {pickPublic(
+                    {
+                      de: `+${remaining} weitere Treffer – suche genauer, um sie einzugrenzen.`,
+                      en: `+${remaining} more matches – type more to narrow down.`,
+                      fr: `+${remaining} autre(s) résultat(s) — affinez votre recherche.`,
+                      pl: `+${remaining} więcej wyników — wpisz więcej, aby zawęzić.`,
+                    },
+                    locale,
+                  )}
                 </li>
               )}
             </ul>

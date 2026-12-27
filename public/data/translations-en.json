@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:54:34.600Z",
+  "generatedAt": "2026-12-27T19:59:38.492Z",
   "count": 754,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
@@ -87,12 +87,12 @@
       "preis": "See registration form · Evening social €10"
     },
     "be-social-bruessel-bwcs-sunday-socials": {
-      "beschreibung": "Bi-weekly open Sunday socials by Brussels West Coast Swing (BWCS) in the heart of Ixelles: all levels welcome without advance registration; club instructors also join the dance floor and ensure a warm, international atmosphere (ages 14+). Check the BWCS calendar for exact dates. Centrally located and easily accessible via Métro lines 2 and 6 as well as buses 54, 71, and 95 to Porte de Namur.",
+      "beschreibung": "Bi-monthly open Sunday socials by Brussels West Coast Swing (BWCS) in the heart of Ixelles: all levels welcome without prior registration, and the club's instructors also join the dance floor to ensure a friendly, international atmosphere (ages 14+). Exact dates are listed in the BWCS calendar. Centrally accessible via metro lines 2 and 6 as well as buses 54, 71, and 95 to the Porte de Namur stop.",
       "preis": "8 € non-members / free for members"
     },
     "be-social-bruessel-friday-practice": {
-      "beschreibung": "Weekly open West Coast Swing practice and social evening hosted by the Brussels community in Etterbeek: Relaxed practice music (70–90 BPM) runs from 19:00 to 20:30 for drilling new patterns, followed by regular social dancing for all levels from 20:30 to 22:00 with no partner required. Excellent public transit access via Métro Line 5 (Thieffry), Tram 81 (Acacia), Tram 7/25 (Arsenal), and Etterbeek train station.",
-      "preis": "€5 (suggested donation)"
+      "beschreibung": "Weekly open West Coast Swing practice and social night hosted by the Brussels community in Etterbeek: from 19:00 to 20:30, moderate-tempo practice music (70–90 BPM) to work on clean patterns, followed by standard all-levels social dancing from 20:30 to 22:00 without a fixed partner. Excellent public transit access via metro line 5 (Thieffry), tram 81 (Acacia), trams 7/25 (Arsenal), and Etterbeek train station.",
+      "preis": "5 € (suggested contribution)"
     },
     "be-social-gent-de-ingang-3-samstag": {
       "beschreibung": "Monthly open West Coast Swing practice and social night by Danshuis De Ingang in Ghent, every 3rd Saturday of the month from October to May for all levels without prior registration. Danced on oiled Jatoba hardwood parquet (clean change of shoes required). Public transit: Bus 55 or Tram 4 to Spoorwegbrug or Limbastraat stop, then approx. 300 m walk.",
@@ -112,25 +112,26 @@
       "preis": "Free trial class"
     },
     "be-social-liege-lerio-20270103": {
-      "beschreibung": "Regular Sunday gathering for the Liège WCS community in the 200 m² Salle Le Rio (entrance through the archway with double wooden doors). Free duo practice from 5:30 to 6:30 PM, followed by open social dancing for all levels until 8:30 PM with no advance registration needed; additional 2027 dates on Jan 17, Jan 31, Feb 14, Mar 7, and Mar 21, 2027."
+      "beschreibung": "Regular Sunday gathering for the Liège WCS community in the 200 m² venue Le Rio (entrance under the porch through the double wooden door). From 17:30 to 18:30: open partnered practice, followed until 20:30 by a social open to all levels without prior registration; other dates in 2027: 17/01, 31/01, 14/02, 07/03, and 21/03/2027."
     },
     "be-social-liege-swingside-20270130": {
-      "beschreibung": "Open 100% West Coast Swing party hosted by Liège club Swingside (organizers of the WSDC event Swingside Invitational) at Dance4You in Liège-Jupille. The 2027 season schedule features further practicas and parties on 17.02. (Carnaval Practica), 06.03. (Spring Party), 21.04. (Pâques Practica), 02.06., and 12.06.2027."
+      "beschreibung": "100% West Coast Swing party open to all, organized by the Liège-based association Swingside (organizers of the WSDC Swingside Invitational) at Dance4You in Liège-Jupille. On the 2027 season calendar, additional practicas and parties will follow on 17.02 (Carnival Practica), 06.03 (Spring Party), 21.04 (Easter Practica), 02.06, and 12.06.2027."
     },
     "be-social-liege-swingside-20270217": {
-      "beschreibung": "Open Carnival practica hosted by the Liège club Swingside at Dance4You in Liège-Jupille. Four hours of 100% West Coast Swing music for open practice and social dancing for all levels, no partner required; further dates follow on 06.03., 21.04., 02.06., and 12.06.2027."
+      "beschreibung": "Carnival practica open to all, organized by the Liège association Swingside at the Dance4You studios in Liège-Jupille. Four hours of 100% West Coast Swing music for open practice and social dancing for all levels with no fixed partner needed; upcoming dates scheduled for 06/03, 21/04, 02/06, and 12/06/2027."
     },
     "be-social-liege-swingside-20270306": {
-      "beschreibung": "Spring social party hosted by the Liège club Swingside (organizer of the WSDC event Swingside Invitational) at Dance4You in Liège-Jupille. Open to dancers from Wallonia, Flanders, and the DE/BE/NL tri-border region, no partner required."
+      "beschreibung": "Spring social party by the Liège association Swingside (organizers of the WSDC Swingside Invitational event) at Dance4You in Liège-Jupille. Open to dancers from Wallonia, Flanders, and the Meuse-Rhine Euroregion (DE/BE/NL) with no fixed partner needed."
     },
     "be-social-liege-swingside-20270421": {
-      "beschreibung": "Open Easter practice and social evening hosted by Swingside at Dance4You in Liège-Jupille. Four continuous hours of West Coast Swing music for all levels in a relaxed atmosphere, with no prior registration or fixed dance partner required."
+      "beschreibung": "Easter practice session and social open to all by Swingside at the Dance4You premises in Liège-Jupille. Four hours of continuous West Coast Swing music for all levels in a relaxed atmosphere, with no prior registration or partner required."
     },
     "be-social-liege-swingside-20270602": {
-      "beschreibung": "Open summer end-of-season practica hosted by Swingside at Dance4You in Liège-Jupille. From 19:00 to 23:00, Liège Westies and visiting dancers of all levels meet for social dancing without needing a fixed partner."
+      "beschreibung": "Open summer practica organized by Swingside to celebrate the end of the season at Dance4You in Liège-Jupille. From 19:00 to 23:00, local Liège Westies and visiting dancers of all levels gather for open social dancing, no partner needed."
     },
     "be-social-liege-swingside-20270612": {
-      "beschreibung": "Traditional season-ending party hosted by the Liège WCS club Swingside at Dance4You in Liège-Jupille. An open 100% West Coast Swing night for local dancers and international guests from the neighboring Rhineland and Benelux regions."
+      "beschreibung": "Traditional end-of-season party organized by the Liège WCS club Swingside at Dance4You in Liège-Jupille. A 100% West Coast Swing night open to all, welcoming local dancers as well as attendees from Germany and the Benelux.",
+      "preis": "At the door"
     },
     "be-social-mechelen-12swing-matinee-20270131": {
       "beschreibung": "Open West Coast Swing practice matinee by 12swing vzw at Lokaal Dienstencentrum Den Abeel in Mechelen-Zuid, taking place directly after the second session of the WCS bootcamp. All dancers are welcome without a dedicated partner to practice moves together; cafeteria on site, further dates follow on 07/02, 21/03, and 30/05/2027."
@@ -192,12 +193,12 @@
       "preis": "CHF 15 (Students CHF 9)"
     },
     "ch-social-genf-beyou-20270122": {
-      "beschreibung": "All-night West Coast Swing party at BeYou Dance Studio in Geneva on the occasion of a guest visit by French scene stars Maxence Martin and Virginie Grondin. Admission includes one soft drink; dancing continues late into the night at Centre Sportif Sous-Moulin. Accessible via Geneva TPG bus lines 5, 25, 31, and C to the Sous-Moulin stop, with on-site P+R parking.",
-      "preis": "CHF 15 (incl. soft drink)"
+      "beschreibung": "Major West Coast Swing party at BeYou Dance Studio in Geneva, welcoming top French figures Maxence Martin and Virginie Grondin. Admission includes a soft drink; dance late into the night at Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C to the Sous-Moulin stop, with P+R on site.",
+      "preis": "CHF 15 (soft drink included)"
     },
     "ch-social-genf-beyou-20270123": {
-      "beschreibung": "Festive anniversary soirée by Geneva's BeYou Dance Studio on Saturday evening, featuring star guests Maxence Martin and Virginie Grondin. The Western Swiss and neighboring French WCS community gathers until 03:00 for intensive social dancing, soft drink included. Directly accessible via TPG bus lines 5, 25, 31, and C (stop Sous-Moulin).",
-      "preis": "CHF 20 (incl. soft drink)"
+      "beschreibung": "Festive anniversary party at BeYou Dance Studio in Geneva on Saturday evening featuring guests of honor Maxence Martin and Virginie Grondin. Until 03:00, the WCS community from French-speaking Switzerland and neighboring French regions gathers for an intensive social dancing session, soft drink included. Directly served by TPG bus lines 5, 25, 31, and C (Sous-Moulin stop).",
+      "preis": "CHF 20 (soft drink included)"
     },
     "ch-social-gossau-bbc-20270112": {
       "beschreibung": "Open West Coast Swing and Discofox/Jive party at BBC butterbarcafe in Gossau near St. Gallen, preceded by a West Coast Swing intro class at 18:20. Good sound and lighting setup as well as food and drinks available on site for a relaxed weekday dance evening. Only about a minute's walk from Gossau SG station.",
@@ -224,7 +225,7 @@
       "preis": "CHF 10"
     },
     "ch-social-lausanne-kdanse-20270227": {
-      "beschreibung": "Big West Coast Swing soirée at K'Danse in Lausanne featuring DJ Cédric and Onya in the main hall, accompanied by optional afternoon and early-evening workshops. Ideal for Westies from Romandy and international visitors looking for a lively social night in Lausanne. The venue on Avenue des Boveresses is easily accessible by Metro M2 and city bus from Lausanne.",
+      "beschreibung": "Major West Coast Swing party at K'Danse in Lausanne featuring DJ Cédric and Onya in the main hall, preceded by optional workshops in the afternoon and early evening. Ideal for Swiss Westies and visiting dancers looking for a lively social in Lausanne. The venue on Avenue des Boveresses is easily accessible by M2 metro and city bus from downtown Lausanne.",
       "preis": "CHF 10"
     },
     "ch-social-luzern-open-training-20270226": {
@@ -244,16 +245,16 @@
       "preis": "CHF 10"
     },
     "ch-social-renens-dansepassion-20270130": {
-      "beschreibung": "100% West Coast Swing party night at Académie Danse Passion near Lausanne for all dance levels. The CHF 10 admission includes the first drink; dancing starts at 21:00 in a welcoming Western Swiss atmosphere. Directly accessible from Lausanne-Flon via bus line 18 to the Baumettes stop.",
-      "preis": "CHF 10 (1st drink included)"
+      "beschreibung": "100% West Coast Swing party at Académie Danse Passion near Lausanne for all dance levels. The CHF 10 admission includes the first drink, in a welcoming Swiss-French atmosphere starting at 21:00. Directly accessible from Lausanne-Flon via bus line 18 to the Baumettes stop.",
+      "preis": "CHF 10 (first drink included)"
     },
     "ch-social-renens-dansepassion-20270227": {
-      "beschreibung": "February edition of the monthly 100% West Coast Swing soirée at Danse Passion in Renens on Lake Geneva. Open to all levels from Romandy and beyond, including the first drink with the CHF 10 admission fee. Easily accessible via tl bus line 18 (direction Timonet) to the Baumettes stop.",
+      "beschreibung": "February edition of the monthly 100% West Coast Swing party at Danse Passion in Renens, on the shores of Lake Geneva. Open to all levels, welcoming dancers from Romandy and beyond, with the first drink included in the CHF 10 admission. Easy access via tl bus line 18 (direction Timonet) to the Baumettes stop.",
       "preis": "CHF 10 (1st drink included)"
     },
     "ch-social-renens-dansepassion-20270529": {
-      "beschreibung": "Early-summer 100% West Coast Swing party at the Danse Passion dance school in Renens near Lausanne starting at 21:00. An easygoing social evening for the Vaud community and guests, with the first drink included in the CHF 10 admission. Accessible via bus line 18 (Flon–Timonet) directly to the Baumettes stop.",
-      "preis": "CHF 10 (1st drink included)"
+      "beschreibung": "Spring 100% West Coast Swing party at Danse Passion dance school in Renens, near Lausanne, starting at 21:00. A friendly social gathering for the Vaud community and guests, with the first drink included in the CHF 10 admission fee. Accessible via bus line 18 (Flon–Timonet), Baumettes stop.",
+      "preis": "CHF 10 (first drink included)"
     },
     "ch-social-rheinfelden-aurea-20270122": {
       "beschreibung": "Monthly West Coast Swing party at the cultural and event venue AUREA in Rheinfelden across two floors with the same sound, this time featuring DJ Toni Messer from Freiburg. Doors open at 20:15 for all levels in a spacious lounge and dance setting near Basel. Accessible from Rheinfelden station via bus 84/85 toward Augarten; Salmenpark parking garage directly opposite.",
@@ -2108,222 +2109,222 @@
       "preis": "€849 (quad/quint room) / €939 (double room, all-inclusive)"
     },
     "fr-social-bordeaux-msv-20270108": {
-      "beschreibung": "Open 100% West Coast Swing party in Mérignac near Bordeaux featuring a free beginner initiation from 20:00 to 21:00 followed by social dancing until midnight. Bring your own water bottle; easily accessible via Tram A (Fontaine d'Arlac, 650 m) or car.",
-      "preis": "Free initiation (20:00–21:00) / Party up to 10 €"
+      "beschreibung": "100% West Coast Swing party open to all in Mérignac, near Bordeaux, featuring a free beginner taster class from 20:00 to 21:00 followed by social dancing until midnight. Please bring your own water bottle; easy access via Tram A (Fontaine d'Arlac, 650 m away) or by car.",
+      "preis": "Free taster class (20:00–21:00) / Party up to €10"
     },
     "fr-social-bordeaux-msv-ny-20261231": {
-      "beschreibung": "New Year's Eve WCS party by the Bordeaux association Modern Swing Vibes at Maison des Habitants in Mérignac-Arlac from 20:30 to 02:00 (bring your own water bottle/cup). Easily accessible via Tram A to Fontaine d'Arlac stop (approx. 650 m walk) as well as on-site car parking.",
+      "beschreibung": "New Year's Eve WCS party organized by the Bordeaux association Modern Swing Vibes at the Maison des Habitants in Mérignac-Arlac from 20:30 to 02:00 (remember to bring your own cup/water bottle). Easily accessible via tram A to the Fontaine d'Arlac stop (approx. 650 m walk) with on-site car parking.",
       "preis": "8 – 10 €"
     },
     "fr-social-chessy-capdanse-20270109": {
-      "beschreibung": "Monthly West Coast Swing party at the CAPDANSE studio in Chessy near Val d'Europe, east of greater Paris. The evening starts with a progressive workshop (20:30–21:15) and transitions into open social dancing with DJ Triple Steph until 02:00; soft drinks are included in the price (eco-cups welcome). Free on-site parking is available.",
-      "preis": "€12 (incl. soft drinks)"
+      "beschreibung": "Monthly West Coast Swing party at CAPDANSE dance school in Chessy, near Val d'Europe east of Paris. The evening kicks off with a progressive workshop (20:30–21:15) and continues until 02:00 with open social dancing featuring DJ Triple Steph; soft drinks included in the admission (ecocup welcome). Free parking on site.",
+      "preis": "€12 (soft drinks included)"
     },
     "fr-social-colomiers-melodic-motion-20270226": {
-      "beschreibung": "Monthly Friday dance practice (pratique dansante) by Melodic Motion at the Centre Associatif Lucien Blazy in Colomiers, west of Toulouse. From 20:00 to 23:00, refine patterns, get tips, and enjoy relaxed West Coast Swing dancing. The one-time season membership of €10 (Sept–May) covers all practice nights in the series.",
-      "preis": "€10 (season membership for all practice sessions)"
+      "beschreibung": "Monthly Friday practice party (pratique dansante) organized by Melodic Motion at the Centre Associatif Lucien Blazy in Colomiers, west of Toulouse. From 20:00 to 23:00, come refine your patterns, share tips, and dance West Coast Swing in a relaxed setting. A one-time annual membership of €10 (September to May) grants access to all practice sessions of the season.",
+      "preis": "€10 (annual membership for all practice sessions)"
     },
     "fr-social-colomiers-melodic-motion-20270423": {
-      "beschreibung": "April date of the monthly West Coast Swing practice session by Melodic Motion (Julien & Clémence) in Colomiers near Toulouse. Between 8:00 PM and 11:00 PM, the evening at Centre Associatif Lucien Blazy offers plenty of space for open practice, feedback, and social dancing. The 10 € seasonal membership covers all sessions through May 2027.",
-      "preis": "10 € (season membership for all practice sessions)"
+      "beschreibung": "April edition of the monthly West Coast Swing practice session organized by Melodic Motion (Julien & Clémence) in Colomiers, near Toulouse. From 20:00 to 23:00, the evening at Centre Associatif Lucien Blazy offers a great space for open practice, feedback, and social dancing. The €10 annual membership grants access to all sessions through May 2027.",
+      "preis": "€10 (season membership for all practice sessions)"
     },
     "fr-social-colomiers-melodic-motion-20270528": {
-      "beschreibung": "Season finale of the monthly West Coast Swing practice session by Melodic Motion at Centre Associatif Lucien Blazy in Colomiers near Toulouse. From 8:00 PM to 11:00 PM, the focus is on open dancing and practicing together for all levels; seasonal membership is a one-time fee of 10 € covering all practice evenings through May.",
-      "preis": "10 € (season membership for all practice sessions)"
+      "beschreibung": "Season finale for Melodic Motion's monthly West Coast Swing practice session at Centre Associatif Lucien Blazy in Colomiers, near Toulouse. From 20:00 to 23:00, enjoy open social dancing and practice for all levels; season membership is €10 for all practice sessions through May.",
+      "preis": "€10 (season membership for all practice sessions)"
     },
     "fr-social-fabregues-new-year-swing-20270102": {
-      "beschreibung": "Big New Year's party as part of the New Year Swing Weekend at L'Atelier Danses in Fabrègues near Montpellier on 380 m² of parquet flooring. Starting at 20:30, party to West Coast Swing and Carolina Shag including champagne and punch until 01:00; a shared potluck buffet takes place beforehand at 19:00. An individual ticket for the Saturday night party is €15.",
+      "beschreibung": "Major New Year's party as part of the New Year Swing Weekend at L'Atelier Danses in Fabrègues near Montpellier, featuring 380 m² of parquet floor. Starting at 20:30, dance West Coast Swing and Carolina Shag with champagne and punch until 01:00; a potluck kicks off the evening beforehand at 19:00. The single ticket for the Saturday night party is €15.",
       "preis": "€15 (party only)"
     },
     "fr-social-lyon-evidance-20270123": {
-      "beschreibung": "Saturday night WCS party at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. The dance school, specializing in swing dances, welcomes dancers of all levels from the greater Lyon area for open social dancing starting at 22:00 for a €7 entry fee.",
+      "beschreibung": "Saturday night WCS social at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. The dance school, specializing in swing dances, welcomes dancers of all levels from the Lyon area starting at 22:00 for an open social dancing evening for €7.",
       "preis": "€7"
     },
     "fr-social-lyon-evidance-20270130": {
-      "beschreibung": "Saturday night WCS party at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. The dance school, specializing in swing dances, welcomes dancers of all levels from the greater Lyon area for open social dancing starting at 22:00 for a €7 entry fee.",
-      "preis": "€7"
+      "beschreibung": "Saturday night WCS party at Evi'dance, located in the Le Chapotin business park in Chaponnay, southeast of Lyon. The swing dance school welcomes dancers of all levels from across the Lyon area starting at 22:00 for an open social, with an entrance fee of €7.",
+      "preis": "7 €"
     },
     "fr-social-lyon-evidance-20270306": {
-      "beschreibung": "Saturday evening WCS party at Evi'dance in the Le Chapotin commercial area in Chaponnay, southeast of Lyon. Starting at 22:00, the swing dance school welcomes dancers of all levels from the greater Lyon area for social dancing with a 7 € admission fee.",
-      "preis": "7 €"
+      "beschreibung": "Saturday night WCS party at Evi'dance in the Le Chapotin business park in Chaponnay, southeast of Lyon. Starting at 22:00 for a €7 entry fee, the swing dance studio welcomes dancers of all levels from the Lyon area for an open social dancing evening.",
+      "preis": "€7"
     },
     "fr-social-lyon-evidance-20270403": {
-      "beschreibung": "Saturday night WCS party at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. Specializing in swing dances, the school welcomes dancers of all levels from the greater Lyon area for social dancing starting at 22:00 for €7 admission.",
-      "preis": "7 €"
+      "beschreibung": "Saturday night WCS party at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. The dance school, specialized in swing dances, welcomes dancers of all levels from the Lyon area starting at 22:00 for an evening of open social dancing at €7 admission.",
+      "preis": "€7"
     },
     "fr-social-lyon-gone-and-swing-20270116": {
-      "beschreibung": "Open Saturday social as part of the 3rd edition of Gone & Swing at 100% Danse in Saint-Pierre-de-Chandieu southeast of Lyon. All three evening parties of the weekend (January 15–17) are open to attendees without a workshop pass; bar service, crêpes, and a large parking lot are available on site.",
+      "beschreibung": "Saturday social open to all as part of the 3rd edition of Gone & Swing at 100% Danse in Saint-Pierre-de-Chandieu, southeast of Lyon. All three weekend parties (January 15–17) are explicitly accessible without a workshop pass; bar, crêpes, and a large parking lot are available on site.",
       "preis": "€15 Saturday party (Fri €10 / Sun €5)"
     },
     "fr-social-lyon-ladc-20270122": {
-      "beschreibung": "Monthly West Coast Swing party at Lyon Arts Dance Center (LADC) in Lyon's 7th arrondissement (Passage Faugier). From 21:00, local Westies and guests gather for open social dancing with a focus on flow and improvisation; further dates are listed in the Swing Lyon calendar (including 04.02., 20.02., 04.03., and 27.03.2027)."
+      "beschreibung": "Monthly West Coast Swing party at Lyon Arts Dance Center (LADC) in Lyon's 7th arrondissement (Passage Faugier). Starting at 21:00, local and visiting dancers meet for open social dancing focused on flow and improvisation; additional dates are on the Swing Lyon calendar (notably 04.02., 20.02., 04.03., and 27.03.2027)."
     },
     "fr-social-lyon-lwcs-pratique-fr": {
-      "beschreibung": "Weekly Friday meeting point of Lyon West Coast Swing in the 5th arrondissement of Lyon: Following the Intermediate class with Kathleen, Tony, or Benjamin, the floor opens for an open WCS practice for all levels to modern pop, soul, R&B, and blues tracks with no partner required."
+      "beschreibung": "Weekly Friday gathering by Lyon West Coast Swing in the 5th arrondissement of Lyon: following the Intermediate class with Kathleen, Tony, or Benjamin, the floor opens for an all-levels WCS practice to modern pop, soul, R&B, and blues tracks. No partner required."
     },
     "fr-social-lyon-origin-swing-20270205": {
-      "beschreibung": "Monthly 100% West Coast Swing party at Origin Swing in Saint-Priest, southeast of Lyon, for the entire regional dance scene. Starting at 21:00 with affordable admission (€5) in a relaxed atmosphere, with no advance registration or partner required; further dates on 13/03 and 22/05/2027.",
-      "preis": "€5"
+      "beschreibung": "Monthly 100% West Coast Swing party at Origin Swing in Saint-Priest, southeast of Lyon, open to the entire regional community. Starting at 21:00, come dance for an affordable price (€5) in a friendly atmosphere, with no pre-registration or partner required; upcoming dates on 13.03 and 22.05.2027.",
+      "preis": "5 €"
     },
     "fr-social-lyon-origin-swing-20270313": {
-      "beschreibung": "March edition of the open West Coast Swing nights hosted by Origin Swing in Saint-Priest on the southeastern edge of Lyon. Starting at 21:00, dancers of all levels gather for a casual social night with 5 € admission at the door; another date follows on 22.05.2027.",
-      "preis": "5 €"
+      "beschreibung": "March edition of the open West Coast Swing parties hosted by Origin Swing in Saint-Priest, on the southeastern outskirts of Lyon. Starting at 21:00, dancers of all levels gather for a relaxed social night with €5 admission at the door; another date will follow on 22/05/2027.",
+      "preis": "€5"
     },
     "fr-social-lyon-origin-swing-20270522": {
-      "beschreibung": "May edition of the monthly 100% West Coast Swing party at Origin Swing dance school in Saint-Priest near Lyon. The dance floor opens at 21:00 for all experience levels with no prior registration or fixed partner needed; €5 admission at the door.",
-      "preis": "5 €"
+      "beschreibung": "May edition of the monthly 100% West Coast Swing party at Origin Swing dance school in Saint-Priest, near Lyon. Starting at 21:00, the dance floor opens to all levels with no prior registration or partner needed, for €5 at the door.",
+      "preis": "€5"
     },
     "fr-social-lyon-perga-danse-mi": {
-      "beschreibung": "Popular weekly 100% West Coast Swing party in the Lyon metropolis: Every Wednesday evening from 21:30, studio Perga Danse in the Grandclément district of Villeurbanne opens its ballroom until 02:00 for beginners and experienced dancers without prior registration or a fixed dance partner.",
+      "beschreibung": "Popular weekly 100% West Coast Swing social in the Lyon metropolitan area: every Wednesday evening from 21:30, the Perga Danse studio in the Grandclément district of Villeurbanne opens its dance floor until 02:00 for both beginners and experienced dancers, with no pre-registration or partner required.",
       "preis": "5 € (free for members)"
     },
     "fr-social-nantes-balpop-20270107": {
-      "beschreibung": "Monthly Thursday WCS night by the association L.A. WEST at the retro dance bar Le Bal Pop' on Route de Vannes between Nantes and Saint-Herblain. The evening begins at 20:00 with an open initiation for newcomers and transitions directly into open social dancing."
+      "beschreibung": "Monthly Thursday WCS party hosted by the L.A. WEST association at the retro dance bar Le Bal Pop', located on Route de Vannes between Nantes and Saint-Herblain. The evening starts at 20:00 with a taster class open to newcomers, followed directly by open social dancing."
     },
     "fr-social-nantes-balpop-20270211": {
-      "beschreibung": "Monthly Thursday WCS evening hosted by the association L.A. WEST at the retro dance bar Le Bal Pop' on Route de Vannes between Nantes and Saint-Herblain. The evening starts at 20:00 with an open initiation for newcomers and transitions directly into social dancing."
+      "beschreibung": "Monthly Thursday WCS party hosted by the association L.A. WEST at the retro dance bar Le Bal Pop', located on Route de Vannes between Nantes and Saint-Herblain. The evening starts at 20:00 with a beginner taster class open to newcomers, followed immediately by open social dancing."
     },
     "fr-social-nantes-balpop-20270311": {
-      "beschreibung": "Monthly Thursday WCS evening hosted by the association L.A. WEST at the retro dance bar Le Bal Pop' on Route de Vannes between Nantes and Saint-Herblain. The evening starts at 20:00 with an open initiation for newcomers and transitions directly into social dancing."
+      "beschreibung": "Monthly Thursday WCS night organized by the L.A. WEST association at the retro dance bar Le Bal Pop', located on Route de Vannes between Nantes and Saint-Herblain. The evening starts at 20:00 with a taster class open to newcomers and continues directly with open social dancing."
     },
     "fr-social-nantes-coueron-20270114": {
-      "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: From 20:00 to 21:00, an all-level workshop runs for dancers with basic knowledge, followed by four hours of party until 01:00 (bar & food on site).",
+      "beschreibung": "Nantes West's monthly Thursday WCS gathering in the large, air-conditioned hall of La Fraterne in Couëron, west of Nantes: all-levels workshop from 20:00 to 21:00 for dancers with basics, followed by four hours of social dancing until 01:00 (bar and food available on site).",
       "preis": "€5 party (+ €5 workshop)"
     },
     "fr-social-nantes-coueron-20270218": {
-      "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: An all-level workshop runs from 20:00 to 21:00 for dancers with basic knowledge, followed by four hours of party until 01:00 (bar & food on site).",
-      "preis": "5 € party (+ 5 € workshop)"
+      "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: from 20:00 to 21:00, an all-levels workshop for dancers who have mastered the basics, followed by four hours of social dancing until 01:00 (bar and food available on-site).",
+      "preis": "€5 Social (+ €5 Workshop)"
     },
     "fr-social-nantes-coueron-20270325": {
-      "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: An all-level workshop runs from 20:00 to 21:00 for dancers with basic knowledge, followed by four hours of party until 01:00 (bar & food on site).",
-      "preis": "5 € party (+ 5 € workshop)"
+      "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: from 20:00 to 21:00, an all-levels workshop for dancers who have the basics, followed by four hours of social dancing until 01:00 (bar and food available on site).",
+      "preis": "€5 party (+ €5 workshop)"
     },
     "fr-social-palaiseau-wip-20270108": {
-      "beschreibung": "Monthly 100% West Coast Swing party at dance school Belle Fée Danse south of Paris on 250 m² of parquet flooring. Following a beginner class (20:00) and an intermediate class (20:45), open social dancing runs from 21:30 to 02:00 with no prior registration required; soft drinks and snacks are included (bring your own cup or €1 on site). Parking is available nearby.",
-      "preis": "€12 (incl. soft drinks & snacks)"
+      "beschreibung": "Monthly 100% West Coast Swing party at Belle Fée Danse school south of Paris, featuring 250 m² of parquet floor. Following a Beginner class (20:00) and an Intermediate class (20:45), enjoy open social dancing from 21:30 to 02:00 with no prior registration required; soft drinks and snacks included (bring your own cup or €1 on site). Parking available nearby.",
+      "preis": "€12 (soft drinks & snacks included)"
     },
     "fr-social-palaiseau-wip-20270205": {
-      "beschreibung": "February edition of the open West In Palaiseau party at Belle Fée Danse south of the greater Paris area. On the 250 m² parquet floor, a beginner class starts at 20:00 followed by an intermediate workshop at 20:45, before open social dancing continues late into the night starting at 21:30. Entry at the door without advance registration; parking is available near the school.",
-      "preis": "12 € (incl. soft drinks & snacks)"
+      "beschreibung": "February edition of the West In Palaiseau party at Belle Fée Danse in the southern Paris area. On a 250 m² hardwood floor, a beginner taster class starts at 20:00, followed by an intermediate workshop at 20:45, before opening up for social dancing late into the night from 21:30. Entry at the door without pre-registration; parking spaces are available near the venue.",
+      "preis": "€12 (soft drinks & snacks included)"
     },
     "fr-social-palaiseau-wip-20270305": {
-      "beschreibung": "March edition of the popular WIP series at Belle Fée Danse in Palaiseau featuring two pre-party classes (Beginner from 20:00, Intermediate from 20:45) followed by a 100% WCS social until 02:00. All levels and guests without a partner are welcome without reservation; soft drinks and light snacks are included in admission, with parking available in the immediate vicinity.",
-      "preis": "€12 (incl. soft drinks & snacks)"
+      "beschreibung": "March edition of the popular WIP nights at Belle Fée Danse in Palaiseau, featuring two preliminary classes (Beginner from 20:00, Intermediate from 20:45) followed by a 100% WCS social until 02:00. Dancers of all levels without a fixed partner are welcome with no booking required; soft drinks and light snacks are included in the admission, and parking is available in the immediate vicinity.",
+      "preis": "€12 (soft drinks & snacks included)"
     },
     "fr-social-palaiseau-wip-20270402": {
-      "beschreibung": "April edition of the monthly 100% West Coast Swing party at Belle Fée Danse in Palaiseau on a 250 m² parquet dance floor. Before open social dancing starts at 9:30 PM, two workshops (8:00 PM Beginner, 8:45 PM Intermediate) provide an easy start to the night. Admission directly at the door includes soft drinks and snacks; parking is available right nearby.",
-      "preis": "12 € (incl. soft drinks & snacks)"
+      "beschreibung": "April edition of the monthly 100% West Coast Swing party at Belle Fée Danse in Palaiseau on a 250 m² parquet dance floor. Before open social dancing starts at 21:30, two workshops (20:00 Beginner, 20:45 Intermediate) provide a smooth start. Entry directly at the door with soft drinks and snacks included, parking in the immediate vicinity.",
+      "preis": "€12 (soft drinks & snacks included)"
     },
     "fr-social-paris-connexion-swing-20270116": {
-      "beschreibung": "Monthly West Coast Swing party hosted by the Parisian association Connexion Swing (active since 2010) at the event venue La MAS in the 13th arrondissement, featuring Anthony & Irina in January. Open to local dancers and guests of all levels with no partner required. Public transit: Métro Line 7 (Porte d'Ivry) or Line 14 (Olympiades)."
+      "beschreibung": "Monthly West Coast Swing party organized by the Parisian association Connexion Swing (active since 2010) at La MAS in the 13th arrondissement, in January with Anthony & Irina. Open to local and visiting dancers of all levels, no partner required. Public transit: Metro Line 7 (Porte d'Ivry) or Line 14 (Olympiades)."
     },
     "fr-social-paris-groovxplorer-20270108": {
-      "beschreibung": "Open West Coast Swing evening hosted by GroovXplorer at Studio Shake That Swing in the 11th arrondissement of Paris. Doors open at 19:30, followed by a one-hour Blues workshop with Bruno Baker (20:00–21:00) and open WCS social dancing until midnight; clean indoor shoes or socks are mandatory. Public transit: Métro Voltaire (Line 9), Rue Saint-Maur (L3), Richard-Lenoir (L5), or Père Lachaise (L2).",
-      "preis": "€12 (incl. Blues workshop)"
+      "beschreibung": "West Coast Swing party open to all organized by GroovXplorer at Shake That Swing studio, in the 11th arrondissement of Paris. Doors open at 19:30, followed by a one-hour Blues workshop with Bruno Baker (20:00–21:00) and open WCS social dancing until midnight; clean change of shoes or socks required. Public transit: Metro Voltaire (Line 9), Rue Saint-Maur (L3), Richard-Lenoir (L5), or Père Lachaise (L2).",
+      "preis": "€12 (Blues workshop included)"
     },
     "fr-social-paris-sensation-olympiades": {
-      "beschreibung": "Twice-monthly (every 3rd and 4th Friday) 100% WCS party at Sensation Dance School on Esplanade des Olympiades in the 13th arrondissement. An Inter/Adv workshop (Sylvain & Julie) kicks off at 20:30, followed by two rooms opening at 21:30 with DJ Sylvain Pelé. Public transit: Métro Line 14 to Olympiades (approx. 300 m).",
-      "preis": "14 € (incl. workshop, coat check & soft drinks)"
+      "beschreibung": "Bi-monthly 100% WCS social (every 3rd and 4th Friday) at Sensation Dance School on the Esplanade des Olympiades in the 13th arrondissement. An Inter/Adv workshop (Sylvain & Julie) kicks off at 20:30, followed by two rooms opening at 21:30 with DJ Sylvain Pelé. Public transit: Metro line 14 to Olympiades (approx. 300 m).",
+      "preis": "14 € (includes workshop, coat check & soft drinks)"
     },
     "fr-social-paris-tds-after-di": {
-      "beschreibung": "Weekly 100% West Coast Swing party at Temple du Swing in Paris-Montparnasse: every Tuesday, resident DJs such as DJ Rod, DJ Mel, or DJ Léo spin music for over three hours for local and international Westies. During school holidays, open drop-in workshops are held beforehand at 20:00 (no registration required); bring your own water bottle for free soft drinks. Direct access via Métro Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
-      "preis": "10 € guests / 8 € TDS & Int. (cash)"
+      "beschreibung": "Weekly 100% West Coast Swing social at Le Temple du Swing in Paris-Montparnasse: every Tuesday, resident DJs such as DJ Rod, DJ Mel, or DJ Léo spin for over three hours for local and international Westies. During school holidays, open drop-in workshops are offered beforehand at 20:00; remember to bring your reusable water bottle/cup to enjoy free soft drinks. Direct access via Montparnasse or Pasteur metro stations (Galerie Le Marché de Vaugirard).",
+      "preis": "10 € non-members / 8 € TDS & Int. (cash)"
     },
     "fr-social-paris-tds-after-do": {
-      "beschreibung": "Beginner-friendly weekly West Coast Swing party at Temple du Swing on Thursday evenings: around 80% of the music is played at a comfortable medium tempo, allowing less experienced dancers to practice and build social dance confidence in a relaxed setting. No registration required, payment on site in cash. Easy to reach via Métro stations Montparnasse and Pasteur (Galerie Le Marché de Vaugirard).",
-      "preis": "10 € guests / 8 € TDS & Int. (cash)"
+      "beschreibung": "Weekly beginner-friendly West Coast Swing social at Le Temple du Swing on Thursday evenings: about 80% of the music played is deliberately at a comfortable, medium tempo, allowing less experienced dancers to practice with confidence and gain social dancing experience. No pre-registration required, payment on site in cash. Easily accessible via Montparnasse and Pasteur metro stations (Galerie Le Marché de Vaugirard).",
+      "preis": "10 € non-members / 8 € TDS & Int. (cash)"
     },
     "fr-social-paris-tds-dimanche-jnj-20270117": {
-      "beschreibung": "Sunday WCS social party at Temple du Swing followed by a fun Jack & Jill spotlight (\"Le défi du temple\"): From 17:00 to 20:30, the floor is open for social dancing for all levels, followed by a one-hour J'nJ spotlight round starting at 20:30. No pre-registration required for the party, payment in cash on site. Convenient access via Métro Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
-      "preis": "10 € guests / 8 € TDS (cash; +5 € J'nJ)"
+      "beschreibung": "Sunday WCS social at Temple du Swing ending with a fun Spotlight Jack & Jill (\"Le défi du temple\"): from 17:00 to 20:30, the floor is open for social dancing for all levels, followed at 20:30 by a one-hour Spotlight J&J session. No advance registration required for the social, cash payment on site. Easy metro access via Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "€10 guests / €8 TDS members (cash; +€5 J&J)"
     },
     "fr-social-paris-tds-dimanche-jnj-20270307": {
-      "beschreibung": "Relaxed WCS Sunday afternoon at Temple du Swing featuring social dancing from 17:00 to 20:30, followed by a Jack & Jill spotlight specifically for Débutant and Intermédiaire dancers (20:30–21:30). Perfect for getting a first taste of competition in a casual setting or simply enjoying three and a half hours of open dancing. Located directly next to the Montparnasse and Pasteur métro stations.",
-      "preis": "€10 guests / €8 TDS (cash; +€5 J'nJ)"
+      "beschreibung": "Relaxed Sunday afternoon WCS at Temple du Swing with social dancing from 17:00 to 20:30, followed by a spotlight Jack & Jill specially reserved for Beginner and Intermediate dancers (20:30–21:30). Ideal for getting a taste of the competition atmosphere in a friendly setting or simply enjoying three and a half hours of open dancing. Located directly near Montparnasse and Pasteur metro stations.",
+      "preis": "€10 non-members / €8 TDS (cash; +€5 J&J)"
     },
     "fr-social-paris-tds-dimanche-jnj-20270418": {
-      "beschreibung": "Monthly Sunday social series at Temple du Swing featuring 3.5 hours of open West Coast Swing social dancing (17:00–20:30) followed by a Jack & Jill spotlight for Intermediate to Inter-Avancé levels (20:30–21:30). Open to guests without advance registration, payment on site in cash including soft drinks (bring your own cup). Accessible via Métro Montparnasse or Pasteur.",
-      "preis": "€10 guests / €8 TDS (cash; +€5 J'nJ)"
+      "beschreibung": "Monthly Sunday gathering at Temple du Swing featuring 3.5 hours of West Coast Swing social dancing (17:00–20:30), followed by a spotlight Jack & Jill for Intermediate to Inter-Advanced levels (20:30–21:30). Open to all without prior registration, payment on site in cash including soft drinks (bring your own ecocup). Accessible via Montparnasse or Pasteur metro stations.",
+      "preis": "€10 non-members / €8 TDS members (cash; +€5 J&J)"
     },
     "fr-social-paris-tds-dimanche-jnj-20270606": {
-      "beschreibung": "Season finale of the popular Sunday social series at Temple du Swing: Following three and a half hours of open social dancing (5:00 PM – 8:30 PM), a special Jack & Jill spotlight with the studio's instructor team starts at 8:30 PM. Open admission without prior registration for guests from Paris and around the world. Easily reachable via the Montparnasse and Pasteur Métro stations.",
-      "preis": "€10 guests / €8 TDS (cash; +€5 J'nJ)"
+      "beschreibung": "Season finale for the essential Sunday social dance series at Temple du Swing: after three and a half hours of open social dancing (17:00–20:30), starting at 20:30 there will be a special Spotlight Jack & Jill featuring the studio's teaching staff. Open entry with no advance registration required for dancers from Paris and around the world. Easy access via Montparnasse and Pasteur metro stations.",
+      "preis": "10 € non-members / 8 € TDS (cash; +5 € J&J)"
     },
     "fr-social-pelissanne-rockinghop-20270227": {
-      "beschreibung": "Provençal 100% WCS party at the Rocking'Hop dance center in Pélissanne, between Salon-de-Provence and Aix-en-Provence. Following two pre-party workshops with Axel & Elo (from 18:00, registration required), the open party kicks off at 21:30 on an air-conditioned hardwood floor with no advance registration needed for €10 at the door; free coat check available, please bring your own eco-cup.",
-      "preis": "€10 party / €20–€30 incl. workshops"
+      "beschreibung": "100% WCS party in Provence at the Rocking'Hop dance center in Pélissanne, between Salon-de-Provence and Aix-en-Provence. Following two preliminary workshops led by Axel & Elo (starting at 18:00, registration required), the social opens to all at 21:30 on an air-conditioned dance floor, no pre-registration needed, for €10 at the door; free cloakroom available, please bring your own ecocup.",
+      "preis": "€10 social / €20–30 including workshops"
     },
     "fr-social-pelissanne-rockinghop-20270327": {
-      "beschreibung": "March edition of the 100% WCS party at Rocking'Hop in Pélissanne featuring DJ Antho, following two evening workshops with Aurélie & Antho (starting at 6:00 PM). A salsa party runs simultaneously in a second room with shared access. For the party only starting at 9:30 PM, tickets are available at the door (10 €); free cloakroom available.",
-      "preis": "10 € Party / 20–30 € incl. workshops"
+      "beschreibung": "March edition of the 100% WCS party at Rocking'Hop in Pélissanne with DJ Antho, preceded by two early-evening workshops with Aurélie & Antho (starting at 18:00). A salsa party takes place in parallel in a second room with shared access. For the party only starting at 21:30, entry directly at the door (€10), free coat check available.",
+      "preis": "€10 party / €20–30 including workshops"
     },
     "fr-social-pelissanne-rockinghop-20270410": {
-      "beschreibung": "April edition of the regular West Coast Swing evenings at Rocking'Hop in Pélissanne (Aix-Marseille region). Tiane & Emma teach two workshops starting at 6:00 PM (registration required); from 9:30 PM, the air-conditioned parquet floor opens for all social dancers without advance registration (10 € at the door, free cloakroom, bring an eco-cup).",
-      "preis": "10 € Party / 20–30 € incl. workshops"
+      "beschreibung": "April edition of the regular West Coast Swing socials at Rocking'Hop in Pélissanne (Aix-Marseille area). Before the party, Tiane & Emma lead two workshops starting at 18:00 (registration required). From 21:30, the air-conditioned hardwood floor opens to everyone for social dancing without reservation (€10 at the door, free coat check, bring your own eco-cup).",
+      "preis": "€10 party / €20–€30 including workshops"
     },
     "fr-social-strasbourg-enbaletvous-20270130": {
-      "beschreibung": "Open 100% West Coast Swing Saturday party by En Bal, et Vous ? in the greater Strasbourg area, featuring a show by guest pros Marina Motronenko & Pavel Katunin at 23:00 (optional solo styling workshop beforehand from 20:30, tickets at the door). Public transit: TER from Strasbourg to Fegersheim-Lipsheim (< 10 min) as well as Bus 62/63.",
-      "preis": "€10 party / €20 incl. workshop (members €8/€15, students €6/€12)"
+      "beschreibung": "Saturday 100% West Coast Swing party open to all, organized by En Bal, et Vous ? in the Strasbourg area, featuring a show by guest pros Marina Motronenko & Pavel Katunin at 23:00 (optional solo styling workshop beforehand at 20:30, tickets at the door). Public transit: TER train from Strasbourg to Fegersheim-Lipsheim (< 10 min) as well as buses 62/63.",
+      "preis": "€10 party / €20 including workshop (members €8/€15, students €6/€12)"
     },
     "fr-social-taverny-party-time-20270115": {
-      "beschreibung": "Open West Coast Swing dance night hosted by Cortina Café at Salle des Fêtes in Taverny, in the Val-d'Oise department northwest of Paris. Dancers of all levels gather on 300 m² of dance floor from 20:00 to 00:00 for relaxed social dancing (cash only on site). Parking spaces and a paid underground garage are located directly around Place Charles de Gaulle.",
+      "beschreibung": "West Coast Swing social open to all, organized by Cortina Café at the Salle des Fêtes in Taverny, in Val-d'Oise northwest of Paris. On a 300 m² dance floor, dancers of all levels gather from 20:00 to 00:00 for a friendly social dancing session. No credit card payments on site. Street parking and a paid underground car park are located directly around Place Charles de Gaulle.",
       "preis": "€10 (cash only)"
     },
     "fr-social-taverny-party-time-20270312": {
-      "beschreibung": "March edition of the West Coast Swing Party Time series in Taverny on a spacious 300 m² dance floor. From 20:00 to midnight, Cortina Café invites the community north of Paris to open social dancing; admission cash only at the door. Parking spaces and an underground parking garage are available around Place Charles de Gaulle.",
+      "beschreibung": "March edition of the West Coast Swing Party Time series in Taverny on a spacious 300 m² dance floor. From 20:00 to midnight, Cortina Café welcomes the northern Paris community for an evening of open social dancing; cash-only entry at the door. Parking spots and an underground car park are available around Place Charles de Gaulle.",
       "preis": "€10 (cash only)"
     },
     "fr-social-toulouse-encas-20270102": {
-      "beschreibung": "Monthly 100% West Coast Swing format by Encas-Danses Studio (organizer of West Duck Swing) at L'Annexe in the Purpan district featuring an intensive, workshop, and subsequent WCS party. Advance online registration required; accessible via bus lines 63, 46, and L2 (Flambère) plus 250 parking spaces."
+      "beschreibung": "Monthly 100% West Coast Swing event by Encas-Danses Studio (organizers of West Duck Swing) at L'Annexe in the Purpan district, featuring an intensive, workshop, and WCS party right after. Online registration required in advance; accessible via bus lines 63, 46, and L2 (Flambère) with 250 parking spaces."
     },
     "fr-social-toulouse-trac-20270130": {
-      "beschreibung": "Centrally located West Coast Swing evening hosted by Bouge ton Swing at TRAC L'École in Toulouse's Busca district. Starting at 19:30, the evening kicks off with workshops, followed by open social dancing until 02:00 without needing a fixed partner. Located on Rue Alfred Duméril, the venue is easily accessible by metro and bus from the city center."
+      "beschreibung": "West Coast Swing party in central Toulouse organized by Bouge ton Swing at TRAC L'École, in the Busca district. Starting at 19:30, the evening kicks off with workshops, followed by open social dancing until 02:00 with no fixed partner required. Conveniently located on Rue Alfred Duméril, the venue is easily accessible by metro and bus from the city center."
     },
     "fr-social-toulouse-trac-20270424": {
-      "beschreibung": "Spring edition of the West Coast Swing evening by Bouge ton Swing at TRAC L'École in Toulouse. Starting at 7:30 PM, workshops set the stage for the open WCS party that follows, bringing together local dancers and guests from across the Occitanie region. The central location in Toulouse makes arriving by public transit straightforward."
+      "beschreibung": "Spring edition of Bouge ton Swing's West Coast Swing party at TRAC L'École in Toulouse. Starting at 19:30, workshops prepare dancers for the open WCS social that follows, bringing together local dancers and visitors from across the Occitanie region. The central Toulouse location offers very easy access by public transit."
     },
     "fr-social-valence-sunday-swing-20270103": {
-      "beschreibung": "Relaxed Sunday afternoon social from the Sunday Swing (RDV WCS) series in the Rhône Valley near Valence. From 14:00 to 18:00, Loreto & Lilou's community meets for casual West Coast Swing with complimentary hot drinks and sweets; online presale until midnight the day before is €5 instead of €7 at the door.",
-      "preis": "€5 in advance / €7 at the door"
+      "beschreibung": "Casual Sunday afternoon social from the Sunday Swing series (RDV WCS) in the Rhône Valley, near Valence. From 14:00 to 18:00, Loreto & Lilou's community gathers to dance West Coast Swing in a friendly atmosphere with complimentary hot drinks and treats; online presale until midnight the day before is €5 instead of €7 at the door.",
+      "preis": "€5 presale / €7 at the door"
     },
     "fr-social-valence-sunday-swing-20270110": {
-      "beschreibung": "Second January edition of Loreto & Lilou's open Sunday Swing afternoon in Valence. Between 14:00 and 18:00, there is plenty of space for open West Coast Swing dancing, coffee, tea, and socializing in a relaxed Sunday atmosphere. Tickets are €5 online until the day before or €7 at the door.",
-      "preis": "€5 in advance / €7 at the door"
+      "beschreibung": "Second January edition of Loreto & Lilou's Sunday Swing afternoon in Valence. From 14:00 to 18:00, enjoy plenty of open West Coast Swing social dancing, coffee, tea, and connection in a relaxed Sunday atmosphere. Admission is €5 online until the day before, or €7 at the door.",
+      "preis": "€5 advance / €7 at the door"
     },
     "fr-social-valence-sunday-swing-20270214": {
-      "beschreibung": "February afternoon edition of the popular Sunday Swing series in Valence for all West Coast Swing enthusiasts from the Rhône Valley and passing through. From 14:00 to 18:00, social dancing and socializing take center stage with complimentary coffee, tea, and sweet treats; presale €5 online, €7 at the door.",
+      "beschreibung": "February edition of the Sunday Swing afternoons in Valence for all West Coast Swing enthusiasts from the Rhône Valley and visitors passing through. From 14:00 to 18:00, enjoy social dancing and a friendly atmosphere with complimentary coffee, tea, and sweet treats; presale €5 online, €7 at the door.",
       "preis": "€5 presale / €7 at the door"
     },
     "fr-social-valence-terisse-20270108": {
-      "beschreibung": "New Year dance evening at the traditional Centre de Danse Olivier Terisse directly on the banks of the Rhône in Bourg-lès-Valence. The schedule features West Coast Swing, Rock, Lindy Hop, and Discofox from 21:30 to 01:00; admission of €7 includes soft drinks and a welcome glass of champagne. Tickets can be booked directly via the dance studio's website.",
-      "preis": "€7 (incl. soft drinks & 1 glass of champagne)"
+      "beschreibung": "New Year's dance party at Centre de Danse Olivier Terisse, along the banks of the Rhône in Bourg-lès-Valence. On the schedule: West Coast Swing, Rock, Lindy Hop, and Disco Fox from 21:30 to 01:00; the €7 admission includes soft drinks and a welcome glass of champagne. Reservations can be made directly on the dance school's website.",
+      "preis": "€7 (soft drinks & 1 glass of champagne included)"
     },
     "fr-social-versailles-koeur-20270130": {
-      "beschreibung": "Monthly 100% West Coast Swing party hosted by the association Kœur à Kœur at Salle Tassencourt in Versailles. Starts at 19:30 with an open all-levels workshop, followed by social dancing until 23:45 with soft drinks and snacks included. Public transit: approx. 7-minute walk from Versailles Rive-Droite station.",
-      "preis": "12 € (members 10 €)"
+      "beschreibung": "Monthly 100% West Coast Swing party hosted by the association Kœur à Kœur at Salle Tassencourt in Versailles. Things kick off with an all-levels workshop at 19:30, followed by social dancing until 23:45 with soft drinks and snacks included. Public transit: about a 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "€12 (members €10)"
     },
     "fr-social-versailles-koeur-20270213": {
-      "beschreibung": "February party by Kœur à Kœur in Versailles featuring 100% West Coast Swing in a friendly association atmosphere. Following the open pre-party workshop (19:30–20:15), the floor opens for social dancing for all levels, including light snacks and non-alcoholic drinks. Public transit: approx. 7-minute walk from Versailles Rive-Droite station.",
-      "preis": "12 € (members 10 €)"
+      "beschreibung": "February party by Kœur à Kœur in Versailles featuring 100% West Coast Swing in a warm community atmosphere. Following the pre-party workshop open to all (19:30–20:15), the dance floor opens for all levels, with light snacks and soft drinks included. Public transit: about a 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "€12 (members €10)"
     },
     "fr-social-versailles-koeur-20270327": {
-      "beschreibung": "March edition of the popular Versailles party by Kœur à Kœur at Salle Tassencourt. Starting at 7:30 PM with an all-levels workshop, followed by 100% West Coast Swing social dancing until around midnight – soft drinks and snacks provided. Public transit: 7-minute walk from Versailles Rive-Droite train station.",
-      "preis": "12 € (Members 10 €)"
+      "beschreibung": "March edition of the popular Versailles party by Kœur à Kœur at Salle Tassencourt. Starting at 19:30, an all-levels workshop kicks off the evening, followed exclusively by West Coast Swing dancing until around midnight — soft drinks and snacks included. Public transit: 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "€12 (€10 members)"
     },
     "fr-social-versailles-koeur-20270410": {
-      "beschreibung": "Spring social by Kœur à Kœur in Versailles: An open all-levels workshop starts at 7:30 PM, followed by 100% WCS social dancing until 11:45 PM with animations, soft drinks, and snacks. Dancers from Paris and the surrounding area are welcome without a partner; reachable within a 7-minute walk from Versailles Rive-Droite train station.",
-      "preis": "12 € (Members 10 €)"
+      "beschreibung": "Spring social party by Kœur à Kœur in Versailles: an open all-levels workshop starts at 19:30, followed until 23:45 by a 100% WCS social with animations, soft drinks, and snacks included. Dancers from Paris and the surrounding area are welcome without a partner; 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "€12 (members €10)"
     },
     "fr-social-versailles-koeur-20270501": {
-      "beschreibung": "May edition of the monthly West Coast Swing soirée by Kœur à Kœur at Salle Tassencourt in Versailles. The evening kicks off at 7:30 PM with an open all-levels workshop, followed by social dancing until 11:45 PM; soft drinks and small snacks are included in admission. Public transit: 7-minute walk from Versailles Rive-Droite train station.",
-      "preis": "12 € (Members 10 €)"
+      "beschreibung": "May edition of the monthly 100% West Coast Swing party by Kœur à Kœur at Salle Tassencourt in Versailles. The evening begins at 19:30 with an all-levels workshop, followed by social dancing until 23:45; soft drinks and snacks are included in the admission price. Transit: a 7-minute walk from Versailles Rive-Droite train station.",
+      "preis": "€12 (members €10)"
     },
     "fr-social-villeneuve-loubet-fitngym-di": {
-      "beschreibung": "Weekly West Coast Swing dance night every Tuesday from 21:00 to 23:30 at Fit'N Gym Danse Club in Villeneuve-Loubet on the French Riviera between Nice and Antibes. Following the evening classes by Nat & Ludo, the floor is open to all levels for €5 admission with no partner required; private parking on site and public transit stop less than 500 m away.",
-      "preis": "€5"
+      "beschreibung": "Weekly West Coast Swing dance night every Tuesday from 21:00 to 23:30 at Fit'N Gym Danse Club in Villeneuve-Loubet, on the French Riviera between Nice and Antibes. Following the regular evening classes by Nat & Ludo, the floor is open to all levels for a 5 € entry fee; no partner required. Private on-site parking and public transit stop within 500 m.",
+      "preis": "5 €"
     },
     "fr-social-viry-chatillon-west2move-20261231": {
-      "beschreibung": "New Year's Eve edition of the popular West 2Move series at New Dance Generation in Viry-Châtillon south of Paris. In the air-conditioned studio with well-maintained parquet flooring, Westies ring in the new year together on December 31 from 20:15 to 02:00 with 100% West Coast Swing; registration details are available on the studio's website."
+      "beschreibung": "New Year's Eve edition of the popular West 2Move series at New Dance Generation in Viry-Châtillon, south of Paris. In an air-conditioned studio with a dedicated parquet floor, Westies ring in the New Year on December 31 from 20:15 to 02:00 with 100% West Coast Swing; registration details are available on the studio's website."
     },
     "fr-workshop-lezennes-westieschtis-20270205": {
       "beschreibung": "West Coast Swing weekend \"Les Westies chez les Ch'tis 2027\" from February 5 to 7, 2027 in Lezennes (Lille metropolitan area), organized by Les Westies d'Elisaline. Workshops, practices, and socials.",
@@ -2800,71 +2801,71 @@
       "preis": "See organizer website"
     },
     "pl-social-breslau-justmove-20261229": {
-      "beschreibung": "Open West Coast Swing practice session between the holidays at Just Move in Wrocław with Asia and Olo – ideal for open practice and social dancing without advance registration. MultiSport, FitProfit, and Medicover Sport are also accepted (hourly check-in). Public transit: approx. 1 min walk from the Plac Jana Pawła II stop (Tram 3, 10, 12, 13, 14, 15 and Bus 102, 103, 122, 127).",
-      "preis": "25 zł (1 hr) / 40 zł (2+ hrs) / sports cards"
+      "beschreibung": "Open West Coast Swing practice between the holidays at Just Move in Wrocław with Asia and Olo – ideal for casual practice and social dancing, no registration required. MultiSport, FitProfit, and Medicover Sport cards are accepted (check-in every hour). Public transit: approx. 1 min walk from Plac Jana Pawła II stop (trams 3, 10, 12, 13, 14, 15 and buses 102, 103, 122, 127).",
+      "preis": "25 zł (1 hr) / 40 zł (from 2 hrs) / sports cards"
     },
     "pl-social-breslau-westlove-praktis-fr": {
-      "beschreibung": "Weekly open West Coast Swing practice on Friday evenings at WestLove on the first floor at plac Hirszfelda. All Westies with knowledge of basic steps are welcome to practice class material, get tips, and enjoy relaxed social dancing. Excellent public transit access via the Pl. Hirszfelda tram stop located right outside.",
+      "beschreibung": "Weekly open West Coast Swing practice on Friday evenings at WestLove on the first floor at Plac Hirszfelda. All Westies with knowledge of at least the basics are welcome to practice class material, get feedback, and relax on the social floor. Convenient access by public transit via the Pl. Hirszfelda tram stop right outside the door.",
       "preis": "20 zł"
     },
     "pl-social-gdynia-dancefusion-donnerstag": {
-      "beschreibung": "Weekly open West Coast Swing practice on Thursday evenings at Dance Fusion in Gdynia (Tricity / Trójmiasto), hosted within the Baltic Swing community around Wayne and Agnieszka Powell. Ongoing entry without a fixed partner is possible; MultiSport, Medicover, and FitProfit are accepted. Public transit: approx. a 10-minute walk from the SKM commuter train in Gdynia.",
-      "preis": "50 PLN (or MultiSport / pass)"
+      "beschreibung": "Weekly open West Coast Swing practice on Thursday evenings at Dance Fusion in Gdynia (Tricity), hosted in cooperation with the Baltic Swing team run by Wayne and Agnieszka Powell. Joining without a fixed partner is possible at any time; MultiSport, Medicover, and FitProfit cards accepted. Public transit: approx. 10 minutes on foot from the SKM station in Gdynia.",
+      "preis": "50 PLN (or MultiSport / class pass)"
     },
     "pl-social-krakow-skalski-20270103": {
-      "beschreibung": "Additional Sunday West Coast Swing practice to kick off 2027 in Sala Duża at Skalski Dance School in Kraków (preceded by a separate P1 beginner practice in Sala Mała from 17:45 to 18:30). Two hours of open practice and social dancing for all levels without a fixed partner in the Zwierzyniec district near the Vistula promenade; free for SDS students.",
+      "beschreibung": "An additional Sunday West Coast Swing practice to kick off 2027 in the Main Room (Sala Duża) at Skalski Dance School in Kraków (preceded by a separate P1 beginner practice in the Small Room from 17:45 to 18:30). Two hours of casual practice and social dancing for all levels without a fixed partner in the Zwierzyniec district near the Vistula boulevards; free admission for SDS students.",
       "preis": "20 PLN (free for SDS students)"
     },
     "pl-social-krakow-skalski-dienstag": {
-      "beschreibung": "Weekly Tuesday West Coast Swing party hosted by Skalski Dance School (organizers of the WSDC festival King Swing) on the 200 m² dance floor at Skalski Dance Spot at Buma Square. Three hours of social dancing for all levels with no partner required. Public transit: tram and bus stop Rzemieślnicza is right at Buma Square; on-site parking available.",
+      "beschreibung": "Weekly Tuesday West Coast Swing party organized by Skalski Dance School (organizers of the WSDC King Swing festival) on a 200 m² dance floor at Skalski Dance Spot in Buma Square. Three hours of social dancing for all levels, no fixed partner required. Public transit: Rzemieślnicza tram and bus stop is right next to Buma Square; on-site parking available.",
       "preis": "30 PLN (free for SDS students)"
     },
     "pl-social-krakow-skalski-samstag": {
-      "beschreibung": "Weekly open Saturday WCS practice in Sala Duża at Skalski Dance School in Krakow for open dancing and practice with an instructor present for questions (separate beginner practice beforehand starting at 17:45 in Sala Mała). Open to guests for 20 PLN admission; on public holidays, please check the current weekly schedule at skalskidance.pl/grafik/.",
-      "preis": "20 PLN (free for SDS course participants)"
+      "beschreibung": "Weekly open Saturday WCS practice in the Large Room at Skalski Dance School in Kraków – space for social dancing and practice with an instructor on site to answer questions (preceded by a separate beginners' practice in the Small Room from 17:45). Open to guests (admission 20 PLN); on holidays, please check the current schedule at skalskidance.pl/grafik/.",
+      "preis": "20 PLN (free for SDS students)"
     },
     "pl-social-krakow-swingspot-dienstag": {
-      "beschreibung": "Weekly one-hour West Coast Swing practical on Tuesday evenings at the Krakow studio Swing Spot in the Podgórze district, right between the beginner and intermediate classes. A compact, beginner-friendly setting for open practice and connecting with the local scene without a fixed partner; check the studio schedule for the latest updates.",
+      "beschreibung": "Weekly one-hour West Coast Swing practice on Tuesday evenings at Swing Spot studio in Kraków's Podgórze district, right between beginner and intermediate classes. A compact, beginner-friendly format to practice freely and connect with the local community, no partner needed; check the studio schedule for the latest updates.",
       "preis": "According to studio price list"
     },
     "pl-social-krakow-u2dance-20270115": {
-      "beschreibung": "Second carnival edition of the monthly West Coast Swing party SWING & SPARKLE by Krakow dance school U2Dance at Warsztatowa5, right along the Old Town ring. Social dancing continues until 2:00 AM for all levels and visiting guests. Public transit: Tram and bus stop Teatr Bagatela (Tram 2, 4, 8, 13, 14, 18, 20, 24) is just steps away.",
+      "beschreibung": "The second carnival edition of the monthly West Coast Swing party SWING & SPARKLE by the Kraków dance school U2Dance at Warsztatowa5, right next to the Planty. Social dancing runs until 2:00 AM for dancers of all levels and visiting guests. Public transit: the Teatr Bagatela tram and bus stop (tram lines 2, 4, 8, 13, 14, 18, 20, 24) is just steps from the venue.",
       "preis": "See organizer website"
     },
     "pl-social-krakow-u2dance-20270212": {
-      "beschreibung": "Second Valentine's edition of the ALL YOU NEED IS.. West Coast Swing party series by Szkoła Tańca U2Dance at the Warsztatowa5 venue, directly next to the Krakow Planty. Six hours of social dancing until 2:00 AM, ideal for local Westies and weekend visitors in Krakow. Public transit: Teatr Bagatela tram stop (Trams 2, 4, 8, 13, 14, 18, 20, 24) is right around the corner.",
+      "beschreibung": "The second Valentine's edition of the West Coast Swing party series ALL YOU NEED IS.. organized by U2Dance School at Warsztatowa5, right next to Kraków's Planty. Six hours of social dancing until 2:00 AM, ideal for local Westies and dancers visiting Kraków for the weekend. Public transit: the Teatr Bagatela tram stop (lines 2, 4, 8, 13, 14, 18, 20, 24) is just around the corner.",
       "preis": "See organizer website"
     },
     "pl-social-krakow-u2dance-20270312": {
-      "beschreibung": "Spring edition vol. 2 of the West Coast Swing party WEST IN BLOOM by Szkoła Tańca U2Dance right in the center of Krakow at Warsztatowa5. Starting at 20:00, the open social format welcomes all levels to dance together late into the night. Public transit: Numerous tram and bus lines stop directly at the adjacent Teatr Bagatela station (Tram 2, 4, 8, 13, 14, 18, 20, 24).",
+      "beschreibung": "Spring edition Vol. 2 of the West Coast Swing party WEST IN BLOOM organized by U2Dance School in the heart of Kraków at Warsztatowa5. Starting at 20:00, this open social format invites dancers of all levels to dance late into the night. Getting there: numerous tram and bus lines stop right nearby at the Teatr Bagatela stop (trams 2, 4, 8, 13, 14, 18, 20, 24).",
       "preis": "See organizer website"
     },
     "pl-social-lodz-lda-mittwoch": {
-      "beschreibung": "Weekly open West Coast Swing practice on Wednesday evenings in Sala T at Latin Dance Academy in the center of Łódź for all levels with basic knowledge. Practice and social dance without a fixed partner, hosted by Przemek and Kasia; regular single drop-ins and sports cards accepted. Public transit: approx. 2 min. walk from Gdańska-Struga stop (Tram 15, 17 and Bus 83).",
-      "preis": "49 PLN (single entry) / MultiSport / class pass"
+      "beschreibung": "Weekly open West Coast Swing practice on Wednesday evenings in Room T at Latin Dance Academy in central Łódź for all levels with knowledge of the basics. Practice and social dancing take place without a fixed partner under the guidance of Przemek and Kasia; single drop-ins and sports cards accepted. Public transit: approx. 2 minutes on foot from the Gdańska-Struga stop (trams 15, 17 and bus 83).",
+      "preis": "49 PLN (single drop-in) / MultiSport / class pass"
     },
     "pl-social-posen-sylwester-20261231": {
-      "beschreibung": "A night of non-stop West Coast Swing dancing for New Year's Eve hosted by the Poznań Westie Team at their own dance studio, featuring a hot and cold buffet, drinks, and midnight champagne included in the ticket price. Registration is possible solo, as a couple, or in a group; limited capacity with advance reservation required. Directly accessible via Poznań tram to the Os. Oświecenia stop.",
-      "preis": "260 zł (incl. buffet & drinks)"
+      "beschreibung": "A full night of West Coast Swing social dancing on New Year's Eve, organized by Poznań Westie Team at their own dance studio, featuring a hot and cold buffet, drinks, and New Year's champagne included in the ticket price. Registration is open solo, as a couple, or in groups; limited spots, advance booking required. Direct access via Poznań tram to the Os. Oświecenia stop.",
+      "preis": "260 zł (including buffet and drinks)"
     },
     "pl-social-poznan-crossover-20261227": {
-      "beschreibung": "Open crossover social party on Sunday evening at CHICAGO Dance Studio in Poznań, combining West Coast Swing with Bachata Sensual and Sensual Impro on the first floor (second room: Urban Kiz). The 20 zł admission includes unlimited water and popcorn; bringing your own drinks is permitted. Drivers get 1 hour of free parking (5 zł for each additional hour).",
-      "preis": "20 zł (incl. water & popcorn)"
+      "beschreibung": "Open crossover social party on Sunday evening at CHICAGO Dance Studio in Poznań, featuring West Coast Swing combined with Bachata Sensual and Sensual Impro on the main floor (second room: Urban Kiz). The 20 zł admission includes unlimited water and popcorn, and BYOB is welcome; for drivers, the first hour of parking is free (5 zł for each subsequent hour).",
+      "preis": "20 zł (including water and popcorn)"
     },
     "pl-social-poznan-maly-praktis": {
-      "beschreibung": "Weekly friendly West Coast Swing practice on Thursday evenings in Poznań-Wilda, organized by Poznań Tańczy Westa at the KLANZA association premises (until March 25, 2027). A relaxed setting to refine class material, try out new variations, and dance with rotating partners. Public transit: Tram lines 2, 9, and 10 in the Wilda district to Rynek Wildecki stop.",
+      "beschreibung": "Weekly, cozy West Coast Swing practice on Thursday evenings in Poznań's Wilda district, organized by Poznań Tańczy Westa at the Stowarzyszenie KLANZA venue (until March 25, 2027). In a relaxed atmosphere, you can polish class patterns, test new variations, and dance with rotating partners. Public transit: trams 2, 9, and 10 to the Rynek Wildecki stop.",
       "preis": "15 zł"
     },
     "pl-social-szczecin-kimama-dienstag": {
-      "beschreibung": "Weekly open West Coast Swing practice session (wprawki) on Tuesday evenings in the Akwarium room at Kimama dance studio in the Nowy Turzyn shopping center in Szczecin. Immediately following regular classes, this open practice format with Gosia Oleba and Artur Kazimierski offers space for social dancing across all levels; MultiSport Plus, FitProfit, and Medicover are accepted. Public transit: Tram 7, 8, and 9 to Turzyn stop.",
+      "beschreibung": "Weekly open West Coast Swing practice on Tuesday evenings in the Akwarium room at Kimama Dance Studio in the Nowy Turzyn shopping center in Szczecin. Right after regular classes, this open format hosted by Gosia Oleba and Artur Kazimierski offers space for social dancing across all levels; MultiSport Plus, FitProfit, and Medicover cards accepted. Public transit: trams 7, 8, and 9 to the Turzyn stop.",
       "preis": "40 PLN (or MultiSport Plus / FitProfit / Medicover Sport)"
     },
     "pl-social-szczecin-kimama-freitag": {
-      "beschreibung": "Bi-weekly open West Coast Swing practice on the first and third Friday of the month in Sala Kinowa at Kimama dance studio in CH Nowy Turzyn in Szczecin (no session on New Year's Day, Jan 1). Two hours of open social dancing and practice for all levels with Gosia Oleba and Artur Kazimierski; sports cards accepted. Public transit: Tram 7, 8, and 9 to Turzyn stop.",
+      "beschreibung": "Bi-weekly open West Coast Swing practice every first and third Friday of the month in the Cinema Hall at Kimama Dance Studio in CH Nowy Turzyn in Szczecin (New Year's break on January 1). Two hours of casual social dancing and guided practice for all levels with Gosia Oleba and Artur Kazimierski; sports cards accepted. Transit: trams 7, 8, and 9 to the Turzyn stop.",
       "preis": "40 PLN (or MultiSport Plus / FitProfit / Medicover Sport)"
     },
     "pl-social-warschau-wsc-sonntag": {
-      "beschreibung": "Open Sunday WCS practice with DJ Robert in Sala 3 of Warsaw Salsa Club for all levels without a fixed partner (popular sports cards like MultiSport accepted; as individual Sundays vary, briefly check the weekly schedule at warsawsalsaclub.pl/grafik/). Public transit: Tram 10, 14, 15, 17, 33 or Bus 174 to Nowowiejska, alternatively approx. 15 min from Metro M1 Politechnika.",
+      "beschreibung": "Sunday open WCS practice with DJ Robert in Room 3 at Warsaw Salsa Club for all levels, no fixed partner required (popular sports cards such as MultiSport are accepted; as individual Sundays may vary, check the current schedule at warsawsalsaclub.pl/grafik/). Public transit: trams 10, 14, 15, 17, 33 or bus 174 to Nowowiejska, alternatively approx. 15 minutes on foot from M1 Politechnika metro station.",
       "preis": "According to club price list / sports cards"
     },
     "pl-sonstiges-bydgoszcz-pierwsza-impreza-20270305": {

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "lang": "de",
+  "generatedAt": "2026-12-27T19:59:38.492Z",
+  "count": 8,
+  "translations": {
+    "ch-social-genf-beyou-20270122": {
+      "beschreibung": "Große West Coast Swing Party im BeYou Dance Studio in Genf anlässlich des Besuchs der französischen Spitzen-Champions Maxence Martin und Virginie Grondin. Eintritt inkl. alkoholfreiem Getränk, Social Dance bis tief in die Nacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C bis zur Haltestelle Sous-Moulin, P+R vor Ort.",
+      "preis": "15 CHF (inkl. Softdrink)"
+    },
+    "ch-social-genf-beyou-20270123": {
+      "beschreibung": "Festliche Jubiläumsparty des BeYou Dance Studio in Genf am Samstagabend mit Maxence Martin und Virginie Grondin als Ehrengästen. Bis 03:00 Uhr morgens versammelt sich die WCS-Community der Westschweiz und der französischen Grenzregion zu einer intensiven Social-Dancing-Nacht, alkoholfreies Getränk inbegriffen. Direkt erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin).",
+      "preis": "20 CHF (inkl. Softdrink)"
+    },
+    "ch-social-lausanne-kdanse-20270227": {
+      "beschreibung": "Große West Coast Swing Party bei K'Danse in Lausanne mit DJ Cédric und Onya im großen Saal, vorab mit optionalen Workshops am Nachmittag und frühen Abend. Ideal für Westies aus der Romandie sowie Gasttänzer auf der Suche nach einem lebendigen Social in Lausanne. Die Location an der Avenue des Boveresses ist bequem mit der Métro M2 und dem Stadtbus aus dem Zentrum von Lausanne erreichbar.",
+      "preis": "CHF 10"
+    },
+    "ch-social-renens-dansepassion-20270130": {
+      "beschreibung": "100 % West Coast Swing Party in der Académie Danse Passion bei Lausanne für alle Tanzlevels. Der Eintritt von CHF 10 beinhaltet das erste Getränk, in geselliger Westschweizer Atmosphäre ab 21:00 Uhr. Direkt erreichbar ab Lausanne-Flon mit der Buslinie 18 bis zur Haltestelle Baumettes.",
+      "preis": "CHF 10 (inkl. 1. Getränk)"
+    },
+    "ch-social-renens-dansepassion-20270227": {
+      "beschreibung": "Februar-Ausgabe der monatlichen 100 % West Coast Swing Party bei Danse Passion in Renens am Genfersee. Offen für alle Levels, für Tänzer aus der Romandie und von weiter her, mit erstem Getränk im Eintritt von 10 CHF inbegriffen. Einfache Anfahrt mit dem tl-Bus der Linie 18 (Richtung Timonet) bis zur Haltestelle Baumettes.",
+      "preis": "CHF 10 (inkl. 1. Getränk)"
+    },
+    "ch-social-renens-dansepassion-20270529": {
+      "beschreibung": "Frühlings-Party mit 100 % West Coast Swing in der Tanzschule Danse Passion in Renens bei Lausanne ab 21:00 Uhr. Ein geselliger Social-Treffpunkt für die Waadtländer Community und Gäste, mit erstem Getränk im Eintritt von CHF 10 inbegriffen. Anbindung über die Buslinie 18 (Flon–Timonet), Haltestelle Baumettes.",
+      "preis": "CHF 10 (inkl. 1. Getränk)"
+    },
+    "ch-sonstiges-geneve-beyou-po-20270112": {
+      "beschreibung": "Kostenlose West Coast Swing Schnupperstunde im Rahmen der Tage der offenen Tür im BeYou Dance Studio in Thônex (Genf) mit Ludovic & Partnerin. 45 Minuten Einführungskurs gefolgt von 15 Minuten Austausch; offen für absolute Anfänger.",
+      "preis": "Kostenlos"
+    },
+    "ch-sonstiges-geneve-beyou-po-20270114": {
+      "beschreibung": "Zweiter kostenloser West Coast Swing Schnupperabend im BeYou Dance Studio in Thônex (Genf) mit Cédric & Laurane. Format: 45 Minuten Anfänger-Schnupperkurs + 15 Minuten Austausch.",
+      "preis": "Kostenlos"
+    }
+  }
+}

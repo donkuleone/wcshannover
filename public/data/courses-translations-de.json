@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "lang": "de",
+  "generatedAt": "2026-12-27T19:59:38.492Z",
+  "count": 16,
+  "translations": {
+    "ch-kurs-geneve-beyou-je-fauxdeb": {
+      "beschreibung": "West Coast Swing Kurs für Faux-Débutants / Fortgeschrittene Anfänger (ab 3 Monaten Tanzerfahrung) in Genf Plainpalais (15 Rue des Savoises) mit Cédric & Laurane (BeYou Dance Studio). Kursreihe vom 14. Januar bis 24. Juni 2027.",
+      "preis": "483 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-geneve-beyou-je-inter1": {
+      "beschreibung": "Wöchentlicher West Coast Swing Kurs Intermediate 1 (ab 1 Jahr Kurserfahrung) im Studio Servette in Genf (BeYou Dance Studio) mit Ludovic & Estelle. Kursreihe vom 14. Januar bis 24. Juni 2027.",
+      "preis": "483 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-geneve-beyou-je-inter2": {
+      "beschreibung": "West Coast Swing Kurs Intermediate 2 (ab 2 Jahren Kurserfahrung) in Genf Servette (BeYou Dance Studio) mit Ludovic & Estelle. Fokus auf Technik und Musikalität vom 14. Januar bis 24. Juni 2027.",
+      "preis": "483 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-geneve-beyou-ma-deb-new": {
+      "beschreibung": "Neuer wöchentlicher West Coast Swing Anfängerkurs (0 Monate Tanzerfahrung) im BeYou Dance Studio in Thônex (Genf), vom 26. Januar bis 22. Juni 2027 mit Ludovic & Partnerin. Semester- oder Trimester-Abo verfügbar.",
+      "preis": "462 CHF / Semester (ermäßigt 396 CHF)"
+    },
+    "ch-kurs-geneve-beyou-ma-inter2": {
+      "beschreibung": "Jahreskurs West Coast Swing Intermediate 2 (ab 2 Jahren Kurserfahrung) im BeYou Dance Studio in Genf Plainpalais (15 Rue des Savoises), unterrichtet von Raphaël & Diane vom 25. August 2026 bis 22. Juni 2027.",
+      "preis": "840 CHF / Jahr (Trim. 396 CHF)"
+    },
+    "ch-kurs-geneve-beyou-ma-interadv": {
+      "beschreibung": "Jahreskurs West Coast Swing Intermediate-Advanced (ab 3 Jahren Kurserfahrung) in Genf Plainpalais (MIA, 15 Rue des Savoises) mit Raphaël & Diane (BeYou Dance Studio). Kursreihe vom 25. August 2026 bis 22. Juni 2027.",
+      "preis": "840 CHF / Jahr (Trim. 396 CHF)"
+    },
+    "ch-kurs-geneve-beyou-me-adv": {
+      "beschreibung": "West Coast Swing Kurs Level Advanced (ab 4 Jahren Kurserfahrung) im BeYou Dance Studio in Thônex (Genf) mit Ludovic & Sophie P. Semesterkurs vom 13. Januar bis 23. Juni 2027 (Trimester-Abo möglich).",
+      "preis": "504 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-geneve-beyou-me-fauxdeb": {
+      "beschreibung": "West Coast Swing Kurs für Faux-Débutants / Fortgeschrittene Anfänger (ab 3 Monaten Tanzerfahrung) im BeYou Dance Studio in Thônex (Genf) mit Alexandre P. & Christelle A. Kursblock von Januar bis Juni 2027 zur Festigung der WCS-Grundlagen.",
+      "preis": "504 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-geneve-beyou-me-inter1": {
+      "beschreibung": "Wöchentlicher West Coast Swing Kurs Intermediate 1 (ab 1 Jahr Kurserfahrung) in Thônex (Genf) im BeYou Dance Studio mit Fabien & Christelle. Vom 13. Januar bis 23. Juni 2027; ermäßigter Tarif und Trimester-Abo verfügbar.",
+      "preis": "504 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-geneve-beyou-me-inter2": {
+      "beschreibung": "West Coast Swing Kurs Intermediate 2 (ab 2 Jahren Kurserfahrung) im BeYou Dance Studio in Thônex (Genf) mit Fabien & Sophie P. / Laurane. Vom 13. Januar bis 23. Juni 2027.",
+      "preis": "504 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-geneve-beyou-me-interadv": {
+      "beschreibung": "Wöchentlicher West Coast Swing Kurs Intermediate-Advanced (ab 3 Jahren Kurserfahrung) in Thônex (Genf) mit Ludovic & Christelle (BeYou Dance Studio). Semesterkurs vom 13. Januar bis 23. Juni 2027.",
+      "preis": "504 CHF / Semester (Trim. 264 CHF)"
+    },
+    "ch-kurs-meyrin-cern-lu-adv": {
+      "beschreibung": "Wöchentlicher West Coast Swing Kurs Level Advanced im CERN Dancing Club (Gebäude 566, Meyrin/Genf) mit Vivien Meublat. Komplexe Figuren, feine Connection und Weiterentwicklung des persönlichen Stils.",
+      "preis": "Siehe Mitgliedschaft CERN Dancing Club"
+    },
+    "ch-kurs-meyrin-cern-lu-bases": {
+      "beschreibung": "Wöchentlicher West Coast Swing Anfängerkurs („Grundlagen“) im CERN Dancing Club (Gebäude 566, Route de Meyrin 375, Genf), unterrichtet von Vivien Meublat. Grundschritte, Rhythmus und erste Figuren.",
+      "preis": "Siehe Mitgliedschaft CERN Dancing Club"
+    },
+    "ch-kurs-meyrin-cern-lu-inter1": {
+      "beschreibung": "Wöchentlicher West Coast Swing Kurs Intermediate 1 (mindestens 1 Jahr Tanzerfahrung) im CERN Dancing Club in Meyrin (Genf) mit Vivien Meublat. Einfache Figuren und Sequenzen in freundlicher, internationaler Atmosphäre.",
+      "preis": "Siehe Mitgliedschaft CERN Dancing Club"
+    },
+    "ch-kurs-meyrin-cern-lu-inter2": {
+      "beschreibung": "Wöchentlicher West Coast Swing Kurs Intermediate 2 (mindestens 1,5 Jahre Tanzerfahrung) im CERN Dancing Club in Meyrin (Genf) mit Vivien Meublat. Komplexere Figuren und Sequenzen zu Pop, Blues und R&B.",
+      "preis": "Siehe Mitgliedschaft CERN Dancing Club"
+    },
+    "ch-kurs-neuchatel-o2dance-me-deb": {
+      "beschreibung": "Neuer West Coast Swing Anfängerkurs (8 Einheiten à 60 Min., vom 6. Januar bis 24. Februar 2027) bei O2Dance in Marin-Epagnier (Neuenburg). Paaranmeldung erforderlich (Start ab 3 Paaren). Musik: Pop, R&B und Hip-Hop.",
+      "preis": "170 CHF / Pers. (8 Einheiten)"
+    }
+  }
+}

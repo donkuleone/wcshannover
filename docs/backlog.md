@@ -696,6 +696,10 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * **Regelfall:** Die meisten Nutzer:innen kommen über einen konkreten Standort (*„Ich bin in Stadt X – was ist im Umkreis los?“*).
     * **Ausnahmefall / Analyse:** Überregionale Abfragen wie `Regional: All` + `Kurse` (z. B. Kursabdeckung, Lücken & Ballungszentren in ganz Deutschland) sind vor allem Analyse- oder Neugier-Szenarien.
     * **Konsequenz für UX/Performance:** Weil ein versehentlicher Klick auf `All` bei aktiven Kursen trotzdem passieren kann, bleibt das Result Paging (siehe Backlog-Eintrag oben) sinnvoll, damit die Oberfläche jederzeit flüssig bleibt.
+  * **Beobachten *(27.12.2026)* – Kompaktheit der 8 Regional-Pills mobil:**
+    * *Stand:* Alle 8 Pills bleiben vorerst direkt sichtbar (`Aus | Lokal | 50 km | 100 km | Region | 300 km | <Land> | Alle`), da das globale Umkreis-Dropdown und die doppelte Städtebox bereits eingespart wurden und direkte Pills schneller scannbar sind.
+    * *Bewertung Klapp-Idee (`100 km ▾` mit `Region / 300 km / <Land> / Alle`):* vorerst **nicht** umsetzen, da `<Land>` und `Alle` so unsichtbar würden und inhaltlich keine Unteroptionen von „100 km“ sind.
+    * *Besserer Mittelweg bei Bedarf:* Falls die 2 Zeilen mobil doch zu hoch wirken, **`Aus | Lokal | 100 km ▾ | <Land> | Alle`** – so bleiben `<Land>` und `Alle` sichtbar und nur die Kilometer-Zwischenstufen (`50 / 100 / 175 / 300 km`) stecken in einem Dropdown.
 
 * **Timeline-Performance (`YearTimeline.tsx` & `timeline.ts`) *(✅ Umgesetzt am 26.12.2026: Option 1 + Option 2)*:**
   * **Ausgangslage / Messwerte (Live-Daten `events.json` + `courses.json`, `Regional: All`):**

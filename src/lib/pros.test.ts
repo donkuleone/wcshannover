@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aggregatePros,
   buildProSlug,
+  extractYouTubeVideoId,
   findProBySlug,
   getProInitials,
   getProRadarUrl,
@@ -227,5 +228,15 @@ describe('src/lib/pros', () => {
     expect(merged[0].name).toBe('Lea Hörner');
     expect(merged[0].eventCount).toBe(0);
     expect(merged[0].hasDach).toBe(true);
+  });
+
+  it('extracts YouTube video IDs safely for 2-click embeds', () => {
+    expect(extractYouTubeVideoId('https://www.youtube.com/watch?v=AEkfGi4Sevw')).toBe('AEkfGi4Sevw');
+    expect(extractYouTubeVideoId('https://m.youtube.com/watch?v=uRPQ3TLokqQ&t=12s')).toBe('uRPQ3TLokqQ');
+    expect(extractYouTubeVideoId('https://youtu.be/cIU4FJuQ9WE')).toBe('cIU4FJuQ9WE');
+    expect(extractYouTubeVideoId('https://www.youtube.com/shorts/ePd1VrQLBTA')).toBe('ePd1VrQLBTA');
+    expect(extractYouTubeVideoId('https://www.youtube-nocookie.com/embed/DkYyg9jcBZ8')).toBe('DkYyg9jcBZ8');
+    expect(extractYouTubeVideoId('https://vimeo.com/123456')).toBeNull();
+    expect(extractYouTubeVideoId('not-a-url')).toBeNull();
   });
 });

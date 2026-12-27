@@ -544,3 +544,29 @@ export function getProEventExternalUrl(ev: WcsEvent): string {
   if (isValidHttpUrl(ev.quelle)) return ev.quelle!.trim();
   return '';
 }
+
+/**
+ * Extrahiert die 11-stellige YouTube-Video-ID aus gängigen URL-Formaten
+ * (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`) für die 2-Klick-Lösung
+ * via `youtube-nocookie.com`. Liefert `null` für andere URLs.
+ */
+export function extractYouTubeVideoId(rawUrl: string): string | null {
+  try {
+    const u = new URL(String(rawUrl || '').trim());
+    const host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/^m\./, '');
+    let candidate = '';
+    if (host === 'youtu.be') {
+      candidate = u.pathname.replace(/^\/+/, '').split('/')[0] || '';
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') {
+        candidate = u.searchParams.get('v') || '';
+      } else {
+        const m = u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/);
+        candidate = m?.[1] || '';
+      }
+    }
+    return /^[a-zA-Z0-9_-]{11}$/.test(candidate) ? candidate : null;
+  } catch {
+    return null;
+  }
+}

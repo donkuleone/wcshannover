@@ -9,6 +9,7 @@ import { isProEvent } from '../lib/filter.ts';
 import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic } from '../lib/i18n.ts';
 import {
   aggregatePros,
+  extractYouTubeVideoId,
   findProBySlug,
   getProEventExternalUrl,
   getProRadarLocalPath,
@@ -17,6 +18,7 @@ import {
   type ProCuratedProfile,
   type ProProfilesPayload,
   type ProSummary,
+  type ProVideoHighlight,
 } from '../lib/pros.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -57,6 +59,145 @@ function getMonogramToneClass(slug: string): string {
     'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35',
   ];
   return tones[hash % tones.length];
+}
+
+function ProVideoHighlightCard({
+  vid,
+  proSlug,
+  pubLocale,
+}: {
+  vid: ProVideoHighlight;
+  proSlug: string;
+  pubLocale: ReturnType<typeof getCurrentPublicLocale>;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const videoId = extractYouTubeVideoId(vid.url);
+  const kindLabel =
+    vid.kind === 'recent'
+      ? pickPublic({ de: 'Neu', en: 'Recent', fr: 'Récent', pl: 'Nowe' }, pubLocale)
+      : vid.kind === 'classic'
+        ? pickPublic({ de: 'Klassiker', en: 'Classic', fr: 'Classique', pl: 'Klasyk' }, pubLocale)
+        : '';
+  const metaLabel = [kindLabel, vid.year].filter(Boolean).join(' · ');
+
+  if (!videoId) {
+    return (
+      <a
+        href={vid.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() =>
+          trackUmamiEvent('Pro-Video-Highlight', {
+            pro: proSlug,
+            kind: vid.kind || 'highlight',
+            action: 'external',
+          })
+        }
+        class="inline-flex items-center gap-1.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 px-3 py-1.5 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
+      >
+        <span aria-hidden="true" class="text-wcsPink-500">▶</span>
+        <span>{vid.title}</span>
+        {metaLabel && (
+          <span class="text-[10px] font-bold text-wcsNavy-500 dark:text-slate-400">
+            ({metaLabel})
+          </span>
+        )}
+        <span aria-hidden="true" class="text-wcsNavy-400">↗</span>
+      </a>
+    );
+  }
+
+  return (
+    <div
+      class="rounded-xl overflow-hidden border border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-50 dark:bg-wcsNavy-900/70 flex flex-col"
+      data-youtube-two-click={loaded ? 'loaded' : 'idle'}
+    >
+      <div class="relative aspect-video w-full bg-wcsNavy-900/95">
+        {loaded ? (
+          <iframe
+            class="w-full h-full border-0"
+            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
+            title={vid.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setLoaded(true);
+              trackUmamiEvent('Pro-Video-Highlight', {
+                pro: proSlug,
+                kind: vid.kind || 'highlight',
+                action: 'play',
+              });
+            }}
+            class="w-full h-full flex flex-col items-center justify-center gap-2.5 px-4 text-center text-white hover:bg-wcsNavy-800/90 transition-colors cursor-pointer group"
+          >
+            <span
+              aria-hidden="true"
+              class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-wcsPink-500 text-white shadow-md group-hover:scale-105 transition-transform"
+            >
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current ml-0.5">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+            <span class="text-xs sm:text-sm font-bold leading-snug line-clamp-2 max-w-[260px]">
+              {vid.title}
+            </span>
+            <span class="text-[11px] font-semibold text-white/85">
+              {pickPublic(
+                {
+                  de: 'Video laden (YouTube)',
+                  en: 'Load video (YouTube)',
+                  fr: 'Charger la vidéo (YouTube)',
+                  pl: 'Wczytaj wideo (YouTube)',
+                },
+                pubLocale,
+              )}
+            </span>
+          </button>
+        )}
+      </div>
+      <div class="px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-wcsNavy-600 dark:text-slate-300">
+        <span class="truncate font-semibold">
+          {metaLabel ||
+            pickPublic(
+              {
+                de: 'Erst bei Klick Verbindung zu YouTube',
+                en: 'Connects to YouTube only on click',
+                fr: 'Connexion à YouTube au clic',
+                pl: 'Połączenie z YouTube po kliknięciu',
+              },
+              pubLocale,
+            )}
+        </span>
+        <a
+          href={vid.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() =>
+            trackUmamiEvent('Pro-Video-Highlight', {
+              pro: proSlug,
+              kind: vid.kind || 'highlight',
+              action: 'external',
+            })
+          }
+          class="shrink-0 font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+        >
+          {pickPublic(
+            {
+              de: 'YouTube ↗',
+              en: 'YouTube ↗',
+              fr: 'YouTube ↗',
+              pl: 'YouTube ↗',
+            },
+            pubLocale,
+          )}
+        </a>
+      </div>
+    </div>
+  );
 }
 
 export function ProsPage() {
@@ -907,46 +1048,27 @@ export function ProsPage() {
                                 pubLocale,
                               )}
                             </h3>
-                            <div class="flex flex-wrap gap-2">
-                              {activeCuratedProfile.videoHighlights.map((vid, idx) => {
-                                const kindLabel =
-                                  vid.kind === 'recent'
-                                    ? pickPublic(
-                                        { de: 'Neu', en: 'Recent', fr: 'Récent', pl: 'Nowe' },
-                                        pubLocale,
-                                      )
-                                    : vid.kind === 'classic'
-                                      ? pickPublic(
-                                          { de: 'Klassiker', en: 'Classic', fr: 'Classique', pl: 'Klasyk' },
-                                          pubLocale,
-                                        )
-                                      : '';
-                                return (
-                                  <a
-                                    key={`${vid.url}-${idx}`}
-                                    href={vid.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={() =>
-                                      trackUmamiEvent('Pro-Video-Highlight', {
-                                        pro: activePro.slug,
-                                        kind: vid.kind || 'highlight',
-                                      })
-                                    }
-                                    class="inline-flex items-center gap-1.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 px-3 py-1.5 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
-                                  >
-                                    <span aria-hidden="true" class="text-wcsPink-500">▶</span>
-                                    <span>{vid.title}</span>
-                                    {(kindLabel || vid.year) && (
-                                      <span class="text-[10px] font-bold text-wcsNavy-500 dark:text-slate-400">
-                                        ({[kindLabel, vid.year].filter(Boolean).join(' · ')})
-                                      </span>
-                                    )}
-                                    <span aria-hidden="true" class="text-wcsNavy-400">↗</span>
-                                  </a>
-                                );
-                              })}
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              {activeCuratedProfile.videoHighlights.map((vid, idx) => (
+                                <ProVideoHighlightCard
+                                  key={`${vid.url}-${idx}`}
+                                  vid={vid}
+                                  proSlug={activePro.slug}
+                                  pubLocale={pubLocale}
+                                />
+                              ))}
                             </div>
+                            <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                              {pickPublic(
+                                {
+                                  de: 'Hinweis: Erst beim Klick auf ein Video wird eine Verbindung zu YouTube (youtube-nocookie.com) hergestellt.',
+                                  en: 'Note: A connection to YouTube (youtube-nocookie.com) is only established after clicking a video.',
+                                  fr: 'Remarque : la connexion à YouTube (youtube-nocookie.com) n’est établie qu’après un clic sur la vidéo.',
+                                  pl: 'Uwaga: połączenie z YouTube (youtube-nocookie.com) jest nawiązywane dopiero po kliknięciu wideo.',
+                                },
+                                pubLocale,
+                              )}
+                            </p>
                           </div>
                         )}
                       {activeCuratedProfile.communityVoices &&

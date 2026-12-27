@@ -764,3 +764,8 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     3. **Länder-Sprung aus der Freitextsuche:** Tippt jemand z. B. `Italien` / `Italy` ins Suchfeld, erscheint über den Treffern ein dezenter Chip *„Gesamtangebot in Italien anzeigen (n Events)“*.
     4. **Länder-Übersichtsseiten als eigene Einstiegspunkte (SEO + Navigation):** Bestehende WSDC-Länder-Landingpages (`sugarpush.dance`) perspektivisch um eine kompakte Länder-Übersicht ergänzen.
   * **Favorisierte Richtung *(27.12.2026)*:** Eine **Kombination aus Option 1 und Option 3** wirkt besonders stimmig (immer vollständiges Länder-Dropdown mit Auto-Ausweitung + dezenter Direkt-Chip bei Ländernamen in der Freitextsuche).
+
+* **Timeline: Aufgeführte Pros mit den Pro-Profilseiten verlinken *(aufgenommen am 27.12.2026)*:**
+  * **Ausgangslage:** In der Jahres-Timeline werden die bei einem Event aufgeführten Pros aktuell nur als Text angezeigt und noch nicht mit ihren jeweiligen Pro-Profilseiten (`/pros/<slug>/`, `/de/pros/<slug>/`, `/fr/pros/<slug>/`, `/pl/pros/<slug>/`) verlinkt.
+  * **Ziel:** Jeder erkannte Pro-Name in der Timeline-Event-Ansicht/Details wird auf `sugarpush.dance` direkt auf die passende Pro-Profilseite in der aktiven Sprache (`PublicLocale`) verlinkt (z. B. über die bestehende Pro-Auflösung/Slug-Helfer aus `src/lib/pros.ts`). Auf `wcs-hannover.de` bleibt es ohne Link (Split-Indexing: `/pros/` gehört kanonisch zu `sugarpush.dance`).
+

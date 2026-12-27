@@ -3,8 +3,10 @@ import { ACTIVE_BRAND, getLocalizedClaim, NAV_ITEMS, PLANNER_NAV_ITEMS } from '.
 import {
   PUBLIC_LOCALE_META,
   getAlternateLocalePath,
+  getAlternatePublicLocalePath,
   getAvailablePublicLocales,
   getCurrentLocale,
+  getCurrentPublicLocale,
   getLocalizedRoute,
   t,
   type Locale,
@@ -42,6 +44,7 @@ export function Header({
   onLocaleChange,
 }: HeaderProps) {
   const locale = getCurrentLocale();
+  const publicLocale = getCurrentPublicLocale();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [plannerMenuOpen, setPlannerMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
@@ -346,7 +349,7 @@ export function Header({
                     d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"
                   />
                 </svg>
-                <span>{locale.toUpperCase()}</span>
+                <span>{publicLocale.toUpperCase()}</span>
                 <svg
                   class={`w-3 h-3 transition-transform ${langMenuOpen ? 'rotate-180' : ''}`}
                   fill="none"
@@ -366,7 +369,7 @@ export function Header({
                 >
                   {availablePublicLocales.map((code) => {
                     const meta = PUBLIC_LOCALE_META[code];
-                    const isActive = code === locale;
+                    const isActive = code === publicLocale;
                     if (meta.comingSoon) {
                       return (
                         <div
@@ -385,8 +388,12 @@ export function Header({
                         </div>
                       );
                     }
-                    const targetHref =
-                      code === 'de' ? deHref : code === 'en' ? enHref : `/${code}/`;
+                    const targetHref = getAlternatePublicLocalePath(
+                      currentPath,
+                      code,
+                      currentSearch,
+                      currentHash,
+                    );
                     const ariaLabel =
                       code === 'de'
                         ? t('nav.langSwitchToDe', locale)
@@ -594,13 +601,17 @@ export function Header({
                   DE
                 </a>
               )}
-              {locale === 'en' ? (
+              {publicLocale === 'en' ? (
                 <span class="px-2.5 py-1 rounded-md bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900">
                   EN
                 </span>
               ) : (
                 <a
-                  href={enHref}
+                  href={
+                    useMultilangDropdown
+                      ? getAlternatePublicLocalePath(currentPath, 'en', currentSearch, currentHash)
+                      : enHref
+                  }
                   hreflang="en"
                   onClick={(e) => {
                     markLanguageBannerDismissed();
@@ -618,16 +629,22 @@ export function Header({
               {useMultilangDropdown &&
                 (['fr', 'pl'] as const).map((code) => {
                   const meta = PUBLIC_LOCALE_META[code];
+                  const isActive = publicLocale === code;
                   return (
                     <a
                       key={code}
-                      href={`/${code}/`}
+                      href={getAlternatePublicLocalePath(currentPath, code, currentSearch, currentHash)}
                       hreflang={code}
+                      aria-current={isActive ? 'true' : undefined}
                       onClick={() => {
                         markLanguageBannerDismissed();
                         trackUmamiEvent('Sprache wechseln', { ziel: code, position: 'Mobil-Menü' });
                       }}
-                      class="px-2 py-1 rounded-md text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500"
+                      class={`px-2 py-1 rounded-md ${
+                        isActive
+                          ? 'bg-wcsPink-500 text-white font-bold'
+                          : 'text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500'
+                      }`}
                     >
                       {meta.shortLabel}
                     </a>

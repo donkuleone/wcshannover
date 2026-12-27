@@ -1399,6 +1399,149 @@ function generateEventDetailPages(): Plugin {
           }
         }
         if (isSugarPush) {
+          const localizedCoreMeta: Record<
+            'fr' | 'pl',
+            Record<string, { title: string; description: string; ogLocale: string; ogImage: string }>
+          > = {
+            fr: {
+              home: {
+                title: 'Sugar Push – Événements West Coast Swing (WSDC, Pro & Socials)',
+                description:
+                  'Planifiez votre année West Coast Swing en français : festivals WSDC internationaux, ateliers Pro, cours et soirées sociales en France, Suisse romande, Wallonie & au-delà.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              planer: {
+                title: 'Planificateur West Coast Swing – Sugar Push',
+                description:
+                  'Frise annuelle et détection de conflits de week-end pour les festivals WSDC, workshops Pro et socials en Europe.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              events: {
+                title: 'Tous les événements WCS – Sugar Push',
+                description:
+                  'Liste filtrable des festivals WSDC, workshops Pro, cours et soirées West Coast Swing.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              kalender: {
+                title: 'Calendrier mensuel WCS – Sugar Push',
+                description:
+                  'Calendrier mensuel West Coast Swing avec export ICS et filtres par ville, rayon et catégorie.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              karte: {
+                title: 'Carte des événements WCS – Sugar Push',
+                description:
+                  'Carte interactive West Coast Swing avec recherche par rayon autour de votre ville.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              wsdc: {
+                title: 'Festivals WSDC West Coast Swing – Sugar Push',
+                description:
+                  'Tous les événements WSDC Registry et Trial dans le monde avec dates, villes et liens officiels.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              worldMap: {
+                title: 'Carte mondiale WCS – Sugar Push',
+                description:
+                  'Carte mondiale interactive des événements West Coast Swing, festivals WSDC et scènes locales.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              pros: {
+                title: 'Pros & Enseignants WCS – Sugar Push',
+                description:
+                  'Workshops Pro, intensives et profils des professeurs invités West Coast Swing en Europe.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+              bpm: {
+                title: 'BPM Counter WCS – Sugar Push',
+                description:
+                  'Compteur BPM Tap Tempo et repères musicaux pour le West Coast Swing.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/fr.png`,
+              },
+            },
+            pl: {
+              home: {
+                title: 'Sugar Push – Wydarzenia West Coast Swing (WSDC, Pro i Socials)',
+                description:
+                  'Zaplanuj swój rok West Coast Swing po polsku: światowe festiwale WSDC, warsztaty Pro, kursy oraz lokalne sociale w Polsce i całej Europie.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              planer: {
+                title: 'Planer West Coast Swing – Sugar Push',
+                description:
+                  'Oś czasu i sprawdzanie kolizji weekendów dla festiwali WSDC, warsztatów Pro i socialów w Europie.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              events: {
+                title: 'Wszystkie wydarzenia WCS – Sugar Push',
+                description:
+                  'Filtrowalna lista festiwali WSDC, warsztatów Pro, kursów oraz imprez West Coast Swing.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              kalender: {
+                title: 'Kalendarz miesięczny WCS – Sugar Push',
+                description:
+                  'Kalendarz miesięczny West Coast Swing z eksportem ICS i filtrami według miasta i kategorii.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              karte: {
+                title: 'Mapa wydarzeń WCS – Sugar Push',
+                description:
+                  'Interaktywna mapa West Coast Swing z wyszukiwaniem w promieniu od wybranego miasta.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              wsdc: {
+                title: 'Festiwale WSDC West Coast Swing – Sugar Push',
+                description:
+                  'Wszystkie wydarzenia WSDC Registry i Trial na świecie z datami, miastami i oficjalnymi linkami.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              worldMap: {
+                title: 'Mapa świata WCS – Sugar Push',
+                description:
+                  'Interaktywna mapa świata wydarzeń West Coast Swing, festiwali WSDC i lokalnych scen.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              pros: {
+                title: 'Pros i instruktorzy WCS – Sugar Push',
+                description:
+                  'Warsztaty Pro, intensives oraz profile instruktorów West Coast Swing w Europie.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              bpm: {
+                title: 'BPM Counter WCS – Sugar Push',
+                description:
+                  'Licznik BPM Tap Tempo i wskazówki muzyczne do West Coast Swing.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/pl.png`,
+              },
+            },
+          };
+
+          const escapeAttr = (v: string): string =>
+            v
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+
           for (const routeKey of EXTRA_SEO_CORE_ROUTES) {
             const slugPair = SUGARPUSH_MULTILANG_ROUTE_SLUGS[routeKey];
             if (!slugPair) continue;
@@ -1410,22 +1553,82 @@ function generateEventDetailPages(): Plugin {
               dePath,
               ACTIVE_BRAND,
             );
+            const preRelocateEnFile = path.join(outDir, 'en', enPath.replace(/^\/+/, ''), 'index.html');
+            const postRelocateEnFile = path.join(outDir, enPath.replace(/^\/+/, ''), 'index.html');
+            const enFile = fs.existsSync(preRelocateEnFile) ? preRelocateEnFile : postRelocateEnFile;
+            const enSpaHtml = fs.existsSync(enFile) ? fs.readFileSync(enFile, 'utf8') : null;
+            const hreflangBlock = alternates
+              .map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${escapeAttr(a.href)}" />`)
+              .join('\n  ');
+
             for (const extraLoc of ['fr', 'pl'] as const) {
               const relPath = slugPair[extraLoc];
+              const canonicalUrl = `${baseOrigin}${relPath}`;
               const targetDir = path.join(outDir, relPath.replace(/^\/+/, ''));
               fs.mkdirSync(targetDir, { recursive: true });
-              const html = renderExtraLocaleCorePageHtml({
-                locale: extraLoc,
-                routeKey,
-                events: payload.events,
-                brand: ACTIVE_BRAND,
-                cssHref,
-                enPath,
-                dePath,
-              });
+              const meta = localizedCoreMeta[extraLoc][routeKey];
+
+              let html: string;
+              if (enSpaHtml && meta) {
+                html = enSpaHtml
+                  .replace(/<html lang="[^"]*"/, `<html lang="${extraLoc}"`)
+                  .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(meta.title)}</title>`)
+                  .replace(
+                    /<meta name="description" content="[^"]*"\s*\/?>/,
+                    `<meta name="description" content="${escapeAttr(meta.description)}" />`,
+                  )
+                  .replace(
+                    /<link rel="canonical" href="[^"]*"\s*\/?>/,
+                    `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
+                  )
+                  .replace(/(?:[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*"\s*\/?>\r?\n?)+/, `  ${hreflangBlock}\n`)
+                  .replace(
+                    /<meta property="og:url" content="[^"]*"\s*\/?>/,
+                    `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
+                  )
+                  .replace(
+                    /<meta property="og:title" content="[^"]*"\s*\/?>/,
+                    `<meta property="og:title" content="${escapeAttr(meta.title)}" />`,
+                  )
+                  .replace(
+                    /<meta property="og:description" content="[^"]*"\s*\/?>/,
+                    `<meta property="og:description" content="${escapeAttr(meta.description)}" />`,
+                  )
+                  .replace(
+                    /<meta property="og:locale" content="[^"]*"\s*\/?>/,
+                    `<meta property="og:locale" content="${escapeAttr(meta.ogLocale)}" />`,
+                  )
+                  .replace(
+                    /<meta property="og:image" content="[^"]*"\s*\/?>/,
+                    `<meta property="og:image" content="${escapeAttr(meta.ogImage)}" />`,
+                  )
+                  .replace(
+                    /<meta name="twitter:title" content="[^"]*"\s*\/?>/,
+                    `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`,
+                  )
+                  .replace(
+                    /<meta name="twitter:description" content="[^"]*"\s*\/?>/,
+                    `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`,
+                  )
+                  .replace(
+                    /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
+                    `<meta name="twitter:image" content="${escapeAttr(meta.ogImage)}" />`,
+                  );
+              } else {
+                html = renderExtraLocaleCorePageHtml({
+                  locale: extraLoc,
+                  routeKey,
+                  events: payload.events,
+                  brand: ACTIVE_BRAND,
+                  cssHref,
+                  enPath,
+                  dePath,
+                });
+              }
+
               fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
               multilangSitemapEntries.push({
-                loc: `${baseOrigin}${relPath}`,
+                loc: canonicalUrl,
                 changefreq: routeKey === 'home' ? 'daily' : 'weekly',
                 priority: routeKey === 'home' ? '0.95' : '0.8',
                 alternates,

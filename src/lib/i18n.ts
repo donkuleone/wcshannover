@@ -145,6 +145,24 @@ export function getLocaleFromPath(
   return norm === '/en/' || norm.startsWith('/en/') ? 'en' : 'de';
 }
 
+/**
+ * Ermittelt die öffentliche UI-Sprache inkl. `fr` und `pl` auf `sugarpush.dance`.
+ * Auf `wcs-hannover.de` liefert die Funktion immer `'de' | 'en'`.
+ */
+export function getPublicLocaleFromPath(
+  pathname: string,
+  brandId: BrandId = ACTIVE_BRAND.id,
+): PublicLocale {
+  if (brandId === 'sugarpush') {
+    const norm = normalizePathname(pathname);
+    if (norm === '/fr/' || norm.startsWith('/fr/')) return 'fr';
+    if (norm === '/pl/' || norm.startsWith('/pl/')) return 'pl';
+    if (norm === '/de/' || norm.startsWith('/de/')) return 'de';
+    return 'en';
+  }
+  return getLocaleFromPath(pathname, brandId);
+}
+
 let localeOverride: Locale | null = null;
 
 /**
@@ -153,6 +171,26 @@ let localeOverride: Locale | null = null;
  */
 export function setLocaleOverride(locale: Locale | null): void {
   localeOverride = locale;
+}
+
+/**
+ * Liefert die aktuelle öffentliche Sprache im Browser (inkl. `'fr' | 'pl'` auf `sugarpush.dance`).
+ */
+export function getCurrentPublicLocale(): PublicLocale {
+  if (localeOverride) return localeOverride;
+  if (typeof window !== 'undefined' && window.location?.pathname) {
+    return getPublicLocaleFromPath(window.location.pathname);
+  }
+  if (typeof document !== 'undefined') {
+    const lang = (document.documentElement?.lang || '').toLowerCase();
+    if (ACTIVE_BRAND.id === 'sugarpush') {
+      if (lang.startsWith('fr')) return 'fr';
+      if (lang.startsWith('pl')) return 'pl';
+    }
+    if (lang.startsWith('en')) return 'en';
+    if (lang.startsWith('de')) return 'de';
+  }
+  return getDefaultLocale();
 }
 
 /**
@@ -181,6 +219,18 @@ export function getLocalizedRoute(
   locale: Locale,
   brandId: BrandId = ACTIVE_BRAND.id,
 ): string {
+  if (
+    localeOverride === null &&
+    brandId === 'sugarpush' &&
+    locale === 'en' &&
+    typeof window !== 'undefined'
+  ) {
+    const pub = getPublicLocaleFromPath(window.location.pathname, brandId);
+    if (pub === 'fr' || pub === 'pl') {
+      const ml = SUGARPUSH_MULTILANG_ROUTE_SLUGS[key]?.[pub];
+      if (ml) return ml;
+    }
+  }
   const mappings = getRouteMappings(brandId);
   const found = mappings.find((r) => r.key === key);
   const fallbackHome = brandId === 'sugarpush' ? (locale === 'de' ? '/de/' : '/') : locale === 'en' ? '/en/' : '/';
@@ -1686,14 +1736,75 @@ export function t(
   locale: Locale = getCurrentLocale(),
   vars?: Record<string, string | number>,
 ): string {
-  const dict = locale === 'en' ? EN_DICT : DE_DICT;
-  let value: string = dict[key] ?? DE_DICT[key];
+  let value: string;
+  if (
+    localeOverride === null &&
+    ACTIVE_BRAND.id === 'sugarpush' &&
+    locale === 'en' &&
+    typeof window !== 'undefined'
+  ) {
+    const pub = getPublicLocaleFromPath(window.location.pathname, 'sugarpush');
+    if (pub === 'fr') {
+      value = FR_DICT[key] ?? EN_DICT[key] ?? DE_DICT[key];
+    } else if (pub === 'pl') {
+      value = PL_DICT[key] ?? EN_DICT[key] ?? DE_DICT[key];
+    } else {
+      value = EN_DICT[key] ?? DE_DICT[key];
+    }
+  } else {
+    const dict = locale === 'en' ? EN_DICT : DE_DICT;
+    value = dict[key] ?? DE_DICT[key];
+  }
   if (vars) {
     for (const [varKey, varVal] of Object.entries(vars)) {
       value = value.replace(new RegExp(`\\{${varKey}\\}`, 'g'), String(varVal));
     }
   }
   return value;
+}
+
+/**
+ * Berechnet die Ziel-URL beim Wechsel zwischen EN, DE, FR und PL auf `sugarpush.dance`.
+ * Unterstützt alle 9 Kernrouten (`SUGARPUSH_MULTILANG_ROUTE_SLUGS`) sowie Event-Detailseiten.
+ */
+export function getAlternatePublicLocalePath(
+  pathname: string,
+  targetLocale: PublicLocale,
+  search = '',
+  hash = '',
+  brandId: BrandId = ACTIVE_BRAND.id,
+): string {
+  if (brandId !== 'sugarpush') {
+    return getAlternateLocalePath(pathname, targetLocale === 'de' ? 'de' : 'en', search, hash, brandId);
+  }
+  const norm = normalizePathname(pathname);
+
+  // Event-Detailseite (/events/<slug>/, /de/events/<slug>/, /fr/events/<slug>/, /pl/events/<slug>/)
+  const eventMatch = /^(?:\/(de|fr|pl))?\/events\/([^/]+)\/$/.exec(norm);
+  if (eventMatch && eventMatch[2]) {
+    const slug = eventMatch[2];
+    const targetPath =
+      targetLocale === 'en' ? `/events/${slug}/` : `/${targetLocale}/events/${slug}/`;
+    return `${targetPath}${search}${hash}`;
+  }
+
+  // Prüfen, ob der aktuelle Pfad einer bekannten Kernroute entspricht
+  const mappings = getRouteMappings(brandId);
+  for (const route of mappings) {
+    const ml = SUGARPUSH_MULTILANG_ROUTE_SLUGS[route.key];
+    const matchesCurrent =
+      norm === route.de ||
+      (route.en !== null && norm === route.en) ||
+      (ml && (norm === ml.fr || norm === ml.pl));
+    if (!matchesCurrent) continue;
+    if (targetLocale === 'de') return `${route.de}${search}${hash}`;
+    if (targetLocale === 'en') return `${route.en ?? '/'}${search}${hash}`;
+    if (ml?.[targetLocale]) return `${ml[targetLocale]}${search}${hash}`;
+    return `/${targetLocale}/`;
+  }
+
+  if (targetLocale === 'en') return '/';
+  return `/${targetLocale}/`;
 }
 
 export interface PublicLocaleMeta {

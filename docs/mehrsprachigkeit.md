@@ -300,4 +300,9 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * **OG-Images (`scripts/generate-sugarpush-og-images.mjs`):** Neue `1200×630`-Vorschaubilder `public/brands/sugarpush/og/fr.png` & `pl.png` generiert.
 * **`wcs-hannover.de`:** vollständig unverändert (`DE | EN`).
 
-
+### 11.10 Nächster Schritt: Kurs-Rollout Polen (`pl`) → Frankreich (`fr`) (festgehalten am 27.12.2026)
+* **Reihenfolge:**
+  1. **Polen (`PL`):** Alle auffindbaren regulären WCS-Kurse Schritt für Schritt erfassen (u. a. auf den bekannten Schulen/Watchlists aus `prompts/update_socials_eu_ost.txt`: Warschau, Krakau, Danzig/Trójmiasto, Posen, Breslau, …).
+  2. **Frankreich (`FR`, inkl. Romandie & Wallonie/Brüssel):** Danach denselben Kurs-Ausbau analog durchführen.
+* **Sprachregel (verbindlich):** Neue Kurse in Polen und Frankreich werden **ausschließlich** in **Englisch (`en`) + ihrer Landessprache (`source_lang = 'pl'` bzw. `'fr'`)** gepflegt – **keine** Übersetzung ins Deutsche (`de`).
+* **Ergebnis:** Polen und Frankreich sind danach jeweils vollständig mit WSDC, Pro, Socials **und** Kursen auf `sugarpush.dance/pl/` bzw. `/fr/` abgebildet.

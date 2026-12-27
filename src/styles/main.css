@@ -454,3 +454,17 @@ html:not(.dark) .calendar-menu-btn:not(.wcs-popup-geo-btn)[aria-expanded="true"]
     scroll-margin-top: calc(7rem + var(--timeline-bar-height, 8rem));
   }
 }
+
+/* ============================================================================
+   Prevent iOS Safari auto-zoom on focus for form controls below 16px.
+   Kept outside @layer base so it overrides Tailwind text-xs/text-sm utilities
+   on touch and narrow mobile viewports without affecting desktop sizing.
+   ============================================================================ */
+@media (pointer: coarse), (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+

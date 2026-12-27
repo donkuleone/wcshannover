@@ -189,14 +189,20 @@ Kein `min-h-[100svh]`-Hero mehr, sondern nur ein schlankes Kopfband (~235 px Des
 
 ---
 
-## 6. Aktuelle Empfehlung (Sweet Spot)
+## 6. Aktuelle Empfehlung (Sweet Spot) – *aktualisiert nach Erst-Review am 27.12.2026*
+
+> **Richtungsschwenk (`A + B` statt `A + D`):** Im ersten Review der Mockups zeigte sich ein klares Muster für ein **junges, noch nicht allgemein bekanntes Portal**: **Erst abholen & Vertrauen aufbauen, danach verdichten.** `C` und `D` wirken dafür im ersten Augenblick zu gedrängt („too much“), während **`A`** durch die sichtbaren Live-Zahlen sofort Vertrauen in den Datenbestand weckt und **`B`** am Desktop am aufgeräumtesten wirkt.
 
 1. **Das volle `min-h-[100svh]`-Blätter-Karussell auf `sugarpush.dance` verabschieden** (auf `wcs-hannover.de` bleibt es unverändert!).
-2. **Konzept A („Command Center“) mit kompakterer Hero-Höhe aus Konzept D** umsetzen – optional ergänzt um eine sehr schlanke **3-Zeilen-„Next Up“-Liste** auf Desktop (aus Konzept C), falls wir echte Event-Titel im ersten Blick wollen.
-3. **Zwingend gekoppelt mit dem Startfilter-Fix in [`src/lib/plannerFilter.ts`](../src/lib/plannerFilter.ts):**
+2. **Neuer Favorit: Hybrid `A + B` (Aufgeräumte 4er-Struktur aus `B` + Vertrauen durch Live-Zahlen & Suche aus `A`):**
+   * **Große, ruhige 2×2-Karten (Desktop) bzw. 2×2-/1-spaltig (Mobil)** wie in **`B`** – keine überladene Button-Leiste im Hero (`BPM Counter`, `Zufallssong`, `Kalender-Abo` dezent in eine kleine Utility-Zeile).
+   * **Prominente Live-Zahlen als Vertrauens-Anker** aus **`A`** direkt in jeder Kachel (z. B. `/pl/`: **`75` Kurse**, **`17` Socials**, **`8` Workshops**, **`4` WSDC in PL / 169 weltweit**).
+   * **Schlanke Suchzeile + `In meiner Nähe`** (plus dezente Top-Städte-Pills) aus **`A`** – entspannt statt gedrängt.
+3. **`C` & `D` vorerst zurückstellen:** Für den Erstbesuch auf einem neuen Portal zu dicht; `D` bleibt höchstens eine spätere Idee für wiederkehrende Power-User.
+4. **Zwingend gekoppelt mit dem Startfilter-Fix in [`src/lib/plannerFilter.ts`](../src/lib/plannerFilter.ts):**
    * Kein pauschales `berlin` mehr auf Sugar Push!
    * `/` → Global (WSDC + Pro), `/fr/` → FR + Romandie + Wallonie/Brüssel, `/pl/` → Ganz Polen (jeweils mit 1-Klick-Einstieg für die Kurse).
-4. **Doppelte Stadtnamen beim Bauen der Quick-Chips über `normalizeKey()` deduplizieren.**
+5. **Doppelte Stadtnamen beim Bauen der Quick-Chips über `normalizeKey()` deduplizieren.**
 
 ---
 
@@ -251,12 +257,12 @@ Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu en
 
 | ID | Frage | Optionen | Aktueller Vorschlag | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **`HERO-E1`** | Welches Hero-Konzept setzen wir auf `sugarpush.dance` um? | `A` / `B` / `C` / `D` / Hybrid (z. B. A+D oder A+C) | **A + D** (kompaktes Command Center ohne `100svh`), vor Umsetzung mit lokalen Co-Creatorn validieren | In Co-Creation (Polen zuerst) |
+| **`HERO-E1`** | Welches Hero-Konzept setzen wir auf `sugarpush.dance` um? | `A` / `B` / `A+B` (`C` & `D` zurückgestellt) | **Hybrid `A + B`** (aufgeräumte 4er-Struktur aus `B` + Live-Zahlen & Suche aus `A`), in PL-Co-Creation gegen `A`/`B` testen | In Co-Creation (Polen zuerst) |
 | **`HERO-E2`** | Wie lauten die Default-Startfilter ohne `localStorage`/URL-Param? | `/`: Global WSDC+Pro vs. alle; `/fr/`: FR+Romandie+Wallonie; `/pl/`: PL; `/de/`: DACH | Raum-/Sprach-Defaults statt `berlin` (siehe §3) | Offen |
 | **`HERO-E3`** | Wie verhält sich der Klick auf die Kurse-Kachel/Pill? | (a) Schaltet Kategorie auf `['kurs']`, (b) schaltet Kurse zusätzlich ein, (c) eigene `/courses/`-Ansicht | **(a)** `['kurs']` im aktiven Raumfilter + sanftes Scrollen | Offen |
 | **`HERO-E4`** | Welche sekundären Tool-Buttons bleiben prominent im Hero? | `Tickets & Partner`, `Pro Radar`, `Kalender-Abo`, `BPM Counter`, `Zufallssong`, `Weltkarte`, `Quick Tour` | Primär `Browse` + `Near me`; restliche kompakt in Utility-Zeile | Offen |
 | **`HERO-E5`** | Wie werden Top-Städte-Chips auf `/fr/` und `/pl/` gewählt? | Statisch kuratiert vs. dynamisch Top-N nach Anzahl (dedupliziert via `normalizeKey()`) | Dynamisch Top-6/7 dedupliziert + „Alle“ | Offen |
-| **`HERO-E6`** | Brauchen wir echte Event-Titel im Hero (Desktop/Mobil)? | Nein (A/D) vs. 3-Zeilen-„Next Up“-Liste (C) | Erst nach Feedback zu den Mockups entscheiden | Offen |
+| **`HERO-E6`** | Brauchen wir echte Event-Titel im Hero (Desktop/Mobil)? | Nein (`A`/`B`/`A+B`) vs. 3-Zeilen-„Next Up“-Liste (`C`) | **Tendenz Nein** (nach Erst-Review: `C` wirkt zu dicht; erst abholen, dann Liste unten) | Tendenz geklärt (Co-Creation abwarten) |
 
 ### Diskussions- & Änderungsprotokoll
 
@@ -264,4 +270,5 @@ Statt `sugarpush.dance/pl/` und `/fr/` rein zentral aus Deutschland heraus zu en
 * **27.12.2026 (Co-Creation):** Neue **§8 Co-Creation-Strategie** ergänzt (Polen zuerst, dann Frankreich; 2-Stufen-Ansatz statt 4× Produktivcode; Outreach-Kanal-Ranking mit 35 bereits erfassten PL-Veranstalter:innen; 45–60s-Video + kurzer Text in EN/PL). `HERO-E1` auf *In Co-Creation (Polen zuerst)* gesetzt.
 * **27.12.2026 (EN-Mockup & Outreach):** Mockup [`sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html) auf `EN` (Standard) + `DE`-Umschalter sowie Query-Params (`?ui=en&page=pl`) erweitert; **Skript #12** inkl. PL/EN-Outreach-Vorlagen in [`docs/video-skripte.md`](./video-skripte.md) angelegt; Priorisierungs-Begründung Polen → Frankreich in §8.1 festgehalten.
 * **27.12.2026 (Echtes Logo & Claim):** Platzhalter-Icon im Mockup durch das echte Live-Logo aus [`src/brands/sugarpush/Logo.tsx`](../src/brands/sugarpush/Logo.tsx) (Header- und Hero-Variante) ersetzt; **Claim-Regel:** Die Marken-Tagline *„You are West Coast Swing“* bleibt international auf Englisch, während der funktionale Claim (*„Every floor matters…“*) und die 1-Satz-Beschreibung der Seiten-Intention in FR/PL lokalisiert erscheinen.
+* **27.12.2026 (Erst-Review Rolf → Richtungsschwenk auf `A + B`):** Lose Erstbewertung der Mockups: **`A`** gefällt durch aufgelockerte Anmutung und sichtbare Live-Zahlen (Vertrauens-Anker für unseren starken Datenbestand zum Portalstart); **`B`** wirkt am Desktop am aufgeräumtesten (aber noch etwas zu abstrakt beim Thema Datenstärke); **`C` & `D`** fühlen sich im ersten Moment als „too much“ an und holen neue Besucher:innen zu wenig ab. **Konsequenz:** Empfehlung in §6 von `A + D` auf **`A + B`** gedreht (`C` & `D` vorerst zurückgestellt); für die PL-Co-Creation lässt sich das Feedback dadurch gezielter auf `A` / `B` / `A+B` fokussieren.
 

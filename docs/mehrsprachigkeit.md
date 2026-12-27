@@ -248,8 +248,8 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 2. **Phase B – Polen (`pl`) nach demselben Muster**
    * UI-Sprachpaket `pl` + Enum-Labels ergänzen.
    * SEO-Kernseiten unter `/pl/` + Detailseiten für **WSDC/Pro weltweit + PL-Socials/-Kurse** (`source_lang = 'pl'`) + reziprokes `hreflang` & `sitemap.xml`.
-3. **Phase C – Optional: Spanien (`es`)**
-   * Erst bewerten, wenn `fr` und `pl` nach dem **15.01.2027** Traktion zeigen oder ein globalerer WSDC-Schub geplant ist.
+3. **Phase C – Roadmap `v5.1.0`: Spanisch (`es`)**
+   * Vorgemerkt als **Version 5.1 (`v5.1.0`)**: nach der SEO-Wiedervorlage am **15.01.2027** und Live-Erfahrungen aus `fr` & `pl` umsetzen (WSDC/Pro weltweit + spanischsprachige Events mit `source_lang = 'es'`, ggf. inkl. Lateinamerika).
 
 ### 11.5 Verbindliche Leitlinie „Global × Alle Sprachen, Lokal × 2“ (27.12.2026)
 * **Globale Events (`WSDC` + `Pro`):** Werden perspektivisch in **allen** aktiven `sugarpush.dance`-Sprachen (`EN`, `DE`, `FR`, `PL`, …) übersetzt und statisch erzeugt.

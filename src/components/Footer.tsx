@@ -1,7 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { initReadEngagementTracking, trackUmamiEvent } from '../lib/analytics';
 import { ACTIVE_BRAND, getLocalizedClaim, NAV_ITEMS, SITE_CONFIG, TOOL_FOOTER_LINKS } from '../lib/config';
-import { getCurrentLocale, getLocalizedRoute, t, type RouteKey } from '../lib/i18n';
+import { getCurrentLocale, getLocalizedRoute, pickPublic, t, type RouteKey } from '../lib/i18n';
 import { WcsLogo } from './WcsLogo';
 
 interface FooterProps {
@@ -149,7 +149,12 @@ export function Footer({ isSubpage = false }: FooterProps) {
               href={getLocalizedRoute('forOrganizers', locale)}
               class="font-semibold text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-500 transition-colors underline decoration-wcsNavy-300 dark:decoration-slate-600 underline-offset-2"
             >
-              {locale === 'en' ? 'For organizers (Embed & Deep Link)' : 'Für Veranstalter (Embed & Deep-Link)'}
+              {pickPublic({
+                de: 'Für Veranstalter (Embed & Deep-Link)',
+                en: 'For organizers (Embed & Deep Link)',
+                fr: 'Pour les organisateurs (Embed & Deep Link)',
+                pl: 'Dla organizatorów (Embed & Deep Link)',
+              }, locale)}
             </a>
           </div>
         )}

@@ -311,3 +311,17 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * Da das geerbte Hannover-Highlights-Karussell auf `sugarpush.dance` (`/`, `/fr/`, `/pl/`) vier Brüche erzeugt (u. a. pauschales `WSDC Europe`, `berlin`-Default-Filter in `src/lib/plannerFilter.ts`, versteckte Kurse), liegt ein eigenes Living Design Document mit vier Alternativkonzepten (`A`–`D`), EN/FR/PL-Differenzierung, Vergleichsmatrix und offenen Entscheidungen (`HERO-E1`–`HERO-E6`) unter [`docs/sugarpush-hero-redesign.md`](./sugarpush-hero-redesign.md).
 * Interaktive HTML-Mockups zum direkten Vergleichen (EN / FR / PL, Desktop / Mobil 390px, Hell / Dunkel): [`docs/assets/hero-mockups/sugarpush-hero-mockups.html`](./assets/hero-mockups/sugarpush-hero-mockups.html).
 
+### 11.12 FR/PL-Rollout für `About` & `For Organizers` + Audit übriger Seiten (27.12.2026)
+* **Neu in FR & PL (11 statt 9 Kernseiten):**
+  * `about`: `/fr/a-propos/` & `/pl/o-projekcie/` (`src/pages/AboutPage.tsx`, vollständig lokalisiert über `getCurrentPublicLocale()` / `pickPublic()`).
+  * `forOrganizers`: `/fr/pour-les-organisateurs/` & `/pl/dla-organizatorow/` (`src/pages/ForOrganizersPage.tsx` + `src/components/Footer.tsx`; der interaktive `EmbedBuilder` & die Website-Mockups laufen auf FR/PL zunächst sauber auf Englisch via `isDe={false}`).
+* **SEO & Routing:** Slugs in `SUGARPUSH_MULTILANG_ROUTE_SLUGS` (`src/lib/i18n.ts`), Routen in `EXTRA_SEO_CORE_ROUTES` (`src/lib/multilangPages.ts`), reziproke 4-Sprachen-`hreflang`-Tags (`en|de|fr|pl|x-default`) auf allen 8 Dateien via `coreRouteByFile` & `localizedCoreMeta` (`vite.config.ts`), Aufnahme in `dist-sugarpush/sitemap.xml` (Gesamt-Deploy: **3.911 Dateien**).
+* **Noch ohne FR/PL-Pendant auf `sugarpush.dance` (Stand 27.12.2026, außerhalb Events & Pros):**
+  * `swap-board/` (`/de/swap-board/`)
+  * `ticket-swap/` (`/de/ticket-swap/`)
+  * `partner-search/` (`/de/partner-search/`)
+  * `submit/` (`/de/melden/` + 10 Submit-Modus-Unterseiten DE/EN)
+  * 10 WSDC-Länder-Landingpages unter `wsdc/` & 10 Städte-Landingpages (nur DE/EN)
+  * Bewusst **nicht** FR/PL: `admin/` (DE/EN, Cloudflare Access), `embed/`, `feeds/` (`.ics`). (`network/` / `veranstalter/` existieren im fertigen `dist-sugarpush/` nicht.)
+
+

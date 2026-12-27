@@ -41,6 +41,8 @@ export const EXTRA_SEO_CORE_ROUTES: readonly RouteKey[] = [
   'worldMap',
   'pros',
   'bpm',
+  'about',
+  'forOrganizers',
 ] as const;
 
 function escapeHtml(value: unknown): string {
@@ -93,6 +95,8 @@ function getCoreCopy(locale: ExtraSeoLocale) {
         worldMap: 'Carte mondiale WCS',
         pros: 'Pros & Enseignants WCS',
         bpm: 'BPM Counter WCS',
+        about: 'À propos de sugarpush.dance',
+        forOrganizers: 'Pour les organisateurs',
       } as Record<string, string>,
       ogImage: '/og/fr.png',
     };
@@ -132,6 +136,8 @@ function getCoreCopy(locale: ExtraSeoLocale) {
       worldMap: 'Mapa świata WCS',
       pros: 'Pros i instruktorzy WCS',
       bpm: 'BPM Counter WCS',
+      about: 'O sugarpush.dance',
+      forOrganizers: 'Dla organizatorów',
     } as Record<string, string>,
     ogImage: '/og/pl.png',
   };
@@ -552,7 +558,7 @@ export function renderExtraLocaleCorePageHtml(params: {
         <div class="ml-hero-copy">
           <h1>${heroHeadingHtml}</h1>
           ${heroClaimHtml}
-          <p class="ml-hero-lead">${escapeHtml(description)}${routeKey === 'home' ? ` <a class="ml-hero-about" href="/about/">${escapeHtml(aboutLabel)}</a>` : ''}</p>
+          <p class="ml-hero-lead">${escapeHtml(description)}${routeKey === 'home' ? ` <a class="ml-hero-about" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.about![locale]}">${escapeHtml(aboutLabel)}</a>` : ''}</p>
           <div class="ml-actions">
             ${interactiveLink}
             <a class="ml-btn" href="${SUGARPUSH_MULTILANG_ROUTE_SLUGS.wsdc![locale]}">WSDC</a>

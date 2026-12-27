@@ -5,7 +5,7 @@ import { BpmModal } from '../components/BpmModal';
 import { ContactModal } from '../components/ContactModal.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
-import { getCurrentLocale, getLocalizedRoute } from '../lib/i18n.ts';
+import { getCurrentPublicLocale, getLocalizedRoute, pickPublic } from '../lib/i18n.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 
 interface Item {
@@ -67,6 +67,60 @@ const DANCERS_ITEMS_EN: readonly Item[] = [
   },
 ];
 
+const DANCERS_ITEMS_FR: readonly Item[] = [
+  {
+    title: 'Tous les événements au même endroit',
+    text: 'Découvrez et filtrez facilement soirées sociales, workshops et festivals WSDC – sans compte.',
+  },
+  {
+    title: 'Favoris & synchronisation calendrier',
+    text: 'Enregistrez et partagez vos favoris par lien sans compte, consultez la vue mensuelle ou ajoutez les dates par export ICS et abonnement en direct.',
+  },
+  {
+    title: 'Planification annuelle & détection de conflits',
+    text: 'La frise annuelle affiche toute votre saison et signale immédiatement les week-ends qui se chevauchent avant de réserver.',
+  },
+  {
+    title: 'Débloquer les listes d’attente ensemble',
+    text: 'Un tableau neutre de partenaires d’inscription pour s’inscrire en duo face aux listes d’attente – sans obligation de danser ensemble.',
+  },
+  {
+    title: 'Revendre ses billets équitablement',
+    text: 'Un seul espace clair au lieu de cinq posts dispersés, toujours plafonné au prix d’origine.',
+  },
+  {
+    title: 'Contribuer à votre rythme',
+    text: 'Gardez les infos à jour ou signalez un changement – bénévolement et reconnu en tant que Community Hero.',
+  },
+];
+
+const DANCERS_ITEMS_PL: readonly Item[] = [
+  {
+    title: 'Wszystkie wydarzenia w jednym miejscu',
+    text: 'Odkrywaj i filtruj lokalne sociale, warsztaty i festiwale WSDC w przejrzystej formie – bez konta.',
+  },
+  {
+    title: 'Ulubione i synchronizacja kalendarza',
+    text: 'Zapisuj i udostępniaj ulubione wydarzenia linkiem bez konta, przeglądaj widok miesiąca lub dodawaj terminy przez eksport ICS i subskrypcję na żywo.',
+  },
+  {
+    title: 'Planowanie roku i sprawdzanie kolizji',
+    text: 'Roczna oś czasu pokazuje cały sezon w jednym widoku i od razu oznacza nakładające się weekendy przed zakupem pasa.',
+  },
+  {
+    title: 'Wspólne rozwiązanie list oczekujących',
+    text: 'Neutralna tablica partnerów do zapisów w parze – bez zobowiązania do wspólnego tańczenia.',
+  },
+  {
+    title: 'Uczciwe przekazywanie biletów',
+    text: 'Jedno czytelne miejsce zamiast pięciu rozproszonych postów, zawsze maksymalnie w cenie nominalnej.',
+  },
+  {
+    title: 'Współtwórz na własnych zasadach',
+    text: 'Aktualizuj informacje lub zgłaszaj zmiany – dobrowolnie i z uznaniem jako Community Hero.',
+  },
+];
+
 const ORGANIZER_ITEMS_DE: readonly Item[] = [
   {
     title: '100 % Kontrolle bleibt bei euch',
@@ -113,6 +167,52 @@ const ORGANIZER_ITEMS_EN: readonly Item[] = [
   },
 ];
 
+const ORGANIZER_ITEMS_FR: readonly Item[] = [
+  {
+    title: '100 % du contrôle reste entre vos mains',
+    text: 'Les inscriptions officielles, l’équilibre des rôles et chaque transfert de billet restent entièrement gérés par votre équipe.',
+  },
+  {
+    title: 'Moins de charge sur les listes d’attente',
+    text: 'Les événements sont souvent détectés automatiquement depuis votre site – et vous pouvez toujours les ajouter ou modifier à tout moment. Partagez ensuite le lien direct pour que les participants s’organisent sereinement.',
+  },
+  {
+    title: 'Gratuit & sans piège',
+    text: 'Aucun frais, aucune commission, aucune vente additionnelle ni classement payant.',
+  },
+  {
+    title: 'Facile à garder à jour',
+    text: 'Les modifications peuvent être signalées directement sur la page de l’événement ou coordonnées rapidement par e-mail.',
+  },
+  {
+    title: 'Simple à intégrer sur votre site',
+    text: 'Ajoutez un lien direct vers votre tableau (#board) ou intégrez-le en ligne avec notre Web Component ou le chargeur DIV + JS.',
+  },
+];
+
+const ORGANIZER_ITEMS_PL: readonly Item[] = [
+  {
+    title: '100% kontroli zostaje po waszej stronie',
+    text: 'Oficjalna rejestracja, balans ról i każde przepisanie biletu pozostają całkowicie po stronie waszego zespołu.',
+  },
+  {
+    title: 'Mniej pracy z listami oczekujących',
+    text: 'Wydarzenia są zwykle wykrywane automatycznie z waszej strony – zawsze możecie też dodać je ręcznie lub zaktualizować dane. Wystarczy udostępnić link bezpośredni, aby uczestnicy mogli się spokojnie dobrać.',
+  },
+  {
+    title: 'Za darmo i bez haczyków',
+    text: 'Bez opłat, bez prowizji, bez płatnych dodatków i bez sponsorowanych pozycji.',
+  },
+  {
+    title: 'Łatwo utrzymać aktualność',
+    text: 'Zmiany można zgłosić bezpośrednio na stronie wydarzenia lub szybko uzgodnić mailowo.',
+  },
+  {
+    title: 'Prosta integracja na waszej stronie',
+    text: 'Podlinkujcie bezpośrednio do tablicy (#board) lub osadźcie ją u siebie przez Web Component albo DIV + loader JS.',
+  },
+];
+
 const PRINCIPLES_DE: readonly Item[] = [
   {
     title: 'Ohne Werbung',
@@ -151,6 +251,44 @@ const PRINCIPLES_EN: readonly Item[] = [
   },
 ];
 
+const PRINCIPLES_FR: readonly Item[] = [
+  {
+    title: 'Sans publicité',
+    text: 'Aucune bannière, aucun lien affilié, aucun classement payant.',
+  },
+  {
+    title: 'Sans compte',
+    text: 'Accessible librement – sans inscription, sans enfermement ni paywall.',
+  },
+  {
+    title: 'Sans frais',
+    text: 'Un simple tableau d’affichage – aucun paiement, aucune commission sur les billets.',
+  },
+  {
+    title: 'Respect de la vie privée',
+    text: 'Sans bandeau de cookies ; les captures d’écran et QR codes ne sont jamais stockés.',
+  },
+];
+
+const PRINCIPLES_PL: readonly Item[] = [
+  {
+    title: 'Bez reklam',
+    text: 'Żadnych banerów, linków afiliacyjnych ani płatnych rankingów.',
+  },
+  {
+    title: 'Bez konta',
+    text: 'Otwarte dla wszystkich – bez rejestracji, bez blokad i bez paywalla.',
+  },
+  {
+    title: 'Bez opłat',
+    text: 'Prosta tablica ogłoszeń – bez obsługi płatności i bez prowizji od biletów.',
+  },
+  {
+    title: 'Prywatność przede wszystkim',
+    text: 'Bez banerów cookies; zrzuty ekranu i kody QR nigdy nie są zapisywane.',
+  },
+];
+
 function CheckIcon() {
   return (
     <svg
@@ -167,8 +305,8 @@ function CheckIcon() {
 }
 
 export function AboutPage() {
-  const locale = getCurrentLocale();
-  const isDe = locale === 'de';
+  const pubLocale = getCurrentPublicLocale();
+  const locale = pubLocale === 'de' ? 'de' : 'en';
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
@@ -184,16 +322,37 @@ export function AboutPage() {
   const openContactModal = (subject: string, position: 'Hero' | 'Footer') => {
     setContactSubject(subject);
     setContactModalOpen(true);
-    trackUmamiEvent('About: Kontaktformular öffnen', { locale, position });
+    trackUmamiEvent('About: Kontaktformular öffnen', { locale: pubLocale, position });
   };
 
-  const dancersItems = isDe ? DANCERS_ITEMS_DE : DANCERS_ITEMS_EN;
-  const organizerItems = isDe ? ORGANIZER_ITEMS_DE : ORGANIZER_ITEMS_EN;
-  const principles = isDe ? PRINCIPLES_DE : PRINCIPLES_EN;
+  const dancersItems =
+    pubLocale === 'de'
+      ? DANCERS_ITEMS_DE
+      : pubLocale === 'fr'
+        ? DANCERS_ITEMS_FR
+        : pubLocale === 'pl'
+          ? DANCERS_ITEMS_PL
+          : DANCERS_ITEMS_EN;
+  const organizerItems =
+    pubLocale === 'de'
+      ? ORGANIZER_ITEMS_DE
+      : pubLocale === 'fr'
+        ? ORGANIZER_ITEMS_FR
+        : pubLocale === 'pl'
+          ? ORGANIZER_ITEMS_PL
+          : ORGANIZER_ITEMS_EN;
+  const principles =
+    pubLocale === 'de'
+      ? PRINCIPLES_DE
+      : pubLocale === 'fr'
+        ? PRINCIPLES_FR
+        : pubLocale === 'pl'
+          ? PRINCIPLES_PL
+          : PRINCIPLES_EN;
 
   const openSubmitModal = (position: 'Hero' | 'Footer') => {
     setSubmitModalOpen(true);
-    trackUmamiEvent('About: Änderung melden öffnen', { locale, position });
+    trackUmamiEvent('About: Änderung melden öffnen', { locale: pubLocale, position });
   };
 
   return (
@@ -221,9 +380,12 @@ export function AboutPage() {
               <circle cx="12" cy="12" r="9" />
               <path stroke-linecap="round" d="M3 12h18M12 3a13 13 0 010 18M12 3a13 13 0 000 18" />
             </svg>
-            {isDe
-              ? 'Unabhängiges Community-Projekt · Ohne Werbung · Ohne Gebühren · Ohne Konto'
-              : 'Independent community project · No ads · No fees · No account'}
+            {pickPublic({
+              de: 'Unabhängiges Community-Projekt · Ohne Werbung · Ohne Gebühren · Ohne Konto',
+              en: 'Independent community project · No ads · No fees · No account',
+              fr: 'Projet communautaire indépendant · Sans publicité · Sans frais · Sans compte',
+              pl: 'Niezależny projekt społecznościowy · Bez reklam · Bez opłat · Bez konta',
+            }, locale)}
           </span>
 
           <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
@@ -234,16 +396,24 @@ export function AboutPage() {
             Every floor matters – from your hometown to global events.
           </p>
 
-          {isDe && (
+          {pubLocale !== 'en' && (
             <p class="text-xs sm:text-sm text-wcsNavy-500 dark:text-slate-400 -mt-2">
-              Jede Tanzfläche zählt – vom Social vor deiner Haustür bis zu weltweiten Events.
+              {pickPublic({
+                de: 'Jede Tanzfläche zählt – vom Social vor deiner Haustür bis zu weltweiten Events.',
+                en: 'Every floor matters – from your hometown to global events.',
+                fr: 'Chaque piste de danse compte – de la soirée près de chez vous aux événements mondiaux.',
+                pl: 'Każdy parkiet ma znaczenie – od lokalnego sociala po światowe festiwale.',
+              }, locale)}
             </p>
           )}
 
           <p class="text-sm sm:text-base text-wcsNavy-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto pt-1">
-            {isDe
-              ? 'Finals und große Bühnen inspirieren uns alle – getragen wird West Coast Swing aber von den vielen Menschen auf dem Social Floor und den Teams hinter den Events. sugarpush.dance ist ein unabhängiges Werkzeug für beide: Termine übersichtlich halten, Wartelisten entspannen und Tickets fair weitergeben, ohne kommerzielle Absicht.'
-              : 'Finals and big stages inspire all of us – yet West Coast Swing is carried by everyone on the social floor and the teams running the events. sugarpush.dance is an independent tool for both: keeping dates up to date, easing waitlists, and enabling fair ticket transfers with no commercial agenda.'}
+            {pickPublic({
+              de: 'Finals und große Bühnen inspirieren uns alle – getragen wird West Coast Swing aber von den vielen Menschen auf dem Social Floor und den Teams hinter den Events. sugarpush.dance ist ein unabhängiges Werkzeug für beide: Termine übersichtlich halten, Wartelisten entspannen und Tickets fair weitergeben, ohne kommerzielle Absicht.',
+              en: 'Finals and big stages inspire all of us – yet West Coast Swing is carried by everyone on the social floor and the teams running the events. sugarpush.dance is an independent tool for both: keeping dates up to date, easing waitlists, and enabling fair ticket transfers with no commercial agenda.',
+              fr: 'Les finales et les grandes scènes nous inspirent tous – mais le West Coast Swing vit grâce à chacun sur le social floor et aux équipes derrière les événements. sugarpush.dance est un outil indépendant pour les deux : garder les dates à jour, alléger les listes d’attente et faciliter des reventes de billets équitables, sans but commercial.',
+              pl: 'Finały i wielkie sceny inspirują nas wszystkich – ale West Coast Swing tworzą ludzie na parkiecie i zespoły stojące za wydarzeniami. sugarpush.dance to niezależne narzędzie dla obu stron: przejrzyste terminy, łatwiejsze listy oczekujących i uczciwe przekazywanie biletów, bez komercyjnego celu.',
+            }, locale)}
           </p>
 
           <div class="pt-2 flex flex-wrap justify-center gap-3">
@@ -263,14 +433,24 @@ export function AboutPage() {
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
               </svg>
-              {isDe ? 'Kontakt aufnehmen' : 'Get in touch'}
+              {pickPublic({
+                de: 'Kontakt aufnehmen',
+                en: 'Get in touch',
+                fr: 'Nous contacter',
+                pl: 'Skontaktuj się',
+              }, locale)}
             </button>
             <button
               type="button"
               onClick={() => openSubmitModal('Hero')}
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
-              {isDe ? 'Änderung / Event melden' : 'Report update or event'}
+              {pickPublic({
+                de: 'Änderung / Event melden',
+                en: 'Report update or event',
+                fr: 'Signaler une mise à jour / un événement',
+                pl: 'Zgłoś zmianę / wydarzenie',
+              }, locale)}
             </button>
           </div>
         </section>
@@ -279,12 +459,20 @@ export function AboutPage() {
         <section class="space-y-4">
           <div class="text-center space-y-1">
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white">
-              {isDe ? 'Was dich erwartet – auf einen Blick' : 'What to expect – at a glance'}
+              {pickPublic({
+                de: 'Was dich erwartet – auf einen Blick',
+                en: 'What to expect – at a glance',
+                fr: 'Ce qui vous attend – en un coup d’œil',
+                pl: 'Co tu znajdziesz – w skrócie',
+              }, locale)}
             </h2>
             <p class="text-sm text-wcsNavy-500 dark:text-slate-400">
-              {isDe
-                ? 'Gemacht für alle auf der Tanzfläche und für alle, die sie möglich machen.'
-                : 'Built for everyone on the dance floor and for everyone making it happen.'}
+              {pickPublic({
+                de: 'Gemacht für alle auf der Tanzfläche und für alle, die sie möglich machen.',
+                en: 'Built for everyone on the dance floor and for everyone making it happen.',
+                fr: 'Conçu pour tous ceux qui dansent et pour tous ceux qui rendent cela possible.',
+                pl: 'Stworzone dla wszystkich na parkiecie i dla tych, którzy to organizują.',
+              }, locale)}
             </p>
           </div>
 
@@ -309,12 +497,20 @@ export function AboutPage() {
                 </div>
                 <div>
                   <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">
-                    {isDe ? 'Für Tänzer:innen' : 'For dancers'}
+                    {pickPublic({
+                      de: 'Für Tänzer:innen',
+                      en: 'For dancers',
+                      fr: 'Pour les danseurs',
+                      pl: 'Dla tancerzy',
+                    }, locale)}
                   </h3>
                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                    {isDe
-                      ? 'Social Floor, Kurse & Wochenend-Events'
-                      : 'Social floor, classes & weekend events'}
+                    {pickPublic({
+                      de: 'Social Floor, Kurse & Wochenend-Events',
+                      en: 'Social floor, classes & weekend events',
+                      fr: 'Social floor, cours & week-ends',
+                      pl: 'Social floor, kursy i wydarzenia weekendowe',
+                    }, locale)}
                   </p>
                 </div>
               </div>
@@ -338,9 +534,12 @@ export function AboutPage() {
                   href={getLocalizedRoute('planer', locale)}
                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                 >
-                  {isDe
-                    ? 'Event-Planer, Merkliste & Jahres-Timeline →'
-                    : 'Event Planner, watchlist & year timeline →'}
+                  {pickPublic({
+                    de: 'Event-Planer, Merkliste & Jahres-Timeline →',
+                    en: 'Event Planner, watchlist & year timeline →',
+                    fr: 'Planificateur, favoris & frise annuelle →',
+                    pl: 'Planer wydarzeń, ulubione i oś roku →',
+                  }, locale)}
                 </a>
               </div>
             </div>
@@ -363,12 +562,20 @@ export function AboutPage() {
                 </div>
                 <div>
                   <h3 class="text-base font-bold text-wcsNavy-900 dark:text-white">
-                    {isDe ? 'Für Veranstalter:innen' : 'For event organizers'}
+                    {pickPublic({
+                      de: 'Für Veranstalter:innen',
+                      en: 'For event organizers',
+                      fr: 'Pour les organisateurs',
+                      pl: 'Dla organizatorów',
+                    }, locale)}
                   </h3>
                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                    {isDe
-                      ? 'Entlastung statt zusätzlicher Plattform-Pflicht'
-                      : 'Relief without another platform to manage'}
+                    {pickPublic({
+                      de: 'Entlastung statt zusätzlicher Plattform-Pflicht',
+                      en: 'Relief without another platform to manage',
+                      fr: 'Un allègement, sans plateforme de plus à gérer',
+                      pl: 'Odciążenie zamiast kolejnej platformy do obsługi',
+                    }, locale)}
                   </p>
                 </div>
               </div>
@@ -392,9 +599,12 @@ export function AboutPage() {
                   href={getLocalizedRoute('forOrganizers', locale)}
                   class="inline-flex items-center gap-1.5 text-sm font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
                 >
-                  {isDe
-                    ? 'Integrations-Guide: Deep-Link & Embed-Code →'
-                    : 'Integration guide: deep link & embed code →'}
+                  {pickPublic({
+                    de: 'Integrations-Guide: Deep-Link & Embed-Code →',
+                    en: 'Integration guide: deep link & embed code →',
+                    fr: 'Guide d’intégration : lien direct & code Embed →',
+                    pl: 'Poradnik integracji: link bezpośredni i kod Embed →',
+                  }, locale)}
                 </a>
               </div>
             </div>
@@ -404,9 +614,12 @@ export function AboutPage() {
         {/* Grundsätze */}
         <section class="space-y-4">
           <h2 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 text-center">
-            {isDe
-              ? 'Unsere Grundsätze – keine versteckten Haken'
-              : 'Our principles – no hidden catch'}
+            {pickPublic({
+              de: 'Unsere Grundsätze – keine versteckten Haken',
+              en: 'Our principles – no hidden catch',
+              fr: 'Nos principes – aucun piège caché',
+              pl: 'Nasze zasady – żadnych ukrytych haczyków',
+            }, locale)}
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {principles.map((item) => (
@@ -428,51 +641,93 @@ export function AboutPage() {
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
-                {isDe ? 'Finanzierung & Transparenz' : 'Funding & transparency'}
+                {pickPublic({
+                  de: 'Finanzierung & Transparenz',
+                  en: 'Funding & transparency',
+                  fr: 'Financement & transparence',
+                  pl: 'Finansowanie i przejrzystość',
+                }, locale)}
               </div>
               <h2 class="text-lg font-bold text-wcsNavy-900 dark:text-white mt-0.5">
-                {isDe ? 'Kein Start-up, kein Geschäftsmodell' : 'Not a startup, not a business model'}
+                {pickPublic({
+                  de: 'Kein Start-up, kein Geschäftsmodell',
+                  en: 'Not a startup, not a business model',
+                  fr: 'Pas une start-up, pas un modèle commercial',
+                  pl: 'To nie start-up i nie model biznesowy',
+                }, locale)}
               </h2>
             </div>
             <span class="text-xs font-semibold px-3 py-1 rounded-full bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/60 dark:text-wcsPink-300">
-              {isDe ? 'Aktuell: 0 € Gebühren' : 'Currently: €0 fees'}
+              {pickPublic({
+                de: 'Aktuell: 0 € Gebühren',
+                en: 'Currently: €0 fees',
+                fr: 'Actuellement : 0 € de frais',
+                pl: 'Obecnie: 0 € opłat',
+              }, locale)}
             </span>
           </div>
           <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-            {isDe
-              ? 'sugarpush.dance entsteht in der Freizeit und läuft aktuell bewusst schlank auf kostenloser bzw. minimaler Infrastruktur – deshalb gibt es auch keinen Zahlungs-Button. Sollten durch Wachstum spürbare Fixkosten entstehen (Server, Datenbank, Mail-Versand für Ticket-Alarme), setzen wir nicht auf Paywalls oder Werbung, sondern auf transparente Kostendeckung aus der Community – offen aufgeschlüsselt und ohne Dauer-Aufrufe, sobald eine Periode gedeckt ist.'
-              : 'sugarpush.dance is built in spare time and intentionally runs lean on free or minimal infrastructure – which is why there is no payment button today. If real running costs grow (servers, database, email delivery for ticket alerts), we’ll rely on transparent community cost-sharing rather than paywalls or ads – openly itemized and paused once a period is covered.'}
+            {pickPublic({
+              de: 'sugarpush.dance entsteht in der Freizeit und läuft aktuell bewusst schlank auf kostenloser bzw. minimaler Infrastruktur – deshalb gibt es auch keinen Zahlungs-Button. Sollten durch Wachstum spürbare Fixkosten entstehen (Server, Datenbank, Mail-Versand für Ticket-Alarme), setzen wir nicht auf Paywalls oder Werbung, sondern auf transparente Kostendeckung aus der Community – offen aufgeschlüsselt und ohne Dauer-Aufrufe, sobald eine Periode gedeckt ist.',
+              en: 'sugarpush.dance is built in spare time and intentionally runs lean on free or minimal infrastructure – which is why there is no payment button today. If real running costs grow (servers, database, email delivery for ticket alerts), we’ll rely on transparent community cost-sharing rather than paywalls or ads – openly itemized and paused once a period is covered.',
+              fr: 'sugarpush.dance est développé sur notre temps libre et tourne volontairement sur une infrastructure gratuite ou minimale – d’où l’absence de bouton de paiement aujourd’hui. Si la croissance entraîne des coûts fixes réels (serveurs, base de données, envoi d’e-mails pour les alertes billets), nous miserons sur une participation communautaire transparente plutôt que sur des paywalls ou de la publicité – détaillée ouvertement et mise en pause dès que la période est couverte.',
+              pl: 'sugarpush.dance powstaje w wolnym czasie i celowo działa lekko na darmowej lub minimalnej infrastrukturze – dlatego nie ma tu przycisku płatności. Jeśli rozwój przyniesie realne koszty stałe (serwery, baza danych, wysyłka e-maili dla alertów biletowych), postawimy na przejrzyste wsparcie społeczności zamiast paywalli czy reklam – jawnie rozpisane i wstrzymane po pokryciu danego okresu.',
+            }, locale)}
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             <div class="rounded-xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/80 border border-wcsPink-200/80 dark:border-wcsPink-800/60 p-3.5 space-y-1">
               <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
-                {isDe ? 'Heute · ~2 €/Mo.' : 'Today · ~€2/mo'}
+                {pickPublic({
+                  de: 'Heute · ~2 €/Mo.',
+                  en: 'Today · ~€2/mo',
+                  fr: 'Aujourd’hui · ~2 €/mois',
+                  pl: 'Dziś · ~2 €/mies.',
+                }, locale)}
               </div>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-                {isDe
-                  ? 'Nur die Domain. Hosting, Datenbank und Dateien laufen im kostenlosen Rahmen.'
-                  : 'Just the domain. Hosting, database, and assets stay within free tiers.'}
+                {pickPublic({
+                  de: 'Nur die Domain. Hosting, Datenbank und Dateien laufen im kostenlosen Rahmen.',
+                  en: 'Just the domain. Hosting, database, and assets stay within free tiers.',
+                  fr: 'Uniquement le nom de domaine. L’hébergement, la base de données et les fichiers restent dans les offres gratuites.',
+                  pl: 'Tylko domena. Hosting, baza danych i pliki mieszczą się w darmowych limitach.',
+                }, locale)}
               </p>
             </div>
             <div class="rounded-xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/80 border border-wcsPink-200/80 dark:border-wcsPink-800/60 p-3.5 space-y-1">
               <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
-                {isDe ? 'Aktive Nutzung · ~5–25 €/Mo.' : 'Active growth · ~€5–25/mo'}
+                {pickPublic({
+                  de: 'Aktive Nutzung · ~5–25 €/Mo.',
+                  en: 'Active growth · ~€5–25/mo',
+                  fr: 'Usage actif · ~5–25 €/mois',
+                  pl: 'Aktywny wzrost · ~5–25 €/mies.',
+                }, locale)}
               </div>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-                {isDe
-                  ? 'Erst sobald Ticket-Alarme und Mail-Versand das Tageslimit (100 Mails/Tag) erreichen.'
-                  : 'Only once ticket alerts and emails hit the daily cap (100 emails/day).'}
+                {pickPublic({
+                  de: 'Erst sobald Ticket-Alarme und Mail-Versand das Tageslimit (100 Mails/Tag) erreichen.',
+                  en: 'Only once ticket alerts and emails hit the daily cap (100 emails/day).',
+                  fr: 'Seulement lorsque les alertes billets et les e-mails atteignent la limite quotidienne (100 e-mails/jour).',
+                  pl: 'Dopiero gdy alerty biletowe i e-maile przekroczą dzienny limit (100 wiadomości/dzień).',
+                }, locale)}
               </p>
             </div>
             <div class="rounded-xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/80 border border-wcsPink-200/80 dark:border-wcsPink-800/60 p-3.5 space-y-1">
               <div class="text-xs font-bold uppercase tracking-wider text-wcsPink-700 dark:text-wcsPink-300">
-                {isDe ? 'EU- bis weltweit · ~25–90 €/Mo.' : 'EU to worldwide · ~€25–90/mo'}
+                {pickPublic({
+                  de: 'EU- bis weltweit · ~25–90 €/Mo.',
+                  en: 'EU to worldwide · ~€25–90/mo',
+                  fr: 'Europe & monde · ~25–90 €/mois',
+                  pl: 'Europa i świat · ~25–90 €/mies.',
+                }, locale)}
               </div>
               <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-                {isDe
-                  ? 'Selbst wenn die aktive internationale Szene regelmäßig Events, Alarme und Tickets nutzt – vor allem getrieben vom E-Mail-Volumen.'
-                  : 'Even if the active international scene regularly uses events, alerts, and transfers – mainly driven by email volume.'}
+                {pickPublic({
+                  de: 'Selbst wenn die aktive internationale Szene regelmäßig Events, Alarme und Tickets nutzt – vor allem getrieben vom E-Mail-Volumen.',
+                  en: 'Even if the active international scene regularly uses events, alerts, and transfers – mainly driven by email volume.',
+                  fr: 'Même si la scène internationale utilise régulièrement les événements, alertes et reventes – principalement lié au volume d’e-mails.',
+                  pl: 'Nawet gdy aktywna scena międzynarodowa regularnie korzysta z wydarzeń, alertów i biletów – głównie z powodu liczby e-maili.',
+                }, locale)}
               </p>
             </div>
           </div>
@@ -481,7 +736,12 @@ export function AboutPage() {
         {/* Ruhiger Kontakt-Abschluss */}
         <section class="text-center space-y-3 pb-2">
           <p class="text-sm font-semibold text-wcsNavy-800 dark:text-slate-200">
-            {isDe ? 'Fragen, Event-Hinweis oder einfach Feedback?' : 'Questions, event tip, or feedback?'}
+            {pickPublic({
+              de: 'Fragen, Event-Hinweis oder einfach Feedback?',
+              en: 'Questions, event tip, or feedback?',
+              fr: 'Des questions, un événement à signaler ou un retour ?',
+              pl: 'Pytania, wskazówka o wydarzeniu albo feedback?',
+            }, locale)}
           </p>
           <div class="flex flex-wrap justify-center gap-3">
             <button
@@ -500,14 +760,24 @@ export function AboutPage() {
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
               </svg>
-              {isDe ? 'Kontakt aufnehmen' : 'Get in touch'}
+              {pickPublic({
+                de: 'Kontakt aufnehmen',
+                en: 'Get in touch',
+                fr: 'Nous contacter',
+                pl: 'Skontaktuj się',
+              }, locale)}
             </button>
             <button
               type="button"
               onClick={() => openSubmitModal('Footer')}
               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 text-wcsNavy-800 dark:text-slate-100 border border-wcsNavy-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
-              {isDe ? 'Änderung / Event melden' : 'Report update or event'}
+              {pickPublic({
+                de: 'Änderung / Event melden',
+                en: 'Report update or event',
+                fr: 'Signaler une mise à jour / un événement',
+                pl: 'Zgłoś zmianę / wydarzenie',
+              }, locale)}
             </button>
           </div>
         </section>

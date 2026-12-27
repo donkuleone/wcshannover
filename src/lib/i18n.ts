@@ -1871,6 +1871,8 @@ export const SUGARPUSH_MULTILANG_ROUTE_SLUGS: Partial<
   worldMap: { fr: '/fr/carte-du-monde/', pl: '/pl/mapa-swiata/' },
   pros: { fr: '/fr/pros/', pl: '/pl/pros/' },
   bpm: { fr: '/fr/bpm/', pl: '/pl/bpm/' },
+  about: { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
+  forOrganizers: { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
 };
 
 /**

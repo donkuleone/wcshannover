@@ -737,6 +737,10 @@ function applyBrandHtmlTransform(): Plugin {
         { file: path.resolve(process.cwd(), 'en/pros/index.html'), key: 'pros' },
         { file: path.resolve(process.cwd(), 'bpm/index.html'), key: 'bpm' },
         { file: path.resolve(process.cwd(), 'en/bpm/index.html'), key: 'bpm' },
+        { file: path.resolve(process.cwd(), 'about/index.html'), key: 'about' },
+        { file: path.resolve(process.cwd(), 'en/about/index.html'), key: 'about' },
+        { file: path.resolve(process.cwd(), 'for-organizers/index.html'), key: 'forOrganizers' },
+        { file: path.resolve(process.cwd(), 'en/for-organizers/index.html'), key: 'forOrganizers' },
       ];
       const matchedCore = coreRouteByFile.find((entry) => entry.file === resolvedFile);
       if (matchedCore) {
@@ -1473,6 +1477,20 @@ function generateEventDetailPages(): Plugin {
                 ogLocale: 'fr_FR',
                 ogImage: `${baseOrigin}/og/fr.png`,
               },
+              about: {
+                title: 'À propos de sugarpush.dance – You are West Coast Swing',
+                description:
+                  'Projet communautaire West Coast Swing indépendant : sans publicité, sans frais, sans compte. Conçu pour les danseurs et les organisateurs d’événements.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/about.png`,
+              },
+              forOrganizers: {
+                title: 'Pour les organisateurs – Intégrer le tableau liste d’attente & billets | sugarpush.dance',
+                description:
+                  'Intégrez gratuitement le tableau liste d’attente & billets de sugarpush.dance sur votre site d’événement – par lien direct, Web Component ou DIV + chargeur JS.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/about.png`,
+              },
             },
             pl: {
               home: {
@@ -1537,6 +1555,20 @@ function generateEventDetailPages(): Plugin {
                   'Licznik BPM Tap Tempo i wskazówki muzyczne do West Coast Swing.',
                 ogLocale: 'pl_PL',
                 ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              about: {
+                title: 'O sugarpush.dance – You are West Coast Swing',
+                description:
+                  'Niezależny projekt społecznościowy West Coast Swing: bez reklam, bez opłat, bez konta. Stworzony dla tancerzy i organizatorów wydarzeń.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/about.png`,
+              },
+              forOrganizers: {
+                title: 'Dla organizatorów – Osadź tablicę list oczekujących i biletów | sugarpush.dance',
+                description:
+                  'Osadź bezpłatną tablicę list oczekujących i biletów sugarpush.dance na stronie swojego wydarzenia – przez link bezpośredni, Web Component lub DIV + loader JS.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/about.png`,
               },
             },
           };
@@ -1654,7 +1686,7 @@ function generateEventDetailPages(): Plugin {
             ? Math.round((enTranslatedCount / detailEvents.length) * 100)
             : 100;
         const extraSummary = isSugarPush
-          ? ` + FR (${extraLocaleEventCounts.fr} Events + 9 Kernseiten) & PL (${extraLocaleEventCounts.pl} Events + 9 Kernseiten)`
+          ? ` + FR (${extraLocaleEventCounts.fr} Events + ${EXTRA_SEO_CORE_ROUTES.length} Kernseiten) & PL (${extraLocaleEventCounts.pl} Events + ${EXTRA_SEO_CORE_ROUTES.length} Kernseiten)`
           : '';
         console.log(
           `✓ [${ACTIVE_BRAND.id}] Statische Event-Detailseiten generiert (DE + EN): ${regionalCount} regional, ${wsdcIndexCount} WSDC/Pro (index), ${wsdcNoindexCount} übrige (${enTranslatedCount}/${detailEvents.length} = ${enCoveragePct}% mit EN-Beschreibung) + ${cityPages.length} Städte- & ${countryPages.length} WSDC-Länder-Landingpages${extraSummary} + sitemap.xml`,

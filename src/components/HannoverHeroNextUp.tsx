@@ -7,10 +7,10 @@ import {
 } from '../lib/brandIcons.ts';
 import { ACTIVE_BRAND, getLocalizedClaim, SITE_CONFIG } from '../lib/config.ts';
 import { isProEvent, isRegionalEvent } from '../lib/filter.ts';
-import { formatCityDisplayName } from '../lib/geo.ts';
+import { calculateHaversineKm, CITY_COORDS, formatCityDisplayName } from '../lib/geo.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
 import { HERO_CORE_CITY_KEYS, sortHeroCities } from '../lib/pillLayout.ts';
-import type { PlannerFilterState } from '../lib/plannerFilter.ts';
+import { LOCAL_RADIUS_KM, type PlannerFilterState } from '../lib/plannerFilter.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -21,7 +21,7 @@ import {
 } from './CommunitySongPlayer.tsx';
 import { WcsLogo } from './WcsLogo.tsx';
 
-export type HannoverHighlightTab = 'party' | 'workshop' | 'wsdc';
+export type HannoverHighlightTab = 'party' | 'kurs' | 'workshop' | 'wsdc';
 
 export interface HannoverHeroNextUpProps {
   events: readonly WcsEvent[];
@@ -46,6 +46,24 @@ function formatShortDate(isoDate: string | undefined, locale: 'de' | 'en'): stri
   return locale === 'en' ? `${dd}/${mm}` : `${dd}.${mm}.`;
 }
 
+function extractWeekdayBadge(uhrzeit: string | undefined, locale: 'de' | 'en'): string {
+  if (!uhrzeit) return locale === 'en' ? 'Class' : 'Kurs';
+  const lower = uhrzeit.toLowerCase();
+  const map: Array<[RegExp, string, string]> = [
+    [/\b(montag|monday|mo\b)/, 'Mo', 'Mon'],
+    [/\b(dienstag|tuesday|di\b)/, 'Di', 'Tue'],
+    [/\b(mittwoch|wednesday|mi\b)/, 'Mi', 'Wed'],
+    [/\b(donnerstag|thursday|do\b)/, 'Do', 'Thu'],
+    [/\b(freitag|friday|fr\b)/, 'Fr', 'Fri'],
+    [/\b(samstag|sonnabend|saturday|sa\b)/, 'Sa', 'Sat'],
+    [/\b(sonntag|sunday|so\b)/, 'So', 'Sun'],
+  ];
+  for (const [re, deLabel, enLabel] of map) {
+    if (re.test(lower)) return locale === 'en' ? enLabel : deLabel;
+  }
+  return locale === 'en' ? 'Class' : 'Kurs';
+}
+
 function scrollToEventsSection() {
   if (typeof document === 'undefined') return;
   window.requestAnimationFrame(() => {
@@ -57,7 +75,38 @@ function scrollToEventsSection() {
 }
 
 function sortByDateAsc(a: WcsEvent, b: WcsEvent): number {
-  return (a.datum || '9999-99-99').localeCompare(b.datum || '9999-99-99');
+  const da = a.datum || '9999-99-99';
+  const db = b.datum || '9999-99-99';
+  if (da !== db) return da.localeCompare(db);
+  return (a.titel || '').localeCompare(b.titel || '');
+}
+
+function getCityCoords(
+  cityKey: string,
+  allEvents: readonly WcsEvent[],
+): readonly [number, number] | null {
+  const known = CITY_COORDS[cityKey];
+  if (known) return known;
+  const match = allEvents.find(
+    (ev) => ev.region === cityKey && typeof ev.lat === 'number' && typeof ev.lng === 'number',
+  );
+  if (match && typeof match.lat === 'number' && typeof match.lng === 'number') {
+    return [match.lat, match.lng];
+  }
+  return null;
+}
+
+function isWithinCityRadius(
+  ev: WcsEvent,
+  cityKey: string,
+  cityCoords: readonly [number, number] | null,
+  radiusKm: number = LOCAL_RADIUS_KM,
+): boolean {
+  if (cityKey === 'all') return true;
+  if (cityCoords && typeof ev.lat === 'number' && typeof ev.lng === 'number') {
+    return calculateHaversineKm(cityCoords, [ev.lat, ev.lng]) <= radiusKm;
+  }
+  return ev.region === cityKey;
 }
 
 export function HannoverHeroNextUp({
@@ -77,57 +126,74 @@ export function HannoverHeroNextUp({
   const [activeTab, setActiveTab] = useState<HannoverHighlightTab>('party');
   const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
-  // Alle regionalen Events aus dem übergebenen Datenbestand (≤ 175 km ab Hannover)
+  // Alle regionalen Events aus dem übergebenen Datenbestand (≤ 175 km ab Hannover).
+  // Kurse dürfen auch ohne konkretes Startdatum (ev.datum === '') enthalten sein!
   const regionalAllEvents = useMemo(
     () =>
       events
-        .filter((ev) => isRegionalEvent(ev) && Boolean(ev.datum))
+        .filter((ev) => isRegionalEvent(ev) && (Boolean(ev.datum) || ev.kategorie === 'kurs'))
         .sort(sortByDateAsc),
     [events],
   );
 
-  // Stadt-Pills ausschließlich aus regionalen Events (keine überregionalen Orte wie Dresden/Düsseldorf)
+  const regionalNonKursEvents = useMemo(
+    () => regionalAllEvents.filter((ev) => ev.kategorie !== 'kurs'),
+    [regionalAllEvents],
+  );
+
+  // Stadt-Pills ausschließlich aus regionalen Events; Zähler umfasst jeweils den 15-km-Umkreis
   const heroCities = useMemo(() => {
     const map = new Map<string, { key: string; label: string; count: number }>();
-    for (const ev of regionalAllEvents) {
-      if (ev.kategorie === 'kurs') continue;
-      const existing = map.get(ev.region);
-      if (existing) {
-        existing.count += 1;
-      } else {
+    for (const ev of regionalNonKursEvents) {
+      if (!map.has(ev.region)) {
         map.set(ev.region, {
           key: ev.region,
           label: formatCityDisplayName(ev.region, ev.regionLabel),
-          count: 1,
+          count: 0,
         });
       }
     }
-    return sortHeroCities([...map.values()]);
-  }, [regionalAllEvents]);
+    for (const entry of map.values()) {
+      const coords = getCityCoords(entry.key, regionalAllEvents);
+      entry.count = regionalNonKursEvents.filter((ev) =>
+        isWithinCityRadius(ev, entry.key, coords, LOCAL_RADIUS_KM),
+      ).length;
+    }
+    return sortHeroCities([...map.values()].filter((c) => c.count > 0));
+  }, [regionalAllEvents, regionalNonKursEvents]);
 
   const coreCityKeys = HERO_CORE_CITY_KEYS as readonly string[];
   const coreCities = heroCities.filter((c) => coreCityKeys.includes(c.key));
   const extraCities = heroCities.filter((c) => !coreCityKeys.includes(c.key));
-  const visibleCities = citiesExpanded ? heroCities : coreCities.length > 0 ? coreCities : heroCities.slice(0, 6);
+  const visibleCities = citiesExpanded
+    ? heroCities
+    : coreCities.length > 0
+      ? coreCities
+      : heroCities.slice(0, 6);
   const hiddenCityCount = Math.max(0, heroCities.length - visibleCities.length);
 
-  // Falls gewählte Stadt nach Datenreload nicht mehr existiert → auf 'all' zurückfallen
+  // Falls gewählte Stadt nach Datenreload nicht mehr existiert → auf 'all' (Region) zurückfallen
   const effectiveCity =
     heroCity === 'all' || heroCities.some((c) => c.key === heroCity) ? heroCity : 'all';
 
+  const effectiveCityCoords = useMemo(
+    () => (effectiveCity === 'all' ? null : getCityCoords(effectiveCity, regionalAllEvents)),
+    [effectiveCity, regionalAllEvents],
+  );
+
   const effectiveCityLabel =
     effectiveCity === 'all'
-      ? locale === 'en'
-        ? 'Hannover & Region'
-        : 'Hannover & Region'
+      ? 'Hannover & Region'
       : heroCities.find((c) => c.key === effectiveCity)?.label ?? effectiveCity;
 
   const scopedRegionalEvents = useMemo(
     () =>
       effectiveCity === 'all'
         ? regionalAllEvents
-        : regionalAllEvents.filter((ev) => ev.region === effectiveCity),
-    [regionalAllEvents, effectiveCity],
+        : regionalAllEvents.filter((ev) =>
+            isWithinCityRadius(ev, effectiveCity, effectiveCityCoords, LOCAL_RADIUS_KM),
+          ),
+    [regionalAllEvents, effectiveCity, effectiveCityCoords],
   );
 
   const regionalParties = useMemo(
@@ -150,10 +216,7 @@ export function HannoverHeroNextUp({
 
   // WSDC weltweit + nächste in DE (ohne statische Hannover-km!)
   const wsdcAll = useMemo(
-    () =>
-      events
-        .filter((ev) => Boolean(ev.wsdc))
-        .sort(sortByDateAsc),
+    () => events.filter((ev) => Boolean(ev.wsdc)).sort(sortByDateAsc),
     [events],
   );
 
@@ -168,6 +231,26 @@ export function HannoverHeroNextUp({
       if (regionalParties.length > 0) return regionalParties.slice(0, 3);
       return regionalAllEvents.filter((ev) => ev.kategorie === 'party').slice(0, 3);
     }
+    if (activeTab === 'kurs') {
+      const source =
+        regionalCourses.length > 0
+          ? regionalCourses
+          : regionalAllEvents.filter((ev) => ev.kategorie === 'kurs');
+      // Sortierung: Kurse mit konkretem Startdatum zuerst, bei Region-Sicht Hannover zuerst
+      return [...source]
+        .sort((a, b) => {
+          const aHasDate = Boolean(a.datum);
+          const bHasDate = Boolean(b.datum);
+          if (aHasDate !== bHasDate) return aHasDate ? -1 : 1;
+          if (effectiveCity === 'all') {
+            const aHan = a.region === 'hannover';
+            const bHan = b.region === 'hannover';
+            if (aHan !== bHan) return aHan ? -1 : 1;
+          }
+          return sortByDateAsc(a, b);
+        })
+        .slice(0, 3);
+    }
     if (activeTab === 'workshop') {
       if (regionalWorkshopsAndPro.length > 0) return regionalWorkshopsAndPro.slice(0, 3);
       return regionalAllEvents
@@ -175,17 +258,23 @@ export function HannoverHeroNextUp({
         .slice(0, 3);
     }
     return wsdcHighlightRows;
-  }, [activeTab, regionalParties, regionalWorkshopsAndPro, regionalAllEvents, wsdcHighlightRows]);
+  }, [
+    activeTab,
+    effectiveCity,
+    regionalParties,
+    regionalCourses,
+    regionalWorkshopsAndPro,
+    regionalAllEvents,
+    wsdcHighlightRows,
+  ]);
 
-  const nonKursRegionalTotal = useMemo(
-    () => regionalAllEvents.filter((ev) => ev.kategorie !== 'kurs').length,
-    [regionalAllEvents],
-  );
+  const nonKursRegionalTotal = regionalNonKursEvents.length;
 
-  // Falls die ausgewählte Stadt für den aktiven Tab keine Treffer hat, bleiben die regionalen Fallbacks sichtbar
+  // Falls die ausgewählte Stadt (15 km) für den aktiven Tab keine Treffer hat, bleiben die regionalen Fallbacks sichtbar
   const tabIsFallback =
     effectiveCity !== 'all' &&
     ((activeTab === 'party' && regionalParties.length === 0) ||
+      (activeTab === 'kurs' && regionalCourses.length === 0) ||
       (activeTab === 'workshop' && regionalWorkshopsAndPro.length === 0));
 
   useEffect(() => {
@@ -211,9 +300,14 @@ export function HannoverHeroNextUp({
     regionalAllEvents.find((ev) => ev.kategorie !== 'party' && ev.kategorie !== 'kurs');
   const nextWsdc = wsdcHighlightRows[0];
 
-  const tabOptions: { id: HannoverHighlightTab; label: string }[] = [
+  const tabOptions: { id: HannoverHighlightTab; label: string; shortLabel?: string }[] = [
     { id: 'party', label: locale === 'en' ? 'Socials' : 'Partys' },
-    { id: 'workshop', label: locale === 'en' ? 'Workshops & Pro' : 'Workshops & Pro' },
+    { id: 'kurs', label: locale === 'en' ? 'Classes' : 'Kurse' },
+    {
+      id: 'workshop',
+      label: locale === 'en' ? 'Workshops & Pro' : 'Workshops & Pro',
+      shortLabel: 'WS & Pro',
+    },
     { id: 'wsdc', label: 'WSDC' },
   ];
 
@@ -221,9 +315,10 @@ export function HannoverHeroNextUp({
     if (ev.wsdc) return 'WSDC';
     if (isProEvent(ev)) return '★ Pro-Event';
     if (ev.kategorie === 'party') return locale === 'en' ? 'Social' : 'Party';
+    if (ev.kategorie === 'kurs') return locale === 'en' ? 'Class' : 'Kurs';
     if (ev.kategorie === 'workshop') return 'Workshop';
     if (ev.kategorie === 'sonstiges') return locale === 'en' ? 'Special' : 'Special';
-    return locale === 'en' ? 'Event' : 'Event';
+    return 'Event';
   };
 
   return (
@@ -306,14 +401,14 @@ export function HannoverHeroNextUp({
               </div>
             </div>
 
-            {/* Ortsfilter-Pills (streng regional, keine statischen km-Angaben) */}
+            {/* Ortsfilter-Pills: „Region“ (≤ 175 km) + Städte mit 15-km-Umkreis */}
             {!loading && heroCities.length > 0 && (
               <div class="flex flex-wrap items-center gap-1.5" id="hero-city-pills">
                 <button
                   type="button"
                   onClick={() => {
                     setHeroCity('all');
-                    trackUmamiEvent('Hero-Ort gewählt', { city: 'all' });
+                    trackUmamiEvent('Hero-Ort gewählt', { city: 'region' });
                   }}
                   class={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
                     effectiveCity === 'all'
@@ -321,7 +416,7 @@ export function HannoverHeroNextUp({
                       : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                   }`}
                 >
-                  {locale === 'en' ? 'All' : 'Alle'} ({nonKursRegionalTotal})
+                  Region ({nonKursRegionalTotal})
                 </button>
                 {visibleCities.map((city) => {
                   const active = effectiveCity === city.key;
@@ -329,6 +424,11 @@ export function HannoverHeroNextUp({
                     <button
                       key={city.key}
                       type="button"
+                      title={
+                        locale === 'en'
+                          ? `${city.label} (+${LOCAL_RADIUS_KM} km)`
+                          : `${city.label} (+${LOCAL_RADIUS_KM} km)`
+                      }
                       onClick={() => {
                         setHeroCity(city.key);
                         trackUmamiEvent('Hero-Ort gewählt', { city: city.key });
@@ -432,12 +532,10 @@ export function HannoverHeroNextUp({
                   </div>
                   <div class="text-[11px] text-wcsNavy-600 dark:text-slate-400 truncate">
                     {effectiveCity === 'all'
-                      ? locale === 'en'
-                        ? 'Hannover, BS, HB, BI …'
-                        : 'Hannover, BS, HB, BI …'
+                      ? 'Hannover, BS, HB, BI …'
                       : locale === 'en'
-                        ? `Classes in ${effectiveCityLabel}`
-                        : `Kurse in ${effectiveCityLabel}`}
+                        ? `Within ${LOCAL_RADIUS_KM} km of ${effectiveCityLabel}`
+                        : `Umkreis ${LOCAL_RADIUS_KM} km um ${effectiveCityLabel}`}
                   </div>
                 </div>
               </button>
@@ -520,7 +618,7 @@ export function HannoverHeroNextUp({
             </div>
           </div>
 
-          {/* Rechte Spalte (5/12 auf lg+): Entschlackte Regionale Highlights-Box mit 3 Tabs */}
+          {/* Rechte Spalte (5/12 auf lg+): Entschlackte Regionale Highlights-Box mit 4 Tabs */}
           <div
             data-hero-highlights-card="true"
             class="lg:col-span-5 rounded-3xl bg-wcsNavy-50/95 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3.5 min-w-0"
@@ -540,9 +638,13 @@ export function HannoverHeroNextUp({
                         ? locale === 'en'
                           ? 'Up Next (Region)'
                           : 'Als Nächstes (Region)'
-                        : locale === 'en'
-                          ? `Up Next (${effectiveCityLabel})`
-                          : `Als Nächstes (${effectiveCityLabel})`}
+                        : effectiveCity === 'all'
+                          ? locale === 'en'
+                            ? 'Up Next (Hannover & Region)'
+                            : 'Als Nächstes (Hannover & Region)'
+                          : locale === 'en'
+                            ? `Up Next (${effectiveCityLabel} · +${LOCAL_RADIUS_KM} km)`
+                            : `Als Nächstes (${effectiveCityLabel} · +${LOCAL_RADIUS_KM} km)`}
                   </h2>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 shrink-0">
@@ -550,11 +652,11 @@ export function HannoverHeroNextUp({
                 </span>
               </div>
 
-              {/* 3 Tabs: Partys | Workshops & Pro | WSDC */}
+              {/* 4 Tabs: Partys | Kurse | WS & Pro | WSDC */}
               <div
                 role="tablist"
                 aria-label={locale === 'en' ? 'Highlight categories' : 'Highlight-Kategorien'}
-                class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-wcsNavy-150/80 dark:bg-wcsNavy-900/80 border border-wcsNavy-200 dark:border-slate-700/80"
+                class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-wcsNavy-150/80 dark:bg-wcsNavy-900/80 border border-wcsNavy-200 dark:border-slate-700/80"
               >
                 {tabOptions.map((tab) => {
                   const selected = activeTab === tab.id;
@@ -565,17 +667,25 @@ export function HannoverHeroNextUp({
                       role="tab"
                       aria-selected={selected}
                       data-hero-highlight-tab={tab.id}
+                      title={tab.label}
                       onClick={() => {
                         setActiveTab(tab.id);
                         trackUmamiEvent('Hero-Highlight-Tab', { tab: tab.id });
                       }}
-                      class={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                      class={`px-1.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
                         selected
                           ? 'bg-white dark:bg-wcsNavy-800 text-wcsPink-600 dark:text-wcsPink-400 shadow-xs'
                           : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
                       }`}
                     >
-                      {tab.label}
+                      {tab.shortLabel ? (
+                        <>
+                          <span class="sm:hidden">{tab.shortLabel}</span>
+                          <span class="hidden sm:inline">{tab.shortLabel}</span>
+                        </>
+                      ) : (
+                        tab.label
+                      )}
                     </button>
                   );
                 })}
@@ -590,13 +700,16 @@ export function HannoverHeroNextUp({
                 ) : highlightRows.length === 0 ? (
                   <div class="py-6 text-center text-xs text-wcsNavy-500 dark:text-slate-400">
                     {locale === 'en'
-                      ? 'No upcoming events in this category yet.'
-                      : 'Aktuell keine kommenden Termine in dieser Kategorie.'}
+                      ? 'No upcoming entries in this category yet.'
+                      : 'Aktuell keine Einträge in dieser Kategorie.'}
                   </div>
                 ) : (
                   highlightRows.map((ev) => {
                     const detailHref = getEventDetailPath(ev, locale) ?? '#veranstaltungen';
                     const cityLabel = formatCityDisplayName(ev.region, ev.regionLabel);
+                    const dateBadge = ev.datum
+                      ? formatShortDate(ev.datum, locale)
+                      : extractWeekdayBadge(ev.uhrzeit, locale);
                     return (
                       <div
                         key={ev.id}
@@ -613,8 +726,8 @@ export function HannoverHeroNextUp({
                           }
                           class="flex items-start gap-2.5 min-w-0 flex-1"
                         >
-                          <span class="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsPink-600 dark:text-wcsPink-400 shrink-0 mt-0.5 tabular-nums">
-                            {formatShortDate(ev.datum, locale)}
+                          <span class="min-w-[2.75rem] text-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsPink-600 dark:text-wcsPink-400 shrink-0 mt-0.5 tabular-nums">
+                            {dateBadge}
                           </span>
                           <div class="min-w-0 flex-1">
                             <div class="text-xs sm:text-[13px] font-bold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-600 dark:group-hover:text-wcsPink-400 transition-colors leading-snug line-clamp-2">
@@ -643,6 +756,9 @@ export function HannoverHeroNextUp({
                                 </svg>
                                 <span>{cityLabel}</span>
                               </span>
+                              {ev.kategorie === 'kurs' && ev.uhrzeit && (
+                                <span class="truncate opacity-80">{ev.uhrzeit}</span>
+                              )}
                             </div>
                           </div>
                         </a>
@@ -651,35 +767,37 @@ export function HannoverHeroNextUp({
                           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-600 dark:text-slate-300">
                             {getBadgeText(ev)}
                           </span>
-                          <button
-                            type="button"
-                            title={locale === 'en' ? 'Add to calendar' : 'In Kalender speichern'}
-                            aria-label={
-                              locale === 'en'
-                                ? `Add ${ev.titel} to calendar`
-                                : `${ev.titel} in Kalender speichern`
-                            }
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onOpenCalendarMenu(ev, 'Highlight', e.currentTarget as HTMLElement);
-                            }}
-                            class="p-1 rounded-md text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-900 transition-colors cursor-pointer"
-                          >
-                            <svg
-                              class="w-3.5 h-3.5"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
+                          {ev.datum && (
+                            <button
+                              type="button"
+                              title={locale === 'en' ? 'Add to calendar' : 'In Kalender speichern'}
+                              aria-label={
+                                locale === 'en'
+                                  ? `Add ${ev.titel} to calendar`
+                                  : `${ev.titel} in Kalender speichern`
+                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenCalendarMenu(ev, 'Highlight', e.currentTarget as HTMLElement);
+                              }}
+                              class="p-1 rounded-md text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-900 transition-colors cursor-pointer"
                             >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d={CALENDAR_ICON_PATH}
-                              />
-                            </svg>
-                          </button>
+                              <svg
+                                class="w-3.5 h-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d={CALENDAR_ICON_PATH}
+                                />
+                              </svg>
+                            </button>
+                          )}
                         </div>
                       </div>
                     );

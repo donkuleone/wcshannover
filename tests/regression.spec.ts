@@ -336,7 +336,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const pills = page.locator('#hero-city-pills');
     await expect(pills).toBeVisible({ timeout: 10_000 });
-    await expect(pills.getByRole('button', { name: /^Alle \(/ })).toBeVisible();
+    await expect(pills.getByRole('button', { name: /^Region \(/ })).toBeVisible();
     await expect(pills.getByRole('button', { name: /^Hannover \(/ })).toBeVisible();
     await expect(page.locator('[data-planner-category="kurs"]')).toContainText(/\(\d+\)/, {
       timeout: 10_000,
@@ -350,13 +350,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await expect(toggle).toHaveText(/Weniger Orte/);
     }
 
-    // Klick auf Hannover-Pill filtert die Highlights-Box auf Hannover
+    // Klick auf Hannover-Pill filtert die Highlights-Box auf Hannover (+15 km)
     await pills.getByRole('button', { name: /^Hannover \(/ }).click();
     await expect(page.locator('[data-hero-highlights-card="true"]')).toContainText('Hannover');
-    await pills.getByRole('button', { name: /^Alle \(/ }).click();
+    await pills.getByRole('button', { name: /^Region \(/ }).click();
   });
 
-  test('Regionale Highlights erscheinen ab lg/xl rechts neben den 2×2 Live-Karten mit 3 Tabs', async ({
+  test('Regionale Highlights erscheinen ab lg/xl rechts neben den 2×2 Live-Karten mit 4 Tabs', async ({
     page,
     isMobile,
   }) => {
@@ -365,6 +365,9 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[data-planner-category="kurs"]')).toContainText(/\(\d+\)/, {
+      timeout: 10_000,
+    });
 
     const partyDoor = page.locator('[data-hero-door="party"]');
     const highlightsCard = page.locator('[data-hero-highlights-card="true"]');
@@ -376,8 +379,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(doorBox.x).toBeLessThan(cardBox.x);
     }
 
-    // Tab-Wechsel zwischen Partys, Workshops & Pro und WSDC zeigt jeweils Einträge
-    for (const tabId of ['workshop', 'wsdc', 'party'] as const) {
+    // Tab-Wechsel zwischen Partys, Kurse, WS & Pro und WSDC zeigt jeweils Einträge
+    for (const tabId of ['kurs', 'workshop', 'wsdc', 'party'] as const) {
       const tab = highlightsCard.locator(`[data-hero-highlight-tab="${tabId}"]`);
       await tab.click();
       await expect(tab).toHaveAttribute('aria-selected', 'true');

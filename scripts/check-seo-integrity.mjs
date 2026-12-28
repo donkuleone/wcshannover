@@ -207,6 +207,43 @@ for (const file of htmlFiles) {
     addError('twitter', `og:image !== twitter:image on ${rel} (${ogImg} vs ${twImg})`);
   }
 
+  // Sugar Push Pro profile pages: ensure rich static HTML snapshot + valid Person/BreadcrumbList JSON-LD
+  if (isSugarPush && /^(?:de\/|fr\/|pl\/)?pros\/[^/]+\/index\.html$/.test(rel)) {
+    const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    if (!mainMatch || !/<section\b/i.test(mainMatch[1])) {
+      addError('pro-ssg', `Pro profile missing static <section> content inside <main>: ${rel}`);
+    }
+    const jsonLdBlocks = [
+      ...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi),
+    ].map((m) => m[1]);
+    if (jsonLdBlocks.length !== 1) {
+      addError('jsonld', `Expected 1 JSON-LD block on Pro profile, found ${jsonLdBlocks.length}: ${rel}`);
+    } else {
+      const rawJsonLd = jsonLdBlocks[0];
+      if (/sameAs/i.test(rawJsonLd)) {
+        addError('brand-leak', `Unexpected sameAs inside Pro profile JSON-LD: ${rel}`);
+      }
+      if (/wcs-hannover\.de/i.test(rawJsonLd)) {
+        addError('brand-leak', `Cross-brand wcs-hannover.de leak in Pro profile JSON-LD: ${rel}`);
+      }
+      try {
+        const parsed = JSON.parse(rawJsonLd);
+        const graph = Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [];
+        const person = graph.find((n) => n?.['@type'] === 'Person');
+        const breadcrumb = graph.find((n) => n?.['@type'] === 'BreadcrumbList');
+        if (!person) addError('jsonld', `Pro profile JSON-LD missing Person node: ${rel}`);
+        else if (canonical && person.url !== canonical) {
+          addError('jsonld', `Pro profile Person.url !== canonical (${person.url} vs ${canonical}): ${rel}`);
+        }
+        if (!breadcrumb) {
+          addError('jsonld', `Pro profile JSON-LD missing BreadcrumbList node: ${rel}`);
+        }
+      } catch (err) {
+        addError('jsonld', `Invalid JSON-LD on Pro profile (${err.message}): ${rel}`);
+      }
+    }
+  }
+
   // Static wrong-language internal link check on FR/PL pages (sugarpush)
   if (isSugarPush && (rel.startsWith('fr/') || rel.startsWith('pl/'))) {
     const loc = rel.startsWith('fr/') ? 'fr' : 'pl';

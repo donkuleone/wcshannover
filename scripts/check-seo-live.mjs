@@ -33,7 +33,7 @@ async function checkRedirect(brand, url, expectedStatuses, expectedPrefix) {
   }
 }
 
-async function checkHtmlPage(brand, url, expectedLang) {
+async function checkHtmlPage(brand, url, expectedLang, options = {}) {
   const res = await fetchManual(url);
   if (res.status !== 200) {
     fail(brand, `Expected 200 on ${url}, got ${res.status}`);
@@ -67,6 +67,50 @@ async function checkHtmlPage(brand, url, expectedLang) {
   }
   if (brand === 'sugarpush' && /wcs-hannover/i.test(ogImg)) {
     fail(brand, `Hannover og:image leak on ${url}: ${ogImg}`);
+  }
+  if (options.expectProSsg) {
+    const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    if (!mainMatch || !/<section\b/i.test(mainMatch[1])) {
+      fail(brand, `Pro profile missing static <section> content inside <main>: ${url}`);
+    }
+    const jsonLdBlocks = [
+      ...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi),
+    ].map((m) => m[1]);
+    if (jsonLdBlocks.length !== 1) {
+      fail(brand, `Expected 1 JSON-LD block on Pro profile ${url}, got ${jsonLdBlocks.length}`);
+    } else {
+      const rawJsonLd = jsonLdBlocks[0];
+      if (/sameAs/i.test(rawJsonLd)) {
+        fail(brand, `Unexpected sameAs inside Pro profile JSON-LD: ${url}`);
+      }
+      if (/wcs-hannover\.de/i.test(rawJsonLd)) {
+        fail(brand, `Cross-brand wcs-hannover.de leak in Pro profile JSON-LD: ${url}`);
+      }
+      try {
+        const parsed = JSON.parse(rawJsonLd);
+        const graph = Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [];
+        const person = graph.find((n) => n?.['@type'] === 'Person');
+        const breadcrumb = graph.find((n) => n?.['@type'] === 'BreadcrumbList');
+        if (!person) fail(brand, `Pro profile JSON-LD missing Person node: ${url}`);
+        else if (canonical && person.url !== canonical) {
+          fail(brand, `Pro profile Person.url !== canonical on ${url}`);
+        }
+        if (!breadcrumb) fail(brand, `Pro profile JSON-LD missing BreadcrumbList node: ${url}`);
+      } catch (err) {
+        fail(brand, `Invalid JSON-LD on Pro profile ${url}: ${err.message}`);
+      }
+    }
+  }
+  if (options.forbidHomeSameAs) {
+    const orgBlocks = [
+      ...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi),
+    ].map((m) => m[1]);
+    for (const raw of orgBlocks) {
+      if (/sameAs/i.test(raw)) fail(brand, `Unexpected sameAs in homepage JSON-LD: ${url}`);
+      if (/wcs-hannover\.de/i.test(raw)) {
+        fail(brand, `Cross-brand wcs-hannover.de leak in homepage JSON-LD: ${url}`);
+      }
+    }
   }
 }
 
@@ -117,7 +161,7 @@ async function checkSite({ brand, base, altHost, redirectChecks, corePages, samp
 
   // Core pages across all languages
   for (const p of corePages) {
-    await checkHtmlPage(brand, `${base}${p.path}`, p.lang);
+    await checkHtmlPage(brand, `${base}${p.path}`, p.lang, p.options);
   }
 
   // Deep URL samples from live sitemap.xml
@@ -128,7 +172,7 @@ async function checkSite({ brand, base, altHost, redirectChecks, corePages, samp
         fail(brand, `No matching sitemap URL found for sample pattern: ${s.label}`);
         continue;
       }
-      await checkHtmlPage(brand, m[1], s.lang);
+      await checkHtmlPage(brand, m[1], s.lang, s.options);
       console.log(`  sampled ${s.label}: ${m[1].replace(base, '')}`);
     }
   }
@@ -170,8 +214,8 @@ await checkSite({
     { url: 'https://sugarpush.dance/pl/o-projekcie', statuses: [301, 308], target: 'https://sugarpush.dance/pl/o-projekcie/' },
   ],
   corePages: [
-    { path: '/', lang: 'en' },
-    { path: '/de/', lang: 'de' },
+    { path: '/', lang: 'en', options: { forbidHomeSameAs: true } },
+    { path: '/de/', lang: 'de', options: { forbidHomeSameAs: true } },
     { path: '/fr/', lang: 'fr' },
     { path: '/pl/', lang: 'pl' },
     { path: '/fr/a-propos/', lang: 'fr' },
@@ -188,8 +232,30 @@ await checkSite({
     { label: 'DE event', lang: 'de', regex: /<loc>(https:\/\/sugarpush\.dance\/de\/events\/[^<]+)<\/loc>/ },
     { label: 'FR event', lang: 'fr', regex: /<loc>(https:\/\/sugarpush\.dance\/fr\/events\/[^<]+)<\/loc>/ },
     { label: 'PL event', lang: 'pl', regex: /<loc>(https:\/\/sugarpush\.dance\/pl\/events\/[^<]+)<\/loc>/ },
-    { label: 'FR pro', lang: 'fr', regex: /<loc>(https:\/\/sugarpush\.dance\/fr\/pros\/[^/<]+\/)<\/loc>/ },
-    { label: 'PL pro', lang: 'pl', regex: /<loc>(https:\/\/sugarpush\.dance\/pl\/pros\/[^/<]+\/)<\/loc>/ },
+    {
+      label: 'EN pro',
+      lang: 'en',
+      regex: /<loc>(https:\/\/sugarpush\.dance\/pros\/[^/<]+\/)<\/loc>/,
+      options: { expectProSsg: true },
+    },
+    {
+      label: 'DE pro',
+      lang: 'de',
+      regex: /<loc>(https:\/\/sugarpush\.dance\/de\/pros\/[^/<]+\/)<\/loc>/,
+      options: { expectProSsg: true },
+    },
+    {
+      label: 'FR pro',
+      lang: 'fr',
+      regex: /<loc>(https:\/\/sugarpush\.dance\/fr\/pros\/[^/<]+\/)<\/loc>/,
+      options: { expectProSsg: true },
+    },
+    {
+      label: 'PL pro',
+      lang: 'pl',
+      regex: /<loc>(https:\/\/sugarpush\.dance\/pl\/pros\/[^/<]+\/)<\/loc>/,
+      options: { expectProSsg: true },
+    },
   ],
 });
 

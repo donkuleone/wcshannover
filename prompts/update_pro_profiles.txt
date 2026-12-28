@@ -10,9 +10,11 @@ Pflege die kuratierten Profile in **Cloudflare D1** (Tabelle `pro_profiles`, Adm
 ## Priorisierung je Lauf
 1. Lade den Ist-Stand per `GET /api/admin/pro-profiles?removed=1` (enthält `isManual`, `lockedFields`, `removed`, `updatedAtIso`). Ermittle die aktiven Pros über `aggregatePros()` aus `public/data/events.json`.
 2. **Schutzregeln (serverseitig erzwungen, hier trotzdem beachten):** Slugs mit `removed: true` (Tombstone, z. B. nach Löschantrag) **niemals neu anlegen**; Profile mit `isManual: true` überspringen; bei `lockedFields` diese Felder nicht senden. Der Server lehnt Tombstone-Schreibzugriffe mit HTTP `409` ab und ignoriert gesperrte Felder (Antwort enthält `skippedFields`).
-3. Bearbeite **pro Lauf maximal 5–8 Pros**:
-   - Zuerst Pros mit den meisten kommenden Terminen, denen noch ein Eintrag in `public/data/pro-profiles.json` fehlt.
-   - Danach Einträge, deren `updatedAtIso` älter als 180 Tage ist.
+3. Bearbeite **pro Lauf maximal 5–8 Vollprofile** — plus **zusätzlich bis zu 10 schnelle `videoHighlights`-Teil-Updates** (`{ slug, videoHighlights }`):
+   - **Prio 1 (Vollprofil neu):** Pros mit den meisten kommenden Terminen, denen noch ein Eintrag in `pro_profiles` / `public/data/pro-profiles.json` fehlt (inkl. `videoHighlights`).
+   - **Prio 2 (`videoHighlights` fehlen — Pflicht-Backfill):** Bestehende Profile ohne `videoHighlights` (zuerst solche, die bereits YouTube-URLs in `sources` haben, danach absteigend nach Anzahl kommender Termine).
+   - **Prio 3 (Pflege & Aktualisierung):** Einträge, deren `updatedAtIso` älter als 180 Tage ist, oder Profile mit nur 1 Video / potenziell nicht mehr erreichbarem Link (totes Video ersetzen bzw. 1× aktuelles Pro-Show-/Finalvideo `kind: "recent"` ergänzen; ideal **1× `recent` + 1× `classic`**, max. 2).
+   - **Live- & Namensprüfung für jedes Video:** Jede eingetragene YouTube-URL vor dem Schreiben per oEmbed (`https://www.youtube.com/oembed?url=<URL>&format=json`) auf Erreichbarkeit (HTTP `200`) und passenden Pro-Namen im Videotitel prüfen; keine toten Links, keine Shorts-Spam-Treffer und keine nicht zuordenbaren Clips eintragen.
 
 ## Recherche-Quellen (nur öffentlich & seriös)
 Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine privaten Daten):

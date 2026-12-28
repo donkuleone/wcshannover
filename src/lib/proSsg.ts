@@ -43,7 +43,8 @@ interface ProSsgCopy {
   focusHeading: string;
   teachingPartnersHeading: string;
   lineupPeersHeading: string;
-  upcomingHeading: string;
+  upcomingHeading: (name: string) => string;
+  nextStopLabel: string;
   moreEventsNote: (count: number) => string;
   noUpcomingEvents: string;
   communityVoicesHeading: string;
@@ -65,7 +66,8 @@ const COPY_BY_LOCALE: Record<ProSsgLocale, ProSsgCopy> = {
     focusHeading: 'Unterrichtsschwerpunkte',
     teachingPartnersHeading: 'Unterrichtet zusammen mit',
     lineupPeersHeading: 'Häufig zusammen auf dem Lineup',
-    upcomingHeading: 'Kommende Termine',
+    upcomingHeading: (name) => `Kommende West-Coast-Swing-Termine mit ${name}`,
+    nextStopLabel: 'Nächster Termin',
     moreEventsNote: (n) => `+ ${n} weitere Termine`,
     noUpcomingEvents:
       'Aktuell sind keine kommenden Termine hinterlegt – schau bald wieder vorbei für neue Workshops und Festivals.',
@@ -86,7 +88,8 @@ const COPY_BY_LOCALE: Record<ProSsgLocale, ProSsgCopy> = {
     focusHeading: 'Teaching focus',
     teachingPartnersHeading: 'Teaching together with',
     lineupPeersHeading: 'Often on the same lineup',
-    upcomingHeading: 'Upcoming events',
+    upcomingHeading: (name) => `Upcoming West Coast Swing events with ${name}`,
+    nextStopLabel: 'Next stop',
     moreEventsNote: (n) => `+ ${n} more events`,
     noUpcomingEvents:
       'No upcoming events are currently listed – check back soon for new workshops and festivals.',
@@ -108,7 +111,8 @@ const COPY_BY_LOCALE: Record<ProSsgLocale, ProSsgCopy> = {
     focusHeading: 'Spécialités',
     teachingPartnersHeading: 'Enseigne avec',
     lineupPeersHeading: 'Souvent sur le même lineup',
-    upcomingHeading: 'Événements à venir',
+    upcomingHeading: (name) => `Prochains événements West Coast Swing avec ${name}`,
+    nextStopLabel: 'Prochaine étape',
     moreEventsNote: (n) => `+ ${n} autres événements`,
     noUpcomingEvents:
       'Aucun événement à venir n’est actuellement répertorié – revenez bientôt pour de nouveaux workshops et festivals.',
@@ -145,7 +149,8 @@ const COPY_BY_LOCALE: Record<ProSsgLocale, ProSsgCopy> = {
     focusHeading: 'Specjalizacje',
     teachingPartnersHeading: 'Uczy razem z',
     lineupPeersHeading: 'Często razem na lineupie',
-    upcomingHeading: 'Nadchodzące wydarzenia',
+    upcomingHeading: (name) => `Nadchodzące wydarzenia West Coast Swing: ${name}`,
+    nextStopLabel: 'Następny przystanek',
     moreEventsNote: (n) => `+ ${n} kolejnych wydarzeń`,
     noUpcomingEvents:
       'Aktualnie brak zaplanowanych wydarzeń – zajrzyj ponownie wkrótce po nowe warsztaty i festiwale.',
@@ -246,10 +251,22 @@ export function buildProProfileStaticHtml(params: ProSsgRenderParams): string {
   if (pro.countries.length > 0) metaParts.push(copy.countriesCount(pro.countries.length));
   if (pro.wsdcCount > 0) metaParts.push(copy.wsdcCount(pro.wsdcCount));
 
+  const nextEvent = pro.upcomingEvents[0] ?? null;
+  let nextStopHtml = '';
+  if (nextEvent) {
+    const city = formatStaticEventLocation(nextEvent);
+    const date = nextEvent.datum && /^\d{4}-\d{2}-\d{2}$/.test(nextEvent.datum) ? nextEvent.datum : '';
+    const locationPart = [city, date].filter(Boolean).join(', ');
+    const summary = locationPart
+      ? `${copy.nextStopLabel}: ${locationPart} – ${nextEvent.titel}.`
+      : `${copy.nextStopLabel}: ${nextEvent.titel}.`;
+    nextStopHtml = `<p>${escapeHtml(summary)}</p>`;
+  }
+
   const sections: string[] = [
     `<header><h1>${nameEsc}</h1><p>${escapeHtml(tagline)}</p>${
       metaParts.length > 0 ? `<p>${escapeHtml(metaParts.join(' · '))}</p>` : ''
-    }</header>`,
+    }${nextStopHtml}</header>`,
   ];
 
   if (bio) {
@@ -320,11 +337,11 @@ export function buildProProfileStaticHtml(params: ProSsgRenderParams): string {
     const moreNote =
       extraCount > 0 ? `<p>${escapeHtml(copy.moreEventsNote(extraCount))}</p>` : '';
     sections.push(
-      `<section><h2>${escapeHtml(copy.upcomingHeading)}</h2><ul>${items}</ul>${moreNote}</section>`,
+      `<section><h2>${escapeHtml(copy.upcomingHeading(pro.name))}</h2><ul>${items}</ul>${moreNote}</section>`,
     );
   } else {
     sections.push(
-      `<section><h2>${escapeHtml(copy.upcomingHeading)}</h2><p>${escapeHtml(copy.noUpcomingEvents)}</p></section>`,
+      `<section><h2>${escapeHtml(copy.upcomingHeading(pro.name))}</h2><p>${escapeHtml(copy.noUpcomingEvents)}</p></section>`,
     );
   }
 
@@ -367,15 +384,17 @@ export function buildProProfileJsonLd(params: ProSsgRenderParams): string {
   const copy = COPY_BY_LOCALE[locale];
   const baseOrigin = brand.canonicalUrl.replace(/\/+$/, '');
   const homeBase = String(curated?.homeBase || '').trim();
+  const wsdcDivision = String(curated?.wsdcDivision || '').trim();
   const focus = resolveLocalizedFocus(locale, curated, translation);
   const bio = resolveLocalizedBio(locale, curated, translation);
+  const jobTitle = wsdcDivision ? `WSDC ${wsdcDivision} – ${copy.jobTitle}` : copy.jobTitle;
 
   const person: Record<string, unknown> = {
     '@type': 'Person',
     '@id': `${canonicalUrl}#person`,
     name: pro.name,
     url: canonicalUrl,
-    jobTitle: copy.jobTitle,
+    jobTitle,
     description: bio || description,
   };
   if (homeBase) {
@@ -478,6 +497,16 @@ export function isProProfileIndexable(input: ProIndexabilityInput): boolean {
   return countVisibleHtmlWords(staticHtml) >= PRO_INDEXABLE_MIN_WORDS;
 }
 
+function truncateAtWordBoundary(raw: string | undefined, maxLen = 155): string {
+  const text = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  if (text.length <= maxLen) return text;
+  const sliced = text.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace > maxLen * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[,;:\-–—\s]+$/, '')}…`;
+}
+
 export function buildProFallbackDescription(
   pro: Pick<ProSummary, 'name' | 'eventCount'>,
   locale: ProSsgLocale,
@@ -489,7 +518,7 @@ export function buildProFallbackDescription(
     const label = n === 1 ? '1 event' : `${n} events`;
     return (
       curated?.taglineEn ||
-      curated?.bioEn?.slice(0, 155) ||
+      truncateAtWordBoundary(curated?.bioEn, 155) ||
       `Upcoming West Coast Swing workshops, intensives & festivals with ${pro.name} (${label}).`
     );
   }
@@ -497,7 +526,7 @@ export function buildProFallbackDescription(
     const label = n === 1 ? '1 Termin' : `${n} Termine`;
     return (
       curated?.taglineDe ||
-      curated?.bioDe?.slice(0, 155) ||
+      truncateAtWordBoundary(curated?.bioDe, 155) ||
       `Kommende West-Coast-Swing-Workshops, Intensives & Festivals mit ${pro.name} (${label}).`
     );
   }
@@ -505,7 +534,7 @@ export function buildProFallbackDescription(
     const label = n === 1 ? '1 événement' : `${n} événements`;
     return (
       translation?.tagline ||
-      translation?.bio?.slice(0, 155) ||
+      truncateAtWordBoundary(translation?.bio, 155) ||
       `Prochains workshops, intensives & festivals West Coast Swing avec ${pro.name} (${label}).`
     );
   }
@@ -519,7 +548,7 @@ export function buildProFallbackDescription(
         : 'wydarzeń';
   return (
     translation?.tagline ||
-    translation?.bio?.slice(0, 155) ||
+    truncateAtWordBoundary(translation?.bio, 155) ||
     `Nadchodzące warsztaty, intensives i festiwale West Coast Swing z ${pro.name} (${n} ${plUnit}).`
   );
 }
@@ -539,10 +568,10 @@ const PRO_INDEX_COPY: Record<
   }
 > = {
   de: {
-    title: 'Pro- & Trainer-Radar',
+    title: 'West Coast Swing Pros & Trainer',
     intro:
       'Entdecke kuratierte West-Coast-Swing-Pros, ihre Unterrichtsschwerpunkte, Teaching-Partner und alle kommenden Workshops, Intensives und WSDC-Festivals in Europa und weltweit.',
-    listHeading: 'Alle Pros & Trainer:innen (A–Z)',
+    listHeading: 'Alle West-Coast-Swing-Pros & Trainer:innen (A–Z)',
     backLabel: 'Startseite',
     homePath: '/de/',
     prosPath: '/de/pros/',
@@ -551,10 +580,10 @@ const PRO_INDEX_COPY: Record<
     prosBreadcrumb: 'Pros',
   },
   en: {
-    title: 'Pro & Teacher Radar',
+    title: 'West Coast Swing Pros & Teachers',
     intro:
       'Discover curated West Coast Swing pros, their teaching focus, teaching partners, and upcoming workshops, intensives, and WSDC festivals across Europe and worldwide.',
-    listHeading: 'All Pros & Teachers (A–Z)',
+    listHeading: 'All West Coast Swing Pros & Teachers (A–Z)',
     backLabel: 'Home',
     homePath: '/',
     prosPath: '/pros/',
@@ -563,10 +592,10 @@ const PRO_INDEX_COPY: Record<
     prosBreadcrumb: 'Pros',
   },
   fr: {
-    title: 'Radar Pros & Enseignants',
+    title: 'Pros & Enseignants West Coast Swing',
     intro:
       'Découvrez les profils West Coast Swing sélectionnés, leurs spécialités, partenaires d’enseignement et les prochains workshops, intensives et festivals WSDC en Europe et dans le monde.',
-    listHeading: 'Profils Pros en français (A–Z)',
+    listHeading: 'Pros & Enseignants West Coast Swing (A–Z)',
     backLabel: 'Accueil',
     homePath: '/fr/',
     prosPath: '/fr/pros/',
@@ -575,10 +604,10 @@ const PRO_INDEX_COPY: Record<
     prosBreadcrumb: 'Pros',
   },
   pl: {
-    title: 'Radar Pros i Instruktorów',
+    title: 'Instruktorzy i Pros West Coast Swing',
     intro:
       'Odkryj kuratorowane profile West Coast Swing, ich specjalizacje, partnerów nauczania oraz nadchodzące warsztaty, intensives i festiwale WSDC w Europie i na świecie.',
-    listHeading: 'Profile Pros po polsku (A–Z)',
+    listHeading: 'Instruktorzy i Pros West Coast Swing (A–Z)',
     backLabel: 'Strona główna',
     homePath: '/pl/',
     prosPath: '/pl/pros/',

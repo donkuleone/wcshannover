@@ -123,7 +123,8 @@ describe('proSsg', () => {
     expect(html).toContain('href="/pros/attila-kobori/"');
     // Teaching partner must not be repeated inside "Often on the same lineup"
     expect(html.match(/href="\/pros\/maina-vila-cobarsi\/"/g)?.length).toBe(1);
-    expect(html).toContain('<h2>Upcoming events</h2>');
+    expect(html).toContain('Next stop: Freiburg, 2027-08-04 – German Open 2027.');
+    expect(html).toContain('<h2>Upcoming West Coast Swing events with Joshua Schubert</h2>');
     expect(html).toContain('Paris Swing &lt;Classic&gt;');
     expect(html).not.toContain('~460 km');
     expect(html).not.toContain('~750 km');
@@ -236,6 +237,7 @@ describe('proSsg', () => {
     expect(person).toMatchObject({
       '@type': 'Person',
       name: 'Joshua Schubert',
+      jobTitle: 'WSDC All-Star – West Coast Swing Instructor & Pro',
       url: 'https://sugarpush.dance/de/pros/joshua-schubert/',
       knowsAbout: ['Connection', 'Musicality'],
       homeLocation: { '@type': 'Place', name: 'Freiburg, Deutschland' },
@@ -315,6 +317,18 @@ describe('proSsg', () => {
     expect(buildProFallbackDescription({ name: 'Johannes', eventCount: 1 }, 'de')).toContain('(1 Termin)');
     expect(buildProFallbackDescription({ name: 'Johannes', eventCount: 1 }, 'fr')).toContain('(1 événement)');
     expect(buildProFallbackDescription({ name: 'Johannes', eventCount: 1 }, 'pl')).toContain('(1 wydarzenie)');
+    const longBio =
+      'This West Coast Swing instructor teaches musicality, connection, improvisation, partner work, and dynamic rhythms at international festivals across Europe every single weekend.';
+    const truncated = buildProFallbackDescription({ name: 'Alex Test', eventCount: 2 }, 'en', {
+      bioEn: longBio,
+    });
+    expect(truncated.endsWith('…')).toBe(true);
+    expect(truncated.length).toBeLessThanOrEqual(156);
+    expect(truncated).not.toMatch(/ \S{1,2}…$/);
+    // Must not cut inside a word (character right after the cut before … in original must be space/punctuation)
+    const prefix = truncated.slice(0, -1);
+    expect(longBio.startsWith(prefix)).toBe(true);
+    expect(longBio[prefix.length]).toMatch(/[\s,]/);
   });
 
   it('builds /pros/ hub static directory HTML and CollectionPage/ItemList JSON-LD', () => {
@@ -330,6 +344,8 @@ describe('proSsg', () => {
       curatedProfiles: { 'joshua-schubert': SAMPLE_CURATED },
     });
 
+    expect(html).toContain('<h1>Pros &amp; Enseignants West Coast Swing</h1>');
+    expect(html).not.toContain('en français');
     expect(html.indexOf('Attila Kobori')).toBeLessThan(html.indexOf('Joshua Schubert'));
     expect(html).toContain('href="/fr/pros/attila-kobori/"');
     expect(html).toContain('href="/fr/pros/joshua-schubert/"');

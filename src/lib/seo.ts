@@ -716,7 +716,7 @@ export function buildSitemapXml(
 
   const routeMappings = getRouteMappings(brand.id);
   for (const route of routeMappings) {
-    if (route.key === 'stats') continue;
+    if (route.key === 'stats' || route.key === 'planer') continue;
     if (route.key === 'pros' && brand.id !== 'sugarpush') continue;
     if (route.key === 'worldMap' && brand.id !== 'sugarpush') continue;
     if (route.key === 'about' && brand.id !== 'sugarpush') continue;

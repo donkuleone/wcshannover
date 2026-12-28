@@ -418,7 +418,7 @@ export function AdminStats() {
             {copiedReport ? ta('Klartext-Bericht kopiert') : ta('Klartext-Bericht kopieren')}
           </button>
           <a
-            href="/planer/"
+            href="/events/"
             class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
           >
             {ta('Zum Event-Planer →')}

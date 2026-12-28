@@ -368,8 +368,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(htmlDe).toContain('data-umami-event-pro="nein"');
     expect(htmlDe).toContain('data-umami-event-titel="Swing Creation Hamburg 2027"');
     expect(htmlDe).toContain('data-umami-event="Event-Detailseite" data-umami-event-bereich="Verwandte Termine"');
-    expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="planer">Event-Planer</a>');
-    expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="events">Alle Events</a>');
+    expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="events">Alle Events &amp; Termine</a>');
     expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">Monatskalender</a>');
     expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte">Event-Karte</a>');
     expect(htmlDe).toContain('data-umami-event="Tool-Link (Footer)" data-umami-event-tool="wsdc">WSDC-Übersicht</a>');
@@ -504,7 +503,7 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
       '2026-12-15',
     );
     expect(xml).toContain('https://www.wcs-hannover.de/</loc>');
-    expect(xml).toContain('https://www.wcs-hannover.de/planer/</loc>');
+    expect(xml).not.toContain('https://www.wcs-hannover.de/planer/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/events/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/karte/</loc>');
     expect(xml).toContain('https://www.wcs-hannover.de/kalender/</loc>');

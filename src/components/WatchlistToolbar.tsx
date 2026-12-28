@@ -63,7 +63,7 @@ export function WatchlistToolbar({
   ownSavedIdSet,
   sharedLoading = false,
   sharedError = null,
-  sharePathname = '/planer/',
+  sharePathname = '/events/',
   shareView = 'timeline',
   plannerHref,
   onImportShared,

@@ -141,7 +141,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    for (const route of ['/planner/', '/de/planer/', '/wsdc/', '/de/wsdc/', '/bpm/']) {
+    for (const route of ['/events/', '/de/events/', '/wsdc/', '/de/wsdc/', '/bpm/']) {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveAttribute('data-brand', 'sugarpush');
       await expect(page.locator('[data-brand-logo="sugarpush"]').first()).toBeVisible();
@@ -188,10 +188,9 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     for (const relPath of [
       'de/karte/index.html',
       'de/kalender/index.html',
-      'de/planer/index.html',
+      'de/events/index.html',
       'calendar/index.html',
       'map/index.html',
-      'planner/index.html',
     ]) {
       const subHtml = fs.readFileSync(path.join(distDir, relPath), 'utf8');
       expect(subHtml, `Unexpected Hannover leak in ${relPath}`).not.toMatch(
@@ -390,7 +389,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await page.locator('[data-planner-wsdc="all"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
 
-    await page.goto('/planner/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/events/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-planner-regional="region"]').click();
     await page.locator('[data-planner-pro="continent"]').click();
     await page.locator('[data-planner-wsdc="continent"]').click();

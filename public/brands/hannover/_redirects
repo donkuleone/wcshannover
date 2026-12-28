@@ -1,3 +1,9 @@
+# Event-Planer consolidated into /events/ (28.12.2026)
+/planer /events/ 301
+/planer/ /events/ 301
+/en/planner /en/events/ 301
+/en/planner/ /en/events/ 301
+
 # Internal stats moved into the Cloudflare Access protected Admin dashboard
 /stats /admin/?tab=stats 301
 /stats/ /admin/?tab=stats 301

@@ -1530,20 +1530,10 @@ export function renderStaticEventDetailHtml(
   const related = pickRelatedEvents(ev, allEvents, options.context);
 
   const plannerDropdownItemsHtml = PLANNER_NAV_ITEMS.map((item) => {
-    const label =
-      isEn && item.key === 'planer'
-        ? t('footer.tool.planer', 'en')
-        : isEn && item.key === 'events'
-          ? t('footer.tool.events', 'en')
-          : isEn && item.key === 'kalender'
-            ? t('footer.tool.kalender', 'en')
-            : isEn && item.key === 'karte'
-              ? t('footer.tool.karte', 'en')
-              : isEn && item.key === 'wsdc'
-                ? t('footer.tool.wsdc', 'en')
-                : item.label;
+    const label = t(`nav.planner.${item.key}.label` as Parameters<typeof t>[0], locale);
+    const subtitle = t(`nav.planner.${item.key}.sub` as Parameters<typeof t>[0], locale);
     const href = getLocalizedRoute(item.key, locale);
-    return `${item.dividerBefore ? '<div class="nav-planner-divider"></div>' : ''}<a href="${escapeHtml(href)}" role="menuitem" class="nav-planner-item" data-umami-event="Navigation: Event-Planer" data-umami-event-ziel="${escapeHtml(item.key)}"><span class="nav-planner-item-label">${escapeHtml(label)}</span><span class="nav-planner-item-sub">${escapeHtml(item.subtitle)}</span></a>`;
+    return `${item.dividerBefore ? '<div class="nav-planner-divider"></div>' : ''}<a href="${escapeHtml(href)}" role="menuitem" class="nav-planner-item" data-umami-event="Navigation: Event-Planer" data-umami-event-ziel="${escapeHtml(item.key)}"><span class="nav-planner-item-label">${escapeHtml(label)}</span><span class="nav-planner-item-sub">${escapeHtml(subtitle)}</span></a>`;
   }).join('');
 
   const plannerDropdownHtml = `<div class="nav-planner-dropdown" id="nav-planner-dropdown"><button type="button" id="nav-planner-dropdown-btn" class="header-nav-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-planner-dropdown-menu"><span>${L.plannerLabel}</span><svg class="nav-chevron" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg></button><div id="nav-planner-dropdown-menu" class="nav-planner-menu" role="menu" aria-label="${L.plannerLabel}" hidden>${plannerDropdownItemsHtml}</div></div>`;
@@ -1574,18 +1564,7 @@ export function renderStaticEventDetailHtml(
 
   const mobilePlannerLinksHtml = PLANNER_NAV_ITEMS.map((item) => {
     const href = getLocalizedRoute(item.key, locale);
-    const label =
-      isEn && item.key === 'planer'
-        ? t('footer.tool.planer', 'en')
-        : isEn && item.key === 'events'
-          ? t('footer.tool.events', 'en')
-          : isEn && item.key === 'kalender'
-            ? t('footer.tool.kalender', 'en')
-            : isEn && item.key === 'karte'
-              ? t('footer.tool.karte', 'en')
-              : isEn && item.key === 'wsdc'
-                ? t('footer.tool.wsdc', 'en')
-                : item.label;
+    const label = t(`nav.planner.${item.key}.label` as Parameters<typeof t>[0], locale);
     return `<a href="${escapeHtml(href)}" class="mobile-planner-link" data-umami-event="Navigation: Event-Planer" data-umami-event-ziel="${escapeHtml(item.key)}">${escapeHtml(label)}</a>`;
   }).join('');
 
@@ -2268,8 +2247,7 @@ export function renderStaticEventDetailHtml(
       <div class="footer-tools-bar">
         <span>${L.footerToolsTitle}</span>
         <div class="footer-tools">
-          <a href="${escapeHtml(getLocalizedRoute('planer', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="planer">${escapeHtml(t('footer.tool.planer', locale))}</a>
-          <a href="${escapeHtml(getLocalizedRoute('events', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="events">${escapeHtml(t('footer.tool.events', locale))}</a>
+          <a href="${escapeHtml(getLocalizedRoute('events', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="events">${escapeHtml(t('nav.planner.events.label', locale))}</a>
           <a href="${escapeHtml(getLocalizedRoute('kalender', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="kalender">${escapeHtml(t('footer.tool.kalender', locale))}</a>
           <a href="${escapeHtml(getLocalizedRoute('karte', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="karte">${escapeHtml(t('footer.tool.karte', locale))}</a>
           <a href="${escapeHtml(getLocalizedRoute('wsdc', locale))}" data-umami-event="Tool-Link (Footer)" data-umami-event-tool="wsdc">${escapeHtml(t('footer.tool.wsdc', locale))}</a>

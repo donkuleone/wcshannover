@@ -13,7 +13,7 @@ export const FR_DICT: Record<string, string> = {
   'nav.planner.planer.label': 'Planificateur',
   'nav.planner.planer.sub': 'Frise annuelle & conflits de week-end',
   'nav.planner.events.label': 'Tous les événements',
-  'nav.planner.events.sub': 'Liste filtrable (Local, Pro & WSDC)',
+  'nav.planner.events.sub': 'Frise annuelle, filtres et conflits de week-end',
   'nav.planner.kalender.label': 'Calendrier mensuel',
   'nav.planner.kalender.sub': 'Grille mensuelle & export calendrier',
   'nav.planner.karte.label': 'Carte des événements',

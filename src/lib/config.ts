@@ -73,16 +73,9 @@ export const NAV_ITEMS = ALL_NAV_ITEMS;
 
 export const PLANNER_NAV_ITEMS = [
   {
-    key: 'planer',
-    label: 'Event-Planer',
-    subtitle: 'Jahres-Timeline & Überschneidungs-Check',
-    href: '/planer/',
-    dividerBefore: false,
-  },
-  {
     key: 'events',
     label: 'Alle Events & Termine',
-    subtitle: 'Filterbare Liste (Regional, Pro & WSDC)',
+    subtitle: 'Jahres-Timeline, Filter & Überschneidungs-Check',
     href: '/events/',
     dividerBefore: false,
   },
@@ -128,8 +121,7 @@ export const PLANNER_NAV_ITEMS = [
 ] as const;
 
 const ALL_TOOL_FOOTER_LINKS = [
-  { key: 'planer', label: 'Event-Planer', href: '/planer/' },
-  { key: 'events', label: 'Alle Events', href: '/events/' },
+  { key: 'events', label: 'Alle Events & Termine', href: '/events/' },
   { key: 'kalender', label: 'Monatskalender', href: '/kalender/' },
   { key: 'karte', label: 'Event-Karte', href: '/karte/' },
   { key: 'wsdc', label: 'WSDC-Übersicht', href: '/wsdc/' },

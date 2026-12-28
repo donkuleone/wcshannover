@@ -201,8 +201,7 @@ function buildStaticRegionalHtmlSnapshot(
     <section id="funktionen">
       <h2>Planning &amp; Tools for West Coast Swing</h2>
       <ul>
-        <li><a href="/planner/">West Coast Swing Event Planner</a> – Annual timeline with overlap check, list, monthly calendar and interactive map in one tool.</li>
-        <li><a href="/events/">All West Coast Swing Events &amp; Dates</a> – Filterable list of socials, classes, workshops, pro events and WSDC festivals.</li>
+        <li><a href="/events/">All West Coast Swing Events &amp; Dates</a> – Annual timeline with filters, overlap check, monthly calendar and interactive map in one tool.</li>
         <li><a href="/calendar/">Monthly Calendar &amp; Schedule</a> – All dates in a monthly grid with daily details and export for Apple &amp; Google Calendar.</li>
         <li><a href="/map/">Interactive Event Map &amp; Search</a> – Socials, workshops, pro events and WSDC festivals on the map with directions.</li>
         <li><a href="/wsdc/">WSDC &amp; Pro Event Annual Overview</a> – WSDC festivals and pro workshops grouped by month with overlap check.</li>
@@ -287,8 +286,7 @@ ${itemsHtml}
     <section id="funktionen">
       <h2>Planung &amp; Werkzeuge für West Coast Swing</h2>
       <ul>
-        <li><a href="/planer/">West Coast Swing Event-Planer</a> – Jahres-Timeline mit Überschneidungs-Check, Liste, Monatskalender und Event-Karte in einem Werkzeug.</li>
-        <li><a href="/events/">Alle West Coast Swing Events &amp; Termine</a> – Filterbare Liste aller Partys, Kurse, Workshops, Pro-Events und WSDC-Festivals.</li>
+        <li><a href="/events/">Alle West Coast Swing Events &amp; Termine</a> – Jahres-Timeline mit Filtern, Überschneidungs-Check, Monatskalender und Event-Karte in einem Werkzeug.</li>
         <li><a href="/kalender/">Monatskalender &amp; Terminplanung</a> – Alle Termine im Monatsraster mit Tagesdetails und Export für Apple &amp; Google Kalender.</li>
         <li><a href="/karte/">Interaktive Event-Karte &amp; Umkreisplanung</a> – Partys, Kurse, Workshops und WSDC-Festivals nach Entfernung ab Hannover mit Routenplanung.</li>
         <li><a href="/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – Alle WSDC-Festivals in Deutschland, DACH &amp; Europa sowie Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
@@ -354,7 +352,7 @@ function buildStaticWsdcTimelineHtmlSnapshot(
       <p>All upcoming WSDC Registry events in Germany, Austria and Switzerland plus curated West Coast Swing pro workshops grouped by month.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/' : '/en/'}">Home</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/planner/' : '/en/planner/'}">Event Planner</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/events/' : '/en/events/'}">All Events</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/calendar/' : '/en/calendar/'}">Monthly Calendar</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/map/' : '/en/map/'}">Event Map</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/bpm/' : '/en/bpm/'}">BPM Counter</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Scene &amp; Network (DE)</a>' : ''}</p></footer>
+    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/' : '/en/'}">Home</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/events/' : '/en/events/'}">All Events &amp; Dates</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/calendar/' : '/en/calendar/'}">Monthly Calendar</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/map/' : '/en/map/'}">Event Map</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/bpm/' : '/en/bpm/'}">BPM Counter</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Scene &amp; Network (DE)</a>' : ''}</p></footer>
   </main>`;
   }
 
@@ -364,7 +362,7 @@ ${sectionsHtml}${countryRowHtml}
       <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/' : '/'}">Zur Startseite</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/planer/' : '/planer/'}">Event-Planer</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/events/' : '/events/'}">Alle Events</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/kalender/' : '/kalender/'}">Monatskalender</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/karte/' : '/karte/'}">Event-Karte</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/bpm/' : '/bpm/'}">BPM-Zähler</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Szene &amp; Netzwerk</a>' : ''}</p></footer>
+    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/' : '/'}">Zur Startseite</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/events/' : '/events/'}">Alle Events &amp; Termine</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/kalender/' : '/kalender/'}">Monatskalender</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/karte/' : '/karte/'}">Event-Karte</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/bpm/' : '/bpm/'}">BPM-Zähler</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Szene &amp; Netzwerk</a>' : ''}</p></footer>
   </main>`;
 }
 
@@ -744,8 +742,6 @@ function applyBrandHtmlTransform(): Plugin {
       const coreRouteByFile: Array<{ file: string; key: keyof typeof SUGARPUSH_MULTILANG_ROUTE_SLUGS }> = [
         { file: path.resolve(process.cwd(), 'index.html'), key: 'home' },
         { file: path.resolve(process.cwd(), 'en/index.html'), key: 'home' },
-        { file: path.resolve(process.cwd(), 'planer/index.html'), key: 'planer' },
-        { file: path.resolve(process.cwd(), 'en/planner/index.html'), key: 'planer' },
         { file: path.resolve(process.cwd(), 'events/index.html'), key: 'events' },
         { file: path.resolve(process.cwd(), 'en/events/index.html'), key: 'events' },
         { file: path.resolve(process.cwd(), 'kalender/index.html'), key: 'kalender' },
@@ -976,12 +972,6 @@ function applyBrandHtmlTransform(): Plugin {
 function relocateSugarPushLocaleRoutes(outDir: string): void {
   const moves: Array<{ deFrom: string; deTo: string; enFrom: string; enTo: string }> = [
     { deFrom: 'index.html', deTo: 'de/index.html', enFrom: 'en/index.html', enTo: 'index.html' },
-    {
-      deFrom: 'planer/index.html',
-      deTo: 'de/planer/index.html',
-      enFrom: 'en/planner/index.html',
-      enTo: 'planner/index.html',
-    },
     {
       deFrom: 'events/index.html',
       deTo: 'de/events/index.html',
@@ -2493,7 +2483,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(process.cwd(), 'index.html'),
-        planer: path.resolve(process.cwd(), 'planer/index.html'),
         events: path.resolve(process.cwd(), 'events/index.html'),
         bpm: path.resolve(process.cwd(), 'bpm/index.html'),
         melden: path.resolve(process.cwd(), 'melden/index.html'),
@@ -2512,7 +2501,6 @@ export default defineConfig({
         admin: path.resolve(process.cwd(), 'admin/index.html'),
         landingDigest: path.resolve(process.cwd(), 'src/landing-digest-main.tsx'),
         enMain: path.resolve(process.cwd(), 'en/index.html'),
-        enPlaner: path.resolve(process.cwd(), 'en/planner/index.html'),
         enEvents: path.resolve(process.cwd(), 'en/events/index.html'),
         enBpm: path.resolve(process.cwd(), 'en/bpm/index.html'),
         enSubmit: path.resolve(process.cwd(), 'en/submit/index.html'),

@@ -50,8 +50,8 @@ export function getDefaultLocale(brandId: BrandId = ACTIVE_BRAND.id): Locale {
  */
 const ROUTE_MAPPINGS_HANNOVER: readonly RouteMapping[] = [
   { key: 'home', de: '/', en: '/en/', changefreq: 'daily', priority: '1.0' },
-  { key: 'planer', de: '/planer/', en: '/en/planner/', changefreq: 'daily', priority: '0.95' },
-  { key: 'events', de: '/events/', en: '/en/events/', changefreq: 'daily', priority: '0.9' },
+  { key: 'events', de: '/events/', en: '/en/events/', changefreq: 'daily', priority: '0.95' },
+  { key: 'planer', de: '/events/', en: '/en/events/', changefreq: 'daily', priority: '0.95' },
   { key: 'kalender', de: '/kalender/', en: '/en/calendar/', changefreq: 'daily', priority: '0.9' },
   { key: 'karte', de: '/karte/', en: '/en/map/', changefreq: 'daily', priority: '0.9' },
   { key: 'wsdc', de: '/wsdc/', en: '/en/wsdc/', changefreq: 'daily', priority: '0.9' },
@@ -66,8 +66,8 @@ const ROUTE_MAPPINGS_HANNOVER: readonly RouteMapping[] = [
 
 const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'home', de: '/de/', en: '/', changefreq: 'daily', priority: '1.0' },
-  { key: 'planer', de: '/de/planer/', en: '/planner/', changefreq: 'daily', priority: '0.95' },
-  { key: 'events', de: '/de/events/', en: '/events/', changefreq: 'daily', priority: '0.9' },
+  { key: 'events', de: '/de/events/', en: '/events/', changefreq: 'daily', priority: '0.95' },
+  { key: 'planer', de: '/de/events/', en: '/events/', changefreq: 'daily', priority: '0.95' },
   { key: 'kalender', de: '/de/kalender/', en: '/calendar/', changefreq: 'daily', priority: '0.9' },
   { key: 'karte', de: '/de/karte/', en: '/map/', changefreq: 'daily', priority: '0.9' },
   { key: 'wsdc', de: '/de/wsdc/', en: '/wsdc/', changefreq: 'daily', priority: '0.9' },
@@ -670,7 +670,7 @@ const DE_DICT = {
   'nav.planner.planer.label': 'Event-Planer',
   'nav.planner.planer.sub': 'Jahres-Timeline & Überschneidungs-Check',
   'nav.planner.events.label': 'Alle Events & Termine',
-  'nav.planner.events.sub': 'Filterbare Liste (Regional, Pro & WSDC)',
+  'nav.planner.events.sub': 'Jahres-Timeline, Filter & Überschneidungs-Check',
   'nav.planner.kalender.label': 'Monatskalender',
   'nav.planner.kalender.sub': 'Großes Monatsraster & Kalender-Export',
   'nav.planner.karte.label': 'Event-Karte',
@@ -1222,7 +1222,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'nav.planner.planer.label': 'Event Planner',
   'nav.planner.planer.sub': 'Year timeline & weekend conflict check',
   'nav.planner.events.label': 'All Events & Dates',
-  'nav.planner.events.sub': 'Filterable list (Local, Pro & WSDC)',
+  'nav.planner.events.sub': 'Year timeline, filters & conflict check',
   'nav.planner.kalender.label': 'Month Calendar',
   'nav.planner.kalender.sub': 'Monthly grid & calendar export',
   'nav.planner.karte.label': 'Event Map',
@@ -1911,7 +1911,6 @@ export const SUGARPUSH_MULTILANG_ROUTE_SLUGS: Partial<
   Record<RouteKey, { fr: string; pl: string }>
 > = {
   home: { fr: '/fr/', pl: '/pl/' },
-  planer: { fr: '/fr/planificateur/', pl: '/pl/planer/' },
   events: { fr: '/fr/evenements/', pl: '/pl/wydarzenia/' },
   kalender: { fr: '/fr/calendrier/', pl: '/pl/kalendarz/' },
   karte: { fr: '/fr/carte/', pl: '/pl/mapa/' },

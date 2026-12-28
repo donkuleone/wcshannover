@@ -1,3 +1,17 @@
+# Event-Planer consolidated into /events/ across all locales (28.12.2026)
+/planner /events/ 301
+/planner/ /events/ 301
+/en/planner /events/ 301
+/en/planner/ /events/ 301
+/planer /de/events/ 301
+/planer/ /de/events/ 301
+/de/planer /de/events/ 301
+/de/planer/ /de/events/ 301
+/fr/planificateur /fr/evenements/ 301
+/fr/planificateur/ /fr/evenements/ 301
+/pl/planer /pl/wydarzenia/ 301
+/pl/planer/ /pl/wydarzenia/ 301
+
 # Legacy /en/ URLs redirect permanently to the English root routes on sugarpush.dance
 /en / 301
 /en/ / 301

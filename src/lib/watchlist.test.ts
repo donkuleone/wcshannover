@@ -127,36 +127,36 @@ describe('watchlist helpers', () => {
     expect(
       buildWatchlistShortShareUrl('a2b3c4d5', {
         origin: 'https://www.wcs-hannover.de',
-        pathname: '/planer/',
+        pathname: '/events/',
         view: 'timeline',
       }),
-    ).toBe('https://www.wcs-hannover.de/planer/?s=a2b3c4d5');
+    ).toBe('https://www.wcs-hannover.de/events/?s=a2b3c4d5');
 
     expect(
       buildWatchlistShortShareUrl('a2b3c4d5', {
         origin: 'https://sugarpush.dance',
-        pathname: '/planer/',
+        pathname: '/events/',
         view: 'calendar',
       }),
-    ).toBe('https://sugarpush.dance/planer/?view=calendar&s=a2b3c4d5');
+    ).toBe('https://sugarpush.dance/events/?view=calendar&s=a2b3c4d5');
   });
 
-  it('builds clean shareable URLs for /planer/', () => {
+  it('builds clean shareable URLs for /events/', () => {
     expect(
       buildWatchlistShareUrl(['ev-wsdc-budafest-jan27', 'ev-hh-party'], {
         origin: 'https://www.wcs-hannover.de',
-        pathname: '/planer/',
+        pathname: '/events/',
         view: 'timeline',
       }),
-    ).toBe('https://www.wcs-hannover.de/planer/?saved=ev-wsdc-budafest-jan27%2Cev-hh-party');
+    ).toBe('https://www.wcs-hannover.de/events/?saved=ev-wsdc-budafest-jan27%2Cev-hh-party');
 
     expect(
       buildWatchlistShareUrl(['ev-1'], {
         origin: 'https://www.wcs-hannover.de',
-        pathname: '/planer/',
+        pathname: '/events/',
         view: 'map',
       }),
-    ).toBe('https://www.wcs-hannover.de/planer/?view=map&saved=ev-1');
+    ).toBe('https://www.wcs-hannover.de/events/?view=map&saved=ev-1');
   });
 
   it('resolves active events in canonical order and counts expired IDs', () => {

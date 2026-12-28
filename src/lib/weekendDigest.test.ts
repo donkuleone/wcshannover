@@ -280,17 +280,17 @@ describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
     const deUrl = buildDigestFooterUrl(HANNOVER_BRAND_CONFIG, 'de', {
       savedIds: ['ev-1', 'ev-2'],
     });
-    expect(deUrl).toBe('https://www.wcs-hannover.de/planer/?saved=ev-1,ev-2');
+    expect(deUrl).toBe('https://www.wcs-hannover.de/events/?saved=ev-1,ev-2');
 
     const enUrl = buildDigestFooterUrl(SUGARPUSH_BRAND_CONFIG, 'en', {
       savedIds: ['ev-1', 'ev-2'],
     });
-    expect(enUrl).toBe('https://sugarpush.dance/planer/?saved=ev-1,ev-2');
+    expect(enUrl).toBe('https://sugarpush.dance/events/?saved=ev-1,ev-2');
 
     const deSugarUrl = buildDigestFooterUrl(SUGARPUSH_BRAND_CONFIG, 'de', {
       savedIds: ['ev-1'],
     });
-    expect(deSugarUrl).toBe('https://sugarpush.dance/de/planer/?saved=ev-1');
+    expect(deSugarUrl).toBe('https://sugarpush.dance/de/events/?saved=ev-1');
 
     const withMissingHome = buildDigestFooterUrl(HANNOVER_BRAND_CONFIG, 'de', {
       city: 'all',

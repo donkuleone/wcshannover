@@ -73,8 +73,8 @@ describe('i18n core & route mapping', () => {
   });
 
   it('maps localized routes bidirectionally with localized English slugs', () => {
-    expect(getLocalizedRoute('planer', 'de')).toBe('/planer/');
-    expect(getLocalizedRoute('planer', 'en')).toBe('/en/planner/');
+    expect(getLocalizedRoute('planer', 'de')).toBe('/events/');
+    expect(getLocalizedRoute('planer', 'en')).toBe('/en/events/');
     expect(getLocalizedRoute('karte', 'en')).toBe('/en/map/');
     expect(getLocalizedRoute('kalender', 'en')).toBe('/en/calendar/');
     expect(getLocalizedRoute('wsdc', 'en')).toBe('/en/wsdc/');
@@ -82,8 +82,8 @@ describe('i18n core & route mapping', () => {
     expect(getLocalizedRoute('netzwerk', 'en')).toBe('/en/network/');
     expect(getLocalizedRoute('veranstalter', 'en')).toBe('/veranstalter/');
 
-    expect(getAlternateLocalePath('/planer/', 'en', '?wsdc=eu')).toBe('/en/planner/?wsdc=eu');
-    expect(getAlternateLocalePath('/en/planner/', 'de', '?wsdc=eu')).toBe('/planer/?wsdc=eu');
+    expect(getAlternateLocalePath('/events/', 'en', '?wsdc=eu')).toBe('/en/events/?wsdc=eu');
+    expect(getAlternateLocalePath('/en/events/', 'de', '?wsdc=eu')).toBe('/events/?wsdc=eu');
     expect(getAlternateLocalePath('/karte/', 'en')).toBe('/en/map/');
     expect(getAlternateLocalePath('/en/map/', 'de')).toBe('/karte/');
     expect(getAlternateLocalePath('/kalender/', 'en')).toBe('/en/calendar/');
@@ -199,18 +199,18 @@ describe('i18n core & route mapping', () => {
       getAlternateLocalePath('/pros/emeline-rochefeuille/', 'de', '', '', 'sugarpush'),
     ).toBe('/de/pros/emeline-rochefeuille/');
     expect(getLocalizedRoute('home', 'de', 'sugarpush')).toBe('/de/');
-    expect(getLocalizedRoute('planer', 'en', 'sugarpush')).toBe('/planner/');
-    expect(getLocalizedRoute('planer', 'de', 'sugarpush')).toBe('/de/planer/');
+    expect(getLocalizedRoute('planer', 'en', 'sugarpush')).toBe('/events/');
+    expect(getLocalizedRoute('planer', 'de', 'sugarpush')).toBe('/de/events/');
 
     expect(getAlternateLocalePath('/', 'de', '?q=berlin', '#veranstaltungen', 'sugarpush')).toBe(
       '/de/?q=berlin#veranstaltungen',
     );
-    expect(getAlternateLocalePath('/de/planer/', 'en', '?wsdc=eu', '', 'sugarpush')).toBe(
-      '/planner/?wsdc=eu',
+    expect(getAlternateLocalePath('/de/events/', 'en', '?wsdc=eu', '', 'sugarpush')).toBe(
+      '/events/?wsdc=eu',
     );
 
     expect(hasAlternateLocaleRoute('/', 'sugarpush')).toBe(true);
-    expect(hasAlternateLocaleRoute('/de/planer/', 'sugarpush')).toBe(true);
+    expect(hasAlternateLocaleRoute('/de/events/', 'sugarpush')).toBe(true);
     expect(hasAlternateLocaleRoute('/events/2027-03-19-test/', 'sugarpush')).toBe(true);
     expect(hasAlternateLocaleRoute('/de/events/2027-03-19-test/', 'sugarpush')).toBe(true);
     expect(getLocaleFromPath('/events/2027-03-19-test/', 'sugarpush')).toBe('en');

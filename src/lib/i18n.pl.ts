@@ -13,7 +13,7 @@ export const PL_DICT: Record<string, string> = {
   'nav.planner.planer.label': 'Planer',
   'nav.planner.planer.sub': 'Oś czasu i sprawdzanie kolizji weekendów',
   'nav.planner.events.label': 'Wszystkie wydarzenia',
-  'nav.planner.events.sub': 'Filtrowalna lista (Lokalne, Pro i WSDC)',
+  'nav.planner.events.sub': 'Oś czasu, filtry i sprawdzanie kolizji',
   'nav.planner.kalender.label': 'Kalendarz miesięczny',
   'nav.planner.kalender.sub': 'Widok miesiąca i eksport do kalendarza',
   'nav.planner.karte.label': 'Mapa wydarzeń',

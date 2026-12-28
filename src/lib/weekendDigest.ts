@@ -424,13 +424,13 @@ export function buildDigestFooterUrl(
     const plannerPath =
       brand.id === 'sugarpush'
         ? locale === 'de'
-          ? '/de/planer/'
+          ? '/de/events/'
           : locale === 'fr'
-            ? '/fr/planificateur/'
+            ? '/fr/evenements/'
             : locale === 'pl'
-              ? '/pl/planer/'
-              : '/planer/'
-        : '/planer/';
+              ? '/pl/wydarzenia/'
+              : '/events/'
+        : '/events/';
     const uniqueIds = Array.from(
       new Set(options.savedIds.map((id) => id.trim()).filter(Boolean)),
     ).slice(0, 120);

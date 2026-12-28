@@ -33,7 +33,6 @@ export interface HreflangAlternate {
 
 export const EXTRA_SEO_CORE_ROUTES: readonly RouteKey[] = [
   'home',
-  'planer',
   'events',
   'kalender',
   'karte',
@@ -251,7 +250,6 @@ function renderShell(params: {
     .join('\n  ');
 
   const navItems = [
-    { href: slugs.planer![params.locale], label: dict['nav.planner'] },
     { href: slugs.events![params.locale], label: dict['nav.allEvents'] },
     { href: slugs.kalender![params.locale], label: dict['nav.calendar'] },
     { href: slugs.karte![params.locale], label: dict['nav.map'] },

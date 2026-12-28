@@ -23,7 +23,6 @@ const origin = isSugarPush ? 'https://sugarpush.dance' : 'https://www.wcs-hannov
 
 const CORE_ROUTES_EN_TO_LOCAL = {
   '/': { fr: '/fr/', pl: '/pl/' },
-  '/planner/': { fr: '/fr/planificateur/', pl: '/pl/planer/' },
   '/events/': { fr: '/fr/evenements/', pl: '/pl/wydarzenia/' },
   '/calendar/': { fr: '/fr/calendrier/', pl: '/pl/kalendarz/' },
   '/map/': { fr: '/fr/carte/', pl: '/pl/mapa/' },

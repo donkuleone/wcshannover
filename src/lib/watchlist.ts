@@ -180,9 +180,9 @@ export function buildWatchlistShortShareUrl(
       ? window.location.origin
       : SITE_CONFIG.canonicalUrl)
   ).replace(/\/$/, '');
-  const pathname = options?.pathname || '/planer/';
+  const pathname = options?.pathname || '/events/';
   const params = new URLSearchParams();
-  if (options?.view && !(pathname === '/planer/' && options.view === 'timeline')) {
+  if (options?.view && !(pathname === '/events/' && options.view === 'timeline')) {
     params.set('view', options.view);
   }
   params.set('s', code.trim());
@@ -250,9 +250,9 @@ export function buildWatchlistShareUrl(
       ? window.location.origin
       : SITE_CONFIG.canonicalUrl)
   ).replace(/\/$/, '');
-  const pathname = options?.pathname || '/planer/';
+  const pathname = options?.pathname || '/events/';
   const params = new URLSearchParams();
-  if (options?.view && !(pathname === '/planer/' && options.view === 'timeline')) {
+  if (options?.view && !(pathname === '/events/' && options.view === 'timeline')) {
     params.set('view', options.view);
   }
   if (normalized.length > 0) {

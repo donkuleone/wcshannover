@@ -456,8 +456,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // 1. Feature-Showcase, Kontext-Links, Header-Dropdown & Footer-Tool-Links auf der Startseite
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#open-organizers-link')).toHaveAttribute('href', '/veranstalter/');
-    await expect(page.locator('#feature-showcase a[href="/planer/"]')).toBeVisible();
-    await expect(page.locator('#feature-showcase a[href="/planer/"]')).toContainText('Event-Planer');
+    await expect(page.locator('#feature-showcase a[href="/events/"]')).toBeVisible();
+    await expect(page.locator('#feature-showcase a[href="/events/"]')).toContainText('Event-Planer');
     await expect(page.locator('#feature-showcase a[href="/karte/"]')).toHaveCount(0);
     await expect(page.locator('#feature-showcase a[href="/wsdc/"]')).toHaveCount(0);
     await expect(page.locator('#feature-showcase a[href="/veranstalter/"]')).toBeVisible();
@@ -466,7 +466,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // Kontext-Links direkt an den Startseiten-Widgets
     await expect(page.locator('#calendar-fullpage-link')).toHaveAttribute('href', /^\/kalender\//);
     await expect(page.locator('#map-fullpage-link')).toHaveAttribute('href', /^\/karte\//);
-    await expect(page.locator('#timeline-fullpage-link')).toHaveAttribute('href', /^\/planer\//);
+    await expect(page.locator('#timeline-fullpage-link')).toHaveAttribute('href', /^\/events\//);
 
     // Header Event-Planer Dropdown & exakte Reihenfolge (Desktop >= xl)
     if (await page.locator('#nav-planner-dropdown-btn').isVisible()) {
@@ -484,7 +484,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await page.locator('#nav-planner-dropdown-btn').click();
       const dropdown = page.locator('#nav-planner-dropdown-menu');
       await expect(dropdown).toBeVisible();
-      for (const href of ['/planer/', '/events/', '/kalender/', '/karte/', '/wsdc/']) {
+      await expect(dropdown.locator('a[href="/planer/"]')).toHaveCount(0);
+      for (const href of ['/events/', '/kalender/', '/karte/', '/wsdc/']) {
         await expect(dropdown.locator(`a[href="${href}"]`)).toBeVisible();
       }
       // Der Escape-Listener wird in Preact per useEffect erst nach dem Rendern registriert
@@ -496,8 +497,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }
 
     // Vollständige Footer-Tool-Zeile
-    await expect(page.locator('#footer-tools-links a[href="/planer/"]')).toContainText('Event-Planer');
-    await expect(page.locator('#footer-tools-links a[href="/events/"]')).toContainText('Alle Events');
+    await expect(page.locator('#footer-tools-links a[href="/planer/"]')).toHaveCount(0);
+    await expect(page.locator('#footer-tools-links a[href="/events/"]')).toContainText('Alle Events & Termine');
     await expect(page.locator('#footer-tools-links a[href="/kalender/"]')).toContainText('Monatskalender');
     await expect(page.locator('#footer-tools-links a[href="/karte/"]')).toContainText('Event-Karte');
     await expect(page.locator('#footer-tools-links a[href="/wsdc/"]')).toContainText('WSDC-Übersicht');
@@ -560,11 +561,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(mapOverflow.scrollWidth).toBeLessThanOrEqual(mapOverflow.innerWidth);
 
-    // 4a. Event-Planer (/planer/) startet direkt in der Jahres-Timeline
-    await page.goto('/planer/?city=all', { waitUntil: 'domcontentloaded' });
+    // 4a. Event-Planer (/events/) startet direkt in der Jahres-Timeline
+    await page.goto('/events/?city=all', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://www.wcs-hannover.de/planer/',
+      'https://www.wcs-hannover.de/events/',
     );
     await expect(page.locator('h1')).toContainText('Event-Planer');
     await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
@@ -885,7 +886,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await page.locator('#nav-planner-dropdown-btn').click();
       const dropdown = page.locator('#nav-planner-dropdown-menu');
       await expect(dropdown).toBeVisible();
-      for (const plannerHref of ['/planer/', '/events/', '/kalender/', '/karte/', '/wsdc/']) {
+      await expect(dropdown.locator('a[href="/planer/"]')).toHaveCount(0);
+      for (const plannerHref of ['/events/', '/kalender/', '/karte/', '/wsdc/']) {
         await expect(dropdown.locator(`a[href="${plannerHref}"]`)).toBeVisible();
       }
       await page.keyboard.press('Escape');
@@ -894,7 +896,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await page.locator('#mobile-menu-btn').click();
       const mobileMenu = page.locator('#mobile-menu');
       await expect(mobileMenu).toBeVisible();
-      for (const plannerHref of ['/planer/', '/events/', '/kalender/', '/karte/', '/wsdc/']) {
+      await expect(mobileMenu.locator('a[href="/planer/"]')).toHaveCount(0);
+      for (const plannerHref of ['/events/', '/kalender/', '/karte/', '/wsdc/']) {
         await expect(mobileMenu.locator(`a[href="${plannerHref}"]`)).toBeVisible();
       }
       await page.keyboard.press('Escape');
@@ -1573,7 +1576,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(detailHref).toBeTruthy();
 
     // 2. Eigenständige Unterseiten (/planer/, /events/, /karte/, /kalender/, /wsdc/, /veranstalter/, /bpm/): identisches Header-Logo wie auf index.html + identischer Theme-Umschalter
-    for (const path of ['/planer/', '/events/', '/karte/', '/kalender/', '/wsdc/', '/veranstalter/', '/bpm/']) {
+    for (const path of ['/events/', '/karte/', '/kalender/', '/wsdc/', '/veranstalter/', '/bpm/']) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const subLogo = page.locator('header [data-logo-variant="header"]');
       await expect(subLogo).toBeVisible();
@@ -2068,8 +2071,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     }));
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
 
-    // Sprachumschalter auf /planer/?wsdc=dach wechselt auf /en/planner/?wsdc=dach und zurück
-    await page.goto('/planer/?wsdc=dach', { waitUntil: 'domcontentloaded' });
+    // Sprachumschalter auf /events/?wsdc=dach wechselt auf /en/events/?wsdc=dach und zurück
+    await page.goto('/events/?wsdc=dach', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     if (isMobile) {
       await page.locator('#mobile-menu-btn').click();
@@ -2077,7 +2080,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     } else {
       await page.locator('#lang-switcher a[hreflang="en"]').click();
     }
-    await expect(page).toHaveURL(/\/en\/planner\/\?wsdc=dach$/);
+    await expect(page).toHaveURL(/\/en\/events\/\?wsdc=dach$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toContainText('Event Planner');
 

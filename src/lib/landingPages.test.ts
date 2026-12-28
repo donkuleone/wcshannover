@@ -109,7 +109,7 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(htmlEn).toContain('WSDC Events in France');
     expect(htmlEn).toContain('Open France WSDC list →');
     expect(htmlEn).toContain('href="/wsdc/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
-    expect(htmlEn).toContain('href="/planner/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
+    expect(htmlEn).toContain('href="/events/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
     expect(htmlEn).toContain('href="/calendar/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
     expect(htmlEn).toContain('href="/map/?reg=off&amp;pro=off&amp;wsdc=all&amp;country=FR" rel="nofollow"');
     expect(htmlEn).not.toContain('Hannover');

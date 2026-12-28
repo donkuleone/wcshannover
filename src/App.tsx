@@ -605,7 +605,7 @@ export function App() {
                 }
               : undefined
           }
-          onShowLocalEvents={(cityLabel, radiusKm) => {
+          onShowLocalEvents={(cityLabel) => {
             const targetKey = normalizeKey(cityLabel || '');
             const options = getPlannerHomeCityOptions(events);
             const matched = targetKey ? options.find((opt) => opt.key === targetKey) : undefined;
@@ -619,10 +619,10 @@ export function App() {
               homeCity: matched ? matched.key : filterState.homeCity,
               country: 'all',
               city: 'all',
-              regionalScope: 'all',
-              proScope: 'all',
-              wsdcScope: 'all',
-              maxRadius: radiusKm ?? 200,
+              regionalScope: 'local',
+              proScope: 'region',
+              wsdcScope: 'region',
+              maxRadius: null,
             });
           }}
         />

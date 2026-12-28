@@ -74,7 +74,11 @@ export interface PlannerFilterState {
    * Bleibt vorerst für bestehende Deep-Links/Legacy-Ansichten kompatibel.
    */
   city: string;
-  /** Globaler Umkreisfilter über den gesamten Ergebnissatz ab gewähltem Standort (km oder null). */
+  /**
+   * @deprecated Altlast (unsichtbarer globaler Umkreisfilter ohne eigenes UI-Control in `PlannerFilterBar`).
+   * In neuem Code nicht mehr setzen – stattdessen `homeCity` + `regionalScope`/`proScope`/`wsdcScope` verwenden.
+   * Bleibt vorerst für bestehende Deep-Links (`?radius=`) kompatibel.
+   */
   maxRadius: number | null;
   /** Veranstalter-Filter ('all' oder exakter Name). */
   club: string;

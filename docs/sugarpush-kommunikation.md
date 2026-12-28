@@ -16,6 +16,7 @@
   * *„Not just the Finals. The Whole Scene.“* (DE: *„Nicht nur das Finale – die ganze Szene.“*)
   * *„Keep the Floor Alive.“* (DE: *„Die Tanzfläche lebendig halten.“*)
 * **Leitbild-Kernpfeiler:** werbefrei, ohne Lock-in/Account-Zwang, nicht-kommerziell mit transparentem Finanzierungskonzept (bewusst inklusiv für die ganze Szene – ohne Abgrenzung gegen Pros)
+* **★ Offizieller Mantra-Clip & Inspirations-Herzstück (beide Brands, 28.12.2026):** Video **#14 (*Das Schweizer Taschenmesser für West Coast Swing*, [`docs/video-skripte.md`](./video-skripte.md) / `scripts/video/swiss-army-knife/`)** — transportiert das Motto und die Haltung von **`sugarpush.dance`** wie auch **`wcs-hannover.de`** (holistischer Blick, hohe Sorgfalt ohne Hektik/Werbung, *„Every floor matters“*) und dient als kreativer Nordstern für alle künftigen Videos.
 
 > **Backlog & Roadmap-Referenz:** Die zugehörigen Go-Live-Bedingungen (Gates) und technischen Details stehen in [`docs/sugarpush-roadmap.md`](./sugarpush-roadmap.md) (eingearbeitet aus der [To-Do-Liste (Google Doc)](https://docs.google.com/document/d/1GChpdixvSAYd9ucLT-07XLqvfUPKLZDDveQHK2a3Lp8/edit)) sowie im Repo unter [`docs/backlog.md`](./backlog.md), [`docs/sugarpush-vision.md`](./sugarpush-vision.md) und [`docs/video-skripte.md`](./video-skripte.md).
 

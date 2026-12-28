@@ -20,10 +20,11 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * **Brand-Trennung (Stand 21.12.2026):** Aktuelle Feature-Videos laufen **rein für `wcs-hannover.de`** (DE gesprochen + englische Untertitel `.en.vtt`). **`sugarpush.dance` bleibt vorerst komplett draußen** (kein Ton, kein Logo, keine URL, keine Untertitel-Erwähnung), bis `sugarpush.dance` SEO-/indexmäßig weit genug für aktive Bewerbung ist.
 * **Web-/iOS-Encoding-Standard (verbindlich, 23.12.2026):** Alle künftigen Teaser-Videos immer kompatibel für Web & Apple/iOS kodieren: **H.264 (`avc1`)**, Profil **High/Main @ Level 3.1** (für 720p), **`yuv420p` (8-Bit)**, **Keyframes alle 2 Sekunden** (bei 30 fps: `-g 60 -keyint_min 60 -sc_threshold 0`), **`-movflags +faststart`** sowie **AAC Stereo 48 kHz (128 kbit/s)**. Beispiel: `-c:v libx264 -profile:v high -level 3.1 -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 -movflags +faststart -c:a aac -b:a 128k -ar 48000`.
 * **Doku- & Git-Sync (verbindlich für alle Videos):** Jede Skript-Überarbeitung, neue Idee, Wiederverfilmung und Produktions-Änderung wird direkt in dieser Datei fortgeschrieben, **sofort ins Git-Repository gelegt, synchron gehalten, committet und gepusht**. Reproduzierbare Produktions-/Generator-Skripte (ohne Mediendateien, WAVs/MP4s oder Secrets) liegen ebenfalls versioniert im Repo unter `scripts/video/<slug>/`; große Mediendateien bleiben weiterhin außerhalb von Git (`videos/` ist in `.gitignore`).
-* **Bewährte Marken-Bausteine & emotionale Anker (Rolfs Feedback, 28.12.2026, Referenz: Video #14 *Swiss Army Knife*):**
+* **★ Offizieller Mantra-Clip & Inspirations-Herzstück für alle Videos beider Brands (28.12.2026 — Video #14 *Swiss Army Knife*):**
+  * **Rolle:** Video **#14 (*Das Schweizer Taschenmesser für West Coast Swing*, `scripts/video/swiss-army-knife/`)** ist als zentrales **Mantra- & Inspirations-Herzstück** für alle künftigen Videos von **`sugarpush.dance`** *und* **`wcs-hannover.de`** definiert — es bringt das Motto, die Haltung und die ruhige Leidenschaft beider Projekte auf den Punkt (holistischer Blick, alle Motivationen willkommen, hohe Sorgfalt & Tempo ohne Hektik/Werbung, tiefe Liebe zur Tanzfläche).
   * **Signature-Outro (stark emotional & verbindend im Zusammenspiel mit dem warm aufblühenden Musikbett):** *„Whether down the street, every week, or traveling across the globe — Every floor matters. Welcome to Sugar Push.“* / DE: *„Egal, ob du jede Woche vor deiner Haustür tanzt oder einmal um die Welt reist: Jede Tanzfläche zählt. Willkommen bei Sugar Push.“*
   * **Craft- & Haltungs-Statement (Text + ruhiger Screen):** *„High standards for speed and craft, with zero ads and zero noise.“* / DE: *„Hoher Anspruch an Tempo und Sauberkeit, aber ohne Hektik und ohne Werbung.“*
-  * **Wiederverwendung:** Beide Bausteine gezielt als wiedererkennbare Marken-Signatur für künftige Sugar-Push-Videos & Trailer-Iterationen (`v2`) mitnehmen.
+  * **Wiederverwendung:** Vor jedem neuen Skript als Tonalitäts- und Haltungs-Kompass heranziehen und die beiden Kern-Anker gezielt als wiedererkennbare Marken-Signatur mitnehmen.
 
 ---
 
@@ -548,9 +549,9 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 ---
 
-## Skript #14: Das Schweizer Taschenmesser für West Coast Swing (DE 1:46 · EN 1:44 Min.)
+## Skript #14: Das Schweizer Taschenmesser für West Coast Swing *(★ Offizieller Mantra-Clip · DE 1:46 · EN 1:44 Min.)*
 
-* **Status:** **v1 DE & v1 EN erstellt, per `ffprobe` & `ebur128` geprüft & im Google Drive abgelegt (28.12.2026)** — ruhige, souveräne Einordnung im natürlichen Mitteltempo (`1,00×`, ohne Beschleunigung), **Rolfs Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), **Broadcast-Mastering (`-16,3 LUFS` EBU R128)**, **4 Untertitelspuren (`.de.vtt`, `.en.vtt`, `.pl.vtt`, `.fr.vtt`) je Fassung**, 8 ruhige Editorial-Folien mit Inline-SVG-Icons in Markenfarben (ohne System-Emojis), Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ L3.1, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo).
+* **Status:** **★ Offizieller Mantra-Clip & Inspirations-Herzstück für alle Videos beider Brands (`sugarpush.dance` & `wcs-hannover.de`, festgelegt 28.12.2026) · v1 DE & v1 EN erstellt, per `ffprobe` & `ebur128` geprüft & im Google Drive abgelegt (28.12.2026)** — ruhige, souveräne Einordnung im natürlichen Mitteltempo (`1,00×`, ohne Beschleunigung), **Rolfs Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), **Broadcast-Mastering (`-16,3 LUFS` EBU R128)**, **4 Untertitelspuren (`.de.vtt`, `.en.vtt`, `.pl.vtt`, `.fr.vtt`) je Fassung**, 8 ruhige Editorial-Folien mit Inline-SVG-Icons in Markenfarben (ohne System-Emojis), Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ L3.1, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo).
 * **Qualität (`ffprobe` & `ebur128`):** DE **`106,43 s` / `3,59 MB` / `-16,3 LUFS` (`LRA 2,3 LU`)** · EN **`103,97 s` / `3,35 MB` / `-16,3 LUFS` (`LRA 2,8 LU`)**.
 * **Drive-Ablage (`Google Voice Model`, Ordner `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
   * **DE:** MP4 `1ghWKjKZzWlcRYToo9HqcQttCNn9-JSGr`, `.de.vtt` `1U5OBi8FGq2pXaDVC01ou8-yov4Y31rk1`, `.en.vtt` `1Y61C-tW3IucoKANlhC2pL8SHY0QalTA4`, `.pl.vtt` `1N0e9whOUEFx7aGxr_n78PDCFJyUanNuq`, `.fr.vtt` `1R_97V5sEJCfulwf6Yn3d858fzwXxEW0p`, Poster `1JhqjOo7aBuo5rMlu8Xkq_2Wy2DpT_6Ha`.
@@ -567,7 +568,8 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 7. **Ganzheitlicher Blick:** Kein enges Spezialwerkzeug, kein bloßes Portal — kostenlos, schnell und in deiner Sprache.
 8. **Abspann:** Ob vor deiner Haustür oder um die Welt: Jede Tanzfläche zählt. Willkommen bei Sugar Push.
 
-* **Kreativ-Feedback (Rolf, 28.12.2026 — unbedingt bewahren & wiederverwenden):**
+* **Kreativ-Feedback & Mantra-Status (Rolf, 28.12.2026):**
+  * **Zentrales Inspirations-Herzstück:** Das gesamte Video mit all seinen Botschaften bringt das Motto von **Sugar Push** und **West Coast Swing Hannover** perfekt auf den Punkt und dient als **Mantra-Clip** für alle künftigen Video-Produktionen.
   * Besonders stark & emotional gelungen: der **Abspann-Spruch + Tonspur** (*„Whether down the street, every week, or traveling across the globe — Every floor matters. Welcome to Sugar Push.“* mit warm aufblühendem Musikbett).
   * Ebenfalls herausragend: **Beat 6 (Screen + Text)** *„High standards for speed and craft, with zero ads and zero noise.“* (ruhiges Handwerks- und Qualitätsversprechen).
 

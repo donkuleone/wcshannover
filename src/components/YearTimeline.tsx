@@ -40,6 +40,7 @@ import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import {
   buildTimelineMonthBlocks,
+  formatTimelineDateBadge,
   groupTimelineEventsByMonth,
   prepareTimelineEvents,
   sliceTimelineMonthBlocks,
@@ -995,7 +996,20 @@ export function YearTimeline({
                     )}
             </span>
             {!loading && !effectiveOnlyConflicts && activeMonthGroup && activeMonthGroup.conflictCount > 0 && (
-              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#594b42] dark:text-[#cfc0b4]">
+                <svg
+                  class="w-3 h-3 shrink-0 text-[#8c7768] dark:text-[#a89180]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="11" height="11" rx="2" />
+                  <rect x="10" y="9" width="11" height="11" rx="2" />
+                </svg>
                 <span>
                   {pickPublic(
                     {
@@ -1010,7 +1024,20 @@ export function YearTimeline({
               </span>
             )}
             {!loading && !effectiveOnlyConflicts && !activeMonthGroup && conflictMonthCount > 0 && (
-              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#594b42] dark:text-[#cfc0b4]">
+                <svg
+                  class="w-3 h-3 shrink-0 text-[#8c7768] dark:text-[#a89180]"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="11" height="11" rx="2" />
+                  <rect x="10" y="9" width="11" height="11" rx="2" />
+                </svg>
                 <span>
                   {pickPublic(
                     {
@@ -1100,12 +1127,29 @@ export function YearTimeline({
                   setOnlyConflicts(next);
                   trackUmamiEvent('Timeline: Konflikte', { aktiv: next ? 'ja' : 'nein' });
                 }}
-                class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
                   effectiveOnlyConflicts
-                    ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-300'
+                    ? 'bg-[#8c7768]/15 dark:bg-[#a89180]/18 text-[#4a3d35] dark:text-[#e2d6cc] border-[#8c7768]/50 dark:border-[#a89180]/50 shadow-xs'
+                    : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-[#8c7768]/60 dark:hover:border-[#a89180]/60 hover:text-[#4a3d35] dark:hover:text-[#e2d6cc]'
                 }`}
               >
+                <svg
+                  class={`w-3 h-3 shrink-0 ${
+                    effectiveOnlyConflicts
+                      ? 'text-[#8c7768] dark:text-[#a89180]'
+                      : 'text-wcsNavy-400 dark:text-slate-500'
+                  }`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="11" height="11" rx="2" />
+                  <rect x="10" y="9" width="11" height="11" rx="2" />
+                </svg>
                 <span>
                   {pickPublic(
                     {
@@ -1117,7 +1161,7 @@ export function YearTimeline({
                     pubLocale,
                   )}
                 </span>
-                <span class={effectiveOnlyConflicts ? 'opacity-90' : 'opacity-65'}>
+                <span class={effectiveOnlyConflicts ? 'opacity-85' : 'opacity-65'}>
                   ({totalConflictCount})
                 </span>
               </button>
@@ -1304,14 +1348,18 @@ export function YearTimeline({
                   }}
                   class={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
                     isActive
-                      ? hasConflicts
-                        ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-                        : 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
-                      : hasConflicts
-                        ? 'bg-amber-500/15 dark:bg-amber-400/15 border-amber-500/45 dark:border-amber-400/40 text-amber-900 dark:text-amber-200 hover:border-amber-500 hover:bg-amber-500/25 dark:hover:bg-amber-400/25'
-                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+                      ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                      : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
                   }`}
                 >
+                  {hasConflicts && (
+                    <span
+                      aria-hidden="true"
+                      class={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        isActive ? 'bg-white/85' : 'bg-[#8c7768] dark:bg-[#a89180]'
+                      }`}
+                    />
+                  )}
                   <span>{group.shortLabel}</span>
                   <span class={isActive ? 'opacity-90' : 'opacity-65'}>({group.items.length})</span>
                 </button>
@@ -1608,12 +1656,21 @@ export function YearTimeline({
                             ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/25'
                             : isNext
                               ? 'border-wcsPink-500/45 hover:border-wcsPink-500/70'
-                              : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/45'
+                              : inCluster
+                                ? 'border-wcsNavy-200/80 dark:border-slate-700/65 hover:border-wcsPink-500/45'
+                                : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/45'
                         }`}
                       >
                         {/* Zeile 1: Badges + Titel inline in voller Breite | Preis/Status + Merk-Stern rechts */}
                         <div class="flex items-start justify-between gap-2.5">
                           <h3 class="min-w-0 flex-1 text-sm sm:text-[15px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+                            {inCluster && (
+                              <span
+                                class="inline-flex items-center align-middle mr-1.5 mb-0.5 font-mono text-[11px] font-bold tabular-nums text-wcsNavy-700 dark:text-slate-200"
+                              >
+                                {dateBadge.dateText}
+                              </span>
+                            )}
                             <span
                               class={`inline-flex items-center align-middle mr-1.5 mb-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap ${visual.badgeClass}`}
                             >
@@ -1635,6 +1692,7 @@ export function YearTimeline({
                             )}
 
                             {inCluster &&
+                              density === 'detailed' &&
                               dayEntries.length > 0 &&
                               dayEntries.map((entry) => {
                                 const isOverlapDay = sharedIsoDates?.has(entry.iso) ?? false;
@@ -1642,10 +1700,10 @@ export function YearTimeline({
                                   <span
                                     key={entry.iso}
                                     data-overlap-day={isOverlapDay ? 'true' : 'false'}
-                                    class={`inline-flex items-center align-middle mr-1 mb-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap border ${
+                                    class={`inline-flex items-center align-middle mr-1 mb-0.5 rounded-md text-[10px] whitespace-nowrap ${
                                       isOverlapDay
-                                        ? 'bg-amber-500/18 dark:bg-amber-400/18 text-amber-900 dark:text-amber-200 border-amber-500/40 dark:border-amber-400/35'
-                                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 dark:text-slate-400 border-wcsNavy-200/80 dark:border-slate-700/70'
+                                        ? 'px-1.5 py-0.5 font-bold bg-white dark:bg-wcsNavy-900/85 text-[#4a3d35] dark:text-[#e2d6cc] border border-[#8c7768]/38 dark:border-[#a89180]/34'
+                                        : 'px-1 py-0.5 font-medium text-wcsNavy-500/80 dark:text-slate-400/80'
                                     }`}
                                   >
                                     {entry.label}
@@ -2002,10 +2060,10 @@ export function YearTimeline({
                         {isolatedConflictSummary && (
                           <p
                             data-conflict-notice="true"
-                            class="inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
+                            class="inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold text-[#594b42] dark:text-[#cfc0b4]"
                           >
                             <svg
-                              class="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                              class="w-3.5 h-3.5 shrink-0 text-[#8c7768] dark:text-[#a89180]"
                               viewBox="0 0 24 24"
                               fill="none"
                               stroke="currentColor"
@@ -2153,12 +2211,12 @@ export function YearTimeline({
                                   isNext
                                     ? 'w-3.5 h-3.5 bg-wcsPink-500 border-2 border-wcsPink-500 ring-4 ring-wcsPink-500/20'
                                     : hasIsolatedConflict
-                                      ? 'w-3 h-3 bg-white dark:bg-wcsNavy-900 border-2 border-amber-500 dark:border-amber-400 ring-2 ring-amber-500/15'
+                                      ? 'w-3 h-3 bg-white dark:bg-wcsNavy-900 border-2 border-[#8c7768] dark:border-[#a89180] ring-2 ring-[#8c7768]/20 dark:ring-[#a89180]/20'
                                       : `w-2.5 h-2.5 border ${visual.dotClass}`
                                 }`}
                               />
                               {hasIsolatedConflict && (
-                                <span class="absolute left-full w-2 border-t border-dashed border-amber-500 dark:border-amber-400" />
+                                <span class="absolute left-full w-2 border-t border-dashed border-[#8c7768] dark:border-[#a89180]" />
                               )}
                             </div>
                             <div
@@ -2180,14 +2238,44 @@ export function YearTimeline({
                       );
                     }
 
-                    // Conflict-Cluster (Alternative C: U-Bahn-Kapsel / Transfer-Balken + Tages-Pills)
+                    // Conflict-Cluster (Konzept C+ Hybrid: Gruppierte Kachel mit Steingrau-Akzent & ruhiger 1,5px-Linie)
                     const isoCounts = new Map<string, number>();
+                    let minIso = block.items[0].event.datum;
+                    let maxIso = block.items[0].event.endDatum || block.items[0].event.datum;
                     for (const item of block.items) {
+                      const evStart = item.event.datum;
+                      const evEnd = item.event.endDatum || item.event.datum;
+                      if (evStart && evStart < minIso) minIso = evStart;
+                      if (evEnd && evEnd > maxIso) maxIso = evEnd;
                       const uniqueIsos = new Set(getEventDateSpan(item.event).slice(0, 5));
                       for (const iso of uniqueIsos) {
                         isoCounts.set(iso, (isoCounts.get(iso) || 0) + 1);
                       }
                     }
+                    const clusterRangeLabel = formatTimelineDateBadge(
+                      { datum: minIso, endDatum: maxIso > minIso ? maxIso : '' },
+                      pubLocale,
+                    ).dateText;
+                    const clusterCountLabel =
+                      block.totalCount && block.totalCount > block.items.length
+                        ? pickPublic(
+                            {
+                              de: `${block.items.length}/${block.totalCount} parallel`,
+                              en: `${block.items.length}/${block.totalCount} parallel`,
+                              fr: `${block.items.length}/${block.totalCount} parallèles`,
+                              pl: `${block.items.length}/${block.totalCount} równol.`,
+                            },
+                            pubLocale,
+                          )
+                        : pickPublic(
+                            {
+                              de: `${block.items.length} parallel`,
+                              en: `${block.items.length} parallel`,
+                              fr: `${block.items.length} parallèles`,
+                              pl: `${block.items.length} równol.`,
+                            },
+                            pubLocale,
+                          );
                     const sharedIsoDates = new Set<string>();
                     for (const [iso, count] of isoCounts.entries()) {
                       if (count >= 2) sharedIsoDates.add(iso);
@@ -2206,138 +2294,116 @@ export function YearTimeline({
                       <div
                         key={`cluster-${block.key}`}
                         data-timeline-conflict-cluster="true"
-                        class="space-y-0"
+                        class="grid grid-cols-[62px_18px_1fr] sm:grid-cols-[74px_22px_1fr] gap-x-1.5 sm:gap-x-2 items-stretch"
                       >
-                        {block.items.map((item, clusterIdx) => {
-                          const isClusterFirst = clusterIdx === 0;
-                          const isClusterLast = clusterIdx === block.items.length - 1;
-                          const isNext = isVeryFirstBlock && isClusterFirst;
+                        {/* Linke Datumsspalte: ruhiger Zeitraum-Anker für die gesamte Gruppe */}
+                        <div
+                          class={`pb-3 text-right px-0.5 min-w-0 ${
+                            gapDays !== null ? 'pt-[42px]' : 'pt-[18px]'
+                          }`}
+                        >
+                          <div class="text-xs font-extrabold leading-tight tabular-nums text-wcsNavy-900 dark:text-white">
+                            {clusterRangeLabel}
+                          </div>
+                          <div class="mt-0.5 text-[10px] font-semibold text-[#594b42] dark:text-[#cfc0b4]">
+                            {clusterCountLabel}
+                          </div>
+                        </div>
 
-                          return (
+                        {/* Vertikale Timeline-Schiene: bleibt schlanke 1,5px-Linie mit Doppelring-Knoten */}
+                        <div class="relative flex flex-col items-center" aria-hidden="true">
+                          <div
+                            class={`w-[1.5px] shrink-0 ${gapDays !== null ? 'h-[44px]' : 'h-[20px]'} ${
+                              isVeryFirstBlock
+                                ? 'bg-transparent'
+                                : 'bg-wcsNavy-200 dark:bg-slate-600'
+                            }`}
+                          />
+                          <div class="w-3 h-3 rounded-full flex items-center justify-center shrink-0 bg-wcsNavy-50 dark:bg-wcsNavy-950 border-[1.5px] border-[#8c7768] dark:border-[#a89180] ring-4 ring-[#8c7768]/20 dark:ring-[#a89180]/20">
+                            <div class="w-1.5 h-1.5 rounded-full bg-[#8c7768] dark:bg-[#a89180]" />
+                          </div>
+                          <div
+                            class={`w-[1.5px] flex-1 ${
+                              isVeryLastBlock
+                                ? 'bg-transparent'
+                                : 'bg-wcsNavy-200 dark:bg-slate-600'
+                            }`}
+                          />
+                        </div>
+
+                        {/* Gruppierte Sammel-Kachel mit dünnem Steingrau-Rand links */}
+                        <div class="py-1.5 min-w-0">
+                          {renderGapLabel(gapDays)}
+                          <div class="rounded-2xl overflow-hidden border border-wcsNavy-200/90 dark:border-slate-700/75 border-l-[3px] border-l-[#8c7768] dark:border-l-[#a89180] bg-wcsNavy-150/40 dark:bg-white/[0.025]">
                             <div
-                              key={item.instanceKey}
-                              class="grid grid-cols-[62px_18px_1fr] sm:grid-cols-[74px_22px_1fr] gap-x-1.5 sm:gap-x-2 items-stretch"
+                              data-conflict-notice="true"
+                              class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-b border-wcsNavy-200/70 dark:border-slate-700/60 bg-wcsNavy-150/55 dark:bg-white/[0.03]"
                             >
-                              {renderDateColumn(
-                                item,
-                                isNext,
-                                isClusterFirst
-                                  ? gapDays !== null
-                                    ? 'pt-[78px]'
-                                    : 'pt-[54px]'
-                                  : 'pt-[18px]',
-                              )}
-                              <div class="relative flex flex-col items-center" aria-hidden="true">
-                                {isClusterFirst && (
-                                  <div
-                                    class={`w-[1.5px] shrink-0 ${
-                                      gapDays !== null ? 'h-[70px]' : 'h-[46px]'
-                                    } ${
-                                      isVeryFirstBlock
-                                        ? 'bg-transparent'
-                                        : 'bg-wcsNavy-200 dark:bg-slate-600'
-                                    }`}
-                                  />
-                                )}
-                                <div
-                                  class={`w-4 sm:w-[18px] flex flex-col items-center bg-amber-500/20 dark:bg-amber-400/20 border-x-[1.5px] border-amber-500/80 dark:border-amber-400/75 ${
-                                    isClusterFirst
-                                      ? 'rounded-t-full border-t-[1.5px] pt-2.5'
-                                      : 'pt-[20px]'
-                                  } ${
-                                    isClusterLast
-                                      ? 'rounded-b-full border-b-[1.5px] pb-2.5 shrink-0'
-                                      : 'flex-1'
-                                  }`}
+                              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#594b42] dark:text-[#cfc0b4]">
+                                <svg
+                                  class="w-3.5 h-3.5 shrink-0 text-[#8c7768] dark:text-[#a89180]"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  aria-hidden="true"
                                 >
-                                  <div
-                                    class={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                                      isNext
-                                        ? 'bg-wcsPink-500 ring-2 ring-wcsPink-500/25'
-                                        : 'bg-amber-500 dark:bg-amber-400'
-                                    }`}
-                                  />
-                                </div>
-                                {isClusterLast && (
-                                  <div
-                                    class={`w-[1.5px] flex-1 ${
-                                      isVeryLastBlock
-                                        ? 'bg-transparent'
-                                        : 'bg-wcsNavy-200 dark:bg-slate-600'
-                                    }`}
-                                  />
-                                )}
-                              </div>
-                              <div class="py-1.5 min-w-0">
-                                {isClusterFirst && renderGapLabel(gapDays)}
-                                {isClusterFirst && (
-                                  <div
-                                    data-conflict-notice="true"
-                                    class="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-amber-500/12 dark:bg-amber-400/12 border border-amber-500/25 dark:border-amber-400/30 px-3 py-1.5"
-                                  >
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300">
-                                      <svg
-                                        class="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        aria-hidden="true"
-                                      >
-                                        <rect x="3" y="4" width="11" height="11" rx="2" />
-                                        <rect x="10" y="9" width="11" height="11" rx="2" />
-                                      </svg>
-                                      <span>
-                                        {block.totalCount && block.totalCount > block.items.length
-                                          ? pickPublic(
-                                              {
-                                                de: `${block.items.length} von ${block.totalCount} parallel · ${block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}`,
-                                                en: `${block.items.length} of ${block.totalCount} parallel · ${block.sameWeekend ? 'same weekend' : 'same day'}`,
-                                                fr: `${block.items.length} sur ${block.totalCount} parallèles · ${block.sameWeekend ? 'même week-end' : 'même jour'}`,
-                                                pl: `${block.items.length} z ${block.totalCount} równoległych · ${block.sameWeekend ? 'ten sam weekend' : 'ten sam dzień'}`,
-                                              },
-                                              pubLocale,
-                                            )
-                                          : pickPublic(
-                                              {
-                                                de: `${block.items.length} parallel · ${block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}`,
-                                                en: `${block.items.length} parallel · ${block.sameWeekend ? 'same weekend' : 'same day'}`,
-                                                fr: `${block.items.length} parallèles · ${block.sameWeekend ? 'même week-end' : 'même jour'}`,
-                                                pl: `${block.items.length} równoległe · ${block.sameWeekend ? 'ten sam weekend' : 'ten sam dzień'}`,
-                                              },
-                                              pubLocale,
-                                            )}
-                                      </span>
+                                  <rect x="3" y="4" width="11" height="11" rx="2" />
+                                  <rect x="10" y="9" width="11" height="11" rx="2" />
+                                </svg>
+                                <span>
+                                  {block.totalCount && block.totalCount > block.items.length
+                                    ? pickPublic(
+                                        {
+                                          de: `${block.items.length} von ${block.totalCount} parallel · ${block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}`,
+                                          en: `${block.items.length} of ${block.totalCount} parallel · ${block.sameWeekend ? 'same weekend' : 'same day'}`,
+                                          fr: `${block.items.length} sur ${block.totalCount} parallèles · ${block.sameWeekend ? 'même week-end' : 'même jour'}`,
+                                          pl: `${block.items.length} z ${block.totalCount} równoległych · ${block.sameWeekend ? 'ten sam weekend' : 'ten sam dzień'}`,
+                                        },
+                                        pubLocale,
+                                      )
+                                    : pickPublic(
+                                        {
+                                          de: `${block.items.length} parallel · ${block.sameWeekend ? 'selbes Wochenende' : 'selber Tag'}`,
+                                          en: `${block.items.length} parallel · ${block.sameWeekend ? 'same weekend' : 'same day'}`,
+                                          fr: `${block.items.length} parallèles · ${block.sameWeekend ? 'même week-end' : 'même jour'}`,
+                                          pl: `${block.items.length} równoległe · ${block.sameWeekend ? 'ten sam weekend' : 'ten sam dzień'}`,
+                                        },
+                                        pubLocale,
+                                      )}
+                                </span>
+                              </span>
+                              {unionDays.length > 0 && (
+                                <span class="hidden sm:inline-flex items-center gap-1" aria-hidden="true">
+                                  {unionDays.map((d) => (
+                                    <span
+                                      key={d.iso}
+                                      class={`inline-flex items-center rounded-md text-[10px] ${
+                                        d.shared
+                                          ? 'px-1.5 py-0.5 font-bold bg-white dark:bg-wcsNavy-900/85 text-[#4a3d35] dark:text-[#e2d6cc] border border-[#8c7768]/38 dark:border-[#a89180]/34'
+                                          : 'px-1 py-0.5 font-medium text-wcsNavy-500/80 dark:text-slate-400/80'
+                                      }`}
+                                    >
+                                      {d.label}
                                     </span>
-                                    {unionDays.length > 0 && (
-                                      <span class="hidden sm:inline-flex items-center gap-1" aria-hidden="true">
-                                        {unionDays.map((d) => (
-                                          <span
-                                            key={d.iso}
-                                            class={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
-                                              d.shared
-                                                ? 'bg-white/80 dark:bg-wcsNavy-900/70 text-amber-900 dark:text-amber-200 border-amber-500/40 dark:border-amber-400/35'
-                                                : 'bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-500 dark:text-slate-400 border-wcsNavy-200/80 dark:border-slate-700/70'
-                                            }`}
-                                          >
-                                            {d.label}
-                                          </span>
-                                        ))}
-                                      </span>
-                                    )}
-                                  </div>
-                                )}
-                                {renderCardContent(item, {
+                                  ))}
+                                </span>
+                              )}
+                            </div>
+                            <div class="p-2 space-y-1.5">
+                              {block.items.map((item, clusterIdx) => {
+                                const isNext = isVeryFirstBlock && clusterIdx === 0;
+                                return renderCardContent(item, {
                                   inCluster: true,
                                   isNext,
                                   sharedIsoDates,
-                                })}
-                              </div>
+                                });
+                              })}
                             </div>
-                          );
-                        })}
+                          </div>
+                        </div>
                       </div>
                     );
                   });

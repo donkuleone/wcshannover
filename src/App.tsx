@@ -572,7 +572,13 @@ export function App() {
           events={events}
           loading={loading}
           theme={theme}
-          activeCityKey={filterState.city}
+          activeCityKey={
+            ACTIVE_BRAND.id === 'sugarpush'
+              ? filterState.regionalScope === 'local'
+                ? filterState.homeCity
+                : 'all'
+              : filterState.city
+          }
           onApplyFilterPatch={(patch, opts) => {
             if (opts?.saveHomeCity) {
               writeStoredHomeCity(opts.saveHomeCity);

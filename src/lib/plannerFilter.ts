@@ -68,7 +68,11 @@ export interface PlannerFilterState {
   wsdcScope: PlannerWsdcScope;
   /** Einheitlicher Länderfilter ('all' oder ISO-2 Code wie 'DE', 'FR', 'US'). */
   country: string;
-  /** Einheitlicher Städtefilter (Dropdown) über alle aktiven Quellen. */
+  /**
+   * @deprecated Altlast (unsichtbarer Städtefilter ohne eigenes UI-Control in `PlannerFilterBar`).
+   * In neuem Code nicht mehr setzen – stattdessen `homeCity` + `regionalScope` (z. B. `'local'`) verwenden.
+   * Bleibt vorerst für bestehende Deep-Links/Legacy-Ansichten kompatibel.
+   */
   city: string;
   /** Globaler Umkreisfilter über den gesamten Ergebnissatz ab gewähltem Standort (km oder null). */
   maxRadius: number | null;

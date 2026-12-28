@@ -182,10 +182,11 @@ export function SugarPushHeroAB({
     applyAndScroll(
       {
         country: opt.countryCode || 'all',
-        city: opt.key,
-        regionalScope: 'all',
-        proScope: 'all',
-        wsdcScope: 'all',
+        city: 'all',
+        homeCity: opt.key,
+        regionalScope: 'local',
+        proScope: 'region',
+        wsdcScope: 'region',
         categories: [],
         maxRadius: null,
         club: 'all',

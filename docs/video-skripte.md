@@ -27,12 +27,38 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 
 ---
 
+## Produktions-Standard für öffentliche & YouTube-Videos (Live-Screencast- & QA-Playbook, 28.12.2026)
+
+*Gold-Standard-Referenz-Pipeline: [`scripts/video/sugarpush-youtube-trailer/`](../scripts/video/sugarpush-youtube-trailer/) (`generate_tts.py`, `record_screencasts.py`, `render_cards.py`, `build_final_broadcast.py`, `README.md`). Für **alle künftigen Videos für YouTube und die Öffentlichkeit** verbindlich anwenden:*
+
+1. **Erst Sprache erzeugen & zu 100 % glitchfrei abnehmen – dann choreografieren:**
+   * TTS-Segmente (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`) **ohne** abschließendes `<short pause>` am Satzende erzeugen *(verhindert künstliche Ausatem-/Schluss-Artefakte)*.
+   * **Zweistufige Audio-QA auf jedem Einzel-WAV:** (a) Automatischer Akustik-Check (`tail_rms`, `head_rms`, Sprechtempo `cps`), (b) **jeden einzelnen Sprachclip vollständig abhören** (`view_file` auf `.wav`, liefert zugleich sekundengenaue Wort-Zeitstempel). Bei verschlucktem Wort, Stotterer oder End-Artefakt gezielt nur dieses Segment per `--only=<id>` neu einsprechen.
+   * Im Broadcast-Assembler weiche **Mikro-Fades (`15 ms` In / `30 ms` Out)** pro Sprachclip anwenden, damit an Schnittkanten keinerlei Klicks entstehen.
+2. **Echte Live-Screencasts statt Standbilder (Playwright `record_video_dir`, `1280×720`):**
+   * **Kein Produktions-Tracking:** Immer `**/*umami*`, `**/*analytics*`, `**/cloud.umami.is/**` im Browser-Context blockieren.
+   * **Passendes Browser-`locale` setzen:** `en-US` für EN-Aufnahmen, `de-DE` für DE-Aufnahmen *(verhindert ungewollte Sprach-Hinweis-Banner wie „This page is also available in English“ in DE-Videos)*.
+   * **Null Lade-Flackern ab Frame 0:** Exakten Bereit-Zeitstempel `trim_start = t_ready - t_ctx` nach `networkidle` + Cursor-Injektion messen und beim Transcodieren per `ffmpeg -ss` sauber wegschneiden.
+3. **Sichtbarer Mauszeiger, Klick-Ripples & elementbasiertes Smooth-Scrolling („Touch of Tutorial“):**
+   * Gestochen scharfen Zeiger (`#sp-demo-cursor`), weiche kubische Mausbewegung (`smoothstep`), dezenten Marken-Klick-Ripple (`.sp-demo-ripple`) und kurz aufleuchtenden Fokus-Halo (`.sp-demo-halo`) in die Seite injizieren, sodass Zuschauer:innen sofort erkennen, *wo* geklickt wird.
+   * **DOM-Elemente statt blinder Pixelwerte:** Ziele immer dynamisch über echte Selektoren & `bounding_box()` ansteuern und per `requestAnimationFrame` (Cubic-Ease) weich scrollen.
+   * **Klick-Verhalten vorab live testen:** Vor dem Dreh kurz verifizieren, ob ein Klick unerwartet wegscrollt oder falsch zoomt (z. B. `Europe`-Pill springt auf Eventliste, Weltkarte `+`-Zoom zoomt nach Süden → besser `All` → `Pins` in voller 35-Länder-Ansicht).
+   * **Sekundengenaue Bild-Ton-Synchronität:** Jede Mausbewegung, jeden Klick und jeden Scroll exakt per `wait_until(t0, ...)` auf die Wort-Zeitstempel der geprüften Audiospur takten; bei zweiteiligen Szenen sanften `0,35 s`-Crossfade genau auf die Sprechpause legen.
+4. **Visuelle Keyframe-Abnahme vor dem finalen Render:**
+   * Aus jedem Live-Clip automatisch **3 Prüfbilder** (`a_start`, `b_mid`, `c_end` unter `keyframes/`) ziehen und per `view_file` kontrollieren: Ist das Besprochene mittig im Sichtfeld, vollständig lesbar, ohne abgeschnittene Elemente oder fremde Banner?
+   * Bei Korrekturbedarf gezielt nur die betroffene Szene per `--only=<scene>` neu aufnehmen.
+5. **Reproduzierbarkeit & Final-QA:**
+   * Offizielles Marken-Logo (`public/brands/sugarpush/logo-512.png` bzw. `public/logo-hannover.jpg`), Broadcast **`-16 LUFS`** EBU R128 (`ffprobe` + `ebur128`-Protokoll), Web-/iOS-Encoding (`H.264 High @ L3.1`, `yuv420p`, `-g 60`, `+faststart`, `AAC 48 kHz Stereo`), **4 `.vtt`-Untertitelspuren** (`.en`/`.de`/`.pl`/`.fr`).
+   * Selbsttragendes Setup (`README.md` mit Einzelclip-Rezepten & Selektoren + Auto-Bootstrap für das Ambient-Musikbett via `make_music.py`), alles samt Wort-für-Wort-Skript & Shot-List im selben Commit pushen.
+
+---
+
 ## YouTube-Kanal-Strategie (`sugarpush.dance`, 21.12.2026)
 
 * **Entscheidung:** Ja, ein schlanker **Teaser- & Erklär-Kanal auf YouTube** lohnt sich insbesondere für `sugarpush.dance` (internationale Zielgruppe, zusätzliche Entdeckbarkeit über YouTube-Suche, Marken-Vertrauen & spätere `sameAs`-Verknüpfung im `JSON-LD`). Kein großer Redaktionsdruck — Ziel sind langfristig **3–5 saubere, kurze EN-Videos** (Plattform-Teaser, Karte/Planer, WSDC/Pro-Übersicht, BPM-Counter, ggf. Community Heroes).
 * **SEO-Einordnung:** Kanal-/Beschreibungslinks sind `nofollow`, wirken also v. a. über Referral-Traffic, Marken-Signale und YouTube-Sichtbarkeit (nicht als klassischer Backlink-Juice).
 * **Hosting-Rolle:** Videos auf der Website bleiben primär auf Cloudflare R2 (schnell, werbefrei, datenschutzfreundlich); YouTube dient als zusätzlicher Kanal/Handle für Teaser & Shorts.
-* **Timing & Status:** Kanal angelegt unter **`https://www.youtube.com/@sugarpushdance`** (Name: **`Sugar Push – West Coast Swing`**, Branding/Texte/Keywords/Upload-Vorlage eingerichtet, 21.12.2026). **Aktueller Fahrplan & Pre-Publish-Polish-Checkliste (28.12.2026):** siehe [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) (erst Live-App-Szenen mit Scrollen/Fokus und vereinzelte Sprachglitches nachbessern, dann mit `#17 One Floor at a Time` EN starten).
+* **Timing & Status:** Kanal angelegt unter **`https://www.youtube.com/@sugarpushdance`** (Name: **`Sugar Push – West Coast Swing`**, Branding/Texte/Keywords/Upload-Vorlage eingerichtet, 21.12.2026). **Aktueller Fahrplan & QA-Checkliste (28.12.2026):** siehe [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) (Stufe 1: `#18 YouTube-Debüt-Trailer` EN `1:33` nach obigem Live-Screencast-Playbook produziert und bereit zur finalen Abnahme).
 * **Fertige Assets & Texte (im Repo unter [`docs/assets/youtube-sugarpush/`](./assets/youtube-sugarpush/)):**
   * Logo (`800×800` PNG, rund-crop-sicher): [`sugarpush-youtube-logo-800x800.png`](./assets/youtube-sugarpush/sugarpush-youtube-logo-800x800.png)
   * Banner (`2560×1440` PNG, Safe Area `1546×423`): [`sugarpush-youtube-banner-2560x1440.png`](./assets/youtube-sugarpush/sugarpush-youtube-banner-2560x1440.png)

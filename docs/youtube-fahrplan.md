@@ -57,10 +57,12 @@ Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`S
 
 ---
 
-## 4. Arbeitsweise beim Nachpolieren
+## 4. Verbindlicher Produktions- & Polish-Standard *(Gold-Standard ab 28.12.2026)*
 
-1. Betroffenes Video festlegen und in [`scripts/video/<slug>/`](../scripts/video/) reproduzierbar aufbauen.
-2. Alle generierten TTS-Segmente einzeln per Akustik-/Hör-QA gegen Glitches prüfen; fehlerhafte Clips gezielt per `--only=<id>` neu einsprechen.
-3. App-Szenen immer als echte Playwright-Screencasts (`record_video_dir`, `locale` passend zur Sprache, Analytics blockiert, sichtbarer Mauszeiger, Klick-Ripples & elementbasiertes Smooth-Scrolling) aufnehmen und Keyframes visuell abnehmen.
-4. Broadcast-Version (`-16 LUFS`, Web-/iOS-Encoding, 4 `.vtt`-Spuren) rendern und im Google Drive (`Google Voice Model`) ablegen.
-5. Erst nach finaler Abnahme auf `@sugarpushdance` hochladen und in [`docs/video-skripte.md`](./video-skripte.md) abhaken.
+> **Vollständiges Playbook:** [`docs/video-skripte.md` – *Produktions-Standard für öffentliche & YouTube-Videos*](./video-skripte.md#produktions-standard-für-öffentliche--youtube-videos-live-screencast---qa-playbook-28122026) · **Referenz-Pipeline:** [`scripts/video/sugarpush-youtube-trailer/`](../scripts/video/sugarpush-youtube-trailer/) (`README.md`).
+
+1. **Audio zuerst & 100 % glitchfrei abnehmen:** TTS ohne abschließendes `<short pause>` am Satzende erzeugen, automatisch auf `tail_rms`/`head_rms`/`cps` prüfen **und** jeden Einzel-Clip per `view_file` komplett abhören (liefert zugleich sekundengenaue Wort-Zeitstempel); Fehler gezielt per `--only=<id>` neu einsprechen; Mikro-Fades (`15 ms` In / `30 ms` Out) im Mix.
+2. **Echte Live-Screencasts (`record_video_dir`, `1280×720`):** Analytics blockieren, passendes `locale` (`en-US`/`de-DE`, keine fremden Sprach-Banner), Lade-Flackern per exaktem `trim_start` wegschneiden, sichtbaren Mauszeiger + Teal-Klick-Ripples + Fokus-Halos + elementbasiertes Cubic-Ease-Smooth-Scrolling exakt auf die Wort-Zeitstempel takten.
+3. **Visuelle Keyframe-Abnahme:** 3 Prüfbilder (`a_start`, `b_mid`, `c_end`) je Clip sichten; einzelne Szenen bei Bedarf per `--only=<scene>` nachjustieren.
+4. **Broadcast & Reproduzierbarkeit:** Offizielles Marken-Logo, `-16 LUFS` EBU R128 (`ffprobe` + `ebur128`), Web-/iOS-Encoding (`H.264 High @ L3.1`, `-g 60`, `+faststart`), 4 `.vtt`-Spuren, Auto-Bootstrap für das Musikbett, Ablage in Google Drive (`Google Voice Model`).
+5. **Freigabe & Sync:** Erst nach finaler persönlicher Abnahme auf `@sugarpushdance` hochladen und in [`docs/video-skripte.md`](./video-skripte.md) abhaken.

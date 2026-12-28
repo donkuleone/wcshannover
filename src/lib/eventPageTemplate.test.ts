@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildEventDetailRenderContext,
   getEventDetailSharedCss,
@@ -59,18 +59,24 @@ describe('eventPageTemplate render context parity', () => {
 
     const context = buildEventDetailRenderContext(events);
 
-    for (const target of [
-      events[0], // regional parent
-      events[1], // regional child
-      events[4], // overregional pro
-      events[7], // wsdc DE
-      events[10], // wsdc FR
-      events[11], // krakow party
-      events[13], // krakow course
-    ]) {
-      const htmlUnindexed = renderStaticEventDetailHtml(target, events, { locale: 'de' });
-      const htmlIndexed = renderStaticEventDetailHtml(target, events, { locale: 'de', context });
-      expect(htmlIndexed).toBe(htmlUnindexed);
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-28T13:00:00Z'));
+      for (const target of [
+        events[0], // regional parent
+        events[1], // regional child
+        events[4], // overregional pro
+        events[7], // wsdc DE
+        events[10], // wsdc FR
+        events[11], // krakow party
+        events[13], // krakow course
+      ]) {
+        const htmlUnindexed = renderStaticEventDetailHtml(target, events, { locale: 'de' });
+        const htmlIndexed = renderStaticEventDetailHtml(target, events, { locale: 'de', context });
+        expect(htmlIndexed).toBe(htmlUnindexed);
+      }
+    } finally {
+      vi.useRealTimers();
     }
   });
 

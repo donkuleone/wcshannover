@@ -12,6 +12,10 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Content & Datenqualität
 
+* **`v5.0.1` – Roadmap-TODOs: Planer, Kompaktmodus, Karte & Kalender *(notiert am 28.12.2026, offen)*:**
+  * **Planer & Kompaktmodus überprüfen:** Alle offenen Backlog-Items rund um den konsolidierten Event-Planer (`/events/`) sowie die Timeline-Ansicht inkl. **Kompakt-/Details-Modus** (`Kompakt`/`Details`-Toggle & Aufteilung der Infos) noch einmal gemeinsam durchgehen, bewerten und ggf. nachschärfen.
+  * **Buttons & Abgrenzung für Karte und Kalender prüfen (DE / EN / FR / PL):** Die Buttons, Labels und Übergänge für **Karte** und **Kalender** in Navigation, Hero, Widgets und Toolbar gegenprüfen — insbesondere das Nebeneinander von **WCS-Weltkarte** (`/world-map/`, `/de/weltkarte/`, `/fr/carte-du-monde/`, `/pl/mapa-swiata/`) und **einfacher Event-Karte** (`/map/`, `/karte/`, `/fr/carte/`, `/pl/mapa/`) auf Schlüssigkeit, Nutzerverständnis und konsistente Benennung in allen vier Sprachen.
+
 * **WCS Hannover Hero-Redesign (`wcs-hannover.de`) – alle 4 Optionen & Umsetzung Option 1 *(umgesetzt am 28.12.2026)*:**
   * **Ausgangslage:** Auf `wcs-hannover.de` nahmen 8 gleichwertige Hero-Buttons (*WhatsApp, Kalender, Facebook, Spotify, Shop, BPM-Zähler, Zufallssong, Zu den Terminen*) sowie das schwere Blätter-Karussell viel Platz weg. Gleichzeitig waren **Partys, Kurse, Workshops/Pro und nächstgelegene WSDC-Events** nicht gezielt auf einen Blick erreichbar.
   * **Erfasste Optionen (alle dokumentiert):**

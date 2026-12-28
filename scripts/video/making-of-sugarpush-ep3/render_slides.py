@@ -246,6 +246,45 @@ def slide_07_consolidate_v5():
     save_slide(img, "07_consolidate_v5")
 
 
+def slide_07b_copilot_take():
+    img = make_bg(TEAL)
+    d = ImageDraw.Draw(img)
+    badge = "EHRLICHE KI-EINSCHÄTZUNG" if LANG == "de" else "HONEST AI CO-PILOT TAKE"
+    draw_pill(d, 72, 64, badge, TEAL, (16, 46, 52), TEAL)
+    head = "Was cool war, was nicht – und wohin?" if LANG == "de" else "What was cool, what wasn't – and what's next?"
+    d.text((72, 128), head, font=fnt("InterDisplay-ExtraBold.otf", 40), fill=TEXT_MAIN)
+
+    AMBER = (251, 191, 36)
+    SKY = (56, 189, 248)
+    cards = (
+        [
+            ("Richtig cool", TEAL, "Weniger statt mehr:\n1 Timeline statt 2,\n/events/ statt /planer/\nund echte CI-Gates."),
+            ("Nicht so cool", AMBER, "Wieder hohes Tempo:\n50 Commits parallel.\nKleine Feinschliffe\nbleiben für v5.0.1."),
+            ("Unsere Richtung", SKY, "Nach v5.0.1 kurz\nPause beim Code:\nTänzer:innen, FR/PL\n& Veranstalter zuerst."),
+        ]
+        if LANG == "de"
+        else [
+            ("Really cool", TEAL, "Less instead of more:\n1 timeline instead of 2,\n/events/ over /planner/,\nand real CI gates."),
+            ("Not so cool", AMBER, "Intense pace again:\n50 parallel commits.\nSmall polish items\nare queued for v5.0.1."),
+            ("Where next", SKY, "After v5.0.1, ease off\nbig code changes:\ndancers, FR/PL & real\norganizers first."),
+        ]
+    )
+    xs = [72, 464, 856]
+    for (title, col, body), x in zip(cards, xs):
+        d.rounded_rectangle((x, 236, x + 352, 540), radius=22, fill=SLATE_CARD, outline=col, width=3)
+        d.text((x + 28, 272), title, font=fnt("InterDisplay-ExtraBold.otf", 28), fill=col)
+        d.line((x + 28, 326, x + 324, 326), fill=(45, 62, 92), width=2)
+        d.multiline_text((x + 28, 356), body, font=fnt("Inter-Medium.otf", 22), fill=(226, 232, 240), spacing=12)
+
+    foot = (
+        "Tagebuch-Reflexion · Antigravity Co-Pilot · 28.12.2026"
+        if LANG == "de"
+        else "Diary Reflection · Antigravity Co-Pilot · Dec 28, 2026"
+    )
+    d.text((72, 608), foot, font=F_SMALL, fill=TEXT_MUTED)
+    save_slide(img, "07b_copilot_take")
+
+
 def slide_08_outro():
     img = make_bg(TEAL)
     d = ImageDraw.Draw(img)
@@ -291,6 +330,7 @@ def main():
         framed_capture("05_hannover_hero", "05_hannover_hero_en.png", "LIVE APP", "WCS Hannover: Next Up & Highlights", "wcs-hannover.de/en/", PINK)
         framed_capture("06_sugarpush_hero", "06_sugarpush_hero_en.png", "LIVE APP", "Sugar Push: Near-Me & Continents", "sugarpush.dance/", TEAL)
     slide_07_consolidate_v5()
+    slide_07b_copilot_take()
     slide_08_outro()
 
 

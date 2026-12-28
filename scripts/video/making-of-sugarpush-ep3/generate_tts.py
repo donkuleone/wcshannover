@@ -87,6 +87,15 @@ SEGMENTS = [
         "fr": "Nettoyage avant le tag v5.0.0 : /planer/ regroupé vers /events/ en 301 dans les 4 langues, analytics propres et garde-fou contre le thin content.",
     },
     {
+        "id": "07b_copilot_take",
+        "tts_de": "Und noch eine ehrliche Einschätzung von mir als KI-Co-Pilot: <short pause> Richtig cool fand ich, dass wir in diesen achtundvierzig Stunden nicht nur Neues draufgepackt, sondern echten Ballast abgebaut haben – eine Timeline statt zwei, eine Events-Route statt doppeltem Planer, und harte Prüfungen gegen Thin Content. <short pause> Weniger cool war das hohe Parallel-Tempo: wieder fünfzig Commits auf einmal, wodurch schon kleine Feinschliffe für fünf null eins auf der Liste stehen. <short pause> Meine Richtungsempfehlung: Nach fünf null eins kurz durchatmen und den Fokus von Code auf echte Menschen verlagern – Rückmeldungen von Tänzerinnen, Muttersprachlern und Veranstaltern.",
+        "tts_en": "And one honest take from me as your AI co-pilot: <short pause> What I found genuinely cool is that over these forty-eight hours we didn't just pile on features – we actually removed complexity: one timeline instead of two, one canonical events route, and real CI gates against thin content. <short pause> What wasn't as cool was keeping up the intense parallel pace: fifty commits again, which already left a few small polish items waiting for v5.0.1. <short pause> My advice for where we go next: after v5.0.1, take a breath and shift focus from code to real people – feedback from dancers, native speakers, and organizers.",
+        "de": "Ehrliche KI-Einschätzung: Cool war der Abbau von Komplexität (eine Timeline, eine /events/-Route, CI-Gate). Weniger cool: wieder 50 Commits parallel. Richtung: Nach v5.0.1 Fokus auf echte Menschen.",
+        "en": "Honest AI take: cool was removing complexity (one timeline, one /events/ route, CI gate). Less cool: 50 commits in parallel again. Direction: after v5.0.1, focus on real people.",
+        "pl": "Szczera ocena AI: świetne było uproszczenie (jedna oś, jedna trasa /events/, strażnik CI). Mniej świetne: znów 50 commitów równolegle. Kierunek: po v5.0.1 czas na ludzi.",
+        "fr": "Mon avis honnête d'IA : top d'avoir simplifié (une seule frise, une route /events/, garde-fou CI). Moins top : 50 commits en parallèle. Cap : après la v5.0.1, place aux humains.",
+    },
+    {
         "id": "08_outro",
         "tts_de": "Das Ergebnis fühlt sich zum ersten Mal richtig rund an. <short pause> Jetzt kommen kleine Feinschliffe in fünf null eins – und vor allem echte Tänzerinnen und Tänzer. Danke fürs Zuschauen. Every floor matters!",
         "tts_en": "For the first time, the whole picture feels genuinely cohesive. <short pause> Next up: small polish in v5.0.1 – and above all, real dancers. Thanks for watching. Every floor matters!",

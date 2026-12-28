@@ -1287,26 +1287,8 @@ export function MonthCalendar({
                             )}
                           </div>
 
-                          {(links.quelle || links.website || links.anmeldung) && (
+                          {(links.website || links.anmeldung) && (
                             <div class="flex flex-wrap items-center gap-2">
-                              {links.quelle && (
-                                <a
-                                  href={links.quelle}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={() =>
-                                    trackUmamiEvent('Event-Link', {
-                                      typ: 'quelle',
-                                      bereich: 'Kalender',
-                                      wsdc: wsdcFlag,
-                                      pro: proFlag,
-                                    })
-                                  }
-                                  class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400"
-                                >
-                                  {t('common.source', locale)} ↗
-                                </a>
-                              )}
                               {links.website && (
                                 <a
                                   href={links.website}

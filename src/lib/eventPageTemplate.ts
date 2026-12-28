@@ -2057,11 +2057,6 @@ export function renderStaticEventDetailHtml(
             ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung, locale))} ↗</a>`
             : ''
         }
-        ${
-          !isWsdc && links.quelle
-            ? `<a class="btn btn-subtle" href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="quelle" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.source} ↗</a>`
-            : ''
-        }
         <a class="btn btn-subtle" href="${escapeHtml(`${getLocalizedRoute('melden', locale)}?${new URLSearchParams({ mode: 'change', eventId: ev.id, intent: 'change', url: canonicalUrl }).toString()}`)}" rel="nofollow" aria-label="${L.reportChangeAria}" data-report-change-link="true" data-umami-event="Änderung melden" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.reportChange}</a>
       </div>
 

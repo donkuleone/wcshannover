@@ -314,7 +314,7 @@ function ActionRow({
   const links = getEventLinks(ev);
   const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
   const proFlag = isProEvent(ev) ? 'ja' : 'nein';
-  const track = (typ: 'quelle' | 'website' | 'anmeldung') =>
+  const track = (typ: 'website' | 'anmeldung') =>
     trackUmamiEvent('Event-Link', { typ, bereich: 'Highlight', wsdc: wsdcFlag, pro: proFlag });
   return (
     <div
@@ -330,17 +330,6 @@ function ActionRow({
         <span>{t('common.addToCalendar', locale)}</span>
         <span class="wcs-cal-chevron text-[10px]">▾</span>
       </button>
-      {links.quelle && (
-        <a
-          href={links.quelle}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => track('quelle')}
-          class="inline-flex items-center px-1 py-1 text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
-        >
-          {t('common.source', locale)} ↗
-        </a>
-      )}
       {links.website && (
         <a
           href={links.website}

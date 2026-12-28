@@ -355,7 +355,7 @@ function buildVEventLines(
         : HANNOVER_BRAND_CONFIG,
   );
   const links = getEventLinks(ev);
-  const primaryUrl = detailUrl || links.anmeldung || links.website || links.quelle || '';
+  const primaryUrl = detailUrl || links.anmeldung || links.website || '';
 
   const descParts: string[] = [];
   if (payload.description) descParts.push(payload.description);

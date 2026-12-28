@@ -294,7 +294,7 @@ function buildMultiDaySpanLabel(ev: WcsEvent, locale: PublicLocale): string {
 function resolveEventUrl(ev: WcsEvent, locale: PublicLocale, brand: BrandConfig): string | null {
   const detailUrl = getEventDetailUrl(ev, locale, brand);
   if (detailUrl) return detailUrl;
-  const external = (ev.website || ev.anmeldung || ev.quelle || '').trim();
+  const external = (ev.website || ev.anmeldung || '').trim();
   return /^https?:\/\//i.test(external) ? external : null;
 }
 

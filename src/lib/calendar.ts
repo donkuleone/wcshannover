@@ -113,7 +113,6 @@ export function buildCalendarPayload(ev: WcsEvent, now = new Date()): CalendarPa
   const links = getEventLinks(ev);
   if (links.website) descParts.push(`Website: ${links.website}`);
   if (links.anmeldung) descParts.push(`Anmeldung: ${links.anmeldung}`);
-  if (links.quelle) descParts.push(`Quelle: ${links.quelle}`);
 
   return {
     title: ev.titel || 'West Coast Swing Veranstaltung',

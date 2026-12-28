@@ -225,8 +225,8 @@ export function aggregateRegionalOrganizers(events: readonly WcsEvent[]): Organi
     if (!bucket.website && links.website) {
       bucket.website = links.website;
     }
-    if (!bucket.fallbackUrl && (links.anmeldung || links.quelle)) {
-      bucket.fallbackUrl = links.anmeldung || links.quelle;
+    if (!bucket.fallbackUrl && links.anmeldung) {
+      bucket.fallbackUrl = links.anmeldung;
     }
   }
 

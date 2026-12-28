@@ -92,11 +92,6 @@ function buildPopupEventRowHtml(
   const routeUrl = buildGoogleMapsDirectionsUrl(ev);
 
   const linkHtmlParts: string[] = [];
-  if (links.quelle) {
-    linkHtmlParts.push(
-      `<a href="${escapeHtml(links.quelle)}" target="_blank" rel="noopener noreferrer" data-popup-link="quelle" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" style="font-size:11px;font-weight:600;color:#64748b;text-decoration:none;">${escapeHtml(t('common.source', locale))} ↗</a>`,
-    );
-  }
   if (links.website) {
     linkHtmlParts.push(
       `<a href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-popup-link="website" data-popup-wsdc="${wsdcFlag}" data-popup-pro="${proFlag}" class="wcs-popup-geo-btn">${escapeHtml(t('common.website', locale))} ↗</a>`,

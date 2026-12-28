@@ -1168,26 +1168,8 @@ export function EventCard({
           )}
         </div>
 
-        {((!event.wsdc && links.quelle) || links.website || links.anmeldung) && (
+        {(links.website || links.anmeldung) && (
           <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            {!event.wsdc && links.quelle && (
-              <a
-                href={links.quelle}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackUmamiEvent('Event-Link', {
-                    typ: 'quelle',
-                    bereich: 'Liste',
-                    wsdc: wsdcFlag,
-                    pro: proFlag,
-                  })
-                }
-                class="text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-500 transition-colors"
-              >
-                {t('common.source', locale)} ↗
-              </a>
-            )}
             {links.website && (
               <a
                 href={links.website}

@@ -239,4 +239,38 @@ describe('src/lib/pros', () => {
     expect(extractYouTubeVideoId('https://vimeo.com/123456')).toBeNull();
     expect(extractYouTubeVideoId('not-a-url')).toBeNull();
   });
+
+  it('tracks explicit teachingPartners separately from same-lineup coTeachers', () => {
+    const events = [
+      makeEvent({
+        id: 'ev-pair-1',
+        datum: '2027-02-01',
+        trainer: 'Igor Pitangui & Fernanda Dubiel, Maxence Martin',
+      }),
+      makeEvent({
+        id: 'ev-pair-2',
+        datum: '2027-03-01',
+        trainer: 'Fernanda Dubiel & Igor Pitangui, Emeline Rochefeuille',
+      }),
+      makeEvent({
+        id: 'ev-comma-3',
+        datum: '2027-04-01',
+        trainer: 'Igor Pitangui, Fernanda Dubiel, Maxence Martin',
+      }),
+    ];
+
+    const pros = aggregatePros(events, { todayIso: '2027-01-01' });
+    const fernanda = pros.find((p) => p.slug === 'fernanda-dubiel');
+    const maxence = pros.find((p) => p.slug === 'maxence-martin');
+
+    expect(fernanda?.teachingPartners).toEqual([
+      { slug: 'igor-pitangui', name: 'Igor Pitangui', count: 2 },
+    ]);
+    expect(fernanda?.coTeachers.map((c) => [c.slug, c.count])).toEqual([
+      ['igor-pitangui', 3],
+      ['maxence-martin', 2],
+      ['emeline-rochefeuille', 1],
+    ]);
+    expect(maxence?.teachingPartners).toEqual([]);
+  });
 });

@@ -59,6 +59,7 @@ export interface ProSummary {
   hasDach: boolean;
   upcomingEvents: WcsEvent[];
   nextEvent: WcsEvent | null;
+  teachingPartners: ProCoTeacher[];
   coTeachers: ProCoTeacher[];
 }
 
@@ -383,17 +384,44 @@ export function aggregatePros(
     name: string;
     events: WcsEvent[];
     countries: Set<string>;
-    coTeachers: Map<string, { slug: string; name: string; count: number }>;
+    teachingPartners: Map<string, ProCoTeacher>;
+    coTeachers: Map<string, ProCoTeacher>;
   }
 
   const bySlug = new Map<string, Acc>();
 
   for (const ev of visible) {
-    const entries = parseProEntries(ev.trainer);
-    if (entries.length === 0) continue;
+    const groups = parseProGroups(ev.trainer);
+    if (groups.length === 0) continue;
 
     const country = getProEventCountry(ev);
-    const eventPros = entries.map((name) => ({ slug: buildProSlug(name), name }));
+    const eventProsMap = new Map<string, ProMember>();
+    const partnerPairsBySlug = new Map<string, Map<string, ProMember>>();
+
+    for (const group of groups) {
+      for (const member of group.members) {
+        if (!eventProsMap.has(member.slug)) {
+          eventProsMap.set(member.slug, member);
+        }
+      }
+      if (group.members.length >= 2) {
+        for (const member of group.members) {
+          let partnerMap = partnerPairsBySlug.get(member.slug);
+          if (!partnerMap) {
+            partnerMap = new Map();
+            partnerPairsBySlug.set(member.slug, partnerMap);
+          }
+          for (const partner of group.members) {
+            if (partner.slug === member.slug) continue;
+            if (!partnerMap.has(partner.slug)) {
+              partnerMap.set(partner.slug, partner);
+            }
+          }
+        }
+      }
+    }
+
+    const eventPros = [...eventProsMap.values()];
 
     for (const pro of eventPros) {
       let acc = bySlug.get(pro.slug);
@@ -403,6 +431,7 @@ export function aggregatePros(
           name: pro.name,
           events: [],
           countries: new Set(),
+          teachingPartners: new Map(),
           coTeachers: new Map(),
         };
         bySlug.set(pro.slug, acc);
@@ -414,6 +443,22 @@ export function aggregatePros(
         acc.events.push(ev);
       }
       if (country) acc.countries.add(country);
+
+      const partnersForEvent = partnerPairsBySlug.get(pro.slug);
+      if (partnersForEvent) {
+        for (const partner of partnersForEvent.values()) {
+          const prev = acc.teachingPartners.get(partner.slug);
+          if (prev) {
+            prev.count += 1;
+          } else {
+            acc.teachingPartners.set(partner.slug, {
+              slug: partner.slug,
+              name: partner.name,
+              count: 1,
+            });
+          }
+        }
+      }
 
       for (const other of eventPros) {
         if (other.slug === pro.slug) continue;
@@ -440,6 +485,9 @@ export function aggregatePros(
       (e) => e.kategorie === 'workshop' || e.kategorie === 'festival',
     ).length;
 
+    const teachingPartners = [...acc.teachingPartners.values()].sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name),
+    );
     const coTeachers = [...acc.coTeachers.values()].sort(
       (a, b) => b.count - a.count || a.name.localeCompare(b.name),
     );
@@ -463,6 +511,7 @@ export function aggregatePros(
       hasDach: countries.some((c) => DACH_COUNTRIES.has(c)),
       upcomingEvents,
       nextEvent: upcomingEvents[0] || null,
+      teachingPartners,
       coTeachers,
     });
   }
@@ -528,6 +577,7 @@ export function mergeCuratedPros(
       ),
       upcomingEvents: [],
       nextEvent: null,
+      teachingPartners: [],
       coTeachers: [],
     });
   }

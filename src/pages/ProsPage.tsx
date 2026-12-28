@@ -3,6 +3,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { CALENDAR_ICON_PATH, USERS_ICON_PATH } from '../lib/brandIcons.ts';
 import { loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
@@ -1217,39 +1218,117 @@ export function ProsPage() {
                       )}
                     </section>
                   )}
-                {activePro.coTeachers.length > 0 && (
-                  <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-3">
-                    <h2 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
-                      {pickPublic(
-                        {
-                          de: 'Häufig zusammen auf dem Lineup',
-                          en: 'Often on the same lineup',
-                          fr: 'Souvent sur le même lineup',
-                          pl: 'Często razem na lineupie',
-                        },
-                        pubLocale,
+                {(() => {
+                  const partnerSlugs = new Set(activePro.teachingPartners.map((p) => p.slug));
+                  const lineupPeers = activePro.coTeachers.filter((co) => !partnerSlugs.has(co.slug));
+                  if (activePro.teachingPartners.length === 0 && lineupPeers.length === 0) {
+                    return null;
+                  }
+                  return (
+                    <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-3">
+                      {activePro.teachingPartners.length > 0 && (
+                        <div class={lineupPeers.length > 0 ? 'space-y-2 pb-3 border-b border-wcsNavy-200/80 dark:border-slate-700/80' : 'space-y-2'}>
+                          <h2 class="flex items-center gap-1.5 text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                            <svg
+                              class="w-4 h-4 shrink-0 text-wcsPink-500"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d={USERS_ICON_PATH} />
+                            </svg>
+                            <span>
+                              {pickPublic(
+                                {
+                                  de: 'Unterrichtet zusammen mit',
+                                  en: 'Teaching together with',
+                                  fr: 'Enseigne avec',
+                                  pl: 'Uczy razem z',
+                                },
+                                pubLocale,
+                              )}
+                            </span>
+                          </h2>
+                          <div class="flex flex-wrap gap-2">
+                            {activePro.teachingPartners.slice(0, 8).map((partner) => (
+                              <a
+                                key={partner.slug}
+                                href={getProRadarLocalPath(partner.slug, pubLocale)}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  navigateToPro(partner.slug);
+                                }}
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-wcsPink-500/10 border border-wcsPink-500/35 hover:border-wcsPink-500 text-xs font-semibold text-wcsNavy-900 dark:text-white transition-colors"
+                              >
+                                <span>{partner.name}</span>
+                                <span class="text-[10px] font-extrabold text-wcsPink-600 dark:text-wcsPink-400">
+                                  {partner.count}×
+                                </span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
                       )}
-                    </h2>
-                    <div class="flex flex-wrap gap-2">
-                      {activePro.coTeachers.slice(0, 12).map((co) => (
-                        <a
-                          key={co.slug}
-                          href={getProRadarLocalPath(co.slug, pubLocale)}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateToPro(co.slug);
-                          }}
-                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
-                        >
-                          <span>{co.name}</span>
-                          <span class="text-[10px] font-bold text-wcsNavy-400 dark:text-slate-400">
-                            {co.count}
-                          </span>
-                        </a>
-                      ))}
-                    </div>
-                  </section>
-                )}
+                      {lineupPeers.length > 0 && (
+                        <div class="space-y-2">
+                          <h2
+                            class={
+                              activePro.teachingPartners.length > 0
+                                ? 'flex items-center gap-1.5 text-xs sm:text-sm font-bold text-wcsNavy-600 dark:text-slate-300'
+                                : 'flex items-center gap-1.5 text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white'
+                            }
+                          >
+                            <svg
+                              class="w-4 h-4 shrink-0 text-wcsPink-500"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d={CALENDAR_ICON_PATH} />
+                            </svg>
+                            <span>
+                              {pickPublic(
+                                {
+                                  de: 'Häufig zusammen auf dem Lineup',
+                                  en: 'Often on the same lineup',
+                                  fr: 'Souvent sur le même lineup',
+                                  pl: 'Często razem na lineupie',
+                                },
+                                pubLocale,
+                              )}
+                            </span>
+                          </h2>
+                          <div class="flex flex-wrap gap-2">
+                            {lineupPeers.slice(0, 12).map((co) => (
+                              <a
+                                key={co.slug}
+                                href={getProRadarLocalPath(co.slug, pubLocale)}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  navigateToPro(co.slug);
+                                }}
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
+                              >
+                                <span>{co.name}</span>
+                                <span class="text-[10px] font-bold text-wcsNavy-400 dark:text-slate-400">
+                                  {co.count}
+                                </span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </section>
+                  );
+                })()}
                 <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                   {pickPublic(
                     {

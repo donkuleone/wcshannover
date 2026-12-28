@@ -1,0 +1,257 @@
+import { describe, expect, it } from 'vitest';
+import { SUGARPUSH_BRAND_CONFIG } from '../brands/sugarpush/config.ts';
+import { buildProProfileJsonLd, buildProProfileStaticHtml } from './proSsg.ts';
+import type { ProCuratedProfile, ProSummary } from './pros.ts';
+import type { WcsEvent } from './types.ts';
+
+function makeEvent(overrides: Partial<WcsEvent> = {}): WcsEvent {
+  return {
+    id: 'ev-german-open-2027',
+    titel: 'German Open 2027',
+    datum: '2027-08-04',
+    uhrzeit: '18:00',
+    ort: 'Freiburg',
+    region: 'freiburg',
+    regionLabel: 'Freiburg · ~460 km',
+    countryCode: 'DE',
+    kategorie: 'wsdc',
+    wsdc: true,
+    pro: false,
+    trainer: 'Joshua Schubert & Maïna Vila Cobarsi',
+    veranstalter: 'German Open',
+    beschreibung: 'International WSDC festival',
+    preis: '',
+    anmeldung: '',
+    website: 'https://example.org/go',
+    quelle: '',
+    wiederholung: '',
+    highlight: '',
+    mitgliedschaft: '',
+    lat: 47.99,
+    lng: 7.84,
+    distanceKm: 460,
+    ...overrides,
+  } as WcsEvent;
+}
+
+const SAMPLE_PRO: ProSummary = {
+  slug: 'joshua-schubert',
+  name: 'Joshua Schubert',
+  initials: 'JS',
+  searchText: 'joshua schubert',
+  eventCount: 2,
+  wsdcCount: 1,
+  proEventCount: 1,
+  workshopCount: 0,
+  countries: ['DE', 'FR'],
+  hasDach: true,
+  upcomingEvents: [
+    makeEvent(),
+    makeEvent({
+      id: 'ev-paris-2027',
+      titel: 'Paris Swing <Classic>',
+      datum: '2027-10-12',
+      region: 'paris',
+      regionLabel: 'Paris · ~750 km',
+      countryCode: 'FR',
+      wsdc: false,
+      pro: true,
+    }),
+  ],
+  nextEvent: makeEvent(),
+  teachingPartners: [{ slug: 'maina-vila-cobarsi', name: 'Maïna Vila Cobarsi', count: 3 }],
+  coTeachers: [
+    { slug: 'maina-vila-cobarsi', name: 'Maïna Vila Cobarsi', count: 3 },
+    { slug: 'attila-kobori', name: 'Attila Kobori', count: 2 },
+  ],
+};
+
+const SAMPLE_CURATED: ProCuratedProfile = {
+  homeBase: 'Freiburg, Deutschland',
+  wsdcDivision: 'All-Star',
+  taglineDe: 'Freiburger WCS-Trainer & Pro',
+  taglineEn: 'Freiburg-based WCS teacher & pro',
+  bioDe: 'Vollständige deutsche Bio mit <script>alert(1)</script> Schutz.',
+  bioEn: 'Full English biography for Joshua Schubert.',
+  teachingFocus: ['Connection', 'Musicality'],
+  communityVoices: [
+    {
+      summaryDe: 'Super Workshop!',
+      summaryEn: 'Great workshop!',
+      sourceLabel: 'Reddit',
+      sourceUrl: 'https://www.reddit.com/r/westcoastswing/',
+    },
+    {
+      summaryDe: 'Unsafe Link',
+      summaryEn: 'Unsafe link',
+      sourceLabel: 'Bad',
+      sourceUrl: 'javascript:alert(1)',
+    },
+  ],
+};
+
+describe('proSsg', () => {
+  it('renders full static HTML for EN with bio, focus, deduplicated partners, event links, voices, and no hardcoded km', () => {
+    const html = buildProProfileStaticHtml({
+      pro: SAMPLE_PRO,
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/pros/joshua-schubert/',
+      description: 'Freiburg-based WCS teacher & pro',
+      curated: SAMPLE_CURATED,
+      backLabel: '← Back to all pros',
+      backHref: '/pros/',
+    });
+
+    expect(html).toContain('<h1>Joshua Schubert</h1>');
+    expect(html).toContain('Full English biography for Joshua Schubert.');
+    expect(html).toContain('Based in: Freiburg, Deutschland');
+    expect(html).toContain('WSDC Division: All-Star');
+    expect(html).toContain('<li>Connection</li><li>Musicality</li>');
+    expect(html).toContain('<h2>Teaching together with</h2>');
+    expect(html).toContain('href="/pros/maina-vila-cobarsi/"');
+    expect(html).toContain('<h2>Often on the same lineup</h2>');
+    expect(html).toContain('href="/pros/attila-kobori/"');
+    // Teaching partner must not be repeated inside "Often on the same lineup"
+    expect(html.match(/href="\/pros\/maina-vila-cobarsi\/"/g)?.length).toBe(1);
+    expect(html).toContain('<h2>Upcoming events</h2>');
+    expect(html).toContain('Paris Swing &lt;Classic&gt;');
+    expect(html).not.toContain('~460 km');
+    expect(html).not.toContain('~750 km');
+    expect(html).toContain('Great workshop!');
+    expect(html).toContain('https://www.reddit.com/r/westcoastswing/');
+    expect(html).not.toContain('javascript:');
+  });
+
+  it('escapes HTML in German bio and links to localized /de/ pro & event paths', () => {
+    const html = buildProProfileStaticHtml({
+      pro: SAMPLE_PRO,
+      locale: 'de',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/de/pros/joshua-schubert/',
+      description: 'Freiburger WCS-Trainer & Pro',
+      curated: SAMPLE_CURATED,
+      backLabel: '← Zurück zu allen Pros',
+      backHref: '/de/pros/',
+    });
+
+    expect(html).toContain('Über Joshua Schubert');
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(html).toContain('href="/de/pros/maina-vila-cobarsi/"');
+    expect(html).toContain('href="/de/events/');
+    expect(html).toContain('Super Workshop!');
+  });
+
+  it('uses translated FR/PL fields, localizes partner links, and omits DE/EN-only community voices', () => {
+    const frHtml = buildProProfileStaticHtml({
+      pro: SAMPLE_PRO,
+      locale: 'fr',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/fr/pros/joshua-schubert/',
+      description: 'Professeur WCS',
+      curated: SAMPLE_CURATED,
+      translation: {
+        tagline: 'Professeur et pro WCS à Fribourg',
+        bio: 'Biographie française complète.',
+        teachingFocus: ['Connexion', 'Musicalité'],
+      },
+      backLabel: '← Retour à tous les Pros',
+      backHref: '/fr/pros/',
+    });
+
+    expect(frHtml).toContain('À propos de Joshua Schubert');
+    expect(frHtml).toContain('Biographie française complète.');
+    expect(frHtml).toContain('<li>Connexion</li><li>Musicalité</li>');
+    expect(frHtml).toContain('href="/fr/pros/attila-kobori/"');
+    expect(frHtml).toContain('href="/fr/events/');
+    expect(frHtml).not.toContain('Great workshop!');
+    expect(frHtml).not.toContain('Super Workshop!');
+
+    const frVowelHtml = buildProProfileStaticHtml({
+      pro: { ...SAMPLE_PRO, name: 'Attila Kobori' },
+      locale: 'fr',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/fr/pros/attila-kobori/',
+      description: 'Champion WSDC',
+      curated: SAMPLE_CURATED,
+      translation: { bio: 'Biographie.' },
+      backLabel: '← Retour à tous les Pros',
+      backHref: '/fr/pros/',
+    });
+    expect(frVowelHtml).toContain('À propos d’Attila Kobori');
+
+    const plHtml = buildProProfileStaticHtml({
+      pro: { ...SAMPLE_PRO, upcomingEvents: [], eventCount: 0, countries: [], wsdcCount: 0 },
+      locale: 'pl',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/pl/pros/joshua-schubert/',
+      description: 'Instruktor WCS',
+      curated: SAMPLE_CURATED,
+      translation: {
+        tagline: 'Instruktor i pro WCS',
+        bio: 'Pełna polska biografia.',
+        teachingFocus: ['Muzykalność'],
+      },
+      backLabel: '← Powrót do wszystkich Pros',
+      backHref: '/pl/pros/',
+    });
+
+    expect(plHtml).toContain('Profil: Joshua Schubert');
+    expect(plHtml).toContain('Pełna polska biografia.');
+    expect(plHtml).toContain('<li>Muzykalność</li>');
+    expect(plHtml).toContain('Aktualnie brak zaplanowanych wydarzeń');
+    expect(plHtml).not.toContain('Great workshop!');
+  });
+
+  it('builds valid Person + BreadcrumbList JSON-LD with script-safe escaping and no brand sameAs', () => {
+    const raw = buildProProfileJsonLd({
+      pro: SAMPLE_PRO,
+      locale: 'de',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/de/pros/joshua-schubert/',
+      description: 'Freiburger WCS-Trainer & Pro',
+      curated: SAMPLE_CURATED,
+      backLabel: '← Zurück zu allen Pros',
+      backHref: '/de/pros/',
+    });
+
+    expect(raw).not.toContain('<script>');
+    expect(raw).not.toContain('sameAs');
+    expect(raw).not.toContain('wcs-hannover.de');
+
+    const parsed = JSON.parse(raw) as { '@graph': Array<Record<string, unknown>> };
+    const person = parsed['@graph'].find((n) => n['@type'] === 'Person');
+    const breadcrumb = parsed['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+
+    expect(person).toMatchObject({
+      '@type': 'Person',
+      name: 'Joshua Schubert',
+      url: 'https://sugarpush.dance/de/pros/joshua-schubert/',
+      knowsAbout: ['Connection', 'Musicality'],
+      homeLocation: { '@type': 'Place', name: 'Freiburg, Deutschland' },
+    });
+    expect(breadcrumb).toBeDefined();
+  });
+
+  it('supports custom resolveEventPath callback and caps upcoming event list cleanly', () => {
+    const manyEvents = Array.from({ length: 30 }, (_, i) =>
+      makeEvent({ id: `ev-${i}`, titel: `Event ${i}`, datum: `2027-01-${String((i % 28) + 1).padStart(2, '0')}` }),
+    );
+    const html = buildProProfileStaticHtml({
+      pro: { ...SAMPLE_PRO, upcomingEvents: manyEvents, eventCount: 30 },
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/pros/joshua-schubert/',
+      description: 'Desc',
+      backLabel: '← Back to all pros',
+      backHref: '/pros/',
+      maxUpcomingEvents: 25,
+      resolveEventPath: () => null,
+    });
+
+    expect(html).toContain('+ 5 more events');
+    expect(html).toContain('<li><time datetime="2027-01-01">2027-01-01</time> – Event 0');
+    expect(html).not.toContain('Event 25');
+  });
+});

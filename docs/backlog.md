@@ -159,6 +159,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Bereits umgesetzte Fixes (24.12.2026):**
     * `0e88449`: Einheitliche Filter-Query-Parameter-Reihenfolge & `rel="nofollow"` auf dynamischen Links (`App.tsx`, `EventMap.tsx`, `MonthCalendar.tsx`).
     * `ef2b949`: `plannerHref` / `sharePathname` in `src/App.tsx` lokalisiert (behebt 404 auf `sugarpush.dance/planer/?saved=mine`), `rel="nofollow"` auf `?saved=mine` & `?mode=change&...` in `eventPageTemplate.ts`, `Disallow: /api/` + `Disallow: /admin/` in beiden `robots.txt`.
+  * **Bereits umgesetzter Pro-Profil-SSG-Fix (28.12.2026):**
+    * `src/lib/proSsg.ts` + `vite.config.ts` (`wcs-generate-pro-profile-pages`): Alle Pro-Profilseiten auf `sugarpush.dance` (EN/DE/FR/PL) liefern statt eines Einzeilers jetzt volles statisches HTML in `#app` (Tagline, Standort/WSDC-Division, Bio, Unterrichtsschwerpunkte, verlinkte Teaching-Partner & deduplizierte Lineup-Peers, kommende Termine mit disk-geprüften internen Event-Links, Community Voices auf DE/EN) sowie `Person`- + `BreadcrumbList`-JSON-LD (ohne `sameAs` auf andere Brands). `wcs-hannover.de` / Phase 4 bleiben wie vereinbart unverändert bis zum Check am 14.01.2027.
   * **Prüfpunkte für den Check in ~3 Wochen (14.01.2027, zusammen mit dem WCS-Hannover-GSC-Check):**
     1. Filter **„Alle eingereichten Seiten“** in *Seitenindexierung* sollte freigeschaltet sein → Verhältnis indexiert vs. nicht indexiert neu bewerten.
     2. Prüfen, ob **`/submit/?mode=change...`**, **`/planer/?saved=mine`**, **`/api/board-action`** und **`/de/karte/?...`** aus den Berichten abgeflossen sind.

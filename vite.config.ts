@@ -26,8 +26,16 @@ import {
   aggregatePros,
   getProRadarLocalPath,
   mergeCuratedPros,
+  type ProCuratedProfile,
   type ProProfilesPayload,
+  type ProSummary,
 } from './src/lib/pros.ts';
+import {
+  buildProProfileJsonLd,
+  buildProProfileStaticHtml,
+  type ProProfileTranslationEntry,
+  type ProSsgLocale,
+} from './src/lib/proSsg.ts';
 import {
   findCityLandingForEvent,
   findWsdcCountryLandingForEvent,
@@ -2152,12 +2160,12 @@ function generateProProfilePages(): Plugin {
 
       const readOptionalProTranslations = (
         lang: 'fr' | 'pl',
-      ): Record<string, { tagline?: string; bio?: string }> => {
+      ): Record<string, ProProfileTranslationEntry> => {
         const p = path.resolve(process.cwd(), `public/data/pro-profiles-translations-${lang}.json`);
         if (!fs.existsSync(p)) return {};
         try {
           const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as {
-            translations?: Record<string, { tagline?: string; bio?: string }>;
+            translations?: Record<string, ProProfileTranslationEntry>;
           };
           return parsed?.translations && typeof parsed.translations === 'object'
             ? parsed.translations
@@ -2170,6 +2178,29 @@ function generateProProfilePages(): Plugin {
       const frTranslations = readOptionalProTranslations('fr');
       const plTranslations = readOptionalProTranslations('pl');
 
+      const eventFileExistsCache = new Map<string, boolean>();
+      const hasGeneratedPage = (relPath: string): boolean => {
+        const cached = eventFileExistsCache.get(relPath);
+        if (cached !== undefined) return cached;
+        const exists = fs.existsSync(path.join(OUT_DIR, relPath.replace(/^\/+/, ''), 'index.html'));
+        eventFileExistsCache.set(relPath, exists);
+        return exists;
+      };
+      const resolveVerifiedEventPath = (
+        ev: ProSummary['upcomingEvents'][number],
+        locale: ProSsgLocale,
+      ): string | null => {
+        const preferred = getEventDetailPath(ev, locale, ACTIVE_BRAND);
+        if (preferred && !/^https?:\/\//i.test(preferred) && hasGeneratedPage(preferred)) {
+          return preferred;
+        }
+        const fallbackEn = getEventDetailPath(ev, 'en', ACTIVE_BRAND);
+        if (fallbackEn && !/^https?:\/\//i.test(fallbackEn) && hasGeneratedPage(fallbackEn)) {
+          return fallbackEn;
+        }
+        return null;
+      };
+
       const todayIso = payload.todayIso || new Date().toISOString().slice(0, 10);
       const pros = mergeCuratedPros(aggregatePros(payload.events, { todayIso }), curatedProfiles);
       const deTemplate = fs.readFileSync(deTemplatePath, 'utf8');
@@ -2178,9 +2209,11 @@ function generateProProfilePages(): Plugin {
 
       const renderProPage = (
         template: string,
-        htmlLang: 'de' | 'en' | 'fr' | 'pl',
+        htmlLang: ProSsgLocale,
         ogLocale: string,
-        proName: string,
+        pro: ProSummary,
+        curated: ProCuratedProfile | undefined,
+        translation: ProProfileTranslationEntry | undefined,
         title: string,
         description: string,
         canonicalUrl: string,
@@ -2193,7 +2226,7 @@ function generateProProfilePages(): Plugin {
       ): string => {
         const titleEsc = escapeHtml(title);
         const descEsc = escapeHtml(description);
-        const nameEsc = escapeHtml(proName);
+        const nameEsc = escapeHtml(pro.name);
         const hreflangBlock = [
           `<link rel="alternate" hreflang="de" href="${deUrl}" />`,
           `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
@@ -2201,6 +2234,22 @@ function generateProProfilePages(): Plugin {
           `<link rel="alternate" hreflang="pl" href="${plUrl}" />`,
           `<link rel="alternate" hreflang="x-default" href="${enUrl}" />`,
         ].join('\n  ');
+        const ssgParams = {
+          pro,
+          locale: htmlLang,
+          brand: ACTIVE_BRAND,
+          canonicalUrl,
+          description,
+          curated,
+          translation,
+          backLabel,
+          backHref,
+          resolveEventPath: (ev: ProSummary['upcomingEvents'][number]) =>
+            resolveVerifiedEventPath(ev, htmlLang),
+        };
+        const staticHtml = buildProProfileStaticHtml(ssgParams);
+        const jsonLd = buildProProfileJsonLd(ssgParams);
+        const jsonLdTag = `  <script type="application/ld+json">${jsonLd}</script>\n</head>`;
         return template
           .replace(/<html\s+lang="[^"]*"/i, `<html lang="${htmlLang}"`)
           .replace(/<title>[\s\S]*?<\/title>/i, `<title>${titleEsc}</title>`)
@@ -2244,10 +2293,8 @@ function generateProProfilePages(): Plugin {
             /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
             `<meta name="twitter:description" content="${descEsc}" />`,
           )
-          .replace(
-            /<div id="app">[\s\S]*?<\/div>/i,
-            `<div id="app"><main><h1>${nameEsc}</h1><p>${descEsc}</p><p><a href="${backHref}">${escapeHtml(backLabel)}</a></p></main></div>`,
-          );
+          .replace(/<\/head>/i, jsonLdTag)
+          .replace(/<div id="app">[\s\S]*?<\/div>/i, `<div id="app">${staticHtml}</div>`);
       };
 
       for (const pro of pros) {
@@ -2288,7 +2335,9 @@ function generateProProfilePages(): Plugin {
             enTemplate,
             'en',
             'en_US',
-            pro.name,
+            pro,
+            curated,
+            undefined,
             `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
             enDesc,
             enUrl,
@@ -2310,7 +2359,9 @@ function generateProProfilePages(): Plugin {
             deTemplate,
             'de',
             'de_DE',
-            pro.name,
+            pro,
+            curated,
+            undefined,
             `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
             deDesc,
             deUrl,
@@ -2332,7 +2383,9 @@ function generateProProfilePages(): Plugin {
             enTemplate,
             'fr',
             'fr_FR',
-            pro.name,
+            pro,
+            curated,
+            frTr,
             `${pro.name} – Workshops & Festivals West Coast Swing | Sugar Push`,
             frDesc,
             frUrl,
@@ -2354,7 +2407,9 @@ function generateProProfilePages(): Plugin {
             enTemplate,
             'pl',
             'pl_PL',
-            pro.name,
+            pro,
+            curated,
+            plTr,
             `${pro.name} – Warsztaty i festiwale West Coast Swing | Sugar Push`,
             plDesc,
             plUrl,

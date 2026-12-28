@@ -283,7 +283,7 @@ export function SugarPushHeroAB({
     applyAndScroll({
       country: 'all',
       city: 'all',
-      regionalScope: 'country',
+      regionalScope: stats.scopeCountry ? 'country' : 'all',
       proScope: 'off',
       wsdcScope: 'off',
       categories: ['kurs'],
@@ -300,7 +300,7 @@ export function SugarPushHeroAB({
     applyAndScroll({
       country: 'all',
       city: 'all',
-      regionalScope: 'country',
+      regionalScope: stats.scopeCountry ? 'country' : 'all',
       proScope: 'off',
       wsdcScope: 'off',
       categories: ['party'],
@@ -628,16 +628,31 @@ export function SugarPushHeroAB({
       ];
     }
 
-    // Global EN (`/`) – ehrliche 5-Länder-Hinweiszeile für Kurse statt „worldwide“!
+    // Global EN (`/`) – Kurse- & Socials-Karten analog zu DE/FR/PL (ehrliche Länderliste bei Kursen)
     return [
       {
-        id: 'wsdc',
-        icon: 'trophy',
-        value: stats.globalWsdcCount,
-        title: 'WSDC Festivals',
-        subtitle: 'Worldwide registry & trial events',
-        cta: 'Explore WSDC →',
-        onClick: () => applyWsdcScope('all'),
+        id: 'classes',
+        icon: 'book',
+        value: stats.globalClassCount,
+        title: 'Regular Classes',
+        subtitle: classCountriesLabel ? `in ${classCountriesLabel}` : 'Weekly classes & series',
+        cta: 'Classes near me →',
+        secondaryCta: 'Radius (50 km)',
+        tertiaryCta: `All (${stats.globalClassCount})`,
+        onClick: handleCoursesNearMe,
+        onSecondaryClick: handleCourses50km,
+        onTertiaryClick: handleAllCourses,
+      },
+      {
+        id: 'socials',
+        icon: 'calendar',
+        value: stats.globalSocialCount,
+        title: 'Socials & Parties',
+        subtitle: `Across ${stats.countriesCount} countries`,
+        cta: 'Socials near me →',
+        secondaryCta: 'In my region',
+        onClick: handleSocialsNearMe,
+        onSecondaryClick: handleSocialsInRegion,
       },
       {
         id: 'pro',
@@ -649,35 +664,13 @@ export function SugarPushHeroAB({
         onClick: () => applyProScope('all'),
       },
       {
-        id: 'socials',
-        icon: 'calendar',
-        value: stats.globalSocialCount,
-        title: 'Socials & Parties',
-        subtitle: `Across ${stats.countriesCount} countries`,
-        cta: 'Find socials →',
-        onClick: () =>
-          applyAndScroll({
-            country: 'all',
-            city: 'all',
-            regionalScope: 'all',
-            proScope: 'off',
-            wsdcScope: 'off',
-            categories: ['party'],
-            maxRadius: null,
-            selectedDate: null,
-          }),
-      },
-      {
-        id: 'world-map',
-        icon: 'globe',
-        value: stats.countriesCount,
-        title: 'Countries on World Map',
-        subtitle:
-          stats.globalClassCount > 0 && classCountriesLabel
-            ? `+ ${stats.globalClassCount} classes in ${classCountriesLabel}`
-            : 'Explore West Coast Swing worldwide',
-        cta: 'Open World Map →',
-        href: getLocalizedRoute('worldMap', locale),
+        id: 'wsdc',
+        icon: 'trophy',
+        value: stats.globalWsdcCount,
+        title: 'WSDC Festivals',
+        subtitle: 'Worldwide registry & trial events',
+        cta: 'Explore WSDC →',
+        onClick: () => applyWsdcScope('all'),
       },
     ];
   }, [locale, publicLocale, scopeCountry, stats, classCountriesLabel]);

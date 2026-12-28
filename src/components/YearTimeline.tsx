@@ -1921,7 +1921,7 @@ export function YearTimeline({
                     highlight: boolean,
                     extraTopClass = 'pt-3',
                   ) => (
-                    <div class={`pb-3 text-right pr-0.5 min-w-0 ${extraTopClass}`}>
+                    <div class={`pb-3 text-right px-0.5 min-w-0 ${extraTopClass}`}>
                       <div
                         class={`text-xs sm:text-[13px] font-extrabold leading-tight tabular-nums ${
                           highlight
@@ -1931,16 +1931,11 @@ export function YearTimeline({
                       >
                         {item.dateBadge.dateText}
                       </div>
-                      {(item.dateBadge.weekdayText || item.city || item.countryCode) && (
+                      {(item.dateBadge.weekdayText || (showCountryFlags && item.countryCode)) && (
                         <div class="mt-0.5 flex flex-wrap items-center justify-end gap-1 text-[11px] text-wcsNavy-600 dark:text-slate-300">
                           {item.dateBadge.weekdayText && (
                             <span class="font-medium text-wcsNavy-500 dark:text-slate-400">
                               {item.dateBadge.weekdayText}
-                            </span>
-                          )}
-                          {item.city && (
-                            <span class="truncate max-w-full font-medium hidden sm:inline">
-                              · {item.city}
                             </span>
                           )}
                           {showCountryFlags && item.countryCode && (
@@ -1995,7 +1990,7 @@ export function YearTimeline({
                       return (
                         <div
                           key={block.item.instanceKey}
-                          class="grid grid-cols-[88px_22px_1fr] sm:grid-cols-[136px_28px_1fr] gap-x-2 sm:gap-x-3 items-stretch"
+                          class="grid grid-cols-[62px_18px_1fr] sm:grid-cols-[74px_22px_1fr] gap-x-1.5 sm:gap-x-2 items-stretch"
                         >
                           {renderDateColumn(
                             block.item,
@@ -2081,7 +2076,7 @@ export function YearTimeline({
                           return (
                             <div
                               key={item.instanceKey}
-                              class="grid grid-cols-[88px_22px_1fr] sm:grid-cols-[136px_28px_1fr] gap-x-2 sm:gap-x-3 items-stretch"
+                              class="grid grid-cols-[62px_18px_1fr] sm:grid-cols-[74px_22px_1fr] gap-x-1.5 sm:gap-x-2 items-stretch"
                             >
                               {renderDateColumn(
                                 item,

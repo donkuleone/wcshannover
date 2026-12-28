@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "pl",
-  "generatedAt": "2026-12-27T10:01:57.371Z",
-  "count": 249,
+  "generatedAt": "2026-12-28T00:01:38.902Z",
+  "count": 248,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Trzydniowy weekend West Coast Swing (poza WSDC) w Alpach Tyrolskich, organizowany przez DER TANZBOGEN (Wiedeń) we współpracy z Alpine Westies. Pięcioro tancerzy WSDC All-Star – Chris Piffel & Stella Noldin, Joscha Brick oraz Attila Kobori & Rahel Greiner – poprowadzi zajęcia na sześciu poziomach zaawansowania z możliwością wyboru profilu: Trainings-Camp (przygotowanie turniejowe) lub Social-Camp (muzykalność, kreatywność i styling), uzupełnione o trzy sociale i dwa pokazy.\n\nMiejscem wydarzenia jest Duża Sala w centrum kultury Kulturhaus VIER UND EINZIG (Hallerstraße 41), dostępna bezpośrednio z dworca głównego w Innsbrucku liniami autobusowymi 502/504 do przystanku „Ferdinand-Weyrer-Straße / VIER UND EINZIG”. Wśród pobliskich hoteli organizator poleca Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck oraz ibis Innsbruck przy dworcu głównym.",
@@ -1078,10 +1078,6 @@
     "pl-social-posen-sylwester-20261231": {
       "beschreibung": "Przetańczona sylwestrowa noc West Coast Swing organizowana przez Poznań Westie Team we własnym studiu tańca, z ciepłym i zimnym bufetem, napojami oraz noworocznym szampanem w cenie biletu. Rejestracja możliwa solo, w parach lub w grupach; ograniczona liczba miejsc, obowiązuje wcześniejsza rezerwacja. Bezpośredni dojazd poznańskim tramwajem do przystanku Os. Oświecenia.",
       "preis": "260 zł (w tym bufet i napoje)"
-    },
-    "pl-social-poznan-crossover-20261227": {
-      "beschreibung": "Otwarta impreza crossover social w niedzielny wieczór w CHICAGO Dance Studio w Poznaniu, łącząca na pierwszym parkiecie West Coast Swing z Bachatą Sensual i Sensual Impro (druga sala: Urban Kiz). W cenie wstępu 20 zł zapewniona jest woda i popcorn bez limitu, można wnosić własne napoje; dla zmotoryzowanych pierwsza godzina parkingu gratis (każda kolejna 5 zł).",
-      "preis": "20 zł (w tym woda i popcorn)"
     },
     "pl-social-poznan-maly-praktis": {
       "beschreibung": "Cotygodniowy, kameralny praktis West Coast Swing w czwartkowe wieczory na poznańskiej Wildzie, organizowany przez Poznań Tańczy Westa w siedzibie Stowarzyszenia KLANZA (do 25.03.2027). W luźnej atmosferze można doszlifować figury z zajęć, przetestować nowe wariacje i potańczyć ze zmieniającymi się partnerami. Komunikacja miejska: tramwaje 2, 9 i 10 do przystanku Rynek Wildecki.",

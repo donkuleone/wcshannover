@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T19:59:38.492Z",
-  "count": 754,
+  "generatedAt": "2026-12-28T00:01:38.902Z",
+  "count": 746,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -218,10 +218,6 @@
     },
     "ch-social-kreuzlingen-westiefriitig-20270305": {
       "beschreibung": "March edition of the open Westie Friitig at Tanzschule Robinson in Kreuzlingen, right on Lake Constance. Two hours of relaxed social dancing and open practice for all levels, ideal for refining patterns and meeting new dance partners. Easily accessible on foot from Kreuzlingen train station as well as via public transit from Konstanz.",
-      "preis": "CHF 10"
-    },
-    "ch-social-kreuzlingen-westiesunntig-20261227": {
-      "beschreibung": "Two-hour West Coast Swing practice and social evening between the holidays at Tanzschule Robinson in Kreuzlingen, right on the border with Constance. Dancers of all levels from Eastern Switzerland and the German Lake Constance area are welcome to social dance and chat. Within walking distance of Kreuzlingen station and close to Constance.",
       "preis": "CHF 10"
     },
     "ch-social-lausanne-kdanse-20270227": {
@@ -526,10 +522,6 @@
     "de-social-berlin-loves-wcs-20270403": {
       "beschreibung": "April edition of the monthly West Coast Swing practice session by Berlin loves WCS in the 220 m² Lindy Hall at Tempelhof Airport (Tanzschule Traumtänzer). At 20:00, an Open Class (6-count basics required) kicks off the evening, followed by open social dancing from 21:00 to 1:00 with no registration needed and on-site bar service. Public transit: U6 Platz der Luftbrücke and bus 104/248; free parking directly in front of the venue.",
       "preis": "12 € Social / 17 € incl. Open Class (with USC 5 € / 10 €)"
-    },
-    "de-social-berlin-werk36-20261227": {
-      "beschreibung": "Open West Coast Swing party '36 GRAD' between the years in the erst.werk room at Tanzschule weRK36 in Berlin-Schöneberg with Fabio. Enjoy WCS classics, modern tracks, and song requests in a relaxed bar atmosphere; preceded by a Beginner Bootcamp from 15:00 to 18:00. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) right next door, ICE station Berlin Südkreuz a short walk away.",
-      "preis": "10 € (8 € for members)"
     },
     "de-social-berlin-werk36-20270123": {
       "beschreibung": "January edition of the “36 GRAD – West Coast Swing Party” in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg with Amelie. The dance floor features WCS classics, modern tracks, and song requests for all levels; right before (5:15 PM – 8:15 PM), there is a separate beginner bootcamp. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) right outside the door, ICE station Berlin Südkreuz just a short walk away.",
@@ -947,10 +939,6 @@
     "es-social-madrid-socialito-reyes-20270103": {
       "beschreibung": "Three Kings Day WCS Socialito at the Madrid 47 dance school (Zona Goya): two beginner workshops run from 6:00 PM (6:00–8:00 PM), while open social dancing takes place from 7:00 to 11:00 PM – including a soft drink, snacks, and traditional Roscón de Reyes. The social can be attended without pre-registration (workshop reservations via WhatsApp).",
       "preis": "€10 social only / €20–30 with workshops"
-    },
-    "es-social-madrid-tardeo-farandula-20261227": {
-      "beschreibung": "Festive West Coast Swing tardeo by Blanco y Negro Studio at Farándula Swing Club in Madrid: Free Level 0 taster class from 19:00 to 19:30, followed by DJ Swing Madrid spinning blues, jazz, soul, funk, R&B, and pop until 22:00 for a great social vibe. The 5 € admission includes one drink; advance tickets via Entradium. Directly accessible via Metro La Elipa.",
-      "preis": "5 € (incl. taster & 1 drink)"
     },
     "ev-baddriburg-stuewe-basics-feb27a": {
       "beschreibung": "Beginner-friendly West Coast Swing basics workshop by ADTV Tanzschule Stüwe-Weissenberg on Sunday afternoon in Bad Driburg. In the compact 55-minute session at Schützenhaus (14:30–15:25), key basic steps and connection principles are taught for €13 per person. Public transit: Bad Driburg train station (RB84/RB85) as well as city/community bus 577.",
@@ -2505,10 +2493,6 @@
       "beschreibung": "Blues Night theme event in Budapest at Club Royal Hall (Sugár Fitness) featuring over 200 m² of dance floor, air conditioning, and tailored mood lighting: A one-hour workshop runs from 19:30 to 20:30, followed by the WCS Blues Party until 23:00 with DJ Greg. No changing rooms on site; 3 hours of free parking in the Sugár underground garage with a cinema stamp. Public transit: Right at the Örs vezér tere hub (Metro M2).",
       "preis": "3,500 Ft (party only) / 4,500 Ft (incl. workshop)"
     },
-    "hu-social-budapest-chill-swing-20261227": {
-      "beschreibung": "Relaxed West Coast Swing social between the holidays at the Szent Gellért Sporthalle on the Buda side. Four hours of diverse music offer plenty of space for casual dancing, experimenting, and connecting with the active Budapest WCS scene. Easily accessible via Tram 17 and 61 (stop Tas vezér utca or near Móricz Zsigmond körtér).",
-      "preis": "See organizer website"
-    },
     "hu-social-budapest-europa-hajo-20261230": {
       "beschreibung": "Large pre-New Year's Eve dance party on the Európa event boat in Budapest with a dedicated West Coast Swing floor in the Buda Hall alongside Ballroom/Latin and Boogie/Rock'n'Roll. Boarding is from 19:00 to 22:00 at the Jégverem utca pier; tickets include a welcome sparkling wine (no disembarking possible while cruising). Public transit: approx. 4 min walk from the Batthyány tér transit hub.",
       "highlight": "Pre-New Year's Eve boat party on the Danube: Around 23:00, the Európa sets sail for an approximately one-hour sightseeing cruise through Budapest's lights, while West Coast Swing plays continuously in the Buda Hall.",
@@ -2620,10 +2604,6 @@
       "beschreibung": "Three-day anniversary weekender by the West Coast Swing – Den Haag community featuring 5 All-Star/Champion-level instructors, workshops across 3 levels, and 3 major WCS parties from Friday evening to Sunday evening. The event is explicitly designed for both experienced Westies and motivated up-and-coming dancers.\n\nThe Hague is easily accessible from Germany by train (via Utrecht/Amsterdam or Rotterdam), making the weekender easy to combine with a beach and city trip. For overnight guests, numerous hotels across all price ranges are available around the city center and Den Haag Centraal; cake and non-alcoholic drinks will be provided according to the announcement.",
       "preis": "See organizer website"
     },
-    "nl-social-amsterdam-ams2dance-20261227": {
-      "beschreibung": "Festive afternoon social dance party by Ams2dance in Amsterdam between Christmas and New Year. Four hours of relaxed West Coast Swing dancing for all levels, no dance partner required, also open to drop-in guests outside regular classes. The Baila Bel Air dance school is located on Anthony Fokkerweg in southern Amsterdam and is easily accessible.",
-      "preis": "€15 (Early Bird €10 until Dec 20, 2026 ended)"
-    },
     "nl-social-amsterdam-ams2dance-20270117": {
       "beschreibung": "Anniversary social celebrating two years of Ams2dance and Kristina's 35th birthday in Amsterdam. Before the four-hour social dancing party, an accompanying workshop takes place from 12:00 to 14:00. The social is open to all Westies and can be attended via drop-in without a fixed dance partner or prior course registration.",
       "preis": "€10"
@@ -2667,10 +2647,6 @@
     "nl-social-joure-sicora-20270410": {
       "beschreibung": "Spring edition of the two-room dance party Dance 2 Delight by Dansstudio Sicora and Salsero Mboka in Joure, Friesland. Room 1 is dedicated to West Coast Swing as well as solo dance and modern line dance, Room 2 to Salsa, Bachata, and Kizomba. Partycentrum 't Haske is located right between the A6 and A7, with free parking right outside.",
       "preis": "See organizer website"
-    },
-    "nl-social-leeuwarden-sicora-20261227": {
-      "beschreibung": "Relaxed Sunday afternoon matinee by Dansstudio Sicora in Leeuwarden focused on West Coast Swing, solo dance, and modern line. Three hours of casual social dancing between the holidays at the K&B Business Center, open to guests and members alike with no partner required.",
-      "preis": "5 € (3.50 € for members)"
     },
     "nl-social-leeuwarden-sicora-20270116": {
       "beschreibung": "Extended Saturday dance night hosted by Dansstudio Sicora in Leeuwarden featuring West Coast Swing as well as solo dance and modern line until 01:00. Held at the K&B Business Center, the Social Dance Night welcomes dancers of all levels across the northern Netherlands and is open to studio members and outside guests without a partner alike.",
@@ -2848,10 +2824,6 @@
       "beschreibung": "A full night of West Coast Swing social dancing on New Year's Eve, organized by Poznań Westie Team at their own dance studio, featuring a hot and cold buffet, drinks, and New Year's champagne included in the ticket price. Registration is open solo, as a couple, or in groups; limited spots, advance booking required. Direct access via Poznań tram to the Os. Oświecenia stop.",
       "preis": "260 zł (including buffet and drinks)"
     },
-    "pl-social-poznan-crossover-20261227": {
-      "beschreibung": "Open crossover social party on Sunday evening at CHICAGO Dance Studio in Poznań, featuring West Coast Swing combined with Bachata Sensual and Sensual Impro on the main floor (second room: Urban Kiz). The 20 zł admission includes unlimited water and popcorn, and BYOB is welcome; for drivers, the first hour of parking is free (5 zł for each subsequent hour).",
-      "preis": "20 zł (including water and popcorn)"
-    },
     "pl-social-poznan-maly-praktis": {
       "beschreibung": "Weekly, cozy West Coast Swing practice on Thursday evenings in Poznań's Wilda district, organized by Poznań Tańczy Westa at the Stowarzyszenie KLANZA venue (until March 25, 2027). In a relaxed atmosphere, you can polish class patterns, test new variations, and dance with rotating partners. Public transit: trams 2, 9, and 10 to the Rynek Wildecki stop.",
       "preis": "15 zł"
@@ -2972,10 +2944,6 @@
     "se-social-kalmar-spinnrockarna-20270514": {
       "beschreibung": "May West Coast Swing social evening with Dansklubben Spinnrockarna at the club's Dansanten hall in Kalmar from 18:00 to 22:00. All experience levels enjoy four hours of open dancing; registration via Mina Aktiviteter is open until the day before. Public transit: Kalmar Länstrafik bus line 404 from Kalmar Centralstation to the Verkstadsgatan stop.",
       "preis": "See organizer website"
-    },
-    "se-social-karlskoga-danshola-20261227": {
-      "beschreibung": "Early New Year's Eve edition \"The Great Gatsby WCS Night\" at Bygdens Danshöla near Karlskoga as an open drop-in dance evening without pre-registration. Two short live music sets by Jonathan Ström as well as Mattias Sålder and Louise Bertilsson (Dala Westies) await on the 400 m² wooden dance floor; bring clean indoor shoes without tape. Public transit: regional bus 500 (Örebro–Karlskoga) as well as parking and RV spaces on-site.",
-      "preis": "200 SEK (drop-in at the door)"
     },
     "se-social-karlskoga-danshola-20270227": {
       "beschreibung": "Open themed party \"Red WCSNight\" at Bygdens Danshöla near Karlskoga featuring a West Coast Swing workshop at the start and open social dancing until midnight on a 400 m² wooden dance floor. No advance registration needed; please bring clean indoor shoes without tape. Public transit: regional bus 500 (Örebro–Karlskoga) and parking available directly at the venue.",

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-28",
   "profiles": {
     "abi-vogels": {
       "name": "Abi Vogels",
@@ -395,11 +395,25 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Uria Rosenbaum & Anna Gruszczynska - 1st place Advanced Jack&Jill Finals - King Swing 2023",
+          "url": "https://www.youtube.com/watch?v=i9Itsjud0hQ",
+          "year": "2023",
+          "kind": "recent"
+        },
+        {
+          "title": "Markus Scherer & Anna Gruszczynska - Advanced Jack&Jill Finals - KingSwing 2022",
+          "url": "https://www.youtube.com/watch?v=jgT5T-CvlS4",
+          "year": "2022",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.youtube.com/watch?v=jgT5T-CvlS4",
         "https://www.youtube.com/watch?v=i9Itsjud0hQ"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "ardena-neumayr": {
@@ -537,6 +551,14 @@
         "Versatile Movement"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Attila Kobori & Theresa Plattner - Strictly Open Finals - Westie Spring Thing 2025",
+          "url": "https://www.youtube.com/watch?v=VDfZSYPEoUA",
+          "year": "2025",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://www.westiegala.com/staff.html",
         "https://praguealchemyswing.cz/team",
@@ -544,7 +566,7 @@
         "https://www.augsburgwestiestation.com/artists",
         "https://5678.video/de-de/dancer/7038ce5f-64e9-11f1-ae82-def8c4e5b77f-attila-kobori"
       ],
-      "updatedAt": "2026-12-23",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "attila-partos": {
@@ -608,11 +630,19 @@
         "Community"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Balázs Szapper & Annamária Mezei | Social Strictly Challenge - 3rd place | Hungarian Open 2023",
+          "url": "https://www.youtube.com/watch?v=m1PzU_ArjKE",
+          "year": "2023",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://www.youtube.com/watch?v=m1PzU_ArjKE",
         "https://www.wcs-hannover.de/en/events/2027-01-29-freeswing-teli-west-coast-swing-tabor-2027-martfu-anzjkd/"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-28"
     },
     "barbara-oliva-lanza": {
       "name": "Barbara Oliva Lanza",
@@ -656,11 +686,25 @@
         "Accessible Breakdowns"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Ben Morris & Cameo McHenry - Routines - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=U2l4l6x1AgA",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Improv West Coast Swing Dance - Ben Morris & Victoria Henk - Budafest 2024 Pro Jack & Jill Extended",
+          "url": "https://www.youtube.com/watch?v=GGi2Rkf-15g",
+          "year": "2024",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://wcs-budafest.com/",
         "https://teapartyswings.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "benedetta-fighera": {
@@ -724,11 +768,19 @@
         "Judging"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Carsten Schoettler and Bianca Schoettler - Sophisticated Finalist - The Open 2024",
+          "url": "https://www.youtube.com/watch?v=QrZkz9v4OaI",
+          "year": "2024",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://workshopfestival.de/trainer/westcoastswing",
         "https://www.wcsbybcs.club/musik"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-28"
     },
     "brad-whelan": {
       "name": "Brad Whelan",
@@ -897,11 +949,25 @@
         "Connection"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "KP Rutland & Bryn Anderson - The Open 2026 - 1st Place Classic Division",
+          "url": "https://www.youtube.com/watch?v=Uu2AzrQ_xR0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "KP Rutland & Bryn Anderson - Classic Routines - Milan Modern Swing 2026",
+          "url": "https://www.youtube.com/watch?v=TBlkMkKTCO4",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.swingvester.com/",
         "https://theplatformwcs.nyc/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "byron-brunerie": {
@@ -976,11 +1042,19 @@
         "Safe Learning Spaces"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Igor Pitangui & Caroline Bejstam - 1st place All-Stars Jack&Jill Finals - UpTown Swing 2026",
+          "url": "https://www.youtube.com/watch?v=cI_2VpKHoL0",
+          "year": "2026",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://arcticwestiefest.no/team",
         "https://jiveaddiction.com/event-type/west-coast-swing/west-coast-swing-intensive-with-attila-partos-and-caroline-bejstam/"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "carsten-schoettler": {
@@ -997,11 +1071,19 @@
         "DJing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Carsten Schoettler and Bianca Schoettler - Sophisticated Finalist - The Open 2024",
+          "url": "https://www.youtube.com/watch?v=QrZkz9v4OaI",
+          "year": "2024",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://workshopfestival.de/trainer/westcoastswing",
         "https://linktr.ee/carstenbiancawcs"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-28"
     },
     "chantelle-pianetta": {
       "name": "Chantelle Pianetta",
@@ -1191,10 +1273,24 @@
         "Community"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Chuck Brown & Lauren Jones - ProShow - Westie Spring Thing 2026",
+          "url": "https://www.youtube.com/watch?v=rWy6odtfd6A",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Chuck Brown & Larisa Tingle - Invitational Jack&Jill / ProShow - King Swing 2025",
+          "url": "https://www.youtube.com/watch?v=U_Itl-lENAo",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://chuckbrowndance.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "clara-deiters": {
@@ -1362,11 +1458,19 @@
         "Competition"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Damian Gruszczynski & Paulina Górka - Sports car / Open Strictly / Baltic Swing 2025",
+          "url": "https://www.youtube.com/watch?v=4xnbp_b90bE",
+          "year": "2025",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://www.affinityswing.com/dancers/damian-gruszczynski",
         "https://www.youtube.com/watch?v=4xnbp_b90bE"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "dani-mullin-darasz": {
@@ -1403,11 +1507,25 @@
         "Musicality"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Daniel Pavlov & Rachel Schubert - 1st place All-Stars Jack&Jill Finals - SaunaSwing 2026",
+          "url": "https://www.youtube.com/watch?v=hNjc7H1jxIM",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Daniel Pavlov & Lauren Jones - Strictly Open Finals - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=aGbyade3M5c",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://balticswing.com/",
         "https://westiegala.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "daric-lion": {
@@ -1579,11 +1697,25 @@
           "sourceUrl": "https://jemwcs.com/"
         }
       ],
+      "videoHighlights": [
+        {
+          "title": "Jakub Jakoubek & Emeline Rochefeuille - 1st place Champions Jack&Jill - Milan Modern Swing 2026",
+          "url": "https://www.youtube.com/watch?v=i1SZrf73LVw",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Jakub Jakoubek & Emeline Rochefeuille - ProShow - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=Vvh8gzt6nqg",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://jemwcs.com/",
         "https://time-to-swing.de/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "emilia-jaskot": {
@@ -1802,11 +1934,25 @@
         "Musicality"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "ORDINARY - Igor Pitangui & Fernanda Dubiel - West Coast Swing Showcase 2025/2026",
+          "url": "https://www.youtube.com/watch?v=40yvzp4IGE8",
+          "year": "2025",
+          "kind": "recent"
+        },
+        {
+          "title": "Igor Pitangui & Fernanda Dubiel - Routines - German Open 2026",
+          "url": "https://www.youtube.com/watch?v=5Vdrh4xqzxo",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://fernanda.dance/",
         "https://igorandfernanda.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "filippa-lange": {
@@ -1960,10 +2106,18 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Fran Vidal & Jennie Davidsson - All-Stars Jack&Jill Finals - Rock The Barn 2026",
+          "url": "https://www.youtube.com/watch?v=sHNFSkaak6w",
+          "year": "2026",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://www.beemadwcs.com/"
       ],
-      "updatedAt": "2026-12-21"
+      "updatedAt": "2026-12-28"
     },
     "gary-mcintyre": {
       "name": "Gary McIntyre",
@@ -2271,10 +2425,24 @@
         "Both Roles"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "ORDINARY - Igor Pitangui & Fernanda Dubiel - West Coast Swing Showcase 2025/2026",
+          "url": "https://www.youtube.com/watch?v=40yvzp4IGE8",
+          "year": "2025",
+          "kind": "recent"
+        },
+        {
+          "title": "Igor Pitangui & Fernanda Dubiel - Routines - German Open 2026",
+          "url": "https://www.youtube.com/watch?v=5Vdrh4xqzxo",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://igorandfernanda.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "ilmira-galieva": {
@@ -2347,11 +2515,25 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Piotr Lenart & Irina Puzanova - 5th place Champions Jack&Jill Finals - Nordic WCS Championships 2026",
+          "url": "https://www.youtube.com/watch?v=dPrdSjagfsk",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Igor Pitangui & Irina Puzanova - Pro Jack&Jill - Winter White 2025",
+          "url": "https://www.youtube.com/watch?v=L4qlwwgDhv0",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://swinglab-berlin.com/",
         "https://swingandsnow.ru/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "jakub-jakoubek": {
@@ -2374,11 +2556,25 @@
           "sourceUrl": "https://jemwcs.com/"
         }
       ],
+      "videoHighlights": [
+        {
+          "title": "Jakub Jakoubek & Emeline Rochefeuille - 1st place Champions Jack&Jill - Milan Modern Swing 2026",
+          "url": "https://www.youtube.com/watch?v=i1SZrf73LVw",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Jakub Jakoubek & Emeline Rochefeuille - ProShow - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=Vvh8gzt6nqg",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://jemwcs.com/",
         "https://time-to-swing.de/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "jason-cheung": {
@@ -2613,11 +2809,25 @@
         "Crossover Movement"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "João Parada & Savana Barreau - ProShow - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=8WWBp9g6dQY",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Joao Parada and Savana Barreau - 3rd Place Classic - The Open 2025",
+          "url": "https://www.youtube.com/watch?v=eZUvTmg4rTc",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://wcs-budafest.com/",
         "https://balboaonthepromenade.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "joel-torgeson": {
@@ -2719,11 +2929,25 @@
         "Classic Mastery"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Jordan Frisbee & Tatiana Mollmann - ProShow - Nordic WCS Championships 2026",
+          "url": "https://www.youtube.com/watch?v=zKfE8X4xPdg",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Jordan Frisbee & Tatiana Mollmann - Sugar / Lisbon Westie Fest 2026",
+          "url": "https://www.youtube.com/watch?v=wKp20J1T6uw",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.winterwhite.no/",
         "https://www.mollyking.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "joscha-brick": {
@@ -2766,11 +2990,25 @@
         "Musicality"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Joshua Schubert & Maina Villa Cobarsi - 1st place Strictly Open Finals - German Open 2026",
+          "url": "https://www.youtube.com/watch?v=xGC2qCnySa0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Open Strictls | Joshua Schubert and Rachel Schubert 1st Place at AWS 2025",
+          "url": "https://www.youtube.com/watch?v=mHEOrCunHI4",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://toulon-westie-camp.com/",
         "https://parisswingclassic.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "jp-masson": {
@@ -3041,11 +3279,25 @@
         "Rhythm Variations"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "KP Rutland & Bryn Anderson - The Open 2026 - 1st Place Classic Division",
+          "url": "https://www.youtube.com/watch?v=Uu2AzrQ_xR0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "KP Rutland & Bryn Anderson - Classic Routines - Milan Modern Swing 2026",
+          "url": "https://www.youtube.com/watch?v=TBlkMkKTCO4",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.swingvester.com/",
         "https://theplatformwcs.nyc/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "kevin-kane": {
@@ -3249,11 +3501,25 @@
         "Musicality"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Daniel Pavlov & Lauren Jones - Strictly Open Finals - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=aGbyade3M5c",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Chuck Brown & Lauren Jones - ProShow - Westie Spring Thing 2026",
+          "url": "https://www.youtube.com/watch?v=rWy6odtfd6A",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://balticswing.com/",
         "https://westiegala.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "laurena-houhou": {
@@ -3750,11 +4016,19 @@
         "Competition"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Montreal Westie Fest 2024 - 2nd place Rising Star Maelys Fillon & Lucky Sipin",
+          "url": "https://www.youtube.com/watch?v=Hr-nb_d3TEM",
+          "year": "2024",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://teapartyswings.com/west-coast-swing/",
         "https://www.youtube.com/watch?v=Hr-nb_d3TEM"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Advanced"
     },
     "maina-vila-cobarsi": {
@@ -3770,11 +4044,25 @@
         "Musicality"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Thibault Ramirez & Maïna Vila Cobarsi - 2nd place Champions Jack&Jill Finals - German Open 2026",
+          "url": "https://www.youtube.com/watch?v=YpPHf1fUTcc",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Joshua Schubert & Maina Villa Cobarsi - 1st place Strictly Open Finals - German Open 2026",
+          "url": "https://www.youtube.com/watch?v=xGC2qCnySa0",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://toulon-westie-camp.com/",
         "https://parisswingclassic.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "manuel-ibirocay": {
@@ -3817,12 +4105,26 @@
           "sourceUrl": "https://www.marcheldt.com/"
         }
       ],
+      "videoHighlights": [
+        {
+          "title": "Marc Heldt and Sandra Friedrich - 3rd Place Masters - The Open 2025",
+          "url": "https://www.youtube.com/watch?v=AId4y_nYpJo",
+          "year": "2025",
+          "kind": "recent"
+        },
+        {
+          "title": "Marc Heldt & Patty Vo - 1st place Masters Routine- The Open 2023",
+          "url": "https://www.youtube.com/watch?v=UCuEslL-GEg",
+          "year": "2023",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.marcheldt.com/",
         "https://www.wcsacademy.de/",
         "https://www.workshopfestival.de/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "maria-elizarova": {
@@ -3838,11 +4140,25 @@
         "Partnering"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Semion Ovsiannikov & Maria Elizarova - ProShow - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=tnEmyEmyvv0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Semion Ovsiannikov & Maria Elizarova - ProShow - Westie Spring Thing 2026",
+          "url": "https://www.youtube.com/watch?v=CIApM4ag4L4",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://wcs-budafest.com/",
         "https://westiespringthing.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "marina-motronenko": {
@@ -4094,11 +4410,25 @@
         "Musicality"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Maxence Martin & Virginie Grondin - ProShow - Westie Spring Thing 2026",
+          "url": "https://www.youtube.com/watch?v=NzGXxchlNk4",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Maxence Martin & Virginie Grondin - ProShow - Finnfest 2026",
+          "url": "https://www.youtube.com/watch?v=TFGdjYDOOhE",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://wintercoastswing.com/",
         "https://santaswing.pl/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "maxime-zzaoui": {
@@ -4156,11 +4486,25 @@
           "sourceUrl": "https://www.taktgefühl-hg.de/"
         }
       ],
+      "videoHighlights": [
+        {
+          "title": "Michael Blumenstein & Mejrem Halidovic - 1st pl. Strictly Generations - WCS Festival Düsseldorf 2026",
+          "url": "https://www.youtube.com/watch?v=83E-kgz_bZ0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Cecil Pham & Mejrem Halidovic - Advanced Jack&Jill Finals - German Open 2025",
+          "url": "https://www.youtube.com/watch?v=C9HVWocqgPI",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.west-coast-swing-munich.com/",
         "https://www.swingvester.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Advanced"
     },
     "mejrem-imer": {
@@ -4535,11 +4879,25 @@
         "Musicality"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Thibault & Nicole Ramirez - PAPAOUTAI WCS Choreography - Swingover 2026",
+          "url": "https://www.youtube.com/watch?v=ijuxQF0bv5A",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Thibault & Nicole Ramirez - Pro Show - Swingover 2026",
+          "url": "https://www.youtube.com/watch?v=R_sZhkJjrA4",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://thibaultandnicole.com/",
         "https://summerswingcamp.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "olivier-harouard": {
@@ -4936,11 +5294,19 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Roberto Corporan & Carla Crowen - Crossover Invitational BTP 2026",
+          "url": "https://www.youtube.com/watch?v=drkgYS1K0QM",
+          "year": "2026",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://teapartyswings.com/roberto-corporan/",
         "https://www.youtube.com/watch?v=drkgYS1K0QM"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "sara-mouchon": {
@@ -4956,10 +5322,18 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Joseph Tong and Sara Mouchon - 3rd place All-Stars Jack&Jill Finals - Summer Hummer 2025",
+          "url": "https://www.youtube.com/watch?v=yKa6bpEfkA0",
+          "year": "2025",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://www.beemadwcs.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "sarah-latton": {
@@ -5014,11 +5388,25 @@
         "Contemporary"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "João Parada & Savana Barreau - ProShow - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=8WWBp9g6dQY",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "GGP 2026 - CLASSIC - Savana BARREAU & Joao PARADA - 1st place",
+          "url": "https://www.youtube.com/watch?v=rVDqGb8JmTk",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://wcs-budafest.com/",
         "https://balboaonthepromenade.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "sayaka-suzaki": {
@@ -5035,11 +5423,19 @@
         "Improvisation"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Roberto Corporan & Sayaka Suzaki - BTP 2025 Invitational Strictly",
+          "url": "https://www.youtube.com/watch?v=9nxpjje-pIk",
+          "year": "2025",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://teapartyswings.com/saya-suzaki/",
         "https://www.youtube.com/watch?v=9nxpjje-pIk"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "sean-and-alyssa-mckeever": {
@@ -5110,11 +5506,25 @@
         "Dialogue"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Semion Ovsiannikov & Maria Elizarova - ProShow - Budafest 2026",
+          "url": "https://www.youtube.com/watch?v=tnEmyEmyvv0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Semion Ovsiannikov & Maria Elizarova - ProShow - Westie Spring Thing 2026",
+          "url": "https://www.youtube.com/watch?v=CIApM4ag4L4",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://wcs-budafest.com/",
         "https://westiespringthing.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "sonya-dessureault": {
@@ -5342,11 +5752,25 @@
         "Connection"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Jordan Frisbee & Tatiana Mollmann - ProShow - Nordic WCS Championships 2026",
+          "url": "https://www.youtube.com/watch?v=zKfE8X4xPdg",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Jordan Frisbee & Tatiana Mollmann - Sugar / Lisbon Westie Fest 2026",
+          "url": "https://www.youtube.com/watch?v=wKp20J1T6uw",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.winterwhite.no/",
         "https://www.mollyking.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "tatiana-mueller": {
@@ -5400,11 +5824,19 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Attila Kobori & Theresa Plattner - Strictly Open Finals - Westie Spring Thing 2025",
+          "url": "https://www.youtube.com/watch?v=VDfZSYPEoUA",
+          "year": "2025",
+          "kind": "recent"
+        }
+      ],
       "sources": [
         "https://albatros-passau.de/2026/11/10/swinginrivers-dreifluesse-seminar-2026/",
         "https://www.youtube.com/watch?v=VDfZSYPEoUA"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "thibault-ramirez": {
@@ -5420,11 +5852,25 @@
         "Connection"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Thibault & Nicole Ramirez - PAPAOUTAI WCS Choreography - Swingover 2026",
+          "url": "https://www.youtube.com/watch?v=ijuxQF0bv5A",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Thibault & Nicole Ramirez - Pro Show - Swingover 2026",
+          "url": "https://www.youtube.com/watch?v=R_sZhkJjrA4",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://thibaultandnicole.com/",
         "https://summerswingcamp.com/"
       ],
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
     "thomas-bachmann": {
@@ -5468,11 +5914,19 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Thomas Wagner & Melanie Ringert - TAF Süddeutsche Meisterschaft2018 - ProShow",
+          "url": "https://www.youtube.com/watch?v=YTzmGr2gfHw",
+          "year": "2018",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.youtube.com/watch?v=YTzmGr2gfHw",
         "https://www.wcs-hannover.de/en/?city=all&club=TanzCentrum%20Kressler"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
     "timea-gombos": {
@@ -5749,11 +6203,25 @@
         "Contemporary Flair"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Maxence Martin & Virginie Grondin - ProShow - Westie Spring Thing 2026",
+          "url": "https://www.youtube.com/watch?v=NzGXxchlNk4",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Maxence Martin & Virginie Grondin - ProShow - Finnfest 2026",
+          "url": "https://www.youtube.com/watch?v=TFGdjYDOOhE",
+          "year": "2026",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://santaswing.pl/",
         "https://westiespringthing.com/"
       ],
-      "updatedAt": "2026-12-21"
+      "updatedAt": "2026-12-28"
     },
     "virginie-massart": {
       "homeBase": "Frankreich",

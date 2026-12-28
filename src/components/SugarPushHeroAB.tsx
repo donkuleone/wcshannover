@@ -691,7 +691,7 @@ export function SugarPushHeroAB({
       ? `Toute la France (${stats.scopeTotalCount})`
       : scopeCountry === 'DE'
         ? `Ganz Deutschland (${stats.scopeTotalCount})`
-        : `Worldwide (${stats.totalActive})`;
+        : 'All';
 
   return (
     <section

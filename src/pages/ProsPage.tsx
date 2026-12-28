@@ -25,8 +25,39 @@ import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import { buildTrainerYoutubeSearchUrl } from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
-type ProFilterTab = 'all' | 'wsdc' | 'dach' | 'workshops';
+type ProFilterTab = 'all' | 'wsdc' | 'region' | 'workshops';
 type ProSortMode = 'count' | 'next' | 'name';
+
+const EUROPEAN_COUNTRY_CODES = new Set([
+  'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB',
+  'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL',
+  'PT', 'RO', 'SE', 'SI', 'SK', 'UA',
+]);
+
+function getRegionFilterConfig(pubLocale: ReturnType<typeof getCurrentPublicLocale>): {
+  label: string;
+  countries: Set<string>;
+} {
+  if (pubLocale === 'de') {
+    return { label: 'DACH', countries: new Set(['DE', 'AT', 'CH']) };
+  }
+  if (pubLocale === 'fr') {
+    return { label: 'FR / BE / CH', countries: new Set(['FR', 'BE', 'CH']) };
+  }
+  if (pubLocale === 'pl') {
+    return { label: 'Polska', countries: new Set(['PL']) };
+  }
+  return { label: 'Europe', countries: EUROPEAN_COUNTRY_CODES };
+}
+
+function getLocalizedCountryLabel(code: string, pubLocale: ReturnType<typeof getCurrentPublicLocale>): string {
+  try {
+    const display = new Intl.DisplayNames([pubLocale], { type: 'region' });
+    return display.of(code) || code;
+  } catch {
+    return code;
+  }
+}
 
 function readInitialProSlugFromLocation(): string | null {
   if (typeof window === 'undefined') return null;
@@ -217,6 +248,7 @@ export function ProsPage() {
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [filterTab, setFilterTab] = useState<ProFilterTab>('all');
+  const [countryFilter, setCountryFilter] = useState('');
   const [sortMode, setSortMode] = useState<ProSortMode>('count');
   const [copiedLink, setCopiedLink] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -407,12 +439,34 @@ export function ProsPage() {
 
   const activeCuratedProfile = activePro ? curatedProfiles[activePro.slug] || null : null;
 
+  const regionFilter = useMemo(() => getRegionFilterConfig(pubLocale), [pubLocale]);
+
+  const countryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of allPros) {
+      for (const cc of p.countries) {
+        if (!cc) continue;
+        counts.set(cc, (counts.get(cc) || 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .map(([code, count]) => ({
+        code,
+        count,
+        label: getLocalizedCountryLabel(code, pubLocale),
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, pubLocale));
+  }, [allPros, pubLocale]);
+
   const filteredPros = useMemo(() => {
     const q = normalizeProSearchText(searchQuery);
     const list = allPros.filter((p) => {
       if (filterTab === 'wsdc' && p.wsdcCount === 0) return false;
-      if (filterTab === 'dach' && !p.hasDach) return false;
+      if (filterTab === 'region' && !p.countries.some((cc) => regionFilter.countries.has(cc))) {
+        return false;
+      }
       if (filterTab === 'workshops' && p.workshopCount === 0) return false;
+      if (countryFilter && !p.countries.includes(countryFilter)) return false;
       if (q && !p.searchText.includes(q)) return false;
       return true;
     });
@@ -426,7 +480,7 @@ export function ProsPage() {
       }
       return b.eventCount - a.eventCount || a.name.localeCompare(b.name);
     });
-  }, [allPros, filterTab, searchQuery, sortMode]);
+  }, [allPros, filterTab, regionFilter, countryFilter, searchQuery, sortMode]);
 
   const totalTaggedEvents = useMemo(() => {
     const ids = new Set<string>();
@@ -700,16 +754,8 @@ export function ProsPage() {
                             ),
                           },
                           {
-                            id: 'dach',
-                            label: pickPublic(
-                              {
-                                de: 'DACH / Deutschland',
-                                en: 'DACH / Germany',
-                                fr: 'DACH / Allemagne',
-                                pl: 'DACH / Niemcy',
-                              },
-                              pubLocale,
-                            ),
+                            id: 'region',
+                            label: regionFilter.label,
                           },
                           {
                             id: 'workshops',
@@ -728,7 +774,10 @@ export function ProsPage() {
                         <button
                           key={tab.id}
                           type="button"
-                          onClick={() => setFilterTab(tab.id)}
+                          onClick={() => {
+                            setFilterTab(tab.id);
+                            if (tab.id === 'region') setCountryFilter('');
+                          }}
                           class={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors border ${
                             filterTab === tab.id
                               ? 'bg-wcsPink-500 text-white border-wcsPink-500'
@@ -740,55 +789,103 @@ export function ProsPage() {
                       ))}
                     </div>
 
-                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
-                      <span>
-                        {pickPublic(
-                          { de: 'Sortierung:', en: 'Sort:', fr: 'Trier :', pl: 'Sortuj:' },
-                          pubLocale,
-                        )}
-                      </span>
-                      <select
-                        value={sortMode}
-                        onChange={(e) =>
-                          setSortMode((e.target as HTMLSelectElement).value as ProSortMode)
-                        }
-                        class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500/50"
-                      >
-                        <option value="count">
+                    <div class="flex flex-wrap items-center gap-3">
+                      {countryOptions.length > 0 && (
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
+                          <span class="sr-only">
+                            {pickPublic(
+                              { de: 'Land:', en: 'Country:', fr: 'Pays :', pl: 'Kraj:' },
+                              pubLocale,
+                            )}
+                          </span>
+                          <select
+                            value={countryFilter}
+                            onChange={(e) => {
+                              const next = (e.target as HTMLSelectElement).value;
+                              setCountryFilter(next);
+                              if (next && filterTab === 'region') setFilterTab('all');
+                            }}
+                            aria-label={pickPublic(
+                              {
+                                de: 'Nach Land filtern',
+                                en: 'Filter by country',
+                                fr: 'Filtrer par pays',
+                                pl: 'Filtruj według kraju',
+                              },
+                              pubLocale,
+                            )}
+                            class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500/50"
+                          >
+                            <option value="">
+                              {pickPublic(
+                                {
+                                  de: 'Alle Länder',
+                                  en: 'All countries',
+                                  fr: 'Tous les pays',
+                                  pl: 'Wszystkie kraje',
+                                },
+                                pubLocale,
+                              )}
+                            </option>
+                            {countryOptions.map((opt) => (
+                              <option key={opt.code} value={opt.code}>
+                                {opt.label} ({opt.count})
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+
+                      <label class="inline-flex items-center gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
+                        <span>
                           {pickPublic(
-                            {
-                              de: 'Meiste Termine',
-                              en: 'Most events',
-                              fr: 'Plus d’événements',
-                              pl: 'Najwięcej wydarzeń',
-                            },
+                            { de: 'Sortierung:', en: 'Sort:', fr: 'Trier :', pl: 'Sortuj:' },
                             pubLocale,
                           )}
-                        </option>
-                        <option value="next">
-                          {pickPublic(
-                            {
-                              de: 'Nächster Termin',
-                              en: 'Next upcoming',
-                              fr: 'Prochain événement',
-                              pl: 'Najbliższe wydarzenie',
-                            },
-                            pubLocale,
-                          )}
-                        </option>
-                        <option value="name">
-                          {pickPublic(
-                            {
-                              de: 'Name (A–Z)',
-                              en: 'Name (A–Z)',
-                              fr: 'Nom (A–Z)',
-                              pl: 'Nazwa (A–Z)',
-                            },
-                            pubLocale,
-                          )}
-                        </option>
-                      </select>
-                    </label>
+                        </span>
+                        <select
+                          value={sortMode}
+                          onChange={(e) =>
+                            setSortMode((e.target as HTMLSelectElement).value as ProSortMode)
+                          }
+                          class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-xs font-semibold text-wcsNavy-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wcsPink-500/50"
+                        >
+                          <option value="count">
+                            {pickPublic(
+                              {
+                                de: 'Meiste Termine',
+                                en: 'Most events',
+                                fr: 'Plus d’événements',
+                                pl: 'Najwięcej wydarzeń',
+                              },
+                              pubLocale,
+                            )}
+                          </option>
+                          <option value="next">
+                            {pickPublic(
+                              {
+                                de: 'Nächster Termin',
+                                en: 'Next upcoming',
+                                fr: 'Prochain événement',
+                                pl: 'Najbliższe wydarzenie',
+                              },
+                              pubLocale,
+                            )}
+                          </option>
+                          <option value="name">
+                            {pickPublic(
+                              {
+                                de: 'Name (A–Z)',
+                                en: 'Name (A–Z)',
+                                fr: 'Nom (A–Z)',
+                                pl: 'Nazwa (A–Z)',
+                              },
+                              pubLocale,
+                            )}
+                          </option>
+                        </select>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>

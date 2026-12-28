@@ -277,16 +277,49 @@ export function trackUmamiEvent(eventName: string, eventData?: UmamiEventData): 
 }
 
 export function derivePageEngagementArea(pathname: string): string {
-  const clean = pathname.replace(/^\/(de|en)(?=\/|$)/i, '') || '/';
+  const clean = pathname.replace(/^\/(de|en|fr|pl)(?=\/|$)/i, '') || '/';
   if (clean === '/' || clean === '/index.html') return 'Startseite';
-  if (clean.startsWith('/events')) return 'Event-Liste';
-  if (clean.startsWith('/kalender') || clean.startsWith('/calendar')) return 'Kalender';
-  if (clean.startsWith('/karte') || clean.startsWith('/map')) return 'Karte';
+  if (
+    clean.startsWith('/events') ||
+    clean.startsWith('/evenements') ||
+    clean.startsWith('/wydarzenia')
+  ) {
+    return 'Event-Liste';
+  }
+  if (
+    clean.startsWith('/kalender') ||
+    clean.startsWith('/calendar') ||
+    clean.startsWith('/calendrier') ||
+    clean.startsWith('/kalendarz')
+  ) {
+    return 'Kalender';
+  }
+  if (
+    clean.startsWith('/karte') ||
+    clean.startsWith('/map') && !clean.startsWith('/mapa-swiata') ||
+    clean.startsWith('/carte') && !clean.startsWith('/carte-du-monde')
+  ) {
+    return 'Karte';
+  }
+  if (
+    clean.startsWith('/world-map') ||
+    clean.startsWith('/weltkarte') ||
+    clean.startsWith('/carte-du-monde') ||
+    clean.startsWith('/mapa-swiata')
+  ) {
+    return 'Weltkarte';
+  }
   if (clean.startsWith('/planer') || clean.startsWith('/planner')) return 'Planer';
   if (clean.startsWith('/wsdc')) return 'WSDC';
   if (clean.startsWith('/pros')) return 'Pros';
   if (clean.startsWith('/veranstalter')) return 'Veranstalter';
-  if (clean.startsWith('/for-organizers')) return 'Für Veranstalter';
+  if (
+    clean.startsWith('/for-organizers') ||
+    clean.startsWith('/pour-organisateurs') ||
+    clean.startsWith('/dla-organizatorow')
+  ) {
+    return 'Für Veranstalter';
+  }
   if (
     clean.startsWith('/swap-board') ||
     clean.startsWith('/ticket-swap') ||
@@ -297,7 +330,9 @@ export function derivePageEngagementArea(pathname: string): string {
   if (clean.startsWith('/netzwerk') || clean.startsWith('/network')) return 'Netzwerk';
   if (clean.startsWith('/bpm')) return 'BPM';
   if (clean.startsWith('/melden') || clean.startsWith('/submit')) return 'Melden';
-  if (clean.startsWith('/about')) return 'Über';
+  if (clean.startsWith('/about') || clean.startsWith('/a-propos') || clean.startsWith('/o-nas')) {
+    return 'Über';
+  }
   return 'Sonstiges';
 }
 

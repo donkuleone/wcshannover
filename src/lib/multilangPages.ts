@@ -21,6 +21,11 @@ import {
   getEventGeneratedLocales,
   isDatedEvent,
 } from './seo.ts';
+import {
+  buildInlineReadEngagementScript,
+  buildUmamiScriptTag,
+  derivePageEngagementArea,
+} from './analytics.ts';
 import type { EventTranslationFields } from './translations.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -297,6 +302,14 @@ function renderShell(params: {
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="stylesheet" href="${escapeHtml(params.cssHref)}" />
+  ${
+    params.brand.umamiWebsiteId
+      ? buildUmamiScriptTag({
+          websiteId: params.brand.umamiWebsiteId,
+          domains: params.brand.umamiDomains,
+        })
+      : ''
+  }
   <script>
     (function () {
       try {
@@ -470,6 +483,20 @@ function renderShell(params: {
       }
     })();
   </script>
+  ${
+    params.brand.umamiWebsiteId
+      ? buildInlineReadEngagementScript(
+          (() => {
+            try {
+              const pathname = new URL(params.canonicalUrl).pathname;
+              return derivePageEngagementArea(pathname);
+            } catch {
+              return 'Sonstiges';
+            }
+          })(),
+        )
+      : ''
+  }
 </body>
 </html>`;
 }

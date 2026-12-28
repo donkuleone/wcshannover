@@ -646,11 +646,32 @@ function applyBrandHtmlTransform(): Plugin {
         return `<html ${attrs} data-brand="${ACTIVE_BRAND.id}">`;
       });
 
+      const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
+      const isAdminPage =
+        resolvedFile === path.resolve(process.cwd(), 'admin/index.html') ||
+        /(^|[\\/])admin[\\/]index\.html$/i.test(resolvedFile);
+      const umamiTagRegex =
+        /<script\s+defer\s+src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>\s*/i;
+      const desiredUmamiTag =
+        !isAdminPage && ACTIVE_BRAND.umamiWebsiteId
+          ? buildUmamiScriptTag({
+              websiteId: ACTIVE_BRAND.umamiWebsiteId,
+              domains: ACTIVE_BRAND.umamiDomains,
+            })
+          : '';
+
+      if (!desiredUmamiTag) {
+        next = next.replace(umamiTagRegex, '');
+      } else if (umamiTagRegex.test(next)) {
+        next = next.replace(umamiTagRegex, `${desiredUmamiTag}\n    `);
+      } else if (/<\/head>/i.test(next)) {
+        next = next.replace(/<\/head>/i, `    ${desiredUmamiTag}\n</head>`);
+      }
+
       if (ACTIVE_BRAND.id !== 'sugarpush') {
         return next;
       }
 
-      const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
       const rootIndex = path.resolve(process.cwd(), 'index.html');
       const enRootIndex = path.resolve(process.cwd(), 'en/index.html');
       const isEn = resolvedFile.includes(`${path.sep}en${path.sep}`) || resolvedFile === enRootIndex;
@@ -779,18 +800,6 @@ function applyBrandHtmlTransform(): Plugin {
             );
           }
         }
-      }
-
-      if (!ACTIVE_BRAND.umamiWebsiteId) {
-        next = next.replace(/<script defer src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>\s*/i, '');
-      } else {
-        next = next.replace(
-          /<script defer src="https:\/\/cloud\.umami\.is\/script\.js"[^>]*><\/script>/i,
-          buildUmamiScriptTag({
-            websiteId: ACTIVE_BRAND.umamiWebsiteId,
-            domains: ACTIVE_BRAND.umamiDomains,
-          }),
-        );
       }
 
       if (isHome) {

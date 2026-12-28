@@ -152,6 +152,16 @@ describe('derivePageEngagementArea', () => {
     expect(derivePageEngagementArea('/bpm/')).toBe('BPM');
     expect(derivePageEngagementArea('/melden/')).toBe('Melden');
     expect(derivePageEngagementArea('/en/submit/')).toBe('Melden');
+    expect(derivePageEngagementArea('/world-map/')).toBe('Weltkarte');
+    expect(derivePageEngagementArea('/de/weltkarte/')).toBe('Weltkarte');
+    expect(derivePageEngagementArea('/fr/')).toBe('Startseite');
+    expect(derivePageEngagementArea('/pl/')).toBe('Startseite');
+    expect(derivePageEngagementArea('/fr/pros/')).toBe('Pros');
+    expect(derivePageEngagementArea('/pl/pros/benji-schwimmer/')).toBe('Pros');
+    expect(derivePageEngagementArea('/fr/evenements/')).toBe('Event-Liste');
+    expect(derivePageEngagementArea('/pl/wydarzenia/')).toBe('Event-Liste');
+    expect(derivePageEngagementArea('/fr/carte-du-monde/')).toBe('Weltkarte');
+    expect(derivePageEngagementArea('/pl/mapa-swiata/')).toBe('Weltkarte');
   });
 });
 

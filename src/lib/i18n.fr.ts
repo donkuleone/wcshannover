@@ -166,6 +166,8 @@ export const FR_DICT: Record<string, string> = {
   'filter.regional.localTitle': 'Ville choisie + 15 km à vol d’oiseau',
   'filter.regional.50': '50 km',
   'filter.regional.50Title': 'Dans un rayon de 50 km à vol d’oiseau',
+  'filter.regional.75': '75 km',
+  'filter.regional.75Title': 'Dans un rayon de 75 km à vol d’oiseau',
   'filter.regional.100': '100 km',
   'filter.regional.100Title': 'Dans un rayon de 100 km à vol d’oiseau',
   'filter.regional.region': 'Région',

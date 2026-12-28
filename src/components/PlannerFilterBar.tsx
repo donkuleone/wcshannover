@@ -83,6 +83,7 @@ const REGIONAL_SCOPES: ReadonlyArray<{
   { value: 'off', labelKey: 'filter.regional.off', titleKey: 'filter.regional.offTitle' },
   { value: 'local', labelKey: 'filter.regional.local', titleKey: 'filter.regional.localTitle' },
   { value: '50', labelKey: 'filter.regional.50', titleKey: 'filter.regional.50Title' },
+  { value: '75', labelKey: 'filter.regional.75', titleKey: 'filter.regional.75Title' },
   { value: '100', labelKey: 'filter.regional.100', titleKey: 'filter.regional.100Title' },
   { value: 'region', labelKey: 'filter.regional.region', titleKey: 'filter.regional.regionTitle' },
   { value: '300', labelKey: 'filter.regional.300', titleKey: 'filter.regional.300Title' },

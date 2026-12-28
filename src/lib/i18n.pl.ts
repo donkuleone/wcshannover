@@ -166,6 +166,8 @@ export const PL_DICT: Record<string, string> = {
   'filter.regional.localTitle': 'Wybrane miasto + 15 km w linii prostej',
   'filter.regional.50': '50 km',
   'filter.regional.50Title': 'W promieniu 50 km w linii prostej',
+  'filter.regional.75': '75 km',
+  'filter.regional.75Title': 'W promieniu 75 km w linii prostej',
   'filter.regional.100': '100 km',
   'filter.regional.100Title': 'W promieniu 100 km w linii prostej',
   'filter.regional.region': 'Region',

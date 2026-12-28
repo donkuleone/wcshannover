@@ -417,7 +417,7 @@ export function selectDigestEvents(
 export function buildDigestFooterUrl(
   brand: BrandConfig,
   locale: PublicLocale,
-  options: { city?: string; currentUrl?: string; savedIds?: readonly string[] } = {},
+  options: { city?: string; homeCity?: string; currentUrl?: string; savedIds?: readonly string[] } = {},
 ): string {
   const base = brand.canonicalUrl.replace(/\/$/, '');
   if (options.savedIds && options.savedIds.length > 0) {
@@ -444,6 +444,18 @@ export function buildDigestFooterUrl(
     return `${base}${getCityLandingPath(city, landingLocale, brand)}`;
   }
   if (options.currentUrl && /^https?:\/\//i.test(options.currentUrl)) {
+    const homeCity = (options.homeCity || '').trim().toLowerCase();
+    if (homeCity && homeCity !== 'all') {
+      try {
+        const parsed = new URL(options.currentUrl);
+        if (!parsed.searchParams.has('home')) {
+          parsed.searchParams.set('home', homeCity);
+          return parsed.toString();
+        }
+      } catch {
+        // Fall through to raw currentUrl
+      }
+    }
     return options.currentUrl;
   }
   if (brand.id === 'sugarpush') {

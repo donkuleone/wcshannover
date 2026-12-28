@@ -24,6 +24,8 @@ interface WeekendDigestModalProps {
   defaultSource?: DigestSource;
   /** Currently selected city key (e.g. 'hannover', 'berlin', or 'all'). */
   city?: string;
+  /** Currently selected home/reference city key for radius filters (e.g. 'hannover', 'berlin'). */
+  homeCity?: string;
   /** Optional human-readable area label for the digest header. */
   areaLabel?: string;
   /** Calm 1-line summary of the active page filter (e.g. "Ohne Kurse"). */
@@ -57,6 +59,7 @@ export function WeekendDigestModal({
   watchlistEvents = [],
   defaultSource = 'filter',
   city,
+  homeCity,
   areaLabel,
   filterSummary,
   onOpenVideoGuide,
@@ -143,9 +146,10 @@ export function WeekendDigestModal({
           })
         : buildDigestFooterUrl(ACTIVE_BRAND, pubLocale, {
             city,
+            homeCity,
             currentUrl: typeof window !== 'undefined' ? window.location.href : undefined,
           }),
-    [isWatchlistSource, watchlistEvents, city, pubLocale, open],
+    [isWatchlistSource, watchlistEvents, city, homeCity, pubLocale, open],
   );
 
   const introLine = isWatchlistSource && includeIntroLine

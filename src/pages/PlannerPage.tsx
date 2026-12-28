@@ -998,6 +998,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
         }
         defaultSource={digestDefaultSource}
         city={filterState.city}
+        homeCity={filterState.homeCity}
         filterSummary={formatDigestFilterSummary(filterState.categories, pubLocale)}
       />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />

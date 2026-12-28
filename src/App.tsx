@@ -1516,6 +1516,7 @@ export function App() {
         }
         defaultSource={digestDefaultSource}
         city={filterState.city}
+        homeCity={filterState.homeCity}
         filterSummary={formatDigestFilterSummary(filterState.categories, locale)}
         onOpenVideoGuide={
           ACTIVE_BRAND.whatsappVideo

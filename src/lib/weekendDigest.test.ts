@@ -292,6 +292,20 @@ describe('formatWhatsAppDigest & buildDigestFooterUrl', () => {
     });
     expect(deSugarUrl).toBe('https://sugarpush.dance/de/planer/?saved=ev-1');
 
+    const withMissingHome = buildDigestFooterUrl(HANNOVER_BRAND_CONFIG, 'de', {
+      city: 'all',
+      homeCity: 'hannover',
+      currentUrl: 'https://www.wcs-hannover.de/?cats=party&reg=75',
+    });
+    expect(withMissingHome).toBe('https://www.wcs-hannover.de/?cats=party&reg=75&home=hannover');
+
+    const withExistingHome = buildDigestFooterUrl(HANNOVER_BRAND_CONFIG, 'de', {
+      city: 'all',
+      homeCity: 'hannover',
+      currentUrl: 'https://www.wcs-hannover.de/?cats=party&reg=75&home=braunschweig',
+    });
+    expect(withExistingHome).toBe('https://www.wcs-hannover.de/?cats=party&reg=75&home=braunschweig');
+
     const msg = formatWhatsAppDigest(sel, {
       locale: 'de',
       brand: HANNOVER_BRAND_CONFIG,

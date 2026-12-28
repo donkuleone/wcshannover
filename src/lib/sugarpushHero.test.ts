@@ -96,8 +96,8 @@ describe('sugarpushHero', () => {
     expect(pl.scopeWorkshopCount).toBe(1);
     expect(pl.scopeWsdcCount).toBe(1);
     expect(pl.scopeCityCount).toBe(3);
-    expect(pl.topCities[0].key).toBe('poznan');
-    expect(pl.topCities[0].count).toBe(2);
+    expect(pl.topCities[0].key).toBe('warschau');
+    expect(pl.topCities.find((c) => c.key === 'poznan')?.count).toBe(2);
 
     const fr = computeSugarPushHeroStats(events, 'fr', { todayIso: '2026-12-27' });
     expect(fr.scopeCityCount).toBe(1);
@@ -113,5 +113,42 @@ describe('sugarpushHero', () => {
     const hits = searchSugarPushCities(events, 'par', 'fr', { todayIso: '2026-12-27' });
     expect(hits[0]).toMatchObject({ key: 'paris', count: 2, countryCode: 'FR' });
     expect(hits[1]).toMatchObject({ key: 'parchim', count: 1, countryCode: 'DE' });
+  });
+
+  it('weights topCities by WSDC/Pro and caps distinct course organizers while keeping raw count', () => {
+    const events: WcsEvent[] = [
+      // Single school with 5 course rows -> +1 only (raw count 5)
+      ...Array.from({ length: 5 }, (_, idx) => ({
+        ...makeEvent({
+          id: `bi-${idx}`,
+          countryCode: 'DE',
+          region: 'bielefeld',
+          regionLabel: 'Bielefeld',
+          kategorie: 'kurs',
+        }),
+        veranstalter: 'Tanzschule A',
+      })),
+      // 1 WSDC (+3) + 1 Pro (+2) -> score 5 (raw count 2)
+      makeEvent({ id: 'd-1', countryCode: 'DE', region: 'duesseldorf', regionLabel: 'Düsseldorf', kategorie: 'festival', wsdc: true }),
+      makeEvent({ id: 'd-2', countryCode: 'DE', region: 'duesseldorf', regionLabel: 'Düsseldorf', kategorie: 'festival', pro: true }),
+      // 1 social (+1) + 4 distinct course orgs (capped at +3) -> score 4 (raw count 5)
+      makeEvent({ id: 'b-s', countryCode: 'DE', region: 'braunschweig', regionLabel: 'Braunschweig', kategorie: 'party' }),
+      ...['School 1', 'School 2', 'School 3', 'School 4'].map((org, idx) => ({
+        ...makeEvent({
+          id: `b-k-${idx}`,
+          countryCode: 'DE',
+          region: 'braunschweig',
+          regionLabel: 'Braunschweig',
+          kategorie: 'kurs',
+        }),
+        veranstalter: org,
+      })),
+    ];
+
+    const de = computeSugarPushHeroStats(events, 'de', { todayIso: '2026-12-27' });
+    expect(de.topCities.map((c) => c.key)).toEqual(['duesseldorf', 'braunschweig', 'bielefeld']);
+    expect(de.topCities[0].count).toBe(2);
+    expect(de.topCities[1].count).toBe(5);
+    expect(de.topCities[2].count).toBe(5);
   });
 });

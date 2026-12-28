@@ -118,7 +118,10 @@ export function computeSugarPushHeroStats(
   let scopeWorkshopCount = 0;
   let scopeWsdcCount = 0;
   let scopeProCount = 0;
-  const scopeCityMap = new Map<string, SugarPushHeroCityOption>();
+  const scopeCityMap = new Map<
+    string,
+    { option: SugarPushHeroCityOption; eventScore: number; courseOrgs: Set<string>; hasUnnamedCourse: boolean }
+  >();
 
   for (const ev of events) {
     if (!isEventActive(ev, todayIso)) continue;
@@ -151,16 +154,34 @@ export function computeSugarPushHeroStats(
 
     const cityKey = normalizeKey(ev.region || ev.ort || '');
     if (cityKey) {
-      const existing = scopeCityMap.get(cityKey);
-      if (existing) {
-        existing.count += 1;
+      let entry = scopeCityMap.get(cityKey);
+      if (entry) {
+        entry.option.count += 1;
       } else {
-        scopeCityMap.set(cityKey, {
-          key: cityKey,
-          label: formatCityDisplayName(ev.region || ev.ort || cityKey, ev.regionLabel),
-          countryCode: cc,
-          count: 1,
-        });
+        entry = {
+          option: {
+            key: cityKey,
+            label: formatCityDisplayName(ev.region || ev.ort || cityKey, ev.regionLabel),
+            countryCode: cc,
+            count: 1,
+          },
+          eventScore: 0,
+          courseOrgs: new Set<string>(),
+          hasUnnamedCourse: false,
+        };
+        scopeCityMap.set(cityKey, entry);
+      }
+
+      if (ev.kategorie === 'kurs') {
+        const org = (ev.veranstalter || '').trim().toLowerCase();
+        if (org) entry.courseOrgs.add(org);
+        else entry.hasUnnamedCourse = true;
+      } else if (ev.wsdc) {
+        entry.eventScore += 3;
+      } else if (pro) {
+        entry.eventScore += 2;
+      } else {
+        entry.eventScore += 1;
       }
     }
   }
@@ -169,9 +190,18 @@ export function computeSugarPushHeroStats(
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([cc]) => cc);
 
+  const cityScore = (entry: { eventScore: number; courseOrgs: Set<string>; hasUnnamedCourse: boolean }) =>
+    entry.eventScore + Math.min(3, entry.courseOrgs.size + (entry.hasUnnamedCourse ? 1 : 0));
+
   const topCities = [...scopeCityMap.values()]
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en'))
-    .slice(0, maxTopCities);
+    .sort(
+      (a, b) =>
+        cityScore(b) - cityScore(a) ||
+        b.option.count - a.option.count ||
+        a.option.label.localeCompare(b.option.label, 'en'),
+    )
+    .slice(0, maxTopCities)
+    .map((entry) => entry.option);
 
   return {
     totalActive,

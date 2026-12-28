@@ -36,6 +36,7 @@ import {
 } from '../lib/i18n.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
+import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import {
   buildTimelineMonthBlocks,
   groupTimelineEventsByMonth,
@@ -159,6 +160,122 @@ function getTimelineEventVisual(
     dotBorderClass: 'border-wcsNavy-400 dark:border-slate-500',
     label: getCategoryLabel(ev.kategorie, getCurrentPublicLocale()),
   };
+}
+
+function TimelineShareButton({
+  sourceEvent,
+  wsdcFlag,
+  proFlag,
+}: {
+  sourceEvent: WcsEvent;
+  wsdcFlag: 'ja' | 'nein';
+  proFlag: 'ja' | 'nein';
+}) {
+  const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareTimerRef = useRef<number | null>(null);
+  const permalink = buildEventPermalink(sourceEvent);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleShare = async () => {
+    const outcome = await shareEvent(sourceEvent);
+    if (outcome === 'share' || outcome === 'clipboard') {
+      trackUmamiEvent('Event teilen', {
+        bereich: 'Timeline',
+        methode: outcome,
+        wsdc: wsdcFlag,
+        pro: proFlag,
+      });
+    }
+    if (outcome === 'clipboard') {
+      setShareCopied(true);
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+      shareTimerRef.current = window.setTimeout(() => {
+        setShareCopied(false);
+        shareTimerRef.current = null;
+      }, 2200);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleShare}
+      data-share-url={permalink}
+      aria-label={pickPublic(
+        {
+          de: `Link zu „${sourceEvent.titel}“ teilen oder kopieren`,
+          en: `Share or copy link to "${sourceEvent.titel}"`,
+          fr: `Partager ou copier le lien vers « ${sourceEvent.titel} »`,
+          pl: `Udostępnij lub skopiuj link do „${sourceEvent.titel}”`,
+        },
+        pubLocale,
+      )}
+      title={
+        shareCopied
+          ? t('common.copied', locale)
+          : pickPublic(
+              {
+                de: 'Permalink teilen oder kopieren',
+                en: 'Share or copy permalink',
+                fr: 'Partager ou copier le permalien',
+                pl: 'Udostępnij lub skopiuj link',
+              },
+              pubLocale,
+            )
+      }
+      class={`event-share-btn inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+        shareCopied
+          ? 'gap-1 px-2 h-7 bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold'
+          : 'w-7 h-7 text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900 border-transparent hover:border-wcsNavy-200 dark:hover:border-slate-700'
+      }`}
+    >
+      {shareCopied ? (
+        <>
+          <svg
+            class="w-3.5 h-3.5 shrink-0"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8" />
+          </svg>
+          <span>
+            {pickPublic(
+              { de: 'Kopiert', en: 'Copied', fr: 'Copié', pl: 'Skopiowano' },
+              pubLocale,
+            )}
+          </span>
+        </>
+      ) : (
+        <svg
+          class="w-3.5 h-3.5 shrink-0"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <circle cx="14.5" cy="4.5" r="2.2" />
+          <circle cx="5.5" cy="10" r="2.2" />
+          <circle cx="14.5" cy="15.5" r="2.2" />
+          <path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2" />
+        </svg>
+      )}
+    </button>
+  );
 }
 
 function TimelineCompactDescription({
@@ -1208,6 +1325,11 @@ export function YearTimeline({
 
                     const rightIconToolbar = (
                       <>
+                        <TimelineShareButton
+                          sourceEvent={sourceEvent}
+                          wsdcFlag={wsdcFlag}
+                          proFlag={proFlag}
+                        />
                         {onFocusOnMap && (
                           <button
                             type="button"

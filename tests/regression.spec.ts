@@ -82,8 +82,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     ).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
 
-    // WSDC-Events zeigen einzelnes violettes ★ WSDC-Festival Badge
-    await expect(page.locator('#veranstaltungen article').first()).toContainText('★ WSDC-Festival');
+    // WSDC-Events zeigen einzelnes violettes ★ WSDC Badge
+    await expect(page.locator('#veranstaltungen article').first()).toContainText('★ WSDC');
 
     // Umschalten auf Aus aktualisiert die URL
     await page.locator('#planner-wsdc-control [data-planner-wsdc="off"]').click();
@@ -2101,7 +2101,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     const enRoutes: Array<{ path: string; deHref: string; heading: string }> = [
-      { path: '/en/events/', deHref: 'https://www.wcs-hannover.de/events/', heading: 'Events' },
+      { path: '/en/events/', deHref: 'https://www.wcs-hannover.de/events/', heading: 'Event Planner' },
       {
         path: '/en/calendar/',
         deHref: 'https://www.wcs-hannover.de/kalender/',

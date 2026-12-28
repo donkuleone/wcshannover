@@ -825,9 +825,20 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     4. **Länder-Übersichtsseiten als eigene Einstiegspunkte (SEO + Navigation):** Bestehende WSDC-Länder-Landingpages (`sugarpush.dance`) perspektivisch um eine kompakte Länder-Übersicht ergänzen.
   * **Favorisierte Richtung *(27.12.2026)*:** Eine **Kombination aus Option 1 und Option 3** wirkt besonders stimmig (immer vollständiges Länder-Dropdown mit Auto-Ausweitung + dezenter Direkt-Chip bei Ländernamen in der Freitextsuche).
 
-* **Timeline: Aufgeführte Pros mit den Pro-Profilseiten verlinken *(aufgenommen am 27.12.2026)*:**
-  * **Ausgangslage:** In der Jahres-Timeline werden die bei einem Event aufgeführten Pros aktuell nur als Text angezeigt und noch nicht mit ihren jeweiligen Pro-Profilseiten (`/pros/<slug>/`, `/de/pros/<slug>/`, `/fr/pros/<slug>/`, `/pl/pros/<slug>/`) verlinkt.
-  * **Ziel:** Jeder erkannte Pro-Name in der Timeline-Event-Ansicht/Details wird auf `sugarpush.dance` direkt auf die passende Pro-Profilseite in der aktiven Sprache (`PublicLocale`) verlinkt (z. B. über die bestehende Pro-Auflösung/Slug-Helfer aus `src/lib/pros.ts`). Auf `wcs-hannover.de` bleibt es ohne Link (Split-Indexing: `/pros/` gehört kanonisch zu `sugarpush.dance`).
+* **Timeline: Aufgeführte Pros mit den Pro-Profilseiten verlinken *(✅ Umgesetzt am 28.12.2026, Commit `4d44f1c`)*:**
+  * **Umgesetzt:** `YearTimeline.tsx` nutzt wie `EventCard.tsx` `parseProGroups` + `getProRadarUrl` (`src/lib/pros.ts`). Duos/Paare werden mit ` & ` in Einzelnamen aufgeteilt und einzeln verlinkt; auf `sugarpush.dance` intern (`/pros/<slug>/`, `/de/`, `/fr/`, `/pl/`), auf `wcs-hannover.de` als externer Cross-Brand-Link (`target="_blank" rel="noopener noreferrer"` + `↗`) auf `https://sugarpush.dance/.../pros/<slug>/`. Umami-Event: `Pro-Radar (Timeline)`.
+
+* **Timeline: Konflikte im `Details`-Modus ausblenden oder abschwächen *(aufgenommen am 28.12.2026 · zuerst Alltagsgefühl sammeln)*:**
+  * **Ausgangslage:** Im `Details`-Modus (Stöbern) stehen neben der 2-zeiligen Beschreibung und Highlights weiterhin die Amber-Banner und Amber-Kapseln für Überschneidungen. Manchmal interessiert beim Stöbern die reine zeitliche Einordnung ohne Konfliktrauschen.
+  * **Idee:** Im `Details`-Modus Konflikt-Banner und Amber-Kapsel komplett ausblenden (oder stark abschwächen) für eine maximal ruhige Leseansicht; der Button `Nur Konflikte` in der Sticky-Leiste bleibt erreichbar und schaltet beim Klick automatisch in den `Kompakt`-Modus um.
+  * **Nächster Schritt:** Zunächst im Alltag beobachten, wie sich die aktuelle Version (`63167e0`) anfühlt, und danach entscheiden.
+
+* **Timeline: Kompakte Kurzpreis-Badge + vollständige Preiszeile *(aufgenommen am 28.12.2026)*:**
+  * **Ausgangslage (`public/data/events.json`, Stand 28.12.2026):** **505 von 709 Events mit Preisangabe (71 %)** sind länger als 22 Zeichen (oft komplette Preisstaffeln mit 150–200 Zeichen). Eine abgeschnittene Pill oben rechts (*„199 € Full Pass (bis 31.12.2026…“*) bleibt optisch unruhig und schlecht vergleichbar.
+  * **Idee (2 Stufen):**
+    1. **Kurzfristig (Frontend-Helfer, z. B. `formatShortPriceBadge`):** Oben rechts im Badge nur einen kurzen Ankerwert extrahieren (z. B. `ab 10 €`, `199 €`, `£139+`, `Kostenlos`, `siehe Website`). Der vollständige Freitext steht ohne Abschneiden als eigene kleine Zeile (`Preis: …`) im `Details`-Modus bzw. beim Aufklappen in `Kompakt`.
+    2. **Mittelfristig (optional):** Strukturiertes Feld (`preis_ab` / Währung) neben dem Freitext `preis` – lohnt sich v. a., wenn künftig nach Preis gefiltert oder sortiert werden soll.
+
 
 * **E-Mail-Eingabe & Double-Opt-In-E-Mails (DE/EN/FR/PL) *(DOI umgesetzt am 27.12.2026 · Folgemails offen)*:**
   * **Umgesetzt (27.12.2026):**

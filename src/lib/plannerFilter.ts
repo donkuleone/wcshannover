@@ -50,8 +50,20 @@ export function arePlannerCategoriesEqual(
 
 /** Radius für die Einstellung „Lokal“ (gewählte Stadt + direktes Umland in km Luftlinie). */
 export const LOCAL_RADIUS_KM = 15;
+export const REGIONAL_RADIUS_MIN_KM = 15;
+export const REGIONAL_RADIUS_MAX_KM = 300;
+export const REGIONAL_RADIUS_STEP_KM = 5;
 
-export type PlannerRegionalScope = 'off' | 'local' | '50' | '100' | 'region' | '300' | 'country' | 'all';
+export type PlannerRegionalScope =
+  | 'off'
+  | 'local'
+  | '50'
+  | '100'
+  | 'region'
+  | '300'
+  | 'country'
+  | 'all'
+  | `${number}`;
 export type PlannerProScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
 export type PlannerWsdcScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
 
@@ -870,7 +882,31 @@ export function getRegionalScopeMaxKm(scope: PlannerRegionalScope): number | nul
     case 'country':
     case 'all':
       return null;
+    default: {
+      if (/^\d+$/.test(scope)) {
+        const km = Number(scope);
+        return Number.isFinite(km) && km > 0 ? km : null;
+      }
+      return null;
+    }
   }
+}
+
+/**
+ * Normalisiert einen per Slider gewählten km-Wert auf die passende Preset-Stufe
+ * oder einen eigenen numerischen Radius-String (15–300 km).
+ */
+export function normalizeRegionalScopeFromKm(km: number): PlannerRegionalScope {
+  const clamped = Math.max(
+    REGIONAL_RADIUS_MIN_KM,
+    Math.min(REGIONAL_RADIUS_MAX_KM, Math.round(km / REGIONAL_RADIUS_STEP_KM) * REGIONAL_RADIUS_STEP_KM),
+  );
+  if (clamped === LOCAL_RADIUS_KM) return 'local';
+  if (clamped === 50) return '50';
+  if (clamped === 100) return '100';
+  if (clamped === REGIONAL_RADIUS_KM) return 'region';
+  if (clamped === 300) return '300';
+  return `${clamped}` as PlannerRegionalScope;
 }
 
 /**
@@ -990,6 +1026,11 @@ export function readPlannerFilterFromSearch(
     regionalScope = 'local';
   } else if (rawReg === '1' || rawReg === 'true') {
     regionalScope = 'all';
+  } else if (/^\d+$/.test(rawReg)) {
+    const parsedKm = Number(rawReg);
+    if (parsedKm >= REGIONAL_RADIUS_MIN_KM && parsedKm <= REGIONAL_RADIUS_MAX_KM) {
+      regionalScope = normalizeRegionalScopeFromKm(parsedKm);
+    }
   }
 
   const rawPro = (params.get('pro') || '').toLowerCase();

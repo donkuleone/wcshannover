@@ -11,7 +11,12 @@ import {
   getPlannerCountryOptions,
   getPlannerHomeCityOptions,
   getPlannerRegionOptions,
+  getRegionalScopeMaxKm,
   isNoKursCategories,
+  normalizeRegionalScopeFromKm,
+  REGIONAL_RADIUS_MAX_KM,
+  REGIONAL_RADIUS_MIN_KM,
+  REGIONAL_RADIUS_STEP_KM,
   resolveHomeCityCountryCode,
   togglePlannerCategory,
   type PlannerCategory,
@@ -653,6 +658,60 @@ export function PlannerFilterBar({
               );
             })}
           </div>
+          {(() => {
+            const activeKm = getRegionalScopeMaxKm(state.regionalScope);
+            if (activeKm === null) return null;
+            const isCustomKm = !regionalScopeOptions.some((opt) => opt.value === state.regionalScope);
+            return (
+              <div
+                id="planner-regional-radius-control"
+                class="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700"
+              >
+                <label for="planner-regional-radius-slider" class="sr-only">
+                  {pickPublic(
+                    {
+                      de: 'Umkreis feinjustieren (km Luftlinie)',
+                      en: 'Fine-tune radius (km straight line)',
+                      fr: 'Ajuster le rayon (km à vol d’oiseau)',
+                      pl: 'Dostosuj promień (km w linii prostej)',
+                    },
+                    pubLocale,
+                  )}
+                </label>
+                <input
+                  id="planner-regional-radius-slider"
+                  type="range"
+                  min={REGIONAL_RADIUS_MIN_KM}
+                  max={REGIONAL_RADIUS_MAX_KM}
+                  step={REGIONAL_RADIUS_STEP_KM}
+                  value={activeKm}
+                  onInput={(e) => {
+                    const raw = Number((e.target as HTMLInputElement).value);
+                    const nextScope = normalizeRegionalScopeFromKm(raw);
+                    if (nextScope !== state.regionalScope) {
+                      onUpdateState({ regionalScope: nextScope });
+                    }
+                  }}
+                  onChange={(e) => {
+                    const raw = Number((e.target as HTMLInputElement).value);
+                    const nextScope = normalizeRegionalScopeFromKm(raw);
+                    trackUmamiEvent('Planer: Regional', { bereich: nextScope });
+                  }}
+                  class="w-24 sm:w-28 h-1.5 accent-wcsPink-500 cursor-pointer"
+                />
+                <span
+                  id="planner-regional-radius-value"
+                  class={`text-[11px] font-bold tabular-nums min-w-[3.25rem] text-center px-1.5 py-0.5 rounded-md ${
+                    isCustomKm
+                      ? 'bg-wcsPink-500 text-white shadow-xs'
+                      : 'text-wcsPink-600 dark:text-wcsPink-400'
+                  }`}
+                >
+                  {activeKm} km
+                </span>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Pro-Events Aus / Region / DE */}

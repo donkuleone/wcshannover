@@ -12,6 +12,7 @@ import {
   getPlannerRegionOptions,
   getRegionalScopeMaxKm,
   isNoKursCategories,
+  normalizeRegionalScopeFromKm,
   readPlannerFilterFromSearch,
   readPlannerFilterWithStoredHome,
   readStoredHomeCity,
@@ -922,3 +923,53 @@ describe('resolveRegionalScopeForRadius', () => {
     });
   });
 });
+
+describe('custom regional radius (slider)', () => {
+  it('normalizes slider km values to presets or custom strings and clamps bounds', () => {
+    expect(normalizeRegionalScopeFromKm(10)).toBe('local');
+    expect(normalizeRegionalScopeFromKm(15)).toBe('local');
+    expect(normalizeRegionalScopeFromKm(50)).toBe('50');
+    expect(normalizeRegionalScopeFromKm(65)).toBe('65');
+    expect(normalizeRegionalScopeFromKm(73)).toBe('75');
+    expect(normalizeRegionalScopeFromKm(100)).toBe('100');
+    expect(normalizeRegionalScopeFromKm(175)).toBe('region');
+    expect(normalizeRegionalScopeFromKm(300)).toBe('300');
+    expect(normalizeRegionalScopeFromKm(500)).toBe('300');
+  });
+
+  it('resolves max km for custom scopes and filters events accurately', () => {
+    expect(getRegionalScopeMaxKm('65')).toBe(65);
+    expect(getRegionalScopeMaxKm('75')).toBe(75);
+    expect(getRegionalScopeMaxKm('local')).toBe(15);
+    expect(getRegionalScopeMaxKm('region')).toBe(175);
+    expect(getRegionalScopeMaxKm('off')).toBeNull();
+    expect(getRegionalScopeMaxKm('country')).toBeNull();
+    expect(getRegionalScopeMaxKm('all')).toBeNull();
+
+    const bs = makeEvent({ id: 'ev-bs', region: 'braunschweig', distanceKm: 56, lat: 52.2689, lng: 10.5268 });
+    const bi = makeEvent({ id: 'ev-bi', region: 'bielefeld', distanceKm: 92, lat: 52.0302, lng: 8.5325 });
+
+    const at50 = filterPlannerEvents([bs, bi], { ...DEFAULT_PLANNER_FILTER, regionalScope: '50' });
+    expect(at50.map((e) => e.id)).toEqual([]);
+
+    const at65 = filterPlannerEvents([bs, bi], { ...DEFAULT_PLANNER_FILTER, regionalScope: '65' });
+    expect(at65.map((e) => e.id)).toEqual(['ev-bs']);
+
+    const at100 = filterPlannerEvents([bs, bi], { ...DEFAULT_PLANNER_FILTER, regionalScope: '100' });
+    expect(at100.map((e) => e.id)).toEqual(['ev-bs', 'ev-bi']);
+  });
+
+  it('parses and serializes custom ?reg=<km> query parameters safely', () => {
+    const parsed = readPlannerFilterFromSearch('?reg=65');
+    expect(parsed.regionalScope).toBe('65');
+    expect(buildPlannerFilterSearch(parsed)).toBe('?reg=65');
+
+    // Preset snap via URL
+    expect(readPlannerFilterFromSearch('?reg=175').regionalScope).toBe('region');
+    expect(readPlannerFilterFromSearch('?reg=20').regionalScope).toBe('local');
+    // Out-of-range values fall back safely
+    expect(readPlannerFilterFromSearch('?reg=999').regionalScope).toBe(DEFAULT_PLANNER_FILTER.regionalScope);
+    expect(readPlannerFilterFromSearch('?reg=5').regionalScope).toBe(DEFAULT_PLANNER_FILTER.regionalScope);
+  });
+});
+

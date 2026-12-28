@@ -16,6 +16,18 @@
       "outcome": "seeded",
       "addedEvents": 1,
       "note": "Trinity Swing 2027 in Dundalk verifiziert & mit Party Pass (£109, inklParty=offen), Ticketpreisen, Hotel-Details und Registrierungslink angereichert. Lokale Dublin-Szene geprüft (DROP Studio Sackville Pl, WCS Irish Crew)."
+    },
+    {
+      "date": "2026-12-28",
+      "countryCode": "EE",
+      "countryName": "Estland",
+      "actionIds": [
+        "EE-SEED",
+        "EE-CLUSTER"
+      ],
+      "outcome": "cluster_updated",
+      "addedEvents": 0,
+      "note": "Tallinn live geprüft: Casa de Baile wöchentliche Freitags-Party (ee-social-tallinn-casa-friday) bestätigt; WCS-Kurse ab Jan 2027 (Ekaterina Shafeeva & Karla, Alari & Kristina). Tartu (Tartu Swing nur Lindy/Balboa), Pärnu und Narva ohne aktive WCS-Szene. Cluster-Prompt EU-Ost um Registrierungs-URL & FB-Gruppe geschärft (PR #24)."
     }
   ]
 }

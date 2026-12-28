@@ -17,6 +17,17 @@ Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*90-Sekun
 | `record_screencasts.py` | Echte `1280×720`-Playwright-Live-Screencasts (`record_video_dir`) mit blockiertem Umami/Analytics, passendem `locale` (`en-US`/`de-DE`), sichtbarem Mauszeiger, Klick-Ripples, Fokus-Halos, elementbasiertem Smooth-Scrolling & 3 Prüfbildern pro Clip (`keyframes/`). |
 | `render_cards.py` | Editorial-Karten (`01_intro`, `06_holistic_payoff`, `07_outro`) mit offiziellem Sugar-Push-Logo (`public/brands/sugarpush/logo-512.png`). |
 | `build_final_broadcast.py` | Broadcast-Mastering (`-16 LUFS` EBU R128, Mikro-Fade-In/Out gegen Klicks, geducktes Ambient-Musikbett), Zusammenbau der Live-Clips & Karten, 4 `.vtt`-Dateien, Poster-WebP und Web-/iOS-H.264-Export (`High@L3.1`, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo). |
+| `manifest-v1.json` | Maschinenlesbares Snapshot-Manifest der abgenommenen `v1`-Fassung: exakte Segment-Dauern, Akustik-QA-Werte, sekundengenaue Wort-Sync-Cues sowie alle Google-Drive-IDs inkl. WAV-Backup-Archiv. |
+
+## Geprüfte `v1`-Sprachclips auf einer frischen VM wiederherstellen
+Damit beim späteren Nachbearbeiten einzelner Sätze (z. B. nur ein neues Outro für `v2`) nicht alle 14 bereits glitchfrei abgenommenen `.wav`-Takes neu generiert werden müssen, liegt das komplette `v1`-WAV-Archiv (`6,13 MB`) in Google Drive (`Google Voice Model`, ID `14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`):
+
+```bash
+mkdir -p videos/sugarpush-youtube-trailer
+gdrive readonly download 14o-ByT4s534AcduBa97d7iVQbGnTP9Vp --out /tmp/trailer-v1-tts.zip
+unzip -o /tmp/trailer-v1-tts.zip -d videos/sugarpush-youtube-trailer/
+```
+Danach reicht `--only=<segment_id>`, um gezielt nur geänderte Segmente neu einzusprechen.
 
 ## Schnelle Bearbeitungs-Rezepte
 

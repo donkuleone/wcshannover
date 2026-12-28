@@ -1,0 +1,236 @@
+{
+  "slug": "sugarpush-youtube-trailer",
+  "version": "v1",
+  "created_at": "2026-12-28",
+  "voice_id": "voice_r18fhqhrm44a",
+  "tts_model": "models/gemini-3.8-flash-tts",
+  "broadcast_target": {
+    "lufs": -16.0,
+    "tp": -1.5,
+    "lra": 7.0
+  },
+  "encoding": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "h264",
+    "profile": "High@3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "audio": "aac 128k 48kHz stereo"
+  },
+  "brand_logo": "public/brands/sugarpush/logo-512.png",
+  "drive_folder_id": "1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm",
+  "drive_tts_backup_zip_id": "14o-ByT4s534AcduBa97d7iVQbGnTP9Vp",
+  "drive_outputs": {
+    "en": {
+      "mp4": "18f5vC2wvjRA5rQdJOJ635WU7NXD4UJgd",
+      "vtt_en": "1RIruig1LEK4h-oF8iZRiK5s6g46kZ4qY",
+      "vtt_de": "1C4XsvO2eY-370v2i2jmbcyZlPWyQtTC1",
+      "vtt_pl": "1jU0MJWpTVc-Kn-vFHJ0hxLz5jH2-QtzE",
+      "vtt_fr": "1DzywQ4WRycPBDjTMjL5W7bxZ3O5bcRWO",
+      "poster": "17ox_yZWO1iqa52Ri_3mzKddu1FWciQjF",
+      "duration_sec": 93.28,
+      "lufs": -16.2,
+      "lra": 2.5
+    },
+    "de": {
+      "mp4": "1j91QrcQf4JGxzfmKH0XWNgq4UAMoRb4Z",
+      "vtt_de": "1t2TxnTkrFjU9kLxhqPq0gC1mnxyDhptB",
+      "vtt_en": "1y_OLR-3GEYS9fxOZfhXyRsckq23-ymc4",
+      "vtt_pl": "1OBIlCMMBONnHbndJ9rTZRVxSfogRBiui",
+      "vtt_fr": "1oxbKWTMYL1Y9gM0EBrHVHSfixYT0apK_",
+      "poster": "13kNI75rGdgDBTA_4G0VbAhqQVbBqjrLe",
+      "duration_sec": 98.5,
+      "lufs": -16.3,
+      "lra": 2.5
+    }
+  },
+  "word_sync_cues_en": {
+    "02_home_walkthrough": {
+      "near_me": 2.0,
+      "search": 3.3,
+      "europe": 5.3,
+      "cards_scroll": 6.8,
+      "four_languages_click": 13.8
+    },
+    "03_world_map": {
+      "tap_all": 1.8,
+      "tap_pins": 5.0,
+      "pan_us_to_eu": 6.8
+    },
+    "04_timeline_tutorial": {
+      "tourline_rail": 1.5,
+      "prices": 5.2,
+      "overlaps": 7.5,
+      "click_details": 11.2,
+      "scroll_expanded": 12.4
+    },
+    "05_calendar_and_pros": {
+      "click_subscribe": 0.8,
+      "apple_google_focus": 3.6,
+      "xfade_to_pro": 5.65,
+      "travel_line_scroll": 8.35
+    }
+  },
+  "segments": {
+    "en": [
+      {
+        "id": "01_intro",
+        "duration": 7.06,
+        "qa": {
+          "dur": 7.06,
+          "tail_rms": 0.0075,
+          "head_rms": 0.0491,
+          "cps": 14.87,
+          "ok": true
+        }
+      },
+      {
+        "id": "02_home_walkthrough",
+        "duration": 15.51,
+        "qa": {
+          "dur": 15.51,
+          "tail_rms": 0.0094,
+          "head_rms": 0.0314,
+          "cps": 12.7,
+          "ok": true
+        }
+      },
+      {
+        "id": "03_world_map",
+        "duration": 11.49,
+        "qa": {
+          "dur": 11.49,
+          "tail_rms": 0.0012,
+          "head_rms": 0.0205,
+          "cps": 14.36,
+          "ok": true
+        }
+      },
+      {
+        "id": "04_timeline_tutorial",
+        "duration": 15.62,
+        "qa": {
+          "dur": 15.62,
+          "tail_rms": 0.0071,
+          "head_rms": 0.0018,
+          "cps": 13.57,
+          "ok": true
+        }
+      },
+      {
+        "id": "05_calendar_and_pros",
+        "duration": 13.69,
+        "qa": {
+          "dur": 13.69,
+          "tail_rms": 0.0077,
+          "head_rms": 0.0042,
+          "cps": 14.17,
+          "ok": true
+        }
+      },
+      {
+        "id": "06_holistic_payoff",
+        "duration": 11.69,
+        "qa": {
+          "dur": 11.69,
+          "tail_rms": 0.0087,
+          "head_rms": 0.0414,
+          "cps": 15.48,
+          "ok": true
+        }
+      },
+      {
+        "id": "07_outro",
+        "duration": 10.77,
+        "qa": {
+          "dur": 10.77,
+          "tail_rms": 0.0193,
+          "head_rms": 0.0054,
+          "cps": 12.53,
+          "ok": true
+        }
+      }
+    ],
+    "de": [
+      {
+        "id": "01_intro",
+        "duration": 8.4,
+        "qa": {
+          "dur": 8.4,
+          "tail_rms": 0.0243,
+          "head_rms": 0.1334,
+          "cps": 15.6,
+          "ok": false
+        }
+      },
+      {
+        "id": "02_home_walkthrough",
+        "duration": 16.6,
+        "qa": {
+          "dur": 16.6,
+          "tail_rms": 0.0143,
+          "head_rms": 0.0588,
+          "cps": 13.55,
+          "ok": false
+        }
+      },
+      {
+        "id": "03_world_map",
+        "duration": 11.92,
+        "qa": {
+          "dur": 11.92,
+          "tail_rms": 0.005,
+          "head_rms": 0.0373,
+          "cps": 15.69,
+          "ok": true
+        }
+      },
+      {
+        "id": "04_timeline_tutorial",
+        "duration": 14.3,
+        "qa": {
+          "dur": 14.3,
+          "tail_rms": 0.0036,
+          "head_rms": 0.0619,
+          "cps": 16.57,
+          "ok": false
+        }
+      },
+      {
+        "id": "05_calendar_and_pros",
+        "duration": 12.92,
+        "qa": {
+          "dur": 12.92,
+          "tail_rms": 0.0087,
+          "head_rms": 0.1353,
+          "cps": 14.55,
+          "ok": false
+        }
+      },
+      {
+        "id": "06_holistic_payoff",
+        "duration": 15.67,
+        "qa": {
+          "dur": 15.67,
+          "tail_rms": 0.0327,
+          "head_rms": 0.0263,
+          "cps": 14.81,
+          "ok": true
+        }
+      },
+      {
+        "id": "07_outro",
+        "duration": 11.24,
+        "qa": {
+          "dur": 11.24,
+          "tail_rms": 0.0127,
+          "head_rms": 0.0278,
+          "cps": 13.61,
+          "ok": true
+        }
+      }
+    ]
+  }
+}

@@ -642,7 +642,8 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * **Drive-Ablage (`Google Voice Model`, Ordner `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
   * **EN (Debüt-Trailer `@sugarpushdance`):** MP4 `18f5vC2wvjRA5rQdJOJ635WU7NXD4UJgd`, `.en.vtt` `1RIruig1LEK4h-oF8iZRiK5s6g46kZ4qY`, `.de.vtt` `1C4XsvO2eY-370v2i2jmbcyZlPWyQtTC1`, `.pl.vtt` `1jU0MJWpTVc-Kn-vFHJ0hxLz5jH2-QtzE`, `.fr.vtt` `1DzywQ4WRycPBDjTMjL5W7bxZ3O5bcRWO`, Poster `17ox_yZWO1iqa52Ri_3mzKddu1FWciQjF`.
   * **DE:** MP4 `1j91QrcQf4JGxzfmKH0XWNgq4UAMoRb4Z`, `.de.vtt` `1t2TxnTkrFjU9kLxhqPq0gC1mnxyDhptB`, `.en.vtt` `1y_OLR-3GEYS9fxOZfhXyRsckq23-ymc4`, `.pl.vtt` `1OBIlCMMBONnHbndJ9rTZRVxSfogRBiui`, `.fr.vtt` `1oxbKWTMYL1Y9gM0EBrHVHSfixYT0apK_`, Poster `13kNI75rGdgDBTA_4G0VbAhqQVbBqjrLe`.
-* **Generator-Skripte & Bearbeitungs-Anleitung:** [`scripts/video/sugarpush-youtube-trailer/`](../scripts/video/sugarpush-youtube-trailer/) (`README.md`, `generate_tts.py`, `record_screencasts.py`, `render_cards.py`, `build_final_broadcast.py`).
+  * **Roh-WAV-Backup (`v1`, alle 14 geprüften EN/DE-Sprachclips + `meta.json` zum verlustfreien Weiterbearbeiten):** `sugarpush-youtube-trailer-v1-tts-backup.zip` (`14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`, `6,13 MB`).
+* **Generator-Skripte & Bearbeitungs-Anleitung:** [`scripts/video/sugarpush-youtube-trailer/`](../scripts/video/sugarpush-youtube-trailer/) (`README.md`, `manifest-v1.json`, `generate_tts.py`, `record_screencasts.py`, `render_cards.py`, `build_final_broadcast.py`).
 
 ### Vollständiges Wort-für-Wort-Skript & Shot-List (EN / DE)
 

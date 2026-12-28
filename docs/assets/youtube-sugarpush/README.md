@@ -139,6 +139,11 @@ Subtitles available in English, Deutsch, Polski & Français.
 #WestCoastSwing #WCS #WSDC #SugarPush #WestCoastSwingEvents
 ```
 
+**Optional Pinned First Comment (calm, unobtrusive subscribe invitation — keeps the trailer itself timeless):**
+```text
+Thanks for stopping by — we’re just getting started on this channel! Next short walkthroughs coming up: the Community Pinboard (tickets, ride-shares & partners), the BPM Counter, and Organizer Tools. Feel free to subscribe if you’d like to follow along — and let us know which feature you want to see first!
+```
+
 ---
 
 ## Quick Launch Checklist

@@ -474,17 +474,6 @@ export function PlannerFilterBar({
             );
           })}
         </div>
-        <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-          {pickPublic(
-            {
-              de: 'Filtert reguläre Events · Pro & WSDC über Quellen unten',
-              en: 'Regular events only · Pro & WSDC stay active below',
-              fr: 'Événements réguliers uniquement · Pro & WSDC restent actifs ci-dessous',
-              pl: 'Tylko wydarzenia regularne · Pro i WSDC pozostają aktywne poniżej',
-            },
-            locale,
-          )}
-        </span>
         {onToggleWatchlist && (
           <button
             type="button"
@@ -500,7 +489,7 @@ export function PlannerFilterBar({
               },
               locale,
             )}
-            class={`sm:ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+            class={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
               watchlistMode === 'shared'
                 ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
                 : watchlistMode === 'mine'
@@ -537,6 +526,17 @@ export function PlannerFilterBar({
             )}
           </button>
         )}
+        <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+          {pickPublic(
+            {
+              de: 'Filtert reguläre Events · Pro & WSDC über Quellen unten',
+              en: 'Regular events only · Pro & WSDC stay active below',
+              fr: 'Événements réguliers uniquement · Pro & WSDC restent actifs ci-dessous',
+              pl: 'Tylko wydarzenia regularne · Pro i WSDC pozostają aktywne poniżej',
+            },
+            locale,
+          )}
+        </span>
       </div>
 
       {/* Zeile 2: Quellen-Schalter (Regional inkl. Standort · Pro-Events · WSDC) */}

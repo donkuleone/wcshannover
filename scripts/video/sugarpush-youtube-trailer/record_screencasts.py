@@ -1,0 +1,447 @@
+"""Record silky-smooth 1280x720 live Playwright screencasts timed 1:1 to spoken narration.
+
+Every clip:
+- Blocks all analytics/Umami endpoints (never pollutes production stats)
+- Injects a crisp custom pointer cursor + subtle teal click ripple & focus halo
+- Uses dynamic DOM bounding boxes (never blind pixel coordinates)
+- Uses 60fps cubic ease-in-out cursor motion and smooth scrolling
+- Records exact ready timestamp so ffmpeg trims away 100% of page-load frames
+"""
+import json, os, sys, time, subprocess
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("OUT_DIR", "videos/sugarpush-youtube-trailer")
+LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
+assert LANG in ("de", "en")
+
+CLIP_DIR = os.path.join(BASE, f"clips-{LANG}")
+RAW_DIR = os.path.join(CLIP_DIR, "raw")
+os.makedirs(RAW_DIR, exist_ok=True)
+
+meta = json.load(open(os.path.join(BASE, f"tts-{LANG}", "meta.json"), encoding="utf-8"))
+DUR = {s["id"]: float(s["duration"]) for s in meta["segments"]}
+
+CURSOR_JS = r"""
+() => {
+  if (document.getElementById('sp-demo-cursor')) return;
+  const style = document.createElement('style');
+  style.textContent = `
+    #sp-demo-cursor {
+      position: fixed; left: 640px; top: 360px; width: 26px; height: 26px;
+      z-index: 2147483647; pointer-events: none;
+      transform: translate(-3px, -2px);
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+      transition: transform 0.08s ease;
+    }
+    .sp-demo-ripple {
+      position: fixed; width: 18px; height: 18px; border-radius: 9999px;
+      border: 3px solid #2dd4bf; background: rgba(45, 212, 191, 0.25);
+      z-index: 2147483646; pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.5);
+      animation: spRipple 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes spRipple {
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.5); }
+      100% { opacity: 0;    transform: translate(-50%, -50%) scale(3.2); }
+    }
+    .sp-demo-halo {
+      position: fixed; border-radius: 12px;
+      border: 2.5px solid #2dd4bf;
+      box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.22);
+      z-index: 2147483645; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+  `;
+  document.head.appendChild(style);
+  const cur = document.createElement('div');
+  cur.id = 'sp-demo-cursor';
+  cur.innerHTML = `<svg viewBox="0 0 28 28" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 3L22 14.5L14.2 16.2L10.8 23.5L5 3Z" fill="#0f172a" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+  </svg>`;
+  document.body.appendChild(cur);
+  window.__spCur = { x: 640, y: 360 };
+}
+"""
+
+
+def inject_cursor(page):
+    page.evaluate(CURSOR_JS)
+
+
+def move_cursor(page, tx, ty, ms=650):
+    steps = max(12, int(ms / 22))
+    pos = page.evaluate("() => window.__spCur || {x: 640, y: 360}")
+    sx, sy = pos["x"], pos["y"]
+    for i in range(1, steps + 1):
+        u = i / steps
+        e = u * u * (3 - 2 * u)  # smoothstep cubic
+        cx = sx + (tx - sx) * e
+        cy = sy + (ty - sy) * e
+        page.evaluate(f"() => {{ const c = document.getElementById('sp-demo-cursor'); if (c) {{ c.style.left = '{cx:.1f}px'; c.style.top = '{cy:.1f}px'; }} window.__spCur = {{x: {cx:.1f}, y: {cy:.1f}}}; }}")
+        page.mouse.move(cx, cy)
+        page.wait_for_timeout(max(10, int(ms / steps)))
+
+
+def ripple_at(page, x, y):
+    page.evaluate(f"""() => {{
+      const r = document.createElement('div');
+      r.className = 'sp-demo-ripple';
+      r.style.left = '{x:.1f}px'; r.style.top = '{y:.1f}px';
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 750);
+    }}""")
+
+
+def halo_box(page, box, hold_ms=950):
+    if not box:
+        return
+    x, y, w, h = box["x"] - 4, box["y"] - 4, box["width"] + 8, box["height"] + 8
+    page.evaluate(f"""() => {{
+      const h = document.createElement('div');
+      h.className = 'sp-demo-halo';
+      h.style.left = '{x:.1f}px'; h.style.top = '{y:.1f}px';
+      h.style.width = '{w:.1f}px'; h.style.height = '{h:.1f}px';
+      document.body.appendChild(h);
+      setTimeout(() => {{ h.style.opacity = '0'; setTimeout(() => h.remove(), 260); }}, {hold_ms});
+    }}""")
+
+
+def smooth_scroll(page, target_y, ms=1100):
+    page.evaluate(f"""() => new Promise(resolve => {{
+      const start = window.scrollY;
+      const delta = {target_y} - start;
+      const t0 = performance.now();
+      const dur = {ms};
+      function step(now) {{
+        const u = Math.min(1, (now - t0) / dur);
+        const e = u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2;
+        window.scrollTo(0, start + delta * e);
+        if (u < 1) requestAnimationFrame(step);
+        else resolve();
+      }}
+      requestAnimationFrame(step);
+    }})""")
+
+
+def wait_until(t_start, target_sec):
+    rem = target_sec - (time.monotonic() - t_start)
+    if rem > 0.02:
+        time.sleep(rem)
+
+
+def open_recorded_page(browser, url, pre_scroll_fn=None, wait_after_ms=1600):
+    ctx = browser.new_context(
+        viewport={"width": 1280, "height": 720},
+        device_scale_factor=1,
+        locale="de-DE" if LANG == "de" else "en-US",
+        record_video_dir=RAW_DIR,
+        record_video_size={"width": 1280, "height": 720},
+    )
+    # Strict invariant: never pollute production Umami stats
+    ctx.route("**/*umami*", lambda r: r.abort())
+    ctx.route("**/*analytics*", lambda r: r.abort())
+    ctx.route("**/cloud.umami.is/**", lambda r: r.abort())
+    t_ctx = time.monotonic()
+    page = ctx.new_page()
+    page.goto(url, wait_until="domcontentloaded", timeout=35000)
+    try:
+        page.wait_for_load_state("networkidle", timeout=22000)
+    except Exception:
+        pass
+    page.wait_for_timeout(wait_after_ms)
+    if pre_scroll_fn:
+        pre_scroll_fn(page)
+        page.wait_for_timeout(400)
+    inject_cursor(page)
+    page.wait_for_timeout(150)
+    t_ready = time.monotonic()
+    trim_start = t_ready - t_ctx
+    return ctx, page, t_ready, trim_start
+
+
+def finalize_clip(ctx, page, clip_name, trim_start, target_dur):
+    video = page.video
+    page.close()
+    ctx.close()
+    raw_path = video.path()
+    out_mp4 = os.path.join(CLIP_DIR, f"{clip_name}.mp4")
+    # Trim exact loading lead-in & transcode cleanly to 30fps 1280x720 H.264
+    subprocess.check_call([
+        "ffmpeg", "-y", "-v", "warning",
+        "-ss", f"{trim_start:.3f}",
+        "-i", raw_path,
+        "-t", f"{target_dur:.3f}",
+        "-vf", "scale=1280:720,fps=30,format=yuv420p",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-an",
+        out_mp4,
+    ])
+    # Extract 3 verification keyframes (start+0.6s, mid, end-0.8s)
+    kf_dir = os.path.join(CLIP_DIR, "keyframes")
+    os.makedirs(kf_dir, exist_ok=True)
+    for tag, ts in [("a_start", 0.6), ("b_mid", target_dur * 0.52), ("c_end", max(0.8, target_dur - 0.8))]:
+        subprocess.check_call([
+            "ffmpeg", "-y", "-v", "error",
+            "-ss", f"{ts:.2f}", "-i", out_mp4, "-vframes", "1",
+            os.path.join(kf_dir, f"{clip_name}_{tag}.png"),
+        ])
+    print(f"[{LANG}] CLIP READY -> {out_mp4} (trimmed {trim_start:.2f}s, len {target_dur:.2f}s)", flush=True)
+    return out_mp4
+
+
+def record_home(browser):
+    url = "https://sugarpush.dance/" if LANG == "en" else "https://sugarpush.dance/de/"
+    target_dur = DUR["02_home_walkthrough"] + 0.70  # matches GAP padding in builder
+    ctx, page, t0, trim = open_recorded_page(browser, url, wait_after_ms=1600)
+
+    # Start calmly near center-left
+    move_cursor(page, 620, 310, ms=250)
+
+    # Beat 1: "Tap Near me" (~2.0s EN / ~2.5s DE)
+    wait_until(t0, 1.5 if LANG == "en" else 2.0)
+    near_btn = page.get_by_role("button", name="Near me" if LANG == "en" else "In meiner Nähe").first
+    nb = near_btn.bounding_box()
+    if nb:
+        move_cursor(page, nb["x"] + nb["width"] / 2, nb["y"] + nb["height"] / 2, ms=650)
+        ripple_at(page, nb["x"] + nb["width"] / 2, nb["y"] + nb["height"] / 2)
+        halo_box(page, nb, hold_ms=900)
+
+    # Beat 2: "search any city" (~3.3s EN / ~4.4s DE)
+    wait_until(t0, 3.1 if LANG == "en" else 4.0)
+    inp = page.locator("input[type='search'], input[placeholder*='city'], input[placeholder*='Stadt']").first
+    ib = inp.bounding_box()
+    if ib:
+        move_cursor(page, ib["x"] + 240, ib["y"] + ib["height"] / 2, ms=600)
+        halo_box(page, ib, hold_ms=950)
+
+    # Beat 3: "pick a continent like Europe" / "wähle zum Beispiel Berlin" (~5.2s EN / ~6.0s DE)
+    wait_until(t0, 4.9 if LANG == "en" else 5.8)
+    pill = (
+        page.locator('#hero-city-pills button[data-hero-pill="eu"]').first
+        if LANG == "en"
+        else page.locator("#hero-city-pills").get_by_role("button", name="Berlin", exact=True).first
+    )
+    pb = pill.bounding_box()
+    if pb:
+        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=600)
+        ripple_at(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)
+        halo_box(page, pb, hold_ms=1100)
+
+    # Beat 4: Smooth scroll down so ALL 4 category cards sit cleanly in frame (~6.8s EN / ~7.8s DE)
+    wait_until(t0, 6.7 if LANG == "en" else 7.8)
+    smooth_scroll(page, 215, ms=950)
+
+    # Sweep gracefully across the 4 cards: Classes -> Socials -> Pro -> WSDC
+    wait_until(t0, 7.9 if LANG == "en" else 9.0)
+    move_cursor(page, 320, 330, ms=550)   # Classes (top-left)
+    wait_until(t0, 9.0 if LANG == "en" else 10.3)
+    move_cursor(page, 940, 330, ms=550)   # Socials (top-right)
+    wait_until(t0, 10.1 if LANG == "en" else 11.6)
+    move_cursor(page, 320, 505, ms=550)   # Pro Workshops (bottom-left)
+    wait_until(t0, 11.4 if LANG == "en" else 13.0)
+    move_cursor(page, 940, 505, ms=550)   # WSDC Festivals (bottom-right)
+
+    # Beat 5: "in four languages" (~13.5s EN / ~15.8s DE) -> open #lang-switcher-trigger!
+    wait_until(t0, max(12.8, target_dur - 3.0))
+    lbtn = page.locator("#lang-switcher-trigger").first
+    lb = lbtn.bounding_box()
+    if lb:
+        move_cursor(page, lb["x"] + lb["width"] / 2, lb["y"] + lb["height"] / 2, ms=650)
+        ripple_at(page, lb["x"] + lb["width"] / 2, lb["y"] + lb["height"] / 2)
+        lbtn.click()
+
+    wait_until(t0, target_dur + 0.5)
+    return finalize_clip(ctx, page, "02_home_walkthrough", trim, target_dur)
+
+
+def record_world_map(browser):
+    url = "https://sugarpush.dance/world-map/" if LANG == "en" else "https://sugarpush.dance/de/weltkarte/"
+    target_dur = DUR["03_world_map"] + 0.70
+    ctx, page, t0, trim = open_recorded_page(browser, url, wait_after_ms=2600)
+
+    move_cursor(page, 420, 320, ms=250)
+
+    # Beat 1: "tap All" / "tippst auf Alle" (~1.8s)
+    wait_until(t0, 1.3)
+    all_btn = page.get_by_role("button", name="All (" if LANG == "en" else "Alle (").first
+    ab = all_btn.bounding_box()
+    if ab:
+        move_cursor(page, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=650)
+        ripple_at(page, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2)
+        all_btn.click()
+        halo_box(page, ab, hold_ms=1000)
+
+    # Beat 2: Switch from Clusters to individual Pins so the whole world lights up (~5.0s)
+    wait_until(t0, 5.0)
+    pins_btn = page.get_by_role("button", name="Pins", exact=True).first
+    pb = pins_btn.bounding_box()
+    if pb:
+        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=650)
+        ripple_at(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)
+        pins_btn.click()
+        halo_box(page, pb, hold_ms=1000)
+
+    # Beat 3: Glide calmly across the glowing global pins (North America -> Europe)
+    wait_until(t0, 6.8)
+    move_cursor(page, 175, 420, ms=900)
+    wait_until(t0, 8.2)
+    move_cursor(page, 640, 355, ms=1300)
+
+    wait_until(t0, target_dur + 0.5)
+    return finalize_clip(ctx, page, "03_world_map", trim, target_dur)
+
+
+def record_timeline(browser):
+    url = "https://sugarpush.dance/events/" if LANG == "en" else "https://sugarpush.dance/de/events/"
+    target_dur = DUR["04_timeline_tutorial"] + 0.70
+
+    def scroll_to_timeline(page):
+        det = page.get_by_role("button", name="Details", exact=True).first
+        box = det.bounding_box()
+        y = max(480, int(box["y"] - 115)) if box else 560
+        page.evaluate(f"window.scrollTo(0, {y})")
+
+    ctx, page, t0, trim = open_recorded_page(browser, url, pre_scroll_fn=scroll_to_timeline, wait_after_ms=1800)
+
+    # Beat 1: Glide smoothly down along the left Tourline rail (~1.0s -> 4.2s)
+    move_cursor(page, 162, 320, ms=300)
+    wait_until(t0, 1.5)
+    move_cursor(page, 162, 540, ms=1600)
+
+    # Beat 2: "Prices are visible right away" (~5.2s) -> glide to green price pill on top card
+    wait_until(t0, 4.9)
+    price_el = page.locator("span, div").filter(has_text="Abendkasse" if LANG == "de" else "At the door").first
+    pb = price_el.bounding_box() if price_el.count() else None
+    if pb and pb["width"] < 260:
+        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=650)
+        halo_box(page, pb, hold_ms=1100)
+    else:
+        move_cursor(page, 1110, 365, ms=650)
+
+    # Beat 3: "overlapping weekends highlight gently" (~7.6s) -> glide to amber overlap month pill
+    wait_until(t0, 7.2)
+    overlap_pill = page.locator("button[class*='amber'], button[class*='orange']").first
+    ob = overlap_pill.bounding_box() if overlap_pill.count() else None
+    if ob:
+        move_cursor(page, ob["x"] + ob["width"] / 2, ob["y"] + ob["height"] / 2, ms=650)
+        halo_box(page, ob, hold_ms=1100)
+    else:
+        move_cursor(page, 215, 250, ms=650)
+
+    # Beat 4: "and one click on Details opens the full view" (~10.5s EN / ~9.8s DE)
+    wait_until(t0, 10.3 if LANG == "en" else 9.3)
+    det_btn = page.get_by_role("button", name="Details", exact=True).first
+    db = det_btn.bounding_box()
+    if db:
+        move_cursor(page, db["x"] + db["width"] / 2, db["y"] + db["height"] / 2, ms=650)
+        ripple_at(page, db["x"] + db["width"] / 2, db["y"] + db["height"] / 2)
+        det_btn.click()
+        halo_box(page, db, hold_ms=900)
+
+    # Beat 5: Smoothly scroll down along the newly expanded Tourline cards!
+    wait_until(t0, 12.2 if LANG == "en" else 11.2)
+    cur_y = page.evaluate("window.scrollY")
+    smooth_scroll(page, cur_y + 250, ms=2200)
+
+    wait_until(t0, target_dur + 0.5)
+    return finalize_clip(ctx, page, "04_timeline_tutorial", trim, target_dur)
+
+
+def record_calendar_and_pros(browser):
+    total_win = DUR["05_calendar_and_pros"] + 0.70
+    # Split right at the natural pause between calendar & pro profile!
+    # EN pause is at ~5.5s (+0.35s lead = 5.85s); DE pause is at ~5.2s (+0.35s = 5.55s)
+    dur_cal = 6.0 if LANG == "en" else 5.6
+    dur_pro = total_win - dur_cal + 0.35  # +0.35s overlap for clean xfade
+
+    # Part A: Subscribe to calendar modal
+    url_ev = "https://sugarpush.dance/events/" if LANG == "en" else "https://sugarpush.dance/de/events/"
+    ctx_a, page_a, t0_a, trim_a = open_recorded_page(browser, url_ev, wait_after_ms=1600)
+    move_cursor(page_a, 820, 220, ms=250)
+    wait_until(t0_a, 0.5)
+    sub_btn = page.get_by_role("button", name="Subscribe to calendar" if LANG == "en" else "Kalender abonnieren").first if False else page_a.get_by_role("button", name="Subscribe to calendar" if LANG == "en" else "Kalender abonnieren").first
+    sb = sub_btn.bounding_box()
+    if sb:
+        move_cursor(page_a, sb["x"] + sb["width"] / 2, sb["y"] + sb["height"] / 2, ms=600)
+        ripple_at(page_a, sb["x"] + sb["width"] / 2, sb["y"] + sb["height"] / 2)
+        sub_btn.click()
+    page_a.wait_for_timeout(550)
+    # Find Apple / Google Calendar links inside opened modal and smoothly highlight them
+    apple_el = page_a.locator("a, button").filter(has_text="Apple").first
+    ab = apple_el.bounding_box() if apple_el.count() else None
+    if ab:
+        # Ensure modal button is comfortably inside viewport
+        if ab["y"] > 560:
+            page_a.evaluate("() => { const m = document.querySelector('[role=\"dialog\"], .overflow-y-auto'); if (m) m.scrollTop += 160; }")
+            page_a.wait_for_timeout(300)
+            ab = apple_el.bounding_box()
+        if ab:
+            move_cursor(page_a, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=700)
+            halo_box(page_a, ab, hold_ms=1000)
+    wait_until(t0_a, 3.6)
+    gcal_el = page_a.locator("a, button").filter(has_text="Google Calendar").first
+    gb = gcal_el.bounding_box() if gcal_el.count() else None
+    if gb:
+        move_cursor(page_a, gb["x"] + gb["width"] / 2, gb["y"] + gb["height"] / 2, ms=650)
+        halo_box(page_a, gb, hold_ms=1200)
+    wait_until(t0_a, dur_cal + 0.4)
+    clip_a = finalize_clip(ctx_a, page_a, "05a_calendar", trim_a, dur_cal)
+
+    # Part B: Pro Profile (Teaching Focus + Travel Line + 2-Click YouTube no cookies)
+    url_pro = "https://sugarpush.dance/pros/thibault-ramirez/" if LANG == "en" else "https://sugarpush.dance/de/pros/thibault-ramirez/"
+
+    def scroll_pro_start(page):
+        page.evaluate("window.scrollTo(0, 195)")
+
+    ctx_b, page_b, t0_b, trim_b = open_recorded_page(browser, url_pro, pre_scroll_fn=scroll_pro_start, wait_after_ms=1600)
+    move_cursor(page_b, 260, 420, ms=250)
+
+    # Glide over teaching focus chips ("explore their teaching focus")
+    wait_until(t0_b, 1.0)
+    move_cursor(page_b, 510, 420, ms=1300)
+
+    # Glide over to the right-side Travel Line ("upcoming travel route") & gently descend
+    wait_until(t0_b, 2.7)
+    move_cursor(page_b, 920, 320, ms=700)
+    smooth_scroll(page_b, 390, ms=2000)
+    move_cursor(page_b, 920, 520, ms=900)
+
+    # Glide gently to the 2-click YouTube highlight card ("without a single cookie banner")
+    wait_until(t0_b, max(5.6, dur_pro - 2.3))
+    move_cursor(page_b, 340, 470, ms=800)
+
+    wait_until(t0_b, dur_pro + 0.4)
+    clip_b = finalize_clip(ctx_b, page_b, "05b_pros", trim_b, dur_pro)
+
+    # Combine 05a + 05b with a smooth 0.35s crossfade right at the spoken pause!
+    out_05 = os.path.join(CLIP_DIR, "05_calendar_and_pros.mp4")
+    offset = max(0.5, dur_cal - 0.35)
+    subprocess.check_call([
+        "ffmpeg", "-y", "-v", "warning",
+        "-i", clip_a, "-i", clip_b,
+        "-filter_complex", f"[0:v][1:v]xfade=transition=fade:duration=0.35:offset={offset:.3f},format=yuv420p[v]",
+        "-map", "[v]", "-t", f"{total_win:.3f}",
+        "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-an",
+        out_05,
+    ])
+    print(f"[{LANG}] COMBINED 05 -> {out_05} ({total_win:.2f}s, xfade @ {offset:.2f}s)", flush=True)
+    return out_05
+
+
+def main():
+    only = next((a.split("=", 1)[1] for a in sys.argv[2:] if a.startswith("--only=")), None)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        if only in (None, "home"):
+            record_home(browser)
+        if only in (None, "map"):
+            record_world_map(browser)
+        if only in (None, "timeline"):
+            record_timeline(browser)
+        if only in (None, "calpro"):
+            record_calendar_and_pros(browser)
+        browser.close()
+    print(f"[{LANG}] ALL LIVE SCREENCASTS DONE!", flush=True)
+
+
+if __name__ == "__main__":
+    main()

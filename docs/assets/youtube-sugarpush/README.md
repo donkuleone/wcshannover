@@ -37,7 +37,7 @@ Sugar Push – West Coast Swing
 **Links (YouTube Studio → Customization → Profile → Links):**
 * Title: `Sugar Push Calendar` → URL: `https://sugarpush.dance/`
 * Optional later: `WSDC Events` → `https://sugarpush.dance/wsdc/`
-* Optional later: `Submit an Event` → `https://sugarpush.dance/melden/`
+* Optional later: `Submit an Event` → `https://sugarpush.dance/submit/`
 
 ---
 
@@ -56,15 +56,15 @@ On this channel you’ll find short teasers, feature walkthroughs, and tips on h
 • WSDC Registry festivals worldwide
 • Pro workshops across DACH & Europe
 • Local West Coast Swing socials & classes
-• Interactive event map, radius search & annual timeline
+• Interactive world map, radius search & Tourline timeline
 • BPM Counter for WCS practice & DJs
-• Weekend overlap checks & .ics / Google Calendar export
+• Weekend overlap checks & .ics / Apple / Google Calendar sync
 
 Explore all upcoming events at:
 https://sugarpush.dance/
 
 Know a social, class, or event that’s missing? Submit it for free—no login required:
-https://sugarpush.dance/melden/
+https://sugarpush.dance/submit/
 
 Free & ad-free. Built for the WCS community (initiated in Hannover, Germany).
 ```
@@ -88,13 +88,52 @@ Explore West Coast Swing events, WSDC festivals, Pro workshops & socials across 
 [1–2 sentences describing what this short demo/teaser shows.]
 
 Useful links:
-• Event Planner & Annual Timeline: https://sugarpush.dance/planer/
-• WSDC & Pro Events: https://sugarpush.dance/wsdc/
-• Interactive Map: https://sugarpush.dance/karte/
+• Events & Annual Tourline: https://sugarpush.dance/events/
+• WCS World Map: https://sugarpush.dance/world-map/
+• WSDC Festivals: https://sugarpush.dance/wsdc/
+• Pro & Teacher Radar: https://sugarpush.dance/pros/
 • BPM Counter: https://sugarpush.dance/bpm/
-• Submit an event (free, no login): https://sugarpush.dance/melden/
+• Submit an event (free, no login): https://sugarpush.dance/submit/
 
 #WestCoastSwing #WCS #WSDC #SugarPush
+```
+
+---
+
+## Debut Channel Trailer Upload Kit (v1 EN · `1:33`)
+
+**Title:**
+```text
+Sugar Push – Your Calm West Coast Swing Calendar (90-Second Tour)
+```
+
+**Description (Copy & Paste):**
+```text
+Want to dance West Coast Swing tonight – or plan a trip months ahead?
+Explore 1,200+ active WCS classes, socials, Pro workshops, and WSDC festivals across 35 countries:
+👉 https://sugarpush.dance/
+
+Sugar Push isn’t just another West Coast Swing calendar — it’s a holistic view of the dance: a quiet Swiss Army knife with pro-grade depth underneath, yet simple to use in seconds. Free, ad-free, and no account required.
+
+Chapters:
+0:00 Welcome to Sugar Push
+0:08 Search, Near Me & 4 Languages (EN / DE / FR / PL)
+0:24 Live WCS World Map (35 Countries)
+0:36 Tourline Timeline, Prices & Details Toggle
+0:53 Calendar Sync (Apple / Google) & Pro Travel Line
+1:07 Not Just Another Calendar
+1:20 Every Floor Matters
+
+Useful links:
+• Events & Annual Tourline: https://sugarpush.dance/events/
+• WCS World Map: https://sugarpush.dance/world-map/
+• Pro & Teacher Radar: https://sugarpush.dance/pros/
+• WSDC Festivals: https://sugarpush.dance/wsdc/
+• Submit an event (free, no login): https://sugarpush.dance/submit/
+
+Subtitles available in English, Deutsch, Polski & Français.
+
+#WestCoastSwing #WCS #WSDC #SugarPush #WestCoastSwingEvents
 ```
 
 ---
@@ -107,5 +146,5 @@ Useful links:
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Keep videos out until Sugar Push EN videos are ready (ideally start with 3–5 short videos: platform teaser, map/planner, WSDC/Pro overview, BPM counter).
-- [ ] Later (once live): add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v1-en.mp4` + `.en/.de/.pl/.fr.vtt`).
+- [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

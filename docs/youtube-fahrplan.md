@@ -38,27 +38,27 @@ Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`S
    * **Web-/iOS-Encoding:** `1280×720`, 30 fps, `H.264 High @ L3.1`, `yuv420p`, `-g 60`, `+faststart`, `AAC 48 kHz Stereo`.
    * **4 Untertitelspuren** (`.en.vtt`, `.de.vtt`, `.pl.vtt`, `.fr.vtt`).
    * **Making-ofs zusätzlich:** Ehrliche KI-Co-Piloten-Reflexion vor dem Abspann.
-4. **Upload-Texte aktualisieren:**
-   * In [`docs/assets/youtube-sugarpush/README.md`](./assets/youtube-sugarpush/README.md) die englischen Links vor dem ersten Upload auf die aktuellen Routen (`/events/`, `/map/`, `/submit/`) aktualisieren (statt `/planer/`, `/karte/`, `/melden/`).
+4. **Upload-Texte aktualisiert (`✅` 28.12.2026):**
+   * In [`docs/assets/youtube-sugarpush/README.md`](./assets/youtube-sugarpush/README.md) sind alle englischen Links auf die aktuellen Routen (`/events/`, `/world-map/`, `/submit/`) aktualisiert und das fertige Upload-Kit inkl. exakter Chapters für den Debüt-Trailer eingetragen.
 
 ---
 
 ## 3. Veröffentlichungs-Fahrplan (Stufen)
 
-| Phase | Video / Aufgabe | Sichtbarkeit | Status | Offener Polish-Bedarf |
+| Phase | Video / Aufgabe | Sichtbarkeit | Status | Offener Bedarf / Hinweise |
 | :--- | :--- | :--- | :--- | :--- |
-| **Stufe 1 – Kanal-Start** | **#17 *One Floor at a Time*** (EN, `1:47 Min.`) als **Kanal-Trailer** | Öffentlich | Entwurf fertig im Drive (`1iNKD0hotvQsk7z-uQXau-9y4V7hbkQy3`) | Live-App-Szenen (Startseite, Weltkarte, Timeline, Pro-Profil) mit Scrollen/Fokus aufwerten + Audio komplett auf Glitches/Schnitte prüfen |
-| **Stufe 2 – Vertrauen** | **`sameAs` (`JSON-LD`)** auf `https://www.youtube.com/@sugarpushdance` ergänzen | Repo / Build | Offen (nach Stufe 1) | Erst aktivieren, sobald mindestens 1–2 Videos öffentlich sind |
-| **Stufe 3 – Ergänzung** | **#14 *Swiss Army Knife*** (EN, `1:44 Min.`) oder gezielter **Kalender-Abo-Kurzclip** | Öffentlich | Entwurf fertig im Drive (`1xKDV15dAgO_j6vqDHy_XUVpSIiNUmWMP`) | 1–2 Wochen nach Stufe 1; ebenfalls Audio-Glitch- & Bild-Check |
-| **Stufe 4 – Behind the Scenes** | **#16 *Making of Sugar Push – Episode 3 v3*** (EN, `3:06 Min.`) | Eigene Playlist (*„Behind the Scenes / Making of“*) oder initial *Nicht gelistet* | v3 fertig im Drive (`1Dryj7y4BbDMSPKxxxZuqENrUg2kZtxvV`) | App-Passagen (Scrollen/Fokus) & mögliche Satz-/Wort-Glitches vor öffentlicher Freigabe nachbessern |
-| **Optional – Perspektive** | **#15 *Letter from an AI*** (EN, `1:19 Min.`) | Playlist *„Behind the Scenes“* | Entwurf fertig im Drive (`14yOkrE3aLycmrqBtUQ-rcW-ZfLDcMzXh`) | Nur kurze Audio-Glitch-Prüfung (reine Editorial-Folien) |
+| **Stufe 1 – Kanal-Start** | **#18 *YouTube-Debüt-Trailer* (90-s-Walkthrough + holistischer Ansatz)** (EN, `1:33 Min.`) als **Kanal-Trailer** | Öffentlich | **v1 EN & DE erstellt, echte Smooth-Scroll-Screencasts, 14/14 Clips glitchfrei geprüft & im Drive** (`EN: 18f5vC2wvjRA5rQdJOJ635WU7NXD4UJgd`) | Finale persönliche Abnahme durch Rolf, danach Upload auf `@sugarpushdance` + 4 `.vtt`-Spuren |
+| **Stufe 2 – Vertrauen** | **`sameAs` (`JSON-LD`)** auf `https://www.youtube.com/@sugarpushdance` ergänzen | Repo / Build | Offen (sobald Stufe 1 live ist) | Direkt nach Veröffentlichung des Debüt-Trailers aktivieren |
+| **Stufe 3 – Feature-Kurzclips** | Gezielte 45–60-s-Walkthroughs (z. B. **Kalender-Abo**, **WCS-Weltkarte**, **Pro-Radar / BPM**) | Öffentlich | Offen (1–2 Wochen nach Stufe 1) | Gleicher Smooth-Scroll-Screencast-Standard wie `#18` |
+| **Stufe 4 – Behind the Scenes** | **#16 *Making of Sugar Push – Ep. 3 v3*** (`3:06 Min.`), **#14 *Swiss Army Knife*** (`1:44 Min.`, ohne Implementierungsdetails-Fokus im Hauptbereich) & **#15 *Letter from an AI*** (`1:19 Min.`) | Eigene Playlist (*„Behind the Scenes / Making of“*) oder initial *Nicht gelistet* | Im Drive (`#16`: `1Dryj7y4BbDMSPKxxxZuqENrUg2kZtxvV`, `#14`: `1xKDV15dAgO_j6vqDHy_XUVpSIiNUmWMP`, `#15`: `14yOkrE3aLycmrqBtUQ-rcW-ZfLDcMzXh`) | Bewusst getrennt vom Tänzer:innen-Hauptbereich; vor Veröffentlichung Audio/App-Szenen von `#16` & `#14` nachbessern |
+| **Archiv / Alternative** | **#17 *One Floor at a Time*** (EN `1:47` / DE `1:44`) | Drive-Archiv | Im Drive (`1iNKD0hotvQsk7z-uQXau-9y4V7hbkQy3`) | Durch den Live-Screencast-Debüt-Trailer `#18` als Kanal-Trailer abgelöst |
 
 ---
 
 ## 4. Arbeitsweise beim Nachpolieren
 
-1. Betroffenes Video festlegen (Start: **`#17 One Floor at a Time` EN**).
-2. Glitches mit Zeitstempel notieren → gezielt nur diese TTS-Segmente neu erzeugen.
-3. App-Szenen als sanfte Playwright-Scroll-/Fokus-Clips (oder deutlich klarere Fokus-Crops) neu aufnehmen.
-4. Neue Version (`v2`) im Broadcast-Modus rendern, gegenhören und im Google Drive (`Google Voice Model`) ablegen.
+1. Betroffenes Video festlegen und in [`scripts/video/<slug>/`](../scripts/video/) reproduzierbar aufbauen.
+2. Alle generierten TTS-Segmente einzeln per Akustik-/Hör-QA gegen Glitches prüfen; fehlerhafte Clips gezielt per `--only=<id>` neu einsprechen.
+3. App-Szenen immer als echte Playwright-Screencasts (`record_video_dir`, `locale` passend zur Sprache, Analytics blockiert, sichtbarer Mauszeiger, Klick-Ripples & elementbasiertes Smooth-Scrolling) aufnehmen und Keyframes visuell abnehmen.
+4. Broadcast-Version (`-16 LUFS`, Web-/iOS-Encoding, 4 `.vtt`-Spuren) rendern und im Google Drive (`Google Voice Model`) ablegen.
 5. Erst nach finaler Abnahme auf `@sugarpushdance` hochladen und in [`docs/video-skripte.md`](./video-skripte.md) abhaken.

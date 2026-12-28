@@ -283,20 +283,43 @@ export function SugarPushHeroAB({
     });
   };
 
-  const handleCoursesNearMe = () => {
+  const applyCategoryFallbackCountry = (category: 'kurs' | 'party') => {
+    if (category === 'kurs') {
+      handleAllCourses();
+      return;
+    }
+    applyAndScroll({
+      country: 'all',
+      city: 'all',
+      regionalScope: 'country',
+      proScope: 'off',
+      wsdcScope: 'off',
+      categories: ['party'],
+      maxRadius: null,
+      selectedDate: null,
+    });
+  };
+
+  const applyCategoryWithLocation = (
+    category: 'kurs' | 'party',
+    regionalScope: 'local' | '50' | 'region',
+    trackingEvent: string,
+  ) => {
+    const buildPatch = (homeCity: string): Partial<PlannerFilterState> => ({
+      city: 'all',
+      homeCity,
+      regionalScope,
+      proScope: 'off',
+      wsdcScope: 'off',
+      categories: [category],
+      maxRadius: null,
+      selectedDate: null,
+    });
+
     const storedHomeCity = readStoredHomeCity();
     if (storedHomeCity) {
-      trackUmamiEvent('Hero-Karte: Kurse lokal', { quelle: 'saved-city', stadt: storedHomeCity });
-      applyAndScroll({
-        city: 'all',
-        homeCity: storedHomeCity,
-        regionalScope: 'local',
-        proScope: 'off',
-        wsdcScope: 'off',
-        categories: ['kurs'],
-        maxRadius: null,
-        selectedDate: null,
-      });
+      trackUmamiEvent(trackingEvent, { quelle: 'saved-city', stadt: storedHomeCity });
+      applyAndScroll(buildPatch(storedHomeCity));
       return;
     }
 
@@ -305,20 +328,8 @@ export function SugarPushHeroAB({
       const label = storedLoc.label || findNearestCityLabel([storedLoc.lat, storedLoc.lng], events);
       const cityKey = label ? normalizeKey(label) : '';
       if (cityKey) {
-        trackUmamiEvent('Hero-Karte: Kurse lokal', { quelle: 'saved-geo', stadt: cityKey });
-        applyAndScroll(
-          {
-            city: 'all',
-            homeCity: cityKey,
-            regionalScope: 'local',
-            proScope: 'off',
-            wsdcScope: 'off',
-            categories: ['kurs'],
-            maxRadius: null,
-            selectedDate: null,
-          },
-          { saveHomeCity: cityKey },
-        );
+        trackUmamiEvent(trackingEvent, { quelle: 'saved-geo', stadt: cityKey });
+        applyAndScroll(buildPatch(cityKey), { saveHomeCity: cityKey });
         return;
       }
     }
@@ -335,7 +346,7 @@ export function SugarPushHeroAB({
           locale,
         ),
       );
-      handleAllCourses();
+      applyCategoryFallbackCountry(category);
       return;
     }
 
@@ -354,26 +365,14 @@ export function SugarPushHeroAB({
         });
         setLocating(false);
         const cityKey = label ? normalizeKey(label) : '';
-        trackUmamiEvent('Hero-Karte: Kurse lokal', {
+        trackUmamiEvent(trackingEvent, {
           quelle: 'geo',
           gefunden: cityKey ? 'ja' : 'nein',
         });
         if (cityKey) {
-          applyAndScroll(
-            {
-              city: 'all',
-              homeCity: cityKey,
-              regionalScope: 'local',
-              proScope: 'off',
-              wsdcScope: 'off',
-              categories: ['kurs'],
-              maxRadius: null,
-              selectedDate: null,
-            },
-            { saveHomeCity: cityKey },
-          );
+          applyAndScroll(buildPatch(cityKey), { saveHomeCity: cityKey });
         } else {
-          handleAllCourses();
+          applyCategoryFallbackCountry(category);
         }
       },
       () => {
@@ -389,11 +388,20 @@ export function SugarPushHeroAB({
             locale,
           ),
         );
-        handleAllCourses();
+        applyCategoryFallbackCountry(category);
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
     );
   };
+
+  const handleCoursesNearMe = () =>
+    applyCategoryWithLocation('kurs', 'local', 'Hero-Karte: Kurse lokal');
+
+  const handleSocialsNearMe = () =>
+    applyCategoryWithLocation('party', '50', 'Hero-Karte: Socials lokal');
+
+  const handleSocialsInRegion = () =>
+    applyCategoryWithLocation('party', 'region', 'Hero-Karte: Socials Region');
 
   const classCountriesLabel = formatClassCountriesLabel(stats.globalClassCountries);
   const scopeCountry = stats.scopeCountry;
@@ -418,18 +426,10 @@ export function SugarPushHeroAB({
           value: stats.scopeSocialCount,
           title: 'Socials & Soirées',
           subtitle: 'France · toute l’année',
-          cta: 'Voir les soirées →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'all',
-              city: 'all',
-              regionalScope: 'country',
-              proScope: 'off',
-              wsdcScope: 'off',
-              categories: ['party'],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'Soirées près de moi →',
+          secondaryCta: 'Dans ma région',
+          onClick: handleSocialsNearMe,
+          onSecondaryClick: handleSocialsInRegion,
         },
         {
           id: 'wsdc-fr',
@@ -481,18 +481,10 @@ export function SugarPushHeroAB({
           value: stats.scopeSocialCount,
           title: 'Socials i imprezy',
           subtitle: 'Praktisy i wieczory w Polsce',
-          cta: 'Zobacz sociale →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'all',
-              city: 'all',
-              regionalScope: 'country',
-              proScope: 'off',
-              wsdcScope: 'off',
-              categories: ['party'],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'Socials w pobliżu →',
+          secondaryCta: 'W moim regionie',
+          onClick: handleSocialsNearMe,
+          onSecondaryClick: handleSocialsInRegion,
         },
         {
           id: 'workshops',
@@ -554,18 +546,10 @@ export function SugarPushHeroAB({
           value: stats.scopeSocialCount,
           title: 'Socials & Partys',
           subtitle: 'Deutschlandweit tanzen',
-          cta: 'Socials ansehen →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'all',
-              city: 'all',
-              regionalScope: 'country',
-              proScope: 'off',
-              wsdcScope: 'off',
-              categories: ['party'],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'Socials in meiner Nähe →',
+          secondaryCta: 'In meiner Region',
+          onClick: handleSocialsNearMe,
+          onSecondaryClick: handleSocialsInRegion,
         },
         {
           id: 'pro',

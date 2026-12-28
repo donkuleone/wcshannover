@@ -478,7 +478,7 @@ export function HannoverHeroNextUp({
                 </div>
                 <div class="min-w-0">
                   <div class="text-xs sm:text-sm font-bold text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-600 dark:group-hover:text-wcsPink-400 transition-colors">
-                    {locale === 'en' ? 'Regular Classes' : 'Laufende Kurse'}
+                    {locale === 'en' ? 'Classes' : 'Kurse'}
                   </div>
                   <div class="text-[11px] text-wcsNavy-600 dark:text-slate-400 truncate">
                     {effectiveCity === 'all' ? 'Hannover, BS, HB, BI …' : effectiveCityLabel}

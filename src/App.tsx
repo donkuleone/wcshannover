@@ -579,6 +579,7 @@ export function App() {
                 : 'all'
               : filterState.city
           }
+          activeCountry={filterState.country}
           onApplyFilterPatch={(patch, opts) => {
             if (opts?.saveHomeCity) {
               writeStoredHomeCity(opts.saveHomeCity);

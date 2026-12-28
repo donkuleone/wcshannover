@@ -17,6 +17,7 @@ interface HeroSectionProps {
   onOpenTeaserVideoModal?: () => void;
   onShowLocalEvents?: (cityLabel?: string, radiusKm?: number) => void;
   activeCityKey?: string;
+  activeCountry?: string;
   onApplyFilterPatch?: (
     patch: Partial<PlannerFilterState>,
     opts?: { scroll?: boolean; saveHomeCity?: string; viewMode?: 'list' | 'timeline' },
@@ -32,6 +33,7 @@ export function HeroSection(props: HeroSectionProps) {
         loading={props.loading}
         theme={props.theme}
         activeCityKey={props.activeCityKey}
+        activeCountry={props.activeCountry}
         onApplyFilterPatch={props.onApplyFilterPatch}
         onResetHeroFilter={props.onResetHeroFilter}
         onOpenBpmModal={props.onOpenBpmModal}

@@ -46,6 +46,7 @@ export interface SugarPushHeroABProps {
   loading: boolean;
   theme: ThemeMode;
   activeCityKey?: string;
+  activeCountry?: string;
   onApplyFilterPatch?: (
     patch: Partial<PlannerFilterState>,
     opts?: { scroll?: boolean; saveHomeCity?: string; viewMode?: 'list' | 'timeline' },
@@ -130,6 +131,7 @@ export function SugarPushHeroAB({
   loading,
   theme,
   activeCityKey = 'all',
+  activeCountry = 'all',
   onApplyFilterPatch,
   onResetHeroFilter,
   onOpenBpmModal,
@@ -925,9 +927,33 @@ export function SugarPushHeroAB({
             <button
               type="button"
               data-hero-pill="scope-all"
-              onClick={handleResetScope}
+              onClick={() => {
+                if (scopeCountry) {
+                  handleResetScope();
+                  return;
+                }
+                trackUmamiEvent('Hero-Filter: Alle', { sprache: publicLocale });
+                setQuery('');
+                setSearchOpen(false);
+                setLocationError(null);
+                applyAndScroll(
+                  {
+                    country: 'all',
+                    city: 'all',
+                    regionalScope: 'all',
+                    proScope: 'all',
+                    wsdcScope: 'all',
+                    categories: [...NO_KURS_CATEGORIES],
+                    maxRadius: null,
+                    club: 'all',
+                    search: '',
+                    selectedDate: null,
+                  },
+                  { viewMode: 'list' },
+                );
+              }}
               class={`px-2.5 py-1 rounded-full border font-semibold transition-colors cursor-pointer ${
-                activeCityKey === 'all'
+                activeCityKey === 'all' && (scopeCountry || !activeCountry || activeCountry === 'all')
                   ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
                   : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
               }`}
@@ -956,26 +982,44 @@ export function SugarPushHeroAB({
               })
             ) : (
               <>
-                <button
-                  type="button"
-                  data-hero-pill="eu"
-                  onClick={() => {
-                    trackUmamiEvent('Hero-Filter: Region', { region: 'eu' });
-                    applyAndScroll({
-                      country: 'all',
-                      city: 'all',
-                      regionalScope: 'off',
-                      proScope: 'eu',
-                      wsdcScope: 'eu',
-                      categories: [...NO_KURS_CATEGORIES],
-                      maxRadius: null,
-                      selectedDate: null,
-                    });
-                  }}
-                  class="px-2.5 py-1 rounded-full border font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
-                >
-                  Europe
-                </button>
+                {stats.activeContinents.map((cont) => {
+                  const active = activeCountry === cont.filterKey;
+                  return (
+                    <button
+                      key={cont.code}
+                      type="button"
+                      data-hero-pill={cont.code}
+                      onClick={() => {
+                        trackUmamiEvent('Hero-Filter: Region', { region: cont.code });
+                        setQuery('');
+                        setSearchOpen(false);
+                        setLocationError(null);
+                        applyAndScroll(
+                          {
+                            country: cont.filterKey,
+                            city: 'all',
+                            regionalScope: 'all',
+                            proScope: 'all',
+                            wsdcScope: 'all',
+                            categories: [...NO_KURS_CATEGORIES],
+                            maxRadius: null,
+                            club: 'all',
+                            search: '',
+                            selectedDate: null,
+                          },
+                          { viewMode: 'list' },
+                        );
+                      }}
+                      class={`px-2.5 py-1 rounded-full border font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs'
+                          : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
+                      }`}
+                    >
+                      {cont.label}
+                    </button>
+                  );
+                })}
                 <a
                   href={getLocalizedRoute('worldMap', locale)}
                   class="px-2.5 py-1 rounded-full border font-semibold bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors"

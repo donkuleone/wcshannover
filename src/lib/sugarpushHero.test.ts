@@ -102,6 +102,12 @@ describe('sugarpushHero', () => {
     const fr = computeSugarPushHeroStats(events, 'fr', { todayIso: '2026-12-27' });
     expect(fr.scopeCityCount).toBe(1);
     expect(fr.topCities[0]).toMatchObject({ key: 'nantes', count: 2, countryCode: 'FR' });
+
+    const en = computeSugarPushHeroStats(events, 'en', { todayIso: '2026-12-27' });
+    expect(en.activeContinents).toEqual([
+      { code: 'eu', filterKey: 'continent:eu', label: 'Europe', count: 5 },
+      { code: 'na', filterKey: 'continent:na', label: 'North America', count: 1 },
+    ]);
   });
 
   it('searches and prioritizes cities inside the active locale scope', () => {

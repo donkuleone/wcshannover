@@ -1,4 +1,11 @@
-import { formatCityDisplayName, normalizeKey, resolveEventCountryCode } from './geo.ts';
+import {
+  formatCityDisplayName,
+  getContinentLabel,
+  normalizeKey,
+  resolveContinentCode,
+  resolveEventCountryCode,
+  type ContinentCode,
+} from './geo.ts';
 import { isProEvent } from './filter.ts';
 import type { PublicLocale } from './i18n.ts';
 import {
@@ -15,6 +22,13 @@ export interface SugarPushHeroCityOption {
   count: number;
 }
 
+export interface SugarPushHeroContinentOption {
+  code: ContinentCode;
+  filterKey: string;
+  label: string;
+  count: number;
+}
+
 export interface SugarPushHeroStats {
   totalActive: number;
   countriesCount: number;
@@ -23,6 +37,7 @@ export interface SugarPushHeroStats {
   globalSocialCount: number;
   globalClassCount: number;
   globalClassCountries: string[];
+  activeContinents: SugarPushHeroContinentOption[];
   scopeCountry: string | null;
   scopeTotalCount: number;
   scopeClassCount: number;
@@ -111,6 +126,7 @@ export function computeSugarPushHeroStats(
   let globalClassCount = 0;
   const countrySet = new Set<string>();
   const classCountryCounts = new Map<string, number>();
+  const continentCounts = new Map<ContinentCode, number>();
 
   let scopeTotalCount = 0;
   let scopeClassCount = 0;
@@ -137,8 +153,10 @@ export function computeSugarPushHeroStats(
     if (ev.kategorie === 'kurs') {
       globalClassCount += 1;
       if (cc) classCountryCounts.set(cc, (classCountryCounts.get(cc) ?? 0) + 1);
-    } else if (ev.kategorie === 'party') {
-      globalSocialCount += 1;
+    } else {
+      if (ev.kategorie === 'party') globalSocialCount += 1;
+      const cont = resolveContinentCode(cc);
+      if (cont) continentCounts.set(cont, (continentCounts.get(cont) ?? 0) + 1);
     }
 
     const inScope = scopeCountry === null || cc === scopeCountry;
@@ -190,6 +208,16 @@ export function computeSugarPushHeroStats(
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([cc]) => cc);
 
+  const labelLocale = locale === 'de' ? 'de' : 'en';
+  const activeContinents: SugarPushHeroContinentOption[] = [...continentCounts.entries()]
+    .map(([code, count]) => ({
+      code,
+      filterKey: `continent:${code}`,
+      label: getContinentLabel(code, labelLocale),
+      count,
+    }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, labelLocale));
+
   const cityScore = (entry: { eventScore: number; courseOrgs: Set<string>; hasUnnamedCourse: boolean }) =>
     entry.eventScore + Math.min(3, entry.courseOrgs.size + (entry.hasUnnamedCourse ? 1 : 0));
 
@@ -211,6 +239,7 @@ export function computeSugarPushHeroStats(
     globalSocialCount,
     globalClassCount,
     globalClassCountries,
+    activeContinents,
     scopeCountry,
     scopeTotalCount,
     scopeClassCount,

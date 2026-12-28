@@ -13,7 +13,7 @@ MUSIC_SRC = os.environ.get("MUSIC_WAV", os.path.join(BASE, "sugarpush-ambient-be
 LANG = sys.argv[1] if len(sys.argv) > 1 else "de"
 assert LANG in ("de", "en")
 
-OUT_PREFIX = os.path.join(BASE, f"sugarpush-making-of-ep3-v2-{LANG}")
+OUT_PREFIX = os.path.join(BASE, f"sugarpush-making-of-ep3-v3-{LANG}")
 SLIDE_DIR = os.path.join(BASE, f"slides-{LANG}")
 meta = json.load(open(os.path.join(BASE, f"tts-{LANG}", "meta.json"), encoding="utf-8"))
 

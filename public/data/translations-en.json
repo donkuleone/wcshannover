@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-28T03:14:56.256Z",
+  "generatedAt": "2026-12-28T08:55:56.374Z",
   "count": 757,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
@@ -601,9 +601,6 @@
       "beschreibung": "Grand opening celebration of the new Tanz Atelier Erding featuring a dedicated West Coast Swing party from 20:00 to 23:00 in Hall 2 (running alongside the Ballroom party in Hall 1). Free WCS taster classes with Tschen Fung Wang take place during the day and right before the party at 14:15 and 19:15; attending the evening party solo is welcome. Free parking directly in front of the venue, and the Robert-Bosch-Straße bus stop is about 100 m away.",
       "preis": "See organizer website (taster classes free)"
     },
-    "de-social-erding-tanzatelier-eroeffnung-20270116": {
-      "beschreibung": "Evening West Coast Swing party in Room 2 for the grand opening celebration of the new Tanz Atelier Erding (with a ballroom party running concurrently in Room 1). Free 45-minute WCS taster classes with Tschen are offered during the day at 14:15 and 19:15, with no partner required. Free parking directly in front of the building; close to the \"Robert-Bosch-Straße\" bus stop."
-    },
     "de-social-esslingen-tanzes-20270129": {
       "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (January edition) across two separate dance floors with a dedicated West Coast Swing floor alongside Bachata and Salsa. In a welcoming atmosphere, beginners and experienced dancers alike can social dance and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to the Esslingen train station.",
       "preis": "€10"
@@ -880,6 +877,11 @@
     "de-workshop-berlin-werk36-bootcamp-20270329": {
       "beschreibung": "Three-hour holiday beginner bootcamp on Easter Monday with Robert Günther in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg. Ideal for a compact start with no prior experience required, focusing on Left Side Pass, Underarm Turn, Sugar Push, and Whip, along with plenty of partner rotations. Public transit: S-Bahnhof Schöneberg (S1, S41, S42, S46) right outside, ICE station Berlin Südkreuz within walking distance.",
       "preis": "€60 solo · €55 couple · €50 discounted under 28"
+    },
+    "de-workshop-berlin-werk36-easter-20270327": {
+      "beschreibung": "Easter workshop weekend at Tanzschule weRK36 in Berlin-Schöneberg featuring guest instructors from the US: Larisa Tingle (West Coast Swing Champion) and her partner Za Thomaier. The program includes workshops for various levels as well as the extended 36 GRAD WCS Party Special on Saturday evening starting at 20:30 (until 00:00); on Sunday, the weekend wraps up with a social dance afternoon.\n\nThe weekend takes place in hall erst.werk (Ella-Barowsky-Straße 70, Berlin-Schöneberg) right at S-Bahn station Schöneberg (S1, S41, S42, S46) and just a few minutes' walk from the ICE station Berlin Südkreuz. Numerous hotels are within short walking distance around Südkreuz and Schöneberg, such as the B&B Hotel Berlin-Südkreuz and Hotel Mercure Berlin Wittenbergplatz.",
+      "highlight": "US guest instructors Larisa Tingle (WCS Champion) & Za Thomaier",
+      "preis": "See organizer website"
     },
     "de-workshop-bonn-bonntanzt-crashkurs-20270109": {
       "beschreibung": "Three-hour West Coast Swing beginner crash course at the bonn tanzt dance school in central Bonn. The workshop is explicitly aimed at participants without prior experience and teaches the first steps, the typical slot rhythm, and fundamental patterns in a relaxed atmosphere as a compact introduction to the dance.",
@@ -1930,9 +1932,9 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-som-wels-may27": {
-      "beschreibung": "WSDC festival in Upper Austria with a musical focus on genres such as hip-hop, blues, R&B, Latin, and house in West Coast Swing. Workshops, four long party nights, and Jack & Jill and Strictly competitions bring together international pros and the DACH scene in spring.\n\nThe venue is the centrally located Tanzschule Hippmann in Wels, featuring 2,000 m² across seven ballrooms with three bars. The recommended 4-star partner hotel DOMERO / Amedia Plaza Kremsmünsterhof is just a two-minute walk away directly on the historic Wels town square, providing quick, convenient access between dance floor and hotel room.",
-      "highlight": "Music genre focus in West Coast Swing: Workshops and four party nights specifically spotlight genres such as hip-hop, blues, R&B, Latin, and house.",
-      "preis": "€150 Workshop Ticket · €130 East Europe · €120 Advanced · €100 All-Star · €110 Party Ticket (Young Adults €60)"
+      "beschreibung": "WSDC festival in Upper Austria with a musical focus on genres such as hip-hop, blues, R&B, Latin, and house in West Coast Swing. Workshops, four long party nights, and Jack & Jill and Strictly competitions bring international pros and the DACH scene together in spring.\n\nThe venue is the centrally located Tanzschule Hippmann in Wels, offering 2,000 m² across seven halls with three bars. The recommended 4-star partner hotel DOMERO / Amedia Plaza Kremsmünsterhof is just a two-minute walk away right on the historic Welser Stadtplatz, ensuring an easy and short commute between dance floor and hotel room.",
+      "highlight": "Musical genre focus in West Coast Swing: Workshops and four party nights shine a spotlight specifically on genres such as hip-hop, blues, R&B, Latin, and house.",
+      "preis": "160 € Workshop Ticket · 130 € East Europe · 120 € Advanced · 100 € All-Star · 100 € Party Ticket (as of swingticket.dance; swingofmusic.com partly lists 150 €/110 €, Young Adults 60 €)"
     },
     "ev-wsdc-spring-time-swing-may27": {
       "beschreibung": "Established WSDC Registry Event in the sunny southwest featuring six pro couples, five workshop levels, two intensives, choreo focus sessions, competitions, and four parties. The historic old town with its \"Bächle\" water channels and the proximity to the Black Forest make this spring weekend especially appealing to visitors.\n\nDancing takes place centrally at M.A.K. Studios (Kaiser-Joseph-Straße 268) in the heart of Freiburg. As the official partner hotel offering special rates, Hotel Motel One Freiburg is just a 10-minute walk (or 8 min by tram) away; other recommended options within walking distance include Freiburg Appartements (6 min), Black Forest Hostel (12 min), and IntercityHotel at the central station (14 min / 8 min by tram).",

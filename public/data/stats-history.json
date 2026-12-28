@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28T03:14:57.563Z",
+  "updatedAt": "2026-12-28T08:55:57.997Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2202,14 +2202,14 @@
       "date": "2026-12-28",
       "totals": {
         "total": 1237,
-        "socials": 487,
+        "socials": 486,
         "openWorkshopParties": 20,
-        "socialsTotal": 507,
+        "socialsTotal": 506,
         "kurse": 480,
-        "workshops": 59,
+        "workshops": 60,
         "festivals": 34,
         "sonstiges": 8,
-        "proEvents": 63,
+        "proEvents": 64,
         "wsdcEvents": 169,
         "recurring": 558
       },
@@ -2270,7 +2270,7 @@
         ],
         "DE": [
           426,
-          146
+          145
         ],
         "DK": [
           3,

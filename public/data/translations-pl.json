@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "pl",
-  "generatedAt": "2026-12-28T02:09:09.223Z",
-  "count": 248,
+  "generatedAt": "2026-12-28T08:55:56.374Z",
+  "count": 249,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Trzydniowy weekend West Coast Swing (poza WSDC) w Alpach Tyrolskich, organizowany przez DER TANZBOGEN (Wiedeń) we współpracy z Alpine Westies. Pięcioro tancerzy WSDC All-Star – Chris Piffel & Stella Noldin, Joscha Brick oraz Attila Kobori & Rahel Greiner – poprowadzi zajęcia na sześciu poziomach zaawansowania z możliwością wyboru profilu: Trainings-Camp (przygotowanie turniejowe) lub Social-Camp (muzykalność, kreatywność i styling), uzupełnione o trzy sociale i dwa pokazy.\n\nMiejscem wydarzenia jest Duża Sala w centrum kultury Kulturhaus VIER UND EINZIG (Hallerstraße 41), dostępna bezpośrednio z dworca głównego w Innsbrucku liniami autobusowymi 502/504 do przystanku „Ferdinand-Weyrer-Straße / VIER UND EINZIG”. Wśród pobliskich hoteli organizator poleca Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck oraz ibis Innsbruck przy dworcu głównym.",
@@ -34,6 +34,11 @@
       "beschreibung": "Czterodniowy przedświąteczny festiwal West Coast Swing w Hamburgu-Niendorf z ponad 30 warsztatami na trzech poziomach (Level 2, 3 oraz Level 4 po audition) i czterema długimi wieczorami imprezowymi od soboty do wtorku. Line-up instruktorów na 2027 rok zostanie jeszcze opublikowany; w 2026 roku uczyli m.in. All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner oraz Stefanie Tschom.\n\nWydarzenie odbywa się w szkole tańca Tanzschule Heiko Stender bezpośrednio przy Tibarg (stacja metra U2 Niendorf Markt, zaledwie kilka minut od lotniska w Hamburgu). Płatność za wcześniejszą rejestrację pobierana jest według organizatora dopiero od października 2027 r.; hotele z dobrym dojazdem znajdują się wokół Niendorf, Lokstedt i lotniska.",
       "highlight": "Cztery dni WCS aż do samej Wigilii (sob.–wt.) z rejestracją Super Early Bird bez konieczności płatności przed październikiem 2027 r.",
       "preis": "140 € Super Early Bird (do 31.12.2026, później 150–170 €) / Party Pass 50 €"
+    },
+    "de-workshop-berlin-werk36-easter-20270327": {
+      "beschreibung": "Wielkanocny weekend warsztatowy w szkole tańca weRK36 w Berlin-Schöneberg z gośćmi z USA: Larisą Tingle (West Coast Swing Champion) i jej partnerem Za Thomaierem. W programie warsztaty na różnych poziomach zaawansowania oraz w sobotni wieczór od 20:30 przedłużona impreza 36 GRAD WCS Party Special (do 00:00); w niedzielę weekend zakończy wspólne taneczne popołudnie.\n\nWydarzenie odbędzie się w sali erst.werk (Ella-Barowsky-Straße 70, Berlin-Schöneberg), bezpośrednio przy stacji S-Bahn Schöneberg (S1, S41, S42, S46) i zaledwie kilka minut pieszo od dworca ICE Berlin Südkreuz. W bliskiej odległości od stacji Südkreuz i Schöneberg znajduje się wiele hoteli, np. B&B Hotel Berlin-Südkreuz oraz Hotel Mercure Berlin Wittenbergplatz.",
+      "highlight": "Zagraniczni instruktorzy z USA: Larisa Tingle (WCS Champion) & Za Thomaier",
+      "preis": "Szczegóły u organizatora"
     },
     "es-pro-madrid-westie-fest-okt27": {
       "beschreibung": "Szósta edycja weekendu West Coast Swing w Madrycie, w pełni wolnego od rywalizacji („No competitions, no points”). Międzynarodowi instruktorzy All-Star Daniel Pavlov & Lauren Jones wraz z lokalnymi gospodarzami Sarą Mouchon & Franem Vidalem poprowadzą weekend pełen warsztatów i social dancingu – od sesji all-levels w piątkowy wieczór, przez całodzienne warsztaty w sobotę, aż po niedzielny social.\n\nFestiwal odbywa się w centralnym studiu tańca Círculo de Baile w dzielnicy Chamberí (tuż przy stacji metra San Bernardo / Quevedo), z szybkim dojazdem z lotniska Madryt-Barajas metrem lub kolejką Cercanías. W dzielnicach Chamberí, Argüelles i Malasaña znajduje się wiele hoteli i apartamentów w odległości spaceru.",
@@ -830,9 +835,9 @@
       "preis": "Zobacz stronę organizatora"
     },
     "ev-wsdc-som-wels-may27": {
-      "beschreibung": "Festiwal WSDC w Górnej Austrii ze szczególnym naciskiem muzycznym na gatunki takie jak hip-hop, blues, R&B, latin i house w West Coast Swingu. Warsztaty, cztery długie noce imprez oraz turnieje Jack & Jill i Strictly gromadzą wiosną międzynarodowych instruktorów i społeczność regionu DACH.\n\nMiejscem wydarzenia jest położona w centrum szkoła tańca Tanzschule Hippmann w Wels – 2000 m² powierzchni, siedem sal i trzy bary. Polecany 4-gwiazdkowy hotel partnerski DOMERO / Amedia Plaza Kremsmünsterhof znajduje się zaledwie dwie minuty spacerem od obiektu, bezpośrednio przy zabytkowym rynku (Stadtplatz) w Wels, zapewniając szybkie i wygodne przejście między parkietem a pokojem hotelowym.",
-      "highlight": "Muzyczny punkt ciężkości w West Coast Swingu: warsztaty i cztery noce imprez skupiają się na gatunkach takich jak hip-hop, blues, R&B, latin i house.",
-      "preis": "150 € Workshop Ticket · 130 € East Europe · 120 € Advanced · 100 € All-Star · 110 € Party Ticket (Young Adults 60 €)"
+      "beschreibung": "Festiwal WSDC w Górnej Austrii z muzycznym naciskiem na gatunki takie jak hip-hop, blues, R&B, latino i house w West Coast Swingu. Warsztaty, cztery długie noce imprez oraz turnieje Jack & Jill i Strictly połączą wiosną międzynarodowych Pros i tancerzy z regionu DACH.\n\nMiejscem wydarzenia jest centralnie położona szkoła tańca Tanzschule Hippmann w Wels – 2000 m² powierzchni w siedmiu salach z trzema barami. Rekomendowany 4-gwiazdkowy hotel partnerski DOMERO / Amedia Plaza Kremsmünsterhof znajduje się zaledwie dwie minuty spacerem od obiektu, bezpośrednio przy historycznym rynku w Wels (Stadtplatz), co gwarantuje szybkie i wygodne dotarcie z parkietu do pokoju.",
+      "highlight": "Nacisk na gatunki muzyczne w West Coast Swingu: warsztaty i cztery noce imprez stawiają w centrum uwagi takie gatunki jak hip-hop, blues, R&B, latino i house.",
+      "preis": "160 € Workshop Ticket · 130 € East Europe · 120 € Advanced · 100 € All-Star · 100 € Party Ticket (stan wg swingticket.dance; strona swingofmusic.com podaje częściowo 150 € / 110 €, Young Adults 60 €)"
     },
     "ev-wsdc-spring-time-swing-may27": {
       "beschreibung": "Uznany event WSDC Registry na słonecznym południowym zachodzie z 6 parami instruktorskimi, 5 poziomami warsztatów, dwoma intensives, formatami Choreo-Focus, turniejami i czterema imprezami. Zabytkowa starówka z malowniczymi strumykami Bächle oraz bliskość Schwarzwaldu sprawiają, że ten wiosenny weekend jest wyjątkowo atrakcyjny także turystycznie.\n\nTaniec odbywa się w centralnej lokalizacji w M.A.K. Studios (Kaiser-Joseph-Straße 268) w sercu Fryburga. Oficjalnym hotelem partnerskim z preferencyjnymi warunkami jest Hotel Motel One Freiburg, oddalony o zaledwie 10 minut spacerem (lub 8 min tramwajem); inne polecane obiekty w zasięgu spaceru to Freiburg Appartements (6 min), Black Forest Hostel (12 min) oraz IntercityHotel przy dworcu głównym (14 min / 8 min tramwajem).",

@@ -191,6 +191,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
        * *WCS Hannover:* `bpm`, `karte`/`map`, `kalender`/`calendar`, `planer`/`planner`, `melden`/`submit` (`19–44` W.).
        * **Maßnahme:** Kurze statische Einführungstexte + FAQ/Links vor allem für **`/about/`** (E-E-A-T), **`/for-organizers/`** und **`/bpm/`** (Evergreen-Keyword) im Build ergänzen; anschließend Warnings im Thin-Content-Gate zu Hard Errors hochstufen.
   * *Kontext Split-Indexing (unverändert bis Phase 4 / Check 14.01.2027):* Live-Abgleich am 28.12.2026 zeigte **408** überlappende Event-Slugs (inkl. 46 DACH-WSDC-Festivals wie *German Open 2027*) mit `index, follow` + widersprechenden Self-Canonicals in beiden Sitemaps (`sugarpush.dance` 3.672 URLs vs. `www.wcs-hannover.de` 1.171 URLs). Wie vereinbart erst im Phase-4-Check am 14.01.2027 entscheiden; `sameAs` auf `sugarpush.dance` ist überall entfernt (0 Treffer).
+  * *Kontext Skalierung / Cloudflare Pages `20.000`-Dateien-Limit (28.12.2026):* Aktuell `4.109` Dateien in `dist-sugarpush/` (~15.890 Luft, Wächter bei `16.000`/`19.500` in `scripts/check-seo-integrity.mjs`). 3-Stufen-Plan für wachsende Pros × Sprachen (inkl. Erhalt der Historie & späterer Pages-Function-Option): siehe `docs/sugarpush-roadmap.md` §13 (*Kapazitäts- & Kostenprognose*).
 
 ## Event-Meldung & Veranstalter-Self-Service
 

@@ -138,26 +138,26 @@ function getTimelineEventVisual(
 ): {
   label: string;
   badgeClass: string;
-  dotBorderClass: string;
+  dotClass: string;
 } {
   if (ev.wsdc) {
     return {
       label: '★ WSDC',
       badgeClass: 'bg-violet-600 text-white',
-      dotBorderClass: 'border-violet-500',
+      dotClass: 'bg-violet-500 border-violet-500',
     };
   }
   if (isProEvent(ev)) {
     return {
       label: t('card.badge.pro', locale),
       badgeClass: 'bg-teal-600 text-white',
-      dotBorderClass: 'border-teal-500',
+      dotClass: 'bg-teal-500 border-teal-500',
     };
   }
   const style = CATEGORY_META[ev.kategorie] ?? CATEGORY_META.sonstiges;
   return {
     ...style,
-    dotBorderClass: 'border-wcsNavy-400 dark:border-slate-500',
+    dotClass: 'bg-wcsNavy-300 dark:bg-slate-500 border-wcsNavy-300 dark:border-slate-500',
     label: getCategoryLabel(ev.kategorie, getCurrentPublicLocale()),
   };
 }
@@ -637,20 +637,26 @@ function TimelineCompactDescription({
         <div class="flex items-center gap-1 shrink-0 ml-auto">
           {rightActions}
           {detailPath && (
-            <a
-              href={detailPath}
-              data-event-details-link="true"
-              onClick={() =>
-                trackUmamiEvent('Event-Detailseite', {
-                  bereich: 'Timeline',
-                  wsdc: wsdcFlag,
-                  pro: proFlag,
-                })
-              }
-              class="inline-flex items-center gap-0.5 pl-2 pr-1 py-1 rounded-lg text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:bg-wcsPink-500/10 whitespace-nowrap transition-colors"
-            >
-              <span>{t('common.details', locale)} →</span>
-            </a>
+            <>
+              <span
+                class="w-px h-3.5 bg-wcsNavy-200 dark:bg-slate-700 mx-0.5 shrink-0"
+                aria-hidden="true"
+              />
+              <a
+                href={detailPath}
+                data-event-details-link="true"
+                onClick={() =>
+                  trackUmamiEvent('Event-Detailseite', {
+                    bereich: 'Timeline',
+                    wsdc: wsdcFlag,
+                    pro: proFlag,
+                  })
+                }
+                class="inline-flex items-center gap-0.5 pl-2 pr-1 py-1 rounded-lg text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:bg-wcsPink-500/10 whitespace-nowrap transition-colors"
+              >
+                <span>{t('common.details', locale)} →</span>
+              </a>
+            </>
           )}
         </div>
       </div>
@@ -1457,17 +1463,17 @@ export function YearTimeline({
                               : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/45'
                         }`}
                       >
-                        {/* Zeile 1: Badges + Titel in voller Breite | Preis/Status + Merk-Stern rechts */}
+                        {/* Zeile 1: Badges + Titel inline in voller Breite | Preis/Status + Merk-Stern rechts */}
                         <div class="flex items-start justify-between gap-2.5">
-                          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                          <h3 class="min-w-0 flex-1 text-sm sm:text-[15px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
                             <span
-                              class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 whitespace-nowrap ${visual.badgeClass}`}
+                              class={`inline-flex items-center align-middle mr-1.5 mb-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap ${visual.badgeClass}`}
                             >
                               {visual.label}
                             </span>
 
                             {isNext && (
-                              <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
+                              <span class="inline-flex items-center align-middle mr-1.5 mb-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
                                 {pickPublic(
                                   {
                                     de: 'Nächster Termin',
@@ -1488,7 +1494,7 @@ export function YearTimeline({
                                   <span
                                     key={entry.iso}
                                     data-overlap-day={isOverlapDay ? 'true' : 'false'}
-                                    class={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 whitespace-nowrap border ${
+                                    class={`inline-flex items-center align-middle mr-1 mb-0.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap border ${
                                       isOverlapDay
                                         ? 'bg-amber-500/18 dark:bg-amber-400/18 text-amber-900 dark:text-amber-200 border-amber-500/40 dark:border-amber-400/35'
                                         : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 dark:text-slate-400 border-wcsNavy-200/80 dark:border-slate-700/70'
@@ -1502,38 +1508,36 @@ export function YearTimeline({
                             {occurrenceLabel && (
                               <span
                                 data-occurrence-label="true"
-                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
+                                class="inline-flex items-center align-middle mr-1.5 mb-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
                               >
                                 {occurrenceLabel}
                               </span>
                             )}
 
                             {ev.inklParty === 'offen' && (
-                              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
+                              <span class="inline-flex items-center align-middle mr-1.5 mb-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
                                 {getInklPartyLabel('offen', pubLocale)}
                               </span>
                             )}
 
-                            <h3 class="text-sm sm:text-[15px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug min-w-0">
-                              {detailPath ? (
-                                <a
-                                  href={detailPath}
-                                  onClick={() =>
-                                    trackUmamiEvent('Event-Detailseite', {
-                                      bereich: 'Timeline',
-                                      wsdc: wsdcFlag,
-                                      pro: proFlag,
-                                    })
-                                  }
-                                  class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-                                >
-                                  {ev.titel}
-                                </a>
-                              ) : (
-                                ev.titel
-                              )}
-                            </h3>
-                          </div>
+                            {detailPath ? (
+                              <a
+                                href={detailPath}
+                                onClick={() =>
+                                  trackUmamiEvent('Event-Detailseite', {
+                                    bereich: 'Timeline',
+                                    wsdc: wsdcFlag,
+                                    pro: proFlag,
+                                  })
+                                }
+                                class="align-middle hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                              >
+                                {ev.titel}
+                              </a>
+                            ) : (
+                              <span class="align-middle">{ev.titel}</span>
+                            )}
+                          </h3>
 
                           <div class="flex items-center gap-1.5 shrink-0">
                             {ticketBadge ? (() => {
@@ -1764,9 +1768,9 @@ export function YearTimeline({
                   const renderDateColumn = (
                     item: TimelineEventItem,
                     highlight: boolean,
-                    extraTopClass = '',
+                    extraTopClass = 'pt-3',
                   ) => (
-                    <div class={`py-3 text-right pr-0.5 min-w-0 ${extraTopClass}`}>
+                    <div class={`pb-3 text-right pr-0.5 min-w-0 ${extraTopClass}`}>
                       <div
                         class={`text-xs sm:text-[13px] font-extrabold leading-tight tabular-nums ${
                           highlight
@@ -1818,6 +1822,9 @@ export function YearTimeline({
                       </div>
                     ) : null;
 
+                  const isFirstMonthOverall = monthIdx === 0;
+                  const isLastMonthOverall = monthIdx === slicedTimeline.months.length - 1;
+
                   return blocks.map((block, blockIdx) => {
                     const prevEv =
                       blockIdx > 0 ? getLastEventOfBlock(blocks[blockIdx - 1]) : null;
@@ -1826,9 +1833,11 @@ export function YearTimeline({
                     const gapDays = prevEv ? getGapDaysBetweenEvents(prevEv, firstEvOfBlock) : null;
                     const isFirstBlockInMonth = blockIdx === 0;
                     const isLastBlockInMonth = blockIdx === blocks.length - 1;
+                    const isVeryFirstBlock = isFirstMonthOverall && isFirstBlockInMonth;
+                    const isVeryLastBlock = isLastMonthOverall && isLastBlockInMonth;
 
                     if (block.kind === 'single') {
-                      const isNext = monthIdx === 0 && isFirstBlockInMonth;
+                      const isNext = isVeryFirstBlock;
                       const visual = getTimelineEventVisual(block.item.event, locale);
                       const hasIsolatedConflict = Boolean(block.item.conflict);
 
@@ -1840,24 +1849,26 @@ export function YearTimeline({
                           {renderDateColumn(
                             block.item,
                             isNext,
-                            gapDays !== null ? 'pt-7' : '',
+                            gapDays !== null ? 'pt-[42px]' : 'pt-[18px]',
                           )}
                           <div class="relative flex flex-col items-center" aria-hidden="true">
                             <div
-                              class={`w-px flex-1 ${
-                                isFirstBlockInMonth
+                              class={`w-[1.5px] shrink-0 ${
+                                gapDays !== null ? 'h-[44px]' : 'h-[20px]'
+                              } ${
+                                isVeryFirstBlock
                                   ? 'bg-transparent'
-                                  : 'bg-wcsNavy-200 dark:bg-slate-700'
+                                  : 'bg-wcsNavy-200 dark:bg-slate-600'
                               }`}
                             />
                             <div class="relative flex items-center justify-center shrink-0">
                               <div
-                                class={`w-3.5 h-3.5 rounded-full border-2 ${
+                                class={`rounded-full ${
                                   isNext
-                                    ? 'bg-wcsPink-500 border-wcsPink-500 ring-4 ring-wcsPink-500/20'
+                                    ? 'w-3.5 h-3.5 bg-wcsPink-500 border-2 border-wcsPink-500 ring-4 ring-wcsPink-500/20'
                                     : hasIsolatedConflict
-                                      ? 'bg-white dark:bg-wcsNavy-900 border-amber-500 dark:border-amber-400 ring-2 ring-amber-500/15'
-                                      : `bg-white dark:bg-wcsNavy-900 ${visual.dotBorderClass}`
+                                      ? 'w-3 h-3 bg-white dark:bg-wcsNavy-900 border-2 border-amber-500 dark:border-amber-400 ring-2 ring-amber-500/15'
+                                      : `w-2.5 h-2.5 border ${visual.dotClass}`
                                 }`}
                               />
                               {hasIsolatedConflict && (
@@ -1865,10 +1876,10 @@ export function YearTimeline({
                               )}
                             </div>
                             <div
-                              class={`w-px flex-1 ${
-                                isLastBlockInMonth
+                              class={`w-[1.5px] flex-1 ${
+                                isVeryLastBlock
                                   ? 'bg-transparent'
-                                  : 'bg-wcsNavy-200 dark:bg-slate-700'
+                                  : 'bg-wcsNavy-200 dark:bg-slate-600'
                               }`}
                             />
                           </div>
@@ -1914,7 +1925,7 @@ export function YearTimeline({
                         {block.items.map((item, clusterIdx) => {
                           const isClusterFirst = clusterIdx === 0;
                           const isClusterLast = clusterIdx === block.items.length - 1;
-                          const isNext = monthIdx === 0 && isFirstBlockInMonth && isClusterFirst;
+                          const isNext = isVeryFirstBlock && isClusterFirst;
 
                           return (
                             <div
@@ -1926,49 +1937,57 @@ export function YearTimeline({
                                 isNext,
                                 isClusterFirst
                                   ? gapDays !== null
-                                    ? 'pt-12'
-                                    : 'pt-8'
-                                  : '',
+                                    ? 'pt-[78px]'
+                                    : 'pt-[54px]'
+                                  : 'pt-[18px]',
                               )}
                               <div class="relative flex flex-col items-center" aria-hidden="true">
-                                {isClusterFirst ? (
+                                {isClusterFirst && (
                                   <div
-                                    class={`w-px h-7 shrink-0 ${
-                                      isFirstBlockInMonth
+                                    class={`w-[1.5px] shrink-0 ${
+                                      gapDays !== null ? 'h-[70px]' : 'h-[46px]'
+                                    } ${
+                                      isVeryFirstBlock
                                         ? 'bg-transparent'
-                                        : 'bg-wcsNavy-200 dark:bg-slate-700'
+                                        : 'bg-wcsNavy-200 dark:bg-slate-600'
                                     }`}
                                   />
-                                ) : null}
+                                )}
                                 <div
-                                  class={`w-4 sm:w-[18px] flex-1 flex flex-col items-center justify-center bg-amber-500/15 dark:bg-amber-400/15 border-x border-amber-500/70 dark:border-amber-400/65 ${
-                                    isClusterFirst ? 'rounded-t-full border-t' : ''
-                                  } ${isClusterLast ? 'rounded-b-full border-b' : ''}`}
+                                  class={`w-4 sm:w-[18px] flex flex-col items-center bg-amber-500/20 dark:bg-amber-400/20 border-x-[1.5px] border-amber-500/80 dark:border-amber-400/75 ${
+                                    isClusterFirst
+                                      ? 'rounded-t-full border-t-[1.5px] pt-2.5'
+                                      : 'pt-[20px]'
+                                  } ${
+                                    isClusterLast
+                                      ? 'rounded-b-full border-b-[1.5px] pb-2.5 shrink-0'
+                                      : 'flex-1'
+                                  }`}
                                 >
                                   <div
-                                    class={`w-2.5 h-2.5 rounded-full border-2 shrink-0 ${
+                                    class={`w-2.5 h-2.5 rounded-full shrink-0 ${
                                       isNext
-                                        ? 'bg-wcsPink-500 border-wcsPink-500 ring-2 ring-wcsPink-500/25'
-                                        : 'bg-white dark:bg-wcsNavy-900 border-amber-500 dark:border-amber-400'
+                                        ? 'bg-wcsPink-500 ring-2 ring-wcsPink-500/25'
+                                        : 'bg-amber-500 dark:bg-amber-400'
                                     }`}
                                   />
                                 </div>
-                                {isClusterLast ? (
+                                {isClusterLast && (
                                   <div
-                                    class={`w-px h-3 shrink-0 ${
-                                      isLastBlockInMonth
+                                    class={`w-[1.5px] flex-1 ${
+                                      isVeryLastBlock
                                         ? 'bg-transparent'
-                                        : 'bg-wcsNavy-200 dark:bg-slate-700'
+                                        : 'bg-wcsNavy-200 dark:bg-slate-600'
                                     }`}
                                   />
-                                ) : null}
+                                )}
                               </div>
                               <div class="py-1.5 min-w-0">
                                 {isClusterFirst && renderGapLabel(gapDays)}
                                 {isClusterFirst && (
                                   <div
                                     data-conflict-notice="true"
-                                    class="mb-1.5 flex flex-wrap items-center justify-between gap-1.5 px-0.5"
+                                    class="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-amber-500/12 dark:bg-amber-400/12 border border-amber-500/25 dark:border-amber-400/30 px-3 py-1.5"
                                   >
                                     <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-800 dark:text-amber-300">
                                       <svg
@@ -2013,8 +2032,8 @@ export function YearTimeline({
                                             key={d.iso}
                                             class={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
                                               d.shared
-                                                ? 'bg-amber-500/18 dark:bg-amber-400/18 text-amber-900 dark:text-amber-200 border-amber-500/40 dark:border-amber-400/35'
-                                                : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 dark:text-slate-400 border-wcsNavy-200/80 dark:border-slate-700/70'
+                                                ? 'bg-white/80 dark:bg-wcsNavy-900/70 text-amber-900 dark:text-amber-200 border-amber-500/40 dark:border-amber-400/35'
+                                                : 'bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-500 dark:text-slate-400 border-wcsNavy-200/80 dark:border-slate-700/70'
                                             }`}
                                           >
                                             {d.label}

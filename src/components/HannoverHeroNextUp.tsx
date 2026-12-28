@@ -60,14 +60,6 @@ function sortByDateAsc(a: WcsEvent, b: WcsEvent): number {
   return (a.datum || '9999-99-99').localeCompare(b.datum || '9999-99-99');
 }
 
-function getTodayIso(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 export function HannoverHeroNextUp({
   events,
   loading,
@@ -85,20 +77,13 @@ export function HannoverHeroNextUp({
   const [activeTab, setActiveTab] = useState<HannoverHighlightTab>('party');
   const songPlayerRef = useRef<CommunitySongPlayerHandle | null>(null);
 
-  const todayIso = useMemo(() => getTodayIso(), []);
-
-  const isUpcoming = (ev: WcsEvent) => {
-    const end = ev.endDatum || ev.datum;
-    return !end || end >= todayIso;
-  };
-
-  // Alle aktiven/kommenden regionalen Events (≤ 175 km ab Hannover)
+  // Alle regionalen Events aus dem übergebenen Datenbestand (≤ 175 km ab Hannover)
   const regionalAllEvents = useMemo(
     () =>
       events
-        .filter((ev) => isRegionalEvent(ev) && Boolean(ev.datum) && isUpcoming(ev))
+        .filter((ev) => isRegionalEvent(ev) && Boolean(ev.datum))
         .sort(sortByDateAsc),
-    [events, todayIso],
+    [events],
   );
 
   // Stadt-Pills ausschließlich aus regionalen Events (keine überregionalen Orte wie Dresden/Düsseldorf)
@@ -167,9 +152,9 @@ export function HannoverHeroNextUp({
   const wsdcAll = useMemo(
     () =>
       events
-        .filter((ev) => Boolean(ev.wsdc) && isUpcoming(ev))
+        .filter((ev) => Boolean(ev.wsdc))
         .sort(sortByDateAsc),
-    [events, todayIso],
+    [events],
   );
 
   const wsdcHighlightRows = useMemo(() => {
@@ -234,7 +219,7 @@ export function HannoverHeroNextUp({
 
   const getBadgeText = (ev: WcsEvent): string => {
     if (ev.wsdc) return 'WSDC';
-    if (isProEvent(ev)) return 'Pro';
+    if (isProEvent(ev)) return '★ Pro-Event';
     if (ev.kategorie === 'party') return locale === 'en' ? 'Social' : 'Party';
     if (ev.kategorie === 'workshop') return 'Workshop';
     if (ev.kategorie === 'sonstiges') return locale === 'en' ? 'Special' : 'Special';

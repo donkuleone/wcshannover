@@ -1278,10 +1278,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
 
-    // 1. Standardzustand: Regionales Hannover-Pro-Event zeigt ★ Pro-Event im Hero-Highlight & in der Liste;
+    // 1. Standardzustand: Regionales Hannover-Pro-Event zeigt ★ Pro-Event im Hero-Highlight (Tab Workshops & Pro) & in der Liste;
     //    Hero-Städte bleiben frei von Dresden/Düsseldorf (> 175 km)
     await expect(page.locator('#hero-city-pills')).not.toContainText('Dresden');
     await expect(page.locator('#hero-city-pills')).not.toContainText('Düsseldorf');
+    await page.locator('[data-hero-highlight-tab="workshop"]').click();
     await expect(page.locator('section').first()).toContainText('★ Pro-Event');
     await expect(page.locator('#event-pro-e2e-hannover')).toContainText('★ Pro-Event');
     await expect(

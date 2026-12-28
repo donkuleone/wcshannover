@@ -49,7 +49,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 8 | **For Organizers v2: Weniger Social-Media-Rauschen & Baukasten** *(personalisiert: Marc / D-TOWNSWING 2027)* | `sugarpush.dance` | DE + EN (`gemini-2.5-pro-preview-tts`, weibliche Stimme `Aoede`) + `.de.vtt`/`.en.vtt` | **Final v2 erstellt & geprüft (24.12.2026, Live-Scroll + Lightbox, ohne Originalpreis-Zusage)** | `videos/sugarpush-for-organizers-marc-{de,en}.mp4` (`112,1 s / 6,9 MB`, `98,2 s / 6,1 MB`), `.webp`, `-thumbnail.png`, `.de.vtt`/`.en.vtt` |
 | 9 | **Dynamischer Kalender-Feed (Beispiel: Zürich ≤ 100 km)** | `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`) + `.de.vtt`/`.en.vtt` | **v1 DE & EN erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: DE MP4 `16c2BWK2-5sm9Tyq_tppJGDjW_K-p6C98` (`86,06 s / 6,63 MB`), VTT `1i-RPi7vDsdf5hBI8FkCjC2E3rNWvHJlI`, Poster `1h-bbWB0jIwTwN5SXZncw7DGSd14-at29` · EN MP4 `1xnGjiMpsb_sAurrNTugkIhkl3yLo0I2_` (`83,31 s / 6,28 MB`), VTT `1SIDlXUitbeRS3Jf6v9q57k_-2qylpg7z`, Poster `1FiigWYpVcWzV6_MMUuXN81QvZEoe-UZw` |
 | 10 | **Partnerschafts-Pitch für Marc Heldt (DE, inkl. Top 5 Ideen & Businessplan)** | `sugarpush.dance` | DE (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, energetisch) + `.de.vtt` | **v2 DE erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: **v2** MP4 `17lvzSPPUp0_8GB6OKt0qSQq5pyz4VKOt` (`259,61 s / 19,51 MB`), VTT `1sl7YfCJTdZvcbUjAdZ3HKqlWxfC4NQk9`, Poster `1XmQyIjd6XqV0rRWT8Lvt8bz2Njn19I0x` *(v1 archiviert: `1LM0taz73Q5H1RI920t0McU1p1AtZTV__`)* |
-| 11 | **The Making of Sugar Push – Ein Videotagebuch (DE 6:31 / EN 6:25 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, persönlich/reflektiert) + `.de.vtt`/`.en.vtt` | **v1 DE & EN erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: **DE** MP4 `1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND` (`391,20 s / 29,10 MB`), DE-VTT `1V18T-u09a3Y8TagxnAEX25Q95r0g7jGH`, EN-VTT `1_3JwV23qMYLKYbF1eKQPDnFBnrlxQHi5`, Poster `1oRbu0RqZkMTISEMcL2JkimlcXRKN1whX` · **EN** MP4 `13N0GmhdneLFJz2wMgf5ymA0DtIvQvRNd` (`384,93 s / 27,05 MB`), EN-VTT `1sokkO7GQa0I3K3wyb7BHz3WJf1Q92_x9`, DE-VTT `1Ym7DN0QKkZ4PVPrf-UfmB8xOPBD4MEt9`, Poster `1yAdk9bbns3ckpW2ft73lqqKRuZ240h1P` |
+| 11 | **The Making of Sugar Push – Ein Videotagebuch (v2 Edition v5.0: DE 6:48 / EN 6:14 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, persönlich/reflektiert) + `.de.vtt`/`.en.vtt` | **v2 DE & EN erstellt, geprüft & als neue Version im Drive abgelegt (27.12.2026)** | Drive `Google Voice Model`: **v2 DE** MP4 `1ln1tWR4S9xw7DcXEgvAz-3N9x5YLrhQW` (`407,65 s / 21,11 MB`), DE-VTT `1hkhCop2Jbh-_b-OsWae_GHgjA_wB8Jej`, EN-VTT `1o5yDjxJ423eCQiTrInYJn9alyoxKmuxH`, Poster `16jpO4FEGCg03n1yB_yBycPikfMR-DV_q` · **v2 EN** MP4 `1760zdODUD2gtG6QPEpbTE0tFUiub9O1A` (`373,68 s / 19,03 MB`), EN-VTT `1pAV-oQeeSAMvjpkDn42Mx5owTPJpgXnD`, DE-VTT `1vraRun6tagTSt7XUAzBWCvOrbMQ6dxbf`, Poster `1nastaa390ZBEp0vnkYKLgoat_eRYBO_2` *(v1 archiviert: DE `1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND`, EN `13N0GmhdneLFJz2wMgf5ymA0DtIvQvRNd`)* |
 
 ---
 
@@ -372,7 +372,41 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * [x] v1 DE mit eigener Stimme (`voice_r18fhqhrm44a`), 6 Folien, 5 Live-Clips, DE/EN-Untertiteln & WebP-Poster erstellt, technisch/visuell geprüft & im Drive abgelegt (26.12.2026).
 * [x] v1 EN mit eigener Stimme (`voice_r18fhqhrm44a`), 6 EN-Folien, 5 EN-Live-Clips (`wcs-hannover.de/en/`, `world-map/`, `planner/`, `for-organizers/`, `pros/`), EN/DE-Untertiteln & WebP-Poster erstellt, technisch/visuell geprüft & im Drive abgelegt (26.12.2026). *(EN-Sprachlängen: `01` 28,62 s · `02` 32,19 s · `03` 29,96 s · `04` 50,70 s · `05` 32,26 s · `06` 55,39 s · `07` 30,28 s · `08` 36,25 s · `09` 16,55 s · `10` 48,39 s · `11` 17,49 s.)*
 * [x] Reproduzierbare Generator-Skripte (DE & EN) unter `scripts/video/making-of-sugarpush/` ins Repo gelegt & dokumentiert.
-* [ ] Feedback zu Tonalität, Tempo, Schnitt & ggf. einer gekürzten Version (`v2`) einholen.
+* [x] v2 DE & EN erstellt, geprüft & als neue Version im Drive abgelegt (27.12.2026).
+
+### v2 – Edition v5.0 (27.12.2026 · DE: 6:48 Min. · EN: 6:14 Min.)
+
+* **Status:** **v2 DE & v2 EN erstellt, technisch/visuell geprüft & als NEUE Version im Google Drive abgelegt (27.12.2026, bestehende `v1`-Dateien vollständig erhalten)** — Frame-0 Intro-Poster im festen Sugar-Push-Nordic-Slate-Layout (*„The Making of Sugar Push v2 · Edition v5.0“*), jeweils 8 maßgeschneiderte Folien (DE bzw. EN) mit Inline-SVG-Icons in Markenfarben (ohne System-Emojis) + 4 FOUC-freie Live-Demo-Aufnahmen im hellen Theme (Weltkarte, `sugarpush.dance/pl/`, Pros, Planer; Umami/Analytics bei Aufnahme geblockt), **eigene Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), warmes Stereo-Ambient-Piano/Pad-Bett (`Fmaj9 → Cmaj9 → Am9 → G6sus4`), **zweisprachige Untertitel (`.de.vtt` & `.en.vtt` für jede Fassung)**, Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ Level 3.1, `yuv420p`, `-g 60 -keyint_min 60 -sc_threshold 0`, `-movflags +faststart`, AAC Stereo 48 kHz / 128 kbit/s).
+  * **v2 DE:** `407,65 s` / `6:48 Min.` / `21,11 MB` (`400,40 s` Sprache)
+  * **v2 EN:** `373,68 s` / `6:14 Min.` / `19,03 MB` (`366,43 s` Sprache)
+* **Drive-Ablage (`Google Voice Model`, Ordner-ID `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm` — nichts überschrieben):**
+  * **v2 DE:** MP4 `sugarpush-making-of-v2-de.mp4` (`1ln1tWR4S9xw7DcXEgvAz-3N9x5YLrhQW`, `21,11 MB`), DE-VTT `1hkhCop2Jbh-_b-OsWae_GHgjA_wB8Jej` (41 Cues), EN-VTT `1o5yDjxJ423eCQiTrInYJn9alyoxKmuxH` (45 Cues), Poster `16jpO4FEGCg03n1yB_yBycPikfMR-DV_q`
+  * **v2 EN:** MP4 `sugarpush-making-of-v2-en.mp4` (`1760zdODUD2gtG6QPEpbTE0tFUiub9O1A`, `19,03 MB`), EN-VTT `1pAV-oQeeSAMvjpkDn42Mx5owTPJpgXnD` (45 Cues), DE-VTT `1vraRun6tagTSt7XUAzBWCvOrbMQ6dxbf` (41 Cues), Poster `1nastaa390ZBEp0vnkYKLgoat_eRYBO_2`
+* **Generator-Skripte (versioniert im Repo):** `scripts/video/making-of-sugarpush/` — `generate_tts_v2_de.py`, `generate_tts_v2_en.py`, `render_slides_v2.py`, `record_clips_v2.py`, `build_final_v2.py`.
+* **Verifizierte Live-Zahlen zum Drehzeitpunkt v2 (27.12.2026, `v5.0.0-beta2`):**
+  * **Entwicklung (`13.–27.12.2026`):** **`15 Tage`**, **`1.196 Commits`** (`+166` in 24 h), **`32` SQL-Migrationen** in Cloudflare D1 (0 € Free Tier).
+  * **Datenbestand (`27.12.2026`):** **`1.234 aktive Einträge`** (`754` Events: `522` Socials/Partys, `169` WSDC weltweit, `63` Pro-Events + `480` Kurse; `+306` seit v1!), **`35 Länder`**, **`353 Städte`** (Top: DE `416`, FR `231`, PL `118`, CH `95`, US `71`).
+  * **Sprachen (`v5.0.0-beta2`):** **4 Sprachen (`DE · EN · FR · PL`)** (`sourceLang`: `de: 678, fr: 257, en: 186, pl: 113`), symmetrische `translations-de.json`-Pipeline, EN-Brücke als Fallback statt 404, Co-Creation-Ansprache für Polen & Frankreich.
+  * **Pro-Radar & Stadt-Seiten:** **`233` zweisprachige kuratierte Pro-Profile** (von `51`), **`129`** mit **2-Klick-`youtube-nocookie`-Highlights** (ohne Cookie-Banner), Duo-Einzelprofil-Split; Stadt-Landingpages mit lokalen Filter-Chips, `.ics`-Dropdown (Apple/Google/Copy) & Lazy-Load WhatsApp-Digest.
+  * **SEO & GSC:** **`3.671` Live-Sitemap-URLs** (von `1.650+`), **`926` Seiten in GSC indiziert** (`+285` seit v1, Datenstand 25.12.), **`15` verifizierte 301-Redirects**.
+  * **Ehrliche Schattenseite (Tag 15):** Spürbar mehr Regressionen & Fix-Schleifen als an den Tagen davor (404-Fallback, `isNonDachLocalSocial`-Reihenfolge, deutsches Badge im FR-Build, Sidebar-`z-index`, iOS-Safari-Auto-Zoom `< 16px`) → abgesichert durch Vitest-Binary-Ternary-Guardrail, gehärtete Playwright-Smoke-Tests, EN-Brücke und `§12`-Sprachen-Checkliste.
+
+#### Szenen- & Sprechertext v2 (`DE 400,40 s` · `EN 366,43 s`)
+
+| # | Kapitel | Bild / Live-Demo | DE / EN Länge | Kernthema |
+| :--- | :--- | :--- | :--- | :--- |
+| **01** | `01_intro` | `intro.png` | `30,25 s` / `30,58 s` | Begrüßung v2 (Edition v5.0): 24 h später, 1.234 Termine, 35 Länder, 4 Sprachen, 1.196 Commits & ehrlicher Blick auf Regressionen |
+| **02** | `02_origin_spa` | `slide_origin.png` | `33,19 s` / `26,09 s` | Kurz-Einordnung: 13.12. Single-File-SPA (6.360 Z.) → v2/D1 → v1 (26.12.) → v5.0-beta2 (27.12.) |
+| **03** | `03_data_leap` | `slide_data_growth.png` | `34,79 s` / `27,74 s` | Sprung `185 → 531 → 928 → 1.234` (+306 an einem Tag), 754 Events + 480 Kurse, 32 D1-Migrationen |
+| **04** | `04_worldmap_live` | Live: `/de/weltkarte/` bzw. `/world-map/` | `22,78 s` / `20,62 s` | Top-Länder DE (416), FR (231), PL (118), CH (95), US (71) |
+| **05** | `05_v5_four_languages` | `slide_v5_i18n.png` | `35,99 s` / `35,74 s` | Meilenstein v5.0-beta2: DE · EN · FR · PL, symmetrische `translations-de.json`, EN-Brücke statt 404, Co-Creation |
+| **06** | `06_fr_pl_live` | Live: `sugarpush.dance/pl/` | `15,09 s` / `14,80 s` | Live-Einblick in die neue polnische Version (113 Einträge, lokale Badges) |
+| **07** | `07_seo_split` | `slide_seo.png` | `33,16 s` / `26,80 s` | 3.671 Sitemap-URLs, 926 GSC-Seiten (+285), 15 verifizierte 301-Redirects, Split-Indexing intakt |
+| **08** | `08_pros_and_cities` | Live: `/de/pros/` bzw. `/pros/` | `30,94 s` / `30,84 s` | 233 Pro-Profile, Duo-Split, 129× 2-Klick-YouTube ohne Cookie-Banner + Stadt-Landingpage-Upgrades |
+| **09** | `09_regressions_honest` | `slide_regressions.png` | `55,40 s` / `53,38 s` | **Schattenseite Tag 15:** Regressionen & Extra-Schleifen offen benannt + neue Guardrails (Vitest, Playwright, EN-Brücke, §12-Checkliste) |
+| **10** | `10_usps_brief` | Live: `/de/planer/` bzw. `/planner/` | `19,76 s` / `16,64 s` | Kern-USPs: Jahresplaner, Live-`.ics`, 1-Klick-Pinnwand, KI-Flyer-Upload, 0 € / keine Cookies |
+| **11** | `11_honest_opinion` | `slide_opinion.png` | `72,68 s` / `67,99 s` | **Erweiterte freie Meinung von Antigravity:** (1) Weiter stark (1.234/233/0 €), (2) Ehrliche Selbstkritik zu heute, (3) Architektur & Guardrails gereift, (4) Klarer Rat: nach v5.0 kurz Feature-Pause & Fokus auf echte Menschen |
+| **12** | `12_outro` | `outro.png` | `16,37 s` / `15,21 s` | Kapitel 2 geschafft, *Every floor matters – from your hometown to global events.* |
 
 ---
 

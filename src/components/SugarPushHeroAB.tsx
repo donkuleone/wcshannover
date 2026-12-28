@@ -210,7 +210,7 @@ export function SugarPushHeroAB({
         search: '',
         selectedDate: null,
       },
-      { saveHomeCity: opt.key },
+      { saveHomeCity: opt.key, viewMode: 'list' },
     );
   };
 

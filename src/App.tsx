@@ -618,6 +618,8 @@ export function App() {
             }
             setWatchlistMode('off');
             setSharedWatchlistIds([]);
+            setListViewMode('list');
+            setMobileView('list');
             setFilterState({
               ...defaultFilter,
               homeCity: matched ? matched.key : filterState.homeCity,

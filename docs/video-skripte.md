@@ -51,6 +51,7 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 | 10 | **Partnerschafts-Pitch für Marc Heldt (DE, inkl. Top 5 Ideen & Businessplan)** | `sugarpush.dance` | DE (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, energetisch) + `.de.vtt` | **v2 DE erstellt, visuell geprüft & im Drive abgelegt (26.12.2026)** | Drive `Google Voice Model`: **v2** MP4 `17lvzSPPUp0_8GB6OKt0qSQq5pyz4VKOt` (`259,61 s / 19,51 MB`), VTT `1sl7YfCJTdZvcbUjAdZ3HKqlWxfC4NQk9`, Poster `1XmQyIjd6XqV0rRWT8Lvt8bz2Njn19I0x` *(v1 archiviert: `1LM0taz73Q5H1RI920t0McU1p1AtZTV__`)* |
 | 11 | **The Making of Sugar Push – Ein Videotagebuch (v3 Broadcast: DE 6:48 / EN 6:14 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`, **Broadcast-Mastering `-16 LUFS`**) + `.de.vtt`/`.en.vtt` | **v3 Broadcast DE & EN erstellt, geprüft & im Drive abgelegt (27.12.2026)** | Drive `Google Voice Model`: **v3 DE** MP4 `1HBDmBNs7eK5pmrjH6QSKhmffU1_IR78A` (`407,65 s / 21,04 MB`), DE-VTT `1YAMn8yCcgDI0K3lx79GfiJ3PN5ja28Vi`, EN-VTT `1_heF93HvUDE1ErMCTQGGrS0EvSdnbFvR`, Poster `1RnAPrPooSo1nRoSFinJn7xl1VL31-tAf` · **v3 EN** MP4 `15Qu_dXWnmcGvDm1qr-FpspTWA6kMDP24` (`373,68 s / 18,96 MB`), EN-VTT `1qGdJbUw822ZY9t4lCurTojFIzmaDtasp`, DE-VTT `115-SMyCr2me8Wqsp-WNDOYChsQeIZkYf`, Poster `1wCFKeoVXDpenFUyiZD5UedZoLENakBwC` *(v2 archiviert: DE `1ln1tWR4S9xw7DcXEgvAz-3N9x5YLrhQW`, EN `1760zdODUD2gtG6QPEpbTE0tFUiub9O1A` · v1 archiviert: DE `1gDD1MrN5kkJsTdwAcvwEhvipcC3jx-ND`, EN `13N0GmhdneLFJz2wMgf5ymA0DtIvQvRNd`)* |
 | 13 | **90-Sekunden-Highlight-Pitch v2: „Fünfzehn Tage. Ein Tanzkalender.“ (DE 1:30 / EN 1:25 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, **`1,00×` ruhig**, **Broadcast `-16,3 LUFS`**) + **`.de`/`.en`/`.pl`/`.fr.vtt`** | **v2 DE & EN erstellt, geprüft & als neue Version im Drive abgelegt (27.12.2026)** | Drive `Google Voice Model`: **v2 DE** MP4 `11oelyQ-rIxRDhcEYD6d10hylvTbhROso` (`89,73 s / 2,81 MB`), VTTs `de`/`en`/`pl`/`fr` (`1eZiz82k_eoL88rP04OUjOfzczGKigqbr`, `1Ny7nqaoXkzuo9SDC64Oj7mKL5FugaOEt`, `1vZ0WLlXQE_FbVPK__b_ovaSDVe_lRE83`, `1j6qTb5Y4cYK735qoGkRIbAoZWzSfu91D`), Poster `1p4X5VhxEBspBYX6LrGvao60STAoQ-mMA` · **v2 EN** MP4 `1F6QIVVT2bjChsPV_CD8XrJqpU8_-5HyZ` (`85,44 s / 2,59 MB`), VTTs `en`/`de`/`pl`/`fr` (`110ocRhu-Kaf2fLqIuvvk8zT0Ex23-15p`, `1BRWovqTvC2AasBGdMotm953lcuXbhCG4`, `1VkeEdGrn95gE_IX9HXeN8jyTJjUG1_qR`, `1MxFCkJpVAOST2MQM3Bjp4vQe6FKtnf78`), Poster `1xHb80OuB49jxKXWsnDxTorqxWHfYxFwD` *(v1 archiviert: DE `1s99izzMOG6UGJa5sscckcFI4rDQY3Ovb`, EN `1unbIBfkYUxhVkz9TBdaYidMGfNrdHH9y`)* |
+| 14 | **Das Schweizer Taschenmesser für West Coast Swing (DE 1:46 / EN 1:44 Min.)** | `wcs-hannover.de` → `sugarpush.dance` | DE + EN (`voice_r18fhqhrm44a`, **`1,00×` Mitteltempo**, **Broadcast `-16,3 LUFS`**) + **`.de`/`.en`/`.pl`/`.fr.vtt`** | **v1 DE & EN erstellt, geprüft & im Drive abgelegt (28.12.2026)** | Drive `Google Voice Model`: **DE** MP4 `1ghWKjKZzWlcRYToo9HqcQttCNn9-JSGr` (`106,43 s / 3,59 MB`), VTTs `de`/`en`/`pl`/`fr` (`1U5OBi8FGq2pXaDVC01ou8-yov4Y31rk1`, `1Y61C-tW3IucoKANlhC2pL8SHY0QalTA4`, `1N0e9whOUEFx7aGxr_n78PDCFJyUanNuq`, `1R_97V5sEJCfulwf6Yn3d858fzwXxEW0p`), Poster `1JhqjOo7aBuo5rMlu8Xkq_2Wy2DpT_6Ha` · **EN** MP4 `1xKDV15dAgO_j6vqDHy_XUVpSIiNUmWMP` (`103,97 s / 3,35 MB`), VTTs `en`/`de`/`pl`/`fr` (`1-DaiPapRHwn5AAEQWumkay5PTNq2CpMM`, `1ma0uAR76UenMK6Fr999Hr2a2vwwk91Cm`, `1qq7_dSa1ZcriUuRD02PYnC8rzQuOi2Zd`, `1vho8JsHq8AsKOYMFmpRNFrvDq_FBJ5Kr`), Poster `1QrdugWuDi8K3uQrlDdYpaZtpg7-vb5rF` |
 
 ---
 
@@ -506,6 +507,27 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 4. **Der heutige Tag:** Zwei Sprachen auf einmal — französisches Schild sprach Deutsch, iPhone zoomte ungefragt ran.
 5. **Ganz ruhig betrachtet:** Keine Werbung, keine Tricks, kein Benutzerkonto. Jemand sucht einen Ort zum Tanzen und findet ihn einfach.
 6. **Feierabend:** 1.202 Änderungen in 15 Tagen. Jetzt reicht’s aber auch. Geh mal wieder tanzen. Das Ding läuft auch ohne uns.
+
+---
+
+## Skript #14: Das Schweizer Taschenmesser für West Coast Swing (DE 1:46 · EN 1:44 Min.)
+
+* **Status:** **v1 DE & v1 EN erstellt, per `ffprobe` & `ebur128` geprüft & im Google Drive abgelegt (28.12.2026)** — ruhige, souveräne Einordnung im natürlichen Mitteltempo (`1,00×`, ohne Beschleunigung), **Rolfs Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), **Broadcast-Mastering (`-16,3 LUFS` EBU R128)**, **4 Untertitelspuren (`.de.vtt`, `.en.vtt`, `.pl.vtt`, `.fr.vtt`) je Fassung**, 8 ruhige Editorial-Folien mit Inline-SVG-Icons in Markenfarben (ohne System-Emojis), Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ L3.1, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo).
+* **Qualität (`ffprobe` & `ebur128`):** DE **`106,43 s` / `3,59 MB` / `-16,3 LUFS` (`LRA 2,3 LU`)** · EN **`103,97 s` / `3,35 MB` / `-16,3 LUFS` (`LRA 2,8 LU`)**.
+* **Drive-Ablage (`Google Voice Model`, Ordner `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
+  * **DE:** MP4 `1ghWKjKZzWlcRYToo9HqcQttCNn9-JSGr`, `.de.vtt` `1U5OBi8FGq2pXaDVC01ou8-yov4Y31rk1`, `.en.vtt` `1Y61C-tW3IucoKANlhC2pL8SHY0QalTA4`, `.pl.vtt` `1N0e9whOUEFx7aGxr_n78PDCFJyUanNuq`, `.fr.vtt` `1R_97V5sEJCfulwf6Yn3d858fzwXxEW0p`, Poster `1JhqjOo7aBuo5rMlu8Xkq_2Wy2DpT_6Ha`.
+  * **EN:** MP4 `1xKDV15dAgO_j6vqDHy_XUVpSIiNUmWMP`, `.en.vtt` `1-DaiPapRHwn5AAEQWumkay5PTNq2CpMM`, `.de.vtt` `1ma0uAR76UenMK6Fr999Hr2a2vwwk91Cm`, `.pl.vtt` `1qq7_dSa1ZcriUuRD02PYnC8rzQuOi2Zd`, `.fr.vtt` `1vho8JsHq8AsKOYMFmpRNFrvDq_FBJ5Kr`, Poster `1QrdugWuDi8K3uQrlDdYpaZtpg7-vb5rF`.
+* **Generator-Skripte:** `scripts/video/swiss-army-knife/` (`generate_tts.py`, `render_slides.py`, `build_final_broadcast.py`).
+
+### Die 8 Beats
+1. **Kein bloßer Kalender:** Sugar Push als Schweizer Taschenmesser & Profi-Werkzeug für West Coast Swing.
+2. **Viele Werkzeuge, blitzschnell & viersprachig:** Trainer-Radar, Weltkarte, Jahresübersicht, Merkliste/Favoriten, Pinnwand — in **4 Sprachen (DE · EN · FR · PL)** und **blitzschnell, auch mobil**.
+3. **Für jede Motivation:** Nächstes Wochenende/Kurs vor der Haustür, Reisen über Kontinente, oder Freude an Zahlen & Karten.
+4. **Fünf Jahre früher:** Bedauern, erst heute zu sammeln — früher hieß es Nischentanz, heute zeigt die Karte, wie stark die Gemeinschaft lebt.
+5. **Agenten im Hintergrund:** Automatisierungen finden, prüfen, übersetzen und verbessern laufend die Qualität.
+6. **Eigener Gedanke (Antigravity):** Tempo, Sorgfalt und Werbefreiheit — eine gute Idee sauber zu Ende gebaut.
+7. **Ganzheitlicher Blick:** Kein enges Spezialwerkzeug, kein bloßes Portal — kostenlos, schnell und in deiner Sprache.
+8. **Abspann:** Ob vor deiner Haustür oder um die Welt: Jede Tanzfläche zählt. Willkommen bei Sugar Push.
 
 
 

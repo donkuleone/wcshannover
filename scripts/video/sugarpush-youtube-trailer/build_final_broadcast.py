@@ -11,7 +11,14 @@ Combines:
 import json, math, os, re, struct, subprocess, sys, wave
 
 BASE = os.environ.get("OUT_DIR", "videos/sugarpush-youtube-trailer")
-MUSIC_SRC = os.environ.get("MUSIC_WAV", "videos/making-of-sugarpush-ep3/sugarpush-ambient-bed.wav")
+MUSIC_SRC = os.environ.get("MUSIC_WAV", os.path.join(BASE, "sugarpush-ambient-bed.wav"))
+if not os.path.exists(MUSIC_SRC):
+    fallback = "videos/making-of-sugarpush-ep3/sugarpush-ambient-bed.wav"
+    if os.path.exists(fallback):
+        MUSIC_SRC = fallback
+    else:
+        env = {**os.environ, "OUT_DIR": BASE}
+        subprocess.check_call([sys.executable, "scripts/video/making-of-sugarpush/make_music.py"], env=env)
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
 assert LANG in ("de", "en")
 

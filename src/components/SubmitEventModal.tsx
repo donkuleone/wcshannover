@@ -610,7 +610,7 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
-    if (mode === 'choose') return;
+    if (mode === 'choose' || extractStatus === 'loading') return;
 
     const cleanTitle = sanitizeSingleLine(title, FORM_LIMITS.eventTitle);
     const cleanClub = sanitizeSingleLine(club, FORM_LIMITS.eventClub);
@@ -923,10 +923,29 @@ export function SubmitEventModal({ open, onClose, inline = false }: SubmitEventM
 
       <button
         type="submit"
-        disabled={submitting}
-        class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-60 transition-colors cursor-pointer"
+        disabled={submitting || extractStatus === 'loading'}
+        class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
-        {submitting ? t('submit.submittingBtn', locale) : t('submit.submitBtn', locale)}
+        {submitting
+          ? t('submit.submittingBtn', locale)
+          : extractStatus === 'loading'
+            ? pickPublic(
+                extractSource === 'flyer'
+                  ? {
+                      de: 'Flyer wird noch ausgelesen…',
+                      en: 'Still reading flyer…',
+                      fr: 'Lecture du flyer en cours…',
+                      pl: 'Odczytywanie ulotki…',
+                    }
+                  : {
+                      de: 'Link wird noch ausgelesen…',
+                      en: 'Still reading link…',
+                      fr: 'Lecture du lien en cours…',
+                      pl: 'Odczytywanie linku…',
+                    },
+                pubLocale,
+              )
+            : t('submit.submitBtn', locale)}
       </button>
     </>
   );

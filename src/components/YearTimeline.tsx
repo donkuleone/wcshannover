@@ -35,6 +35,7 @@ import {
   type PublicLocale,
 } from '../lib/i18n.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
+import { getProRadarUrl, parseProGroups } from '../lib/pros.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import {
@@ -48,7 +49,6 @@ import {
   classifyTicketStatus,
   isEarlyBirdStatus,
   parseLocationDetails,
-  parseTrainerList,
   parseVideoLink,
   type TicketStatusTone,
 } from '../lib/travel.ts';
@@ -1314,7 +1314,7 @@ export function YearTimeline({
                     const links = getEventLinks(ev);
                     const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
                     const priceLabel = ev.preis ? formatInlinePrice(ev.preis) : '';
-                    const trainers = parseTrainerList(ev.trainer);
+                    const trainerGroups = parseProGroups(ev.trainer);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
                     const proFlag = isPro ? 'ja' : 'nein';
                     const dayEntries = inCluster ? getEventDayEntries(ev, pubLocale) : [];
@@ -1775,10 +1775,71 @@ export function YearTimeline({
                               · {ev.uhrzeit}
                             </span>
                           )}
-                          {trainers.length > 0 && (
-                            <span class="text-wcsNavy-500 dark:text-slate-400">
-                              · <strong class="font-semibold text-wcsNavy-700 dark:text-slate-300">Pros:</strong>{' '}
-                              {trainers.join(', ')}
+                          {trainerGroups.length > 0 && (
+                            <span
+                              class="text-wcsNavy-500 dark:text-slate-400"
+                              data-event-trainers="true"
+                            >
+                              ·{' '}
+                              <strong class="font-semibold text-wcsNavy-700 dark:text-slate-300">
+                                {wsdcFlag === 'ja' || proFlag === 'ja'
+                                  ? t('card.pros', locale)
+                                  : t('card.trainers', locale)}
+                              </strong>{' '}
+                              {trainerGroups.map((group, groupIdx) => {
+                                const groupKey = group.members.map((m) => m.slug).join('&');
+                                return (
+                                  <span
+                                    key={groupKey}
+                                    data-trainer-group={group.members.length > 1 ? 'pair' : 'solo'}
+                                  >
+                                    {groupIdx > 0 && ', '}
+                                    {group.members.map((member, memberIdx) => {
+                                      const proUrl = getProRadarUrl(member.slug, pubLocale);
+                                      const isExternal = proUrl.startsWith('http');
+                                      return (
+                                        <span key={member.slug}>
+                                          {memberIdx > 0 && (
+                                            <span
+                                              aria-hidden="true"
+                                              class="text-wcsNavy-400 dark:text-slate-500"
+                                            >
+                                              {' & '}
+                                            </span>
+                                          )}
+                                          <a
+                                            href={proUrl}
+                                            target={isExternal ? '_blank' : undefined}
+                                            rel={isExternal ? 'noopener noreferrer' : undefined}
+                                            title={pickPublic(
+                                              {
+                                                de: `Alle kommenden Termine mit ${member.name} im Pro-Radar`,
+                                                en: `All upcoming events with ${member.name} in Pro Radar`,
+                                                fr: `Tous les prochains événements avec ${member.name} dans le Radar Pros`,
+                                                pl: `Wszystkie nadchodzące wydarzenia z ${member.name} w Radarze Pros`,
+                                              },
+                                              pubLocale,
+                                            )}
+                                            onClick={() =>
+                                              trackUmamiEvent('Pro-Radar (Timeline)', {
+                                                trainer: member.name,
+                                              })
+                                            }
+                                            class="font-medium text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
+                                          >
+                                            {member.name}
+                                            {isExternal && (
+                                              <span aria-hidden="true" class="ml-0.5 text-[10px]">
+                                                ↗
+                                              </span>
+                                            )}
+                                          </a>
+                                        </span>
+                                      );
+                                    })}
+                                  </span>
+                                );
+                              })}
                             </span>
                           )}
                         </div>

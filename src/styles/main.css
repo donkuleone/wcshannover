@@ -289,6 +289,12 @@ html:not(.dark) #admin-coverage-map-container .leaflet-tile-pane {
   color: #f472b6;
 }
 
+.dark #events-map-container .leaflet-container,
+.dark #world-map-container .leaflet-container,
+.dark #admin-coverage-map-container .leaflet-container {
+  background: #17202e;
+}
+
 .dark #events-map-container .leaflet-tile-pane,
 .dark #world-map-container .leaflet-tile-pane,
 .dark #admin-coverage-map-container .leaflet-tile-pane {

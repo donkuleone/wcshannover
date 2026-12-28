@@ -6,6 +6,22 @@ Gemeinsames Living-Doc für Notizen, Meilensteine, Beobachtungen und kleine Real
 
 ---
 
+## 28.12.2026 – Finale Version `v5.0.0` fertiggestellt & getaggt
+
+**Meilenstein:**
+- Die finale Version **`v5.0.0`** ist erfolgreich abgeschlossen, auf `main` mit dem annotierten Tag `v5.0.0` markiert und gepusht (`b899cc3`).
+- Direkt vor dem Tag wurde die doppelte Route `/planer/` (bzw. `/planner/`, `/de/planer/`, `/fr/planificateur/`, `/pl/planer/`) über alle vier Sprachen (**DE / EN / FR / PL**) sauber auf die kanonische URL **`/events/`** konsolidiert — inklusive 301-Redirects ohne Ketten, bereinigter Sitemap, zusammengeführtem Header-Dropdown (`Event-Planer` → `Alle Events & Termine`) und aktualisierter CI (Build, SEO-Integrity & Playwright grün).
+
+**Nächster Plan (`v5.0.1`, festgehalten in [`docs/backlog.md`](./backlog.md)):**
+- Offene Backlog-Items für den **Event-Planer (`/events/`)** und die **Timeline / Kompaktmodus** noch einmal gemeinsam durchgehen.
+- **Buttons & Abgrenzung für Karte und Kalender** über alle Sprachen (DE / EN / FR / PL) prüfen — insbesondere das Nebeneinander von **WCS-Weltkarte** und **einfacher Event-Karte**.
+- **Hero-Karten auf `wcs-hannover.de` (`HannoverHeroNextUp`)** reviewen: prüfen, ob gezielte Direktlinks (*in meiner Nähe*, *in der Region*, *in Deutschland*) analog zu `sugarpush.dance` sinnvoller sind — vor allem bei **WSDC** (Kennzahl weltweit ja, Verlinkung auf alle Events weltweit hinterfragen) und **Workshops & Pro**.
+
+**Fazit / Stimmung:**
+Grundsätzlich fühlt sich das Gesamtbild nach `v5.0.0` jetzt schon ziemlich rund und stimmig an.
+
+---
+
 ## 25.12.2026 – Erster Check der Pinnwand nach dem Livegang (Dänemark, Frankreich, USA?)
 
 **Ausgangslage / Gefühl:**

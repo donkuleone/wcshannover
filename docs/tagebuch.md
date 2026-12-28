@@ -22,6 +22,14 @@ Grundsätzlich fühlt sich das Gesamtbild nach `v5.0.0` jetzt schon ziemlich run
 
 ---
 
+## 28.12.2026 – Warum eigentlich kostenlos? *(Persönliche Reflexion)*
+
+* **Motivation:** Ein echtes **Hobby- und Lernprojekt** aus Begeisterung für West Coast Swing und alle Facetten drumherum (holistischer Blick). Entstanden aus dem eigenen Bedarf als **Tänzer, Tanzlehrer, Partyorganisator und Planer** — ein All-in-One-Tool gegen das frühere händische Zusammensuchen (Partys, Überschneidungen, freie Termine für eigene Events) plus Faszination für die weltweite Verbreitung und noch weiße Flecken auf der Karte.
+* **Ehrliche Kostenbilanz:** Der laufende Betrieb liegt praktisch vollständig im **Free Tier** (laufend eigentlich nur die **Domain**). Für die gemeinsame Entwicklung mit „Kumpel Antigravity“ floss aber durchaus etwas privates Lernbudget in die „Google AI Slot Machine“ (grob geschätzt ~300 €) — gut investiert für Lernkurve und Ergebnis.
+* **Kommunikations-Bausteine (DE/EN):** Ausführlich festgehalten in [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md) (*„Warum ist das eigentlich kostenlos?“*).
+
+---
+
 ## 25.12.2026 – Erster Check der Pinnwand nach dem Livegang (Dänemark, Frankreich, USA?)
 
 **Ausgangslage / Gefühl:**

@@ -19,6 +19,24 @@
 
 > **Backlog & Roadmap-Referenz:** Die zugehörigen Go-Live-Bedingungen (Gates) und technischen Details stehen in [`docs/sugarpush-roadmap.md`](./sugarpush-roadmap.md) (eingearbeitet aus der [To-Do-Liste (Google Doc)](https://docs.google.com/document/d/1GChpdixvSAYd9ucLT-07XLqvfUPKLZDDveQHK2a3Lp8/edit)) sowie im Repo unter [`docs/backlog.md`](./backlog.md), [`docs/sugarpush-vision.md`](./sugarpush-vision.md) und [`docs/video-skripte.md`](./video-skripte.md).
 
+---
+
+## Warum ist das eigentlich kostenlos? *(Rolfs persönliche Sicht & Story, 28.12.2026)*
+
+Wenn man Sugar Push selbstbewusst zeigt, kommt völlig zu Recht schnell die Frage: *„Wo ist der Haken – warum ist das kostenlos?“* Die ehrliche Antwort ist schlicht, menschlich und ohne Pathos:
+
+* **Ein echtes Hobby- & Lernprojekt aus Begeisterung:** Gebaut von jemandem, der vom Thema West Coast Swing begeistert ist — nicht nur vom Tanzen selbst, sondern von **allen Facetten rundherum** *(genau daher kommt der holistische Blick)*.
+* **Aus eigenem Bedarf geboren (All-in-One-Werkzeug):** Sugar Push schließt ganz konkrete Lücken aus dem eigenen Alltag als **Tänzer, Tanzlehrer, Partyorganisator und Planer** — früher bedeutete das ständiges händisches Zusammensuchen aus unzähligen Quellen: *Wo laufen Partys? Was überschneidet sich? Wann lässt sich sinnvoll eine eigene Party planen?*
+* **Neugier & Faszination an der Szene:** Die Freude daran zu sehen, **wie weit West Coast Swing inzwischen verbreitet ist** — und genauso spannend: *Wo gibt es auf der Karte noch weiße Flecken, an denen (noch) nicht getanzt wird?*
+* **Laufender Betrieb fast zum Nulltarif (Free Tier):** Die gesamte Infrastruktur (Cloudflare Pages, D1, R2, Resend) ist bewusst so gebaut, dass sie im **kostenlosen Free Tier** läuft. Laufend bezahlt wird im Grunde nur die **Domain**.
+* **Ehrliche Randnotiz zur Entstehung *(für Making-ofs, Tagebuch & 1:1-Gespräche)*:** In die intensive gemeinsame Entwicklungs- und Lernphase mit „Kumpel Antigravity“ sind natürlich dennoch spürbare KI-Kosten geflossen *(„einiges in die Google AI Slot Machine geworfen“ — grob ~300 €)*. Genau das war es aber als **Lernprojekt + eigenes Traum-Werkzeug** wert.
+
+**Kurzantwort zum direkten Verwenden (z. B. `/about/`, YouTube, Kommentare):**
+* **DE:** *„Ganz einfach: Sugar Push ist ein Hobby- und Lernprojekt aus eigener Begeisterung für West Coast Swing — entstanden aus dem ganz praktischen Wunsch eines Tänzers, Tanzlehrers und Partyorganisators nach einem ruhigen All-in-One-Werkzeug ohne ständiges Suchen in zehn Gruppen. Weil die Technik komplett im Free Tier läuft, fallen laufend praktisch nur die Domain-Kosten an — deshalb bleibt es kostenlos, werbefrei und ohne Account-Zwang.“*
+* **EN:** *“Simply put: Sugar Push is a passion and learning project built by a West Coast Swing dancer, teacher, and party organizer who wanted one calm all-in-one tool instead of piecing together dates from ten different groups. Because the whole stack runs on the free tier, the only recurring cost is basically the domain — so it stays free, ad-free, and open without an account.”*
+
+---
+
 ## Kurzer Pre-Flight-Check vor jedem Teilen
 
 * [ ] Ist die jeweilige Go-Live-Bedingung (Gate) erfüllt?

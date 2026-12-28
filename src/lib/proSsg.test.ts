@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { SUGARPUSH_BRAND_CONFIG } from '../brands/sugarpush/config.ts';
-import { buildProProfileJsonLd, buildProProfileStaticHtml } from './proSsg.ts';
+import {
+  buildProFallbackDescription,
+  buildProIndexJsonLd,
+  buildProIndexStaticHtml,
+  buildProProfileJsonLd,
+  buildProProfileStaticHtml,
+  countVisibleHtmlWords,
+  hasFullProName,
+  isProProfileIndexable,
+} from './proSsg.ts';
 import type { ProCuratedProfile, ProSummary } from './pros.ts';
 import type { WcsEvent } from './types.ts';
 
@@ -253,5 +262,90 @@ describe('proSsg', () => {
     expect(html).toContain('+ 5 more events');
     expect(html).toContain('<li><time datetime="2027-01-01">2027-01-01</time> – Event 0');
     expect(html).not.toContain('Event 25');
+  });
+
+  it('evaluates full name, word count, and automatic Pro indexability across EN/DE/FR/PL', () => {
+    expect(hasFullProName('Johannes')).toBe(false);
+    expect(hasFullProName('Joshua Schubert')).toBe(true);
+    expect(hasFullProName('A B')).toBe(false);
+    expect(countVisibleHtmlWords('<main><h1>Hi</h1><script>ignore me</script><p>one two &amp; three</p></main>')).toBe(4);
+
+    // First-name-only without bio -> noindex
+    const thinHtml = '<main><h1>Johannes</h1><p>One event only.</p></main>';
+    expect(
+      isProProfileIndexable({
+        pro: { ...SAMPLE_PRO, name: 'Johannes' },
+        locale: 'en',
+        staticHtml: thinHtml,
+      }),
+    ).toBe(false);
+
+    // Full name + >= 60 words without bio -> indexable on EN/DE
+    const richWords = Array.from({ length: 65 }, (_, i) => `word${i}`).join(' ');
+    expect(
+      isProProfileIndexable({
+        pro: { ...SAMPLE_PRO, name: 'Max Mustermann' },
+        locale: 'en',
+        staticHtml: `<main><p>${richWords}</p></main>`,
+      }),
+    ).toBe(true);
+
+    // FR/PL require a real translated bio regardless of word count
+    expect(
+      isProProfileIndexable({
+        pro: SAMPLE_PRO,
+        locale: 'fr',
+        curated: SAMPLE_CURATED,
+        staticHtml: `<main><p>${richWords}</p></main>`,
+      }),
+    ).toBe(false);
+    expect(
+      isProProfileIndexable({
+        pro: SAMPLE_PRO,
+        locale: 'fr',
+        curated: SAMPLE_CURATED,
+        translation: { bio: 'Biographie française traduite.' },
+        staticHtml: thinHtml,
+      }),
+    ).toBe(true);
+  });
+
+  it('uses singular fallback wording when a Pro has exactly 1 event', () => {
+    expect(buildProFallbackDescription({ name: 'Johannes', eventCount: 1 }, 'en')).toContain('(1 event)');
+    expect(buildProFallbackDescription({ name: 'Johannes', eventCount: 1 }, 'de')).toContain('(1 Termin)');
+    expect(buildProFallbackDescription({ name: 'Johannes', eventCount: 1 }, 'fr')).toContain('(1 événement)');
+    expect(buildProFallbackDescription({ name: 'Johannes', eventCount: 1 }, 'pl')).toContain('(1 wydarzenie)');
+  });
+
+  it('builds /pros/ hub static directory HTML and CollectionPage/ItemList JSON-LD', () => {
+    const pros = [
+      SAMPLE_PRO,
+      { ...SAMPLE_PRO, slug: 'attila-kobori', name: 'Attila Kobori', eventCount: 4 },
+    ];
+    const html = buildProIndexStaticHtml({
+      pros,
+      locale: 'fr',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/fr/pros/',
+      curatedProfiles: { 'joshua-schubert': SAMPLE_CURATED },
+    });
+
+    expect(html.indexOf('Attila Kobori')).toBeLessThan(html.indexOf('Joshua Schubert'));
+    expect(html).toContain('href="/fr/pros/attila-kobori/"');
+    expect(html).toContain('href="/fr/pros/joshua-schubert/"');
+    expect(html).toContain('Freiburg, Deutschland');
+
+    const jsonLd = buildProIndexJsonLd({
+      pros,
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/pros/',
+      curatedProfiles: {},
+    });
+    expect(jsonLd).not.toContain('sameAs');
+    expect(jsonLd).not.toContain('wcs-hannover.de');
+    const parsed = JSON.parse(jsonLd) as { '@graph': Array<Record<string, unknown>> };
+    expect(parsed['@graph'].some((n) => n['@type'] === 'CollectionPage')).toBe(true);
+    expect(parsed['@graph'].some((n) => n['@type'] === 'BreadcrumbList')).toBe(true);
   });
 });

@@ -48,6 +48,50 @@ function getAttr(html, re) {
   return m ? m[1] : '';
 }
 
+function countVisibleWords(html) {
+  const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  const body = bodyMatch ? bodyMatch[1] : html;
+  const cleaned = body
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return cleaned ? cleaned.split(' ').length : 0;
+}
+
+function getThinContentRule(rel) {
+  const p = rel.replace(/index\.html$/, '');
+  if (p === '' || p === 'de/' || p === 'en/' || p === 'fr/' || p === 'pl/') {
+    return { type: 'home', minWords: 250, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?(?:wsdc|events|evenements|wydarzenia)\/$/.test(p)) {
+    return { type: 'hub-events', minWords: 250, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?pros\/$/.test(p)) {
+    return { type: 'pros-index', minWords: 120, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?pros\/[^/]+\/$/.test(p)) {
+    return { type: 'pro-detail', minWords: 60, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?events\/\d{4}-/.test(p)) {
+    return { type: 'event-dated', minWords: 80, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?events\/(?:kurs|laufend)-/.test(p)) {
+    return { type: 'event-recurring', minWords: 80, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?events\/[^/]+\/$/.test(p)) {
+    return { type: 'city-landing', minWords: 120, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?wsdc\/[^/]+\/$/.test(p)) {
+    return { type: 'wsdc-country-landing', minWords: 120, hard: true };
+  }
+  // Single interactive tool/info SPA shells: warn until Punkt 3 static intros are added
+  return { type: 'tool-or-info', minWords: 60, hard: false };
+}
+
 function walkFiles(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
@@ -205,6 +249,27 @@ for (const file of htmlFiles) {
   if (!twImg) addError('twitter', `Missing twitter:image: ${rel}`);
   if (ogImg && twImg && ogImg !== twImg) {
     addError('twitter', `og:image !== twitter:image on ${rel} (${ogImg} vs ${twImg})`);
+  }
+
+  // Thin-content gate for every page present in sitemap.xml (indexable & not cross-domain canonical)
+  const pageUrl = `${origin}/${rel.replace(/index\.html$/, '')}`.replace(/\/+$/, '/');
+  if (sitemapEntries.has(pageUrl) && !isNoindex && !isCrossDomainCanonical) {
+    const rule = getThinContentRule(rel);
+    const words = countVisibleWords(html);
+    if (words < rule.minWords) {
+      const msg = `${rule.type} has ${words} visible words (min ${rule.minWords}): ${rel}`;
+      if (rule.hard) addError('thin-content', msg);
+      else addWarning('thin-content', msg);
+    }
+    if (isSugarPush && rule.type === 'pros-index') {
+      const proLinkCount = (html.match(/<a\b[^>]*href="(?:\/(?:de|fr|pl))?\/pros\/[^"/]+\/"/gi) || []).length;
+      if (proLinkCount < 10) {
+        addError('pro-ssg', `/pros/ hub has only ${proLinkCount} static Pro profile links (min 10): ${rel}`);
+      }
+      if (!/"@type"\s*:\s*"CollectionPage"/.test(html) || !/"@type"\s*:\s*"ItemList"/.test(html)) {
+        addError('jsonld', `/pros/ hub missing CollectionPage/ItemList JSON-LD: ${rel}`);
+      }
+    }
   }
 
   // Sugar Push Pro profile pages: ensure rich static HTML snapshot + valid Person/BreadcrumbList JSON-LD

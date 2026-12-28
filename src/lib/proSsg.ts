@@ -420,3 +420,249 @@ export function buildProProfileJsonLd(params: ProSsgRenderParams): string {
 
   return JSON.stringify(graph).replace(/</g, '\\u003c');
 }
+
+export const PRO_INDEXABLE_MIN_WORDS = 60;
+
+/**
+ * Counts visible words in an HTML snippet after stripping script/style/comments/tags.
+ */
+export function countVisibleHtmlWords(html: string): number {
+  const withoutNoise = String(html || '')
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return withoutNoise ? withoutNoise.split(' ').length : 0;
+}
+
+/**
+ * Returns true when a Pro display name appears to include both first and last name
+ * (filtering out raw first-name-only entries like "Johannes", "Klara", "Tobias").
+ */
+export function hasFullProName(name: string): boolean {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter((p) => p.length >= 2);
+  return parts.length >= 2;
+}
+
+export interface ProIndexabilityInput {
+  pro: ProSummary;
+  locale: ProSsgLocale;
+  curated?: ProCuratedProfile;
+  translation?: ProProfileTranslationEntry;
+  staticHtml: string;
+}
+
+/**
+ * Single source of truth for whether a Pro profile page is indexable (`index, follow`
+ * + included in `sitemap.xml`) or held back as `noindex, follow` until richer content exists:
+ * - EN / DE: curated bio in that locale OR (full name AND >= 60 static words)
+ * - FR / PL: requires a real translated bio in `pro-profiles-translations-{fr,pl}.json`
+ */
+export function isProProfileIndexable(input: ProIndexabilityInput): boolean {
+  const { pro, locale, curated, translation, staticHtml } = input;
+  if (locale === 'fr' || locale === 'pl') {
+    return Boolean(String(translation?.bio || '').trim());
+  }
+  const hasCuratedBio =
+    locale === 'de'
+      ? Boolean(String(curated?.bioDe || '').trim())
+      : Boolean(String(curated?.bioEn || '').trim());
+  if (hasCuratedBio) return true;
+  if (!hasFullProName(pro.name)) return false;
+  return countVisibleHtmlWords(staticHtml) >= PRO_INDEXABLE_MIN_WORDS;
+}
+
+export function buildProFallbackDescription(
+  pro: Pick<ProSummary, 'name' | 'eventCount'>,
+  locale: ProSsgLocale,
+  curated?: ProCuratedProfile,
+  translation?: ProProfileTranslationEntry,
+): string {
+  const n = pro.eventCount;
+  if (locale === 'en') {
+    const label = n === 1 ? '1 event' : `${n} events`;
+    return (
+      curated?.taglineEn ||
+      curated?.bioEn?.slice(0, 155) ||
+      `Upcoming West Coast Swing workshops, intensives & festivals with ${pro.name} (${label}).`
+    );
+  }
+  if (locale === 'de') {
+    const label = n === 1 ? '1 Termin' : `${n} Termine`;
+    return (
+      curated?.taglineDe ||
+      curated?.bioDe?.slice(0, 155) ||
+      `Kommende West-Coast-Swing-Workshops, Intensives & Festivals mit ${pro.name} (${label}).`
+    );
+  }
+  if (locale === 'fr') {
+    const label = n === 1 ? '1 événement' : `${n} événements`;
+    return (
+      translation?.tagline ||
+      translation?.bio?.slice(0, 155) ||
+      `Prochains workshops, intensives & festivals West Coast Swing avec ${pro.name} (${label}).`
+    );
+  }
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  const plUnit =
+    n === 1
+      ? 'wydarzenie'
+      : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+        ? 'wydarzenia'
+        : 'wydarzeń';
+  return (
+    translation?.tagline ||
+    translation?.bio?.slice(0, 155) ||
+    `Nadchodzące warsztaty, intensives i festiwale West Coast Swing z ${pro.name} (${n} ${plUnit}).`
+  );
+}
+
+const PRO_INDEX_COPY: Record<
+  ProSsgLocale,
+  {
+    title: string;
+    intro: string;
+    listHeading: string;
+    backLabel: string;
+    homePath: string;
+    prosPath: string;
+    eventsLabel: (n: number) => string;
+    homeBreadcrumb: string;
+    prosBreadcrumb: string;
+  }
+> = {
+  de: {
+    title: 'Pro- & Trainer-Radar',
+    intro:
+      'Entdecke kuratierte West-Coast-Swing-Pros, ihre Unterrichtsschwerpunkte, Teaching-Partner und alle kommenden Workshops, Intensives und WSDC-Festivals in Europa und weltweit.',
+    listHeading: 'Alle Pros & Trainer:innen (A–Z)',
+    backLabel: 'Startseite',
+    homePath: '/de/',
+    prosPath: '/de/pros/',
+    eventsLabel: (n) => (n === 1 ? '1 Termin' : `${n} Termine`),
+    homeBreadcrumb: 'Startseite',
+    prosBreadcrumb: 'Pros',
+  },
+  en: {
+    title: 'Pro & Teacher Radar',
+    intro:
+      'Discover curated West Coast Swing pros, their teaching focus, teaching partners, and upcoming workshops, intensives, and WSDC festivals across Europe and worldwide.',
+    listHeading: 'All Pros & Teachers (A–Z)',
+    backLabel: 'Home',
+    homePath: '/',
+    prosPath: '/pros/',
+    eventsLabel: (n) => (n === 1 ? '1 event' : `${n} events`),
+    homeBreadcrumb: 'Home',
+    prosBreadcrumb: 'Pros',
+  },
+  fr: {
+    title: 'Radar Pros & Enseignants',
+    intro:
+      'Découvrez les profils West Coast Swing sélectionnés, leurs spécialités, partenaires d’enseignement et les prochains workshops, intensives et festivals WSDC en Europe et dans le monde.',
+    listHeading: 'Profils Pros en français (A–Z)',
+    backLabel: 'Accueil',
+    homePath: '/fr/',
+    prosPath: '/fr/pros/',
+    eventsLabel: (n) => (n === 1 ? '1 événement' : `${n} événements`),
+    homeBreadcrumb: 'Accueil',
+    prosBreadcrumb: 'Pros',
+  },
+  pl: {
+    title: 'Radar Pros i Instruktorów',
+    intro:
+      'Odkryj kuratorowane profile West Coast Swing, ich specjalizacje, partnerów nauczania oraz nadchodzące warsztaty, intensives i festiwale WSDC w Europie i na świecie.',
+    listHeading: 'Profile Pros po polsku (A–Z)',
+    backLabel: 'Strona główna',
+    homePath: '/pl/',
+    prosPath: '/pl/pros/',
+    eventsLabel: (n) => {
+      if (n === 1) return '1 wydarzenie';
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} wydarzenia`;
+      return `${n} wydarzeń`;
+    },
+    homeBreadcrumb: 'Strona główna',
+    prosBreadcrumb: 'Pros',
+  },
+};
+
+export interface ProIndexSsgParams {
+  pros: ProSummary[];
+  locale: ProSsgLocale;
+  brand: BrandConfig;
+  canonicalUrl: string;
+  curatedProfiles: Record<string, ProCuratedProfile>;
+}
+
+/**
+ * Generates a crawlable static HTML directory for `/pros/` hubs across EN/DE/FR/PL.
+ * Preact seamlessly replaces `#app` on load with the interactive search & filter view.
+ */
+export function buildProIndexStaticHtml(params: ProIndexSsgParams): string {
+  const { pros, locale, curatedProfiles } = params;
+  const copy = PRO_INDEX_COPY[locale];
+  const sorted = [...pros].sort((a, b) => a.name.localeCompare(b.name, locale));
+  const items = sorted
+    .map((pro) => {
+      const homeBase = String(curatedProfiles[pro.slug]?.homeBase || '').trim();
+      const meta: string[] = [];
+      if (homeBase) meta.push(homeBase);
+      if (pro.eventCount > 0) meta.push(copy.eventsLabel(pro.eventCount));
+      const suffix = meta.length > 0 ? ` (${escapeHtml(meta.join(' · '))})` : '';
+      return `<li><a href="${escapeHtml(getProRadarLocalPath(pro.slug, locale))}">${escapeHtml(pro.name)}</a>${suffix}</li>`;
+    })
+    .join('');
+
+  return `<main><header><h1>${escapeHtml(copy.title)}</h1><p>${escapeHtml(copy.intro)}</p></header><section><h2>${escapeHtml(copy.listHeading)}</h2><ul>${items}</ul></section><nav aria-label="${escapeHtml(copy.homeBreadcrumb)}"><p><a href="${escapeHtml(copy.homePath)}">${escapeHtml(copy.backLabel)}</a></p></nav></main>`;
+}
+
+/**
+ * Builds valid Schema.org JSON-LD (`CollectionPage` + `ItemList` + `BreadcrumbList`)
+ * for `/pros/` hub pages.
+ */
+export function buildProIndexJsonLd(params: ProIndexSsgParams): string {
+  const { pros, locale, brand, canonicalUrl } = params;
+  const copy = PRO_INDEX_COPY[locale];
+  const baseOrigin = brand.canonicalUrl.replace(/\/+$/, '');
+  const sorted = [...pros].sort((a, b) => a.name.localeCompare(b.name, locale));
+
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${canonicalUrl}#collection`,
+        name: copy.title,
+        description: copy.intro,
+        url: canonicalUrl,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: sorted.length,
+          itemListElement: sorted.slice(0, 100).map((pro, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: pro.name,
+            url: `${baseOrigin}${getProRadarLocalPath(pro.slug, locale)}`,
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: copy.homeBreadcrumb, item: `${baseOrigin}${copy.homePath}` },
+          { '@type': 'ListItem', position: 2, name: copy.prosBreadcrumb, item: canonicalUrl },
+        ],
+      },
+    ],
+  };
+
+  return JSON.stringify(graph).replace(/</g, '\\u003c');
+}

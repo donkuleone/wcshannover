@@ -31,8 +31,12 @@ import {
   type ProSummary,
 } from './src/lib/pros.ts';
 import {
+  buildProFallbackDescription,
+  buildProIndexJsonLd,
+  buildProIndexStaticHtml,
   buildProProfileJsonLd,
   buildProProfileStaticHtml,
+  isProProfileIndexable,
   type ProProfileTranslationEntry,
   type ProSsgLocale,
 } from './src/lib/proSsg.ts';
@@ -1446,25 +1450,79 @@ function generateEventDetailPages(): Plugin {
               // Optional curated profiles JSON
             }
           }
+          const readProTr = (lang: 'fr' | 'pl'): Record<string, ProProfileTranslationEntry> => {
+            const p = path.resolve(process.cwd(), `public/data/pro-profiles-translations-${lang}.json`);
+            if (!fs.existsSync(p)) return {};
+            try {
+              const parsed = JSON.parse(fs.readFileSync(p, 'utf8')) as {
+                translations?: Record<string, ProProfileTranslationEntry>;
+              };
+              return parsed?.translations && typeof parsed.translations === 'object'
+                ? parsed.translations
+                : {};
+            } catch {
+              return {};
+            }
+          };
+          const frTrMap = readProTr('fr');
+          const plTrMap = readProTr('pl');
+          const proBackLinks: Record<ProSsgLocale, { label: string; href: string }> = {
+            en: { label: '← Back to all pros', href: '/pros/' },
+            de: { label: '← Zurück zu allen Pros', href: '/de/pros/' },
+            fr: { label: '← Retour à tous les Pros', href: '/fr/pros/' },
+            pl: { label: '← Powrót do wszystkich Pros', href: '/pl/pros/' },
+          };
           const pros = mergeCuratedPros(aggregatePros(payload.events, { todayIso }), curatedProfiles);
           for (const pro of pros) {
-            const deHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'de')}`;
-            const enHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'en')}`;
-            const frHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'fr')}`;
-            const plHref = `${baseOrigin}${getProRadarLocalPath(pro.slug, 'pl')}`;
+            const curated = curatedProfiles[pro.slug];
+            const indexableLocales: ProSsgLocale[] = [];
+            for (const loc of ['en', 'de', 'fr', 'pl'] as const) {
+              const tr = loc === 'fr' ? frTrMap[pro.slug] : loc === 'pl' ? plTrMap[pro.slug] : undefined;
+              const desc = buildProFallbackDescription(pro, loc, curated, tr);
+              const canonicalUrl = `${baseOrigin}${getProRadarLocalPath(pro.slug, loc)}`;
+              const staticHtml = buildProProfileStaticHtml({
+                pro,
+                locale: loc,
+                brand: ACTIVE_BRAND,
+                canonicalUrl,
+                description: desc,
+                curated,
+                translation: tr,
+                backLabel: proBackLinks[loc].label,
+                backHref: proBackLinks[loc].href,
+              });
+              if (
+                isProProfileIndexable({
+                  pro,
+                  locale: loc,
+                  curated,
+                  translation: tr,
+                  staticHtml,
+                })
+              ) {
+                indexableLocales.push(loc);
+              }
+            }
+            if (indexableLocales.length === 0) continue;
+            const defaultLoc = indexableLocales.includes('en') ? 'en' : indexableLocales[0];
             const alternates = [
-              { hreflang: 'de', href: deHref },
-              { hreflang: 'en', href: enHref },
-              { hreflang: 'fr', href: frHref },
-              { hreflang: 'pl', href: plHref },
-              { hreflang: 'x-default', href: enHref },
+              ...indexableLocales.map((loc) => ({
+                hreflang: loc,
+                href: `${baseOrigin}${getProRadarLocalPath(pro.slug, loc)}`,
+              })),
+              {
+                hreflang: 'x-default',
+                href: `${baseOrigin}${getProRadarLocalPath(pro.slug, defaultLoc)}`,
+              },
             ];
-            proSitemapEntries.push(
-              { loc: enHref, changefreq: 'weekly', priority: '0.7', alternates },
-              { loc: deHref, changefreq: 'weekly', priority: '0.7', alternates },
-              { loc: frHref, changefreq: 'weekly', priority: '0.7', alternates },
-              { loc: plHref, changefreq: 'weekly', priority: '0.7', alternates },
-            );
+            for (const loc of indexableLocales) {
+              proSitemapEntries.push({
+                loc: `${baseOrigin}${getProRadarLocalPath(pro.slug, loc)}`,
+                changefreq: 'weekly',
+                priority: '0.7',
+                alternates,
+              });
+            }
           }
         }
         if (isSugarPush) {
@@ -2207,225 +2265,209 @@ function generateProProfilePages(): Plugin {
       const enTemplate = fs.readFileSync(enTemplatePath, 'utf8');
       const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/+$/, '');
 
-      const renderProPage = (
-        template: string,
-        htmlLang: ProSsgLocale,
-        ogLocale: string,
-        pro: ProSummary,
-        curated: ProCuratedProfile | undefined,
-        translation: ProProfileTranslationEntry | undefined,
-        title: string,
-        description: string,
-        canonicalUrl: string,
-        deUrl: string,
-        enUrl: string,
-        frUrl: string,
-        plUrl: string,
-        backLabel: string,
-        backHref: string,
-      ): string => {
-        const titleEsc = escapeHtml(title);
-        const descEsc = escapeHtml(description);
-        const nameEsc = escapeHtml(pro.name);
-        const hreflangBlock = [
-          `<link rel="alternate" hreflang="de" href="${deUrl}" />`,
-          `<link rel="alternate" hreflang="en" href="${enUrl}" />`,
-          `<link rel="alternate" hreflang="fr" href="${frUrl}" />`,
-          `<link rel="alternate" hreflang="pl" href="${plUrl}" />`,
-          `<link rel="alternate" hreflang="x-default" href="${enUrl}" />`,
-        ].join('\n  ');
-        const ssgParams = {
-          pro,
-          locale: htmlLang,
-          brand: ACTIVE_BRAND,
-          canonicalUrl,
-          description,
-          curated,
-          translation,
-          backLabel,
-          backHref,
-          resolveEventPath: (ev: ProSummary['upcomingEvents'][number]) =>
-            resolveVerifiedEventPath(ev, htmlLang),
-        };
-        const staticHtml = buildProProfileStaticHtml(ssgParams);
-        const jsonLd = buildProProfileJsonLd(ssgParams);
-        const jsonLdTag = `  <script type="application/ld+json">${jsonLd}</script>\n</head>`;
-        return template
-          .replace(/<html\s+lang="[^"]*"/i, `<html lang="${htmlLang}"`)
-          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${titleEsc}</title>`)
-          .replace(
-            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-            `<meta name="description" content="${descEsc}" />`,
-          )
-          .replace(
-            /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-            `<link rel="canonical" href="${canonicalUrl}" />`,
-          )
-          .replace(
-            /(?:[ \t]*<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>\r?\n?)+/i,
-            `  ${hreflangBlock}\n`,
-          )
-          .replace(
-            /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/?>/i,
-            `<meta property="og:locale" content="${ogLocale}" />`,
-          )
-          .replace(
-            /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-            `<meta property="og:title" content="${titleEsc}" />`,
-          )
-          .replace(
-            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-            `<meta property="og:description" content="${descEsc}" />`,
-          )
-          .replace(
-            /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
-            `<meta property="og:url" content="${canonicalUrl}" />`,
-          )
-          .replace(
-            /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
-            `<meta property="og:image:alt" content="${nameEsc}" />`,
-          )
-          .replace(
-            /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
-            `<meta name="twitter:title" content="${titleEsc}" />`,
-          )
-          .replace(
-            /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
-            `<meta name="twitter:description" content="${descEsc}" />`,
-          )
-          .replace(/<\/head>/i, jsonLdTag)
-          .replace(/<div id="app">[\s\S]*?<\/div>/i, `<div id="app">${staticHtml}</div>`);
+      const proLocaleMeta: Record<
+        ProSsgLocale,
+        {
+          template: string;
+          ogLocale: string;
+          titleSuffix: string;
+          backLabel: string;
+          backHref: string;
+          hubFile: string;
+        }
+      > = {
+        en: {
+          template: enTemplate,
+          ogLocale: 'en_US',
+          titleSuffix: 'West Coast Swing Workshops & Festivals | Sugar Push',
+          backLabel: '← Back to all pros',
+          backHref: '/pros/',
+          hubFile: path.join(OUT_DIR, 'pros', 'index.html'),
+        },
+        de: {
+          template: deTemplate,
+          ogLocale: 'de_DE',
+          titleSuffix: 'West Coast Swing Workshops & Festivals | Sugar Push',
+          backLabel: '← Zurück zu allen Pros',
+          backHref: '/de/pros/',
+          hubFile: path.join(OUT_DIR, 'de', 'pros', 'index.html'),
+        },
+        fr: {
+          template: enTemplate,
+          ogLocale: 'fr_FR',
+          titleSuffix: 'Workshops & Festivals West Coast Swing | Sugar Push',
+          backLabel: '← Retour à tous les Pros',
+          backHref: '/fr/pros/',
+          hubFile: path.join(OUT_DIR, 'fr', 'pros', 'index.html'),
+        },
+        pl: {
+          template: enTemplate,
+          ogLocale: 'pl_PL',
+          titleSuffix: 'Warsztaty i festiwale West Coast Swing | Sugar Push',
+          backLabel: '← Powrót do wszystkich Pros',
+          backHref: '/pl/pros/',
+          hubFile: path.join(OUT_DIR, 'pl', 'pros', 'index.html'),
+        },
       };
+
+      const indexableProsByLocale: Record<ProSsgLocale, ProSummary[]> = {
+        en: [],
+        de: [],
+        fr: [],
+        pl: [],
+      };
+      let totalNoindexPages = 0;
 
       for (const pro of pros) {
         const curated = curatedProfiles[pro.slug];
-        const frTr = frTranslations[pro.slug];
-        const plTr = plTranslations[pro.slug];
-        const enRel = getProRadarLocalPath(pro.slug, 'en');
-        const deRel = getProRadarLocalPath(pro.slug, 'de');
-        const frRel = getProRadarLocalPath(pro.slug, 'fr');
-        const plRel = getProRadarLocalPath(pro.slug, 'pl');
-        const enUrl = `${baseOrigin}${enRel}`;
-        const deUrl = `${baseOrigin}${deRel}`;
-        const frUrl = `${baseOrigin}${frRel}`;
-        const plUrl = `${baseOrigin}${plRel}`;
-
-        const enDesc =
-          curated?.taglineEn ||
-          curated?.bioEn?.slice(0, 155) ||
-          `Upcoming West Coast Swing workshops, intensives & festivals with ${pro.name} (${pro.eventCount} events).`;
-        const deDesc =
-          curated?.taglineDe ||
-          curated?.bioDe?.slice(0, 155) ||
-          `Kommende West-Coast-Swing-Workshops, Intensives & Festivals mit ${pro.name} (${pro.eventCount} Termine).`;
-        const frDesc =
-          frTr?.tagline ||
-          frTr?.bio?.slice(0, 155) ||
-          `Prochains workshops, intensives & festivals West Coast Swing avec ${pro.name} (${pro.eventCount} événements).`;
-        const plDesc =
-          plTr?.tagline ||
-          plTr?.bio?.slice(0, 155) ||
-          `Nadchodzące warsztaty, intensives i festiwale West Coast Swing z ${pro.name} (${pro.eventCount} wydarzeń).`;
-
-        const enDir = path.join(OUT_DIR, enRel.replace(/^\/+/, ''));
-        fs.mkdirSync(enDir, { recursive: true });
-        fs.writeFileSync(
-          path.join(enDir, 'index.html'),
-          renderProPage(
-            enTemplate,
-            'en',
-            'en_US',
+        const evaluated = (['en', 'de', 'fr', 'pl'] as const).map((loc) => {
+          const meta = proLocaleMeta[loc];
+          const translation =
+            loc === 'fr' ? frTranslations[pro.slug] : loc === 'pl' ? plTranslations[pro.slug] : undefined;
+          const rel = getProRadarLocalPath(pro.slug, loc);
+          const canonicalUrl = `${baseOrigin}${rel}`;
+          const description = buildProFallbackDescription(pro, loc, curated, translation);
+          const ssgParams = {
             pro,
+            locale: loc,
+            brand: ACTIVE_BRAND,
+            canonicalUrl,
+            description,
             curated,
-            undefined,
-            `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
-            enDesc,
-            enUrl,
-            deUrl,
-            enUrl,
-            frUrl,
-            plUrl,
-            '← Back to all pros',
-            '/pros/',
-          ),
-          'utf8',
-        );
-
-        const deDir = path.join(OUT_DIR, deRel.replace(/^\/+/, ''));
-        fs.mkdirSync(deDir, { recursive: true });
-        fs.writeFileSync(
-          path.join(deDir, 'index.html'),
-          renderProPage(
-            deTemplate,
-            'de',
-            'de_DE',
+            translation,
+            backLabel: meta.backLabel,
+            backHref: meta.backHref,
+            resolveEventPath: (ev: ProSummary['upcomingEvents'][number]) =>
+              resolveVerifiedEventPath(ev, loc),
+          };
+          const staticHtml = buildProProfileStaticHtml(ssgParams);
+          const jsonLd = buildProProfileJsonLd(ssgParams);
+          const indexable = isProProfileIndexable({
             pro,
+            locale: loc,
             curated,
-            undefined,
-            `${pro.name} – West Coast Swing Workshops & Festivals | Sugar Push`,
-            deDesc,
-            deUrl,
-            deUrl,
-            enUrl,
-            frUrl,
-            plUrl,
-            '← Zurück zu allen Pros',
-            '/de/pros/',
-          ),
-          'utf8',
-        );
+            translation,
+            staticHtml,
+          });
+          return {
+            loc,
+            meta,
+            rel,
+            canonicalUrl,
+            title: `${pro.name} – ${meta.titleSuffix}`,
+            description,
+            staticHtml,
+            jsonLd,
+            indexable,
+          };
+        });
 
-        const frDir = path.join(OUT_DIR, frRel.replace(/^\/+/, ''));
-        fs.mkdirSync(frDir, { recursive: true });
-        fs.writeFileSync(
-          path.join(frDir, 'index.html'),
-          renderProPage(
-            enTemplate,
-            'fr',
-            'fr_FR',
-            pro,
-            curated,
-            frTr,
-            `${pro.name} – Workshops & Festivals West Coast Swing | Sugar Push`,
-            frDesc,
-            frUrl,
-            deUrl,
-            enUrl,
-            frUrl,
-            plUrl,
-            '← Retour à tous les Pros',
-            '/fr/pros/',
-          ),
-          'utf8',
-        );
+        const indexableEntries = evaluated.filter((e) => e.indexable);
+        const defaultEntry = indexableEntries.find((e) => e.loc === 'en') ?? indexableEntries[0];
+        const hreflangBlock = indexableEntries.length
+          ? [
+              ...indexableEntries.map(
+                (e) => `<link rel="alternate" hreflang="${e.loc}" href="${e.canonicalUrl}" />`,
+              ),
+              `<link rel="alternate" hreflang="x-default" href="${defaultEntry.canonicalUrl}" />`,
+            ].join('\n  ')
+          : '';
 
-        const plDir = path.join(OUT_DIR, plRel.replace(/^\/+/, ''));
-        fs.mkdirSync(plDir, { recursive: true });
-        fs.writeFileSync(
-          path.join(plDir, 'index.html'),
-          renderProPage(
-            enTemplate,
-            'pl',
-            'pl_PL',
-            pro,
-            curated,
-            plTr,
-            `${pro.name} – Warsztaty i festiwale West Coast Swing | Sugar Push`,
-            plDesc,
-            plUrl,
-            deUrl,
-            enUrl,
-            frUrl,
-            plUrl,
-            '← Powrót do wszystkich Pros',
-            '/pl/pros/',
-          ),
-          'utf8',
-        );
+        for (const entry of evaluated) {
+          if (entry.indexable) {
+            indexableProsByLocale[entry.loc].push(pro);
+          } else {
+            totalNoindexPages++;
+          }
+          const titleEsc = escapeHtml(entry.title);
+          const descEsc = escapeHtml(entry.description);
+          const nameEsc = escapeHtml(pro.name);
+          const robotsContent = entry.indexable ? 'index, follow' : 'noindex, follow';
+          const jsonLdTag = `  <script type="application/ld+json">${entry.jsonLd}</script>\n</head>`;
+          const html = entry.meta.template
+            .replace(/<html\s+lang="[^"]*"/i, `<html lang="${entry.loc}"`)
+            .replace(/<title>[\s\S]*?<\/title>/i, `<title>${titleEsc}</title>`)
+            .replace(
+              /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+              `<meta name="description" content="${descEsc}" />`,
+            )
+            .replace(
+              /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+              `<meta name="robots" content="${robotsContent}" />`,
+            )
+            .replace(
+              /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+              `<link rel="canonical" href="${entry.canonicalUrl}" />`,
+            )
+            .replace(
+              /(?:[ \t]*<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>\r?\n?)+/i,
+              entry.indexable ? `  ${hreflangBlock}\n` : '',
+            )
+            .replace(
+              /<meta\s+property="og:locale"\s+content="[^"]*"\s*\/?>/i,
+              `<meta property="og:locale" content="${entry.meta.ogLocale}" />`,
+            )
+            .replace(
+              /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+              `<meta property="og:title" content="${titleEsc}" />`,
+            )
+            .replace(
+              /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+              `<meta property="og:description" content="${descEsc}" />`,
+            )
+            .replace(
+              /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+              `<meta property="og:url" content="${entry.canonicalUrl}" />`,
+            )
+            .replace(
+              /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
+              `<meta property="og:image:alt" content="${nameEsc}" />`,
+            )
+            .replace(
+              /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+              `<meta name="twitter:title" content="${titleEsc}" />`,
+            )
+            .replace(
+              /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+              `<meta name="twitter:description" content="${descEsc}" />`,
+            )
+            .replace(/<\/head>/i, jsonLdTag)
+            .replace(/<div id="app">[\s\S]*?<\/div>/i, `<div id="app">${entry.staticHtml}</div>`);
+
+          const targetDir = path.join(OUT_DIR, entry.rel.replace(/^\/+/, ''));
+          fs.mkdirSync(targetDir, { recursive: true });
+          fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf8');
+        }
       }
 
+      // Enrich all 4 /pros/ hub pages (EN/DE/FR/PL) with static directory + ItemList JSON-LD
+      for (const loc of ['en', 'de', 'fr', 'pl'] as const) {
+        const hubFile = proLocaleMeta[loc].hubFile;
+        if (!fs.existsSync(hubFile)) continue;
+        const hubCanonical = `${baseOrigin}${getProRadarLocalPath(undefined, loc)}`;
+        const hubParams = {
+          pros: indexableProsByLocale[loc],
+          locale: loc,
+          brand: ACTIVE_BRAND,
+          canonicalUrl: hubCanonical,
+          curatedProfiles,
+        };
+        const hubHtml = buildProIndexStaticHtml(hubParams);
+        const hubJsonLd = buildProIndexJsonLd(hubParams);
+        const rawHub = fs.readFileSync(hubFile, 'utf8');
+        const nextHub = rawHub
+          .replace(/<\/head>/i, `  <script type="application/ld+json">${hubJsonLd}</script>\n</head>`)
+          .replace(/<div id="app">[\s\S]*?<\/div>/i, `<div id="app">${hubHtml}</div>`);
+        fs.writeFileSync(hubFile, nextHub, 'utf8');
+      }
+
+      const totalIndexed =
+        indexableProsByLocale.en.length +
+        indexableProsByLocale.de.length +
+        indexableProsByLocale.fr.length +
+        indexableProsByLocale.pl.length;
       console.log(
-        `✓ [${ACTIVE_BRAND.id}] Statische Pro-Profilseiten generiert (${pros.length} Pros × DE/EN/FR/PL = ${pros.length * 4} Seiten)`,
+        `✓ [${ACTIVE_BRAND.id}] Statische Pro-Profilseiten generiert (${pros.length} Pros: ${totalIndexed} index [en=${indexableProsByLocale.en.length}, de=${indexableProsByLocale.de.length}, fr=${indexableProsByLocale.fr.length}, pl=${indexableProsByLocale.pl.length}], ${totalNoindexPages} noindex) + 4 /pros/-Hub-Verzeichnisse`,
       );
     },
   };

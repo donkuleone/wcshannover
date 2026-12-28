@@ -112,6 +112,22 @@ async function checkHtmlPage(brand, url, expectedLang, options = {}) {
       }
     }
   }
+  if (typeof options.minWords === 'number' && options.minWords > 0) {
+    const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    const body = bodyMatch ? bodyMatch[1] : html;
+    const cleaned = body
+      .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&[a-z#0-9]+;/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const words = cleaned ? cleaned.split(' ').length : 0;
+    if (words < options.minWords) {
+      fail(brand, `Thin content on ${url}: ${words} visible words (min ${options.minWords})`);
+    }
+  }
 }
 
 async function checkSite({ brand, base, altHost, redirectChecks, corePages, samplePatterns }) {
@@ -187,20 +203,20 @@ await checkSite({
     { url: 'https://www.wcs-hannover.de/en', statuses: [301, 308], target: 'https://www.wcs-hannover.de/en/' },
   ],
   corePages: [
-    { path: '/', lang: 'de' },
-    { path: '/en/', lang: 'en' },
+    { path: '/', lang: 'de', options: { minWords: 250 } },
+    { path: '/en/', lang: 'en', options: { minWords: 250 } },
     { path: '/kalender/', lang: 'de' },
     { path: '/en/calendar/', lang: 'en' },
     { path: '/karte/', lang: 'de' },
     { path: '/en/map/', lang: 'en' },
-    { path: '/wsdc/', lang: 'de' },
-    { path: '/en/wsdc/', lang: 'en' },
+    { path: '/wsdc/', lang: 'de', options: { minWords: 250 } },
+    { path: '/en/wsdc/', lang: 'en', options: { minWords: 250 } },
     { path: '/bpm/', lang: 'de' },
     { path: '/en/bpm/', lang: 'en' },
   ],
   samplePatterns: [
-    { label: 'DE event', lang: 'de', regex: /<loc>(https:\/\/www\.wcs-hannover\.de\/events\/[^<]+)<\/loc>/ },
-    { label: 'EN event', lang: 'en', regex: /<loc>(https:\/\/www\.wcs-hannover\.de\/en\/events\/[^<]+)<\/loc>/ },
+    { label: 'DE event', lang: 'de', regex: /<loc>(https:\/\/www\.wcs-hannover\.de\/events\/[^<]+)<\/loc>/, options: { minWords: 80 } },
+    { label: 'EN event', lang: 'en', regex: /<loc>(https:\/\/www\.wcs-hannover\.de\/en\/events\/[^<]+)<\/loc>/, options: { minWords: 80 } },
   ],
 });
 
@@ -214,47 +230,49 @@ await checkSite({
     { url: 'https://sugarpush.dance/pl/o-projekcie', statuses: [301, 308], target: 'https://sugarpush.dance/pl/o-projekcie/' },
   ],
   corePages: [
-    { path: '/', lang: 'en', options: { forbidHomeSameAs: true } },
-    { path: '/de/', lang: 'de', options: { forbidHomeSameAs: true } },
-    { path: '/fr/', lang: 'fr' },
-    { path: '/pl/', lang: 'pl' },
+    { path: '/', lang: 'en', options: { forbidHomeSameAs: true, minWords: 250 } },
+    { path: '/de/', lang: 'de', options: { forbidHomeSameAs: true, minWords: 250 } },
+    { path: '/fr/', lang: 'fr', options: { minWords: 250 } },
+    { path: '/pl/', lang: 'pl', options: { minWords: 250 } },
     { path: '/fr/a-propos/', lang: 'fr' },
     { path: '/pl/o-projekcie/', lang: 'pl' },
     { path: '/fr/pour-les-organisateurs/', lang: 'fr' },
     { path: '/pl/dla-organizatorow/', lang: 'pl' },
-    { path: '/fr/pros/', lang: 'fr' },
-    { path: '/pl/pros/', lang: 'pl' },
-    { path: '/fr/evenements/', lang: 'fr' },
-    { path: '/pl/wydarzenia/', lang: 'pl' },
+    { path: '/pros/', lang: 'en', options: { minWords: 120 } },
+    { path: '/de/pros/', lang: 'de', options: { minWords: 120 } },
+    { path: '/fr/pros/', lang: 'fr', options: { minWords: 120 } },
+    { path: '/pl/pros/', lang: 'pl', options: { minWords: 120 } },
+    { path: '/fr/evenements/', lang: 'fr', options: { minWords: 250 } },
+    { path: '/pl/wydarzenia/', lang: 'pl', options: { minWords: 250 } },
   ],
   samplePatterns: [
-    { label: 'EN event', lang: 'en', regex: /<loc>(https:\/\/sugarpush\.dance\/events\/[^<]+)<\/loc>/ },
-    { label: 'DE event', lang: 'de', regex: /<loc>(https:\/\/sugarpush\.dance\/de\/events\/[^<]+)<\/loc>/ },
-    { label: 'FR event', lang: 'fr', regex: /<loc>(https:\/\/sugarpush\.dance\/fr\/events\/[^<]+)<\/loc>/ },
-    { label: 'PL event', lang: 'pl', regex: /<loc>(https:\/\/sugarpush\.dance\/pl\/events\/[^<]+)<\/loc>/ },
+    { label: 'EN event', lang: 'en', regex: /<loc>(https:\/\/sugarpush\.dance\/events\/[^<]+)<\/loc>/, options: { minWords: 80 } },
+    { label: 'DE event', lang: 'de', regex: /<loc>(https:\/\/sugarpush\.dance\/de\/events\/[^<]+)<\/loc>/, options: { minWords: 80 } },
+    { label: 'FR event', lang: 'fr', regex: /<loc>(https:\/\/sugarpush\.dance\/fr\/events\/[^<]+)<\/loc>/, options: { minWords: 80 } },
+    { label: 'PL event', lang: 'pl', regex: /<loc>(https:\/\/sugarpush\.dance\/pl\/events\/[^<]+)<\/loc>/, options: { minWords: 80 } },
     {
       label: 'EN pro',
       lang: 'en',
       regex: /<loc>(https:\/\/sugarpush\.dance\/pros\/[^/<]+\/)<\/loc>/,
-      options: { expectProSsg: true },
+      options: { expectProSsg: true, minWords: 60 },
     },
     {
       label: 'DE pro',
       lang: 'de',
       regex: /<loc>(https:\/\/sugarpush\.dance\/de\/pros\/[^/<]+\/)<\/loc>/,
-      options: { expectProSsg: true },
+      options: { expectProSsg: true, minWords: 60 },
     },
     {
       label: 'FR pro',
       lang: 'fr',
       regex: /<loc>(https:\/\/sugarpush\.dance\/fr\/pros\/[^/<]+\/)<\/loc>/,
-      options: { expectProSsg: true },
+      options: { expectProSsg: true, minWords: 60 },
     },
     {
       label: 'PL pro',
       lang: 'pl',
       regex: /<loc>(https:\/\/sugarpush\.dance\/pl\/pros\/[^/<]+\/)<\/loc>/,
-      options: { expectProSsg: true },
+      options: { expectProSsg: true, minWords: 60 },
     },
   ],
 });

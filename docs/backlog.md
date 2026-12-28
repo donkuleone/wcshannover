@@ -12,6 +12,15 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Content & Datenqualität
 
+* **WCS Hannover Hero-Redesign (`wcs-hannover.de`) – alle 4 Optionen & Umsetzung Option 1 *(umgesetzt am 28.12.2026)*:**
+  * **Ausgangslage:** Auf `wcs-hannover.de` nahmen 8 gleichwertige Hero-Buttons (*WhatsApp, Kalender, Facebook, Spotify, Shop, BPM-Zähler, Zufallssong, Zu den Terminen*) sowie das schwere Blätter-Karussell viel Platz weg. Gleichzeitig waren **Partys, Kurse, Workshops/Pro und nächstgelegene WSDC-Events** nicht gezielt auf einen Blick erreichbar.
+  * **Erfasste Optionen (alle dokumentiert):**
+    1. **Option 1 – „Next Up + Highlights“ *(✅ umgesetzt in `HannoverHeroSection`, [`src/components/HeroSection.tsx`](../src/components/HeroSection.tsx))*:** Ruhiges 2×2-Karten-Grid links (**Partys & Socials · Laufende Kurse · Workshops & Pro · WSDC weltweit**) + Ortsfilter-Pills (`Alle`, `Hannover`, Kern-Orte); rechts entschlackte **Regionale Highlights**-Box mit **3 Tabs** (*Partys | Workshops & Pro | WSDC*) und den Top-3-Terminen; darunter eine ruhige Utility-Zeile (*Kalender-Abo, WhatsApp-Community, BPM-Zähler, Zufallssong* | *Facebook, Spotify, Shop*).
+    2. **Option 2 – „Hannover Command Center“ *(Archiv-Idee, analog Sugar Push `A+B`)*:** Ohne Highlight-Box rechts – nur Logo, Ortsfilter-Pills und 4 große Live-Zahlen-Türen nebeneinander (`~380 px` Desktop / `~490 px` Mobil). Maximale Ruhe, aber ohne konkrete Event-Titel im Hero.
+    3. **Option 3 – „3-Säulen-Kompass“ *(Archiv-Idee)*:** Horizontale 3-Spalten-Bühne (*Nächste Party · Nächster Workshop / Pro · Nächstes WSDC-Event (DE)*) plus ein breites Kurs-Band darunter; oben nur *WhatsApp* & *Kalender-Abo*.
+    4. **Option 4 – „Ultra-Kompakt“ *(Archiv-Idee, zurückgestellt)*:** Schlankes Kopfband (`~220 px` Desktop) mit Klick-Pills und 1-Zeilen-Ticker, Liste sofort sichtbar. Für Erstbesucher:innen zu nüchtern.
+  * **Referenz:** `sugarpush.dance` bleibt unverändert (`SugarPushHeroAB`). Keine statischen Hannover-Entfernungen; alle Icons als markenfarbene Inline-SVGs (`currentColor`).
+
 * **Dopplung zwischen `highlight` („Besonderheit“) und `beschreibung` prüfen:**
   * Beispiel: *Hamburg Christmas Swing* — Inhalte aus der Besonderheit wiederholen sich teilweise in der Beschreibung.
   * Ziel: Bei Gelegenheit redaktionell schärfen (entweder klare Arbeitsteilung: `beschreibung` = Überblick/Infos, `highlight` = echtes Einzel-Highlight — oder Doppelung in Prompts/`prompts/sheet_rules.md` klarer abgrenzen).

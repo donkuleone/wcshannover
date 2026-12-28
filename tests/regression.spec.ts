@@ -146,93 +146,24 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible();
 
-    // Regionale Highlights: Überschrift verlinkt auf Detailseite (ohne ›-Pfeil),
-    // kein „Mehr Details“-Link in der Highlight-Box; rechts gleich hohe „Zum Kalender“- & „Website“-Buttons;
-    // Beschreibung reizt den sichtbaren Viewport aus und zeigt „Mehr anzeigen“ nur bei tatsächlicher Kürzung
-    const firstHeroCard = page.locator('[data-hero-card="true"]').first();
-    const heroDetailLink = firstHeroCard.locator('a[data-hero-detail-link="true"]');
-    await expect(heroDetailLink).toBeVisible();
-    await expect(heroDetailLink).toHaveAttribute('href', /^\/events\/.+\/$/);
-    await expect(heroDetailLink).not.toContainText('›');
-    await expect(page.locator('a[data-hero-more-details="true"]')).toHaveCount(0);
+    // HannoverHeroNextUp (Option 1): 2×2 Live-Karten links + entschlackte Regionale Highlights (Top 3 mit Tabs) rechts
+    await expect(page.locator('[data-hero-door="party"]')).toBeVisible();
+    await expect(page.locator('[data-hero-door="kurs"]')).toBeVisible();
+    await expect(page.locator('[data-hero-door="workshop"]')).toBeVisible();
+    await expect(page.locator('[data-hero-door="wsdc"]')).toBeVisible();
 
-    const heroCalBtn = firstHeroCard.locator('button[data-hero-calendar-btn="true"]');
-    await expect(heroCalBtn).toBeVisible();
-    const calBox = await heroCalBtn.boundingBox();
-    const heroWebsiteLink = firstHeroCard.locator('a[data-hero-website-link="true"]');
-    if ((await heroWebsiteLink.count()) > 0) {
-      await expect(heroWebsiteLink).toBeVisible();
-      const webBox = await heroWebsiteLink.boundingBox();
-      expect(calBox && webBox && calBox.x < webBox.x).toBe(true);
-      expect(calBox && webBox && Math.abs(calBox.height - webBox.height) <= 1.5).toBe(true);
-    }
-
-    const heroDesc = firstHeroCard.locator('p[data-hero-desc="true"]');
-    const heroDescToggle = firstHeroCard.locator('button[data-hero-desc-toggle="true"]');
-    const heroActionRow = firstHeroCard.locator('[data-hero-action-row="true"]');
-    if ((await heroDesc.count()) > 0) {
-      const clampLines = Number((await heroDesc.getAttribute('data-hero-max-lines')) || '0');
-      expect(clampLines).toBeGreaterThanOrEqual(3);
-      if ((await heroDescToggle.count()) > 0) {
-        await expect(heroDescToggle).toBeVisible();
-        await expect(heroDescToggle).toHaveText('Mehr anzeigen');
-        const toggleBox = await heroDescToggle.boundingBox();
-        const actionRowBox = await heroActionRow.boundingBox();
-        expect(
-          toggleBox && actionRowBox && toggleBox.y + toggleBox.height <= actionRowBox.y + 1,
-        ).toBe(true);
-        const collapsedHeight = (await heroDesc.boundingBox())?.height ?? 0;
-        await heroDescToggle.click();
-        await expect(heroDescToggle).toHaveText('Weniger anzeigen');
-        const expandedHeight = (await heroDesc.boundingBox())?.height ?? 0;
-        expect(expandedHeight).toBeGreaterThan(collapsedHeight);
-        await heroDescToggle.click();
-        await expect(heroDescToggle).toHaveText('Mehr anzeigen');
-      }
-    }
-
-    // Header + Hero füllen auf Desktop den gesamten Viewport aus; Regionale-Highlights-Box bleibt beim Blättern statisch hoch
-    const headerBox = await page.locator('header').first().boundingBox();
-    const heroSectionBox = await page.locator('section[data-hero-section="true"]').boundingBox();
     const highlightsCard = page.locator('[data-hero-highlights-card="true"]');
-    const initialCardBox = await highlightsCard.boundingBox();
-    const viewport = page.viewportSize();
-    expect(headerBox && heroSectionBox && initialCardBox && viewport).toBeTruthy();
-    if (headerBox && heroSectionBox && initialCardBox && viewport) {
-      if (viewport.width >= 1024) {
-        expect(
-          Math.abs(headerBox.height + heroSectionBox.height - viewport.height),
-        ).toBeLessThanOrEqual(2);
-      } else {
-        expect(headerBox.height + heroSectionBox.height).toBeGreaterThanOrEqual(viewport.height - 2);
-      }
-      const nextBtn = page.locator('#hero-next-btn');
-      if ((await nextBtn.count()) > 0) {
-        const steps = 4;
-        for (let i = 0; i < steps; i++) {
-          await nextBtn.click();
-          const nextCardBox = await highlightsCard.boundingBox();
-          const nextHeroBox = await page.locator('section[data-hero-section="true"]').boundingBox();
-          expect(nextCardBox && Math.abs(nextCardBox.height - initialCardBox.height)).toBeLessThanOrEqual(1);
-          expect(nextHeroBox && Math.abs(nextHeroBox.height - heroSectionBox.height)).toBeLessThanOrEqual(1);
-        }
-        // Zurück auf Ausgangs-Event
-        const prevBtn = page.locator('#hero-prev-btn');
-        for (let i = 0; i < steps; i++) {
-          await prevBtn.click();
-        }
-      }
-    }
+    await expect(highlightsCard).toBeVisible();
+    const firstRow = highlightsCard.locator('[data-hero-highlight-row="true"]').first();
+    await expect(firstRow).toBeVisible();
+    await expect(firstRow.locator('a').first()).toHaveAttribute('href', /^(\/events\/.+\/|#veranstaltungen)$/);
 
-    const heroMapsLink = firstHeroCard.locator('a[data-hero-geo="maps"]');
-    const heroRouteLink = firstHeroCard.locator('a[data-hero-geo="route"]');
-    await expect(heroMapsLink).toBeVisible();
-    await expect(heroRouteLink).toBeVisible();
-    await expect(heroMapsLink).toHaveAttribute('href', /google\.com\/maps\/search\/\?api=1&query=/);
-    await expect(heroRouteLink).toHaveAttribute(
-      'href',
-      /google\.com\/maps\/dir\/\?api=1&destination=/,
-    );
+    // Tabs in den Regionalen Highlights lassen sich umschalten
+    const wsdcTab = highlightsCard.locator('[data-hero-highlight-tab="wsdc"]');
+    await wsdcTab.click();
+    await expect(wsdcTab).toHaveAttribute('aria-selected', 'true');
+    await expect(highlightsCard.locator('[data-hero-highlight-row="true"]').first()).toBeVisible();
+    await highlightsCard.locator('[data-hero-highlight-tab="party"]').click();
 
     // Zum Kalender Menü öffnen, per zweitem Klick wieder schließen & per Escape schließen
     const firstCalBtn = page.locator('#veranstaltungen .calendar-menu-btn').first();
@@ -411,21 +342,6 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       timeout: 10_000,
     });
 
-    // Zeilenbudget: mobil 2, lg 3, xl (>= 1280 px, schmale linke Steuer-Spalte) 5 Zeilen – Kern-Orte haben Vorrang
-    const viewport = page.viewportSize();
-    const isXl = Boolean(viewport && viewport.width >= 1280);
-    const maxRows = isXl ? 5 : 3;
-    // Layout der Pills stellt sich erst nach Hydration/Messung ein -> pollen statt einmalig messen
-    await expect
-      .poll(
-        () =>
-          pills.evaluate(
-            (el) => new Set(Array.from(el.children).filter((c) => (c as HTMLElement).offsetHeight > 0).map((c) => (c as HTMLElement).offsetTop)).size,
-          ),
-        { timeout: 5000 },
-      )
-      .toBeLessThanOrEqual(maxRows);
-
     const toggle = page.locator('#toggle-hero-cities-btn');
     if (await toggle.count()) {
       const before = await pills.getByRole('button').count();
@@ -434,26 +350,13 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await expect(toggle).toHaveText(/Weniger Orte/);
     }
 
-    // Blätter-Zähler entspricht 1:1 der Anzahl im gewählten Pill (kein 8er-Limit)
-    const allPill = pills.getByRole('button', { name: /^Alle \(\d+\)$/ });
-    const allMatch = (await allPill.textContent())?.match(/\((\d+)\)/);
-    const allCount = Number(allMatch?.[1] ?? 0);
-    await allPill.click();
-    if (allCount > 2 && isXl) {
-      await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
-      await page.locator('#hero-prev-btn').click();
-      const lastStart = Math.floor((allCount - 1) / 2) * 2;
-      const expectedLast =
-        lastStart + 1 < allCount ? `${lastStart + 1}–${allCount}/${allCount}` : `${allCount}/${allCount}`;
-      await expect(page.locator('#hero-arrows')).toContainText(expectedLast);
-    } else if (allCount > 1) {
-      await expect(page.locator('#hero-arrows')).toContainText(`1/${allCount}`);
-      await page.locator('#hero-prev-btn').click();
-      await expect(page.locator('#hero-arrows')).toContainText(`${allCount}/${allCount}`);
-    }
+    // Klick auf Hannover-Pill filtert die Highlights-Box auf Hannover
+    await pills.getByRole('button', { name: /^Hannover \(/ }).click();
+    await expect(page.locator('[data-hero-highlights-card="true"]')).toContainText('Hannover');
+    await pills.getByRole('button', { name: /^Alle \(/ }).click();
   });
 
-  test('Regionale Highlights erscheinen ab xl (1280 px) als 3-Spalten-Band unter dem Logobereich mit 2 Events nebeneinander', async ({
+  test('Regionale Highlights erscheinen ab lg/xl rechts neben den 2×2 Live-Karten mit 3 Tabs', async ({
     page,
     isMobile,
   }) => {
@@ -462,94 +365,24 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#veranstaltungen article').first()).toBeVisible({ timeout: 10_000 });
-    // Wait for non-blocking background courses.json load so #hero-city-pills has its final count
-    await expect(page.locator('[data-planner-category="kurs"]')).toContainText(/\(\d+\)/, {
-      timeout: 10_000,
-    });
 
-    const allPill = page.locator('#hero-city-pills').getByRole('button', { name: /^Alle \(\d+\)$/ });
-    const allMatch = (await allPill.textContent())?.match(/\((\d+)\)/);
-    const allCount = Number(allMatch?.[1] ?? 0);
-    await allPill.click();
-
-    const highlightsWrapper = page.locator('[data-hero-items-per-page]');
-    await expect(highlightsWrapper).toHaveAttribute('data-hero-items-per-page', '2');
-
-    const cards = page.locator('[data-hero-card="true"]');
-    await expect(cards).toHaveCount(2);
-
-    // Highlights-Band liegt unterhalb des Logobereichs (H1) und ordnet Steuerung + Event 1 + Event 2 in 3 Spalten nebeneinander an
-    const h1Box = await page.locator('h1').boundingBox();
+    const partyDoor = page.locator('[data-hero-door="party"]');
     const highlightsCard = page.locator('[data-hero-highlights-card="true"]');
-    const controlsBox = await page.locator('[data-hero-controls-col="true"]').boundingBox();
-    const initialBox = await highlightsCard.boundingBox();
-    const card0Box = await cards.nth(0).boundingBox();
-    const card1Box = await cards.nth(1).boundingBox();
+    const doorBox = await partyDoor.boundingBox();
+    const cardBox = await highlightsCard.boundingBox();
 
-    expect(h1Box && initialBox && controlsBox && card0Box && card1Box).toBeTruthy();
-    if (h1Box && initialBox && controlsBox && card0Box && card1Box) {
-      expect(initialBox.y).toBeGreaterThanOrEqual(h1Box.y + h1Box.height);
-      expect(controlsBox.x).toBeLessThan(card0Box.x);
-      expect(card0Box.x).toBeLessThan(card1Box.x);
-      expect(Math.abs(card0Box.y - card1Box.y)).toBeLessThanOrEqual(2);
+    expect(doorBox && cardBox).toBeTruthy();
+    if (doorBox && cardBox) {
+      expect(doorBox.x).toBeLessThan(cardBox.x);
     }
 
-    // Kategorie-Badges im Karten-Header bleiben oben ausgerichtet (kein Verrutschen bei Umbruch der Zeitangabe)
-    const header0 = cards.nth(0).locator('> div').first();
-    const header1 = cards.nth(1).locator('> div').first();
-    const header0Box = await header0.boundingBox();
-    const header1Box = await header1.boundingBox();
-    const badge0Box = await header0.locator('> span').first().boundingBox();
-    const badge1Box = await header1.locator('> span').first().boundingBox();
-    expect(header0Box && header1Box && badge0Box && badge1Box).toBeTruthy();
-    if (header0Box && header1Box && badge0Box && badge1Box) {
-      expect(Math.abs(badge0Box.y - header0Box.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(badge1Box.y - header1Box.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(badge0Box.y - badge1Box.y)).toBeLessThanOrEqual(1);
+    // Tab-Wechsel zwischen Partys, Workshops & Pro und WSDC zeigt jeweils Einträge
+    for (const tabId of ['workshop', 'wsdc', 'party'] as const) {
+      const tab = highlightsCard.locator(`[data-hero-highlight-tab="${tabId}"]`);
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(highlightsCard.locator('[data-hero-highlight-row="true"]').first()).toBeVisible();
     }
-
-    // Auch bei erzwungenem Zeilenumbruch der Zeitangabe in Karte 1 bleibt das Badge exakt auf Höhe von Karte 2
-    const time0 = header0.locator('> span').nth(1);
-    const origTime0 = await time0.textContent();
-    await time0.evaluate((el) => {
-      el.textContent = 'Fr 24.04. – So 26.04.2026 · 18:00 – 23:30 Uhr (langer Umbruch-Test)';
-    });
-    const wrappedBadge0Box = await header0.locator('> span').first().boundingBox();
-    const wrappedBadge1Box = await header1.locator('> span').first().boundingBox();
-    expect(wrappedBadge0Box && wrappedBadge1Box).toBeTruthy();
-    if (wrappedBadge0Box && wrappedBadge1Box) {
-      expect(Math.abs(wrappedBadge0Box.y - wrappedBadge1Box.y)).toBeLessThanOrEqual(1);
-    }
-    await time0.evaluate((el, text) => {
-      el.textContent = text;
-    }, origTime0);
-
-    if (allCount >= 4) {
-      await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
-      await page.locator('#hero-next-btn').click();
-      await expect(page.locator('#hero-arrows')).toContainText(`3–4/${allCount}`);
-      const afterNextBox = await highlightsCard.boundingBox();
-      expect(afterNextBox && initialBox && Math.abs(afterNextBox.height - initialBox.height)).toBeLessThanOrEqual(1);
-      await page.locator('#hero-prev-btn').click();
-      await expect(page.locator('#hero-arrows')).toContainText(`1–2/${allCount}`);
-    }
-
-    // Falls eine Karte „Mehr anzeigen“ hat: Aufklappen wächst sauber, ohne den 2er-Modus zu verlieren
-    const firstToggle = page.locator('button[data-hero-desc-toggle="true"]').first();
-    if ((await firstToggle.count()) > 0) {
-      await expect(firstToggle).toHaveText('Mehr anzeigen');
-      await firstToggle.click();
-      await expect(firstToggle).toHaveText('Weniger anzeigen');
-      await expect(highlightsWrapper).toHaveAttribute('data-hero-items-per-page', '2');
-      await expect(cards).toHaveCount(2);
-      await firstToggle.click();
-      await expect(firstToggle).toHaveText('Mehr anzeigen');
-    }
-
-    // Unterhalb von xl (z. B. 1100 px) fällt die Highlights-Box automatisch auf 1 Event zurück
-    await page.setViewportSize({ width: 1100, height: 800 });
-    await expect(highlightsWrapper).toHaveAttribute('data-hero-items-per-page', '1');
-    await expect(cards).toHaveCount(1);
   });
 
   test('Monatskalender lässt sich vergrößern, zeigt Tagesdetails und schließt mit Escape', async ({

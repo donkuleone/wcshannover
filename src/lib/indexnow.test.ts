@@ -5,6 +5,7 @@ import {
   INDEXNOW_KEY_LOCATION,
   buildIndexNowPayload,
   chunkUrls,
+  computeSitemapUrlDiff,
   extractSitemapUrls,
   isIndexNowSuccessStatus,
 } from './indexnow';
@@ -55,5 +56,38 @@ describe('IndexNow submission helpers', () => {
     expect(isIndexNowSuccessStatus(403)).toBe(false);
     expect(isIndexNowSuccessStatus(422)).toBe(false);
     expect(isIndexNowSuccessStatus(429)).toBe(false);
+  });
+
+  it('computes added and removed URLs for diff-based IndexNow submissions', () => {
+    const prev = [
+      'https://sugarpush.dance/',
+      'https://sugarpush.dance/events/old-event/',
+      'https://sugarpush.dance/events/same-event/',
+    ];
+    const curr = [
+      'https://sugarpush.dance/',
+      'https://sugarpush.dance/events/same-event/',
+      'https://sugarpush.dance/events/new-event/',
+    ];
+
+    expect(computeSitemapUrlDiff(prev, curr)).toEqual({
+      added: ['https://sugarpush.dance/events/new-event/'],
+      removed: ['https://sugarpush.dance/events/old-event/'],
+      changed: [
+        'https://sugarpush.dance/events/new-event/',
+        'https://sugarpush.dance/events/old-event/',
+      ],
+      unchangedCount: 2,
+    });
+  });
+
+  it('returns empty changed list when sitemap URLs are identical', () => {
+    const urls = ['https://sugarpush.dance/', 'https://sugarpush.dance/wsdc/'];
+    expect(computeSitemapUrlDiff(urls, urls)).toEqual({
+      added: [],
+      removed: [],
+      changed: [],
+      unchangedCount: 2,
+    });
   });
 });

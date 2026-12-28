@@ -107,6 +107,80 @@ export function isIndexNowSuccessStatus(status) {
   return status === 200 || status === 202;
 }
 
+/**
+ * Vergleicht den vorherigen und aktuellen URL-Bestand einer Sitemap.
+ * Für IndexNow werden sowohl neu hinzugekommene als auch entfernte URLs
+ * gemeldet (damit Suchmaschinen 404/Gone schneller bereinigen).
+ */
+export function computeSitemapUrlDiff(previousUrls, currentUrls) {
+  const prevSet = new Set(previousUrls);
+  const currSet = new Set(currentUrls);
+
+  const added = [];
+  let unchangedCount = 0;
+  for (const url of currSet) {
+    if (prevSet.has(url)) {
+      unchangedCount++;
+    } else {
+      added.push(url);
+    }
+  }
+
+  const removed = [];
+  for (const url of prevSet) {
+    if (!currSet.has(url)) {
+      removed.push(url);
+    }
+  }
+
+  return {
+    added,
+    removed,
+    changed: [...added, ...removed],
+    unchangedCount,
+  };
+}
+
+async function readStateUrls(stateFilePath) {
+  if (!stateFilePath) return null;
+  try {
+    const raw = await fs.readFile(stateFilePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((u) => typeof u === 'string' && u.length > 0);
+    }
+    if (parsed && Array.isArray(parsed.urls)) {
+      return parsed.urls.filter((u) => typeof u === 'string' && u.length > 0);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeStateUrls(stateFilePath, host, urls) {
+  if (!stateFilePath) return;
+  await fs.mkdir(path.dirname(stateFilePath), { recursive: true });
+  const sorted = [...new Set(urls)].sort();
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    host,
+    count: sorted.length,
+    urls: sorted,
+  };
+  await fs.writeFile(stateFilePath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+}
+
+async function setGithubOutput(name, value) {
+  const outputPath = process.env.GITHUB_OUTPUT;
+  if (!outputPath) return;
+  try {
+    await fs.appendFile(outputPath, `${name}=${value}\n`, 'utf8');
+  } catch {
+    // Output-Schreibfehler ignorieren
+  }
+}
+
 async function sleep(ms) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -176,9 +250,13 @@ async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const skipVerify = args.includes('--skip-verify');
+  const forceFull = args.includes('--force-full');
   const sitemapFlagIdx = args.indexOf('--sitemap');
   const explicitSitemap =
     sitemapFlagIdx >= 0 && args[sitemapFlagIdx + 1] ? args[sitemapFlagIdx + 1] : '';
+  const stateFlagIdx = args.indexOf('--state-file');
+  const stateFilePath =
+    stateFlagIdx >= 0 && args[stateFlagIdx + 1] ? args[stateFlagIdx + 1] : '';
 
   const brandFlagIdx = args.indexOf('--brand');
   const rawBrand =
@@ -194,22 +272,55 @@ async function main() {
 
   const sitemapPath = await resolveSitemapPath(explicitSitemap);
   const xml = await fs.readFile(sitemapPath, 'utf8');
-  const urls = extractSitemapUrls(xml, host);
+  const allUrls = extractSitemapUrls(xml, host);
 
-  if (urls.length === 0) {
+  if (allUrls.length === 0) {
     throw new Error(`Keine gültigen URLs für ${host} in ${sitemapPath} gefunden.`);
   }
 
-  const batches = chunkUrls(urls);
+  let urlsToSubmit = allUrls;
+  let modeLabel = 'vollständig';
+  let diffInfo = null;
+
+  if (stateFilePath && !forceFull) {
+    const previousUrls = await readStateUrls(stateFilePath);
+    if (previousUrls === null) {
+      modeLabel = 'Initialisierung (kein vorheriger State gefunden)';
+      console.log(
+        `ℹ IndexNow (${host}): Kein vorheriger State unter ${stateFilePath} – sende einmalig alle ${allUrls.length} URLs.`,
+      );
+    } else {
+      diffInfo = computeSitemapUrlDiff(previousUrls, allUrls);
+      urlsToSubmit = diffInfo.changed;
+      modeLabel = `Diff (+${diffInfo.added.length} neu, -${diffInfo.removed.length} entfernt, ${diffInfo.unchangedCount} unverändert)`;
+
+      if (urlsToSubmit.length === 0) {
+        console.log(
+          `✓ IndexNow (${host}): Keine neuen oder entfernten URLs seit dem letzten Deploy (${allUrls.length} unverändert) – nichts zu melden.`,
+        );
+        await setGithubOutput('state_changed', 'false');
+        await appendStepSummary(
+          [
+            `### IndexNow-Benachrichtigung (${host})`,
+            `- **Modus:** ${modeLabel}`,
+            `- **Ergebnis:** Keine Änderungen – kein API-Aufruf nötig.`,
+          ].join('\n'),
+        );
+        return;
+      }
+    }
+  }
+
+  const batches = chunkUrls(urlsToSubmit);
   console.log(
-    `ℹ IndexNow: ${urls.length} URLs aus ${sitemapPath} (${batches.length} Batch${batches.length > 1 ? 'es' : ''}) für ${host}.`,
+    `ℹ IndexNow (${host}): ${urlsToSubmit.length} URLs [${modeLabel}] aus ${sitemapPath} (${batches.length} Batch${batches.length > 1 ? 'es' : ''}).`,
   );
 
   if (dryRun) {
     console.log(`ℹ Dry-Run aktiv – erster Payload-Auszug:`);
     console.log(
       JSON.stringify(
-        buildIndexNowPayload(urls.slice(0, 5), { host, key, keyLocation }),
+        buildIndexNowPayload(urlsToSubmit.slice(0, 5), { host, key, keyLocation }),
         null,
         2,
       ),
@@ -222,7 +333,8 @@ async function main() {
     if (!verified) {
       const msg = `IndexNow übersprungen: Key-Datei ${keyLocation} ist noch nicht live erreichbar.`;
       console.warn(`⚠ ${msg}`);
-      await appendStepSummary(`### IndexNow\n- ⚠ ${msg}\n`);
+      await setGithubOutput('state_changed', 'false');
+      await appendStepSummary(`### IndexNow (${host})\n- ⚠ ${msg}\n`);
       return;
     }
   }
@@ -253,11 +365,18 @@ async function main() {
     console.log(`✓ IndexNow Batch ${i + 1}/${batches.length}: HTTP ${res.status} (${batch.length} URLs gemeldet).`);
   }
 
+  if (stateFilePath) {
+    await writeStateUrls(stateFilePath, host, allUrls);
+    await setGithubOutput('state_changed', 'true');
+    console.log(`✓ IndexNow-State gespeichert: ${stateFilePath} (${allUrls.length} URLs).`);
+  }
+
   await appendStepSummary(
     [
-      '### IndexNow-Benachrichtigung',
+      `### IndexNow-Benachrichtigung (${host})`,
       `- **Endpoint:** \`${INDEXNOW_ENDPOINT}\` (Bing, DuckDuckGo, Ecosia, Yahoo, ChatGPT-Suche/Bing-Index, Yandex, Naver, Seznam, Yep)`,
-      `- **Gemeldete URLs:** ${urls.length} (aus \`${sitemapPath}\`)`,
+      `- **Modus:** ${modeLabel}`,
+      `- **Gemeldete URLs:** ${urlsToSubmit.length} von ${allUrls.length} (aus \`${sitemapPath}\`)`,
       `- **Ergebnis:** ${results.join(', ')}`,
     ].join('\n'),
   );
@@ -271,6 +390,7 @@ if (isDirectRun) {
   main().catch(async (error) => {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`✖ IndexNow-Fehler: ${message}`);
+    await setGithubOutput('state_changed', 'false');
     await appendStepSummary(`### IndexNow-Benachrichtigung\n- ⚠ Fehler: ${message}\n`);
     process.exitCode = 1;
   });

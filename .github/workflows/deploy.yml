@@ -203,10 +203,27 @@ jobs:
         with:
           node-version: 22
 
+      - name: Restore IndexNow state cache (WCS Hannover)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-cache/hannover
+          key: indexnow-state-hannover-${{ github.run_id }}
+          restore-keys: |
+            indexnow-state-hannover-
+
       - name: Notify search engines via IndexNow (WCS Hannover)
+        id: indexnow-hannover
         if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         continue-on-error: true
-        run: node scripts/submit-indexnow.mjs --sitemap dist/sitemap.xml
+        run: node scripts/submit-indexnow.mjs --sitemap dist/sitemap.xml --state-file .indexnow-cache/hannover/urls.json
+
+      - name: Save IndexNow state cache (WCS Hannover)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.indexnow-hannover.outputs.state_changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-cache/hannover
+          key: indexnow-state-hannover-${{ github.run_id }}
 
   deploy-sugarpush:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
@@ -261,7 +278,24 @@ jobs:
         with:
           node-version: 22
 
+      - name: Restore IndexNow state cache (Sugar Push)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ENABLE_SUGARPUSH_INDEXNOW == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-cache/sugarpush
+          key: indexnow-state-sugarpush-${{ github.run_id }}
+          restore-keys: |
+            indexnow-state-sugarpush-
+
       - name: Notify search engines via IndexNow (Sugar Push)
+        id: indexnow-sugarpush
         if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ENABLE_SUGARPUSH_INDEXNOW == 'true'
         continue-on-error: true
-        run: node scripts/submit-indexnow.mjs --brand sugarpush --sitemap dist-sugarpush/sitemap.xml
+        run: node scripts/submit-indexnow.mjs --brand sugarpush --sitemap dist-sugarpush/sitemap.xml --state-file .indexnow-cache/sugarpush/urls.json
+
+      - name: Save IndexNow state cache (Sugar Push)
+        if: steps.cf-check.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.ENABLE_SUGARPUSH_INDEXNOW == 'true' && steps.indexnow-sugarpush.outputs.state_changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-cache/sugarpush
+          key: indexnow-state-sugarpush-${{ github.run_id }}

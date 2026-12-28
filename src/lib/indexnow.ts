@@ -86,3 +86,48 @@ export function buildIndexNowPayload(
 export function isIndexNowSuccessStatus(status: number): boolean {
   return status === 200 || status === 202;
 }
+
+export interface SitemapUrlDiff {
+  added: string[];
+  removed: string[];
+  changed: string[];
+  unchangedCount: number;
+}
+
+/**
+ * Vergleicht den vorherigen und aktuellen URL-Bestand einer Sitemap.
+ * Für IndexNow werden sowohl neu hinzugekommene als auch entfernte URLs
+ * gemeldet (damit Suchmaschinen 404/Gone schneller bereinigen).
+ */
+export function computeSitemapUrlDiff(
+  previousUrls: readonly string[],
+  currentUrls: readonly string[],
+): SitemapUrlDiff {
+  const prevSet = new Set(previousUrls);
+  const currSet = new Set(currentUrls);
+
+  const added: string[] = [];
+  let unchangedCount = 0;
+  for (const url of currSet) {
+    if (prevSet.has(url)) {
+      unchangedCount++;
+    } else {
+      added.push(url);
+    }
+  }
+
+  const removed: string[] = [];
+  for (const url of prevSet) {
+    if (!currSet.has(url)) {
+      removed.push(url);
+    }
+  }
+
+  return {
+    added,
+    removed,
+    changed: [...added, ...removed],
+    unchangedCount,
+  };
+}
+

@@ -220,10 +220,157 @@ def card_07_outro():
     save(img, "07_outro")
 
 
+def ensure_map_bg():
+    """Capture a crisp, cursor-free live WCS World Map (All + Pins) screenshot for the YouTube thumbnail."""
+    bg_path = os.path.join(OUT_DIR, "map-bg.png")
+    if os.path.exists(bg_path) and os.path.getsize(bg_path) > 40_000:
+        return bg_path
+    try:
+        from playwright.sync_api import sync_playwright
+
+        url = "https://sugarpush.dance/world-map/" if LANG == "en" else "https://sugarpush.dance/de/weltkarte/"
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            ctx = browser.new_context(
+                viewport={"width": 1280, "height": 720},
+                device_scale_factor=1,
+                locale="de-DE" if LANG == "de" else "en-US",
+            )
+            # Never pollute production analytics
+            ctx.route("**/*umami*", lambda r: r.abort())
+            ctx.route("**/*analytics*", lambda r: r.abort())
+            ctx.route("**/cloud.umami.is/**", lambda r: r.abort())
+            page = ctx.new_page()
+            page.goto(url, wait_until="domcontentloaded", timeout=35000)
+            try:
+                page.wait_for_load_state("networkidle", timeout=20000)
+            except Exception:
+                pass
+            page.wait_for_timeout(1600)
+            all_btn = page.get_by_role("button", name="All (" if LANG == "en" else "Alle (").first
+            if all_btn.count():
+                all_btn.click()
+                page.wait_for_timeout(700)
+            pins_btn = page.get_by_role("button", name="Pins", exact=True).first
+            if pins_btn.count():
+                pins_btn.click()
+                page.wait_for_timeout(1400)
+            page.screenshot(path=bg_path)
+            ctx.close()
+            browser.close()
+        print(f"[{LANG}] Map BG -> {bg_path}", flush=True)
+        return bg_path
+    except Exception as e:
+        print(f"[{LANG}] Map BG capture fallback ({e})", flush=True)
+        fallback = os.path.join(BASE, f"clips-{LANG}", "keyframes", "03_world_map_c_end.png")
+        return fallback if os.path.exists(fallback) else None
+
+
+def card_youtube_thumbnail():
+    """Render a dedicated, mobile-legible 1280x720 YouTube Thumbnail PNG (< 2 MB).
+
+    Design rules (YouTube Gold Standard):
+    - Left half: official Sugar Push logo, max 3-4 huge high-contrast words readable at 168x94 mobile size, 1 crisp pill
+    - Right half: vibrant real live WCS World Map (All + Pins) inside a framed card for instant curiosity & contrast
+    - Bottom-right corner kept clear of text (YouTube overlays the video duration badge there)
+    """
+    img = make_bg().convert("RGBA")
+
+    # Right-side real World Map preview card (exact 1.23:1 crop: clean left padding on title/pills + US & Europe pins)
+    map_bg_path = ensure_map_bg()
+    if map_bg_path and os.path.exists(map_bg_path):
+        raw_map = Image.open(map_bg_path).convert("RGB")
+        # Crop cleanly starting at left margin (x=14) so 'WCS World Map' & 'All (1199)' never clip,
+        # and spanning right through x=800 to capture both North America & all of Europe!
+        cropped = raw_map.crop((14, 82, 800, 694))
+        card_w, card_h = 646, 512
+        card_img = cropped.resize((card_w, card_h), Image.LANCZOS).convert("RGBA")
+
+        # Rounded card mask + crisp teal rim + soft ambient drop shadow
+        card_x, card_y = 594, 104
+        shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow)
+        sd.rounded_rectangle(
+            (card_x - 8, card_y + 6, card_x + card_w + 14, card_y + card_h + 22),
+            radius=28,
+            fill=(0, 0, 0, 145),
+        )
+        shadow = shadow.filter(ImageFilter.GaussianBlur(24))
+        img = Image.alpha_composite(img, shadow)
+
+        mask = Image.new("L", (card_w, card_h), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, card_w, card_h), radius=24, fill=255)
+        card_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        card_layer.paste(card_img, (card_x, card_y), mask)
+        img = Image.alpha_composite(img, card_layer)
+
+        # Subtle dark-to-transparent edge fade on the very left of the card + crisp teal outline
+        border_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(border_layer)
+        bd.rounded_rectangle(
+            (card_x, card_y, card_x + card_w, card_y + card_h),
+            radius=24,
+            outline=(45, 212, 191, 210),
+            width=4,
+        )
+        img = Image.alpha_composite(img, border_layer)
+
+    out_rgb = img.convert("RGB")
+    d = ImageDraw.Draw(out_rgb)
+
+    # Outer subtle frame
+    d.rounded_rectangle((20, 20, W - 20, H - 20), radius=24, outline=(36, 56, 78), width=2)
+
+    # Top-left: Official Sugar Push logo + brand label
+    draw_official_logo(out_rgb, d, 64, 72, 76)
+    d.text((158, 86), "SUGAR PUSH", font=fnt("InterDisplay-ExtraBold.otf", 26), fill=TEAL)
+    d.text(
+        (158, 120),
+        "sugarpush.dance" if LANG == "en" else "sugarpush.dance · DE/EN",
+        font=fnt("Inter-Medium.otf", 19),
+        fill=TEXT_MUTED,
+    )
+
+    # Huge, ultra-legible 3-line hook (readable even at 168x94 mobile thumbnail size)
+    f_huge_num = fnt("InterDisplay-ExtraBold.otf", 104)
+    f_huge_txt = fnt("InterDisplay-ExtraBold.otf", 72 if LANG == "en" else 64)
+    if LANG == "en":
+        d.text((62, 194), "1,200+", font=f_huge_num, fill=TEAL)
+        d.text((64, 314), "WCS Events", font=f_huge_txt, fill=TEXT_MAIN)
+        d.text((64, 396), "on One Map", font=f_huge_txt, fill=TEXT_MAIN)
+        pill_text = "35 COUNTRIES · FREE · AD-FREE"
+        sub_text = "Classes · Socials · Pro · WSDC"
+    else:
+        d.text((62, 194), "1.200+", font=f_huge_num, fill=TEAL)
+        d.text((64, 316), "WCS-Termine", font=f_huge_txt, fill=TEXT_MAIN)
+        d.text((64, 394), "auf einer Karte", font=f_huge_txt, fill=TEXT_MAIN)
+        pill_text = "35 LÄNDER · KOSTENLOS"
+        sub_text = "Kurse · Socials · Pro · WSDC"
+
+    # High-contrast pill + concise sub-strip (kept strictly in left column away from YT duration badge!)
+    draw_pill(
+        d,
+        64,
+        516,
+        pill_text,
+        border_col=TEAL,
+        bg_col=(15, 44, 52),
+        text_col=TEAL,
+        font=fnt("Inter-Bold.otf", 22),
+    )
+    d.text((66, 594), sub_text, font=fnt("Inter-SemiBold.otf", 24), fill=(203, 213, 225))
+
+    out = os.path.join(OUT_DIR, "youtube_thumbnail.png")
+    out_rgb.save(out, "PNG", optimize=True)
+    size_kb = os.path.getsize(out) / 1024
+    print(f"[{LANG}] YouTube Thumbnail -> {out} ({size_kb:.1f} KB)", flush=True)
+
+
 def main():
     card_01_intro()
     card_06_holistic_payoff()
     card_07_outro()
+    card_youtube_thumbnail()
 
 
 if __name__ == "__main__":

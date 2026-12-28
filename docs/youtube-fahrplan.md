@@ -38,8 +38,10 @@ Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`S
    * **Web-/iOS-Encoding:** `1280×720`, 30 fps, `H.264 High @ L3.1`, `yuv420p`, `-g 60`, `+faststart`, `AAC 48 kHz Stereo`.
    * **4 Untertitelspuren** (`.en.vtt`, `.de.vtt`, `.pl.vtt`, `.fr.vtt`).
    * **Making-ofs zusätzlich:** Ehrliche KI-Co-Piloten-Reflexion vor dem Abspann.
-4. **Upload-Texte aktualisiert (`✅` 28.12.2026):**
-   * In [`docs/assets/youtube-sugarpush/README.md`](./assets/youtube-sugarpush/README.md) sind alle englischen Links auf die aktuellen Routen (`/events/`, `/world-map/`, `/submit/`) aktualisiert und das fertige Upload-Kit inkl. exakter Chapters für den Debüt-Trailer eingetragen.
+4. **YouTube-Startbasis & Upload-Texte (`✅` 28.12.2026, verbindlich für alle Versionen):**
+   * **Dediziertes, mobil-lesbares Thumbnail (`1280×720` PNG `< 2 MB`):** Automatisch durch `render_cards.py` / `build_final_broadcast.py` erzeugt (`{OUT_PREFIX}-thumbnail.png`) — hoher Kontrast, max. 3–4 fette Wörter, echter Live-App-Blickfang (WCS-Weltkarte), offizielles Logo, rechte untere Ecke frei fürs Laufzeit-Badge.
+   * **Titel (`≤ 60 Zeichen`, Keywords vorn) & erste 2 Beschreibungszeilen:** Klickbarer Link `https://sugarpush.dance/` und Kern-Keywords direkt in Zeile 1–2 oberhalb von *„…mehr“*; fertiges Copy-&-Paste-Kit in [`docs/assets/youtube-sugarpush/README.md`](./assets/youtube-sugarpush/README.md).
+   * **Direkter Einstieg ohne Vorgeplänkel:** Hook ab Sekunde `0:00,6`, echte Live-App ab `0:08`.
 
 ---
 
@@ -47,7 +49,7 @@ Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`S
 
 | Phase | Video / Aufgabe | Sichtbarkeit | Status | Offener Bedarf / Hinweise |
 | :--- | :--- | :--- | :--- | :--- |
-| **Stufe 1 – Kanal-Start** | **#18 *YouTube-Debüt-Trailer v2* (Walkthrough, Craft & Mantra-Outro)** (EN, `1:39 Min.`) als **Kanal-Trailer** | Öffentlich | **v2 EN & DE erstellt (echte `€`-Preise, Live-Klick `Feb 27`-Konflikte, Pro-Profil `y=0` → `Upcoming events`, Craft-Statement & *Every floor matters*-Outro), 14/14 Clips glitchfrei geprüft & im Drive** (`EN: 17iHg7gPTSLTND5S3WxNuU1eh5gj_phMw`, `v1` archiviert) | Finale persönliche Abnahme durch Rolf, danach Upload auf `@sugarpushdance` + 4 `.vtt`-Spuren |
+| **Stufe 1 – Kanal-Start** | **#18 *YouTube-Debüt-Trailer v2* (Walkthrough, Craft & Mantra-Outro)** (EN, `1:39 Min.`) als **Kanal-Trailer** | Öffentlich | **v2 EN & DE erstellt (echte `€`-Preise, Live-Klick `Feb 27`-Konflikte, Pro-Profil `y=0` → `Upcoming events`, Craft-Statement & *Every floor matters*-Outro + dediziertes YouTube-Thumbnail PNG), 14/14 Clips glitchfrei geprüft & im Drive** (`EN MP4: 17iHg7gPTSLTND5S3WxNuU1eh5gj_phMw`, `EN Thumbnail: 1o4Y-u-EYM13U0FKXEN-c8_k6hSU_eHmy`, `v1` archiviert) | Finale persönliche Abnahme durch Rolf, danach Upload auf `@sugarpushdance` + Custom-Thumbnail + 4 `.vtt`-Spuren |
 | **Stufe 2 – Vertrauen** | **`sameAs` (`JSON-LD`)** auf `https://www.youtube.com/@sugarpushdance` ergänzen | Repo / Build | Offen (sobald Stufe 1 live ist) | Direkt nach Veröffentlichung des Debüt-Trailers aktivieren |
 | **Stufe 3 – Feature-Kurzclips** | Gezielte 45–60-s-Walkthroughs (z. B. **Kalender-Abo**, **WCS-Weltkarte**, **Pro-Radar / BPM**) | Öffentlich | Offen (1–2 Wochen nach Stufe 1) | Gleicher Smooth-Scroll-Screencast-Standard wie `#18` |
 | **Stufe 4 – Behind the Scenes** | **#16 *Making of Sugar Push – Ep. 3 v3*** (`3:06 Min.`), **#14 *Swiss Army Knife*** (`1:44 Min.`, ohne Implementierungsdetails-Fokus im Hauptbereich) & **#15 *Letter from an AI*** (`1:19 Min.`) | Eigene Playlist (*„Behind the Scenes / Making of“*) oder initial *Nicht gelistet* | Im Drive (`#16`: `1Dryj7y4BbDMSPKxxxZuqENrUg2kZtxvV`, `#14`: `1xKDV15dAgO_j6vqDHy_XUVpSIiNUmWMP`, `#15`: `14yOkrE3aLycmrqBtUQ-rcW-ZfLDcMzXh`) | Bewusst getrennt vom Tänzer:innen-Hauptbereich; vor Veröffentlichung Audio/App-Szenen von `#16` & `#14` nachbessern |
@@ -64,5 +66,5 @@ Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`S
 1. **Audio zuerst & 100 % glitchfrei abnehmen:** TTS ohne abschließendes `<short pause>` am Satzende erzeugen, automatisch auf `tail_rms`/`head_rms`/`cps` prüfen **und** jeden Einzel-Clip per `view_file` komplett abhören (liefert zugleich sekundengenaue Wort-Zeitstempel); Fehler gezielt per `--only=<id>` neu einsprechen; Mikro-Fades (`15 ms` In / `30 ms` Out) im Mix.
 2. **Echte Live-Screencasts (`record_video_dir`, `1280×720`):** Analytics blockieren, passendes `locale` (`en-US`/`de-DE`, keine fremden Sprach-Banner), Lade-Flackern per exaktem `trim_start` wegschneiden, sichtbaren Mauszeiger + Teal-Klick-Ripples + Fokus-Halos + elementbasiertes Cubic-Ease-Smooth-Scrolling exakt auf die Wort-Zeitstempel takten.
 3. **Visuelle Keyframe-Abnahme:** 3 Prüfbilder (`a_start`, `b_mid`, `c_end`) je Clip sichten; einzelne Szenen bei Bedarf per `--only=<scene>` nachjustieren.
-4. **Broadcast & Reproduzierbarkeit:** Offizielles Marken-Logo, `-16 LUFS` EBU R128 (`ffprobe` + `ebur128`), Web-/iOS-Encoding (`H.264 High @ L3.1`, `-g 60`, `+faststart`), 4 `.vtt`-Spuren, Auto-Bootstrap für das Musikbett, Ablage in Google Drive (`Google Voice Model`).
+4. **Broadcast, YouTube-Packaging & Reproduzierbarkeit:** Offizielles Marken-Logo, `-16 LUFS` EBU R128 (`ffprobe` + `ebur128`), Web-/iOS-Encoding (`H.264 High @ L3.1`, `-g 60`, `+faststart`), 4 `.vtt`-Spuren, **dediziertes mobil-lesbares `1280×720`-PNG-Thumbnail (`-thumbnail.png`, visuell geprüft)**, Keyword-Titel (`≤ 60 Z.`), klickbarer Link in Zeile 1–2 der Beschreibung, Auto-Bootstrap für das Musikbett, Ablage in Google Drive (`Google Voice Model`).
 5. **Freigabe & Sync:** Erst nach finaler persönlicher Abnahme auf `@sugarpushdance` hochladen und in [`docs/video-skripte.md`](./video-skripte.md) abhaken.

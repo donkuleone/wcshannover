@@ -28,7 +28,8 @@
     "04_timeline_tutorial: switched to European Pro+WSDC view (?reg=off&pro=continent&wsdc=continent) showing real numeric EUR price badges (€160, 65 € / 100-140 €) + live click onto Feb 27 revealing 19 overlapping events, amber '5 parallel · same weekend' banner & amber Tourline rail before clicking Details",
     "05b_pros: starts strictly at y=0 (full Pro header, avatar, Champion badge) and smoothly scrolls past Teaching Focus & sticky TRAVEL ROUTE all the way down to Upcoming events (10) cards",
     "06_holistic_payoff: woven in Mantra-Clip #14 Craft statement ('Speed, craft, and zero ads' / 'High standards for speed and craft, zero ads, and zero noise')",
-    "07_outro: woven in Mantra-Clip #14 emotional Signature-Outro ('Whether you dance down the street every week or travel across the globe: every floor matters. Welcome to Sugar Push.') + extended 2.80s warm musical tail"
+    "07_outro: woven in Mantra-Clip #14 emotional Signature-Outro ('Whether you dance down the street every week or travel across the globe: every floor matters. Welcome to Sugar Push.') + extended 2.80s warm musical tail",
+    "youtube_thumbnail: dedicated mobile-legible 1280x720 PNG (< 2 MB) with bold 3-line hook, official logo & live WCS World Map Pins preview (auto-generated for v2 and all future versions)"
   ],
   "drive_outputs": {
     "en": {
@@ -38,6 +39,7 @@
       "vtt_pl": "13a0AXxSe3Ae95xpuXPZsbaGAruof9QRo",
       "vtt_fr": "1X65rFLywQfOBANxG-fsBoPaIN9Btrxfh",
       "poster": "1c0hizQrQm5wF_FQmw-BLI-tdzMr0CGAu",
+      "thumbnail_png": "1o4Y-u-EYM13U0FKXEN-c8_k6hSU_eHmy",
       "duration_sec": 98.54,
       "size_mb": 7.57,
       "lufs": -16.1,
@@ -50,6 +52,7 @@
       "vtt_pl": "1o7NgJdXUbHbUoy4_7Yo-clguY16dhXih",
       "vtt_fr": "1xaOtB3OSOUn3J8FI96aninLr0wfyo4K0",
       "poster": "1k_g7V1C74UvsoiJsaRaTy9kKZXsUel4u",
+      "thumbnail_png": "1D6xxRc1Grqwkfpt1Sv7h09x3UANEBE5Y",
       "duration_sec": 101.37,
       "size_mb": 7.98,
       "lufs": -16.3,

@@ -102,18 +102,20 @@ Useful links:
 
 ## Debut Channel Trailer Upload Kit (v2 EN · `1:39`)
 
-**Title:**
+**Thumbnail (YouTube Studio PNG, `1280×720`, `280 KB`):**
+* `sugarpush-youtube-trailer-v2-en-thumbnail.png` (Drive ID: `1o4Y-u-EYM13U0FKXEN-c8_k6hSU_eHmy`) — mobile-legible high-contrast split (`1,200+ WCS Events on One Map` + real live WCS World Map Pins preview, bottom-right clear for duration badge).
+
+**Title (56 chars — top search keywords first, never truncated on mobile):**
 ```text
-Sugar Push – Your Calm West Coast Swing Calendar (90-Second Tour)
+West Coast Swing Events, Classes & WSDC Map – Sugar Push
 ```
 
-**Description (Copy & Paste):**
+**Description (Copy & Paste — first 2 lines put keywords + clickable link above the “…more” fold):**
 ```text
-Want to dance West Coast Swing tonight – or plan a trip months ahead?
-Explore 1,200+ active WCS classes, socials, Pro workshops, and WSDC festivals across 35 countries:
+Find 1,200+ West Coast Swing classes, socials, Pro workshops & WSDC festivals in 35 countries — free & ad-free:
 👉 https://sugarpush.dance/
 
-Sugar Push isn’t just another West Coast Swing calendar — it’s a holistic view of the dance: a quiet Swiss Army knife built with high standards for speed and craft, zero ads, and zero noise. Free, ad-free, and no account required.
+Want to dance West Coast Swing tonight or plan a trip months ahead? Sugar Push isn’t just another WCS calendar — it’s a quiet Swiss Army knife built with high standards for speed and craft, zero ads, and zero noise. No account required.
 
 Chapters:
 0:00 Welcome to Sugar Push
@@ -146,5 +148,5 @@ Subtitles available in English, Deutsch, Polski & Français.
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v2-en.mp4` + `.en/.de/.pl/.fr.vtt`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v2-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v2-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt`).
 - [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

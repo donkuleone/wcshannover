@@ -48,8 +48,13 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 4. **Visuelle Keyframe-Abnahme vor dem finalen Render:**
    * Aus jedem Live-Clip automatisch **3 Prüfbilder** (`a_start`, `b_mid`, `c_end` unter `keyframes/`) ziehen und per `view_file` kontrollieren: Ist das Besprochene mittig im Sichtfeld, vollständig lesbar, ohne abgeschnittene Elemente oder fremde Banner?
    * Bei Korrekturbedarf gezielt nur die betroffene Szene per `--only=<scene>` neu aufnehmen.
-5. **Reproduzierbarkeit & Final-QA:**
+5. **Reproduzierbarkeit, YouTube-Packaging & Final-QA:**
    * Offizielles Marken-Logo (`public/brands/sugarpush/logo-512.png` bzw. `public/logo-hannover.jpg`), Broadcast **`-16 LUFS`** EBU R128 (`ffprobe` + `ebur128`-Protokoll), Web-/iOS-Encoding (`H.264 High @ L3.1`, `yuv420p`, `-g 60`, `+faststart`, `AAC 48 kHz Stereo`), **4 `.vtt`-Untertitelspuren** (`.en`/`.de`/`.pl`/`.fr`).
+   * **YouTube-Startbasis (verbindlich für jede Trailer-Version & jedes öffentliche Kanal-Video):**
+     * **Dediziertes, mobil-lesbares Thumbnail (`1280×720` PNG `< 2 MB`, nicht bloß die Intro-Card):** Hoher Kontrast, offizielles Marken-Logo, max. 3–4 fette Wörter (auch im `168×94`-Mobile-Feed sofort lesbar), echter App-Blickfang (z. B. WCS-Weltkarte mit Pins), rechte untere Ecke frei für YouTubes Laufzeit-Badge; wird automatisch als `{OUT_PREFIX}-thumbnail.png` mitgebaut und visuell geprüft.
+     * **Suchbegriffe im Titel nach vorn (`≤ 60 Zeichen`):** Für junge Kanäle stehen die Kern-Keywords vor dem Markennamen (z. B. `West Coast Swing Events, Classes & WSDC Map – Sugar Push`), damit mobil nichts abgeschnitten wird.
+     * **Starke erste 2 Beschreibungszeilen (`~140 Zeichen`):** Nutzen, Kern-Keywords und klickbarer `https://sugarpush.dance/`-Link sitzen immer oberhalb des *„…mehr“*-Knicks.
+     * **Direkter Einstieg ohne Vorgeplänkel:** Hook ab Sekunde `0:00–0:01`, echte Live-App ab spätestens `0:08`.
    * Selbsttragendes Setup (`README.md` mit Einzelclip-Rezepten & Selektoren + Auto-Bootstrap für das Ambient-Musikbett via `make_music.py`), alles samt Wort-für-Wort-Skript & Shot-List im selben Commit pushen.
 
 ---
@@ -647,8 +652,8 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
   4. **Mantra-Clip-Essenz (`#14 Swiss Army Knife`):** Craft-Statement (*„Speed, craft, and zero ads.“* / *„High standards for speed and craft, zero ads, and zero noise.“*) in `06` sowie das emotionale Signature-Outro (*„Whether you dance down the street every week or travel across the globe: every floor matters. Welcome to Sugar Push.“*) in `07` + verlängertes `2,80 s`-Musik-Ausblenden.
 * **Qualität (`ffprobe` & `ebur128`):** **v2 EN** `98,54 s` (`1:39 Min.`) / `7,57 MB` / **`-16,1 LUFS`** (`LRA 2,5 LU`, Peak `-1,3 dBFS`) · **v2 DE** `101,37 s` (`1:41 Min.`) / `7,98 MB` / **`-16,3 LUFS`** (`LRA 2,5 LU`, Peak `-1,3 dBFS`) · Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ L3.1, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo).
 * **Drive-Ablage (`Google Voice Model`, Ordner `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
-  * **v2 EN (Debüt-Trailer `@sugarpushdance`):** MP4 `17iHg7gPTSLTND5S3WxNuU1eh5gj_phMw`, `.en.vtt` `1SDzT_7C8UndIo-okbHdeekzpuGKx-y4R`, `.de.vtt` `1JcjEfXUYbSyjA-nTWlJ6kf_NkOhmx2Xg`, `.pl.vtt` `13a0AXxSe3Ae95xpuXPZsbaGAruof9QRo`, `.fr.vtt` `1X65rFLywQfOBANxG-fsBoPaIN9Btrxfh`, Poster `1c0hizQrQm5wF_FQmw-BLI-tdzMr0CGAu`.
-  * **v2 DE:** MP4 `1B6dBKFj3mtvHh8XdbuYUKioj2XqV31Fq`, `.de.vtt` `1IO7IjqxJAdk_jPMsrbOhpawGh45P4un9`, `.en.vtt` `1v-FFN07yzPiNPjHpf1-uvmnV3TC3m9gY`, `.pl.vtt` `1o7NgJdXUbHbUoy4_7Yo-clguY16dhXih`, `.fr.vtt` `1xaOtB3OSOUn3J8FI96aninLr0wfyo4K0`, Poster `1k_g7V1C74UvsoiJsaRaTy9kKZXsUel4u`.
+  * **v2 EN (Debüt-Trailer `@sugarpushdance`):** MP4 `17iHg7gPTSLTND5S3WxNuU1eh5gj_phMw`, **YouTube-Thumbnail PNG** `1o4Y-u-EYM13U0FKXEN-c8_k6hSU_eHmy` (`280 KB`), `.en.vtt` `1SDzT_7C8UndIo-okbHdeekzpuGKx-y4R`, `.de.vtt` `1JcjEfXUYbSyjA-nTWlJ6kf_NkOhmx2Xg`, `.pl.vtt` `13a0AXxSe3Ae95xpuXPZsbaGAruof9QRo`, `.fr.vtt` `1X65rFLywQfOBANxG-fsBoPaIN9Btrxfh`, Poster `1c0hizQrQm5wF_FQmw-BLI-tdzMr0CGAu`.
+  * **v2 DE:** MP4 `1B6dBKFj3mtvHh8XdbuYUKioj2XqV31Fq`, **YouTube-Thumbnail PNG** `1D6xxRc1Grqwkfpt1Sv7h09x3UANEBE5Y` (`314 KB`), `.de.vtt` `1IO7IjqxJAdk_jPMsrbOhpawGh45P4un9`, `.en.vtt` `1v-FFN07yzPiNPjHpf1-uvmnV3TC3m9gY`, `.pl.vtt` `1o7NgJdXUbHbUoy4_7Yo-clguY16dhXih`, `.fr.vtt` `1xaOtB3OSOUn3J8FI96aninLr0wfyo4K0`, Poster `1k_g7V1C74UvsoiJsaRaTy9kKZXsUel4u`.
   * **Roh-WAV-Backup (`v2`, alle 14 geprüften EN/DE-Sprachclips + `meta.json` zum verlustfreien Weiterbearbeiten):** `sugarpush-youtube-trailer-v2-tts-backup.zip` (`1FwOtYJkkDke05La53svOaFRS4s8AHSpc`, `6,34 MB`).
   * *(Archiv `v1`: EN MP4 `18f5vC2wvjRA5rQdJOJ635WU7NXD4UJgd` · DE MP4 `1j91QrcQf4JGxzfmKH0XWNgq4UAMoRb4Z` · WAV-Backup `14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`.)*
 * **Generator-Skripte & Bearbeitungs-Anleitung:** [`scripts/video/sugarpush-youtube-trailer/`](../scripts/video/sugarpush-youtube-trailer/) (`README.md`, `manifest-v2.json`, `manifest-v1.json`, `generate_tts.py`, `record_screencasts.py`, `render_cards.py`, `build_final_broadcast.py`).

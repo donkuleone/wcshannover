@@ -197,6 +197,13 @@ subprocess.check_call([
     "-c:v", "libwebp", "-quality", "88", poster_path,
 ])
 
+yt_thumb_src = os.path.join(CARD_DIR, "youtube_thumbnail.png")
+if os.path.exists(yt_thumb_src):
+    import shutil
+    yt_thumb_out = f"{OUT_PREFIX}-thumbnail.png"
+    shutil.copy2(yt_thumb_src, yt_thumb_out)
+    print(f"[{LANG}] Wrote YouTube Thumbnail -> {yt_thumb_out} ({os.path.getsize(yt_thumb_out)/1024:.1f} KB)", flush=True)
+
 # Render normalized video segments (exact duration + smooth subtle fade on editorial cards)
 seg_dir = os.path.join(BASE, f"segs_{LANG}")
 os.makedirs(seg_dir, exist_ok=True)

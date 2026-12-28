@@ -261,30 +261,33 @@ def record_world_map(browser):
     move_cursor(page, 420, 320, ms=250)
 
     # Beat 1: "tap All" / "tippst auf Alle" (~1.8s)
-    wait_until(t0, 1.3)
+    wait_until(t0, 1.2)
     all_btn = page.get_by_role("button", name="All (" if LANG == "en" else "Alle (").first
     ab = all_btn.bounding_box()
     if ab:
-        move_cursor(page, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=650)
+        move_cursor(page, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=600)
         ripple_at(page, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2)
         all_btn.click()
-        halo_box(page, ab, hold_ms=1000)
+        halo_box(page, ab, hold_ms=900)
 
-    # Beat 2: Switch from Clusters to individual Pins so the whole world lights up (~5.0s)
-    wait_until(t0, 5.0)
+    # Beat 2: Switch to individual Pins right while saying "how alive this community is" (~4.2s)
+    wait_until(t0, 4.1)
     pins_btn = page.get_by_role("button", name="Pins", exact=True).first
     pb = pins_btn.bounding_box()
     if pb:
-        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=650)
+        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=600)
         ripple_at(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2)
         pins_btn.click()
-        halo_box(page, pb, hold_ms=1000)
+        halo_box(page, pb, hold_ms=850)
 
-    # Beat 3: Glide calmly across the glowing global pins (North America -> Europe)
-    wait_until(t0, 6.8)
-    move_cursor(page, 175, 420, ms=900)
-    wait_until(t0, 8.2)
-    move_cursor(page, 640, 355, ms=1300)
+    # Beat 3: Glide over to Central Europe / Poland (Warsaw–Krakow axis) and zoom smoothly in 4 gentle steps
+    # so clusters unfold visibly from continent -> countries -> individual Polish cities (~0:31 -> 0:36 in full video)!
+    wait_until(t0, 5.9 if LANG == "en" else 6.1)
+    move_cursor(page, 715, 342, ms=850)
+    zoom_starts = [7.1, 8.2, 9.3, 10.4] if LANG == "en" else [7.3, 8.4, 9.5, 10.6]
+    for zt in zoom_starts:
+        wait_until(t0, zt)
+        page.mouse.wheel(0, -60)
 
     wait_until(t0, target_dur + 0.5)
     return finalize_clip(ctx, page, "03_world_map", trim, target_dur)

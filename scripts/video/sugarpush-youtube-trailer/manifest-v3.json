@@ -1,0 +1,255 @@
+{
+  "slug": "sugarpush-youtube-trailer",
+  "version": "v3",
+  "created_at": "2026-12-28",
+  "voice_id": "voice_r18fhqhrm44a",
+  "tts_model": "models/gemini-3.8-flash-tts",
+  "broadcast_target": {
+    "lufs": -16.0,
+    "tp": -1.5,
+    "lra": 7.0
+  },
+  "encoding": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "h264",
+    "profile": "High@3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "audio": "aac 128k 48kHz stereo"
+  },
+  "brand_logo": "public/brands/sugarpush/logo-512.png",
+  "drive_folder_id": "1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm",
+  "drive_tts_backup_zip_id": "1FwOtYJkkDke05La53svOaFRS4s8AHSpc",
+  "previous_version": "manifest-v2.json",
+  "v3_improvements": [
+    "All 4 live screencasts re-recorded fresh against latest production deploy (commit 0c515fc+)",
+    "04_timeline_tutorial: captures new calm stone-gray grouped conflict cards with micro-dots, density-aware day chips, EUR prices & live Feb 27 click",
+    "03_world_map: adds 4 gentle progressive wheel-zoom steps (-60 each) into Central Europe & Poland (Warsaw, Krakow, Wroclaw, Poznan, Lodz) around 0:31-0:36 so clusters unfold organically across countries and cities",
+    "0% TTS regeneration needed — reuses 100% of verified v2 audio tracks untouched (0 EUR)",
+    "Auto-exported dedicated mobile-legible 1280x720 YouTube Thumbnail PNGs (< 2 MB) for EN & DE"
+  ],
+  "drive_outputs": {
+    "en": {
+      "mp4": "1zIi9KYNEMhyCMHN0QcLOdopmM7Mtr1bN",
+      "thumbnail_png": "1nsvUXWfboRkQBIzVTKMccBlj4K0hZEjL",
+      "vtt_en": "1ZLRGvJqYBYtNTuTu_DDYsTVI2t-Wk13X",
+      "vtt_de": "1-lj0W_g_hSs_6LUo9c5y9AQAe2tTMcrC",
+      "vtt_pl": "1yBmhWFtw6huMF0GxUnFMQZILLZs3Qu19",
+      "vtt_fr": "1vOAioRI6-NfnC2t4dPKye3Zyhfrhfhua",
+      "poster": "1EFWTolzhDN7njYi3YmdED99GWmVROTk0",
+      "duration_sec": 98.54,
+      "size_mb": 8.56,
+      "lufs": -16.1,
+      "lra": 2.5
+    },
+    "de": {
+      "mp4": "1iUvccU4AF4UyjAVQ1UAg35e-UTpdGHDK",
+      "thumbnail_png": "1EukRdQ_d_AbjVXD35-MosdVR4sVT6A8K",
+      "vtt_de": "1aA3fgW4Heea7V-g3lL6R9IKZ7CBUPjaJ",
+      "vtt_en": "197Qe8dMtVCzobbnnaHnlK4AleZQ--v_C",
+      "vtt_pl": "10TURh7Ip1hOiG6RPurvqv7PJJbUOH3T9",
+      "vtt_fr": "1ZnWkyL2LfN1r3BFtrpzytqIznrAbODn3",
+      "poster": "1Ngb4atuf4mZb2HMIYGKD5GP_2VFEHG-P",
+      "duration_sec": 101.37,
+      "size_mb": 9.32,
+      "lufs": -16.3,
+      "lra": 2.5
+    }
+  },
+  "word_sync_cues_en": {
+    "02_home_walkthrough": {
+      "near_me": 1.5,
+      "search": 3.1,
+      "europe": 4.9,
+      "cards_scroll_y265": 6.7,
+      "four_languages_click": 13.2
+    },
+    "03_world_map": {
+      "tap_all": 1.2,
+      "tap_pins": 4.1,
+      "move_poland": 5.9,
+      "zoom_steps_poland": [
+        7.1,
+        8.2,
+        9.3,
+        10.4
+      ]
+    },
+    "04_timeline_tutorial": {
+      "tourline_rail": 1.3,
+      "eur_price_badge": 5.2,
+      "click_feb27_conflicts": 7.6,
+      "click_details": 10.9,
+      "scroll_expanded": 12.5
+    },
+    "05_calendar_and_pros": {
+      "click_subscribe": 0.5,
+      "apple_google_focus": 3.6,
+      "xfade_to_pro_y0": 5.8,
+      "scroll_teaching_focus": 7.2,
+      "scroll_upcoming_events": 9.6
+    }
+  },
+  "segments": {
+    "en": [
+      {
+        "id": "01_intro",
+        "duration": 7.06,
+        "qa": {
+          "dur": 7.06,
+          "tail_rms": 0.0075,
+          "head_rms": 0.0491,
+          "cps": 14.87,
+          "ok": true
+        }
+      },
+      {
+        "id": "02_home_walkthrough",
+        "duration": 15.51,
+        "qa": {
+          "dur": 15.51,
+          "tail_rms": 0.0094,
+          "head_rms": 0.0314,
+          "cps": 12.7,
+          "ok": true
+        }
+      },
+      {
+        "id": "03_world_map",
+        "duration": 11.49,
+        "qa": {
+          "dur": 11.49,
+          "tail_rms": 0.0012,
+          "head_rms": 0.0205,
+          "cps": 14.36,
+          "ok": true
+        }
+      },
+      {
+        "id": "04_timeline_tutorial",
+        "duration": 15.62,
+        "qa": {
+          "dur": 15.62,
+          "tail_rms": 0.0071,
+          "head_rms": 0.0018,
+          "cps": 13.57,
+          "ok": true
+        }
+      },
+      {
+        "id": "05_calendar_and_pros",
+        "duration": 14.77,
+        "qa": {
+          "dur": 14.77,
+          "tail_rms": 0.0091,
+          "head_rms": 0.0179,
+          "cps": 13.74,
+          "ok": true
+        }
+      },
+      {
+        "id": "06_holistic_payoff",
+        "duration": 14.52,
+        "qa": {
+          "dur": 14.52,
+          "tail_rms": 0.0155,
+          "head_rms": 0.0408,
+          "cps": 13.15,
+          "ok": true
+        }
+      },
+      {
+        "id": "07_outro",
+        "duration": 11.92,
+        "qa": {
+          "dur": 11.92,
+          "tail_rms": 0.0218,
+          "head_rms": 0.0046,
+          "cps": 13.26,
+          "ok": true
+        }
+      }
+    ],
+    "de": [
+      {
+        "id": "01_intro",
+        "duration": 8.4,
+        "qa": {
+          "dur": 8.4,
+          "tail_rms": 0.0243,
+          "head_rms": 0.1334,
+          "cps": 15.6,
+          "ok": false
+        }
+      },
+      {
+        "id": "02_home_walkthrough",
+        "duration": 16.6,
+        "qa": {
+          "dur": 16.6,
+          "tail_rms": 0.0143,
+          "head_rms": 0.0588,
+          "cps": 13.55,
+          "ok": false
+        }
+      },
+      {
+        "id": "03_world_map",
+        "duration": 11.92,
+        "qa": {
+          "dur": 11.92,
+          "tail_rms": 0.005,
+          "head_rms": 0.0373,
+          "cps": 15.69,
+          "ok": true
+        }
+      },
+      {
+        "id": "04_timeline_tutorial",
+        "duration": 14.3,
+        "qa": {
+          "dur": 14.3,
+          "tail_rms": 0.0036,
+          "head_rms": 0.0619,
+          "cps": 16.57,
+          "ok": false
+        }
+      },
+      {
+        "id": "05_calendar_and_pros",
+        "duration": 13.49,
+        "qa": {
+          "dur": 13.49,
+          "tail_rms": 0.0059,
+          "head_rms": 0.0429,
+          "cps": 14.75,
+          "ok": true
+        }
+      },
+      {
+        "id": "06_holistic_payoff",
+        "duration": 16.18,
+        "qa": {
+          "dur": 16.18,
+          "tail_rms": 0.0048,
+          "head_rms": 0.0411,
+          "cps": 14.89,
+          "ok": true
+        }
+      },
+      {
+        "id": "07_outro",
+        "duration": 12.83,
+        "qa": {
+          "dur": 12.83,
+          "tail_rms": 0.0179,
+          "head_rms": 0.0126,
+          "cps": 13.64,
+          "ok": true
+        }
+      }
+    ]
+  }
+}

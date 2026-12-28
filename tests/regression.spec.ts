@@ -350,7 +350,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       await expect(toggle).toHaveText(/Weniger Orte/);
     }
 
-    // Klick auf Hannover-Pill filtert die Highlights-Box auf Hannover (+15 km)
+    await expect(pills.getByRole('button', { name: /^Garbsen \(/ })).toBeVisible();
+    await expect(pills.getByRole('button', { name: /^Gehrden \(/ })).toBeVisible();
+
+    // Klick auf Hannover-Pill filtert die Highlights-Box auf Hannover (ohne 15-km-Radius)
     await pills.getByRole('button', { name: /^Hannover \(/ }).click();
     await expect(page.locator('[data-hero-highlights-card="true"]')).toContainText('Hannover');
     await pills.getByRole('button', { name: /^Region \(/ }).click();

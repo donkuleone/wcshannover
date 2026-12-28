@@ -7,10 +7,10 @@ import {
 } from '../lib/brandIcons.ts';
 import { ACTIVE_BRAND, getLocalizedClaim, SITE_CONFIG } from '../lib/config.ts';
 import { isProEvent, isRegionalEvent } from '../lib/filter.ts';
-import { calculateHaversineKm, CITY_COORDS, formatCityDisplayName } from '../lib/geo.ts';
+import { formatCityDisplayName } from '../lib/geo.ts';
 import { getCurrentLocale } from '../lib/i18n.ts';
 import { HERO_CORE_CITY_KEYS, sortHeroCities } from '../lib/pillLayout.ts';
-import { LOCAL_RADIUS_KM, type PlannerFilterState } from '../lib/plannerFilter.ts';
+import type { PlannerFilterState } from '../lib/plannerFilter.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { ThemeMode } from '../lib/theme.ts';
 import type { WcsEvent } from '../lib/types.ts';
@@ -81,34 +81,6 @@ function sortByDateAsc(a: WcsEvent, b: WcsEvent): number {
   return (a.titel || '').localeCompare(b.titel || '');
 }
 
-function getCityCoords(
-  cityKey: string,
-  allEvents: readonly WcsEvent[],
-): readonly [number, number] | null {
-  const known = CITY_COORDS[cityKey];
-  if (known) return known;
-  const match = allEvents.find(
-    (ev) => ev.region === cityKey && typeof ev.lat === 'number' && typeof ev.lng === 'number',
-  );
-  if (match && typeof match.lat === 'number' && typeof match.lng === 'number') {
-    return [match.lat, match.lng];
-  }
-  return null;
-}
-
-function isWithinCityRadius(
-  ev: WcsEvent,
-  cityKey: string,
-  cityCoords: readonly [number, number] | null,
-  radiusKm: number = LOCAL_RADIUS_KM,
-): boolean {
-  if (cityKey === 'all') return true;
-  if (cityCoords && typeof ev.lat === 'number' && typeof ev.lng === 'number') {
-    return calculateHaversineKm(cityCoords, [ev.lat, ev.lng]) <= radiusKm;
-  }
-  return ev.region === cityKey;
-}
-
 export function HannoverHeroNextUp({
   events,
   loading,
@@ -136,31 +108,23 @@ export function HannoverHeroNextUp({
     [events],
   );
 
-  const regionalNonKursEvents = useMemo(
-    () => regionalAllEvents.filter((ev) => ev.kategorie !== 'kurs'),
-    [regionalAllEvents],
-  );
-
-  // Stadt-Pills ausschließlich aus regionalen Events; Zähler umfasst jeweils den 15-km-Umkreis
+  // Stadt-Pills aus allen regionalen Events (inkl. Kurse) nach exakter Stadt-Zuordnung
   const heroCities = useMemo(() => {
     const map = new Map<string, { key: string; label: string; count: number }>();
-    for (const ev of regionalNonKursEvents) {
-      if (!map.has(ev.region)) {
+    for (const ev of regionalAllEvents) {
+      const existing = map.get(ev.region);
+      if (existing) {
+        existing.count += 1;
+      } else {
         map.set(ev.region, {
           key: ev.region,
           label: formatCityDisplayName(ev.region, ev.regionLabel),
-          count: 0,
+          count: 1,
         });
       }
     }
-    for (const entry of map.values()) {
-      const coords = getCityCoords(entry.key, regionalAllEvents);
-      entry.count = regionalNonKursEvents.filter((ev) =>
-        isWithinCityRadius(ev, entry.key, coords, LOCAL_RADIUS_KM),
-      ).length;
-    }
-    return sortHeroCities([...map.values()].filter((c) => c.count > 0));
-  }, [regionalAllEvents, regionalNonKursEvents]);
+    return sortHeroCities([...map.values()]);
+  }, [regionalAllEvents]);
 
   const coreCityKeys = HERO_CORE_CITY_KEYS as readonly string[];
   const coreCities = heroCities.filter((c) => coreCityKeys.includes(c.key));
@@ -176,11 +140,6 @@ export function HannoverHeroNextUp({
   const effectiveCity =
     heroCity === 'all' || heroCities.some((c) => c.key === heroCity) ? heroCity : 'all';
 
-  const effectiveCityCoords = useMemo(
-    () => (effectiveCity === 'all' ? null : getCityCoords(effectiveCity, regionalAllEvents)),
-    [effectiveCity, regionalAllEvents],
-  );
-
   const effectiveCityLabel =
     effectiveCity === 'all'
       ? 'Hannover & Region'
@@ -190,10 +149,8 @@ export function HannoverHeroNextUp({
     () =>
       effectiveCity === 'all'
         ? regionalAllEvents
-        : regionalAllEvents.filter((ev) =>
-            isWithinCityRadius(ev, effectiveCity, effectiveCityCoords, LOCAL_RADIUS_KM),
-          ),
-    [regionalAllEvents, effectiveCity, effectiveCityCoords],
+        : regionalAllEvents.filter((ev) => ev.region === effectiveCity),
+    [regionalAllEvents, effectiveCity],
   );
 
   const regionalParties = useMemo(
@@ -268,9 +225,7 @@ export function HannoverHeroNextUp({
     wsdcHighlightRows,
   ]);
 
-  const nonKursRegionalTotal = regionalNonKursEvents.length;
-
-  // Falls die ausgewählte Stadt (15 km) für den aktiven Tab keine Treffer hat, bleiben die regionalen Fallbacks sichtbar
+  // Falls die ausgewählte Stadt für den aktiven Tab keine Treffer hat, bleiben die regionalen Fallbacks sichtbar
   const tabIsFallback =
     effectiveCity !== 'all' &&
     ((activeTab === 'party' && regionalParties.length === 0) ||
@@ -401,7 +356,7 @@ export function HannoverHeroNextUp({
               </div>
             </div>
 
-            {/* Ortsfilter-Pills: „Region“ (≤ 175 km) + Städte mit 15-km-Umkreis */}
+            {/* Ortsfilter-Pills: „Region“ (≤ 175 km) + Städte inkl. Kurse */}
             {!loading && heroCities.length > 0 && (
               <div class="flex flex-wrap items-center gap-1.5" id="hero-city-pills">
                 <button
@@ -416,7 +371,7 @@ export function HannoverHeroNextUp({
                       : 'bg-wcsNavy-50 dark:bg-wcsNavy-800 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500'
                   }`}
                 >
-                  Region ({nonKursRegionalTotal})
+                  Region ({regionalAllEvents.length})
                 </button>
                 {visibleCities.map((city) => {
                   const active = effectiveCity === city.key;
@@ -424,11 +379,6 @@ export function HannoverHeroNextUp({
                     <button
                       key={city.key}
                       type="button"
-                      title={
-                        locale === 'en'
-                          ? `${city.label} (+${LOCAL_RADIUS_KM} km)`
-                          : `${city.label} (+${LOCAL_RADIUS_KM} km)`
-                      }
                       onClick={() => {
                         setHeroCity(city.key);
                         trackUmamiEvent('Hero-Ort gewählt', { city: city.key });
@@ -531,11 +481,7 @@ export function HannoverHeroNextUp({
                     {locale === 'en' ? 'Regular Classes' : 'Laufende Kurse'}
                   </div>
                   <div class="text-[11px] text-wcsNavy-600 dark:text-slate-400 truncate">
-                    {effectiveCity === 'all'
-                      ? 'Hannover, BS, HB, BI …'
-                      : locale === 'en'
-                        ? `Within ${LOCAL_RADIUS_KM} km of ${effectiveCityLabel}`
-                        : `Umkreis ${LOCAL_RADIUS_KM} km um ${effectiveCityLabel}`}
+                    {effectiveCity === 'all' ? 'Hannover, BS, HB, BI …' : effectiveCityLabel}
                   </div>
                 </div>
               </button>
@@ -643,8 +589,8 @@ export function HannoverHeroNextUp({
                             ? 'Up Next (Hannover & Region)'
                             : 'Als Nächstes (Hannover & Region)'
                           : locale === 'en'
-                            ? `Up Next (${effectiveCityLabel} · +${LOCAL_RADIUS_KM} km)`
-                            : `Als Nächstes (${effectiveCityLabel} · +${LOCAL_RADIUS_KM} km)`}
+                            ? `Up Next (${effectiveCityLabel})`
+                            : `Als Nächstes (${effectiveCityLabel})`}
                   </h2>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 shrink-0">

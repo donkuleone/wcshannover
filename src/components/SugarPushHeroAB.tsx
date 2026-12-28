@@ -406,6 +406,9 @@ export function SugarPushHeroAB({
   const handleCoursesNearMe = () =>
     applyCategoryWithLocation('kurs', 'local', 'Hero-Karte: Kurse lokal');
 
+  const handleCourses50km = () =>
+    applyCategoryWithLocation('kurs', '50', 'Hero-Karte: Kurse 50 km');
+
   const handleSocialsNearMe = () =>
     applyCategoryWithLocation('party', '50', 'Hero-Karte: Socials lokal');
 
@@ -459,9 +462,11 @@ export function SugarPushHeroAB({
           title: 'Cours réguliers',
           subtitle: `dans ${stats.scopeCityCount} villes`,
           cta: 'Cours près de moi →',
-          secondaryCta: `Tout voir (${stats.scopeClassCount})`,
+          secondaryCta: 'Rayon (50 km)',
+          tertiaryCta: `Tout (${stats.scopeClassCount})`,
           onClick: handleCoursesNearMe,
-          onSecondaryClick: handleAllCourses,
+          onSecondaryClick: handleCourses50km,
+          onTertiaryClick: handleAllCourses,
         },
         {
           id: 'socials',
@@ -516,9 +521,11 @@ export function SugarPushHeroAB({
           title: 'Kursów WCS',
           subtitle: `Regularne zajęcia w ${stats.scopeCityCount} miastach`,
           cta: 'Kursy w pobliżu →',
-          secondaryCta: `Pokaż wszystkie (${stats.scopeClassCount})`,
+          secondaryCta: 'W promieniu 50 km',
+          tertiaryCta: `Wszystkie (${stats.scopeClassCount})`,
           onClick: handleCoursesNearMe,
-          onSecondaryClick: handleAllCourses,
+          onSecondaryClick: handleCourses50km,
+          onTertiaryClick: handleAllCourses,
         },
         {
           id: 'socials',
@@ -575,9 +582,11 @@ export function SugarPushHeroAB({
           title: 'Reguläre Kurse',
           subtitle: `in ${stats.scopeCityCount} Städten in Deutschland`,
           cta: 'Kurse in meiner Nähe →',
-          secondaryCta: `Alle anzeigen (${stats.scopeClassCount})`,
+          secondaryCta: 'Umkreis (50 km)',
+          tertiaryCta: `Alle (${stats.scopeClassCount})`,
           onClick: handleCoursesNearMe,
-          onSecondaryClick: handleAllCourses,
+          onSecondaryClick: handleCourses50km,
+          onTertiaryClick: handleAllCourses,
         },
         {
           id: 'socials',

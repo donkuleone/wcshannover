@@ -983,6 +983,12 @@
     "query": "Podbielskistraße 299B, 30655 Hannover",
     "updatedAt": "2026-12-14"
   },
+  "hannover|bootshaus 84 (deutscher ruder-club von 1884 e.v.), roesebeckstraße 1, 30449 hannover": {
+    "lat": 52.362505,
+    "lng": 9.723069,
+    "query": "Roesebeckstraße 1, 30449 Hannover (DE)",
+    "updatedAt": "2026-12-28"
+  },
   "hannover|freizeitheim linden, windheimstraße 4, 30451 hannover": {
     "lat": 52.37493,
     "lng": 9.699736,

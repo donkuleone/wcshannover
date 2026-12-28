@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-28T02:09:09.223Z",
-  "count": 746,
+  "generatedAt": "2026-12-28T03:14:56.256Z",
+  "count": 757,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -503,9 +503,16 @@
       "beschreibung": "Monthly West Coast Swing party at Tanzschule Taktgefühl in Bad Homburg (Rhine-Main area) with a preceding all-level workshop from 20:00 to 20:45. Thanks to regular partner rotation, solo dancers and guests from across the Frankfurt area are very welcome. Easily accessible via S-Bahn S5 to Bad Homburg station followed by a city bus, or a short drive via the A661.",
       "preis": "19 € external guests / 9 € students (free for Taktgefühl / Frankfurt-Tanzt members)"
     },
+    "de-social-berlin-allround-20270306": {
+      "beschreibung": "March edition of the \"Allround Social Mix\" at Tanzschule Allround in Berlin-Spandau with a focus on West Coast Swing. The event kicks off with a one-hour WCS workshop (18:00–19:00) featuring new patterns and inspiration, followed by an open social dance party (Discofox, Salsa, West Coast Swing, and Argentine Tango) from 19:30 onwards.",
+      "preis": "Social party €10 (members €5) · Combined ticket incl. workshop €20 (members €15)"
+    },
     "de-social-berlin-keller-wcs-party": {
       "beschreibung": "Monthly West Coast Swing party by Tanzschule Keller on every 3rd Saturday of the month at Atrium 44 in Berlin-Friedenau. The DJ plays an eclectic mix of blues, R&B, pop, country, hip-hop, soul, and funk; whether solo or with a partner, the welcoming community ensures you'll get right into dancing. Advance registration appreciated. Public transit: U-Bahn station Walther-Schreiber-Platz (U9), S-Bahn station Feuerbachstraße (S1), and bus X76 are in close proximity.",
       "preis": "10 € (Keller dancers 5 €)"
+    },
+    "de-social-berlin-lockstep-20270123": {
+      "beschreibung": "Combined Saturday evening dance party at Tanzschule Lockstep in Berlin-Waidmannslust under the motto \"Discofox meets West Coast Swing\" on a shared dance floor with DJ Enrico. The evening brings both partner dances together for beginners and advanced dancers alike. Public transit: S-Bahn station Waidmannslust (S1) as well as buses 122, 222 (Schonacher Straße) and 220 (Oraniendamm); free parking available directly on site."
     },
     "de-social-berlin-loves-wcs-20270109": {
       "beschreibung": "Monthly January West Coast Swing Social by Berlin loves WCS in the 220 m² Lindy Hall of Tanzschule Traumtänzer at Tempelhof Airport. The evening kicks off at 20:00 with an Open Class (6-count basics required), followed by open social dancing from 21:00 – no registration required, on-site bar available. Public transit: U6 Platz der Luftbrücke as well as buses 104, 248 (night buses N6, N42); free parking directly in front of the venue.",
@@ -523,6 +530,10 @@
       "beschreibung": "April edition of the monthly West Coast Swing practice session by Berlin loves WCS in the 220 m² Lindy Hall at Tempelhof Airport (Tanzschule Traumtänzer). At 20:00, an Open Class (6-count basics required) kicks off the evening, followed by open social dancing from 21:00 to 1:00 with no registration needed and on-site bar service. Public transit: U6 Platz der Luftbrücke and bus 104/248; free parking directly in front of the venue.",
       "preis": "12 € Social / 17 € incl. Open Class (with USC 5 € / 10 €)"
     },
+    "de-social-berlin-soda-club": {
+      "beschreibung": "Weekly multi-floor social night every Thursday at Soda Club (Kulturbrauerei, Prenzlauer Berg) featuring a dedicated West Coast Swing floor alongside Salsa, Bachata, Mambo, and Kizomba. Open dance classes for all levels start at 19:00, followed by the party at 20:00 (admission 18+). Public transit: U-Bahn station Eberswalder Straße (U2) as well as tram lines M1, M10, and 12 right outside the door.",
+      "preis": "€8 (incl. dance class 19:00–20:00 or €3 drink voucher from 20:00)"
+    },
     "de-social-berlin-werk36-20270123": {
       "beschreibung": "January edition of the “36 GRAD – West Coast Swing Party” in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg with Amelie. The dance floor features WCS classics, modern tracks, and song requests for all levels; right before (5:15 PM – 8:15 PM), there is a separate beginner bootcamp. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) right outside the door, ICE station Berlin Südkreuz just a short walk away.",
       "preis": "€10 (€8 for members)"
@@ -532,8 +543,8 @@
       "preis": "10 € (Members 8 €)"
     },
     "de-social-berlin-werk36-20270327": {
-      "beschreibung": "Extended March special edition of the \"36 GRAD – West Coast Swing Party\" in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg with Amelie until midnight. The DJ lineup features an eclectic mix of WCS classics, modern charts, and song requests for all levels in a relaxed atmosphere with bar service. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) directly next door, ICE station Berlin Südkreuz within walking distance.",
-      "preis": "10 € (Members 8 €)"
+      "beschreibung": "Extended March special edition of the \"36 GRAD – West Coast Swing Party\" in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg with DJ Amelie until midnight. Guests at this special party include US Champion Larisa Tingle and her partner Za Thomaier as part of their Easter workshop weekend; music will feature a versatile mix of WCS classics, modern charts, and requests. Public transit: S-Bahnhof Schöneberg (S1, S41, S42, S46) right next door, ICE station Berlin Südkreuz within walking distance.",
+      "preis": "€10 (€8 for members)"
     },
     "de-social-bochum-ruhrgebiet-training-20270122": {
       "beschreibung": "Open West Coast Swing practice session by West Coast Swing Ruhrgebiet in the Bochum district of Laer for self-guided practice of patterns, technique, and social dancing. Instructors and experienced dancers are on hand to answer questions; solo, in pairs, or in small groups. Public transit & parking: Located directly at the “Laer Mitte” stop; parking spaces on the main street (not in the backyard)."
@@ -632,6 +643,9 @@
       "beschreibung": "Large 4-floor dance party at Ballhaus Freiburg featuring a dedicated West Coast Swing floor alongside Ballroom/Latin, Line Dance, and Silent Disco. The music focuses on cult hits from the 70s, 80s, and early 90s – matching the optional dress code theme \"Time to Shine\". Accessible via Freiburg Tram 1 to stop Brauerei Ganter; Schwabentorgarage is a two-minute walk away.",
       "preis": "Online advance sales from 17.01.2027"
     },
+    "de-social-halle-1step-open-floor": {
+      "beschreibung": "Monthly Open Floor party for West Coast Swing at 1STEP.dance dance school in the Paulusviertel district in Halle (Saale), held on the second Friday of each month (including 08/01 and 12/02/2027). With around 120 m² of parquet dance floor, the evening offers an open meeting point for the Central German WCS scene. Public transit: Easily accessible by tram to the Willy-Lohmann-Straße stop."
+    },
     "de-social-karlsruhe-tanzloft-huckepack-20270220": {
       "beschreibung": "Open West Coast Swing Saturday party at Tanzloft Karlsruhe featuring a pre-party beginner workshop from 19:00 with Flo and Michelle. Starting at 20:00, dancing continues on two floors for West Coast Swing and Discofox – open to all levels. Accessible from Karlsruhe Hauptbahnhof by tram toward Grünwinkel/Rheinstetten; on-site parking available.",
       "highlight": "Piggyback promotion: Anyone bringing a new person with no prior WCS experience to the preceding beginner workshop receives free admission.",
@@ -698,7 +712,8 @@
       "preis": "€5 (free for class participants)"
     },
     "de-social-leipzig-party-1-freitag": {
-      "beschreibung": "Monthly West Coast Swing party by West Coast Swing Leipzig every 1st Friday of the month at Tanzschule Traumtänzer. The evening starts with a free one-hour taster class at 19:30, followed by open social dancing from 20:30 to 01:00 – no advance registration required and open to local and international guests. Transit: Located right at Bayerischer Platz (S-Bahn station Bayerischer Bahnhof S1–S6, Tram 2, 9, 16), just a few minutes' walk away."
+      "beschreibung": "Monthly West Coast Swing party by West Coast Swing Leipzig every 1st Friday of the month at Tanzschule Traumtänzer. The evening kicks off with a free one-hour taster class starting at 19:30, followed by social dancing from 20:30 to 01:00 – no advance registration required and open to local and international guests alike. Public transit: Directly at Bayerischer Platz (S-Bahn station Bayerischer Bahnhof S1–S6, Tram 2, 9, 16), just a few minutes away on foot.",
+      "preis": "€8 (free via taster class bring-a-friend scheme)"
     },
     "de-social-leipzig-party-3-samstag": {
       "beschreibung": "Monthly West Coast Swing party hosted by West Coast Swing Leipzig every 3rd Saturday of the month, featuring a pre-party workshop starting at 20:00 and social dancing until 01:00. The format complements the Leipzig community's Friday party series and regularly attracts Westies from surrounding regions and traveling dancers. Public transit: Conveniently connected via S-Bahn station Leipzig Bayerischer Bahnhof (S1–S6) and tram lines 2, 9, and 16 (Bayerischer Platz)."
@@ -854,6 +869,18 @@
       "highlight": "Potluck tea dance: the organizers provide the tea, and guests bring contributions to the shared afternoon buffet.",
       "preis": "Pay what you want & can (suggested 5 €, free for members)"
     },
+    "de-workshop-berlin-werk36-bootcamp-20270123": {
+      "beschreibung": "Three-hour January beginner bootcamp with Amelie Gruber at weRK36 in Berlin-Schöneberg for dancers with no prior experience. Covers the fundamental patterns: Left Side Pass, Underarm Turn, Sugar Push, and Whip – including admission to the subsequent \"36 GRAD\" WCS party at 20:30. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) right outside the door, ICE station Berlin Südkreuz within walking distance.",
+      "preis": "€60 Solo · €55 Couple · €50 Concession U28 (incl. 36 GRAD Party)"
+    },
+    "de-workshop-berlin-werk36-bootcamp-20270227": {
+      "beschreibung": "Three-hour February beginner bootcamp with Amelie Gruber in the blau.werk hall at Tanzschule weRK36 in Berlin-Schöneberg. Learn the essential WCS basics (Left Side Pass, Underarm Turn, Sugar Push, Whip) in a compact format with no prior experience required, and head straight to the \"36 GRAD\" WCS party right after. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) right outside the door, ICE station Berlin Südkreuz within walking distance.",
+      "preis": "€60 Solo · €55 Couple · €50 Concession U28 (incl. 36 GRAD Party)"
+    },
+    "de-workshop-berlin-werk36-bootcamp-20270329": {
+      "beschreibung": "Three-hour holiday beginner bootcamp on Easter Monday with Robert Günther in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg. Ideal for a compact start with no prior experience required, focusing on Left Side Pass, Underarm Turn, Sugar Push, and Whip, along with plenty of partner rotations. Public transit: S-Bahnhof Schöneberg (S1, S41, S42, S46) right outside, ICE station Berlin Südkreuz within walking distance.",
+      "preis": "€60 solo · €55 couple · €50 discounted under 28"
+    },
     "de-workshop-bonn-bonntanzt-crashkurs-20270109": {
       "beschreibung": "Three-hour West Coast Swing beginner crash course at the bonn tanzt dance school in central Bonn. The workshop is explicitly aimed at participants without prior experience and teaches the first steps, the typical slot rhythm, and fundamental patterns in a relaxed atmosphere as a compact introduction to the dance.",
       "preis": "€42 per person"
@@ -861,6 +888,22 @@
     "de-workshop-bonn-bonntanzt-crashkurs-20270213": {
       "beschreibung": "Compact three-hour beginner crash course for West Coast Swing in February at bonn tanzt at Belderberg. Without prior experience, the basics of footwork, connection, and initial patterns are built step by step — ideal for getting to know this modern partner dance on a Saturday afternoon.",
       "preis": "€42 per person"
+    },
+    "de-workshop-chemnitz-tanzfabrik-basic-20270130": {
+      "beschreibung": "Four-hour beginner dance weekend (2 × 120 minutes on Saturday and Sunday) at TanzFabrik Chemnitz for participants with no prior experience. Covers West Coast Swing basic footwork and initial fundamental patterns as a compact entry point into regular intermediate and club classes. Public transit: Bus line 23 (Richard-Wagner-Straße) and tram line 1 (Kappler Drehe); free parking on site.",
+      "preis": "€30"
+    },
+    "de-workshop-chemnitz-tanzfabrik-basic-20270227": {
+      "beschreibung": "February edition of the four-hour beginner dance weekend (2 × 120 minutes) at TanzFabrik Chemnitz – ideal for shift workers and professionals unable to attend fixed weekly classes. Learn basic footwork, connection, and initial WCS fundamental patterns with no prior experience needed. Public transit: Bus line 23 (Richard-Wagner-Straße) and tram line 1 (Kappler Drehe); free parking on site.",
+      "preis": "€30"
+    },
+    "de-workshop-chemnitz-tanzfabrik-basic-20270424": {
+      "beschreibung": "Spring dance weekend BASIC (4 hours across Saturday and Sunday) at TanzFabrik Chemnitz for anyone looking to learn West Coast Swing from scratch in a compact format. Focus is on basic footwork, understanding the slot, and initial fundamental patterns to directly prepare for socials and follow-up courses. Public transit: Bus line 23 (Richard-Wagner-Straße) and tram line 1 (Kappler Drehe); free parking on site.",
+      "preis": "€30"
+    },
+    "de-workshop-leipzig-herlitzius-20270116": {
+      "beschreibung": "Three-part afternoon workshop day with Jan Herlitzius at West Coast Swing Leipzig in Tanzschule Traumtänzer. The three independently bookable sessions (13:00, 14:15, and 16:00) require solid WCS basics (Sugar Push, Left Side Pass, Sugar Tuck, Under Arm Pass, Basic Whip); party admission is included. Public transit: S-Bahn station Bayerischer Bahnhof (S1–S6) as well as tram lines 2, 9, and 16.",
+      "preis": "€55 Full Pass (individual workshops 1–3 + party available separately/discounted in the shop)"
     },
     "de-workshop-muenchen-kizztalk-pdu-20270206": {
       "beschreibung": "Cross-style workshop day at the Pineapple Tower (5th floor) in Munich-Neuhausen-Nymphenburg featuring a total of 18 workshops across three halls – including West Coast Swing as well as Kizomba, UrbanKiz, Bachata, Tango, and Afro. With the Full Pass, participants can switch flexibly between parallel classes; starting at 20:30, the separate three-floor party follows (Hall 3: West Coast Swing).",

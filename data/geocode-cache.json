@@ -167,17 +167,41 @@
     "query": "Lucy-Lameck-Straße 32, 12049 Berlin",
     "updatedAt": "2026-12-15"
   },
+  "berlin|soda club (kulturbrauerei), schönhauser allee 36 / knaackstraße 97, 10435 berlin": {
+    "lat": 52.517389,
+    "lng": 13.395131,
+    "query": "Berlin (DE)",
+    "updatedAt": "2026-12-28"
+  },
+  "berlin|tanzschule allround (filiale berlin-spandau), heerstraße 560, 13591 berlin": {
+    "lat": 52.524891,
+    "lng": 13.14197,
+    "query": "Heerstraße 560, 13591 Berlin (DE)",
+    "updatedAt": "2026-12-28"
+  },
   "berlin|tanzschule keller (atrium 44), rheinstraße 44, 12161 berlin": {
     "lat": 52.466152,
     "lng": 13.330031,
     "query": "Rheinstraße 44, 12161 Berlin",
     "updatedAt": "2026-12-17"
   },
+  "berlin|tanzschule lockstep, benekendorffstraße 54, 13469 berlin": {
+    "lat": 52.61137,
+    "lng": 13.329886,
+    "query": "Benekendorffstraße 54, 13469 Berlin (DE)",
+    "updatedAt": "2026-12-28"
+  },
   "berlin|tanzschule traumtänzer flughafen tempelhof (lindy hall), columbiadamm 8-10, 12101 berlin": {
     "lat": 52.483969,
     "lng": 13.390458,
     "query": "Columbiadamm 8, 12101 Berlin",
     "updatedAt": "2026-12-17"
+  },
+  "berlin|tanzschule werk36 (saal blau.werk), ella-barowsky-straße 70, 10829 berlin": {
+    "lat": 52.479116,
+    "lng": 13.354843,
+    "query": "Ella-Barowsky-Straße 70, 10829 Berlin (DE)",
+    "updatedAt": "2026-12-28"
   },
   "berlin|tanzschule werk36 (saal erst.werk), ella-barowsky-straße 70, 10829 berlin": {
     "lat": null,
@@ -539,6 +563,12 @@
     "query": "Hilton Charlotte University Place Hotel, Charlotte, North Carolina, Charlotte (US)",
     "updatedAt": "2026-12-17"
   },
+  "chemnitz|die tanzfabrik chemnitz (raum 2), neefestraße 58, 09119 chemnitz": {
+    "lat": 50.821229,
+    "lng": 12.897129,
+    "query": "Neefestraße 58, 09119 Chemnitz (DE)",
+    "updatedAt": "2026-12-28"
+  },
   "chessy|capdanse, 16 rue des quilles, 77700 chessy": {
     "lat": 48.878451,
     "lng": 2.774446,
@@ -850,6 +880,12 @@
     "lng": 8.381322,
     "query": "Kirchstraße 22, 33330 Gütersloh",
     "updatedAt": "2026-12-15"
+  },
+  "halle|1step.dance, schleiermacherstraße 15, 06114 halle (saale)": {
+    "lat": 51.493744,
+    "lng": 11.973391,
+    "query": "1STEP.dance, Schleiermacherstraße 15, 06114 Halle (Saale) (DE)",
+    "updatedAt": "2026-12-28"
   },
   "hamburg|adtv tanzschule fun & dance, cuxhavener str. 344, 21149 hamburg": {
     "lat": 53.473281,

@@ -15,7 +15,12 @@ import {
   t,
   type PublicLocale,
 } from '../lib/i18n.ts';
-import { NO_KURS_CATEGORIES, type PlannerFilterState } from '../lib/plannerFilter.ts';
+import { normalizeKey } from '../lib/geo.ts';
+import {
+  NO_KURS_CATEGORIES,
+  readStoredHomeCity,
+  type PlannerFilterState,
+} from '../lib/plannerFilter.ts';
 import {
   computeSugarPushHeroStats,
   getSugarPushDefaultFilterForLocale,
@@ -24,6 +29,7 @@ import {
 } from '../lib/sugarpushHero.ts';
 import {
   findNearestCityLabel,
+  readStoredUserLocation,
   SUGARPUSH_NEAR_ME_RADIUS_KM,
   writeStoredUserLocation,
 } from '../lib/sugarpushHighlights.ts';
@@ -55,8 +61,10 @@ interface HeroCardSpec {
   title: string;
   subtitle: string;
   cta: string;
+  secondaryCta?: string;
   href?: string;
   onClick?: () => void;
+  onSecondaryClick?: () => void;
 }
 
 function CardIcon({ icon }: { icon: HeroCardSpec['icon'] }) {
@@ -261,6 +269,132 @@ export function SugarPushHeroAB({
     );
   };
 
+  const handleAllCourses = () => {
+    trackUmamiEvent('Hero-Karte: Alle Kurse', { sprache: publicLocale });
+    applyAndScroll({
+      country: 'all',
+      city: 'all',
+      regionalScope: 'country',
+      proScope: 'off',
+      wsdcScope: 'off',
+      categories: ['kurs'],
+      maxRadius: null,
+      selectedDate: null,
+    });
+  };
+
+  const handleCoursesNearMe = () => {
+    const storedHomeCity = readStoredHomeCity();
+    if (storedHomeCity) {
+      trackUmamiEvent('Hero-Karte: Kurse lokal', { quelle: 'saved-city', stadt: storedHomeCity });
+      applyAndScroll({
+        city: 'all',
+        homeCity: storedHomeCity,
+        regionalScope: 'local',
+        proScope: 'off',
+        wsdcScope: 'off',
+        categories: ['kurs'],
+        maxRadius: null,
+        selectedDate: null,
+      });
+      return;
+    }
+
+    const storedLoc = readStoredUserLocation();
+    if (storedLoc) {
+      const label = storedLoc.label || findNearestCityLabel([storedLoc.lat, storedLoc.lng], events);
+      const cityKey = label ? normalizeKey(label) : '';
+      if (cityKey) {
+        trackUmamiEvent('Hero-Karte: Kurse lokal', { quelle: 'saved-geo', stadt: cityKey });
+        applyAndScroll(
+          {
+            city: 'all',
+            homeCity: cityKey,
+            regionalScope: 'local',
+            proScope: 'off',
+            wsdcScope: 'off',
+            categories: ['kurs'],
+            maxRadius: null,
+            selectedDate: null,
+          },
+          { saveHomeCity: cityKey },
+        );
+        return;
+      }
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationError(
+        pickPublic(
+          {
+            de: 'Standortabfrage ist in diesem Browser nicht verfügbar.',
+            en: 'Location is not available in this browser.',
+            fr: 'La géolocalisation n’est pas disponible dans ce navigateur.',
+            pl: 'Lokalizacja nie jest dostępna w tej przeglądarce.',
+          },
+          locale,
+        ),
+      );
+      handleAllCourses();
+      return;
+    }
+
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const label = findNearestCityLabel([lat, lng], events);
+        writeStoredUserLocation({
+          lat,
+          lng,
+          ...(label ? { label } : {}),
+          updatedAt: Date.now(),
+        });
+        setLocating(false);
+        const cityKey = label ? normalizeKey(label) : '';
+        trackUmamiEvent('Hero-Karte: Kurse lokal', {
+          quelle: 'geo',
+          gefunden: cityKey ? 'ja' : 'nein',
+        });
+        if (cityKey) {
+          applyAndScroll(
+            {
+              city: 'all',
+              homeCity: cityKey,
+              regionalScope: 'local',
+              proScope: 'off',
+              wsdcScope: 'off',
+              categories: ['kurs'],
+              maxRadius: null,
+              selectedDate: null,
+            },
+            { saveHomeCity: cityKey },
+          );
+        } else {
+          handleAllCourses();
+        }
+      },
+      () => {
+        setLocating(false);
+        setLocationError(
+          pickPublic(
+            {
+              de: 'Standortzugriff abgelehnt – wähle einfach eine Stadt.',
+              en: 'Location access declined – simply pick a city instead.',
+              fr: 'Accès à la position refusé – choisissez simplement une ville.',
+              pl: 'Brak dostępu do lokalizacji – po prostu wybierz miasto.',
+            },
+            locale,
+          ),
+        );
+        handleAllCourses();
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    );
+  };
+
   const classCountriesLabel = formatClassCountriesLabel(stats.globalClassCountries);
   const scopeCountry = stats.scopeCountry;
 
@@ -273,18 +407,10 @@ export function SugarPushHeroAB({
           value: stats.scopeClassCount,
           title: 'Cours réguliers',
           subtitle: `dans ${stats.scopeCityCount} villes`,
-          cta: 'Afficher les cours →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'FR',
-              city: 'all',
-              regionalScope: 'all',
-              proScope: 'all',
-              wsdcScope: 'all',
-              categories: ['kurs'],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'Cours près de moi →',
+          secondaryCta: `Tout voir (${stats.scopeClassCount})`,
+          onClick: handleCoursesNearMe,
+          onSecondaryClick: handleAllCourses,
         },
         {
           id: 'socials',
@@ -295,9 +421,9 @@ export function SugarPushHeroAB({
           cta: 'Voir les soirées →',
           onClick: () =>
             applyAndScroll({
-              country: 'FR',
+              country: 'all',
               city: 'all',
-              regionalScope: 'all',
+              regionalScope: 'country',
               proScope: 'off',
               wsdcScope: 'off',
               categories: ['party'],
@@ -314,11 +440,11 @@ export function SugarPushHeroAB({
           cta: 'Explorer les festivals →',
           onClick: () =>
             applyAndScroll({
-              country: 'FR',
+              country: 'all',
               city: 'all',
               regionalScope: 'off',
-              proScope: 'all',
-              wsdcScope: 'all',
+              proScope: 'country',
+              wsdcScope: 'country',
               categories: [...NO_KURS_CATEGORIES],
               maxRadius: null,
               selectedDate: null,
@@ -344,18 +470,10 @@ export function SugarPushHeroAB({
           value: stats.scopeClassCount,
           title: 'Kursów WCS',
           subtitle: `Regularne zajęcia w ${stats.scopeCityCount} miastach`,
-          cta: 'Pokaż kursy →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'PL',
-              city: 'all',
-              regionalScope: 'all',
-              proScope: 'all',
-              wsdcScope: 'all',
-              categories: ['kurs'],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'Kursy w pobliżu →',
+          secondaryCta: `Pokaż wszystkie (${stats.scopeClassCount})`,
+          onClick: handleCoursesNearMe,
+          onSecondaryClick: handleAllCourses,
         },
         {
           id: 'socials',
@@ -366,9 +484,9 @@ export function SugarPushHeroAB({
           cta: 'Zobacz sociale →',
           onClick: () =>
             applyAndScroll({
-              country: 'PL',
+              country: 'all',
               city: 'all',
-              regionalScope: 'all',
+              regionalScope: 'country',
               proScope: 'off',
               wsdcScope: 'off',
               categories: ['party'],
@@ -385,10 +503,10 @@ export function SugarPushHeroAB({
           cta: 'Zobacz warsztaty →',
           onClick: () =>
             applyAndScroll({
-              country: 'PL',
+              country: 'all',
               city: 'all',
-              regionalScope: 'all',
-              proScope: 'all',
+              regionalScope: 'country',
+              proScope: 'country',
               wsdcScope: 'off',
               categories: ['workshop'],
               maxRadius: null,
@@ -425,18 +543,10 @@ export function SugarPushHeroAB({
           value: stats.scopeClassCount,
           title: 'Reguläre Kurse',
           subtitle: `in ${stats.scopeCityCount} Städten in Deutschland`,
-          cta: 'Kurse anzeigen →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'DE',
-              city: 'all',
-              regionalScope: 'all',
-              proScope: 'all',
-              wsdcScope: 'all',
-              categories: ['kurs'],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'Kurse in meiner Nähe →',
+          secondaryCta: `Alle anzeigen (${stats.scopeClassCount})`,
+          onClick: handleCoursesNearMe,
+          onSecondaryClick: handleAllCourses,
         },
         {
           id: 'socials',
@@ -447,9 +557,9 @@ export function SugarPushHeroAB({
           cta: 'Socials ansehen →',
           onClick: () =>
             applyAndScroll({
-              country: 'DE',
+              country: 'all',
               city: 'all',
-              regionalScope: 'all',
+              regionalScope: 'country',
               proScope: 'off',
               wsdcScope: 'off',
               categories: ['party'],
@@ -466,10 +576,10 @@ export function SugarPushHeroAB({
           cta: 'Pro-Events anzeigen →',
           onClick: () =>
             applyAndScroll({
-              country: 'DE',
+              country: 'all',
               city: 'all',
               regionalScope: 'off',
-              proScope: 'all',
+              proScope: 'country',
               wsdcScope: 'off',
               categories: [...NO_KURS_CATEGORIES],
               maxRadius: null,
@@ -877,40 +987,53 @@ export function SugarPushHeroAB({
         {/* Großzügiges 2×2-Karten-Grid mit stabilen Live-Zahlen als Vertrauens-Anker */}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5" data-hero-ab-grid="true">
           {cards.map((card) => {
+            const cls =
+              'group text-left rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/70 dark:hover:border-wcsPink-400/70 p-4 sm:p-5 flex items-start gap-3.5 shadow-sm transition-all cursor-pointer';
+
+            const iconBox = (
+              <div class="w-11 h-11 rounded-xl border border-wcsPink-500/35 bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 flex items-center justify-center shrink-0 mt-0.5">
+                <CardIcon icon={card.icon} />
+              </div>
+            );
+
+            const bodyContent = (
+              <>
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none text-wcsPink-600 dark:text-wcsPink-400">
+                    {loading
+                      ? '…'
+                      : card.value.toLocaleString(
+                          (() => {
+                            const p = getCurrentPublicLocale();
+                            return p === 'en' ? 'en-US' : p === 'fr' ? 'fr-FR' : p === 'pl' ? 'pl-PL' : 'de-DE';
+                          })(),
+                        )}
+                  </span>
+                  <svg
+                    class="w-4 h-4 text-wcsNavy-400 dark:text-slate-500 group-hover:text-wcsPink-500 transition-colors shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </div>
+                <div class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white leading-snug pt-0.5">
+                  {card.title}
+                </div>
+                <div class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-400 leading-snug">
+                  {card.subtitle}
+                </div>
+              </>
+            );
+
             const inner = (
               <>
-                <div class="w-11 h-11 rounded-xl border border-wcsPink-500/35 bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 flex items-center justify-center shrink-0 mt-0.5">
-                  <CardIcon icon={card.icon} />
-                </div>
+                {iconBox}
                 <div class="min-w-0 flex-1 space-y-1">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <span class="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none text-wcsPink-600 dark:text-wcsPink-400">
-                      {loading
-                        ? '…'
-                        : card.value.toLocaleString(
-                            (() => {
-                              const p = getCurrentPublicLocale();
-                              return p === 'en' ? 'en-US' : p === 'fr' ? 'fr-FR' : p === 'pl' ? 'pl-PL' : 'de-DE';
-                            })(),
-                          )}
-                    </span>
-                    <svg
-                      class="w-4 h-4 text-wcsNavy-400 dark:text-slate-500 group-hover:text-wcsPink-500 transition-colors shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.2"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </div>
-                  <div class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white leading-snug pt-0.5">
-                    {card.title}
-                  </div>
-                  <div class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-400 leading-snug">
-                    {card.subtitle}
-                  </div>
+                  {bodyContent}
                   <div class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 pt-1">
                     {card.cta}
                   </div>
@@ -918,8 +1041,48 @@ export function SugarPushHeroAB({
               </>
             );
 
-            const cls =
-              'group text-left rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/70 dark:hover:border-wcsPink-400/70 p-4 sm:p-5 flex items-start gap-3.5 shadow-sm transition-all cursor-pointer';
+            if (card.secondaryCta && card.onSecondaryClick) {
+              const handlePrimary = () => {
+                trackUmamiEvent('Hero-Karte', { karte: card.id, sprache: locale });
+                card.onClick?.();
+              };
+              return (
+                <div
+                  key={card.id}
+                  role="group"
+                  data-hero-ab-card={card.id}
+                  class={cls.replace(' cursor-pointer', '')}
+                >
+                  {iconBox}
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <button
+                      type="button"
+                      onClick={handlePrimary}
+                      class="w-full text-left space-y-1 cursor-pointer focus:outline-none"
+                    >
+                      {bodyContent}
+                    </button>
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+                      <button
+                        type="button"
+                        onClick={handlePrimary}
+                        class="text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+                      >
+                        {card.cta}
+                      </button>
+                      <button
+                        type="button"
+                        data-hero-ab-card-secondary={card.id}
+                        onClick={() => card.onSecondaryClick?.()}
+                        class="text-xs font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline underline-offset-2 decoration-dotted transition-colors cursor-pointer"
+                      >
+                        {card.secondaryCta}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
             if (card.href) {
               return (

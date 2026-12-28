@@ -1,0 +1,64 @@
+# YouTube-Kanal-Fahrplan – `@sugarpushdance`
+
+Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`Sugar Push – West Coast Swing`** ([youtube.com/@sugarpushdance](https://www.youtube.com/@sugarpushdance)).
+
+> **Stand (28.12.2026):** Kanal angelegt & komplett gebrandet (Assets, Texte, Keywords unter [`docs/assets/youtube-sugarpush/`](./assets/youtube-sugarpush/README.md)). Nach dem Release von **`v5.0.0`** ist der richtige Zeitpunkt zum Start — **aber erst nach gezieltem Polish der Live-App-Szenen und einer Audio-Glitch-Prüfung**.
+
+---
+
+## 1. Kanal-Strategie & Trennung
+
+* **Kein Redaktionsdruck:** Ziel sind **3–5 ruhige, zeitlose EN-Videos** (mit **4 Untertitelspuren**: `.en.vtt`, `.de.vtt`, `.pl.vtt`, `.fr.vtt`) statt wöchentlicher Upload-Pflicht.
+* **EN als Haupt-Tonspur:** Bündelt Views, Suche & Signale auf einem Kanal; DE/FR/PL werden über die Untertitel abgedeckt.
+* **Klare Trennung zwischen Teaser-Filmen und Making-ofs:**
+  * **Öffentlich & prominent (Kanal-Trailer / Hauptbereich):** Evergreen-Teaser für Tänzer:innen (*„Was bringt mir Sugar Push?“*).
+  * **Getrennt (eigene Playlist *„Behind the Scenes / Making of“* oder initial *Nicht gelistet*):** Making-of- und Tagebuchvideos für Veranstalter:innen, Partner und Tech-Neugierige.
+* **SEO-Wirkung & `sameAs`:** Sobald **1–2 gepolishte Videos öffentlich** sind, `https://www.youtube.com/@sugarpushdance` in `sameAs` (`JSON-LD`) ergänzen (kein Backlink-Juice wegen `nofollow`, aber starkes Vertrauens- & Markensignal).
+
+---
+
+## 2. Verbindliche Polish- & QA-Checkliste vor dem Upload
+
+*Feedback & Befund vom 28.12.2026 — Grundsubstanz (Stimme, Tonspur, Inhalt) passt bereits sehr gut, aber **bevor** Videos live auf den Kanal gehen, werden folgende Punkte nachpoliert:*
+
+1. **Live-App-Szenen mit Scrollen & klarem Fokus:**
+   * Reine Stand-Screenshots wirken in App-Passagen oft statisch oder zeigen nicht exakt den Bereich, über den gerade gesprochen wird.
+   * **Nacharbeit:** App-Szenen künftig als **sanfte Screencast-Clips mit gezieltem Scrollen/Hervorheben** (oder passend zugeschnittenem Zoom-/Fokus-Bildausschnitt) aufnehmen, sodass das Auge immer exakt dem Gesprochenen folgt *(Bild-Ton-Synchronitäts-Invariante)*.
+   * Aufgezeichnete Seiten mit **blockiertem Umami-/Analytics-Tracking** capturen.
+2. **Sprachglitches / abgeschnittene Wörter & Sätze prüfen:**
+   * Einzelne TTS-Clips können abrupt enden oder kleine Schnitt-/Silben-Glitches enthalten.
+   * **Nacharbeit:**
+     * Alle betroffenen Segmente **einzeln komplett durchhören** (insbesondere Satzanfang und -ende).
+     * Fehlerhafte Segmente gezielt neu generieren (nicht das ganze Video).
+     * Kleine **Tail-Pause** (`~0,25–0,40 s` Stille bzw. weicher Fade-Out) prüfen, damit kein Wort hart abgeschnitten wirkt.
+3. **Verbindliche Video-Invarianten gegenprüfen:**
+   * Rolfs Stimme (`voice_r18fhqhrm44a`, `models/gemini-3.8-flash-tts`), Broadcast **`-16 LUFS`** EBU R128.
+   * Tonalität: **ruhig, beruhigend, begeistert, begeisternd und neugierig — ohne Übertreibung**.
+   * **Echtes offizielles Sugar-Push-Logo** (`public/brands/sugarpush/logo-512.png`).
+   * **Web-/iOS-Encoding:** `1280×720`, 30 fps, `H.264 High @ L3.1`, `yuv420p`, `-g 60`, `+faststart`, `AAC 48 kHz Stereo`.
+   * **4 Untertitelspuren** (`.en.vtt`, `.de.vtt`, `.pl.vtt`, `.fr.vtt`).
+   * **Making-ofs zusätzlich:** Ehrliche KI-Co-Piloten-Reflexion vor dem Abspann.
+4. **Upload-Texte aktualisieren:**
+   * In [`docs/assets/youtube-sugarpush/README.md`](./assets/youtube-sugarpush/README.md) die englischen Links vor dem ersten Upload auf die aktuellen Routen (`/events/`, `/map/`, `/submit/`) aktualisieren (statt `/planer/`, `/karte/`, `/melden/`).
+
+---
+
+## 3. Veröffentlichungs-Fahrplan (Stufen)
+
+| Phase | Video / Aufgabe | Sichtbarkeit | Status | Offener Polish-Bedarf |
+| :--- | :--- | :--- | :--- | :--- |
+| **Stufe 1 – Kanal-Start** | **#17 *One Floor at a Time*** (EN, `1:47 Min.`) als **Kanal-Trailer** | Öffentlich | Entwurf fertig im Drive (`1iNKD0hotvQsk7z-uQXau-9y4V7hbkQy3`) | Live-App-Szenen (Startseite, Weltkarte, Timeline, Pro-Profil) mit Scrollen/Fokus aufwerten + Audio komplett auf Glitches/Schnitte prüfen |
+| **Stufe 2 – Vertrauen** | **`sameAs` (`JSON-LD`)** auf `https://www.youtube.com/@sugarpushdance` ergänzen | Repo / Build | Offen (nach Stufe 1) | Erst aktivieren, sobald mindestens 1–2 Videos öffentlich sind |
+| **Stufe 3 – Ergänzung** | **#14 *Swiss Army Knife*** (EN, `1:44 Min.`) oder gezielter **Kalender-Abo-Kurzclip** | Öffentlich | Entwurf fertig im Drive (`1xKDV15dAgO_j6vqDHy_XUVpSIiNUmWMP`) | 1–2 Wochen nach Stufe 1; ebenfalls Audio-Glitch- & Bild-Check |
+| **Stufe 4 – Behind the Scenes** | **#16 *Making of Sugar Push – Episode 3 v3*** (EN, `3:06 Min.`) | Eigene Playlist (*„Behind the Scenes / Making of“*) oder initial *Nicht gelistet* | v3 fertig im Drive (`1Dryj7y4BbDMSPKxxxZuqENrUg2kZtxvV`) | App-Passagen (Scrollen/Fokus) & mögliche Satz-/Wort-Glitches vor öffentlicher Freigabe nachbessern |
+| **Optional – Perspektive** | **#15 *Letter from an AI*** (EN, `1:19 Min.`) | Playlist *„Behind the Scenes“* | Entwurf fertig im Drive (`14yOkrE3aLycmrqBtUQ-rcW-ZfLDcMzXh`) | Nur kurze Audio-Glitch-Prüfung (reine Editorial-Folien) |
+
+---
+
+## 4. Arbeitsweise beim Nachpolieren
+
+1. Betroffenes Video festlegen (Start: **`#17 One Floor at a Time` EN**).
+2. Glitches mit Zeitstempel notieren → gezielt nur diese TTS-Segmente neu erzeugen.
+3. App-Szenen als sanfte Playwright-Scroll-/Fokus-Clips (oder deutlich klarere Fokus-Crops) neu aufnehmen.
+4. Neue Version (`v2`) im Broadcast-Modus rendern, gegenhören und im Google Drive (`Google Voice Model`) ablegen.
+5. Erst nach finaler Abnahme auf `@sugarpushdance` hochladen und in [`docs/video-skripte.md`](./video-skripte.md) abhaken.

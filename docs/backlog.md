@@ -159,9 +159,9 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * Werden in Videos Logos verwendet, **immer die echten offiziellen Logos der jeweiligen Brand** einbinden — bei `sugarpush.dance`-Videos ausschließlich das offizielle **Sugar-Push-Logo**, bei `wcs-hannover.de`-Videos ausschließlich das offizielle **WCS-Hannover-Logo** (keine selbst gezeichneten Platzhalter-Icons oder Ersatz-Marks). *(Synchron festgehalten in `docs/video-skripte.md` und `GEMINI.md`.)*
 * **Eigenen Kurzclip für Veranstalter & kleine Communities prüfen (~45–60 s):**
   * Fokus auf Killer-Feature #1 aus `docs/killer-features.md`: kostenlose Reichweite + eigene, teilbare Event-Detailseite auch ohne eigene Website (inkl. Flyer-Drag-&-Drop & Konfliktplanung).
-* **Videos für den Sugar Push YouTube-Kanal erstellen (`https://www.youtube.com/@sugarpushdance`) — *Offen (21.12.2026)*:**
-  * Kanal **`Sugar Push – West Coast Swing`** (`@sugarpushdance`) ist bereits angelegt und komplett eingerichtet; Assets, EN-Texte, Keywords & Upload-Vorlage liegen unter `docs/assets/youtube-sugarpush/`, Strategie in `docs/video-skripte.md`.
-  * Ziel: **3–5 kurze, saubere EN-Videos** erstellen und hochladen (Plattform-Teaser, Karte/Planer, WSDC/Pro-Übersicht, BPM-Counter, ggf. Community Heroes) — danach `https://www.youtube.com/@sugarpushdance` in `sameAs` (`JSON-LD`) ergänzen.
+* **Videos für den Sugar Push YouTube-Kanal erstellen (`https://www.youtube.com/@sugarpushdance`) — *In Vorbereitung / Pre-Publish-Polish (aktualisiert 28.12.2026)*:**
+  * Kanal **`Sugar Push – West Coast Swing`** (`@sugarpushdance`) ist bereits angelegt und komplett eingerichtet; Assets, EN-Texte, Keywords & Upload-Vorlage liegen unter `docs/assets/youtube-sugarpush/`, Strategie in `docs/video-skripte.md`, **Stufen-Fahrplan & QA-Checkliste in [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md)**.
+  * Ziel: **3–5 kurze, saubere EN-Videos** (Start: `#17 One Floor at a Time` EN als Kanal-Trailer; Making-ofs getrennt in eigener Playlist) — **vor Upload nachpolieren:** Live-App-Szenen mit Scrollen/klarem Fokus aufwerten und vereinzelte abgeschnittene Sprachglitches prüfen/neu einsprechen. Danach `https://www.youtube.com/@sugarpushdance` in `sameAs` (`JSON-LD`) ergänzen.
 * **SEO / Google Search Console Check (`sugarpush.dance`) — *Wiedervorlage: 14.01.2027 (aufgenommen 24.12.2026)*:**
   * **Baseline (24.12.2026, Datenstand Indexierung 21.12. / Leistung 18.–22.12.):**
     * **Sitemap:** `1.504` erkannte Seiten (ohne Fehler, zuletzt gelesen 23.12.26; Live-Sitemap ~1.650).

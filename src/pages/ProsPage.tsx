@@ -3,10 +3,16 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { CALENDAR_ICON_PATH, USERS_ICON_PATH } from '../lib/brandIcons.ts';
+import {
+  CALENDAR_ICON_PATH,
+  LOCATION_PIN_INNER_PATH,
+  LOCATION_PIN_OUTER_PATH,
+  USERS_ICON_PATH,
+} from '../lib/brandIcons.ts';
 import { loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
+import { detectEventCountryCode, formatCityDisplayName } from '../lib/geo.ts';
 import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic } from '../lib/i18n.ts';
 import {
   aggregatePros,
@@ -232,6 +238,78 @@ function ProVideoHighlightCard({
   );
 }
 
+interface TravelLineStop {
+  event: WcsEvent;
+  anchorId: string;
+  shortDate: string;
+  city: string;
+  countryCode: string;
+  gapLabel: string | null;
+  isCountryChange: boolean;
+}
+
+function parseIsoUtcMs(iso?: string): number | null {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return null;
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+
+function buildTravelLineStops(
+  upcomingEvents: readonly WcsEvent[],
+  pubLocale: ReturnType<typeof getCurrentPublicLocale>,
+): TravelLineStop[] {
+  const intlLocale =
+    pubLocale === 'de' ? 'de-DE' : pubLocale === 'fr' ? 'fr-FR' : pubLocale === 'pl' ? 'pl-PL' : 'en-GB';
+  const shortFmt = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'short' });
+  const dayMs = 86_400_000;
+
+  return upcomingEvents.map((ev, idx) => {
+    const startMs = parseIsoUtcMs(ev.datum);
+    const shortDate = startMs !== null ? shortFmt.format(new Date(startMs)) : ev.datum || '';
+    const city = formatCityDisplayName(ev.region, ev.regionLabel) || ev.ort || '';
+    const countryCode = detectEventCountryCode(
+      ev.region || '',
+      ev.regionLabel || '',
+      ev.ort || '',
+      ev.countryCode,
+    );
+
+    let gapLabel: string | null = null;
+    let isCountryChange = false;
+    if (idx > 0) {
+      const prev = upcomingEvents[idx - 1];
+      const prevEndMs = parseIsoUtcMs(prev.endDatum || prev.datum);
+      const prevCc = detectEventCountryCode(
+        prev.region || '',
+        prev.regionLabel || '',
+        prev.ort || '',
+        prev.countryCode,
+      );
+      const diffDays =
+        prevEndMs !== null && startMs !== null ? Math.round((startMs - prevEndMs) / dayMs) : null;
+      isCountryChange = Boolean(prevCc && countryCode && prevCc !== countryCode);
+      const parts: string[] = [];
+      if (diffDays !== null && diffDays > 0) {
+        parts.push(`${diffDays}d`);
+      }
+      if (isCountryChange) {
+        parts.push(`${prevCc} → ${countryCode}`);
+      }
+      gapLabel = parts.length > 0 ? parts.join(' · ') : null;
+    }
+
+    return {
+      event: ev,
+      anchorId: `pro-event-${ev.id}`,
+      shortDate,
+      city,
+      countryCode,
+      gapLabel,
+      isCountryChange,
+    };
+  });
+}
+
 export function ProsPage() {
   const locale = getCurrentLocale();
   const pubLocale = getCurrentPublicLocale();
@@ -251,6 +329,7 @@ export function ProsPage() {
   const [filterTab, setFilterTab] = useState<ProFilterTab>('all');
   const [countryFilter, setCountryFilter] = useState('');
   const [sortMode, setSortMode] = useState<ProSortMode>('count');
+  const [activeTravelEventId, setActiveTravelEventId] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editCategory, setEditCategory] = useState<'division' | 'bio' | 'homeBase' | 'source' | 'other' | 'remove'>('division');
@@ -439,6 +518,22 @@ export function ProsPage() {
   );
 
   const activeCuratedProfile = activePro ? curatedProfiles[activePro.slug] || null : null;
+
+  const travelStops = useMemo(
+    () => (activePro ? buildTravelLineStops(activePro.upcomingEvents, pubLocale) : []),
+    [activePro, pubLocale],
+  );
+
+  const scrollToTravelEvent = (evId: string, anchorId: string) => {
+    setActiveTravelEventId(evId);
+    const el = document.getElementById(anchorId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    window.setTimeout(() => {
+      setActiveTravelEventId((curr) => (curr === evId ? null : curr));
+    }, 2200);
+  };
 
   const regionFilter = useMemo(() => getRegionFilterConfig(pubLocale), [pubLocale]);
 
@@ -1329,17 +1424,47 @@ export function ProsPage() {
                     </section>
                   );
                 })()}
-                <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                  {pickPublic(
-                    {
-                      de: `Kommende Termine (${activePro.upcomingEvents.length})`,
-                      en: `Upcoming events (${activePro.upcomingEvents.length})`,
-                      fr: `Événements à venir (${activePro.upcomingEvents.length})`,
-                      pl: `Nadchodzące wydarzenia (${activePro.upcomingEvents.length})`,
-                    },
-                    pubLocale,
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="flex items-center gap-1.5 text-lg font-extrabold text-wcsNavy-900 dark:text-white">
+                    <svg
+                      class="w-4 h-4 shrink-0 text-wcsPink-500"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d={LOCATION_PIN_INNER_PATH} />
+                      <path d={LOCATION_PIN_OUTER_PATH} />
+                    </svg>
+                    <span>
+                      {pickPublic(
+                        {
+                          de: `Kommende Termine (${activePro.upcomingEvents.length})`,
+                          en: `Upcoming events (${activePro.upcomingEvents.length})`,
+                          fr: `Événements à venir (${activePro.upcomingEvents.length})`,
+                          pl: `Nadchodzące wydarzenia (${activePro.upcomingEvents.length})`,
+                        },
+                        pubLocale,
+                      )}
+                    </span>
+                  </h2>
+                  {travelStops.length >= 2 && activePro.countries.length > 1 && (
+                    <span class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
+                      {pickPublic(
+                        {
+                          de: `${activePro.countries.length} Länder`,
+                          en: `${activePro.countries.length} countries`,
+                          fr: `${activePro.countries.length} pays`,
+                          pl: `${activePro.countries.length} krajów`,
+                        },
+                        pubLocale,
+                      )}
+                    </span>
                   )}
-                </h2>
+                </div>
                 {activePro.upcomingEvents.length === 0 ? (
                   <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 p-5 text-sm text-wcsNavy-600 dark:text-slate-300">
                     {pickPublic(
@@ -1353,8 +1478,13 @@ export function ProsPage() {
                     )}
                   </div>
                 ) : (
-                <div class="space-y-3">
-                  {activePro.upcomingEvents.map((ev) => {
+                <div class={travelStops.length >= 2 ? 'space-y-0' : 'space-y-3'}>
+                  {travelStops.map((stop, idx) => {
+                    const ev = stop.event;
+                    const isNext = idx === 0;
+                    const isLast = idx === travelStops.length - 1;
+                    const isHighlighted = activeTravelEventId === ev.id;
+                    const showRail = travelStops.length >= 2;
                     const detailPath = getEventDetailPath(ev, pubLocale);
                     const links = getEventLinks(ev);
                     const href = detailPath || getProEventExternalUrl(ev) || links.infoUrl;
@@ -1362,16 +1492,35 @@ export function ProsPage() {
                     const otherPros = activePro.coTeachers
                       .filter((c) => ev.trainer && ev.trainer.includes(c.name.split(' ')[0]))
                       .slice(0, 3);
-                    return (
+                    const card = (
                       <article
-                        key={ev.id}
-                        class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/50 transition-colors p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        id={stop.anchorId}
+                        class={`scroll-mt-24 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border transition-all p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                          isHighlighted
+                            ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/25'
+                            : isNext && showRail
+                              ? 'border-wcsPink-500/45 hover:border-wcsPink-500/70'
+                              : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/50'
+                        }`}
                       >
                         <div class="space-y-1.5 min-w-0">
                           <div class="flex flex-wrap items-center gap-2 text-xs">
                             <span class="font-bold text-wcsPink-600 dark:text-wcsPink-400">
                               {formatEventDateDisplay(ev, locale)}
                             </span>
+                            {isNext && showRail && (
+                              <span class="text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400">
+                                {pickPublic(
+                                  {
+                                    de: 'Nächster Stopp',
+                                    en: 'Next stop',
+                                    fr: 'Prochaine étape',
+                                    pl: 'Następny przystanek',
+                                  },
+                                  pubLocale,
+                                )}
+                              </span>
+                            )}
                             {ev.wsdc ? (
                               <span class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 font-bold text-[11px]">
                                 ★ WSDC
@@ -1397,7 +1546,7 @@ export function ProsPage() {
                             )}
                           </h3>
                           <p class="text-xs text-wcsNavy-600 dark:text-slate-300">
-                            {[ev.ort || ev.regionLabel, ev.countryCode, ev.veranstalter]
+                            {[stop.city || ev.ort, stop.countryCode, ev.veranstalter]
                               .filter(Boolean)
                               .join(' · ')}
                           </p>
@@ -1428,12 +1577,204 @@ export function ProsPage() {
                         )}
                       </article>
                     );
+
+                    if (!showRail) return <div key={ev.id}>{card}</div>;
+
+                    return (
+                      <div
+                        key={ev.id}
+                        class="grid grid-cols-[88px_18px_1fr] sm:grid-cols-[136px_24px_1fr] gap-x-2 sm:gap-x-3 items-stretch"
+                      >
+                        <div class="py-3 text-right pr-0.5 min-w-0">
+                          <div
+                            class={`text-xs font-extrabold ${
+                              isNext || isHighlighted
+                                ? 'text-wcsPink-600 dark:text-wcsPink-400'
+                                : 'text-wcsNavy-900 dark:text-white'
+                            }`}
+                          >
+                            {stop.shortDate}
+                          </div>
+                          {(stop.city || stop.countryCode) && (
+                            <div class="mt-0.5 flex flex-wrap items-center justify-end gap-1 text-[11px] text-wcsNavy-600 dark:text-slate-300">
+                              {stop.city && (
+                                <span class="truncate max-w-full font-medium">{stop.city}</span>
+                              )}
+                              {stop.countryCode && (
+                                <span class="inline-flex items-center px-1 py-px rounded bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200/80 dark:border-slate-700 font-mono text-[10px] font-bold text-wcsNavy-600 dark:text-slate-300">
+                                  {stop.countryCode}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <div class="relative flex flex-col items-center" aria-hidden="true">
+                          <div
+                            class={`w-px flex-1 ${
+                              idx === 0
+                                ? 'bg-transparent'
+                                : 'bg-wcsNavy-200 dark:bg-slate-700'
+                            }`}
+                          />
+                          <div
+                            class={`w-3.5 h-3.5 rounded-full shrink-0 border-2 transition-transform ${
+                              isNext
+                                ? 'bg-wcsPink-500 border-wcsPink-500 ring-4 ring-wcsPink-500/20'
+                                : isHighlighted
+                                  ? 'bg-wcsPink-500 border-wcsPink-500 scale-110 ring-4 ring-wcsPink-500/20'
+                                  : ev.wsdc
+                                    ? 'bg-white dark:bg-wcsNavy-900 border-wcsPink-500'
+                                    : 'bg-white dark:bg-wcsNavy-900 border-wcsNavy-400 dark:border-slate-500'
+                            }`}
+                          />
+                          <div
+                            class={`w-px flex-1 ${
+                              isLast
+                                ? 'bg-transparent'
+                                : 'bg-wcsNavy-200 dark:bg-slate-700'
+                            }`}
+                          />
+                        </div>
+                        <div class="py-1.5 min-w-0">
+                          {stop.gapLabel && (
+                            <div class="mb-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
+                              <svg
+                                class={`w-3 h-3 shrink-0 ${
+                                  stop.isCountryChange ? 'text-wcsPink-500' : 'text-wcsNavy-400 dark:text-slate-500'
+                                }`}
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                              </svg>
+                              <span class="font-mono">{stop.gapLabel}</span>
+                            </div>
+                          )}
+                          {card}
+                        </div>
+                      </div>
+                    );
                   })}
                 </div>
                 )}
               </div>
 
               <aside class="lg:col-span-4 space-y-4">
+                {travelStops.length >= 2 && (
+                  <nav
+                    aria-label={pickPublic(
+                      {
+                        de: 'Reiseroute',
+                        en: 'Travel route',
+                        fr: 'Itinéraire',
+                        pl: 'Trasa podróży',
+                      },
+                      pubLocale,
+                    )}
+                    class="hidden lg:block lg:sticky lg:top-20 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-3"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <h2 class="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                        <svg
+                          class="w-3.5 h-3.5 shrink-0 text-wcsPink-500"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d={LOCATION_PIN_INNER_PATH} />
+                          <path d={LOCATION_PIN_OUTER_PATH} />
+                        </svg>
+                        <span>
+                          {pickPublic(
+                            {
+                              de: 'Reiseroute',
+                              en: 'Travel route',
+                              fr: 'Itinéraire',
+                              pl: 'Trasa',
+                            },
+                            pubLocale,
+                          )}
+                        </span>
+                      </h2>
+                      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
+                        {travelStops.length}
+                      </span>
+                    </div>
+                    <ol class="space-y-0">
+                      {travelStops.map((stop, idx) => {
+                        const isNext = idx === 0;
+                        const isLast = idx === travelStops.length - 1;
+                        const isHighlighted = activeTravelEventId === stop.event.id;
+                        return (
+                          <li key={stop.event.id}>
+                            <button
+                              type="button"
+                              onClick={() => scrollToTravelEvent(stop.event.id, stop.anchorId)}
+                              class={`w-full text-left flex items-stretch gap-2.5 rounded-lg px-1.5 transition-colors ${
+                                isHighlighted
+                                  ? 'bg-wcsPink-500/10'
+                                  : 'hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-900/70'
+                              }`}
+                            >
+                              <span class="flex flex-col items-center w-3 shrink-0" aria-hidden="true">
+                                <span
+                                  class={`w-px flex-1 ${
+                                    idx === 0 ? 'bg-transparent' : 'bg-wcsNavy-200 dark:bg-slate-700'
+                                  }`}
+                                />
+                                <span
+                                  class={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                                    isNext || isHighlighted
+                                      ? 'bg-wcsPink-500 ring-4 ring-wcsPink-500/20'
+                                      : stop.event.wsdc
+                                        ? 'border-2 border-wcsPink-500 bg-white dark:bg-wcsNavy-900'
+                                        : 'border-2 border-wcsNavy-400 dark:border-slate-500 bg-white dark:bg-wcsNavy-900'
+                                  }`}
+                                />
+                                <span
+                                  class={`w-px flex-1 ${
+                                    isLast ? 'bg-transparent' : 'bg-wcsNavy-200 dark:bg-slate-700'
+                                  }`}
+                                />
+                              </span>
+                              <span class="py-1.5 min-w-0 flex-1">
+                                <span class="flex items-center justify-between gap-2 text-xs">
+                                  <span
+                                    class={`font-bold ${
+                                      isNext || isHighlighted
+                                        ? 'text-wcsPink-600 dark:text-wcsPink-400'
+                                        : 'text-wcsNavy-900 dark:text-white'
+                                    }`}
+                                  >
+                                    {stop.shortDate}
+                                  </span>
+                                  {stop.countryCode && (
+                                    <span class="font-mono text-[10px] font-bold text-wcsNavy-500 dark:text-slate-400">
+                                      {stop.countryCode}
+                                    </span>
+                                  )}
+                                </span>
+                                <span class="block text-[11px] text-wcsNavy-600 dark:text-slate-300 truncate">
+                                  {stop.city || stop.event.titel}
+                                </span>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </nav>
+                )}
                 <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-4 text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed space-y-2">
                   <p class="font-bold text-wcsNavy-900 dark:text-white">
                     {pickPublic(

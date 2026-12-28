@@ -158,4 +158,30 @@ Für eine schrittweise, risikoarme Umsetzung über Cloudflare-Pages-Vorschau-Bra
 - [ ] **Paket B – Persönlicher Reiseplaner (Frontend-Features):** Eigener Standort für den Umkreisfilter („Ab meinem Ort“), persönliche & teilbare Merkliste mit Sammel-.ics-Export sowie Schnellfilter „Heute / Dieses Wochenende“.  
 - [ ] **Paket C – Überregionale Übersicht & Daten-Tiefe (inkl. optionaler Sheet-Spalten):** WSDC- & Pro-Jahres-Timeline (/wsdc/ bzw. /kalender/-Ansicht), strukturiertes Pro-Lineup mit eigener Pro-Übersicht sowie optional Event-Hotel-Link und Ticket-/Role-Status.
 
+---
+
+## **6. Pro-Detailseiten: Teaching-Partner & Travel Line (28.12.2026)**
+
+### 6.1 Teaching-Partner:innen (`src/lib/pros.ts`, `src/pages/ProsPage.tsx`, Commit `176bb16`)
+* **Umgesetzt (Variante A):** Kombinierte Karte auf den Pro-Detailseiten. Explizite Team-Paare aus `parseProGroups(ev.trainer)` (`group.members.length >= 2`) erscheinen oben hervorgehoben unter **„Unterrichtet zusammen mit“ / „Teaching together with“** (mit Anzahl `{count}×`), allgemeine Lineup-Kolleg:innen darunter unter **„Häufig zusammen auf dem Lineup“**. Partner-Slugs werden aus der Lineup-Liste ausgeblendet, damit nichts doppelt steht.
+* **Verworfene Alternative (Variante B):** Zwei getrennte Karten übereinander (braucht bei Pros mit nur 1 explizitem `&`-Partner unverhältnismäßig viel Platz).
+* **Bekannter Daten-Hinweis:** Manche Paare (z. B. Fernanda Dubiel & Igor Pitangui) stehen in Quellen oft kommagetrennt statt mit `&`. Langfristige Option: optionales kuratiertes Feld für feste Teaching-Partner:innen im Pro-Profil.
+
+### 6.2 Travel Line (Tour-Route statt bloßer Event-Liste)
+Ziel: Bei international reisenden Pros (Beispiel **Daniel Pavlov**: 12 Events in 8 Ländern `SE → DE → FR → BE → HU → SI → AT → ES`) die Reisebewegung sichtbar machen.
+
+**Evaluierte Konzepte:**
+| Konzept | Beschreibung | Stärken | Zu beachten / Option |
+| --- | --- | --- | --- |
+| **Konzept 1 – Transit-Rail** *(umgesetzt in Hauptspalte)* | Durchgehende vertikale Linie links neben den Event-Karten (`Datum + Stadt + ISO-Ländercode`), Knoten (gefüllt + Ring für nächsten Stopp, Marken-Ring für WSDC, neutral sonst), Übergangs-Tag (`10d · SE → DE`) bei Tagen Abstand oder Länderwechsel. Ab `≥ 2` kommenden Events aktiv. | Sofort lesbar, funktioniert auf Desktop & Mobile, kaum zusätzlicher Platzbedarf. | Bei sehr langen Listen (15+) optional später ab dem 8. Stopp einklappen oder Monatsabschnitte ergänzen. |
+| **Konzept 2 – Tour-Plakat (Editorial)** *(Option für später)* | Monatstrenner (`DEZ 2026`, `JAN 2027`, …), gestrichelte Route und die Stadt als große Überschrift in jeder Station. | Transportiert das Weltreise-/Tour-Gefühl am stärksten. | Mehr vertikaler Platz pro Station; auf schmalen Displays müsste die Ortszeile in die Karte über den Titel rutschen. |
+| **Konzept 3 – Sticky-Route** *(umgesetzt in Desktop-Sidebar)* | Kompakte, klickbare Reiseroute (`Datum · ISO · Stadt`) in der rechten Desktop-Sidebar (`<aside class="lg:col-span-4">`, `lg:sticky lg:top-20`) über *„Missing an event or lineup?“*. Klick scrollt sanft zur Event-Karte (`#pro-event-<id>`) und hebt sie kurz hervor. | Nutzt den bisherigen Weißraum neben *About*, zeigt die ganze Tour sofort auf einen Blick. | Später optional: aktive Station beim Scrollen automatisch per `IntersectionObserver` hervorheben. |
+
+**Mobile-Entscheidung:**
+* **Umgesetzt:** Sticky-Route ist auf `< lg` ausgeblendet (`hidden lg:block`), damit auf dem Smartphone nicht zweimal dieselbe Reiseroute untereinander erscheint (die Transit-Rail in *Kommende Termine* bleibt mobil voll sichtbar).
+* **Alternative Option (für später):** Zugeklapptes Akkordeon (`Tour-Übersicht (N Stopps · M Länder)`) mobil über den Event-Karten, falls schnelle Sprungnavigation auch auf dem Handy gewünscht wird.
+
+**Weitere Ausbau-Option (für später):**
+* Dynamische Distanzangabe zwischen aufeinanderfolgenden Stopps via `calculateHaversineKm` (nur zwischen zwei Event-Koordinaten, **niemals** statisch ab Hannover).
+
 *West Coast Swing Hannover & Region  •  learn global. share local.  •  Ideen-Backlog (erstellt am 16.12.2026)*  

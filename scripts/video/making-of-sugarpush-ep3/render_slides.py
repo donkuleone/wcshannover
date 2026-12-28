@@ -54,19 +54,15 @@ def make_bg(accent=TEAL):
     return Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB")
 
 
-def draw_brand_mark(draw, x, y, size, color=TEAL):
-    draw.rounded_rectangle((x, y, x + size, y + size), radius=int(size * 0.24), fill=(15, 23, 42), outline=color, width=2)
-    pad = size * 0.24
-    pts = [
-        (x + pad, y + size * 0.62),
-        (x + size * 0.44, y + size * 0.62),
-        (x + size * 0.56, y + size * 0.36),
-        (x + size - pad, y + size * 0.36),
-    ]
-    draw.line(pts, fill=color, width=max(3, int(size * 0.085)), joint="curve")
-    r = max(3, int(size * 0.075))
-    draw.ellipse((x + pad - r, y + size * 0.62 - r, x + pad + r, y + size * 0.62 + r), fill=color)
-    draw.ellipse((x + size - pad - r, y + size * 0.36 - r, x + size - pad + r, y + size * 0.36 + r), fill=color)
+SUGARPUSH_LOGO = os.path.join("public", "brands", "sugarpush", "logo-512.png")
+
+
+def draw_brand_mark(img, draw, x, y, size, color=TEAL):
+    logo = Image.open(SUGARPUSH_LOGO).convert("RGBA").resize((size, size), Image.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size, size), radius=int(size * 0.22), fill=255)
+    img.paste(logo.convert("RGB"), (x, y), mask)
+    draw.rounded_rectangle((x, y, x + size, y + size), radius=int(size * 0.22), outline=color, width=2)
 
 
 def draw_pill(draw, x, y, text, border_col=TEAL, bg_col=(15, 34, 46), text_col=TEAL, font=F_BADGE):
@@ -90,7 +86,7 @@ def slide_01_intro():
     # Subtle outer frame
     d.rounded_rectangle((28, 28, W - 28, H - 28), radius=24, outline=(36, 56, 78), width=2)
 
-    draw_brand_mark(d, 76, 86, 74, TEAL)
+    draw_brand_mark(img, d, 76, 86, 74, TEAL)
     badge = "VIDEOTAGEBUCH · FOLGE 3" if LANG == "de" else "VIDEO DIARY · EPISODE 3"
     draw_pill(d, 172, 102, badge, TEAL, (16, 46, 52), TEAL)
 
@@ -289,7 +285,7 @@ def slide_08_outro():
     img = make_bg(TEAL)
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((28, 28, W - 28, H - 28), radius=24, outline=(36, 56, 78), width=2)
-    draw_brand_mark(d, W // 2 - 42, 136, 84, TEAL)
+    draw_brand_mark(img, d, W // 2 - 42, 136, 84, TEAL)
 
     t = "Every floor matters."
     tb = d.textbbox((0, 0), t, font=F_TITLE)

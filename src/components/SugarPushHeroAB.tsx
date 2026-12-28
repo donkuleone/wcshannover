@@ -429,6 +429,23 @@ export function SugarPushHeroAB({
     );
   };
 
+  const applyProScope = (proScope: 'country' | 'continent' | 'all') => {
+    trackUmamiEvent('Hero-Karte: Pro', { scope: proScope, sprache: publicLocale });
+    applyAndScroll(
+      {
+        country: 'all',
+        city: 'all',
+        regionalScope: 'off',
+        proScope,
+        wsdcScope: 'off',
+        categories: [...NO_KURS_CATEGORIES],
+        maxRadius: null,
+        selectedDate: null,
+      },
+      { viewMode: 'timeline' },
+    );
+  };
+
   const classCountriesLabel = formatClassCountriesLabel(stats.globalClassCountries);
   const scopeCountry = stats.scopeCountry;
 
@@ -579,18 +596,12 @@ export function SugarPushHeroAB({
           value: stats.scopeProCount,
           title: 'Pro-Events & Workshops',
           subtitle: 'Intensives in Deutschland',
-          cta: 'Pro-Events anzeigen →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'all',
-              city: 'all',
-              regionalScope: 'off',
-              proScope: 'country',
-              wsdcScope: 'off',
-              categories: [...NO_KURS_CATEGORIES],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'Pro-Events in DE →',
+          secondaryCta: 'Europa',
+          tertiaryCta: 'Weltweit',
+          onClick: () => applyProScope('country'),
+          onSecondaryClick: () => applyProScope('continent'),
+          onTertiaryClick: () => applyProScope('all'),
         },
         {
           id: 'wsdc',
@@ -626,17 +637,7 @@ export function SugarPushHeroAB({
         title: 'Pro Events & Workshops',
         subtitle: 'Intensives across Europe & beyond',
         cta: 'Explore Pro events →',
-        onClick: () =>
-          applyAndScroll({
-            country: 'all',
-            city: 'all',
-            regionalScope: 'off',
-            proScope: 'all',
-            wsdcScope: 'off',
-            categories: [...NO_KURS_CATEGORIES],
-            maxRadius: null,
-            selectedDate: null,
-          }),
+        onClick: () => applyProScope('all'),
       },
       {
         id: 'socials',

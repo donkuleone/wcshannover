@@ -318,12 +318,14 @@ def find_visible_badge_box(page, needle, max_w=380, max_h=48, min_y=120, max_y=6
 
 
 def record_timeline(browser):
-    # European Pro + WSDC view: shows real numeric EUR price badges (€160, 65 € / 100-140 €)
-    # AND unmistakable amber conflict/overlap rails & banners across months!
+    # Zurich regional + country Pro/WSDC view:
+    # - Crisp, short, 100% unclipped numeric price pills ('Door tickets · CHF 10', 'CHF 20', 'CHF 5')
+    # - Crystal-clear visual contrast between SOLO standalone cards (28 Dec, 31 Dec, 3 Jan)
+    #   and grouped stone-gray conflict cards (2 Jan 2 parallel, 8 Jan 2 parallel)!
     url = (
-        "https://sugarpush.dance/events/?reg=off&pro=continent&wsdc=continent"
+        "https://sugarpush.dance/events/?home=zuerich&reg=100&pro=country&wsdc=country"
         if LANG == "en"
-        else "https://sugarpush.dance/de/events/?reg=off&pro=continent&wsdc=continent"
+        else "https://sugarpush.dance/de/events/?home=zuerich&reg=100&pro=country&wsdc=country"
     )
     target_dur = DUR["04_timeline_tutorial"] + 0.70
 
@@ -335,38 +337,37 @@ def record_timeline(browser):
 
     ctx, page, t0, trim = open_recorded_page(browser, url, pre_scroll_fn=scroll_to_timeline, wait_after_ms=1800)
 
-    # Beat 1: Glide smoothly down along the left amber Tourline rail (~1.0s -> 3.6s)
-    move_cursor(page, 162, 310, ms=250)
+    # Beat 1: Glide smoothly down the left Tourline rail past 2 SOLO cards (28 Dec, 31 Dec) into 2 Jan parallel
+    move_cursor(page, 128, 310, ms=250)
     wait_until(t0, 1.3)
-    move_cursor(page, 162, 540, ms=1600)
+    move_cursor(page, 128, 635, ms=1800)
 
-    # Beat 2: "Prices are visible right away" (~5.3s EN / ~4.7s DE) -> highlight real € price badge!
-    wait_until(t0, 5.2 if LANG == "en" else 4.6)
-    pb = find_visible_badge_box(page, "€", max_w=380, max_h=44)
+    # Beat 2: "Prices are visible right away" (~4.8s EN / ~4.4s DE)
+    # Click 'Jan 27' so 3 crisp unclipped price pills (CHF 10, CHF 20, CHF 5) + grouped-vs-solo contrast pop into view!
+    wait_until(t0, 4.6 if LANG == "en" else 4.2)
+    jan_btn = page.locator("button").filter(has_text="Jan 27").first
+    jb = jan_btn.bounding_box() if jan_btn.count() else None
+    if jb:
+        move_cursor(page, jb["x"] + jb["width"] / 2, jb["y"] + jb["height"] / 2, ms=500)
+        ripple_at(page, jb["x"] + jb["width"] / 2, jb["y"] + jb["height"] / 2)
+        jan_btn.click()
+        page.wait_for_timeout(250)
+    pb = find_visible_badge_box(page, "CHF", max_w=280, max_h=44)
     if pb:
-        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=600)
+        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=550)
         halo_box(page, pb, hold_ms=1300)
-    else:
-        move_cursor(page, 940, 420, ms=600)
 
-    # Beat 3: "overlapping weekends highlight gently" (~7.6s EN / ~6.6s DE) -> CLICK Feb 27!
-    # Opens February 2027 with 19 overlapping events, amber '5 parallel · same weekend' banner & € prices!
-    wait_until(t0, 7.6 if LANG == "en" else 6.6)
-    feb_btn = page.locator("button").filter(has_text="Feb 27").first
-    if not feb_btn.count():
-        feb_btn = page.locator("button").filter(has_text="Feb").first
-    fb = feb_btn.bounding_box() if feb_btn.count() else None
-    if fb:
-        move_cursor(page, fb["x"] + fb["width"] / 2, fb["y"] + fb["height"] / 2, ms=550)
-        ripple_at(page, fb["x"] + fb["width"] / 2, fb["y"] + fb["height"] / 2)
-        feb_btn.click()
-        halo_box(page, fb, hold_ms=900)
-        page.wait_for_timeout(300)
-        # Immediately glide to the amber '5 parallel · same weekend' conflict banner!
-        cb = find_visible_badge_box(page, "parallel", max_w=540, max_h=52)
-        if cb:
-            move_cursor(page, cb["x"] + min(180, cb["width"] / 2), cb["y"] + cb["height"] / 2, ms=550)
-            halo_box(page, cb, hold_ms=1200)
+    # Beat 3: "overlapping weekends highlight gently" (~7.6s EN / ~6.6s DE)
+    # Highlight the grouped '2 parallel' conflict box AND scroll gently so SOLO (3 Jan CHF 5) sits right next to
+    # the next grouped '2 parallel' conflict box (8 Jan CHF 10) — unmistakable visual contrast!
+    wait_until(t0, 7.5 if LANG == "en" else 6.5)
+    cb = find_visible_badge_box(page, "parallel", max_w=420, max_h=44)
+    if cb:
+        move_cursor(page, cb["x"] + min(140, cb["width"] / 2), cb["y"] + cb["height"] / 2, ms=500)
+        halo_box(page, cb, hold_ms=1100)
+    wait_until(t0, 8.7 if LANG == "en" else 7.6)
+    cur_y = page.evaluate("window.scrollY")
+    smooth_scroll(page, cur_y + 290, ms=1400)
 
     # Beat 4: "and one click on Details opens the full view" (~10.9s EN / ~9.6s DE)
     wait_until(t0, 10.9 if LANG == "en" else 9.6)
@@ -378,10 +379,10 @@ def record_timeline(browser):
         det_btn.click()
         halo_box(page, db, hold_ms=900)
 
-    # Beat 5: Smoothly scroll down along the newly expanded February 2027 overlapping cards!
+    # Beat 5: Smoothly glide down along the newly expanded cards (still showing solo + parallel contrast!)
     wait_until(t0, 12.5 if LANG == "en" else 11.2)
     cur_y = page.evaluate("window.scrollY")
-    smooth_scroll(page, cur_y + 270, ms=2200)
+    smooth_scroll(page, cur_y + 240, ms=2200)
 
     wait_until(t0, target_dur + 0.5)
     return finalize_clip(ctx, page, "04_timeline_tutorial", trim, target_dur)

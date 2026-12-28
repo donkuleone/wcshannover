@@ -100,11 +100,11 @@ Useful links:
 
 ---
 
-## Debut Channel Trailer Upload Kit (v3 EN · `1:39`)
+## Debut Channel Trailer Upload Kit (v4 EN · `1:39`)
 
 **Video & Thumbnail (YouTube Studio):**
-* Video MP4: `sugarpush-youtube-trailer-v3-en.mp4` (`98.54 s / 8.56 MB / -16.1 LUFS`, Drive ID: `1zIi9KYNEMhyCMHN0QcLOdopmM7Mtr1bN`)
-* Custom Thumbnail PNG (`1280×720`, `280 KB`): `sugarpush-youtube-trailer-v3-en-thumbnail.png` (Drive ID: `1nsvUXWfboRkQBIzVTKMccBlj4K0hZEjL`) — mobile-legible high-contrast split (`1,200+ WCS Events on One Map` + real live WCS World Map Pins preview, bottom-right clear for duration badge).
+* Video MP4: `sugarpush-youtube-trailer-v4-en.mp4` (`98.54 s / 8.52 MB / -16.1 LUFS`, Drive ID: `1WlQH2DXjc9nWVJCkzKxJPRO_X1e8LxjJ`)
+* Custom Thumbnail PNG (`1280×720`, `280 KB`): `sugarpush-youtube-trailer-v4-en-thumbnail.png` (Drive ID: `1k3qgxx6K63gxBQwJEhO9YbVvDwywym5K`) — mobile-legible high-contrast split (`1,200+ WCS Events on One Map` + real live WCS World Map Pins preview, bottom-right clear for duration badge).
 
 **Title (56 chars — top search keywords first, never truncated on mobile):**
 ```text
@@ -149,5 +149,5 @@ Subtitles available in English, Deutsch, Polski & Français.
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v3-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v3-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v4-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v4-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt`).
 - [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

@@ -469,6 +469,27 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * [ ] Zuerst 5–8 persönliche DMs an bereits erfasste PL-Veranstalter:innen/Praktis-Hosts senden, danach Post in 1–2 polnischen WCS-Facebook-Gruppen.
 * [ ] Feedback in [`docs/sugarpush-hero-redesign.md`](./sugarpush-hero-redesign.md) festhalten.
 
+---
+
+## Skript #13: 90-Sekunden-Highlight-Pitch – Anekdotischer Rückblick (DE 1:36 · EN 1:40 Min.)
+
+* **Status:** **v1 DE & v1 EN erstellt, per `ffprobe` & `ebur128` geprüft & im Google Drive abgelegt (27.12.2026)** — augenzwinkernder Rückblick aus Sicht des KI-Co-Piloten Antigravity (alltagstaugliche WCS-Zweideutigkeiten, wenig Technik, warmes Finale), **Rolfs Stimme `voice_r18fhqhrm44a`** (`models/gemini-3.8-flash-tts`), **Broadcast-Mastering (`-16 LUFS` EBU R128)**, **4 Untertitelspuren (`.de.vtt`, `.en.vtt`, `.pl.vtt`, `.fr.vtt`) je Fassung**, Web-/iOS-Encoding (`1280×720`, 30 fps, H.264 High @ L3.1, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo).
+* **Faktencheck Projektstart:** Erster Commit **`13.12.2026, 08:43 Uhr MEZ`** (`07:43 UTC`, nicht 11.12.!) — **15 Tage**, **1.202 Commits**.
+* **Vermessene Lautheit (`ebur128`):** DE **`-16,0 LUFS`** (`LRA 2,5 LU`, `95,53 s`, `3,63 MB`, Tempo `1,20×`) · EN **`-16,2 LUFS`** (`LRA 2,8 LU`, `99,50 s`, `3,61 MB`, Tempo `1,22×`).
+* **Drive-Ablage (`Google Voice Model`, Ordner `1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm`):**
+  * **DE:** MP4 `sugarpush-highlight-pitch-v1-de.mp4` (`1s99izzMOG6UGJa5sscckcFI4rDQY3Ovb`), `.de.vtt` (`1HNIm2hbQ4t7V9_N9XTManzdIHUdhzHId`), `.en.vtt` (`1hGl1IFKN5aBy4Fo2K7sNTKhoduEo0Ox-`), `.pl.vtt` (`1UavrzcR13nGRV9fVr9r97yCm0ol6dQVd`), `.fr.vtt` (`1fwQ4nde2SXvqrrCcL3BYy9KUAJPGJ2Wq`), Poster (`1cs67_wqm0eyICaEGtB-ViEO0Y8gesUrj`).
+  * **EN:** MP4 `sugarpush-highlight-pitch-v1-en.mp4` (`1unbIBfkYUxhVkz9TBdaYidMGfNrdHH9y`), `.en.vtt` (`1wZux0owq0ePuaBZU0xdTsykae9DeVNzA`), `.de.vtt` (`1qKnRyWjcpvk-gRQ3ZQgnuQlwtGHe-ozb`), `.pl.vtt` (`1dD_vOsrdTQHjoDsziPdRqr0DZjdW29r3`), `.fr.vtt` (`1paUP184FIFci1q123ZZ8jVgU9y7wiCOQ`), Poster (`1qh6ZwQlyesSHgJHsoqy-5sWkUlBhlTGP`).
+* **Generator-Skripte:** `scripts/video/sugarpush-highlight-pitch/` (`generate_tts.py`, `render_slides.py`, `build_final_broadcast.py`).
+
+### Die 7 Beats
+1. **Apropos 11. Dezember…** — Nice try! Erster Commit war `13.12.2026, 08:43 Uhr`. Sugar Push ohne Muskelkater.
+2. **Die eine lange Datei** — `index.html`, `6.360` Zeilen. Manche schreiben Tagebuch, wir schauten ihr beim Wachsen zu.
+3. **Wer führt eigentlich wen?** — WCS-Connection: Du gibst den Impuls, ich nehme Schwung, neues Parkett.
+4. **Playful Coaster** — 1.200+ Termine, 35 Länder, 4 Sprachen. Wer ein Social sucht, findet vielleicht Anschluss.
+5. **Tag 15 · Zu enger Slot** — Zwei Sprachen gleichzeitig: FR-Badge sprach Deutsch, Safari zoomte ungefragt näher ran.
+6. **Aber mal ganz ohne Witz…** — Was als KI wirklich berührt: keine Werbung, keine Tricks, jede Tanzfläche zählt.
+7. **Nächster Sugar Push: nach dem Kaffee.** — 1.202 Commits in 15 Tagen. Danke für diesen wilden Ritt!
+
 
 
 

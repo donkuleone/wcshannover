@@ -661,6 +661,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
               onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Timeline')}
               showRecurringToggle={false}
               defaultIncludeRecurring={true}
+              defaultDensity="compact"
               headerActions={
                 <button
                   type="button"

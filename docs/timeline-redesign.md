@@ -54,3 +54,12 @@ Die separate **Listenansicht** entfällt in der UI (auf der Startseite, im Plane
 - **[`src/pages/PlannerPage.tsx`](../src/pages/PlannerPage.tsx) & [`src/events-main.tsx`](../src/events-main.tsx):**
   - `planner-tab-list` entfernt (nur noch `Timeline | Karte | Kalender`).
   - `initialView` in `events-main.tsx` auf `'timeline'` umgestellt; `?view=list` wird automatisch auf `'timeline'` gemappt.
+  - `/planer/` startet mit `defaultDensity="compact"` (Startseite/`/events/` mit `detailed`).
+
+## Nachschärfung: Preis-Anzeige & Dichte-Umschalter (`Kompakt | Details`)
+
+- **Preis-Fix (`src/components/YearTimeline.tsx`):** Die harte `<= 22`- bzw. `<= 14`-Zeichen-Sperre wurde entfernt, sodass Preise nie mehr ersatzlos verschwinden (auf Desktop/Mobile sicher abgeschnittene Pill mit vollem `title`, plus vollständige Preiszeile beim Aufklappen).
+- **Dichte-Umschalter (`#timeline-density-control`):** Direkt in der ersten Zeile der Sticky-Leiste (Monats-Bubbles bleiben in der zweiten Zeile unverändert). Auswahl wird in `localStorage` (`wcs-timeline-density`) gespeichert und per Umami-Event `Timeline: Dichte` erfasst.
+  - **`Kompakt` (Planung):** 1-zeilige Beschreibung (`line-clamp-1`), maximale Scan-Dichte für Termin- und Konfliktplanung.
+  - **`Details` (Stöbern):** 2-zeilige Beschreibung (`line-clamp-2`), Highlight direkt sichtbar, voller Preis im Blick.
+

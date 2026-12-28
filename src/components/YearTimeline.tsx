@@ -56,6 +56,21 @@ import type { EventCategory, WcsEvent } from '../lib/types.ts';
 import type { CalendarArea } from './CalendarExportMenu.tsx';
 import { LIST_PAGE_SIZE, ListLoadMore } from './ListLoadMore.tsx';
 
+export type TimelineDensity = 'compact' | 'detailed';
+
+const TIMELINE_DENSITY_STORAGE_KEY = 'wcs-timeline-density';
+
+function readStoredTimelineDensity(): TimelineDensity | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    const raw = window.localStorage.getItem(TIMELINE_DENSITY_STORAGE_KEY);
+    if (raw === 'compact' || raw === 'detailed') return raw;
+  } catch {
+    // Ignore storage errors (private mode / blocked storage)
+  }
+  return null;
+}
+
 interface YearTimelineProps {
   events: readonly WcsEvent[];
   allEvents?: readonly WcsEvent[];
@@ -70,6 +85,7 @@ interface YearTimelineProps {
   onToggleSaved?: (event: WcsEvent) => void;
   showRecurringToggle?: boolean;
   defaultIncludeRecurring?: boolean;
+  defaultDensity?: TimelineDensity;
   headerActions?: preact.ComponentChildren;
 }
 
@@ -287,6 +303,8 @@ function TimelineCompactDescription({
   childEvents = [],
   detailPath,
   rightActions,
+  density = 'compact',
+  showFullPriceLine = false,
 }: {
   ev: WcsEvent;
   sourceEvent: WcsEvent;
@@ -296,6 +314,8 @@ function TimelineCompactDescription({
   childEvents?: readonly WcsEvent[];
   detailPath?: string | null;
   rightActions: preact.ComponentChildren;
+  density?: TimelineDensity;
+  showFullPriceLine?: boolean;
 }) {
   const locale = getCurrentLocale();
   const pubLocale = getCurrentPublicLocale();
@@ -303,7 +323,9 @@ function TimelineCompactDescription({
   const [isTruncated, setIsTruncated] = useState(false);
   const paragraphRef = useRef<HTMLParagraphElement>(null);
 
+  const isDetailed = density === 'detailed';
   const text = String(ev.beschreibung || '').trim();
+  const fullPrice = ev.preis ? formatInlinePrice(ev.preis) : '';
   const membershipSources = parseMembershipSources(ev.mitgliedschaftQuelle, locale);
   const locationTags = parseLocationDetails(ev.locationDetails).map((tag) =>
     translateLocationDetailTag(tag, locale),
@@ -315,6 +337,7 @@ function TimelineCompactDescription({
     Boolean(ev.hero) ||
     Boolean(highlightText) ||
     Boolean(translatedAnmeldungModus) ||
+    Boolean(fullPrice && showFullPriceLine) ||
     locationTags.length > 0 ||
     Boolean(videoLink) ||
     Boolean(ev.hotelUrl);
@@ -356,7 +379,7 @@ function TimelineCompactDescription({
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
-  }, [text, expanded]);
+  }, [text, expanded, density]);
 
   const handleToggle = () => {
     const next = !expanded;
@@ -383,11 +406,23 @@ function TimelineCompactDescription({
           <p
             ref={paragraphRef}
             class={`text-xs leading-relaxed text-wcsNavy-700/90 dark:text-slate-300/90 ${
-              !expanded ? 'line-clamp-1' : 'whitespace-pre-line'
+              !expanded ? (isDetailed ? 'line-clamp-2' : 'line-clamp-1') : 'whitespace-pre-line'
             }`}
           >
             {text}
           </p>
+        </div>
+      )}
+
+      {!expanded && isDetailed && highlightText && (
+        <div
+          data-event-highlight="true"
+          class="text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300"
+        >
+          <span class="font-bold text-wcsNavy-900 dark:text-white">
+            {t('card.highlight', locale)}{' '}
+          </span>
+          <span>{highlightText}</span>
         </div>
       )}
 
@@ -396,6 +431,17 @@ function TimelineCompactDescription({
           data-event-enrichment="true"
           class="pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
         >
+          {fullPrice && showFullPriceLine && (
+            <div data-event-full-price="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                {pickPublic(
+                  { de: 'Preis:', en: 'Price:', fr: 'Prix :', pl: 'Cena:' },
+                  pubLocale,
+                )}{' '}
+              </span>
+              <span>{fullPrice}</span>
+            </div>
+          )}
           {ev.hero && (
             <div data-event-hero="true">
               <span
@@ -678,6 +724,7 @@ export function YearTimeline({
   onToggleSaved,
   showRecurringToggle = true,
   defaultIncludeRecurring = false,
+  defaultDensity = 'detailed',
   headerActions,
 }: YearTimelineProps) {
   const locale = getCurrentLocale();
@@ -686,6 +733,20 @@ export function YearTimeline({
   const [selectedMonth, setSelectedMonth] = useState<string | 'all'>('all');
   const [onlyConflicts, setOnlyConflicts] = useState(false);
   const [includeRecurring, setIncludeRecurring] = useState(defaultIncludeRecurring);
+  const [density, setDensity] = useState<TimelineDensity>(
+    () => readStoredTimelineDensity() ?? defaultDensity,
+  );
+  const handleSetDensity = (next: TimelineDensity) => {
+    setDensity(next);
+    try {
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(TIMELINE_DENSITY_STORAGE_KEY, next);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    trackUmamiEvent('Timeline: Dichte', { modus: next });
+  };
   const effectiveIncludeRecurring = showRecurringToggle
     ? includeRecurring
     : defaultIncludeRecurring;
@@ -1115,6 +1176,72 @@ export function YearTimeline({
                 })}
               </div>
             )}
+            {/* Dichte-Umschalter: Kompakt (Planung) | Details (Stöbern) */}
+            <div
+              id="timeline-density-control"
+              role="group"
+              aria-label={pickPublic(
+                {
+                  de: 'Informationsdichte wählen',
+                  en: 'Select timeline density',
+                  fr: 'Choisir la densité',
+                  pl: 'Wybierz gęstość widoku',
+                },
+                pubLocale,
+              )}
+              class="inline-flex items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
+            >
+              <button
+                type="button"
+                data-timeline-density="compact"
+                aria-pressed={density === 'compact'}
+                title={pickPublic(
+                  {
+                    de: 'Kompakt: 1 Zeile Beschreibung, ideal für Termin- & Konfliktplanung',
+                    en: 'Compact: 1-line description, ideal for planning & overlap checks',
+                    fr: 'Compact : 1 ligne de description, idéal pour planifier',
+                    pl: 'Kompaktowy: 1 linia opisu, idealny do planowania',
+                  },
+                  pubLocale,
+                )}
+                onClick={() => handleSetDensity('compact')}
+                class={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  density === 'compact'
+                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                }`}
+              >
+                {pickPublic(
+                  { de: 'Kompakt', en: 'Compact', fr: 'Compact', pl: 'Kompakt' },
+                  pubLocale,
+                )}
+              </button>
+              <button
+                type="button"
+                data-timeline-density="detailed"
+                aria-pressed={density === 'detailed'}
+                title={pickPublic(
+                  {
+                    de: 'Details: 2 Zeilen Beschreibung, Highlight & Preis sofort sichtbar',
+                    en: 'Details: 2-line description, highlight & price visible right away',
+                    fr: 'Détails : 2 lignes, point fort et tarif visibles',
+                    pl: 'Szczegóły: 2 linie opisu, highlight i cena od razu widoczne',
+                  },
+                  pubLocale,
+                )}
+                onClick={() => handleSetDensity('detailed')}
+                class={`px-2 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  density === 'detailed'
+                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                }`}
+              >
+                {pickPublic(
+                  { de: 'Details', en: 'Details', fr: 'Détails', pl: 'Szczegóły' },
+                  pubLocale,
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1567,9 +1694,13 @@ export function YearTimeline({
                                   ? links.anmeldung
                                   : null;
                               const badgeLabel =
-                                priceLabel && priceLabel.length <= 14 && !ticketBadge.label.includes('€')
+                                priceLabel && priceLabel.length <= 18 && !ticketBadge.label.includes('€')
                                   ? `${ticketBadge.label} · ${priceLabel}`
                                   : ticketBadge.label;
+                              const badgeTitle =
+                                priceLabel && !badgeLabel.includes(priceLabel)
+                                  ? `${ticketBadge.fullLabel} · ${ev.preis}`
+                                  : ticketBadge.fullLabel;
                               if (earlyBirdHref) {
                                 return (
                                   <a
@@ -1578,7 +1709,7 @@ export function YearTimeline({
                                     rel="noopener noreferrer"
                                     data-timeline-ticket-status="true"
                                     class={`hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap hover:opacity-85 transition-opacity ${getTicketStatusClasses(ticketBadge.tone)}`}
-                                    title={ticketBadge.fullLabel}
+                                    title={badgeTitle}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       trackUmamiEvent('Event-Link', {
@@ -1597,14 +1728,15 @@ export function YearTimeline({
                                 <span
                                   data-timeline-ticket-status="true"
                                   class={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap ${getTicketStatusClasses(ticketBadge.tone)}`}
-                                  title={ticketBadge.fullLabel}
+                                  title={badgeTitle}
                                 >
                                   {badgeLabel}
                                 </span>
                               );
-                            })() : priceLabel && priceLabel.length <= 22 ? (
+                            })() : priceLabel ? (
                               <span
-                                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border border-wcsNavy-200/80 dark:border-slate-700"
+                                data-timeline-price="true"
+                                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 max-w-[200px] truncate whitespace-nowrap bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border border-wcsNavy-200/80 dark:border-slate-700"
                                 title={ev.preis}
                               >
                                 {priceLabel}
@@ -1845,7 +1977,7 @@ export function YearTimeline({
                         </div>
 
                         {/* Mobiler Preis-/Status-Hinweis falls auf <sm oben ausgeblendet */}
-                        {(ticketBadge || (priceLabel && priceLabel.length <= 22)) && (
+                        {(ticketBadge || priceLabel) && (
                           <div class="flex sm:hidden flex-wrap items-center gap-1.5 pt-0.5">
                             {ticketBadge && (
                               <span
@@ -1855,8 +1987,12 @@ export function YearTimeline({
                                 {ticketBadge.label}
                               </span>
                             )}
-                            {priceLabel && priceLabel.length <= 22 && (
-                              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border border-wcsNavy-200/80 dark:border-slate-700">
+                            {priceLabel && (
+                              <span
+                                data-timeline-price="true"
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold max-w-full truncate bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border border-wcsNavy-200/80 dark:border-slate-700"
+                                title={ev.preis}
+                              >
                                 {priceLabel}
                               </span>
                             )}
@@ -1896,7 +2032,7 @@ export function YearTimeline({
                           </p>
                         )}
 
-                        {/* Zeile 3: Einzeilige Beschreibung (aufklappbar inkl. Details) + schlanke Icon-Toolbar */}
+                        {/* Zeile 3: Kompakte (1 Zeile) oder ausführliche (2 Zeilen) Beschreibung inkl. Details + schlanke Icon-Toolbar */}
                         <TimelineCompactDescription
                           ev={ev}
                           sourceEvent={sourceEvent}
@@ -1906,6 +2042,10 @@ export function YearTimeline({
                           childEvents={childEvents}
                           detailPath={detailPath}
                           rightActions={rightIconToolbar}
+                          density={density}
+                          showFullPriceLine={Boolean(
+                            priceLabel && (ticketBadge || priceLabel.length > 24),
+                          )}
                         />
 
                         {/* Mobil-kompakter Wochentag (Screenreader-Fallback) */}

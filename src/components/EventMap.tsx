@@ -312,13 +312,7 @@ export function EventMap({
       return;
     }
     needsFitRef.current = false;
-    map.setMinZoom(
-      expanded
-        ? Math.max(1, Math.ceil(Math.log2(Math.max(size.y, 1) / 256)))
-        : size.x < 520
-          ? 0
-          : 1,
-    );
+    map.setMinZoom(size.x < 520 ? 0 : 1);
     const fitPadding: L.PointTuple = size.x < 450 ? [18, 18] : [28, 28];
     const coords = matchedCoordsRef.current;
     const includeCircle = Boolean(radiusCircleRef.current) && filterState.city === 'all';
@@ -530,14 +524,7 @@ export function EventMap({
     }
 
     if (scope === 'World') {
-      const size = map.getSize();
-      const minZoom = expanded
-        ? Math.max(1, Math.ceil(Math.log2(Math.max(size.y, 1) / 256)))
-        : size.x < 520
-          ? 0
-          : 1;
-      map.setMinZoom(minZoom);
-      map.setView([25, 0], Math.max(minZoom, size.x < 520 ? 1 : 2), { animate: true });
+      map.setView([25, 0], map.getSize().x < 520 ? 1 : 2, { animate: true });
       return;
     }
 
@@ -550,13 +537,7 @@ export function EventMap({
 
     if (targets.length > 0) {
       const size = map.getSize();
-      map.setMinZoom(
-        expanded
-          ? Math.max(1, Math.ceil(Math.log2(Math.max(size.y, 1) / 256)))
-          : size.x < 520
-            ? 0
-            : 1,
-      );
+      map.setMinZoom(size.x < 520 ? 0 : 1);
       map.fitBounds(
         L.latLngBounds(targets.map((g) => [g.lat, g.lng] as L.LatLngTuple)),
         { padding: size.x < 450 ? [18, 18] : [26, 26], maxZoom: 12 },

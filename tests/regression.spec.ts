@@ -239,18 +239,18 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(item.hasRelations || item.scrollHeight > item.clientHeight + 1).toBe(true);
     }
 
-    // „Mehr Details →“-Link neben „Mehr anzeigen“ verlinkt auf Detailseite (und Überschrift ebenfalls)
+    // „Details →“-Link neben „Mehr anzeigen“ verlinkt auf Detailseite (und Überschrift ebenfalls)
     const firstListDetailsLink = page
       .locator('#veranstaltungen [data-event-details-link="true"]')
       .first();
     await expect(firstListDetailsLink).toBeVisible();
     await expect(firstListDetailsLink).toHaveAttribute('href', /^\/events\/.+\/$/);
-    await expect(firstListDetailsLink).toContainText('Mehr Details');
+    await expect(firstListDetailsLink).toContainText('Details');
     await expect(
       page.locator('#veranstaltungen article h3 a[href^="/events/"]').first(),
     ).toBeVisible();
 
-    // Falls mindestens ein Button vorhanden ist, steht „Mehr Details →“ rechts daneben und ein Klick vergrößert die Höhe
+    // Falls mindestens ein Button vorhanden ist, steht „Details →“ rechts daneben und ein Klick vergrößert die Höhe
     if (toggleInfo.length > 0) {
       const firstBtn = page.locator('#veranstaltungen .event-desc-toggle-btn').first();
       const firstBtnCardDetails = firstBtn
@@ -261,7 +261,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       expect(btnBox && detailsBox && btnBox.x < detailsBox.x).toBe(true);
       const beforeHeight = toggleInfo[0].containerHeight;
       await firstBtn.click();
-      await expect(firstBtn).toHaveText('Weniger anzeigen');
+      await expect(firstBtn).toContainText('Weniger anzeigen');
       const afterHeight = await firstBtn.evaluate((btn) => {
         const container = (btn.closest('[data-event-desc-container="true"]') ??
           btn.parentElement) as HTMLElement | null;
@@ -466,7 +466,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // Kontext-Links direkt an den Startseiten-Widgets
     await expect(page.locator('#calendar-fullpage-link')).toHaveAttribute('href', /^\/kalender\//);
     await expect(page.locator('#map-fullpage-link')).toHaveAttribute('href', /^\/karte\//);
-    await expect(page.locator('#events-fullpage-link')).toHaveAttribute('href', /^\/events\//);
+    await expect(page.locator('#timeline-fullpage-link')).toHaveAttribute('href', /^\/planer\//);
 
     // Header Event-Planer Dropdown & exakte Reihenfolge (Desktop >= xl)
     if (await page.locator('#nav-planner-dropdown-btn').isVisible()) {
@@ -629,15 +629,16 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await catNoKursBtn.click();
     await expect(catNoKursBtn).toHaveAttribute('aria-pressed', 'true');
 
-    // 4b. Alle Events & Termine (/events/) startet direkt in der Listenansicht
+    // 4b. Alle Events & Termine (/events/) startet direkt in der einheitlichen Timeline-Ansicht
     await page.goto('/events/?city=all', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://www.wcs-hannover.de/events/',
     );
-    await expect(page.locator('h1')).toContainText('Events & Termine');
-    await expect(page.locator('#planner-tab-list')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#planner-list-view article').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('h1')).toContainText('Event-Planer');
+    await expect(page.locator('#planner-tab-timeline')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#planner-tab-list')).toHaveCount(0);
+    await expect(page.locator('#wsdc-pro-timeline article').first()).toBeVisible({ timeout: 10_000 });
 
     // 4c. Monatskalender (/kalender/) startet direkt im Monatskalender-Tab (inkl. Pfeiltasten-Navigation & Tagesdetails)
     await page.goto('/kalender/?city=all', { waitUntil: 'domcontentloaded' });
@@ -1930,10 +1931,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.setViewportSize({ width: 1440, height: 950 });
     await page.goto('/?home=amsterdam&reg=50', { waitUntil: 'domcontentloaded' });
 
-    // Auf Timeline-Ansicht wechseln
-    const timelineTab = page.locator('#desktop-tab-timeline');
-    await expect(timelineTab).toBeVisible({ timeout: 10_000 });
-    await timelineTab.click();
+    // Timeline ist auf Desktop direkt sichtbar (kein separater Liste/Timeline-Umschalter mehr)
     await expect(page.locator('#wsdc-pro-timeline')).toBeVisible({ timeout: 10_000 });
 
     // Aktive (nicht-gedimmte) Pins müssen für Amsterdam/50 km auf der Karte gerendert sein
@@ -1964,9 +1962,6 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.setViewportSize({ width: 1440, height: 950 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    const timelineTab = page.locator('#desktop-tab-timeline');
-    await expect(timelineTab).toBeVisible({ timeout: 10_000 });
-    await timelineTab.click();
     await expect(page.locator('#wsdc-pro-timeline')).toBeVisible({ timeout: 10_000 });
 
     const items = page.locator('#wsdc-pro-timeline [data-timeline-event-id]');

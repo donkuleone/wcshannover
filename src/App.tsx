@@ -6,11 +6,9 @@ import {
   type CalendarArea,
 } from './components/CalendarExportMenu.tsx';
 import { CalendarSubscribeModal } from './components/CalendarSubscribeModal.tsx';
-import { EventCard } from './components/EventCard.tsx';
 import { EventMap } from './components/EventMap.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
-import { LIST_PAGE_SIZE, ListLoadMore } from './components/ListLoadMore.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
 import { HistorySection } from './components/HistorySection.tsx';
 import { ImpressumSection } from './components/ImpressumSection.tsx';
@@ -74,8 +72,7 @@ import {
   type WatchlistViewMode,
 } from './lib/watchlist.ts';
 
-type MobileView = 'list' | 'timeline' | 'calendar' | 'map';
-type ListViewMode = 'list' | 'timeline';
+type MobileView = 'timeline' | 'calendar' | 'map';
 
 export function App() {
   const locale = getCurrentLocale();
@@ -117,8 +114,7 @@ export function App() {
   });
   const [noticeExpanded, setNoticeExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [mobileView, setMobileView] = useState<MobileView>('list');
-  const [listViewMode, setListViewMode] = useState<ListViewMode>('list');
+  const [mobileView, setMobileView] = useState<MobileView>('timeline');
   const [sidebarTab, setSidebarTab] = useState<'calendar' | 'map'>('calendar');
   const [compactSidebar, setCompactSidebar] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -299,24 +295,6 @@ export function App() {
         selectedDate: filterState.selectedDate,
       }),
     [displayFilteredEvents, filterState.selectedDate],
-  );
-
-  const [visibleCount, setVisibleCount] = useState(LIST_PAGE_SIZE);
-  useEffect(() => {
-    setVisibleCount(LIST_PAGE_SIZE);
-  }, [filterState, watchlistMode]);
-
-  useEffect(() => {
-    if (!focusedEventId) return;
-    const idx = listEntries.findIndex((entry) => entry.sourceEvent.id === focusedEventId);
-    if (idx >= 0) {
-      setVisibleCount((prev) => (idx >= prev ? idx + 1 : prev));
-    }
-  }, [focusedEventId, listEntries]);
-
-  const visibleListEntries = useMemo(
-    () => listEntries.slice(0, visibleCount),
-    [listEntries, visibleCount],
   );
 
   const calendarEvents = useMemo(
@@ -537,16 +515,7 @@ export function App() {
 
   const handleSelectMobileView = (view: MobileView) => {
     setMobileView(view);
-    if (view === 'list' || view === 'timeline') {
-      setListViewMode(view);
-    }
     trackUmamiEvent('Mobil-Ansicht', { ansicht: view });
-  };
-
-  const handleSelectListView = (mode: ListViewMode) => {
-    setListViewMode(mode);
-    setMobileView((prev) => (prev === 'list' || prev === 'timeline' ? mode : prev));
-    trackUmamiEvent('Listen-Ansicht', { ansicht: mode });
   };
 
   const handleSelectSidebarTab = (tab: 'calendar' | 'map') => {
@@ -585,8 +554,7 @@ export function App() {
               writeStoredHomeCity(opts.saveHomeCity);
             }
             if (opts?.viewMode) {
-              setListViewMode(opts.viewMode);
-              setMobileView(opts.viewMode);
+              setMobileView('timeline');
             }
             setWatchlistMode('off');
             setSharedWatchlistIds([]);
@@ -619,8 +587,7 @@ export function App() {
             }
             setWatchlistMode('off');
             setSharedWatchlistIds([]);
-            setListViewMode('list');
-            setMobileView('list');
+            setMobileView('timeline');
             setFilterState({
               ...defaultFilter,
               homeCity: matched ? matched.key : filterState.homeCity,
@@ -941,11 +908,10 @@ export function App() {
             }}
           />
 
-          {/* Mobil (< lg): 4er-Tab-Leiste (Liste / Timeline / Kalender / Karte) */}
-          <div class="lg:hidden grid grid-cols-4 gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-sm">
+          {/* Mobil (< lg): 3er-Tab-Leiste (Timeline / Kalender / Karte) */}
+          <div class="lg:hidden grid grid-cols-3 gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 shadow-sm">
             {(
               [
-                { key: 'list', label: t('planner.view.list', locale) },
                 { key: 'timeline', label: t('planner.view.timeline', locale) },
                 { key: 'calendar', label: t('planner.view.calendar', locale) },
                 { key: 'map', label: t('planner.view.map', locale) },
@@ -1020,8 +986,7 @@ export function App() {
                     fullPageHref={`${getLocalizedRoute('kalender', locale)}${buildPlannerFilterSearch(filterState)}`}
                     onApplyDateToList={(iso) => {
                       updateFilterState({ selectedDate: iso });
-                      setMobileView('list');
-                      setListViewMode('list');
+                      setMobileView('timeline');
                     }}
                   />
                 </div>
@@ -1050,44 +1015,14 @@ export function App() {
                 </div>
               </div>
 
-              {/* Rechte Spalte (Desktop lg+): Umschalter Liste / Timeline + Trefferzeile + Inhalt */}
+              {/* Rechte Spalte (Desktop lg+): Einheitliche Timeline-Ansicht */}
               <div
                 class={`lg:col-span-8 space-y-3.5 ${
-                  mobileView === 'list' || mobileView === 'timeline' ? 'block' : 'hidden lg:block'
+                  mobileView === 'timeline' ? 'block' : 'hidden lg:block'
                 }`}
               >
                 <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                   <div class="flex flex-wrap items-center gap-2.5">
-                    <div
-                      id="list-view-tabs"
-                      role="tablist"
-                      aria-label={t('planner.view.aria', locale)}
-                      class="hidden lg:inline-flex items-center gap-1 p-1 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700"
-                    >
-                      {(
-                        [
-                          { key: 'list', label: t('planner.view.list', locale) },
-                          { key: 'timeline', label: t('planner.view.timeline', locale) },
-                        ] as const
-                      ).map((tab) => (
-                        <button
-                          key={tab.key}
-                          id={`desktop-tab-${tab.key}`}
-                          role="tab"
-                          aria-selected={listViewMode === tab.key}
-                          type="button"
-                          onClick={() => handleSelectListView(tab.key)}
-                          class={`px-3 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                            listViewMode === tab.key
-                              ? 'bg-wcsPink-500 text-white shadow-sm'
-                              : 'text-wcsNavy-700 dark:text-slate-300 hover:text-wcsPink-600'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-
                     <span class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-400">
                       {loading
                         ? pickPublic(
@@ -1113,27 +1048,15 @@ export function App() {
                   </div>
 
                   <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {listViewMode === 'timeline' ? (
-                      <a
-                        id="timeline-fullpage-link"
-                        href={`${getLocalizedRoute('planer', locale)}${buildPlannerFilterSearch(filterState)}`}
-                        rel={buildPlannerFilterSearch(filterState) ? 'nofollow' : undefined}
-                        onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'planer' })}
-                        class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-                      >
-                        {t('nav.planner', locale)} ↗
-                      </a>
-                    ) : (
-                      <a
-                        id="events-fullpage-link"
-                        href={`${getLocalizedRoute('events', locale)}${buildPlannerFilterSearch(filterState)}`}
-                        rel={buildPlannerFilterSearch(filterState) ? 'nofollow' : undefined}
-                        onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'events' })}
-                        class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-                      >
-                        {t('footer.tool.events', locale)} ↗
-                      </a>
-                    )}
+                    <a
+                      id="timeline-fullpage-link"
+                      href={`${getLocalizedRoute('planer', locale)}${buildPlannerFilterSearch(filterState)}`}
+                      rel={buildPlannerFilterSearch(filterState) ? 'nofollow' : undefined}
+                      onClick={() => trackUmamiEvent('Kontext-Link: Planer', { ziel: 'planer' })}
+                      class="text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                    >
+                      {t('nav.planner', locale)} ↗
+                    </a>
                     {payload && (
                       <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
                         {pickPublic(
@@ -1146,129 +1069,21 @@ export function App() {
                   </div>
                 </div>
 
-                {listViewMode === 'timeline' ? (
-                  <YearTimeline
-                    events={displayFilteredEvents}
-                    loading={loading}
-                    onOpenCalendarMenu={handleOpenCalendarMenu}
-                    onFocusOnMap={handleFocusOnMap}
-                    onHoverEvent={setHoveredEventId}
-                    onResetFilters={resetFilters}
-                    savedIdSet={watchlist.savedIdSet}
-                    onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Timeline')}
-                    showRecurringToggle={false}
-                    defaultIncludeRecurring={true}
-                  />
-                ) : loading ? (
-                  <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-                    {pickPublic(
-                      { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
-                      publicLocale,
-                    )}
-                  </div>
-                ) : listEntries.length === 0 ? (
-                  <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
-                    <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                      {watchlistMode !== 'off'
-                        ? pickPublic(
-                            {
-                              de: 'Aktuell keine passenden Termine in dieser Merkliste.',
-                              en: 'No matching events in this watchlist.',
-                              fr: 'Aucun événement correspondant dans ces favoris.',
-                              pl: 'Brak pasujących wydarzeń na tej liście.',
-                            },
-                            publicLocale,
-                          )
-                        : t('planner.emptyTitle', locale)}
-                    </p>
-                    <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                      {watchlistMode !== 'off'
-                        ? pickPublic(
-                            {
-                              de: 'Klicke bei beliebigen Events auf „☆ Merken“ oder zeige wieder alle Events an.',
-                              en: 'Tap “☆ Save” on any event or show all events again.',
-                              fr: 'Cliquez sur « ☆ Enregistrer » sur un événement ou affichez à nouveau tous les événements.',
-                              pl: 'Kliknij „☆ Zapisz” przy dowolnym wydarzeniu lub pokaż znowu wszystkie wydarzenia.',
-                            },
-                            publicLocale,
-                          )
-                        : t('planner.emptyBody', locale)}
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                      {filterState.maxRadius !== null && (
-                        <button
-                          type="button"
-                          onClick={() => updateFilterState({ maxRadius: null })}
-                          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
-                        >
-                          {pickPublic(
-                            {
-                              de: 'Umkreis aufheben',
-                              en: 'Clear radius',
-                              fr: 'Retirer le rayon',
-                              pl: 'Usuń promień',
-                            },
-                            publicLocale,
-                          )}
-                        </button>
-                      )}
-                      {filterState.selectedDate && (
-                        <button
-                          type="button"
-                          onClick={() => updateFilterState({ selectedDate: null })}
-                          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 cursor-pointer"
-                        >
-                          {t('planner.clearDateFilter', locale)}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={resetFilters}
-                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white cursor-pointer"
-                      >
-                        {t('common.resetFilters', locale)}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div class="space-y-2.5">
-                      {visibleListEntries.map((entry) => (
-                        <EventCard
-                          key={entry.instanceKey}
-                          event={entry.event}
-                          sourceEvent={entry.sourceEvent}
-                          occurrenceIndex={entry.occurrenceIndex}
-                          occurrenceTotal={entry.occurrenceTotal}
-                          domId={
-                            entry.isFirstForEvent
-                              ? `event-${entry.sourceEvent.id}`
-                              : `event-${entry.sourceEvent.id}-${entry.event.datum}`
-                          }
-                          allEvents={events}
-                          relationIndex={relationIndex}
-                          isHighlighted={
-                            focusedEventId === entry.sourceEvent.id && entry.isFirstForEvent
-                          }
-                          isOverlayWsdc={false}
-                          isOverlayProWorkshop={false}
-                          isSaved={watchlist.isSaved(entry.sourceEvent.id)}
-                          onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
-                          onOpenCalendarMenu={handleOpenCalendarMenu}
-                          onFocusOnMap={handleFocusOnMap}
-                          onHoverEvent={setHoveredEventId}
-                        />
-                      ))}
-                    </div>
-                    <ListLoadMore
-                      total={listEntries.length}
-                      visible={visibleListEntries.length}
-                      locale={locale}
-                      onLoadMore={() => setVisibleCount((prev) => prev + LIST_PAGE_SIZE)}
-                      onShowAll={() => setVisibleCount(listEntries.length)}
-                    />
-                  </>
-                )}
+                <YearTimeline
+                  events={displayFilteredEvents}
+                  allEvents={events}
+                  relationIndex={relationIndex}
+                  focusedEventId={focusedEventId}
+                  loading={loading}
+                  onOpenCalendarMenu={handleOpenCalendarMenu}
+                  onFocusOnMap={handleFocusOnMap}
+                  onHoverEvent={setHoveredEventId}
+                  onResetFilters={resetFilters}
+                  savedIdSet={watchlist.savedIdSet}
+                  onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Timeline')}
+                  showRecurringToggle={false}
+                  defaultIncludeRecurring={true}
+                />
               </div>
             </div>
           )}

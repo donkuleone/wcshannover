@@ -29,7 +29,7 @@ import {
   loadEventsPayloadWithFallback,
   mergeEventsAndCoursesPayloads,
 } from '../lib/d1Client.ts';
-import { getBcp47Locale, getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, t, type Locale } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, t, type Locale } from '../lib/i18n.ts';
 import {
   DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
@@ -55,7 +55,7 @@ import {
 } from '../lib/watchlist.ts';
 import { formatDigestFilterSummary } from '../lib/weekendDigest.ts';
 
-export type PlannerViewMode = 'list' | 'calendar' | 'timeline' | 'map';
+export type PlannerViewMode = 'timeline' | 'calendar' | 'map';
 
 interface PlannerPageProps {
   initialView: PlannerViewMode;
@@ -67,7 +67,6 @@ function getViewMeta(view: PlannerViewMode, locale: Locale) {
     PlannerViewMode,
     { subscribeButtonId: string; subscribePosition: string }
   > = {
-    list: { subscribeButtonId: 'kalender-hero-subscribe-btn', subscribePosition: 'Events-Hero' },
     timeline: { subscribeButtonId: 'kalender-hero-subscribe-btn', subscribePosition: 'Planer-Hero' },
     calendar: {
       subscribeButtonId: 'kalender-hero-subscribe-btn',
@@ -86,7 +85,8 @@ function getViewMeta(view: PlannerViewMode, locale: Locale) {
 function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
   if (typeof window === 'undefined') return fallback;
   const raw = (new URLSearchParams(window.location.search).get('view') || '').toLowerCase();
-  if (raw === 'list' || raw === 'calendar' || raw === 'timeline' || raw === 'map') {
+  if (raw === 'list') return 'timeline';
+  if (raw === 'calendar' || raw === 'timeline' || raw === 'map') {
     return raw;
   }
   return fallback;
@@ -457,13 +457,11 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     setViewMode(nextView);
     trackUmamiEvent('Planer: Ansicht', {
       ansicht:
-        nextView === 'list'
-          ? 'liste'
-          : nextView === 'calendar'
-            ? 'monat'
-            : nextView === 'timeline'
-              ? 'timeline'
-              : 'karte',
+        nextView === 'calendar'
+          ? 'monat'
+          : nextView === 'timeline'
+            ? 'timeline'
+            : 'karte',
     });
   }, []);
 
@@ -555,7 +553,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
           </div>
         </section>
 
-        {/* Integrierter 4-Tab-Planer mit einheitlicher Filterleiste über alle Tabs */}
+        {/* Integrierter 3-Tab-Planer mit einheitlicher Filterleiste über alle Tabs */}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div
@@ -564,20 +562,6 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
               aria-label={t('planner.view.aria', locale)}
               class="inline-flex flex-wrap items-center rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-1 gap-1 shadow-xs"
             >
-              <button
-                type="button"
-                role="tab"
-                id="planner-tab-list"
-                aria-selected={viewMode === 'list'}
-                onClick={() => handleSwitchView('list')}
-                class={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                  viewMode === 'list'
-                    ? 'bg-wcsPink-500 text-white shadow-xs'
-                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900'
-                }`}
-              >
-                <span>{t('planner.view.list', locale)}</span>
-              </button>
               <button
                 type="button"
                 role="tab"
@@ -664,183 +648,11 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             <div class="rounded-2xl bg-red-500/10 border border-red-400/40 p-4 text-sm text-red-700 dark:text-red-300">
               {t('common.loadError', locale)} <code>/data/events.json</code>: {loadError}
             </div>
-          ) : viewMode === 'list' ? (
-            <div id="planner-list-view" class="space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-400 px-1">
-                <span>
-                  {loading
-                    ? pickPublic(
-                        { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
-                        pubLocale,
-                      )
-                    : pickPublic(
-                        {
-                          de: `${listEntries.length} ${listEntries.length === 1 ? 'Termin' : 'Termine'} gefunden`,
-                          en: `${listEntries.length} ${listEntries.length === 1 ? 'event' : 'events'} found`,
-                          fr: `${listEntries.length} ${listEntries.length === 1 ? 'événement trouvé' : 'événements trouvés'}`,
-                          pl: `Znaleziono wydarzeń: ${listEntries.length}`,
-                        },
-                        pubLocale,
-                      )}
-                  {filterState.selectedDate && (
-                    <span class="ml-1.5 text-wcsPink-600 dark:text-wcsPink-400">
-                      · {pickPublic({ de: 'Tag:', en: 'Day:', fr: 'Jour :', pl: 'Dzień:' }, pubLocale)}{' '}
-                      {formatDateDe(filterState.selectedDate, pubLocale)}
-                    </span>
-                  )}
-                </span>
-
-                <div class="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    id="open-whatsapp-digest-planner-btn"
-                    onClick={() => {
-                      trackUmamiEvent('WhatsApp-Digest öffnen', { position: 'Planer-Ergebnisliste' });
-                      setDigestDefaultSource('filter');
-                      setDigestModalOpen(true);
-                    }}
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors cursor-pointer"
-                  >
-                    <svg
-                      class="w-3.5 h-3.5 shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"
-                      />
-                    </svg>
-                    <span>{t('common.whatsappDigest', locale)}</span>
-                  </button>
-                  {payload && (
-                    <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                      {pickPublic(
-                        { de: 'Stand:', en: 'Updated:', fr: 'Mis à jour :', pl: 'Aktualizacja:' },
-                        pubLocale,
-                      )}{' '}
-                      {new Date(payload.generatedAt).toLocaleString(getBcp47Locale(pubLocale))}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {loading ? (
-                <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center text-sm text-wcsNavy-500 dark:text-slate-400">
-                  {pickPublic(
-                    { de: 'Lade...', en: 'Loading...', fr: 'Chargement…', pl: 'Wczytywanie…' },
-                    pubLocale,
-                  )}
-                </div>
-              ) : listEntries.length === 0 ? (
-                <div class="rounded-3xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-8 text-center space-y-3">
-                  <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
-                    {watchlistMode !== 'off'
-                      ? pickPublic(
-                          {
-                            de: 'Aktuell keine passenden Termine in dieser Merkliste.',
-                            en: 'No matching events in this watchlist.',
-                            fr: 'Aucun événement correspondant dans ces favoris.',
-                            pl: 'Brak pasujących wydarzeń na tej liście.',
-                          },
-                          pubLocale,
-                        )
-                      : t('planner.emptyTitle', locale)}
-                  </p>
-                  <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                    {watchlistMode !== 'off'
-                      ? pickPublic(
-                          {
-                            de: 'Klicke bei beliebigen Events auf „☆ Merken“ oder zeige wieder alle Events an.',
-                            en: 'Tap “☆ Save” on any event or show all events again.',
-                            fr: 'Cliquez sur « ☆ Enregistrer » sur un événement ou affichez à nouveau tous les événements.',
-                            pl: 'Kliknij „☆ Zapisz” przy dowolnym wydarzeniu lub pokaż znowu wszystkie wydarzenia.',
-                          },
-                          pubLocale,
-                        )
-                      : t('planner.emptyBody', locale)}
-                  </p>
-                  <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                    {filterState.maxRadius !== null && (
-                      <button
-                        type="button"
-                        onClick={() => updateFilterState({ maxRadius: null })}
-                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white cursor-pointer"
-                      >
-                        {pickPublic(
-                          {
-                            de: 'Umkreis aufheben',
-                            en: 'Clear radius',
-                            fr: 'Retirer le rayon',
-                            pl: 'Usuń promień',
-                          },
-                          pubLocale,
-                        )}
-                      </button>
-                    )}
-                    {filterState.selectedDate && (
-                      <button
-                        type="button"
-                        onClick={() => updateFilterState({ selectedDate: null })}
-                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 cursor-pointer"
-                      >
-                        {t('planner.clearDateFilter', locale)}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={resetFilters}
-                      class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white cursor-pointer"
-                    >
-                      {t('common.resetFilters', locale)}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div class="space-y-2.5">
-                    {visibleListEntries.map((entry) => (
-                      <EventCard
-                        key={entry.instanceKey}
-                        event={entry.event}
-                        sourceEvent={entry.sourceEvent}
-                        occurrenceIndex={entry.occurrenceIndex}
-                        occurrenceTotal={entry.occurrenceTotal}
-                        domId={
-                          entry.isFirstForEvent
-                            ? `event-${entry.sourceEvent.id}`
-                            : `event-${entry.sourceEvent.id}-${entry.event.datum}`
-                        }
-                        allEvents={events}
-                        relationIndex={relationIndex}
-                        isHighlighted={false}
-                        isOverlayWsdc={false}
-                        showDistance={Boolean(filterState.homeCity)}
-                        isOverlayProWorkshop={false}
-                        isSaved={watchlist.isSaved(entry.sourceEvent.id)}
-                        onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Liste')}
-                        onOpenCalendarMenu={handleOpenCalendarMenu}
-                        onFocusOnMap={handleFocusOnMap}
-                      />
-                    ))}
-                  </div>
-                  <ListLoadMore
-                    total={listEntries.length}
-                    visible={visibleListEntries.length}
-                    locale={locale}
-                    onLoadMore={() => setVisibleCount((prev) => prev + LIST_PAGE_SIZE)}
-                    onShowAll={() => setVisibleCount(listEntries.length)}
-                  />
-                </>
-              )}
-            </div>
           ) : viewMode === 'timeline' ? (
             <YearTimeline
               events={displayFilteredEvents}
+              allEvents={events}
+              relationIndex={relationIndex}
               loading={loading}
               onOpenCalendarMenu={handleOpenCalendarMenu}
               onFocusOnMap={handleFocusOnMap}
@@ -849,6 +661,34 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
               onToggleSaved={(ev) => handleToggleSavedEvent(ev, 'Timeline')}
               showRecurringToggle={false}
               defaultIncludeRecurring={true}
+              headerActions={
+                <button
+                  type="button"
+                  id="open-whatsapp-digest-planner-btn"
+                  onClick={() => {
+                    trackUmamiEvent('WhatsApp-Digest öffnen', { position: 'Planer-Ergebnisliste' });
+                    setDigestDefaultSource('filter');
+                    setDigestModalOpen(true);
+                  }}
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-600/10 dark:bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 transition-colors cursor-pointer"
+                >
+                  <svg
+                    class="w-3.5 h-3.5 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M8.625 9.75a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"
+                    />
+                  </svg>
+                  <span>{t('common.whatsappDigest', locale)}</span>
+                </button>
+              }
             />
           ) : (
             <>

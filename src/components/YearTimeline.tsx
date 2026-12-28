@@ -1,7 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { getEventLinks, getRegistrationLinkLabel } from '../lib/events.ts';
-import { getCategoryLabel, getEventDateSpan, getInklPartyLabel, isProEvent } from '../lib/filter.ts';
+import {
+  CALENDAR_ICON_PATH,
+  LOCATION_PIN_INNER_PATH,
+  LOCATION_PIN_OUTER_PATH,
+  PARTY_ICON_PATH,
+} from '../lib/brandIcons.ts';
+import {
+  formatEventDateDisplay,
+  formatInlinePrice,
+  getEventLinks,
+  getRegistrationLinkLabel,
+  parseMembershipSources,
+} from '../lib/events.ts';
+import {
+  getCategoryLabel,
+  getChildEvents,
+  getEventDateSpan,
+  getInklPartyLabel,
+  getParentEvent,
+  isProEvent,
+  type EventRelationIndex,
+} from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
 import {
   getCurrentLocale,
@@ -9,9 +29,12 @@ import {
   getWeekdayShortNames,
   pickPublic,
   t,
+  translateLocationDetailTag,
+  translateRegistrationMode,
   type Locale,
   type PublicLocale,
 } from '../lib/i18n.ts';
+import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import {
   buildTimelineMonthBlocks,
@@ -23,7 +46,9 @@ import {
 import {
   classifyTicketStatus,
   isEarlyBirdStatus,
+  parseLocationDetails,
   parseTrainerList,
+  parseVideoLink,
   type TicketStatusTone,
 } from '../lib/travel.ts';
 import type { EventCategory, WcsEvent } from '../lib/types.ts';
@@ -32,6 +57,9 @@ import { LIST_PAGE_SIZE, ListLoadMore } from './ListLoadMore.tsx';
 
 interface YearTimelineProps {
   events: readonly WcsEvent[];
+  allEvents?: readonly WcsEvent[];
+  relationIndex?: EventRelationIndex;
+  focusedEventId?: string | null;
   loading: boolean;
   onOpenCalendarMenu: (event: WcsEvent, area: CalendarArea, anchorEl: HTMLElement) => void;
   onFocusOnMap?: (event: WcsEvent) => void;
@@ -41,6 +69,7 @@ interface YearTimelineProps {
   onToggleSaved?: (event: WcsEvent) => void;
   showRecurringToggle?: boolean;
   defaultIncludeRecurring?: boolean;
+  headerActions?: preact.ComponentChildren;
 }
 
 const MIN_GAP_DAYS_TO_SHOW = 7;
@@ -132,8 +161,391 @@ function getTimelineEventVisual(
   };
 }
 
+function TimelineCompactDescription({
+  ev,
+  sourceEvent,
+  wsdcFlag,
+  proFlag,
+  parentEvent,
+  childEvents = [],
+  detailPath,
+  rightActions,
+}: {
+  ev: WcsEvent;
+  sourceEvent: WcsEvent;
+  wsdcFlag: 'ja' | 'nein';
+  proFlag: 'ja' | 'nein';
+  parentEvent?: WcsEvent | null;
+  childEvents?: readonly WcsEvent[];
+  detailPath?: string | null;
+  rightActions: preact.ComponentChildren;
+}) {
+  const locale = getCurrentLocale();
+  const pubLocale = getCurrentPublicLocale();
+  const [expanded, setExpanded] = useState(false);
+  const [isTruncated, setIsTruncated] = useState(false);
+  const paragraphRef = useRef<HTMLParagraphElement>(null);
+
+  const text = String(ev.beschreibung || '').trim();
+  const membershipSources = parseMembershipSources(ev.mitgliedschaftQuelle, locale);
+  const locationTags = parseLocationDetails(ev.locationDetails).map((tag) =>
+    translateLocationDetailTag(tag, locale),
+  );
+  const videoLink = parseVideoLink(ev.videoUrl, locale);
+  const translatedAnmeldungModus = translateRegistrationMode(ev.anmeldungModus, locale);
+  const highlightText = String(ev.highlight || '').trim();
+  const hasEnrichmentInfo =
+    Boolean(ev.hero) ||
+    Boolean(highlightText) ||
+    Boolean(translatedAnmeldungModus) ||
+    locationTags.length > 0 ||
+    Boolean(videoLink) ||
+    Boolean(ev.hotelUrl);
+  const hasMembershipInfo = Boolean(ev.mitgliedschaft) || membershipSources.length > 0;
+  const hasRelations = Boolean(parentEvent) || childEvents.length > 0;
+  const hasExtraDetails = hasRelations || hasMembershipInfo || hasEnrichmentInfo;
+
+  useEffect(() => {
+    const el = paragraphRef.current;
+    if (!el || expanded) return;
+
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      setIsTruncated(el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1);
+    };
+
+    measure();
+
+    let rafId: number | null = null;
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => {
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          measure();
+        });
+      });
+      observer.observe(el);
+    }
+
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
+  }, [text, expanded]);
+
+  const handleToggle = () => {
+    const next = !expanded;
+    setExpanded(next);
+    if (next) {
+      trackUmamiEvent('Event-Beschreibung', { aktion: 'aufklappen', wsdc: wsdcFlag, pro: proFlag });
+    }
+  };
+
+  void sourceEvent;
+
+  return (
+    <div data-event-desc-container="true" class="space-y-1.5">
+      {text && (
+        <div>
+          {locale === 'en' && !ev.beschreibungTranslated && (
+            <span
+              data-german-desc-hint="true"
+              class="inline-block mr-1.5 text-[10px] font-medium text-wcsNavy-500 dark:text-slate-400 italic"
+            >
+              {t('card.germanDescHint', locale)}
+            </span>
+          )}
+          <p
+            ref={paragraphRef}
+            class={`text-xs leading-relaxed text-wcsNavy-700/90 dark:text-slate-300/90 ${
+              !expanded ? 'line-clamp-1' : 'whitespace-pre-line'
+            }`}
+          >
+            {text}
+          </p>
+        </div>
+      )}
+
+      {expanded && hasEnrichmentInfo && (
+        <div
+          data-event-enrichment="true"
+          class="pt-1.5 border-t border-wcsNavy-200/70 dark:border-slate-700/70 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 space-y-1.5"
+        >
+          {ev.hero && (
+            <div data-event-hero="true">
+              <span
+                title={t('card.heroTooltip', locale)}
+                class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30 px-2 py-0.5 font-bold cursor-help"
+              >
+                {t('card.hero', locale)}
+              </span>
+            </div>
+          )}
+          {highlightText && (
+            <div data-event-highlight="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                {t('card.highlight', locale)}{' '}
+              </span>
+              <span>{highlightText}</span>
+            </div>
+          )}
+          {translatedAnmeldungModus && (
+            <div data-event-partner-mode="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                {t('card.registration', locale)}{' '}
+              </span>
+              <span>{translatedAnmeldungModus}</span>
+            </div>
+          )}
+          {locationTags.length > 0 && (
+            <div class="flex flex-wrap items-center gap-1" data-event-location-details="true">
+              <span class="font-bold text-wcsNavy-900 dark:text-white mr-0.5">
+                {t('card.location', locale)}
+              </span>
+              {locationTags.map((tag) => (
+                <span
+                  key={tag}
+                  class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-[10px] font-semibold text-wcsNavy-700 dark:text-slate-300"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+          {(ev.hotelUrl || videoLink) && (
+            <div class="flex flex-wrap items-center gap-3 pt-0.5">
+              {ev.hotelUrl && (
+                <a
+                  href={ev.hotelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackUmamiEvent('Hotel-Link', { typ: 'offiziell', wsdc: wsdcFlag, pro: proFlag })
+                  }
+                  class="inline-flex items-center gap-1 font-semibold text-violet-700 dark:text-violet-300 hover:underline"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 21h18" />
+                    <path d="M5 21V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14" />
+                    <path d="M9 11h2M13 11h2M9 15h2M13 15h2" />
+                  </svg>
+                  <span>{t('card.eventHotel', locale)} ↗</span>
+                </a>
+              )}
+              {videoLink && (
+                <a
+                  href={videoLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackUmamiEvent('Event-Video', {
+                      bereich: 'Timeline',
+                      wsdc: wsdcFlag,
+                      pro: proFlag,
+                    })
+                  }
+                  class="inline-flex items-center gap-1 font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <span>{videoLink.label} ↗</span>
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {expanded && hasMembershipInfo && (
+        <div
+          data-event-membership="true"
+          class="rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2.5 py-2 text-[11px] sm:text-xs text-wcsNavy-700 dark:text-slate-300 leading-relaxed space-y-1"
+        >
+          {ev.mitgliedschaft && (
+            <div>
+              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                {t('card.membership', locale)}{' '}
+              </span>
+              <span class="whitespace-pre-line">{ev.mitgliedschaft}</span>
+            </div>
+          )}
+          {membershipSources.length > 0 && (
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+              <span>
+                {membershipSources.length > 1
+                  ? `${t('common.sources', locale)}:`
+                  : `${t('common.source', locale)}:`}
+              </span>
+              {membershipSources.map((src) => (
+                <a
+                  key={src.url}
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  {src.label} ↗
+                </a>
+              ))}
+            </div>
+          )}
+          <div class="pt-0.5">
+            <a
+              href={getOrganizerAnchorHref(ev.veranstalter)}
+              onClick={() => trackUmamiEvent('Anbieter-Vergleich', { position: 'Timeline-Card' })}
+              class="inline-flex items-center gap-1 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+            >
+              {pickPublic(
+                {
+                  de: 'Alle Anbieter & Konditionen vergleichen →',
+                  en: 'Compare all local clubs & fees (DE) →',
+                  fr: 'Comparer les clubs et tarifs locaux (DE) →',
+                  pl: 'Porównaj lokalne kluby i ceny (DE) →',
+                },
+                pubLocale,
+              )}
+            </a>
+          </div>
+        </div>
+      )}
+
+      {expanded && hasRelations && (
+        <div
+          data-event-relations="true"
+          class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300"
+        >
+          {parentEvent && (
+            <span class="inline-flex items-center gap-1 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700 px-2 py-0.5">
+              <span>{t('card.partOf', locale)}</span>
+              {getEventDetailPath(parentEvent, pubLocale) ? (
+                <a
+                  href={getEventDetailPath(parentEvent, pubLocale)!}
+                  class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                >
+                  {parentEvent.titel}
+                </a>
+              ) : (
+                <span class="font-semibold">{parentEvent.titel}</span>
+              )}
+            </span>
+          )}
+          {childEvents.map((child) => {
+            const childPath = getEventDetailPath(child, pubLocale);
+            const childLabel =
+              child.kategorie === 'party'
+                ? t('card.relatedParty', locale)
+                : pickPublic(
+                    {
+                      de: 'Zugehöriger Termin:',
+                      en: 'Related event:',
+                      fr: 'Événement associé :',
+                      pl: 'Powiązane wydarzenie:',
+                    },
+                    pubLocale,
+                  );
+            return (
+              <span
+                key={child.id}
+                class="inline-flex items-center gap-1 rounded-lg bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border border-wcsPink-500/25 px-2 py-0.5"
+              >
+                <svg
+                  class="w-3.5 h-3.5 shrink-0 text-wcsPink-600 dark:text-wcsPink-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={PARTY_ICON_PATH} />
+                </svg>
+                <span>{childLabel}</span>
+                {childPath ? (
+                  <a
+                    href={childPath}
+                    class="font-semibold text-wcsPink-700 dark:text-wcsPink-300 hover:underline"
+                  >
+                    {child.titel}
+                    {child.datum ? ` (${formatEventDateDisplay(child, pubLocale)})` : ''}
+                  </a>
+                ) : (
+                  <span class="font-semibold">
+                    {child.titel}
+                    {child.datum ? ` (${formatEventDateDisplay(child, pubLocale)})` : ''}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Kompakte Fußzeile: Show more/less links, Icon-Toolbar + Details rechts */}
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          {(isTruncated || hasExtraDetails || expanded) && (
+            <button
+              type="button"
+              onClick={handleToggle}
+              aria-expanded={expanded}
+              data-has-relations={hasExtraDetails ? 'true' : undefined}
+              class="event-desc-toggle-btn inline-flex items-center gap-1 text-[11px] font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer"
+            >
+              <span>{expanded ? t('common.less', locale) : t('common.more', locale)}</span>
+              <svg
+                class={`w-3 h-3 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          )}
+        </div>
+        <div class="flex items-center gap-1 shrink-0 ml-auto">
+          {rightActions}
+          {detailPath && (
+            <a
+              href={detailPath}
+              data-event-details-link="true"
+              onClick={() =>
+                trackUmamiEvent('Event-Detailseite', {
+                  bereich: 'Timeline',
+                  wsdc: wsdcFlag,
+                  pro: proFlag,
+                })
+              }
+              class="inline-flex items-center gap-0.5 pl-2 pr-1 py-1 rounded-lg text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:bg-wcsPink-500/10 whitespace-nowrap transition-colors"
+            >
+              <span>{t('common.details', locale)} →</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function YearTimeline({
   events,
+  allEvents,
+  relationIndex,
+  focusedEventId,
   loading,
   onOpenCalendarMenu,
   onFocusOnMap,
@@ -143,6 +555,7 @@ export function YearTimeline({
   onToggleSaved,
   showRecurringToggle = true,
   defaultIncludeRecurring = false,
+  headerActions,
 }: YearTimelineProps) {
   const locale = getCurrentLocale();
   const pubLocale = getCurrentPublicLocale();
@@ -409,6 +822,7 @@ export function YearTimeline({
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            {headerActions}
             {/* Optionaler Toggle für befristete wöchentliche Kurse (alle Einzeltermine) */}
             {showRecurringToggle &&
               !loading &&
@@ -752,13 +1166,30 @@ export function YearTimeline({
                     } = item;
                     const isPro = isProEvent(ev);
                     const visual = getTimelineEventVisual(ev, locale);
-                    const detailPath = getEventDetailPath(sourceEvent, getCurrentPublicLocale());
+                    const detailPath = getEventDetailPath(sourceEvent, pubLocale);
                     const links = getEventLinks(ev);
                     const ticketBadge = classifyTicketStatus(ev.ticketStatus, undefined, locale);
+                    const priceLabel = ev.preis ? formatInlinePrice(ev.preis) : '';
                     const trainers = parseTrainerList(ev.trainer);
                     const wsdcFlag = ev.wsdc ? 'ja' : 'nein';
                     const proFlag = isPro ? 'ja' : 'nein';
                     const dayEntries = inCluster ? getEventDayEntries(ev, pubLocale) : [];
+                    const isHighlighted = Boolean(focusedEventId && focusedEventId === sourceEvent.id);
+                    const parentId = String(sourceEvent.parentId ?? '').trim();
+                    const parentEvent = relationIndex
+                      ? parentId && parentId !== sourceEvent.id
+                        ? (relationIndex.byId.get(parentId) ?? null)
+                        : null
+                      : allEvents && allEvents.length > 0
+                        ? getParentEvent(sourceEvent, allEvents)
+                        : null;
+                    const childEvents = relationIndex
+                      ? sourceEvent.id
+                        ? (relationIndex.childrenByParentId.get(sourceEvent.id) ?? [])
+                        : []
+                      : allEvents && allEvents.length > 0
+                        ? getChildEvents(sourceEvent, allEvents)
+                        : [];
 
                     // Nur bei isolierten (z. B. monatsübergreifenden) Überschneidungen kompakter Hinweis
                     const isolatedConflictSummary =
@@ -770,9 +1201,124 @@ export function YearTimeline({
                           (conflict.peers.length > 2 ? ` +${conflict.peers.length - 2}` : '')
                         : '';
 
+                    const isSaved = Boolean(savedIdSet?.has(sourceEvent.id));
+
+                    const iconBtnClass =
+                      'inline-flex items-center justify-center w-7 h-7 rounded-lg text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900 border border-transparent hover:border-wcsNavy-200 dark:hover:border-slate-700 transition-colors cursor-pointer';
+
+                    const rightIconToolbar = (
+                      <>
+                        {onFocusOnMap && (
+                          <button
+                            type="button"
+                            onClick={() => onFocusOnMap(sourceEvent)}
+                            title={t('common.mapShort', locale)}
+                            aria-label={t('common.mapShort', locale)}
+                            class={iconBtnClass}
+                          >
+                            <svg
+                              class="w-3.5 h-3.5"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d={LOCATION_PIN_INNER_PATH} />
+                              <path d={LOCATION_PIN_OUTER_PATH} />
+                            </svg>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            onOpenCalendarMenu(ev, 'Timeline', e.currentTarget as HTMLElement)
+                          }
+                          title={t('common.addToCalendar', locale)}
+                          aria-label={t('common.addToCalendar', locale)}
+                          class={`calendar-menu-btn ${iconBtnClass}`}
+                        >
+                          <svg
+                            class="w-3.5 h-3.5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d={CALENDAR_ICON_PATH} />
+                          </svg>
+                        </button>
+
+                        {links.website && (
+                          <a
+                            href={links.website}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={t('common.website', locale)}
+                            aria-label={t('common.website', locale)}
+                            onClick={() =>
+                              trackUmamiEvent('Event-Link', {
+                                typ: 'website',
+                                bereich: 'Timeline',
+                                wsdc: wsdcFlag,
+                                pro: proFlag,
+                              })
+                            }
+                            class={iconBtnClass}
+                          >
+                            <svg
+                              class="w-3.5 h-3.5"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                              <polyline points="15 3 21 3 21 9" />
+                              <line x1="10" y1="14" x2="21" y2="3" />
+                            </svg>
+                          </a>
+                        )}
+
+                        {links.anmeldung && (
+                          <a
+                            href={links.anmeldung}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={getRegistrationLinkLabel(links.anmeldung, pubLocale)}
+                            aria-label={getRegistrationLinkLabel(links.anmeldung, pubLocale)}
+                            onClick={() =>
+                              trackUmamiEvent('Event-Link', {
+                                typ: 'anmeldung',
+                                bereich: 'Timeline',
+                                wsdc: wsdcFlag,
+                                pro: proFlag,
+                              })
+                            }
+                            class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white whitespace-nowrap transition-colors"
+                          >
+                            <span class="hidden sm:inline">
+                              {getRegistrationLinkLabel(links.anmeldung, pubLocale)}
+                            </span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
+                      </>
+                    );
+
                     return (
                       <article
                         key={instanceKey}
+                        id={`event-${sourceEvent.id}`}
                         data-timeline-event-id={ev.id}
                         data-timeline-conflict={conflict ? 'true' : 'false'}
                         onPointerEnter={(e) => {
@@ -781,111 +1327,72 @@ export function YearTimeline({
                         onPointerLeave={(e) => {
                           if (e.pointerType === 'mouse') onHoverEvent?.(null);
                         }}
-                        class={`rounded-2xl bg-white dark:bg-wcsNavy-800/95 border transition-colors px-3.5 sm:px-4 py-3 sm:py-3.5 shadow-xs ${
-                          isNext
-                            ? 'border-wcsPink-500/45 hover:border-wcsPink-500/70'
-                            : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/45'
+                        class={`rounded-2xl bg-white dark:bg-wcsNavy-800/95 border transition-colors px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-xs space-y-1 ${
+                          isHighlighted
+                            ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/25'
+                            : isNext
+                              ? 'border-wcsPink-500/45 hover:border-wcsPink-500/70'
+                              : 'border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/45'
                         }`}
                       >
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                          {/* Linker Block: Badges, Titel, Ort, Pros */}
-                          <div class="min-w-0 flex-1 space-y-1.5">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                              <span
-                                class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 whitespace-nowrap ${visual.badgeClass}`}
-                              >
-                                {visual.label}
+                        {/* Zeile 1: Badges + Titel in voller Breite | Preis/Status + Merk-Stern rechts */}
+                        <div class="flex items-start justify-between gap-2.5">
+                          <div class="min-w-0 flex-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                            <span
+                              class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 whitespace-nowrap ${visual.badgeClass}`}
+                            >
+                              {visual.label}
+                            </span>
+
+                            {isNext && (
+                              <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
+                                {pickPublic(
+                                  {
+                                    de: 'Nächster Termin',
+                                    en: 'Next event',
+                                    fr: 'Prochain événement',
+                                    pl: 'Najbliższe wydarzenie',
+                                  },
+                                  pubLocale,
+                                )}
                               </span>
+                            )}
 
-                              {isNext && (
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
-                                  {pickPublic(
-                                    {
-                                      de: 'Nächster Termin',
-                                      en: 'Next event',
-                                      fr: 'Prochain événement',
-                                      pl: 'Najbliższe wydarzenie',
-                                    },
-                                    pubLocale,
-                                  )}
-                                </span>
-                              )}
-
-                              {inCluster &&
-                                dayEntries.length > 0 &&
-                                dayEntries.map((entry) => {
-                                  const isOverlapDay = sharedIsoDates?.has(entry.iso) ?? false;
-                                  return (
-                                    <span
-                                      key={entry.iso}
-                                      data-overlap-day={isOverlapDay ? 'true' : 'false'}
-                                      class={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 whitespace-nowrap border ${
-                                        isOverlapDay
-                                          ? 'bg-amber-500/18 dark:bg-amber-400/18 text-amber-900 dark:text-amber-200 border-amber-500/40 dark:border-amber-400/35'
-                                          : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 dark:text-slate-400 border-wcsNavy-200/80 dark:border-slate-700/70'
-                                      }`}
-                                    >
-                                      {entry.label}
-                                    </span>
-                                  );
-                                })}
-
-                              {occurrenceLabel && (
-                                <span
-                                  data-occurrence-label="true"
-                                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
-                                >
-                                  {occurrenceLabel}
-                                </span>
-                              )}
-
-                              {ev.inklParty === 'offen' && (
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
-                                  {getInklPartyLabel('offen', pubLocale)}
-                                </span>
-                              )}
-
-                              {ticketBadge && (() => {
-                                const earlyBirdHref =
-                                  isEarlyBirdStatus(ev.ticketStatus) && links.anmeldung
-                                    ? links.anmeldung
-                                    : null;
-                                if (earlyBirdHref) {
-                                  return (
-                                    <a
-                                      href={earlyBirdHref}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      data-timeline-ticket-status="true"
-                                      class={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap hover:opacity-85 transition-opacity ${getTicketStatusClasses(ticketBadge.tone)}`}
-                                      title={ticketBadge.fullLabel}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        trackUmamiEvent('Event-Link', {
-                                          typ: 'anmeldung',
-                                          bereich: 'Timeline-Early-Bird',
-                                          wsdc: wsdcFlag,
-                                          pro: proFlag,
-                                        });
-                                      }}
-                                    >
-                                      <span>{ticketBadge.label} ↗</span>
-                                    </a>
-                                  );
-                                }
+                            {inCluster &&
+                              dayEntries.length > 0 &&
+                              dayEntries.map((entry) => {
+                                const isOverlapDay = sharedIsoDates?.has(entry.iso) ?? false;
                                 return (
                                   <span
-                                    data-timeline-ticket-status="true"
-                                    class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap ${getTicketStatusClasses(ticketBadge.tone)}`}
-                                    title={ticketBadge.fullLabel}
+                                    key={entry.iso}
+                                    data-overlap-day={isOverlapDay ? 'true' : 'false'}
+                                    class={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold shrink-0 whitespace-nowrap border ${
+                                      isOverlapDay
+                                        ? 'bg-amber-500/18 dark:bg-amber-400/18 text-amber-900 dark:text-amber-200 border-amber-500/40 dark:border-amber-400/35'
+                                        : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-500 dark:text-slate-400 border-wcsNavy-200/80 dark:border-slate-700/70'
+                                    }`}
                                   >
-                                    {ticketBadge.label}
+                                    {entry.label}
                                   </span>
                                 );
-                              })()}
-                            </div>
+                              })}
 
-                            <h3 class="text-sm sm:text-[15px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug">
+                            {occurrenceLabel && (
+                              <span
+                                data-occurrence-label="true"
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsNavy-150 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200 dark:border-slate-700"
+                              >
+                                {occurrenceLabel}
+                              </span>
+                            )}
+
+                            {ev.inklParty === 'offen' && (
+                              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 border border-wcsPink-500/25">
+                                {getInklPartyLabel('offen', pubLocale)}
+                              </span>
+                            )}
+
+                            <h3 class="text-sm sm:text-[15px] font-extrabold text-wcsNavy-900 dark:text-white leading-snug min-w-0">
                               {detailPath ? (
                                 <a
                                   href={detailPath}
@@ -904,234 +1411,230 @@ export function YearTimeline({
                                 ev.titel
                               )}
                             </h3>
+                          </div>
 
-                            <p
-                              class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-wcsNavy-600 dark:text-slate-300"
-                              title={showCountryFlags ? countryName : undefined}
-                            >
-                              {showCountryFlags && (
-                                <span aria-hidden="true">{countryFlag}</span>
-                              )}
-                              <span class="font-medium">{city}</span>
-                              {ev.distanceKm !== null && ev.distanceKm > 0 && (
-                                <span class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
-                                  · ~{formatRadiusKm(ev.distanceKm)}
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            {ticketBadge ? (() => {
+                              const earlyBirdHref =
+                                isEarlyBirdStatus(ev.ticketStatus) && links.anmeldung
+                                  ? links.anmeldung
+                                  : null;
+                              const badgeLabel =
+                                priceLabel && priceLabel.length <= 14 && !ticketBadge.label.includes('€')
+                                  ? `${ticketBadge.label} · ${priceLabel}`
+                                  : ticketBadge.label;
+                              if (earlyBirdHref) {
+                                return (
+                                  <a
+                                    href={earlyBirdHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    data-timeline-ticket-status="true"
+                                    class={`hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap hover:opacity-85 transition-opacity ${getTicketStatusClasses(ticketBadge.tone)}`}
+                                    title={ticketBadge.fullLabel}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      trackUmamiEvent('Event-Link', {
+                                        typ: 'anmeldung',
+                                        bereich: 'Timeline-Early-Bird',
+                                        wsdc: wsdcFlag,
+                                        pro: proFlag,
+                                      });
+                                    }}
+                                  >
+                                    <span>{badgeLabel} ↗</span>
+                                  </a>
+                                );
+                              }
+                              return (
+                                <span
+                                  data-timeline-ticket-status="true"
+                                  class={`hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap ${getTicketStatusClasses(ticketBadge.tone)}`}
+                                  title={ticketBadge.fullLabel}
+                                >
+                                  {badgeLabel}
                                 </span>
-                              )}
-                              {ev.veranstalter && (
-                                <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                                  · {ev.veranstalter}
-                                </span>
-                              )}
-                            </p>
+                              );
+                            })() : priceLabel && priceLabel.length <= 22 ? (
+                              <span
+                                class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 whitespace-nowrap bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border border-wcsNavy-200/80 dark:border-slate-700"
+                                title={ev.preis}
+                              >
+                                {priceLabel}
+                              </span>
+                            ) : null}
 
-                            {trainers.length > 0 && (
-                              <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 truncate">
-                                <span class="font-semibold">Pros:</span> {trainers.join(', ')}
-                              </p>
-                            )}
-
-                            {isolatedConflictSummary && (
-                              <p
-                                data-conflict-notice="true"
-                                class="inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
+                            {onToggleSaved && (
+                              <button
+                                type="button"
+                                onClick={() => onToggleSaved(sourceEvent)}
+                                data-watchlist-toggle={sourceEvent.id}
+                                aria-pressed={isSaved}
+                                aria-label={
+                                  isSaved
+                                    ? pickPublic(
+                                        {
+                                          de: `„${sourceEvent.titel}“ von der Merkliste entfernen`,
+                                          en: `Remove “${sourceEvent.titel}” from watchlist`,
+                                          fr: `Retirer « ${sourceEvent.titel} » des favoris`,
+                                          pl: `Usuń „${sourceEvent.titel}” z zapisanych`,
+                                        },
+                                        pubLocale,
+                                      )
+                                    : pickPublic(
+                                        {
+                                          de: `„${sourceEvent.titel}“ zur Merkliste hinzufügen`,
+                                          en: `Save “${sourceEvent.titel}” to watchlist`,
+                                          fr: `Ajouter « ${sourceEvent.titel} » aux favoris`,
+                                          pl: `Zapisz „${sourceEvent.titel}”`,
+                                        },
+                                        pubLocale,
+                                      )
+                                }
+                                title={
+                                  isSaved
+                                    ? pickPublic(
+                                        {
+                                          de: 'Von Merkliste entfernen',
+                                          en: 'Remove from watchlist',
+                                          fr: 'Retirer des favoris',
+                                          pl: 'Usuń z zapisanych',
+                                        },
+                                        pubLocale,
+                                      )
+                                    : pickPublic(
+                                        {
+                                          de: 'Zur Merkliste hinzufügen',
+                                          en: 'Add to watchlist',
+                                          fr: 'Ajouter aux favoris',
+                                          pl: 'Dodaj do zapisanych',
+                                        },
+                                        pubLocale,
+                                      )
+                                }
+                                class={`event-watchlist-btn inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer ${
+                                  isSaved
+                                    ? 'bg-amber-500/15 dark:bg-amber-400/20 border-amber-500/50 text-amber-600 dark:text-amber-300'
+                                    : 'bg-transparent border-transparent text-wcsNavy-400 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-wcsNavy-100 dark:hover:bg-wcsNavy-900 hover:border-wcsNavy-200 dark:hover:border-slate-700'
+                                }`}
                               >
                                 <svg
-                                  class="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                                  class="w-4 h-4"
                                   viewBox="0 0 24 24"
-                                  fill="none"
+                                  fill={isSaved ? 'currentColor' : 'none'}
                                   stroke="currentColor"
                                   stroke-width="2"
                                   stroke-linecap="round"
                                   stroke-linejoin="round"
                                   aria-hidden="true"
                                 >
-                                  <rect x="3" y="4" width="11" height="11" rx="2" />
-                                  <rect x="10" y="9" width="11" height="11" rx="2" />
+                                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                                 </svg>
-                                <span>
-                                  {pickPublic(
-                                    {
-                                      de: 'Überschneidung mit',
-                                      en: 'Overlaps with',
-                                      fr: 'Chevauchement avec',
-                                      pl: 'Kolizja z',
-                                    },
-                                    pubLocale,
-                                  )}{' '}
-                                  {isolatedConflictSummary}
-                                </span>
-                              </p>
-                            )}
-
-                            {/* Mobil-kompakter Wochentag (Fallback, falls Datums-Spalte sehr schmal) */}
-                            <span class="sr-only">
-                              {dateBadge.dateText} {dateBadge.weekdayText}
-                            </span>
-                          </div>
-
-                          {/* Rechter Block: Kompakte Aktionen */}
-                          <div class="flex flex-wrap items-center gap-1.5 md:justify-end shrink-0 pl-0 md:pl-2">
-                            {onToggleSaved &&
-                              (() => {
-                                const isSaved = Boolean(savedIdSet?.has(sourceEvent.id));
-                                return (
-                                  <button
-                                    type="button"
-                                    onClick={() => onToggleSaved(sourceEvent)}
-                                    data-watchlist-toggle={sourceEvent.id}
-                                    aria-pressed={isSaved}
-                                    aria-label={
-                                      isSaved
-                                        ? pickPublic(
-                                            {
-                                              de: `„${sourceEvent.titel}“ von der Merkliste entfernen`,
-                                              en: `Remove “${sourceEvent.titel}” from watchlist`,
-                                              fr: `Retirer « ${sourceEvent.titel} » des favoris`,
-                                              pl: `Usuń „${sourceEvent.titel}” z zapisanych`,
-                                            },
-                                            pubLocale,
-                                          )
-                                        : pickPublic(
-                                            {
-                                              de: `„${sourceEvent.titel}“ zur Merkliste hinzufügen`,
-                                              en: `Save “${sourceEvent.titel}” to watchlist`,
-                                              fr: `Ajouter « ${sourceEvent.titel} » aux favoris`,
-                                              pl: `Zapisz „${sourceEvent.titel}”`,
-                                            },
-                                            pubLocale,
-                                          )
-                                    }
-                                    title={
-                                      isSaved
-                                        ? pickPublic(
-                                            {
-                                              de: 'Von Merkliste entfernen',
-                                              en: 'Remove from watchlist',
-                                              fr: 'Retirer des favoris',
-                                              pl: 'Usuń z zapisanych',
-                                            },
-                                            pubLocale,
-                                          )
-                                        : pickPublic(
-                                            {
-                                              de: 'Zur Merkliste hinzufügen',
-                                              en: 'Add to watchlist',
-                                              fr: 'Ajouter aux favoris',
-                                              pl: 'Dodaj do zapisanych',
-                                            },
-                                            pubLocale,
-                                          )
-                                    }
-                                    class={`event-watchlist-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
-                                      isSaved
-                                        ? 'bg-amber-500/15 dark:bg-amber-400/20 border-amber-500/50 text-amber-800 dark:text-amber-200'
-                                        : 'bg-wcsNavy-50 dark:bg-wcsNavy-900 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300'
-                                    }`}
-                                  >
-                                    <span aria-hidden="true" class="leading-none">
-                                      {isSaved ? '★' : '☆'}
-                                    </span>
-                                    <span>
-                                      {isSaved
-                                        ? pickPublic(
-                                            {
-                                              de: 'Gemerkt',
-                                              en: 'Saved',
-                                              fr: 'Enregistré',
-                                              pl: 'Zapisano',
-                                            },
-                                            pubLocale,
-                                          )
-                                        : pickPublic(
-                                            {
-                                              de: 'Merken',
-                                              en: 'Save',
-                                              fr: 'Enregistrer',
-                                              pl: 'Zapisz',
-                                            },
-                                            pubLocale,
-                                          )}
-                                    </span>
-                                  </button>
-                                );
-                              })()}
-
-                            {onFocusOnMap && (
-                              <button
-                                type="button"
-                                onClick={() => onFocusOnMap(sourceEvent)}
-                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
-                              >
-                                <span>{t('common.mapShort', locale)}</span>
                               </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={(e) =>
-                                onOpenCalendarMenu(ev, 'Timeline', e.currentTarget as HTMLElement)
-                              }
-                              class="calendar-menu-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
-                            >
-                              <span>{t('common.addToCalendar', locale)} ▾</span>
-                            </button>
-
-                            {links.website && (
-                              <a
-                                href={links.website}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() =>
-                                  trackUmamiEvent('Event-Link', {
-                                    typ: 'website',
-                                    bereich: 'Timeline',
-                                    wsdc: wsdcFlag,
-                                    pro: proFlag,
-                                  })
-                                }
-                                class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-300 dark:border-slate-600 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 transition-colors"
-                              >
-                                {t('common.website', locale)} ↗
-                              </a>
-                            )}
-
-                            {links.anmeldung && (
-                              <a
-                                href={links.anmeldung}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() =>
-                                  trackUmamiEvent('Event-Link', {
-                                    typ: 'anmeldung',
-                                    bereich: 'Timeline',
-                                    wsdc: wsdcFlag,
-                                    pro: proFlag,
-                                  })
-                                }
-                                class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
-                              >
-                                {getRegistrationLinkLabel(links.anmeldung, pubLocale)} ↗
-                              </a>
-                            )}
-
-                            {detailPath && (
-                              <a
-                                href={detailPath}
-                                onClick={() =>
-                                  trackUmamiEvent('Event-Detailseite', {
-                                    bereich: 'Timeline',
-                                    wsdc: wsdcFlag,
-                                    pro: proFlag,
-                                  })
-                                }
-                                class="inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:bg-wcsPink-500/10 transition-colors"
-                              >
-                                {t('common.details', locale)} →
-                              </a>
                             )}
                           </div>
                         </div>
+
+                        {/* Zeile 2: Kompakte Meta-Zeile (Ort · Veranstalter · Uhrzeit · Pros) */}
+                        <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs text-wcsNavy-600 dark:text-slate-300">
+                          <span
+                            class="inline-flex items-center gap-1"
+                            title={showCountryFlags ? countryName : undefined}
+                          >
+                            {showCountryFlags && <span aria-hidden="true">{countryFlag}</span>}
+                            <span class="font-medium text-wcsNavy-800 dark:text-slate-200">{city}</span>
+                          </span>
+                          {ev.distanceKm !== null && ev.distanceKm > 0 && (
+                            <span class="text-wcsNavy-500 dark:text-slate-400">
+                              · ~{formatRadiusKm(ev.distanceKm)}
+                            </span>
+                          )}
+                          {ev.veranstalter && (
+                            <span class="text-wcsNavy-500 dark:text-slate-400">
+                              · {ev.veranstalter}
+                            </span>
+                          )}
+                          {ev.uhrzeit && (
+                            <span class="text-wcsNavy-500 dark:text-slate-400">
+                              · {ev.uhrzeit}
+                            </span>
+                          )}
+                          {trainers.length > 0 && (
+                            <span class="text-wcsNavy-500 dark:text-slate-400">
+                              · <strong class="font-semibold text-wcsNavy-700 dark:text-slate-300">Pros:</strong>{' '}
+                              {trainers.join(', ')}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Mobiler Preis-/Status-Hinweis falls auf <sm oben ausgeblendet */}
+                        {(ticketBadge || (priceLabel && priceLabel.length <= 22)) && (
+                          <div class="flex sm:hidden flex-wrap items-center gap-1.5 pt-0.5">
+                            {ticketBadge && (
+                              <span
+                                data-timeline-ticket-status="true"
+                                class={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${getTicketStatusClasses(ticketBadge.tone)}`}
+                              >
+                                {ticketBadge.label}
+                              </span>
+                            )}
+                            {priceLabel && priceLabel.length <= 22 && (
+                              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-700 dark:text-slate-200 border border-wcsNavy-200/80 dark:border-slate-700">
+                                {priceLabel}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {isolatedConflictSummary && (
+                          <p
+                            data-conflict-notice="true"
+                            class="inline-flex flex-wrap items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300"
+                          >
+                            <svg
+                              class="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <rect x="3" y="4" width="11" height="11" rx="2" />
+                              <rect x="10" y="9" width="11" height="11" rx="2" />
+                            </svg>
+                            <span>
+                              {pickPublic(
+                                {
+                                  de: 'Überschneidung mit',
+                                  en: 'Overlaps with',
+                                  fr: 'Chevauchement avec',
+                                  pl: 'Kolizja z',
+                                },
+                                pubLocale,
+                              )}{' '}
+                              {isolatedConflictSummary}
+                            </span>
+                          </p>
+                        )}
+
+                        {/* Zeile 3: Einzeilige Beschreibung (aufklappbar inkl. Details) + schlanke Icon-Toolbar */}
+                        <TimelineCompactDescription
+                          ev={ev}
+                          sourceEvent={sourceEvent}
+                          wsdcFlag={wsdcFlag}
+                          proFlag={proFlag}
+                          parentEvent={parentEvent}
+                          childEvents={childEvents}
+                          detailPath={detailPath}
+                          rightActions={rightIconToolbar}
+                        />
+
+                        {/* Mobil-kompakter Wochentag (Screenreader-Fallback) */}
+                        <span class="sr-only">
+                          {dateBadge.dateText} {dateBadge.weekdayText}
+                        </span>
                       </article>
                     );
                   };

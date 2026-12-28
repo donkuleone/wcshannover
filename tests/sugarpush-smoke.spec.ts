@@ -503,10 +503,9 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       expect(cardBadgeTexts).not.toContain('Class');
 
       // Check Timeline view month names & fullscreen Calendar stacking over .timeline-sticky-bar
-      const timelineTab = page.locator('#desktop-tab-timeline');
-      if (await timelineTab.isVisible().catch(() => false)) {
-        await timelineTab.click();
-        await expect(page.locator('#wsdc-pro-timeline')).toBeVisible({ timeout: 10_000 });
+      const timelineContainer = page.locator('#wsdc-pro-timeline');
+      if (await timelineContainer.isVisible().catch(() => false)) {
+        await expect(timelineContainer).toBeVisible({ timeout: 10_000 });
         const timelineHeadings = await page
           .locator('#wsdc-pro-timeline [id^="timeline-heading-"]')
           .allInnerTexts();

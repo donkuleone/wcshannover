@@ -689,6 +689,27 @@ export function YearTimeline({
   const effectiveIncludeRecurring = showRecurringToggle
     ? includeRecurring
     : defaultIncludeRecurring;
+  const [seriesToast, setSeriesToast] = useState<string | null>(null);
+  const seriesToastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (seriesToastTimerRef.current !== null) {
+        window.clearTimeout(seriesToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showSeriesToast = (message: string) => {
+    setSeriesToast(message);
+    if (seriesToastTimerRef.current !== null) {
+      window.clearTimeout(seriesToastTimerRef.current);
+    }
+    seriesToastTimerRef.current = window.setTimeout(() => {
+      setSeriesToast(null);
+      seriesToastTimerRef.current = null;
+    }, 3200);
+  };
 
   const allPrepared = useMemo(
     () =>
@@ -1590,53 +1611,121 @@ export function YearTimeline({
                               </span>
                             ) : null}
 
-                            {onToggleSaved && (
+                            {onToggleSaved && (() => {
+                              const isRecurringOccurrence = Boolean(occurrenceLabel);
+                              return (
                               <button
                                 type="button"
-                                onClick={() => onToggleSaved(sourceEvent)}
+                                onClick={() => {
+                                  const willSave = !isSaved;
+                                  onToggleSaved(sourceEvent);
+                                  if (isRecurringOccurrence) {
+                                    showSeriesToast(
+                                      willSave
+                                        ? pickPublic(
+                                            {
+                                              de: 'Alle Termine dieser Serie gemerkt',
+                                              en: 'All dates in this series saved',
+                                              fr: 'Toutes les dates de cette série enregistrées',
+                                              pl: 'Zapisano wszystkie terminy z tej serii',
+                                            },
+                                            pubLocale,
+                                          )
+                                        : pickPublic(
+                                            {
+                                              de: 'Ganze Serie von der Merkliste entfernt',
+                                              en: 'Full series removed from watchlist',
+                                              fr: 'Toute la série retirée des favoris',
+                                              pl: 'Usunięto całą serię z zapisanych',
+                                            },
+                                            pubLocale,
+                                          ),
+                                    );
+                                  }
+                                }}
                                 data-watchlist-toggle={sourceEvent.id}
                                 aria-pressed={isSaved}
                                 aria-label={
                                   isSaved
-                                    ? pickPublic(
-                                        {
-                                          de: `„${sourceEvent.titel}“ von der Merkliste entfernen`,
-                                          en: `Remove “${sourceEvent.titel}” from watchlist`,
-                                          fr: `Retirer « ${sourceEvent.titel} » des favoris`,
-                                          pl: `Usuń „${sourceEvent.titel}” z zapisanych`,
-                                        },
-                                        pubLocale,
-                                      )
-                                    : pickPublic(
-                                        {
-                                          de: `„${sourceEvent.titel}“ zur Merkliste hinzufügen`,
-                                          en: `Save “${sourceEvent.titel}” to watchlist`,
-                                          fr: `Ajouter « ${sourceEvent.titel} » aux favoris`,
-                                          pl: `Zapisz „${sourceEvent.titel}”`,
-                                        },
-                                        pubLocale,
-                                      )
+                                    ? isRecurringOccurrence
+                                      ? pickPublic(
+                                          {
+                                            de: `Ganze Serie „${sourceEvent.titel}“ von der Merkliste entfernen`,
+                                            en: `Remove full series “${sourceEvent.titel}” from watchlist`,
+                                            fr: `Retirer toute la série « ${sourceEvent.titel} » des favoris`,
+                                            pl: `Usuń całą serię „${sourceEvent.titel}” z zapisanych`,
+                                          },
+                                          pubLocale,
+                                        )
+                                      : pickPublic(
+                                          {
+                                            de: `„${sourceEvent.titel}“ von der Merkliste entfernen`,
+                                            en: `Remove “${sourceEvent.titel}” from watchlist`,
+                                            fr: `Retirer « ${sourceEvent.titel} » des favoris`,
+                                            pl: `Usuń „${sourceEvent.titel}” z zapisanych`,
+                                          },
+                                          pubLocale,
+                                        )
+                                    : isRecurringOccurrence
+                                      ? pickPublic(
+                                          {
+                                            de: `Ganze Serie „${sourceEvent.titel}“ zur Merkliste hinzufügen`,
+                                            en: `Save full series “${sourceEvent.titel}” to watchlist`,
+                                            fr: `Ajouter toute la série « ${sourceEvent.titel} » aux favoris`,
+                                            pl: `Zapisz całą serię „${sourceEvent.titel}”`,
+                                          },
+                                          pubLocale,
+                                        )
+                                      : pickPublic(
+                                          {
+                                            de: `„${sourceEvent.titel}“ zur Merkliste hinzufügen`,
+                                            en: `Save “${sourceEvent.titel}” to watchlist`,
+                                            fr: `Ajouter « ${sourceEvent.titel} » aux favoris`,
+                                            pl: `Zapisz „${sourceEvent.titel}”`,
+                                          },
+                                          pubLocale,
+                                        )
                                 }
                                 title={
                                   isSaved
-                                    ? pickPublic(
-                                        {
-                                          de: 'Von Merkliste entfernen',
-                                          en: 'Remove from watchlist',
-                                          fr: 'Retirer des favoris',
-                                          pl: 'Usuń z zapisanych',
-                                        },
-                                        pubLocale,
-                                      )
-                                    : pickPublic(
-                                        {
-                                          de: 'Zur Merkliste hinzufügen',
-                                          en: 'Add to watchlist',
-                                          fr: 'Ajouter aux favoris',
-                                          pl: 'Dodaj do zapisanych',
-                                        },
-                                        pubLocale,
-                                      )
+                                    ? isRecurringOccurrence
+                                      ? pickPublic(
+                                          {
+                                            de: 'Ganze Serie von Merkliste entfernen',
+                                            en: 'Remove full series from watchlist',
+                                            fr: 'Retirer toute la série des favoris',
+                                            pl: 'Usuń całą serię z zapisanych',
+                                          },
+                                          pubLocale,
+                                        )
+                                      : pickPublic(
+                                          {
+                                            de: 'Von Merkliste entfernen',
+                                            en: 'Remove from watchlist',
+                                            fr: 'Retirer des favoris',
+                                            pl: 'Usuń z zapisanych',
+                                          },
+                                          pubLocale,
+                                        )
+                                    : isRecurringOccurrence
+                                      ? pickPublic(
+                                          {
+                                            de: 'Ganze Serie merken (alle Termine)',
+                                            en: 'Save full series (all dates)',
+                                            fr: 'Enregistrer toute la série (toutes les dates)',
+                                            pl: 'Zapisz całą serię (wszystkie terminy)',
+                                          },
+                                          pubLocale,
+                                        )
+                                      : pickPublic(
+                                          {
+                                            de: 'Zur Merkliste hinzufügen',
+                                            en: 'Add to watchlist',
+                                            fr: 'Ajouter aux favoris',
+                                            pl: 'Dodaj do zapisanych',
+                                          },
+                                          pubLocale,
+                                        )
                                 }
                                 class={`event-watchlist-btn inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-colors cursor-pointer ${
                                   isSaved
@@ -1657,7 +1746,8 @@ export function YearTimeline({
                                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                                 </svg>
                               </button>
-                            )}
+                              );
+                            })()}
                           </div>
                         </div>
 
@@ -2068,6 +2158,17 @@ export function YearTimeline({
             onShowAll={() => setVisibleCount(displayedItemCount)}
           />
         </>
+      )}
+
+      {seriesToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-timeline-series-toast="true"
+          class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 rounded-full text-xs font-semibold shadow-lg bg-wcsNavy-900 text-white dark:bg-white dark:text-wcsNavy-900 border border-wcsNavy-700/60 dark:border-slate-200 whitespace-nowrap"
+        >
+          {seriesToast}
+        </div>
       )}
     </div>
   );

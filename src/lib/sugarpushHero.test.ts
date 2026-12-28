@@ -55,14 +55,17 @@ describe('sugarpushHero', () => {
     expect(en.homeCity).not.toBe('berlin');
 
     const pl = getSugarPushDefaultFilterForLocale('pl');
-    expect(pl.country).toBe('PL');
-    expect(pl.regionalScope).toBe('all');
-    expect(pl.proScope).toBe('all');
-    expect(pl.wsdcScope).toBe('all');
+    expect(pl.country).toBe('all');
+    expect(pl.regionalScope).toBe('country');
+    expect(pl.proScope).toBe('country');
+    expect(pl.wsdcScope).toBe('country');
     expect(pl.homeCity).toBe('warschau');
 
     const fr = getSugarPushDefaultFilterForLocale('fr');
-    expect(fr.country).toBe('FR');
+    expect(fr.country).toBe('all');
+    expect(fr.regionalScope).toBe('country');
+    expect(fr.proScope).toBe('country');
+    expect(fr.wsdcScope).toBe('country');
     expect(fr.homeCity).toBe('paris');
   });
 

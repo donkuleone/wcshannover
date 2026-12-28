@@ -181,7 +181,7 @@ export function SugarPushHeroAB({
     setLocationError(null);
     applyAndScroll(
       {
-        country: opt.countryCode || 'all',
+        country: 'all',
         city: 'all',
         homeCity: opt.key,
         regionalScope: 'local',
@@ -204,6 +204,7 @@ export function SugarPushHeroAB({
     setLocationError(null);
     if (onResetHeroFilter) {
       onResetHeroFilter();
+      scrollToEventsSection();
     } else {
       applyAndScroll(getSugarPushDefaultFilterForLocale(publicLocale));
     }

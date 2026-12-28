@@ -83,6 +83,19 @@ function getBoardBucketMeta(
   return { label: ta('Sonstiges'), limit: null };
 }
 
+function formatSubmissionTimestamp(iso: string | null | undefined, locale: Locale): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString(locale === 'en' ? 'en-GB' : 'de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 const SUBMISSION_MODE_BADGES: Record<string, { label: string; className: string }> = {
   link: {
     label: '🔗 Link-Tipp',
@@ -1790,15 +1803,25 @@ export function AdminPage() {
                               {sub.datum || ta('ohne Datum')} {sub.endDatum ? `– ${sub.endDatum}` : ''} ·{' '}
                               {sub.ort || ta('ohne Ort')} · {sub.veranstalter || ta('unbekannt')}
                             </p>
-                            {typeof sub.payload?.submitterEmail === 'string' &&
-                              sub.payload.submitterEmail.trim() && (
-                                <p class="text-xs text-wcsNavy-600 dark:text-slate-300">{ta('Rückmelde-E-Mail:')}{' '}
-                                  <span class="font-semibold">{sub.payload.submitterEmail}</span>
-                                  {sub.payload?.sourceBrand === 'sugarpush'
-                                    ? ta(' · sugarpush.dance')
-                                    : ta(' · wcs-hannover.de')}
-                                </p>
+                            <p class="text-xs text-wcsNavy-600 dark:text-slate-300">
+                              {ta('Eingereicht:')}{' '}
+                              <span class="font-medium tabular-nums">
+                                {formatSubmissionTimestamp(sub.submittedAt, adminLocale)}
+                              </span>
+                              {sub.payload?.sourceBrand === 'sugarpush'
+                                ? ta(' · sugarpush.dance')
+                                : ta(' · wcs-hannover.de')}
+                              {' · '}
+                              {ta('Rückmelde-E-Mail:')}{' '}
+                              {typeof sub.payload?.submitterEmail === 'string' &&
+                              sub.payload.submitterEmail.trim() ? (
+                                <span class="font-semibold">{sub.payload.submitterEmail}</span>
+                              ) : (
+                                <span class="italic text-wcsNavy-500 dark:text-slate-400">
+                                  {ta('keine angegeben')}
+                                </span>
                               )}
+                            </p>
                             {subUrl && (
                               <p class="text-xs">
                                 <a

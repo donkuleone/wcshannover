@@ -228,17 +228,17 @@ def record_home(browser):
 
     # Beat 4: Smooth scroll down so ALL 4 category cards sit cleanly in frame (~6.8s EN / ~7.8s DE)
     wait_until(t0, 6.7 if LANG == "en" else 7.8)
-    smooth_scroll(page, 215, ms=950)
+    smooth_scroll(page, 265, ms=950)
 
     # Sweep gracefully across the 4 cards: Classes -> Socials -> Pro -> WSDC
     wait_until(t0, 7.9 if LANG == "en" else 9.0)
-    move_cursor(page, 320, 330, ms=550)   # Classes (top-left)
+    move_cursor(page, 320, 285, ms=550)   # Classes (top-left)
     wait_until(t0, 9.0 if LANG == "en" else 10.3)
-    move_cursor(page, 940, 330, ms=550)   # Socials (top-right)
+    move_cursor(page, 940, 285, ms=550)   # Socials (top-right)
     wait_until(t0, 10.1 if LANG == "en" else 11.6)
-    move_cursor(page, 320, 505, ms=550)   # Pro Workshops (bottom-left)
+    move_cursor(page, 320, 460, ms=550)   # Pro Workshops (bottom-left)
     wait_until(t0, 11.4 if LANG == "en" else 13.0)
-    move_cursor(page, 940, 505, ms=550)   # WSDC Festivals (bottom-right)
+    move_cursor(page, 940, 460, ms=550)   # WSDC Festivals (bottom-right)
 
     # Beat 5: "in four languages" (~13.5s EN / ~15.8s DE) -> open #lang-switcher-trigger!
     wait_until(t0, max(12.8, target_dur - 3.0))
@@ -290,8 +290,38 @@ def record_world_map(browser):
     return finalize_clip(ctx, page, "03_world_map", trim, target_dur)
 
 
+def find_visible_badge_box(page, needle, max_w=380, max_h=48, min_y=120, max_y=670):
+    """Find the tightest visible badge/pill containing needle inside the viewport."""
+    return page.evaluate(
+        """({needle, maxW, maxH, minY, maxY}) => {
+          const els = Array.from(document.querySelectorAll('span, div, p, a, button'));
+          let best = null;
+          for (const el of els) {
+            const txt = (el.textContent || '').trim();
+            if (!txt || !txt.includes(needle) || txt.length > 90) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width <= 12 || r.height <= 8) continue;
+            if (r.width > maxW || r.height > maxH) continue;
+            if (r.top < minY || r.bottom > maxY) continue;
+            const area = r.width * r.height;
+            if (!best || area < best.area) {
+              best = { x: r.left, y: r.top, width: r.width, height: r.height, area };
+            }
+          }
+          return best;
+        }""",
+        {"needle": needle, "maxW": max_w, "maxH": max_h, "minY": min_y, "maxY": max_y},
+    )
+
+
 def record_timeline(browser):
-    url = "https://sugarpush.dance/events/" if LANG == "en" else "https://sugarpush.dance/de/events/"
+    # European Pro + WSDC view: shows real numeric EUR price badges (€160, 65 € / 100-140 €)
+    # AND unmistakable amber conflict/overlap rails & banners across months!
+    url = (
+        "https://sugarpush.dance/events/?reg=off&pro=continent&wsdc=continent"
+        if LANG == "en"
+        else "https://sugarpush.dance/de/events/?reg=off&pro=continent&wsdc=continent"
+    )
     target_dur = DUR["04_timeline_tutorial"] + 0.70
 
     def scroll_to_timeline(page):
@@ -302,45 +332,53 @@ def record_timeline(browser):
 
     ctx, page, t0, trim = open_recorded_page(browser, url, pre_scroll_fn=scroll_to_timeline, wait_after_ms=1800)
 
-    # Beat 1: Glide smoothly down along the left Tourline rail (~1.0s -> 4.2s)
-    move_cursor(page, 162, 320, ms=300)
-    wait_until(t0, 1.5)
+    # Beat 1: Glide smoothly down along the left amber Tourline rail (~1.0s -> 3.6s)
+    move_cursor(page, 162, 310, ms=250)
+    wait_until(t0, 1.3)
     move_cursor(page, 162, 540, ms=1600)
 
-    # Beat 2: "Prices are visible right away" (~5.2s) -> glide to green price pill on top card
-    wait_until(t0, 4.9)
-    price_el = page.locator("span, div").filter(has_text="Abendkasse" if LANG == "de" else "At the door").first
-    pb = price_el.bounding_box() if price_el.count() else None
-    if pb and pb["width"] < 260:
-        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=650)
-        halo_box(page, pb, hold_ms=1100)
+    # Beat 2: "Prices are visible right away" (~5.3s EN / ~4.7s DE) -> highlight real € price badge!
+    wait_until(t0, 5.2 if LANG == "en" else 4.6)
+    pb = find_visible_badge_box(page, "€", max_w=380, max_h=44)
+    if pb:
+        move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=600)
+        halo_box(page, pb, hold_ms=1300)
     else:
-        move_cursor(page, 1110, 365, ms=650)
+        move_cursor(page, 940, 420, ms=600)
 
-    # Beat 3: "overlapping weekends highlight gently" (~7.6s) -> glide to amber overlap month pill
-    wait_until(t0, 7.2)
-    overlap_pill = page.locator("button[class*='amber'], button[class*='orange']").first
-    ob = overlap_pill.bounding_box() if overlap_pill.count() else None
-    if ob:
-        move_cursor(page, ob["x"] + ob["width"] / 2, ob["y"] + ob["height"] / 2, ms=650)
-        halo_box(page, ob, hold_ms=1100)
-    else:
-        move_cursor(page, 215, 250, ms=650)
+    # Beat 3: "overlapping weekends highlight gently" (~7.6s EN / ~6.6s DE) -> CLICK Feb 27!
+    # Opens February 2027 with 19 overlapping events, amber '5 parallel · same weekend' banner & € prices!
+    wait_until(t0, 7.6 if LANG == "en" else 6.6)
+    feb_btn = page.locator("button").filter(has_text="Feb 27").first
+    if not feb_btn.count():
+        feb_btn = page.locator("button").filter(has_text="Feb").first
+    fb = feb_btn.bounding_box() if feb_btn.count() else None
+    if fb:
+        move_cursor(page, fb["x"] + fb["width"] / 2, fb["y"] + fb["height"] / 2, ms=550)
+        ripple_at(page, fb["x"] + fb["width"] / 2, fb["y"] + fb["height"] / 2)
+        feb_btn.click()
+        halo_box(page, fb, hold_ms=900)
+        page.wait_for_timeout(300)
+        # Immediately glide to the amber '5 parallel · same weekend' conflict banner!
+        cb = find_visible_badge_box(page, "parallel", max_w=540, max_h=52)
+        if cb:
+            move_cursor(page, cb["x"] + min(180, cb["width"] / 2), cb["y"] + cb["height"] / 2, ms=550)
+            halo_box(page, cb, hold_ms=1200)
 
-    # Beat 4: "and one click on Details opens the full view" (~10.5s EN / ~9.8s DE)
-    wait_until(t0, 10.3 if LANG == "en" else 9.3)
+    # Beat 4: "and one click on Details opens the full view" (~10.9s EN / ~9.6s DE)
+    wait_until(t0, 10.9 if LANG == "en" else 9.6)
     det_btn = page.get_by_role("button", name="Details", exact=True).first
     db = det_btn.bounding_box()
     if db:
-        move_cursor(page, db["x"] + db["width"] / 2, db["y"] + db["height"] / 2, ms=650)
+        move_cursor(page, db["x"] + db["width"] / 2, db["y"] + db["height"] / 2, ms=600)
         ripple_at(page, db["x"] + db["width"] / 2, db["y"] + db["height"] / 2)
         det_btn.click()
         halo_box(page, db, hold_ms=900)
 
-    # Beat 5: Smoothly scroll down along the newly expanded Tourline cards!
-    wait_until(t0, 12.2 if LANG == "en" else 11.2)
+    # Beat 5: Smoothly scroll down along the newly expanded February 2027 overlapping cards!
+    wait_until(t0, 12.5 if LANG == "en" else 11.2)
     cur_y = page.evaluate("window.scrollY")
-    smooth_scroll(page, cur_y + 250, ms=2200)
+    smooth_scroll(page, cur_y + 270, ms=2200)
 
     wait_until(t0, target_dur + 0.5)
     return finalize_clip(ctx, page, "04_timeline_tutorial", trim, target_dur)
@@ -348,9 +386,9 @@ def record_timeline(browser):
 
 def record_calendar_and_pros(browser):
     total_win = DUR["05_calendar_and_pros"] + 0.70
-    # Split right at the natural pause between calendar & pro profile!
-    # EN pause is at ~5.5s (+0.35s lead = 5.85s); DE pause is at ~5.2s (+0.35s = 5.55s)
-    dur_cal = 6.0 if LANG == "en" else 5.6
+    # Split cleanly right at the spoken <short pause> verified via audio QA:
+    # EN pause @ 5.80s + 0.35s lead = 6.15s; DE pause @ 5.05s + 0.35s lead = 5.40s
+    dur_cal = 6.15 if LANG == "en" else 5.40
     dur_pro = total_win - dur_cal + 0.35  # +0.35s overlap for clean xfade
 
     # Part A: Subscribe to calendar modal
@@ -358,7 +396,7 @@ def record_calendar_and_pros(browser):
     ctx_a, page_a, t0_a, trim_a = open_recorded_page(browser, url_ev, wait_after_ms=1600)
     move_cursor(page_a, 820, 220, ms=250)
     wait_until(t0_a, 0.5)
-    sub_btn = page.get_by_role("button", name="Subscribe to calendar" if LANG == "en" else "Kalender abonnieren").first if False else page_a.get_by_role("button", name="Subscribe to calendar" if LANG == "en" else "Kalender abonnieren").first
+    sub_btn = page_a.get_by_role("button", name="Subscribe to calendar" if LANG == "en" else "Kalender abonnieren").first
     sb = sub_btn.bounding_box()
     if sb:
         move_cursor(page_a, sb["x"] + sb["width"] / 2, sb["y"] + sb["height"] / 2, ms=600)
@@ -369,7 +407,6 @@ def record_calendar_and_pros(browser):
     apple_el = page_a.locator("a, button").filter(has_text="Apple").first
     ab = apple_el.bounding_box() if apple_el.count() else None
     if ab:
-        # Ensure modal button is comfortably inside viewport
         if ab["y"] > 560:
             page_a.evaluate("() => { const m = document.querySelector('[role=\"dialog\"], .overflow-y-auto'); if (m) m.scrollTop += 160; }")
             page_a.wait_for_timeout(300)
@@ -377,7 +414,7 @@ def record_calendar_and_pros(browser):
         if ab:
             move_cursor(page_a, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=700)
             halo_box(page_a, ab, hold_ms=1000)
-    wait_until(t0_a, 3.6)
+    wait_until(t0_a, 3.6 if LANG == "en" else 3.2)
     gcal_el = page_a.locator("a, button").filter(has_text="Google Calendar").first
     gb = gcal_el.bounding_box() if gcal_el.count() else None
     if gb:
@@ -386,28 +423,36 @@ def record_calendar_and_pros(browser):
     wait_until(t0_a, dur_cal + 0.4)
     clip_a = finalize_clip(ctx_a, page_a, "05a_calendar", trim_a, dur_cal)
 
-    # Part B: Pro Profile (Teaching Focus + Travel Line + 2-Click YouTube no cookies)
+    # Part B: Pro Profile — starts strictly at the VERY TOP (y=0) showing header/avatar/badge,
+    # scrolls smoothly past Teaching Focus + Travel Route, and lands clearly on Upcoming Events!
     url_pro = "https://sugarpush.dance/pros/thibault-ramirez/" if LANG == "en" else "https://sugarpush.dance/de/pros/thibault-ramirez/"
+    ctx_b, page_b, t0_b, trim_b = open_recorded_page(browser, url_pro, pre_scroll_fn=None, wait_after_ms=1600)
 
-    def scroll_pro_start(page):
-        page.evaluate("window.scrollTo(0, 195)")
+    # Measure exact y-offset of the Upcoming Events heading so we always land squarely on it
+    upcoming_y = page_b.evaluate("""() => {
+      const hs = Array.from(document.querySelectorAll('h2, h3'));
+      const hit = hs.find(h => /upcoming events|kommende termine/i.test(h.textContent || ''));
+      return hit ? Math.max(950, Math.round(hit.getBoundingClientRect().top + window.scrollY - 95)) : 1140;
+    }""")
 
-    ctx_b, page_b, t0_b, trim_b = open_recorded_page(browser, url_pro, pre_scroll_fn=scroll_pro_start, wait_after_ms=1600)
-    move_cursor(page_b, 260, 420, ms=250)
+    # Beat 1 (0.0 -> 1.4s): Top of Pro detail page (y=0): avatar, name, Champion badge
+    move_cursor(page_b, 380, 215, ms=300)
+    wait_until(t0_b, 1.4 if LANG == "en" else 1.3)
 
-    # Glide over teaching focus chips ("explore their teaching focus")
-    wait_until(t0_b, 1.0)
-    move_cursor(page_b, 510, 420, ms=1300)
+    # Beat 2: Smooth scroll down to Teaching Focus, 2-click YouTube & sticky TRAVEL ROUTE
+    smooth_scroll(page_b, 355, ms=1350)
+    move_cursor(page_b, 460, 250, ms=650)  # glide over Teaching Focus chips
 
-    # Glide over to the right-side Travel Line ("upcoming travel route") & gently descend
-    wait_until(t0_b, 2.7)
-    move_cursor(page_b, 920, 320, ms=700)
-    smooth_scroll(page_b, 390, ms=2000)
-    move_cursor(page_b, 920, 520, ms=900)
+    # Beat 3: Glide to sticky TRAVEL ROUTE on the right & scroll smoothly all the way down to Upcoming Events!
+    wait_until(t0_b, 3.8 if LANG == "en" else 3.4)
+    move_cursor(page_b, 920, 290, ms=600)
+    smooth_scroll(page_b, upcoming_y, ms=1900)
 
-    # Glide gently to the 2-click YouTube highlight card ("without a single cookie banner")
-    wait_until(t0_b, max(5.6, dur_pro - 2.3))
-    move_cursor(page_b, 340, 470, ms=800)
+    # Beat 4: Show Upcoming Events cards clearly on the left alongside sticky TRAVEL ROUTE on the right
+    wait_until(t0_b, min(6.4, dur_pro - 2.1))
+    move_cursor(page_b, 380, 315, ms=750)
+    wait_until(t0_b, min(7.6, dur_pro - 1.0))
+    move_cursor(page_b, 380, 500, ms=750)
 
     wait_until(t0_b, dur_pro + 0.4)
     clip_b = finalize_clip(ctx_b, page_b, "05b_pros", trim_b, dur_pro)
@@ -423,7 +468,7 @@ def record_calendar_and_pros(browser):
         "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-an",
         out_05,
     ])
-    print(f"[{LANG}] COMBINED 05 -> {out_05} ({total_win:.2f}s, xfade @ {offset:.2f}s)", flush=True)
+    print(f"[{LANG}] COMBINED 05 -> {out_05} ({total_win:.2f}s, xfade @ {offset:.2f}s, upcoming_y={upcoming_y})", flush=True)
     return out_05
 
 

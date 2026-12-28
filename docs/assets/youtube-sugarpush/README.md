@@ -100,7 +100,7 @@ Useful links:
 
 ---
 
-## Debut Channel Trailer Upload Kit (v1 EN · `1:33`)
+## Debut Channel Trailer Upload Kit (v2 EN · `1:39`)
 
 **Title:**
 ```text
@@ -113,16 +113,16 @@ Want to dance West Coast Swing tonight – or plan a trip months ahead?
 Explore 1,200+ active WCS classes, socials, Pro workshops, and WSDC festivals across 35 countries:
 👉 https://sugarpush.dance/
 
-Sugar Push isn’t just another West Coast Swing calendar — it’s a holistic view of the dance: a quiet Swiss Army knife with pro-grade depth underneath, yet simple to use in seconds. Free, ad-free, and no account required.
+Sugar Push isn’t just another West Coast Swing calendar — it’s a holistic view of the dance: a quiet Swiss Army knife built with high standards for speed and craft, zero ads, and zero noise. Free, ad-free, and no account required.
 
 Chapters:
 0:00 Welcome to Sugar Push
 0:08 Search, Near Me & 4 Languages (EN / DE / FR / PL)
 0:24 Live WCS World Map (35 Countries)
-0:36 Tourline Timeline, Prices & Details Toggle
+0:36 Tourline Timeline, Prices, Overlaps & Details Toggle
 0:53 Calendar Sync (Apple / Google) & Pro Travel Line
-1:07 Not Just Another Calendar
-1:20 Every Floor Matters
+1:08 Speed, Craft, and Zero Ads
+1:23 Every Floor Matters – Welcome to Sugar Push
 
 Useful links:
 • Events & Annual Tourline: https://sugarpush.dance/events/
@@ -146,5 +146,5 @@ Subtitles available in English, Deutsch, Polski & Français.
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v1-en.mp4` + `.en/.de/.pl/.fr.vtt`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v2-en.mp4` + `.en/.de/.pl/.fr.vtt`).
 - [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

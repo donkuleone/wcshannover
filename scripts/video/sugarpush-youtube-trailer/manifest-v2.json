@@ -1,0 +1,247 @@
+{
+  "slug": "sugarpush-youtube-trailer",
+  "version": "v2",
+  "created_at": "2026-12-28",
+  "voice_id": "voice_r18fhqhrm44a",
+  "tts_model": "models/gemini-3.8-flash-tts",
+  "broadcast_target": {
+    "lufs": -16.0,
+    "tp": -1.5,
+    "lra": 7.0
+  },
+  "encoding": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "h264",
+    "profile": "High@3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "audio": "aac 128k 48kHz stereo"
+  },
+  "brand_logo": "public/brands/sugarpush/logo-512.png",
+  "drive_folder_id": "1p0Ni4HbPQH2_svvf5xIa6t6LMGAyTZDm",
+  "drive_tts_backup_zip_id": "1FwOtYJkkDke05La53svOaFRS4s8AHSpc",
+  "previous_version": "manifest-v1.json",
+  "v2_improvements": [
+    "02_home_walkthrough: deeper card-reveal scroll (y=265) so hero logo does not half-peek under sticky header",
+    "04_timeline_tutorial: switched to European Pro+WSDC view (?reg=off&pro=continent&wsdc=continent) showing real numeric EUR price badges (€160, 65 € / 100-140 €) + live click onto Feb 27 revealing 19 overlapping events, amber '5 parallel · same weekend' banner & amber Tourline rail before clicking Details",
+    "05b_pros: starts strictly at y=0 (full Pro header, avatar, Champion badge) and smoothly scrolls past Teaching Focus & sticky TRAVEL ROUTE all the way down to Upcoming events (10) cards",
+    "06_holistic_payoff: woven in Mantra-Clip #14 Craft statement ('Speed, craft, and zero ads' / 'High standards for speed and craft, zero ads, and zero noise')",
+    "07_outro: woven in Mantra-Clip #14 emotional Signature-Outro ('Whether you dance down the street every week or travel across the globe: every floor matters. Welcome to Sugar Push.') + extended 2.80s warm musical tail"
+  ],
+  "drive_outputs": {
+    "en": {
+      "mp4": "17iHg7gPTSLTND5S3WxNuU1eh5gj_phMw",
+      "vtt_en": "1SDzT_7C8UndIo-okbHdeekzpuGKx-y4R",
+      "vtt_de": "1JcjEfXUYbSyjA-nTWlJ6kf_NkOhmx2Xg",
+      "vtt_pl": "13a0AXxSe3Ae95xpuXPZsbaGAruof9QRo",
+      "vtt_fr": "1X65rFLywQfOBANxG-fsBoPaIN9Btrxfh",
+      "poster": "1c0hizQrQm5wF_FQmw-BLI-tdzMr0CGAu",
+      "duration_sec": 98.54,
+      "size_mb": 7.57,
+      "lufs": -16.1,
+      "lra": 2.5
+    },
+    "de": {
+      "mp4": "1B6dBKFj3mtvHh8XdbuYUKioj2XqV31Fq",
+      "vtt_de": "1IO7IjqxJAdk_jPMsrbOhpawGh45P4un9",
+      "vtt_en": "1v-FFN07yzPiNPjHpf1-uvmnV3TC3m9gY",
+      "vtt_pl": "1o7NgJdXUbHbUoy4_7Yo-clguY16dhXih",
+      "vtt_fr": "1xaOtB3OSOUn3J8FI96aninLr0wfyo4K0",
+      "poster": "1k_g7V1C74UvsoiJsaRaTy9kKZXsUel4u",
+      "duration_sec": 101.37,
+      "size_mb": 7.98,
+      "lufs": -16.3,
+      "lra": 2.5
+    }
+  },
+  "word_sync_cues_en": {
+    "02_home_walkthrough": {
+      "near_me": 1.5,
+      "search": 3.1,
+      "europe": 4.9,
+      "cards_scroll_y265": 6.7,
+      "four_languages_click": 13.2
+    },
+    "03_world_map": {
+      "tap_all": 1.3,
+      "tap_pins": 5.0,
+      "pan_us_to_eu": 6.8
+    },
+    "04_timeline_tutorial": {
+      "tourline_rail": 1.3,
+      "eur_price_badge": 5.2,
+      "click_feb27_conflicts": 7.6,
+      "click_details": 10.9,
+      "scroll_expanded": 12.5
+    },
+    "05_calendar_and_pros": {
+      "click_subscribe": 0.5,
+      "apple_google_focus": 3.6,
+      "xfade_to_pro_y0": 5.8,
+      "scroll_teaching_focus": 7.2,
+      "scroll_upcoming_events": 9.6
+    }
+  },
+  "segments": {
+    "en": [
+      {
+        "id": "01_intro",
+        "duration": 7.06,
+        "qa": {
+          "dur": 7.06,
+          "tail_rms": 0.0075,
+          "head_rms": 0.0491,
+          "cps": 14.87,
+          "ok": true
+        }
+      },
+      {
+        "id": "02_home_walkthrough",
+        "duration": 15.51,
+        "qa": {
+          "dur": 15.51,
+          "tail_rms": 0.0094,
+          "head_rms": 0.0314,
+          "cps": 12.7,
+          "ok": true
+        }
+      },
+      {
+        "id": "03_world_map",
+        "duration": 11.49,
+        "qa": {
+          "dur": 11.49,
+          "tail_rms": 0.0012,
+          "head_rms": 0.0205,
+          "cps": 14.36,
+          "ok": true
+        }
+      },
+      {
+        "id": "04_timeline_tutorial",
+        "duration": 15.62,
+        "qa": {
+          "dur": 15.62,
+          "tail_rms": 0.0071,
+          "head_rms": 0.0018,
+          "cps": 13.57,
+          "ok": true
+        }
+      },
+      {
+        "id": "05_calendar_and_pros",
+        "duration": 14.77,
+        "qa": {
+          "dur": 14.77,
+          "tail_rms": 0.0091,
+          "head_rms": 0.0179,
+          "cps": 13.74,
+          "ok": true
+        }
+      },
+      {
+        "id": "06_holistic_payoff",
+        "duration": 14.52,
+        "qa": {
+          "dur": 14.52,
+          "tail_rms": 0.0155,
+          "head_rms": 0.0408,
+          "cps": 13.15,
+          "ok": true
+        }
+      },
+      {
+        "id": "07_outro",
+        "duration": 11.92,
+        "qa": {
+          "dur": 11.92,
+          "tail_rms": 0.0218,
+          "head_rms": 0.0046,
+          "cps": 13.26,
+          "ok": true
+        }
+      }
+    ],
+    "de": [
+      {
+        "id": "01_intro",
+        "duration": 8.4,
+        "qa": {
+          "dur": 8.4,
+          "tail_rms": 0.0243,
+          "head_rms": 0.1334,
+          "cps": 15.6,
+          "ok": false
+        }
+      },
+      {
+        "id": "02_home_walkthrough",
+        "duration": 16.6,
+        "qa": {
+          "dur": 16.6,
+          "tail_rms": 0.0143,
+          "head_rms": 0.0588,
+          "cps": 13.55,
+          "ok": false
+        }
+      },
+      {
+        "id": "03_world_map",
+        "duration": 11.92,
+        "qa": {
+          "dur": 11.92,
+          "tail_rms": 0.005,
+          "head_rms": 0.0373,
+          "cps": 15.69,
+          "ok": true
+        }
+      },
+      {
+        "id": "04_timeline_tutorial",
+        "duration": 14.3,
+        "qa": {
+          "dur": 14.3,
+          "tail_rms": 0.0036,
+          "head_rms": 0.0619,
+          "cps": 16.57,
+          "ok": false
+        }
+      },
+      {
+        "id": "05_calendar_and_pros",
+        "duration": 13.49,
+        "qa": {
+          "dur": 13.49,
+          "tail_rms": 0.0059,
+          "head_rms": 0.0429,
+          "cps": 14.75,
+          "ok": true
+        }
+      },
+      {
+        "id": "06_holistic_payoff",
+        "duration": 16.18,
+        "qa": {
+          "dur": 16.18,
+          "tail_rms": 0.0048,
+          "head_rms": 0.0411,
+          "cps": 14.89,
+          "ok": true
+        }
+      },
+      {
+        "id": "07_outro",
+        "duration": 12.83,
+        "qa": {
+          "dur": 12.83,
+          "tail_rms": 0.0179,
+          "head_rms": 0.0126,
+          "cps": 13.64,
+          "ok": true
+        }
+      }
+    ]
+  }
+}

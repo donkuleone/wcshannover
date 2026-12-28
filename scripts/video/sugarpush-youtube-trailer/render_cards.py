@@ -106,27 +106,47 @@ def card_01_intro():
     save(img, "01_intro")
 
 
+def draw_centered_accent_line(draw, y, prefix, accent, suffix, font, main_col=TEXT_MAIN, accent_col=TEAL):
+    parts = [(prefix, main_col), (accent, accent_col), (suffix, main_col)]
+    widths = []
+    for txt, _ in parts:
+        if txt:
+            bb = draw.textbbox((0, 0), txt, font=font)
+            widths.append(bb[2] - bb[0])
+        else:
+            widths.append(0)
+    total_w = sum(widths)
+    x = (W - total_w) // 2
+    for (txt, col), w in zip(parts, widths):
+        if txt:
+            draw.text((x, y), txt, font=font, fill=col)
+            x += w
+
+
 def card_06_holistic_payoff():
     img = make_bg()
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((28, 28, W - 28, H - 28), radius=24, outline=(36, 56, 78), width=2)
-    draw_official_logo(img, d, 84, 88, 76)
-    badge = "A HOLISTIC VIEW" if LANG == "en" else "HOLISTISCHER ANSATZ"
-    draw_pill(d, 182, 106, badge)
+    draw_official_logo(img, d, 84, 78, 72)
+    badge = "A HOLISTIC VIEW · SWISS ARMY KNIFE" if LANG == "en" else "HOLISTISCHER BLICK · SCHWEIZER TASCHENMESSER"
+    draw_pill(d, 178, 94, badge)
 
-    head = (
-        "Not just another calendar."
-        if LANG == "en"
-        else "Kein gewöhnlicher Kalender."
-    )
-    d.text((84, 206), head, font=F_TITLE, fill=TEXT_MAIN)
+    # Headline inspired by Mantra-Clip #14 ("Speed, craft, and zero ads.")
+    f_big = fnt("InterDisplay-ExtraBold.otf", 54)
+    line1 = "Speed, craft, and " if LANG == "en" else "Tempo, Sorgfalt und "
+    accent1 = "zero ads." if LANG == "en" else "keine Werbung."
+    d.text((84, 186), line1, font=f_big, fill=TEXT_MAIN)
+    l1_w = d.textbbox((0, 0), line1, font=f_big)[2]
+    d.text((84 + l1_w, 186), accent1, font=f_big, fill=TEAL)
 
     sub = (
-        "A quiet Swiss Army knife for West Coast Swing –\npro-grade depth underneath, simple to use in seconds."
+        "Not just another calendar — a quiet Swiss Army knife for West Coast Swing.\n"
+        "High standards for speed and craft, zero ads, and zero noise."
         if LANG == "en"
-        else "Ein ruhiges Schweizer Taschenmesser für West Coast Swing –\nProfi-Tiefe unter der Haube, in Sekunden einfach zu bedienen."
+        else "Kein gewöhnlicher Kalender — ein ruhiges Schweizer Taschenmesser für West Coast Swing.\n"
+             "Hoher Anspruch an Tempo und Sauberkeit, ganz ohne Hektik und ohne Werbung."
     )
-    d.multiline_text((84, 298), sub, font=fnt("Inter-Regular.otf", 26), fill=(203, 213, 225), spacing=12)
+    d.multiline_text((84, 272), sub, font=fnt("Inter-Regular.otf", 24), fill=(203, 213, 225), spacing=12)
 
     # 5 clean pillars across the bottom
     pillars = (
@@ -135,7 +155,7 @@ def card_06_holistic_payoff():
             ("World Map", "35 countries"),
             ("Tourline", "Prices & overlaps"),
             ("Calendar Sync", "Apple & Google"),
-            ("Pro Radar", "Travel Line"),
+            ("Pro Radar", "Route & events"),
         ]
         if LANG == "en"
         else [
@@ -143,18 +163,24 @@ def card_06_holistic_payoff():
             ("Weltkarte", "35 Länder"),
             ("Tourline", "Preise & Konflikte"),
             ("Kalender-Abo", "Apple & Google"),
-            ("Pro-Radar", "Reiseroute"),
+            ("Pro-Radar", "Route & Termine"),
         ]
     )
     px = 84
     cw = 210
     for title, desc in pillars:
-        d.rounded_rectangle((px, 444, px + cw, 564), radius=18, fill=SLATE_CARD, outline=SLATE_BORDER, width=2)
-        d.rounded_rectangle((px + 20, 466, px + 68, 471), radius=3, fill=TEAL)
-        d.text((px + 20, 486), title, font=fnt("InterDisplay-Bold.otf", 19), fill=TEXT_MAIN)
-        d.text((px + 20, 520), desc, font=fnt("Inter-Medium.otf", 16), fill=TEXT_MUTED)
+        d.rounded_rectangle((px, 434, px + cw, 558), radius=18, fill=SLATE_CARD, outline=SLATE_BORDER, width=2)
+        d.rounded_rectangle((px + 20, 456, px + 68, 461), radius=3, fill=TEAL)
+        d.text((px + 20, 476), title, font=fnt("InterDisplay-Bold.otf", 19), fill=TEXT_MAIN)
+        d.text((px + 20, 512), desc, font=fnt("Inter-Medium.otf", 16), fill=TEXT_MUTED)
         px += cw + 16
 
+    foot = (
+        "Pro-grade depth underneath · Simple to use in seconds"
+        if LANG == "en"
+        else "Profi-Tiefe unter der Haube · In Sekunden einfach zu bedienen"
+    )
+    d.text((84, 610), foot, font=F_SMALL, fill=TEXT_MUTED)
     save(img, "06_holistic_payoff")
 
 
@@ -162,33 +188,35 @@ def card_07_outro():
     img = make_bg()
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((28, 28, W - 28, H - 28), radius=24, outline=(36, 56, 78), width=2)
-    draw_official_logo(img, d, W // 2 - 50, 122, 100)
+    draw_official_logo(img, d, W // 2 - 46, 86, 92)
 
-    t = "Every floor matters."
-    tb = d.textbbox((0, 0), t, font=F_TITLE)
-    d.text(((W - (tb[2] - tb[0])) // 2, 260), t, font=F_TITLE, fill=TEXT_MAIN)
+    f_out = fnt("InterDisplay-ExtraBold.otf", 58)
+    if LANG == "en":
+        draw_centered_accent_line(d, 208, "Every floor ", "matters", ".", f_out)
+        draw_centered_accent_line(d, 278, "Welcome to ", "Sugar Push", ".", f_out)
+        sub = "Whether down the street every week or traveling across the globe."
+        foot = "Free · Ad-free · No account required  ·  DE · EN · FR · PL"
+    else:
+        draw_centered_accent_line(d, 208, "Jede Tanzfläche ", "zählt", ".", f_out)
+        draw_centered_accent_line(d, 278, "Willkommen bei ", "Sugar Push", ".", f_out)
+        sub = "Ob jede Woche vor deiner Haustür oder auf Reisen um die Welt."
+        foot = "Kostenlos · Werbefrei · Ohne Account  ·  DE · EN · FR · PL"
 
-    sub = (
-        "Free · Ad-free · No account required"
-        if LANG == "en"
-        else "Kostenlos · Werbefrei · Ohne Account-Zwang"
-    )
     sb = d.textbbox((0, 0), sub, font=F_SUB)
-    d.text(((W - (sb[2] - sb[0])) // 2, 356), sub, font=F_SUB, fill=(203, 213, 225))
+    d.text(((W - (sb[2] - sb[0])) // 2, 372), sub, font=F_SUB, fill=(203, 213, 225))
 
     pill_txt = "sugarpush.dance"
     pb = d.textbbox((0, 0), pill_txt, font=F_CTA)
     pw = pb[2] - pb[0] + 68
-    ph = 66
+    ph = 64
     px = (W - pw) // 2
-    py = 444
+    py = 456
     d.rounded_rectangle((px, py, px + pw, py + ph), radius=ph // 2, fill=(16, 46, 52), outline=TEAL, width=2)
     ty = py + (ph - (pb[3] - pb[1])) // 2 - pb[1]
     d.text((px + 34, ty), pill_txt, font=F_CTA, fill=TEAL)
 
-    c = "DE · EN · FR · PL  ·  You are West Coast Swing"
-    cb = d.textbbox((0, 0), c, font=F_SMALL)
-    d.text(((W - (cb[2] - cb[0])) // 2, 616), c, font=F_SMALL, fill=TEXT_MUTED)
+    cb = d.textbbox((0, 0), foot, font=F_SMALL)
+    d.text(((W - (cb[2] - cb[0])) // 2, 608), foot, font=F_SMALL, fill=TEXT_MUTED)
     save(img, "07_outro")
 
 

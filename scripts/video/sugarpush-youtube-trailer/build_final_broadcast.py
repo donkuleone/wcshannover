@@ -22,7 +22,7 @@ if not os.path.exists(MUSIC_SRC):
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
 assert LANG in ("de", "en")
 
-OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v1-{LANG}")
+OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v2-{LANG}")
 CARD_DIR = os.path.join(BASE, f"cards-{LANG}")
 CLIP_DIR = os.path.join(BASE, f"clips-{LANG}")
 meta = json.load(open(os.path.join(BASE, f"tts-{LANG}", "meta.json"), encoding="utf-8"))
@@ -31,7 +31,7 @@ LIVE_IDS = {"02_home_walkthrough", "03_world_map", "04_timeline_tutorial", "05_c
 
 LEAD_IN = 0.65
 GAP = 0.70
-OUTRO_TAIL = 2.60
+OUTRO_TAIL = 2.80
 
 # Broadcast voice chain with gentle 12ms fade-in / 25ms fade-out so no edge can ever click
 BROADCAST_VOICE_FILTER = (

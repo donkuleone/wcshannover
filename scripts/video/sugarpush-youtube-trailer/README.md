@@ -1,6 +1,6 @@
 # Sugar Push – YouTube-Debüt-Trailer (`@sugarpushdance`)
 
-Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*90-Sekunden-Walkthrough & holistischer Ansatz*, EN `1:33` / DE `1:39`, Broadcast `-16 LUFS`, Web-/iOS-Encoding, 4 Untertitelspuren).
+Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*Walkthrough, Craft & holistischer Ansatz*, **v2:** EN `1:39` / DE `1:41`, Broadcast `-16 LUFS`, Web-/iOS-Encoding, 4 Untertitelspuren).
 
 ## Voraussetzungen
 * Python 3.12 + `Pillow` + `playwright` (`chromium`)
@@ -15,17 +15,17 @@ Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*90-Sekun
 | :--- | :--- |
 | `generate_tts.py` | Sprechertexte (EN/DE), TTS-`style`-Regieanweisung (Rolfs Stimme `voice_r18fhqhrm44a`), 4 Untertitelspuren (`.en`/`.de`/`.pl`/`.fr`) & automatischer Akustik-QA-Check (`tail_rms`, `head_rms`, Sprechtempo `cps`). |
 | `record_screencasts.py` | Echte `1280×720`-Playwright-Live-Screencasts (`record_video_dir`) mit blockiertem Umami/Analytics, passendem `locale` (`en-US`/`de-DE`), sichtbarem Mauszeiger, Klick-Ripples, Fokus-Halos, elementbasiertem Smooth-Scrolling & 3 Prüfbildern pro Clip (`keyframes/`). |
-| `render_cards.py` | Editorial-Karten (`01_intro`, `06_holistic_payoff`, `07_outro`) mit offiziellem Sugar-Push-Logo (`public/brands/sugarpush/logo-512.png`). |
-| `build_final_broadcast.py` | Broadcast-Mastering (`-16 LUFS` EBU R128, Mikro-Fade-In/Out gegen Klicks, geducktes Ambient-Musikbett), Zusammenbau der Live-Clips & Karten, 4 `.vtt`-Dateien, Poster-WebP und Web-/iOS-H.264-Export (`High@L3.1`, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo). |
-| `manifest-v1.json` | Maschinenlesbares Snapshot-Manifest der abgenommenen `v1`-Fassung: exakte Segment-Dauern, Akustik-QA-Werte, sekundengenaue Wort-Sync-Cues sowie alle Google-Drive-IDs inkl. WAV-Backup-Archiv. |
+| `render_cards.py` | Editorial-Karten (`01_intro`, `06_holistic_payoff` mit Craft-Statement *„Speed, craft, and zero ads.“*, `07_outro` mit Mantra-Clip-Outro *„Every floor matters. Welcome to Sugar Push.“*) samt offiziellem Sugar-Push-Logo (`public/brands/sugarpush/logo-512.png`). |
+| `build_final_broadcast.py` | Broadcast-Mastering (`-16 LUFS` EBU R128, Mikro-Fade-In/Out gegen Klicks, geducktes Ambient-Musikbett mit `2,80 s` Outro-Tail), Zusammenbau der Live-Clips & Karten, 4 `.vtt`-Dateien, Poster-WebP und Web-/iOS-H.264-Export (`High@L3.1`, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo). |
+| `manifest-v2.json` | Maschinenlesbares Snapshot-Manifest der aktuellen `v2`-Fassung (`manifest-v1.json` bleibt als Historie erhalten): exakte Segment-Dauern, Akustik-QA-Werte, sekundengenaue Wort-Sync-Cues sowie alle Google-Drive-IDs inkl. WAV-Backup-Archiv. |
 
-## Geprüfte `v1`-Sprachclips auf einer frischen VM wiederherstellen
-Damit beim späteren Nachbearbeiten einzelner Sätze (z. B. nur ein neues Outro für `v2`) nicht alle 14 bereits glitchfrei abgenommenen `.wav`-Takes neu generiert werden müssen, liegt das komplette `v1`-WAV-Archiv (`6,13 MB`) in Google Drive (`Google Voice Model`, ID `14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`):
+## Geprüfte `v2`-Sprachclips auf einer frischen VM wiederherstellen
+Damit beim späteren Nachbearbeiten einzelner Sätze (z. B. nur ein neues Segment für `v3`) nicht alle 14 bereits glitchfrei abgenommenen `.wav`-Takes neu generiert werden müssen, liegt das komplette `v2`-WAV-Archiv (`6,34 MB`) in Google Drive (`Google Voice Model`, ID `1FwOtYJkkDke05La53svOaFRS4s8AHSpc`; `v1`-Archiv: `14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`):
 
 ```bash
 mkdir -p videos/sugarpush-youtube-trailer
-gdrive readonly download 14o-ByT4s534AcduBa97d7iVQbGnTP9Vp --out /tmp/trailer-v1-tts.zip
-unzip -o /tmp/trailer-v1-tts.zip -d videos/sugarpush-youtube-trailer/
+gdrive readonly download 1FwOtYJkkDke05La53svOaFRS4s8AHSpc --out /tmp/trailer-v2-tts.zip
+unzip -o /tmp/trailer-v2-tts.zip -d videos/sugarpush-youtube-trailer/
 ```
 Danach reicht `--only=<segment_id>`, um gezielt nur geänderte Segmente neu einzusprechen.
 
@@ -52,7 +52,7 @@ Danach die 3 erzeugten Prüfbilder unter `videos/sugarpush-youtube-trailer/clips
 python3 scripts/video/sugarpush-youtube-trailer/render_cards.py en
 python3 scripts/video/sugarpush-youtube-trailer/build_final_broadcast.py en
 ```
-Für eine neue Version (`v2`) einfach `OUT_PREFIX` in `build_final_broadcast.py` auf `sugarpush-youtube-trailer-v2-{LANG}` hochzählen.
+Für eine neue Version (`v3`) einfach `OUT_PREFIX` in `build_final_broadcast.py` auf `sugarpush-youtube-trailer-v3-{LANG}` hochzählen.
 
 ### 4. Vollständiger Neubau ab Null
 ```bash
@@ -63,9 +63,9 @@ python3 scripts/video/sugarpush-youtube-trailer/build_final_broadcast.py en
 ```
 
 ## Verwendete Live-DOM-Selektoren (bei UI-Änderungen mitprüfen)
-* **Startseite (`/` & `/de/`):** `Near me` / `In meiner Nähe`, Such-Input, `#hero-city-pills button[data-hero-pill="eu"]` (EN) bzw. `Berlin` (DE), `#lang-switcher-trigger`.
+* **Startseite (`/` & `/de/`):** `Near me` / `In meiner Nähe`, Such-Input, `#hero-city-pills button[data-hero-pill="eu"]` (EN) bzw. `Berlin` (DE), Smooth-Scroll `y=265`, `#lang-switcher-trigger`.
 * **Weltkarte (`/world-map/` & `/de/weltkarte/`):** `All (` / `Alle (`, `Pins`.
-* **Events-Timeline (`/events/` & `/de/events/`):** `Details` (Density-Toggle), Preis-Pill (`At the door` / `Abendkasse`), amber/orange Überschneidungs-Monats-Pill.
-* **Kalender-Abo & Pro-Profil:** `Subscribe to calendar` / `Kalender abonnieren` (Modal mit `Apple` & `Google Calendar`), `/pros/thibault-ramirez/` (`/de/pros/thibault-ramirez/`).
+* **Events-Timeline (`/events/?reg=off&pro=continent&wsdc=continent` & `/de/events/?reg=off&pro=continent&wsdc=continent`):** Echte `€`-Preis-Badges (`find_visible_badge_box(page, "€")`), Live-Klick auf Monats-Pill `Feb 27` (`19 overlapping events`), amber Konflikt-Banner (`find_visible_badge_box(page, "parallel")`), Density-Toggle `Details`.
+* **Kalender-Abo & Pro-Profil:** `Subscribe to calendar` / `Kalender abonnieren` (Modal mit `Apple` & `Google Calendar`), `/pros/thibault-ramirez/` (`/de/pros/thibault-ramirez/`) ab `y=0` bis `Upcoming events` / `Kommende Termine` (dynamisch gemessen).
 
 Vollständiges Wort-für-Wort-Skript, Shot-List & Google-Drive-IDs: siehe [`docs/video-skripte.md`](../../../docs/video-skripte.md) (Skript #18).

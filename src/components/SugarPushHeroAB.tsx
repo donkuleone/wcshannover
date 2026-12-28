@@ -46,7 +46,10 @@ export interface SugarPushHeroABProps {
   loading: boolean;
   theme: ThemeMode;
   activeCityKey?: string;
-  onApplyFilterPatch?: (patch: Partial<PlannerFilterState>, opts?: { scroll?: boolean; saveHomeCity?: string }) => void;
+  onApplyFilterPatch?: (
+    patch: Partial<PlannerFilterState>,
+    opts?: { scroll?: boolean; saveHomeCity?: string; viewMode?: 'list' | 'timeline' },
+  ) => void;
   onResetHeroFilter?: () => void;
   onOpenBpmModal?: () => void;
   onOpenSubscribeModal?: () => void;
@@ -62,9 +65,11 @@ interface HeroCardSpec {
   subtitle: string;
   cta: string;
   secondaryCta?: string;
+  tertiaryCta?: string;
   href?: string;
   onClick?: () => void;
   onSecondaryClick?: () => void;
+  onTertiaryClick?: () => void;
 }
 
 function CardIcon({ icon }: { icon: HeroCardSpec['icon'] }) {
@@ -174,10 +179,14 @@ export function SugarPushHeroAB({
 
   const applyAndScroll = (
     patch: Partial<PlannerFilterState>,
-    opts?: { saveHomeCity?: string },
+    opts?: { saveHomeCity?: string; viewMode?: 'list' | 'timeline' },
   ) => {
     if (onApplyFilterPatch) {
-      onApplyFilterPatch(patch, { scroll: true, saveHomeCity: opts?.saveHomeCity });
+      onApplyFilterPatch(patch, {
+        scroll: true,
+        saveHomeCity: opts?.saveHomeCity,
+        viewMode: opts?.viewMode,
+      });
     }
     scrollToEventsSection();
   };
@@ -403,6 +412,23 @@ export function SugarPushHeroAB({
   const handleSocialsInRegion = () =>
     applyCategoryWithLocation('party', 'region', 'Hero-Karte: Socials Region');
 
+  const applyWsdcScope = (wsdcScope: 'country' | 'continent' | 'all') => {
+    trackUmamiEvent('Hero-Karte: WSDC', { scope: wsdcScope, sprache: publicLocale });
+    applyAndScroll(
+      {
+        country: 'all',
+        city: 'all',
+        regionalScope: 'off',
+        proScope: 'off',
+        wsdcScope,
+        categories: [...NO_KURS_CATEGORIES],
+        maxRadius: null,
+        selectedDate: null,
+      },
+      { viewMode: 'timeline' },
+    );
+  };
+
   const classCountriesLabel = formatClassCountriesLabel(stats.globalClassCountries);
   const scopeCountry = stats.scopeCountry;
 
@@ -456,8 +482,10 @@ export function SugarPushHeroAB({
           value: stats.globalWsdcCount,
           title: 'WSDC Monde',
           subtitle: 'Tous les festivals internationaux',
-          cta: 'Calendrier mondial →',
-          href: getLocalizedRoute('wsdc', locale),
+          cta: 'WSDC en Europe →',
+          secondaryCta: 'Monde',
+          onClick: () => applyWsdcScope('continent'),
+          onSecondaryClick: () => applyWsdcScope('all'),
         },
       ];
     }
@@ -511,18 +539,12 @@ export function SugarPushHeroAB({
           value: stats.scopeWsdcCount,
           title: `WSDC w PL · ${stats.globalWsdcCount} na świecie`,
           subtitle: 'Polskie i światowe festiwale',
-          cta: 'Przeglądaj festiwale →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'all',
-              city: 'all',
-              regionalScope: 'off',
-              proScope: 'off',
-              wsdcScope: 'all',
-              categories: [...NO_KURS_CATEGORIES],
-              maxRadius: null,
-              selectedDate: null,
-            }),
+          cta: 'WSDC w PL →',
+          secondaryCta: 'Europa',
+          tertiaryCta: 'Świat',
+          onClick: () => applyWsdcScope('country'),
+          onSecondaryClick: () => applyWsdcScope('continent'),
+          onTertiaryClick: () => applyWsdcScope('all'),
         },
       ];
     }
@@ -576,8 +598,12 @@ export function SugarPushHeroAB({
           value: stats.scopeWsdcCount,
           title: `WSDC in DE · ${stats.globalWsdcCount} weltweit`,
           subtitle: 'Festivals im In- und Ausland',
-          cta: 'WSDC-Übersicht →',
-          href: getLocalizedRoute('wsdc', locale),
+          cta: 'WSDC in DE →',
+          secondaryCta: 'Europa',
+          tertiaryCta: 'Weltweit',
+          onClick: () => applyWsdcScope('country'),
+          onSecondaryClick: () => applyWsdcScope('continent'),
+          onTertiaryClick: () => applyWsdcScope('all'),
         },
       ];
     }
@@ -591,17 +617,7 @@ export function SugarPushHeroAB({
         title: 'WSDC Festivals',
         subtitle: 'Worldwide registry & trial events',
         cta: 'Explore WSDC →',
-        onClick: () =>
-          applyAndScroll({
-            country: 'all',
-            city: 'all',
-            regionalScope: 'off',
-            proScope: 'off',
-            wsdcScope: 'all',
-            categories: [...NO_KURS_CATEGORIES],
-            maxRadius: null,
-            selectedDate: null,
-          }),
+        onClick: () => applyWsdcScope('all'),
       },
       {
         id: 'pro',
@@ -1058,10 +1074,20 @@ export function SugarPushHeroAB({
                         type="button"
                         data-hero-ab-card-secondary={card.id}
                         onClick={() => card.onSecondaryClick?.()}
-                        class="text-xs font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline underline-offset-2 decoration-dotted transition-colors cursor-pointer"
+                        class="text-xs font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline underline-offset-2 decoration-dotted transition-colors cursor-pointer whitespace-nowrap"
                       >
                         {card.secondaryCta}
                       </button>
+                      {card.tertiaryCta && card.onTertiaryClick && (
+                        <button
+                          type="button"
+                          data-hero-ab-card-tertiary={card.id}
+                          onClick={() => card.onTertiaryClick?.()}
+                          class="hidden lg:inline text-xs font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline underline-offset-2 decoration-dotted transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          {card.tertiaryCta}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

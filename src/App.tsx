@@ -583,6 +583,10 @@ export function App() {
             if (opts?.saveHomeCity) {
               writeStoredHomeCity(opts.saveHomeCity);
             }
+            if (opts?.viewMode) {
+              setListViewMode(opts.viewMode);
+              setMobileView(opts.viewMode);
+            }
             setWatchlistMode('off');
             setSharedWatchlistIds([]);
             setFocusedEventId(null);

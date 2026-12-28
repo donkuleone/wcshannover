@@ -52,7 +52,7 @@ interface HeroSectionProps {
   activeCityKey?: string;
   onApplyFilterPatch?: (
     patch: Partial<PlannerFilterState>,
-    opts?: { scroll?: boolean; saveHomeCity?: string },
+    opts?: { scroll?: boolean; saveHomeCity?: string; viewMode?: 'list' | 'timeline' },
   ) => void;
   onResetHeroFilter?: () => void;
 }

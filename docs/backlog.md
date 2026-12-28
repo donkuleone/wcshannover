@@ -179,6 +179,19 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
   * **Nur für 4–5 starke Flächenländer** prüfen (z. B. **NRW, Bayern, Baden-Württemberg, Hessen**, ggf. **Sachsen**) – **nicht** für alle 16 (Stadtstaaten Berlin/Hamburg/Bremen würden bestehende Stadt-Landingpages in `src/lib/landingPages.ts` nur doppeln; dünne Bundesländer wären *Thin Content*).
   * **Erst nach dem GSC-Check am 14.01.2027**, sobald `sugarpush.dance` stabil rankt (Live-Sitemap aktuell bereits `3.671` URLs).
   * **Split-Indexing & Mehrwert:** Überregionale Flächenländer → `sugarpush.dance`; **Niedersachsen** vorab sauber gegen `wcs-hannover.de` abgrenzen. Jede Seite braucht echte eigene Inhalte (Einleitung + Übersicht aktiver Städte/Communities + kombinierte Events), nicht nur eine Filterliste.
+* **Thin-Content-Audit angehen (`sugarpush.dance` & `www.wcs-hannover.de`) — *Offen (aufgenommen 28.12.2026)*:**
+  * **Baseline (statisch ausgelieferte sichtbare Wörter im `<body>` ohne JS, gemessen über `dist-sugarpush/` & `dist/` am 28.12.2026):**
+    * **Gesund / kein Thin Content:** Startseiten (`910–1.145` W.), `/wsdc/`-Übersichten (`1.083–1.359` W.), `/events/`-Übersichten (`941–1.061` W.), Stadt-Landingpages (`521–731` W. Median), Event-Detailseiten (`373–641` W. Median), WSDC-Länder-Landingpages (`235` W. Median, min `142`), Pro-Detailseiten nach SSG-Fix `b8eb628` (`117` W. Median, max `339`).
+  * **Priorisierte Findings & Maßnahmen:**
+    1. **`/pros/`-Hub-Seiten (4 URLs: EN/DE/FR/PL) — nur `13–20` Wörter *(Quick Win #1)*:** Die zentrale Übersicht, die Google zu allen 276 Pro-Profilen führen soll, ist im statischen HTML praktisch leer. **Maßnahme:** Beim Build kompaktes Intro + alphabetische `<a href>`-Linkliste aller Pros in `#app` injizieren (löst Thin Content und stärkt interne Verlinkung zu allen 1.104 Pro-Seiten).
+    2. **`135 / 1.104` Pro-Detailseiten unter `60` Wörtern *(min `33` W.)*:**
+       * Unkuratierte / Vornamen-only-Einträge aus rohen Lineup-Strings (z. B. `johannes`, `klara`, `tobias`, `swantje` ohne Nachnamen/Bio, oft nur 1 Termin → 4× im Index). **Maßnahme:** Daten bereinigen (auf volle Namen auflösen) oder Minimal-Profile ohne Bio/Nachnamen prüfen (`noindex` / aus Sitemap).
+       * Fehlende FR/PL-Pro-Übersetzungen: Aktuell sind nur `51 / 233` kuratierte Bios in FR/PL übersetzt (`182` ohne Bio-Text im FR/PL-HTML). **Maßnahme:** Übersetzungs-Batch für `pro-profiles-translations-{fr,pl}.json` nachziehen.
+    3. **Interaktive Tool- & Info-Seiten als reine SPA-Shells (`15–44` Wörter ohne JS):**
+       * *Sugar Push (EN/DE/FR/PL):* `world-map`/`weltkarte` (`15–20`), `bpm` (`16–44`), `map`/`karte` (`17–29`), `calendar`/`kalender` (`19–34`), `about`/`a-propos`/`o-projekcie` (`24–28`), `submit`/`melden` (`24–30`), `planner`/`planer` (`32–35`), `for-organizers` (`33–38`); grenzwertig: `swap-board`/`ticket-swap`/`partner-search` (`66–90`).
+       * *WCS Hannover:* `bpm`, `karte`/`map`, `kalender`/`calendar`, `planer`/`planner`, `melden`/`submit` (`19–44` W.).
+       * **Maßnahme:** Kurze statische Einführungstexte + FAQ/Links vor allem für **`/about/`** (E-E-A-T), **`/for-organizers/`** und **`/bpm/`** (Evergreen-Keyword) im Build ergänzen; reine Karten-/Kalender-Tools nachrangig.
+  * *Kontext Split-Indexing (unverändert bis Phase 4 / Check 14.01.2027):* Live-Abgleich am 28.12.2026 zeigte **408** überlappende Event-Slugs (inkl. 46 DACH-WSDC-Festivals wie *German Open 2027*) mit `index, follow` + widersprechenden Self-Canonicals in beiden Sitemaps (`sugarpush.dance` 3.672 URLs vs. `www.wcs-hannover.de` 1.171 URLs). Wie vereinbart erst im Phase-4-Check am 14.01.2027 entscheiden; `sameAs` auf `sugarpush.dance` ist überall entfernt (0 Treffer).
 
 ## Event-Meldung & Veranstalter-Self-Service
 

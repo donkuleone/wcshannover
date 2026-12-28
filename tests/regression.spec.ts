@@ -498,7 +498,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
 
     // Vollständige Footer-Tool-Zeile
     await expect(page.locator('#footer-tools-links a[href="/planer/"]')).toHaveCount(0);
-    await expect(page.locator('#footer-tools-links a[href="/events/"]')).toContainText('Alle Events & Termine');
+    await expect(page.locator('#footer-tools-links a[href="/events/"]')).toContainText('Alle Events');
     await expect(page.locator('#footer-tools-links a[href="/kalender/"]')).toContainText('Monatskalender');
     await expect(page.locator('#footer-tools-links a[href="/karte/"]')).toContainText('Event-Karte');
     await expect(page.locator('#footer-tools-links a[href="/wsdc/"]')).toContainText('WSDC-Übersicht');
@@ -2090,7 +2090,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     } else {
       await page.locator('#lang-switcher a[hreflang="de"]').click();
     }
-    await expect(page).toHaveURL(/\/planer\/\?wsdc=dach$/);
+    await expect(page).toHaveURL(/\/events\/\?wsdc=dach$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 
     expect(pageErrors).toEqual([]);
@@ -2143,7 +2143,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/</loc>');
-    expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/planner/</loc>');
+    expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/events/</loc>');
     expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/wsdc/</loc>');
     expect(sitemapXml).toContain('<loc>https://www.wcs-hannover.de/en/network/</loc>');
     expect(sitemapXml).toContain('hreflang="en" href="https://www.wcs-hannover.de/en/calendar/"');
@@ -2219,8 +2219,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
   test('Persönliche & teilbare Merkliste („Mein WCS-Jahr“) auf /planer/ und Detailseiten', async ({
     page,
   }) => {
-    // 1. Auf /planer/ (Timeline) ein Event merken und Persistenz nach Reload prüfen
-    await page.goto('/planer/', { waitUntil: 'domcontentloaded' });
+    // 1. Auf /events/ (Timeline) ein Event merken und Persistenz nach Reload prüfen
+    await page.goto('/events/', { waitUntil: 'domcontentloaded' });
     const firstToggle = page.locator('[data-watchlist-toggle]').first();
     await expect(firstToggle).toBeVisible();
     const firstId = await firstToggle.getAttribute('data-watchlist-toggle');
@@ -2251,7 +2251,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     );
     expect(otherEvent).toBeTruthy();
 
-    await page.goto(`/planer/?saved=${encodeURIComponent(otherEvent.id)}`, {
+    await page.goto(`/events/?saved=${encodeURIComponent(otherEvent.id)}`, {
       waitUntil: 'domcontentloaded',
     });
     await expect(page.locator('#watchlist-toolbar')).toHaveAttribute('data-watchlist-mode', 'shared');
@@ -2360,8 +2360,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
     await page.locator('#map-expand-btn').click();
 
-    // 2. Planer (/planer/) — Karten-Tab mit kombinierten Filtern
-    await page.goto('/planer/', { waitUntil: 'domcontentloaded' });
+    // 2. Planer (/events/) — Karten-Tab mit kombinierten Filtern
+    await page.goto('/events/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-planner-regional="region"]').click();
     await page.locator('[data-planner-pro="de"]').click();
     await page.locator('[data-planner-wsdc="eu"]').click();

@@ -650,7 +650,7 @@ export function PlannerFilterBar({
                     active
                       ? opt.value === 'off'
                         ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
-                        : 'bg-wcsPink-500 text-white shadow-xs'
+                        : 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950 shadow-xs'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
                 >
@@ -698,14 +698,14 @@ export function PlannerFilterBar({
                     const nextScope = normalizeRegionalScopeFromKm(raw);
                     trackUmamiEvent('Planer: Regional', { bereich: nextScope });
                   }}
-                  class="w-24 sm:w-28 h-1.5 accent-wcsPink-500 cursor-pointer"
+                  class="w-24 sm:w-28 h-1.5 accent-wcsNavy-800 dark:accent-slate-200 cursor-pointer"
                 />
                 <span
                   id="planner-regional-radius-value"
                   class={`text-[11px] font-bold tabular-nums min-w-[3.25rem] text-center px-1.5 py-0.5 rounded-md ${
                     isCustomKm
-                      ? 'bg-wcsPink-500 text-white shadow-xs'
-                      : 'text-wcsPink-600 dark:text-wcsPink-400'
+                      ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950 shadow-xs'
+                      : 'text-wcsNavy-800 dark:text-slate-200'
                   }`}
                 >
                   {activeKm} km

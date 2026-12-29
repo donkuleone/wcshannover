@@ -141,6 +141,7 @@ Informativer, gut lesbarer Text **ohne Markdown und ohne Aufz√§hlungszeichen** ‚
      | `update_courses_benelux.txt` | `courses_benelux` |
      | `update_courses_uk.txt` | `courses_uk` |
      | `update_courses_eu_ost.txt` | `courses_eu_ost` |
+     | `update_courses_eu_sued.txt` | `courses_eu_sued` |
      | `update_wsdc_pro.txt` | `wsdc_pro` |
      | `update_wsdc_global.txt` | `wsdc_global` |
      | `update_qa_enrichment.txt` | `qa_enrichment` |

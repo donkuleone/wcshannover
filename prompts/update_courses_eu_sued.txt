@@ -1,0 +1,47 @@
+# Auftrag: Wöchentlicher Kurs-Radar Südeuropa – IT, ES & GR (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Bewusst als **eine** gemeinsame Automation für ganz Südeuropa (perspektivisch erweiterbar auf `PT`, `SI`, `HR`, `RO`, `BG`). Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
+* **`0` → Cluster `IT` (Italien):** Milano, Torino, Malo/Thiene (VI), Padova, Castelnuovo del Garda (VR), Bologna, Roma *(inkl. Prüfung von `westcoastswingroma.it`)*.
+* **`1` → Cluster `ES` (Spanien):** Barcelona, Valencia, Sevilla, Madrid *(perspektivisch auch Málaga `wcsmalaga.es`, Bilbao, Zaragoza)*.
+* **`2` → Cluster `GR` (Griechenland):** Rhodos, Athen, Thessaloniki, Kreta *(Achtung Verwechslungsgefahr: `athensswingcentral` / `thestudioath.com` ist **Athens, Georgia/USA**, nicht Griechenland! `MG Dance Floor` Kallithea ist Swing/Jive, kein WCS.)*.
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in `IT`, `ES` und `GR`.**
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_sued.txt`, `prompts/update_socials_eu_west_uk_es.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_ost_sued.txt`.
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `IT`, `ES` und `GR` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Italien (`IT`):**
+  * Milano: West Coast Swing Milan `https://www.westcoastswingmilan.com/` (Scuola Yamambò, Via Bisceglie 74).
+  * Veneto (Malo/Thiene/Padova): Dance Vibe Studio `https://dancevibestudio.it/west-coast-swing/`.
+  * Verona/Gardasee: Gardadanze `https://www.gardadanze.com/castelnuovo/corsi/` (**JS-Site → bei Bedarf Live-Browser nutzen**).
+  * Bologna: Centro Bacchelli `https://www.centrobacchelli.it/corsi-di-musica-e-danza-a-bologna-centro-bacchelli/`.
+  * Torino: Turin Cats `https://www.turincats.com/corsi-west-coast-swing-torino/` (**bei Bedarf Live-Browser nutzen**).
+  * Roma: West Coast Swing Roma `https://www.westcoastswingroma.it/` (Via Assisi 33).
+* **Spanien (`ES`):**
+  * Verzeichnis: `https://bailarwestcoastswing.com/donde-aprender/`.
+  * Barcelona: SwingCats `https://swingcats.cat/en/regular-courses/` & Swing Maniacs `https://www.swingmaniacs.com/en/estilos/45/west-coast-swing`.
+  * Valencia: WCS Valencia `https://wcsvalencia.es/`.
+  * Sevilla: West Coast Swing Sevilla `https://swingandsouth.com/escuela-west-coast-swing-sevilla/`.
+  * Madrid: `https://www.westcoastswing.madrid/cursos-regulares/`, `https://wcswingmadrid.com/en/`, `https://madrid47.com/`.
+* **Griechenland (`GR`):**
+  * Rhodos: Lotus Dance Studio `https://www.lotusdancestudio.gr/` (Lefkosias 40 — WCS im Angebot, bisher ohne fixen öffentlichen Wochenslot).
+  * Athen (Prüf-Anker bei künftigen Läufen): `Hoppers` / `SwingarooZ` (bisher nur über Aggregatoren gelistet; **niemals Zeiten erfinden**, sondern nur real verifizierte Wochenkurse ergänzen).
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "IT"|"ES"|"GR"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `<it|es|gr>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Startdaten, ggf. Mitgliedschafts-/Levelcheck-Hinweise).
+* `wiederholung`: bei laufenden Wochenkursen oder mehrwöchigen Serienkursen immer setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`). Bei reinen Anfrage-Einträgen ohne festen Wochentag leer lassen.
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage` (`it` / `es` / `el,en`), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* `lat`/`lng` über Nominatim (max. 1 Request/s) — **bei Großstädten mit namensgleichen Regionen immer PLZ/Provinz prüfen** (z. B. València `46007` ≠ Castellón!). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_eu_sued`** (im Summary das bearbeitete Land `IT`, `ES` oder `GR` nennen).
+* Bei wiederverwendbaren Erkenntnissen (neue Städte, konkrete Madrid/Rom/Athen-Zeiten, Live-Browser-Bedarf): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

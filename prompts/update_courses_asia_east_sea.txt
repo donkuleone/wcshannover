@@ -1,0 +1,54 @@
+# Auftrag: Wöchentlicher Kurs-, Workshop- & Festival-Radar Ost- & Südostasien – JP, SG, KR, TW, HK & MY (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel, §4 und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=<CC>` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Bewusst als **eine** gemeinsame Automation für alle 6 Länder. Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
+* **`0` → Cluster `JP` (Japan):** Tokio, Yokohama, Osaka *(sowie Watch-Check auf Kyoto, Kobe, Nagoya, Fukuoka, Sapporo)*.
+* **`1` → Cluster `SG` (Singapur):** Singapur *(Rhythm Room / ZiggyFeet & weitere Studios)*.
+* **`2` → Cluster `KR` (Südkorea):** Seoul, Incheon *(sowie Watch-Check auf Busan, Daegu, Daejeon)*.
+* **`3` → Cluster `TW` (Taiwan):** Taipeh *(sowie Watch-Check auf Taichung, Kaohsiung)*.
+* **`4` → Cluster `HK` (Hongkong):** Watch-Check auf neu entstehende **echte** WCS-Kurse *(Pole-/Lindy-only-/SoulZouk-Fusion-Gruppen streng aussortieren!)*.
+* **`5` → Cluster `MY` (Malaysia):** Petaling Jaya / Kuala Lumpur (Damansara Perdana), Penang *(sowie Watch-Check auf Johor Bahru, Melaka)*.
+
+## Abgrenzung (wichtig!)
+* **Strukturierte WCS-Kurse (`kategorie = kurs`) in `JP`, `SG`, `KR`, `TW`, `HK` und `MY`.**
+* Keine offenen Partys/Socials (`update_socials_asia_east_sea.txt`) und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`, `update_wsdc_global.txt`, `update_pro_asia.txt`) anlegen. **Niemals `bailaspot.com` verwenden!**
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `JP`, `SG`, `KR`, `TW`, `HK` und `MY` auf **Englisch (`sourceLang = "en"`)** erfassen. `wiederholung` immer mit **deutschen** Wochentagen (`Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`) pflegen.
+* **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Japan (`JP`):**
+  * Westie Tokyo: `https://www.westcoastswing-tokyo.com/en` (3-Monats-Kurse A0/A1/A2/B1/B2/C, *Movement Clinic*, Trial Classes, *Westie Tokyo in Osaka*).
+  * Hajime Dance School: `https://www.hajimedancejapan.com/west-coast-swing-class` & öffentlicher ICS `https://calendar.google.com/calendar/ical/admin%40hajimedancejapan.com/public/basic.ics` (Level 1/2/3-Kohorten & 5h-Bootcamps — bei 429 auf Wix direkt den ICS auswerten).
+  * Westie Japan: `https://www.westiejapan.com/yokohama.html` (Di JR Kannai), `https://www.westiejapan.com/saturday-night.html` (Sa TOS Studio Takadanobaba).
+  * Osaka: Concordia Dance Works (`https://www.danceus.org/event/1788382880608193/west-coast-swing-class-concordia-dance-works-osaka-shi-japan/` bzw. `concordiadanceworks.com` falls ohne 403 erreichbar).
+  * Watch: `http://adc.caoco.net/` (nur frische 2027-Termine übernehmen!), `"ウエストコーストスイング" (レッスン OR 教室 OR 体験) -ゴルフ -PGA`.
+* **Singapur (`SG`):**
+  * ZiggyFeet Academy: `https://ziggyfeet.com/dance-with-us/west-coast-swing/`, `https://ziggyfeet.com/dance-with-us/social-trial-classes/`, `https://www.tickettailor.com/events/ziggyfeetdancestudio` *(oClass ist JS-SPA — keine versteckten Uhrzeiten raten!)*.
+* **Südkorea (`KR`):**
+  * Westie Korea @ WESTIES: `https://www.weneed.dance/en/venues/4`, `https://www.weneed.dance/en/brands/westie-korea`, `https://www.affinityswing.com/classes/westie-korea`.
+  * Watch *(Naver Cafe/Login)*: `cafe.naver.com/allstarwcs`, `"웨스트코스트스윙" (수업 OR 강습 OR 클래스 OR 입문) 2027`.
+* **Taiwan (`TW`):**
+  * West Coast Swing Taiwan: `https://www.socialdancetaiwan.com/en/events/` / `https://www.socialdancetaiwan.com/en/party-list/` (SKYCO Zhongxiao Yanji 7F & Nanjing Fuxing 9F; IG `@wcs.taiwan`).
+  * Watch: *Arthur Murray Taiwan* (`arthurmurraytwsocial.com`) nur aufnehmen, wenn echte buchbare WCS-Kurstermine veröffentlicht sind (keine reinen Blog-Artikel).
+* **Hongkong (`HK`):**
+  * Watch: `("西岸搖擺" OR "West Coast Swing") ("Hong Kong" OR "香港") (class OR course OR 課程 OR 班) 2027 -PGA -pole`.
+* **Malaysia (`MY`):**
+  * WCS Malaysia @ Swango Dance Studio (Damansara Perdana, Petaling Jaya): `https://westcoastswingmalaysia.rezerv.co/timetable`, `https://www.wcsmalaysia.com/classes` (monatliche Zyklen Level 1A–5, Startdaten & Wechsel zwischen 60-Min-Januar- und 90-Min-Februar-Slots prüfen!).
+  * WCS Penang: `https://www.facebook.com/groups/2057778287795150/`, `https://activehq.com.my/west-coast-swing-penang/` (Anfängerpakete nur mit verifizierten Wochentagen/Uhrzeiten als eigene `kurs`-Zeile anlegen).
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "JP"|"SG"|"KR"|"TW"|"HK"|"MY"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
+* `id`: `<cc>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Preis/Währung, ÖPNV/Studio-Hinweise).
+* `wiederholung`: bei laufenden oder mehrwöchigen Serienkursen immer mit **deutschem** Wochentag setzen (`datum` + `endDatum` bei festen Kurszyklen).
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, **`courseLanguage` nur 2-stellig** (`ja,en` / `ja` / `en` / `ko,en` / `zh,en` / `en,ms` — niemals 3-stellig wie `yue`!), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* `lat`/`lng` über Nominatim (`countrycodes=<cc>`, `User-Agent: sugarpush-seeding/1.0`, max. 1 Req/Sek) ergänzen. `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_asia_east_sea`** (im Summary das bearbeitete Land nennen).
+* Bei wiederverwendbaren Erkenntnissen: bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

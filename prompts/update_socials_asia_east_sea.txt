@@ -1,0 +1,57 @@
+# Auftrag: Wöchentlicher Social-, Workshop- & Festival-Radar Ost- & Südostasien – JP, SG, KR, TW, HK & MY (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-/Workshop-/Non-WSDC-Festival-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=<CC>` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Bewusst als **eine** gemeinsame Automation für alle 6 Länder. Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
+* **`0` → Cluster `JP` (Japan):** Tokio, Yokohama, Osaka *(sowie Watch-Check auf Kyoto, Kobe, Nagoya, Fukuoka, Sapporo)*.
+* **`1` → Cluster `SG` (Singapur):** Singapur *(Clarke Quay / Rhythm Room & weitere lokale Gruppen/Unis)*.
+* **`2` → Cluster `KR` (Südkorea):** Seoul (Gangnam/Yeoksam), Incheon *(sowie Watch-Check auf Busan, Daegu, Daejeon)*.
+* **`3` → Cluster `TW` (Taiwan):** Taipeh *(sowie Watch-Check auf Taichung, Kaohsiung)*.
+* **`4` → Cluster `HK` (Hongkong):** Watch-Check auf neu entstehende **echte** WCS-Angebote *(Pole-/Lindy-only-/SoulZouk-Fusion-Gruppen streng aussortieren!)*.
+* **`5` → Cluster `MY` (Malaysia):** Petaling Jaya / Kuala Lumpur (Damansara Perdana), Penang *(sowie Watch-Check auf Johor Bahru, Melaka)*.
+
+## Abgrenzung (wichtig!)
+* **Offene WCS-Socials/Partys (`kategorie = party`), substanzielle Non-Pro-Workshops (`kategorie = workshop`, ≥ 2–3 h, Bootcamps, *Beginners Days*) sowie Non-WSDC-Festivals & mehrtägige Community-Weekender (`kategorie = festival`, `wsdc = false`, `pro = false`, `datum` + `endDatum`) in `JP`, `SG`, `KR`, `TW`, `HK` und `MY`.**
+* Keine wöchentlichen reinen Kursserien (`update_courses_asia_east_sea.txt`), keine offiziellen WSDC-Festivals (`wsdc = true`, `update_wsdc_global.txt`) und keine reinen Pro-Weekender (`pro = true`, `update_pro_asia.txt`). **Niemals `bailaspot.com` als Quelle oder Website verwenden!**
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Einträge in `JP`, `SG`, `KR`, `TW`, `HK` und `MY` auf **Englisch (`sourceLang = "en"`)** erfassen. `wiederholung` immer mit **deutschen** Wochentagen (`Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`) pflegen.
+* **Tanzstil-Check & Such-Fallen:**
+  * Japan (`JP`): bei `ウエストコーストスイング` immer **`-ゴルフ -PGA`** ergänzen (sonst Golf-Treffer).
+  * Taiwan/HK (`TW`/`HK`): `WCS Taiwan` filtert auch *World Cosplay Summit*; `West Coast Swing` in HK auch PGA/Eishockey/Rohöl.
+  * Hongkong (`HK`): `swingstudiohk.simplybook.asia` ist ein Pole-Dance-Studio, `dancetrinity.com` ist Lindy Hop, `Hong Kong Fusion Dance Group` (`fusiondance.2indance.com`) ist SoulZouk/Fusion — **nur echte WCS-Socials/Workshops anlegen!**
+  * Korea (`KR`): `웨코` trifft Füller (*Kaweco*) & Anime — immer `웨스트코스트스윙` oder `"West Coast Swing"` nutzen.
+
+## Verifizierte Ankerquellen & landessprachliche Pflicht-Suchen (max. ~15–20 URLs / Lauf)
+* **Japan (`JP`) — EN + Japanisch (`ウエストコーストスイング -ゴルフ -PGA`):**
+  * Westie Tokyo: `https://www.westcoastswing-tokyo.com/en` (bilingual, öffentliche Google-Calendar-ICS für *Westiemate*, *Moonlight Swing*, *WESTIE TOKYO in OSAKA*, *Summer Camp* Chiba — bei 429 auf Wix auf ICS/Folgeabruf ausweichen).
+  * Hajime Dance School: `https://www.hajimedancejapan.com/event-list` & öffentlicher ICS `https://calendar.google.com/calendar/ical/admin%40hajimedancejapan.com/public/basic.ics` (monatliche/unregelmäßige Freitags-Socials, 5h-Bootcamps, Gast-Weekender).
+  * Westie Japan (Tokyo & Yokohama): `https://www.westiejapan.com/saturday-night.html`, `https://www.westiejapan.com/English-Wj-Page.html`.
+  * Watch: `http://adc.caoco.net/` (prüfen, ob wieder aktuelle 2027-Termine erscheinen — Stand 12/2026 teils veraltete 2025/2026-Daten!), `https://ukiuki.info/WCS.html` (Osaka-Gruppen), Suche `"West Coast Swing" OR "ウエストコーストスイング" (大阪 OR 京都 OR 神戸 OR 名古屋 OR 福岡 OR 札幌) -ゴルフ -PGA 2027`.
+* **Singapur (`SG`) — EN:**
+  * Rhythm Room × ZiggyFeet: `https://rhythmroom.sg/events/west-coast-swing-tuesdays-thursdays-saturdays/`, `https://rhythmroom.sg/events/wcs-sunday-practicas/`, `https://ziggyfeet.com/dance-with-us/west-coast-swing/`.
+  * Watch: Suche `"Singapore" "West Coast Swing" (social OR practica OR workshop OR weekender) 2027 -ZiggyFeet`.
+* **Südkorea (`KR`) — EN + Koreanisch (`웨스트코스트스윙`):**
+  * Westie Korea @ WESTIES (Gangnam): `https://www.weneed.dance/en/brands/westie-korea`, `https://www.weneed.dance/en/venues/4`, `https://www.weneed.dance/en/socials/seoul-westie-korea-social-2`, `https://www.weneed.dance/en/socials/1`, `https://www.weneed.dance/en/socials/3`.
+  * Watch *(oft hinter Naver-Cafe-Login)*: *Allstar WCS* (`cafe.naver.com/allstarwcs`), *Swing Playground*, *Sky WCS*, *WCS Square*, *Korea Westival 2027*, Busan-Suche `부산 웨스트코스트스윙`.
+* **Taiwan (`TW`) — EN + Traditionelles Chinesisch (`西岸搖擺`):**
+  * West Coast Swing Taiwan: `https://www.socialdancetaiwan.com/en/party-list/` (Monats-Socials im SKYCO Nanjing Fuxing 9F & Gast-Workshops/Partys, IG `@wcs.taiwan`).
+  * Watch: Suche `("西岸搖擺" OR "West Coast Swing") (台中 OR 高雄 OR 台北) (舞會 OR 工作坊 OR 活動) 2027`.
+* **Hongkong (`HK`) — EN + Chinesisch (`西岸搖擺 香港`):**
+  * Watch: `("西岸搖擺" OR "West Coast Swing") ("Hong Kong" OR "香港") (social OR workshop OR class OR party) 2027 -PGA -hockey`.
+* **Malaysia (`MY`) — EN:**
+  * WCS Malaysia @ Swango Dance Studio (Damansara Perdana, Petaling Jaya): `https://www.wcsmalaysia.com/socials`, `https://www.wcsmalaysia.com/events`, `https://westcoastswingmalaysia.rezerv.co/timetable`.
+  * WCS Penang: `https://www.facebook.com/groups/2057778287795150/` & `https://activehq.com.my/west-coast-swing-penang/` (7 Jalan Mas, Island Park, Jelutong — Öffnungszeiten Di 19:30–23:30 / Sa 20:00–23:00 prüfen).
+  * Watch: Johor Bahru / Melaka / Kota Kinabalu (`"Malaysia" "West Coast Swing" -MySwing`).
+
+## Pflichtfelder bei jeder Zeile
+* `kategorie = "party"` (bzw. `"workshop"` bei Non-Pro-Workshops ≥ 2–3 h, `"festival"` bei mehrtägigen Non-WSDC-Festivals/Weekendern mit `datum` + `endDatum` und leerer `wiederholung`), `countryCode = "JP"|"SG"|"KR"|"TW"|"HK"|"MY"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
+* `id`: `<cc>-social-<stadt>-<kurzname>` (bzw. `<cc>-workshop-…-<jjjjmmtt>` / `<cc>-festival-…-<jjjjmmtt>`).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Währung, ÖPNV/U-Bahn, Schuhe/Etikette).
+* `lat`/`lng` über Nominatim (`countrycodes=<cc>`, `User-Agent: sugarpush-seeding/1.0`, max. 1 Req/Sek) ergänzen. `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = socials_asia_east_sea`** (im Summary das bearbeitete Land nennen).
+* Bei wiederverwendbaren Erkenntnissen: bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

@@ -316,31 +316,34 @@ export function SugarPushHeroAB({
     [publicLocale],
   );
 
+  const HERO_CARD_FILTER_RESET: Partial<PlannerFilterState> = {
+    country: 'all',
+    city: 'all',
+    club: 'all',
+    search: '',
+    maxRadius: null,
+    selectedDate: null,
+  };
+
   const handleAllCourses = () => {
     trackUmamiEvent('Hero-Karte: Alle Kurse', { sprache: publicLocale });
     applyAndScroll({
-      country: 'all',
-      city: 'all',
+      ...HERO_CARD_FILTER_RESET,
       regionalScope: scopeArea ?? 'all',
       proScope: 'off',
       wsdcScope: 'off',
       categories: ['kurs'],
-      maxRadius: null,
-      selectedDate: null,
     });
   };
 
   const handleAllSocials = () => {
     trackUmamiEvent('Hero-Karte: Alle Socials', { sprache: publicLocale });
     applyAndScroll({
-      country: 'all',
-      city: 'all',
+      ...HERO_CARD_FILTER_RESET,
       regionalScope: scopeArea ?? 'all',
       proScope: 'off',
       wsdcScope: 'off',
       categories: ['party'],
-      maxRadius: null,
-      selectedDate: null,
     });
   };
 
@@ -350,14 +353,11 @@ export function SugarPushHeroAB({
       return;
     }
     applyAndScroll({
-      country: 'all',
-      city: 'all',
+      ...HERO_CARD_FILTER_RESET,
       regionalScope: scopeArea ?? 'all',
       proScope: 'off',
       wsdcScope: 'off',
       categories: ['party'],
-      maxRadius: null,
-      selectedDate: null,
     });
   };
 
@@ -367,14 +367,12 @@ export function SugarPushHeroAB({
     trackingEvent: string,
   ) => {
     const buildPatch = (homeCity: string): Partial<PlannerFilterState> => ({
-      city: 'all',
+      ...HERO_CARD_FILTER_RESET,
       homeCity,
       regionalScope,
       proScope: 'off',
       wsdcScope: 'off',
       categories: [category],
-      maxRadius: null,
-      selectedDate: null,
     });
 
     const storedHomeCity = readStoredHomeCity(undefined, homeStorageKey);
@@ -473,14 +471,11 @@ export function SugarPushHeroAB({
       wsdcScope === 'country' ? (scopeArea ?? 'all') : wsdcScope === 'continent' ? 'eu' : 'all';
     applyAndScroll(
       {
-        country: 'all',
-        city: 'all',
+        ...HERO_CARD_FILTER_RESET,
         regionalScope: 'off',
         proScope: 'off',
         wsdcScope: mappedScope,
         categories: [...NO_KURS_CATEGORIES],
-        maxRadius: null,
-        selectedDate: null,
       },
       { viewMode: 'timeline' },
     );
@@ -492,14 +487,11 @@ export function SugarPushHeroAB({
       proScope === 'country' ? (scopeArea ?? 'all') : proScope === 'continent' ? 'eu' : 'all';
     applyAndScroll(
       {
-        country: 'all',
-        city: 'all',
+        ...HERO_CARD_FILTER_RESET,
         regionalScope: 'off',
         proScope: mappedScope,
         wsdcScope: 'off',
         categories: [...NO_KURS_CATEGORIES],
-        maxRadius: null,
-        selectedDate: null,
       },
       { viewMode: 'timeline' },
     );
@@ -529,15 +521,12 @@ export function SugarPushHeroAB({
       });
       applyAndScroll(
         {
-          country: 'all',
-          city: 'all',
+          ...HERO_CARD_FILTER_RESET,
           homeCity: cityKey,
           regionalScope: 'off',
           proScope: kind === 'pro' ? resolved.scope : 'off',
           wsdcScope: kind === 'wsdc' ? resolved.scope : 'off',
           categories: [...NO_KURS_CATEGORIES],
-          maxRadius: null,
-          selectedDate: null,
         },
         { saveHomeCity: cityKey, viewMode: 'timeline' },
       );
@@ -718,14 +707,11 @@ export function SugarPushHeroAB({
           tertiaryCta: 'Świat',
           onClick: () =>
             applyAndScroll({
-              country: 'all',
-              city: 'all',
+              ...HERO_CARD_FILTER_RESET,
               regionalScope: scopeArea ?? 'all',
               proScope: scopeArea ?? 'all',
               wsdcScope: 'off',
               categories: ['workshop'],
-              maxRadius: null,
-              selectedDate: null,
             }),
           onSecondaryClick: () => applyProScope('continent'),
           onTertiaryClick: () => applyProScope('all'),

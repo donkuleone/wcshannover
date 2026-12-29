@@ -739,6 +739,43 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       return params.get('cats') === 'party' && params.get('reg') === 'all';
     });
 
+    // Regression: clicking continent pill (e.g. Asia) and then Socials -> "In my region"
+    // must reset `country` (and stale `club`/`q`) instead of keeping `continent:as`
+    await page.evaluate(() => {
+      window.localStorage.setItem('wcs-home-city-v1:en', 'hannover');
+    });
+    const asiaPill = page.locator('[data-hero-pill="as"]');
+    if ((await asiaPill.count()) > 0) {
+      await asiaPill.click();
+      await page.waitForFunction(() => {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('country') === 'continent:as';
+      });
+      await enGrid.locator('[data-hero-ab-card-secondary="socials"]').click();
+      await page.waitForFunction(() => {
+        const params = new URLSearchParams(window.location.search);
+        return (
+          params.get('cats') === 'party' &&
+          params.get('reg') === 'region' &&
+          !params.get('country')
+        );
+      });
+    }
+
+    // Stale `club`, `q`, and `country` must also be cleared by hero card buttons
+    await page.goto('/?country=continent%3Aas&club=StaleClub&q=StaleQuery', { waitUntil: 'networkidle' });
+    await enGrid.locator('[data-hero-ab-card-secondary="socials"]').click();
+    await page.waitForFunction(() => {
+      const params = new URLSearchParams(window.location.search);
+      return (
+        params.get('cats') === 'party' &&
+        params.get('reg') === 'region' &&
+        !params.get('country') &&
+        !params.get('club') &&
+        !params.get('q')
+      );
+    });
+
     // 2. Mobile 390px: all 4 tertiary links remain visible with no horizontal overflow
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/', { waitUntil: 'networkidle' });

@@ -751,6 +751,17 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Alaska (`AK`/`US`):** +5 neue Einträge (**7 aktive AK-Einträge** in allen 3 Hubs: Anchorage [ASDC Di-Kurse + Sa-Social + Fred Astaire], Fairbanks [Ballroom Dance Club of Fairbanks 6-Wochen-WCS-Serien + Sa-Practice/Socials], Juneau [Juneau Dance Social Fr @ FilCom]); Anker in `update_socials_us_west.txt` & `update_courses_us_west.txt` (`US-W-PNW`) integriert.
   * **Island (`IS`):** +1 neuer Eintrag (`WCS 2 – Improver` bei Háskóladansinn × *Iceland West Coast Swing* → **3 aktive IS-Einträge** in Reykjavík: WCS 1, WCS 2, Montags-Socials); inkl. `zouklifeiceland.com` in `update_socials_eu_nord.txt` & `update_courses_eu_nord.txt`.
   * **Grönland (`GL`):** Nach gründlicher Suche (EN/DA/KL, inkl. Nuuk/`katuaq.gl`) eindeutig **0 aktive WCS-Angebote** (nur Trommeltanz, Ballett/Urban, Zumba & kleine Salsa-Gruppe); `GL` als leichter periodischer Watch-Check in `EU-Nord` (`update_socials_eu_nord.txt`, `update_courses_eu_nord.txt`) und in `SOCIAL_MONITORED_COUNTRIES` (`src/lib/coverageScope.ts`) hinterlegt. **Keine zusätzliche Automation nötig.**
+* **Osteuropa-Ost, Türkei, Israel & Slowenien-Feinschliff (`SI`, `UA`, `BY`, `MD`, `TR`, `IL`) *(Initial-Seed am 29.12.2026 abgeschlossen — 2 neue Automations offen)*:**
+  * **Slowenien (`SI`):** +2 neue Einträge (*INSOMNIA 2027* Non-WSDC-Festival 7.–10.10.2027 @ Studio Dansa + *Westie.si J&J Training* → **17 aktive SI-Einträge**, läuft weiterhin über `EU-Süd`).
+  * **Israel (`IL`):** +6 neue Einträge (*WesTLV* Di-Social/Class + 1. Sa Special Workshop/Social @ Dance Tel Aviv, *Studio Leyzer Dance*, *Dance Tel Aviv*, *Dance Herzliya* Mo L4 & Do L1/L2; Haifa als Watch-Ziel hinterlegt).
+  * **Belarus (`BY`):** +3 neue Einträge in Minsk (*A-Class Dance Studio*, *WCS Minsk* Kurse & Sonntags-Seminar/Open Practice @ ул. Куйбышева 22).
+  * **Türkei (`TR`):** +1 neuer Eintrag (*Jive Paradise Antalya 2027* Non-WSDC-Festival mit WCS-Track in Kemer; lokale Verzeichnisse bestätigen aktuell noch 0 reguläre WCS-Wochenkurse in Istanbul/Ankara/İzmir → aktiv im Watch).
+  * **Ukraine (`UA`):** +1 neuer Eintrag (*Odessa sWing Dance Studio*; Kyiv *Ukrainian Open*/*Kiwi Fest* kriegsbedingt pausiert → aktiv im Watch).
+  * **Moldawien (`MD`):** **0** aktive WCS-Angebote (EN/RO/RU geprüft → aktiv im Watch).
+  * `UA`, `BY`, `MD`, `TR`, `IL` sind synchron in `SOCIAL_MONITORED_COUNTRIES` (`src/lib/coverageScope.ts`) und in `prompts/sheet_rules.md` §5 aufgenommen.
+  * **Manuelles To-do (Rolf):** Diese **2** wöchentlich rotierenden Automations (`isoWeek % 5`, gesamt jetzt **22 offene Automations** im Backlog) in der UI anlegen:
+    * `WCS Hannover – Social-Radar Osteuropa-Ost, Türkei & Israel (wöchentlich)` → `prompts/update_socials_east_levant.txt` (`source = socials_east_levant`)
+    * `WCS Hannover – Kurs-Radar Osteuropa-Ost, Türkei & Israel (wöchentlich)` → `prompts/update_courses_east_levant.txt` (`source = courses_east_levant`)
 * **Aufräumen geteilter persönlicher Merklisten in D1 (`shared_watchlists`) *(aufgenommen am 21.12.2026, bewusst zurückgestellt)*:**
   * Seit Migration `010_shared_watchlists.sql` speichert `POST /api/watchlist` geteilte Merklisten dauerhaft in D1 (dedupliziert per `content_hash`, Kurzlink `/planer/?s=<code>`).
   * Zunächst bewusst **ohne** automatisches Cleanup, um die reale Nutzung zu beobachten. Später ggf. ungenutzte/abgelaufene Listen wegräumen (z. B. über `last_accessed_at`-TTL oder sobald alle enthaltenen Events vergangen/archiviert sind).

@@ -1,0 +1,46 @@
+# Auftrag: Wöchentlicher Kurs-, Workshop- & Festival-Radar Osteuropa-Ost / Türkei / Israel – UA, BY, MD, TR & IL (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel, §4 und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=<CC>` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Bewusst als **eine** gemeinsame Automation für alle 5 Länder. Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
+* **`0` → Cluster `IL` (Israel):** Tel Aviv, Herzliya, Haifa, Jerusalem, Beersheba.
+* **`1` → Cluster `TR` (Türkei):** Istanbul, Ankara, İzmir, Antalya.
+* **`2` → Cluster `BY` (Belarus):** Minsk *(sowie Prüfung auf Brest/Gomel/Grodno)*.
+* **`3` → Cluster `UA` (Ukraine):** Kyiv, Odesa, Lviv, Dnipro.
+* **`4` → Cluster `MD` (Moldawien):** Chișinău *(Watch-Check)*.
+
+## Abgrenzung (wichtig!)
+* **Strukturierte WCS-Kurse (`kategorie = kurs`) in `UA`, `BY`, `MD`, `TR` und `IL`.**
+* Keine offenen Partys/Socials (`update_socials_east_levant.txt`) und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`, `update_wsdc_global.txt`, `update_pro_latam_other.txt`) anlegen. **Niemals `bailaspot.com` verwenden!**
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `UA`, `BY`, `MD`, `TR` und `IL` auf **Englisch (`source_lang = "en"`)** erfassen.
+* **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Israel (`IL`):**
+  * Tel Aviv: WesTLV @ Dance Tel Aviv (`https://kkdancegallery.com/WesTLV/`), Dance Tel Aviv (`https://www.dancetelaviv.co.il/he/`, 24 Se'adya Ga'on St), Studio Leyzer Dance (`https://www.leyzerdance.co.il/westcoast`, 10 Kehilat Venetsiya St, Ne'ot Afeka).
+  * Herzliya: Dance Herzliya (`https://www.danceherzliya.com/%D7%9C%D7%95%D7%97-%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA`, 31 Hess St — Mo L4, Do L1 & L2).
+* **Türkei (`TR`):**
+  * Verzeichnisse & Watch: `https://danskurslari.com/rehber/stil/west-coast-swing`, `https://www.danceholiday.co.uk/jive-active-antalya`, Suche `"West Coast Swing" kursu (İstanbul OR Ankara OR İzmir OR Antalya)`.
+* **Belarus (`BY`):**
+  * Minsk: A-Class Dance Studio (`https://aclass.by/`, `https://tancuem.by/west-coast-swing/parnye-tantsy-dlya-vzroslykh-zapishis-na-probnyj-urok-novyj-nabor.html`, ул. Куйбышева 22, 3. OG), WCS Minsk (`http://wcsminsk.tilda.ws/`, ул. Куйбышева 22, 2. OG).
+* **Ukraine (`UA`):**
+  * Odesa: Odessa sWing Dance Studio (`https://odswings.wixsite.com/dance/swing`).
+  * Kyiv / Lviv Watch: Suche `"West Coast Swing" OR "Вест Кост Свінг" (Київ OR Львів OR Одеса OR Дніпро) курси OR школа`.
+* **Moldawien (`MD`):**
+  * Chișinău Watch: Suche `"West Coast Swing" (Chișinău OR Chisinau OR Moldova)`.
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "UA"|"BY"|"MD"|"TR"|"IL"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `<cc>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Preis/Währung, Studio-Hinweise).
+* `wiederholung`: bei laufenden oder mehrwöchigen Serienkursen immer setzen.
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage` (`he,en` / `tr` / `ru` / `uk,ru` / `ro`), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* `lat`/`lng` über Nominatim (`countrycodes=<cc>`) ergänzen. `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_east_levant`** (im Summary das bearbeitete Land nennen).
+* Bei wiederverwendbaren Erkenntnissen: bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

@@ -64,6 +64,8 @@ export const SOCIAL_MONITORED_COUNTRIES: ReadonlySet<string> = new Set([
   'AU', 'NZ',
   // USA Socials (prompts/update_socials_us_{west,south,northeast,midwest}.txt)
   'US',
+  // Osteuropa-Ost / Türkei / Israel (prompts/update_socials_east_levant.txt)
+  'UA', 'BY', 'MD', 'TR', 'IL',
 ]);
 
 export function getCountryMonitoringScope(isoCode: string): CountryMonitoringScope {

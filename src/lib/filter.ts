@@ -672,7 +672,7 @@ export function getCategoryLabel(cat: EventCategory, locale: PublicLocale = 'de'
   if (locale === 'en') {
     switch (cat) {
       case 'party':
-        return 'Party';
+        return 'Social';
       case 'kurs':
         return 'Class';
       case 'workshop':

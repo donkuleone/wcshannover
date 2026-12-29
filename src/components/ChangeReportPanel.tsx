@@ -87,7 +87,7 @@ const FIELD_LABELS: Record<EditableEventField, { de: string; en: string; fr: str
   preis: { de: 'Preis', en: 'Price', fr: 'Prix', pl: 'Cena' },
   ticket_status: { de: 'Ticket-Status', en: 'Ticket status', fr: 'Statut des billets', pl: 'Status biletów' },
   anmeldung_modus: { de: 'Anmeldemodus', en: 'Registration mode', fr: 'Mode d’inscription', pl: 'Tryb zapisów' },
-  inkl_party: { de: 'Inkl. Party', en: 'Party included', fr: 'Soirée incluse', pl: 'Z imprezą' },
+  inkl_party: { de: 'Inkl. Party', en: 'Social included', fr: 'Soirée incluse', pl: 'Z imprezą' },
   trainer: { de: 'Trainer:innen', en: 'Instructors', fr: 'Professeur·e·s', pl: 'Instruktorzy' },
   website: { de: 'Website', en: 'Website', fr: 'Site web', pl: 'Strona WWW' },
   anmeldung: { de: 'Anmelde-Link', en: 'Registration link', fr: 'Lien d’inscription', pl: 'Link do zapisów' },

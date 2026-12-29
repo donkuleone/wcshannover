@@ -616,7 +616,7 @@ const CATEGORY_LABEL_DE: Record<string, string> = {
 };
 
 const CATEGORY_LABEL_EN: Record<string, string> = {
-  party: 'Parties',
+  party: 'Socials',
   kurs: 'Classes',
   workshop: 'Workshops',
   sonstiges: 'Other',

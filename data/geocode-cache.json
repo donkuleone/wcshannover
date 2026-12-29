@@ -47,10 +47,34 @@
     "query": "Am alten Markt 14, 22926 Ahrensburg",
     "updatedAt": "2026-12-15"
   },
+  "albany|pine grove united methodist church, 1580 central ave, albany, ny 12205, usa": {
+    "lat": 42.715968,
+    "lng": -73.832198,
+    "query": "1580 Central Ave, Albany, NY 12205, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "albuquerque|2 left feet dance studio, 1410 wyoming blvd ne, suites a&b, albuquerque, nm 87112, usa": {
+    "lat": 35.084103,
+    "lng": -106.650985,
+    "query": "Albuquerque, New Mexico, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "albuquerque|2113 central ave nw, suite b2, albuquerque, nm 87104, usa": {
+    "lat": 35.084103,
+    "lng": -106.650985,
+    "query": "Albuquerque, New Mexico, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "albuquerque|lloyd shaw dance center, 5506 coal ave se, albuquerque, nm 87108, usa": {
+    "lat": 35.075508,
+    "lng": -106.583881,
+    "query": "5506 Coal Ave SE, Albuquerque, NM 87108, USA",
+    "updatedAt": "2026-12-29"
+  },
   "allentown|allentown area swing dance society venue, allentown, pa 18103, usa": {
-    "lat": 18.341458,
-    "lng": -64.933517,
-    "query": "PA 18103, USA (US)",
+    "lat": 40.602255,
+    "lng": -75.471611,
+    "query": "Allentown, Pennsylvania, USA",
     "updatedAt": "2026-12-29"
   },
   "amsterdam|baila bel air, anthony fokkerweg 3, amsterdam": {
@@ -71,6 +95,24 @@
     "query": "AK 99507, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "annarbor|ann arbor community education & recreation, 1515 s 7th st, ann arbor, mi 48103, usa": {
+    "lat": 42.262388,
+    "lng": -83.7574,
+    "query": "1515 S 7th St, Ann Arbor, MI 48103, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "annarbor|cobblestone farm barn, 2781 packard rd, ann arbor, mi 48108, usa": {
+    "lat": 42.245621,
+    "lng": -83.710578,
+    "query": "2781 Packard Rd, Ann Arbor, MI 48108, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "asheville|asia house asheville, 119 coxe ave, asheville, nc 28801, usa": {
+    "lat": 35.590293,
+    "lng": -82.555202,
+    "query": "119 Coxe Ave, Asheville, NC 28801, USA",
+    "updatedAt": "2026-12-29"
+  },
   "ashfield|polish club ashfield, ashfield, nsw (australien)": {
     "lat": -33.89054,
     "lng": 151.126903,
@@ -83,6 +125,30 @@
     "query": "Ashland Hills Hotel and Suites, Ashland, OR, Ashland (US)",
     "updatedAt": "2026-12-17"
   },
+  "ashland|ashland, or 97520, usa": {
+    "lat": 42.197249,
+    "lng": -122.7154,
+    "query": "Ashland, Oregon, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "atlanta|atlanta swing dancers club venue (check asdc calendar), atlanta, ga, usa": {
+    "lat": 33.754466,
+    "lng": -84.389815,
+    "query": "Atlanta, Georgia, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "atlanta|atlanta, ga 30303, usa": {
+    "lat": 33.754466,
+    "lng": -84.389815,
+    "query": "Atlanta, Georgia, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "atlanta|atlanta, ga 30309, usa": {
+    "lat": 33.754466,
+    "lng": -84.389815,
+    "query": "Atlanta, Georgia, USA",
+    "updatedAt": "2026-12-29"
+  },
   "atlanta|crown plaza atlanta perimeter at ravinia, atlanta, georgia (usa)": {
     "lat": null,
     "lng": null,
@@ -94,6 +160,12 @@
     "lng": -84.337858,
     "query": "Crowne Plaza Atlanta Perimeter at Ravinia, Atlanta, GA, Atlanta (US)",
     "updatedAt": "2026-12-17"
+  },
+  "atlanta|northeast atlanta studio (check wicked westie schedule), atlanta, ga, usa": {
+    "lat": 33.754466,
+    "lng": -84.389815,
+    "query": "Atlanta, Georgia, USA",
+    "updatedAt": "2026-12-29"
   },
   "atlanta|renaissance waverly hotel, atlanta, ga (usa)": {
     "lat": 33.884817,
@@ -179,6 +251,18 @@
     "query": "Siemensstraße 21, 61352 Bad Homburg vor der Höhe",
     "updatedAt": "2026-12-15"
   },
+  "baltimore|baltimore westies studio venue (check smooth-dancer.com), baltimore, md, usa": {
+    "lat": 39.290882,
+    "lng": -76.610759,
+    "query": "Baltimore, Maryland, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "baltimore|the promenade dance studio, 2605 lord baltimore dr, windsor mill, md 21244, usa": {
+    "lat": 39.327027,
+    "lng": -76.750476,
+    "query": "2605 Lord Baltimore Dr, Windsor Mill, MD 21244, USA",
+    "updatedAt": "2026-12-29"
+  },
   "barcelona|swing maniacs, c/ roger de flor 293, gràcia, barcelona": {
     "lat": 41.404549,
     "lng": 2.164817,
@@ -209,6 +293,18 @@
     "query": "197 Newtownards Road, Belfast, BT4 1AD (GB)",
     "updatedAt": "2026-12-23"
   },
+  "bellevue|bellevue, wa 98004, usa": {
+    "lat": 47.614422,
+    "lng": -122.192337,
+    "query": "Bellevue, Washington, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "bellevue|hyatt regency bellevue, 900 bellevue way ne, bellevue, wa 98004, usa": {
+    "lat": 47.618244,
+    "lng": -122.199967,
+    "query": "900 Bellevue Way NE, Bellevue, WA 98004, USA",
+    "updatedAt": "2026-12-29"
+  },
   "bellevue|hyatt regency bellevue, bellevue, wa (usa)": {
     "lat": 47.618258,
     "lng": -122.20116,
@@ -220,6 +316,12 @@
     "lng": -121.307003,
     "query": "Riverhouse on the Deschutes, Bend, Oregon, Bend (US)",
     "updatedAt": "2026-12-17"
+  },
+  "bend|the space, 63830 clausen dr #201, bend, or 97703, usa": {
+    "lat": 44.058173,
+    "lng": -121.31531,
+    "query": "Bend, Oregon, USA",
+    "updatedAt": "2026-12-29"
   },
   "bergen|ulriken bydelssenter, landåsveien 31a, 5097 bergen": {
     "lat": 60.36325,
@@ -318,9 +420,9 @@
     "updatedAt": "2026-12-15"
   },
   "billings|craft local, 2501 montana ave, billings, mt 59101, usa": {
-    "lat": 17.750239,
-    "lng": -64.670678,
-    "query": "MT 59101, USA (US)",
+    "lat": 45.783118,
+    "lng": -108.501631,
+    "query": "2501 Montana Ave, Billings, MT 59101, USA",
     "updatedAt": "2026-12-29"
   },
   "binningen|tanzbar binningen, hauptstrasse 129, 4102 binningen": {
@@ -352,6 +454,12 @@
     "lng": 7.162517,
     "query": "Hattinger Straße 821, 44879 Bochum-Linden",
     "updatedAt": "2026-12-18"
+  },
+  "boise|solid grill & bar, 405 s 8th st, boise, id 83702, usa": {
+    "lat": 43.613333,
+    "lng": -116.206198,
+    "query": "405 S 8th St, Boise, ID 83702, USA",
+    "updatedAt": "2026-12-29"
   },
   "bonn|tanzhaus bonn, belderberg 24, 53111 bonn": {
     "lat": 50.735382,
@@ -396,15 +504,39 @@
     "updatedAt": "2026-12-23"
   },
   "boston|dance boston venue, lexington, ma, usa": {
-    "lat": 18.341458,
-    "lng": -64.933517,
-    "query": "MA, USA (US)",
+    "lat": 42.447317,
+    "lng": -71.2245,
+    "query": "Lexington, Massachusetts, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "boston|dilboy vfw, 351 summer st, davis square, somerville, ma 02144, usa": {
+    "lat": 42.393693,
+    "lng": -71.119445,
+    "query": "351 Summer St, Davis Square, Somerville, MA 02144, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "boston|george dilboy vfw post 529, 351 summer st, somerville, ma 02144, usa": {
+    "lat": 42.393693,
+    "lng": -71.119445,
+    "query": "351 Summer St, Somerville, MA 02144, USA",
     "updatedAt": "2026-12-29"
   },
   "boston|lexington elks lodge, 959 waltham st, lexington, ma 02421, usa": {
-    "lat": 18.341458,
-    "lng": -64.933517,
-    "query": "MA 02421, USA (US)",
+    "lat": 42.416677,
+    "lng": -71.232322,
+    "query": "959 Waltham St, Lexington, MA 02421, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "boston|waterside westies venue, wakefield, ma, usa": {
+    "lat": 42.506484,
+    "lng": -71.072831,
+    "query": "Wakefield, Massachusetts, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "boulder|the avalon ballroom, 6185 arapahoe rd, boulder, co 80303, usa": {
+    "lat": 40.015524,
+    "lng": -105.209268,
+    "query": "6185 Arapahoe Rd, Boulder, CO 80303, USA",
     "updatedAt": "2026-12-29"
   },
   "bourglesvalence|centre de danse olivier terisse, 25 quai thannaron, 26500 bourg-lès-valence": {
@@ -581,6 +713,12 @@
     "query": "Nándorfejérvári út 40/A, 1116 Budapest",
     "updatedAt": "2026-12-18"
   },
+  "budapest|hotel bara, hegyalja út 34-36, 1118 budapest": {
+    "lat": 47.487857,
+    "lng": 19.029776,
+    "query": "Hegyalja út 34, 1118 Budapest",
+    "updatedAt": "2026-12-18"
+  },
   "budapest|hölgyválasz stúdió táncoktatás, paulay ede u. 41, 1061 budapest": {
     "lat": 47.501932,
     "lng": 19.060038,
@@ -591,12 +729,6 @@
     "lat": 47.501931,
     "lng": 19.060038,
     "query": "Paulay Ede u. 41, 1061 Budapest",
-    "updatedAt": "2026-12-18"
-  },
-  "budapest|hotel bara, hegyalja út 34-36, 1118 budapest": {
-    "lat": 47.487857,
-    "lng": 19.029776,
-    "query": "Hegyalja út 34, 1118 Budapest",
     "updatedAt": "2026-12-18"
   },
   "budapest|mta irodaház (goldance), etele út 59-61, 1119 budapest": {
@@ -725,6 +857,18 @@
     "query": "Canberra, ACT (AU)",
     "updatedAt": "2026-12-29"
   },
+  "champaignurbana|phillips recreation center, 505 w stoughton st, urbana, il 61801, usa": {
+    "lat": 40.112588,
+    "lng": -88.213672,
+    "query": "505 W Stoughton St, Urbana, IL 61801, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "charlestonwv|st. albans american legion post 73, 1011 pennsylvania ave, st. albans, wv 25177, usa": {
+    "lat": 38.382495,
+    "lng": -81.836814,
+    "query": "1011 Pennsylvania Ave, St. Albans, WV 25177, USA",
+    "updatedAt": "2026-12-29"
+  },
   "charlotte|hilton charlotte university place hotel, charlotte, north carolina (usa)": {
     "lat": 35.308915,
     "lng": -80.750529,
@@ -749,6 +893,30 @@
     "query": "16 rue des Quilles, 77700 Chessy (FR)",
     "updatedAt": "2026-12-25"
   },
+  "chicago|1211 butterfield rd, downers grove, il 60515, usa": {
+    "lat": 41.793682,
+    "lng": -88.010228,
+    "query": "Downers Grove, Illinois, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "chicago|ballroom dance chicago, 4039b n ravenswood ave, chicago, il 60613, usa": {
+    "lat": 41.948717,
+    "lng": -87.673653,
+    "query": "4039B N Ravenswood Ave, Chicago, IL 60613, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "chicago|downers sand club, 1211 butterfield rd, downers grove, il 60515, usa": {
+    "lat": 41.833068,
+    "lng": -88.017799,
+    "query": "1211 Butterfield Rd, Downers Grove, IL 60515, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "chicago|fred astaire dance studios, 943 w randolph st, unit 3e, chicago, il 60607, usa": {
+    "lat": 41.875562,
+    "lng": -87.624421,
+    "query": "Chicago, Illinois, USA",
+    "updatedAt": "2026-12-29"
+  },
   "chicago|may i have this dance, 5941 n milwaukee ave, chicago, il 60646, usa": {
     "lat": 42.265205,
     "lng": -88.432259,
@@ -768,9 +936,15 @@
     "updatedAt": "2026-12-29"
   },
   "cincinnati|swing n' cincy, 629 york st, newport, ky 41071, usa": {
-    "lat": 18.346498,
-    "lng": -64.710233,
-    "query": "KY 41071, USA (US)",
+    "lat": 39.090119,
+    "lng": -84.494123,
+    "query": "629 York St, Newport, KY 41071, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "cleveland|c.a.s.h. club venue (greater cleveland / akron, check calendar), cleveland, oh, usa": {
+    "lat": 41.499657,
+    "lng": -81.693677,
+    "query": "Cleveland, Ohio, USA",
     "updatedAt": "2026-12-29"
   },
   "cleveland|viva dance studio, 1541 e 38th st, cleveland, oh 44114, usa": {
@@ -785,10 +959,16 @@
     "query": "Cluj-Napoca (RO)",
     "updatedAt": "2026-12-29"
   },
+  "coconutcreek|goldcoast ballroom, 1415 lyons rd, coconut creek, fl 33063, usa": {
+    "lat": 26.246191,
+    "lng": -80.18653,
+    "query": "1415 Lyons Rd, Coconut Creek, FL 33063, USA",
+    "updatedAt": "2026-12-29"
+  },
   "colmar|2737 trewigtown rd, colmar, pa 18915, usa": {
-    "lat": 18.341458,
-    "lng": -64.933517,
-    "query": "PA 18915, USA (US)",
+    "lat": 40.267329,
+    "lng": -75.253508,
+    "query": "Colmar, Pennsylvania, USA",
     "updatedAt": "2026-12-29"
   },
   "colomiers|centre associatif lucien blazy, 7 place des fêtes, 31770 colomiers": {
@@ -797,10 +977,40 @@
     "query": "7 place des Fêtes, 31770 Colomiers (FR)",
     "updatedAt": "2026-12-25"
   },
+  "coloradosprings|cos westies venue (check coswesties.com/calendar), colorado springs, co, usa": {
+    "lat": 38.833958,
+    "lng": -104.825348,
+    "query": "Colorado Springs, Colorado, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "columbus|ballroom avenue, columbus, oh 43215, usa": {
+    "lat": 39.96226,
+    "lng": -83.000707,
+    "query": "Columbus, Ohio, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "columbus|columbus airport marriott, 1375 n cassady ave, columbus, oh 43219, usa": {
+    "lat": 39.998568,
+    "lng": -82.929896,
+    "query": "1375 N Cassady Ave, Columbus, OH 43219, USA",
+    "updatedAt": "2026-12-29"
+  },
   "columbus|columbus northwest dance studio, 1089 bethel rd, columbus, oh 43220, usa": {
     "lat": 39.559264,
     "lng": -82.96799,
     "query": "OH 43220, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "columbus|the crystal ballroom dance center, 402 e wilson bridge rd, suite a, worthington, oh 43085, usa": {
+    "lat": 40.093094,
+    "lng": -83.017959,
+    "query": "Worthington, Ohio, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "concord|royal palace dance studio, 5 n main st, concord, nh 03301, usa": {
+    "lat": 43.204435,
+    "lng": -71.535882,
+    "query": "5 N Main St, Concord, NH 03301, USA",
     "updatedAt": "2026-12-29"
   },
   "copenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
@@ -827,6 +1037,12 @@
     "query": "OMNI Dallas, Dallas, TX, Dallas (US)",
     "updatedAt": "2026-12-17"
   },
+  "dallas|studio 22, 14902 preston rd #400, dallas, tx 75254, usa": {
+    "lat": 32.776272,
+    "lng": -96.796856,
+    "query": "Dallas, Texas, USA",
+    "updatedAt": "2026-12-29"
+  },
   "dallas|you can dance dallas, 14833 inwood rd #600, addison, tx 75001, usa": {
     "lat": 31.891317,
     "lng": -102.344039,
@@ -850,6 +1066,12 @@
     "lng": 8.679001,
     "query": "64289 Darmstadt (DE)",
     "updatedAt": "2026-12-26"
+  },
+  "davie|round up nightclub, 9020 w state rd 84, davie, fl 33324, usa": {
+    "lat": 26.062866,
+    "lng": -80.233104,
+    "query": "Davie, Florida, USA",
+    "updatedAt": "2026-12-29"
   },
   "dayton|dayton ballroom dance club, 2150 arbor blvd, dayton, oh 45439, usa": {
     "lat": 39.559264,
@@ -875,6 +1097,12 @@
     "query": "Den Haag (Niederlande)",
     "updatedAt": "2026-12-24"
   },
+  "denver|colorado dancesport, littleton / denver metro, co, usa": {
+    "lat": 39.739236,
+    "lng": -104.984862,
+    "query": "Denver, Colorado, USA",
+    "updatedAt": "2026-12-29"
+  },
   "denver|doubletree by hilton hotel denver, denver, co (usa)": {
     "lat": 39.763,
     "lng": -104.90431,
@@ -882,15 +1110,15 @@
     "updatedAt": "2026-12-17"
   },
   "denver|the denver turnverein, 1570 clarkson st, denver, co 80218, usa": {
-    "lat": 35.45022,
-    "lng": 127.94242,
-    "query": "CO 80218, USA (US)",
+    "lat": 39.74126,
+    "lng": -104.977151,
+    "query": "1570 Clarkson St, Denver, CO 80218, USA",
     "updatedAt": "2026-12-29"
   },
   "denver|the stampede, 2430 s havana st, aurora, co 80014, usa": {
-    "lat": 18.342387,
-    "lng": -64.912571,
-    "query": "CO 80014, USA (US)",
+    "lat": 39.67231,
+    "lng": -104.865285,
+    "query": "2430 S Havana St, Aurora, CO 80014, USA",
     "updatedAt": "2026-12-29"
   },
   "denzlingen|tanzstudio let's move (b3-center), markgrafenstraße 125/3, 79211 denzlingen": {
@@ -898,6 +1126,24 @@
     "lng": 7.867769,
     "query": "Markgrafenstraße 125/3, 79211 Denzlingen (DE)",
     "updatedAt": "2026-12-23"
+  },
+  "desmoines|des moines ballroom, 1925 high st, des moines, ia 50309, usa": {
+    "lat": 41.58735,
+    "lng": -93.643671,
+    "query": "1925 High St, Des Moines, IA 50309, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "detroit|metro detroit / ann arbor venue (see miwcs.com), mi, usa": {
+    "lat": 42.281372,
+    "lng": -83.748462,
+    "query": "Ann Arbor, Michigan, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "detroit|the dance scene, 25333 van dyke ave, center line, mi 48015, usa": {
+    "lat": 42.480231,
+    "lng": -83.028526,
+    "query": "25333 Van Dyke Ave, Center Line, MI 48015, USA",
+    "updatedAt": "2026-12-29"
   },
   "dfwairport|hyatt regency dfw, dfw airport, texas (usa)": {
     "lat": 32.897528,
@@ -995,6 +1241,12 @@
     "query": "Torenallee 30, 5617 BD Eindhoven, Eindhoven (NL)",
     "updatedAt": "2026-12-18"
   },
+  "elpaso|el paso ballroom dance academy, 7220 n mesa st, el paso, tx 79912, usa": {
+    "lat": 31.837045,
+    "lng": -106.556765,
+    "query": "7220 N Mesa St, El Paso, TX 79912, USA",
+    "updatedAt": "2026-12-29"
+  },
   "erding|tanz atelier erding (saal 2), rennweg 59, 85435 erding": {
     "lat": 48.311109,
     "lng": 11.887262,
@@ -1020,9 +1272,15 @@
     "updatedAt": "2026-12-17"
   },
   "eugene|1626 willamette st, eugene, or 97401, usa": {
-    "lat": 17.73331,
-    "lng": -64.718608,
-    "query": "OR 97401, USA (US)",
+    "lat": 44.050505,
+    "lng": -123.095051,
+    "query": "Eugene, Oregon, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "eugene|salseros dance studios, 2512 oakmont way, unit c, eugene, or 97401, usa": {
+    "lat": 44.050505,
+    "lng": -123.095051,
+    "query": "Eugene, Oregon, USA",
     "updatedAt": "2026-12-29"
   },
   "fabregues|l'atelier danses, 20 avenue du général de gaulle, 34690 fabrègues": {
@@ -1035,6 +1293,12 @@
     "lat": 61.584066,
     "lng": -149.427691,
     "query": "AK 99701, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "fairfax|elegant dancing, 11230 waples mill rd, unit 118, fairfax, va 22030, usa": {
+    "lat": 38.846224,
+    "lng": -77.306373,
+    "query": "Fairfax, Virginia, USA",
     "updatedAt": "2026-12-29"
   },
   "falun|dala dansstudio, stallgränd 9, 791 40 falun": {
@@ -1056,9 +1320,39 @@
     "updatedAt": "2026-12-29"
   },
   "fortcollins|genesis health club (prospect & lemay), fort collins, co, usa": {
-    "lat": 59.333569,
-    "lng": 18.105811,
-    "query": "CO, USA (US)",
+    "lat": 40.587178,
+    "lng": -105.077011,
+    "query": "Fort Collins, Colorado, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "fortlauderdale|fort lauderdale, fl 33301, usa": {
+    "lat": 26.122308,
+    "lng": -80.143379,
+    "query": "Fort Lauderdale, Florida, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "fortlauderdale|star ballroom, 2309 e atlantic blvd, pompano beach, fl 33062, usa": {
+    "lat": 26.231644,
+    "lng": -80.100707,
+    "query": "2309 E Atlantic Blvd, Pompano Beach, FL 33062, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "fortwayne|anchor room studio, fort wayne / ossian, in 46777, usa": {
+    "lat": 41.07999,
+    "lng": -85.138601,
+    "query": "Fort Wayne, Indiana, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "fortwayne|fort wayne, in 46802, usa": {
+    "lat": 41.07999,
+    "lng": -85.138601,
+    "query": "Fort Wayne, Indiana, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "fortworth|dancemakers of texas, 6125 sw loop 820, ste 140, fort worth, tx 76132, usa": {
+    "lat": 32.753177,
+    "lng": -97.332746,
+    "query": "Fort Worth, Texas, USA",
     "updatedAt": "2026-12-29"
   },
   "frankfurt|tanzschule frankfurt tanzt, reuterweg 16, 60323 frankfurt am main": {
@@ -1170,9 +1464,15 @@
     "updatedAt": "2026-12-19"
   },
   "grandrapids|social dance studio, 925 4 mile rd nw, grand rapids, mi 49544, usa": {
-    "lat": 18.355984,
-    "lng": -64.725226,
-    "query": "MI 49544, USA (US)",
+    "lat": 42.963242,
+    "lng": -85.667864,
+    "query": "Grand Rapids, Michigan, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "greatfalls|colvin run dance hall, 10201 colvin run rd, great falls, va 22066, usa": {
+    "lat": 38.974173,
+    "lng": -77.298198,
+    "query": "10201 Colvin Run Rd, Great Falls, VA 22066, USA",
     "updatedAt": "2026-12-29"
   },
   "greenville|spare time greenville, 822 congaree rd, greenville, sc 29607, usa": {
@@ -1198,6 +1498,12 @@
     "lng": 8.381322,
     "query": "Kirchstraße 22, 33330 Gütersloh",
     "updatedAt": "2026-12-15"
+  },
+  "haddonfield|dance haddonfield, haddonfield, nj 08033, usa": {
+    "lat": 39.891502,
+    "lng": -75.037671,
+    "query": "Haddonfield, New Jersey, USA",
+    "updatedAt": "2026-12-29"
   },
   "halifax|king's college dance studio, castine way, halifax, ns": {
     "lat": 44.637393,
@@ -1367,10 +1673,16 @@
     "query": "CT 06108, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "hartford|hartford, ct 06103, usa": {
+    "lat": 41.766162,
+    "lng": -72.673273,
+    "query": "Hartford, Connecticut, USA",
+    "updatedAt": "2026-12-29"
+  },
   "hatfield|309 westies, 1713 bethlehem pike, hatfield, pa 19440, usa": {
-    "lat": 18.341458,
-    "lng": -64.933517,
-    "query": "PA 19440, USA (US)",
+    "lat": 40.291436,
+    "lng": -75.271995,
+    "query": "1713 Bethlehem Pike, Hatfield, PA 19440, USA",
     "updatedAt": "2026-12-29"
   },
   "helsinki|avec dance club, sturenkatu 27, 00510 helsinki": {
@@ -1439,10 +1751,34 @@
     "query": "TX 77057, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "houston|mustache dance, 6515 corporate dr #c, houston, tx 77036, usa": {
+    "lat": 29.758938,
+    "lng": -95.367697,
+    "query": "Houston, Texas, USA",
+    "updatedAt": "2026-12-29"
+  },
   "houston|river oaks school of dancing, 3115 allen pkwy, 2nd floor, houston, tx 77019, usa": {
     "lat": 31.890656,
     "lng": -102.347037,
     "query": "TX 77019, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "houston|souk dance studio, 1644 research forest dr, suite 140, the woodlands, tx 77381, usa": {
+    "lat": 30.173419,
+    "lng": -95.504686,
+    "query": "The Woodlands, Texas, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "houston|the one dance studio, 6515 corporate dr #c, houston, tx 77036, usa": {
+    "lat": 29.758938,
+    "lng": -95.367697,
+    "query": "Houston, Texas, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "houston|zach and rachel dance, 18125 egret bay blvd, houston, tx 77058, usa": {
+    "lat": 29.758938,
+    "lng": -95.367697,
+    "query": "Houston, Texas, USA",
     "updatedAt": "2026-12-29"
   },
   "huntsville|huntsville marriott at the space & rocket center, 5 tranquility base, huntsville, al (usa)": {
@@ -1452,9 +1788,9 @@
     "updatedAt": "2026-12-27"
   },
   "huntsville|the electric belle at stovehouse, 3414 governors dr sw, ste 310, huntsville, al 35805, usa": {
-    "lat": 18.341322,
-    "lng": -64.931799,
-    "query": "AL 35805, USA (US)",
+    "lat": 34.729847,
+    "lng": -86.585901,
+    "query": "Huntsville, Alabama, USA",
     "updatedAt": "2026-12-29"
   },
   "huskvarna|ikhp stugan, norra klevaliden 11, 561 42 huskvarna": {
@@ -1469,11 +1805,35 @@
     "query": "BEST WESTERN PREMIER INCHEON AIRPORT HOTEL, Incheon, Incheon (KR)",
     "updatedAt": "2026-12-17"
   },
+  "indianapolis|estereo nightclub, 6378 e 82nd st, indianapolis, in 46250, usa": {
+    "lat": 39.779845,
+    "lng": -86.093247,
+    "query": "Indianapolis, Indiana, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "indianapolis|indy's finest wcs, 6378 e 82nd st, indianapolis, in 46250, usa": {
+    "lat": 39.779845,
+    "lng": -86.093247,
+    "query": "Indianapolis, Indiana, USA",
+    "updatedAt": "2026-12-29"
+  },
   "innsbruck|vier und einzig, hallerstraße 41, 6020 innsbruck (österreich)": {
     "lat": 47.26543,
     "lng": 11.392769,
     "query": "Innsbruck (AT)",
     "updatedAt": "2026-12-24"
+  },
+  "iowacity|old brick, 26 e market st, iowa city, ia 52245, usa": {
+    "lat": 41.663913,
+    "lng": -91.534925,
+    "query": "26 E Market St, Iowa City, IA 52245, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "iowacity|ps1 close house, 538 s gilbert st, iowa city, ia 52240, usa": {
+    "lat": 41.654294,
+    "lng": -91.530133,
+    "query": "538 S Gilbert St, Iowa City, IA 52240, USA",
+    "updatedAt": "2026-12-29"
   },
   "irvine|atomic ballroom, 17961 sky park circle, suite c, irvine, ca 92614, usa": {
     "lat": 33.483005,
@@ -1487,16 +1847,16 @@
     "query": "Hilton Irvine/Orange County Airport, Irvine, CA, Irvine (US)",
     "updatedAt": "2026-12-17"
   },
-  "jacksonville|monarch ballroom / jacksonville wcs venue, jacksonville, fl, usa": {
-    "lat": 30.364652,
-    "lng": -81.704091,
-    "query": "Jacksonville, FL, USA (US)",
-    "updatedAt": "2026-12-29"
-  },
   "jacksonville|monarch ballroom & dance studio, 9850-9 san jose blvd, jacksonville, fl 32257, usa": {
     "lat": 30.364652,
     "lng": -81.704091,
     "query": "FL 32257, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "jacksonville|monarch ballroom / jacksonville wcs venue, jacksonville, fl, usa": {
+    "lat": 30.364652,
+    "lng": -81.704091,
+    "query": "Jacksonville, FL, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "joure|party- en zalencentrum 't haske, vegelinsweg 20, 8501 ba joure": {
@@ -1517,6 +1877,12 @@
     "query": "Polttolinja 1, 40520 Jyväskylä",
     "updatedAt": "2026-12-18"
   },
+  "kailuakona|big island social dance club, 74-5583 luhia st, ste a1, kailua-kona, hi 96740, usa": {
+    "lat": 19.641941,
+    "lng": -155.996933,
+    "query": "Kailua-Kona, Hawaii, USA",
+    "updatedAt": "2026-12-29"
+  },
   "kalmar|dansanten, verkstadsgatan 6b, 392 39 kalmar": {
     "lat": 56.669002,
     "lng": 16.341584,
@@ -1524,9 +1890,15 @@
     "updatedAt": "2026-12-26"
   },
   "kansascity|el torreon, 3101 gillham plaza, kansas city, mo 64109, usa": {
-    "lat": 18.331031,
-    "lng": -64.792966,
-    "query": "MO 64109, USA (US)",
+    "lat": 39.070128,
+    "lng": -94.578571,
+    "query": "3101 Gillham Plaza, Kansas City, MO 64109, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "kansascity|kindred dance & events, 4300 bell st, kansas city, mo 64111, usa": {
+    "lat": 39.050094,
+    "lng": -94.60654,
+    "query": "4300 Bell St, Kansas City, MO 64111, USA",
     "updatedAt": "2026-12-29"
   },
   "karlskoga|bygdens danshöla, linnebäck 416, 691 93 karlskoga": {
@@ -1570,6 +1942,12 @@
     "lng": -80.489486,
     "query": "THEMUSEUM, Kitchener, Ontario, Kitchener (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "knoxville|7544 oak ridge hwy, knoxville, tn 37931, usa": {
+    "lat": 35.960395,
+    "lng": -83.921026,
+    "query": "Knoxville, Tennessee, USA",
+    "updatedAt": "2026-12-29"
   },
   "koblenz|tanzen-koblenz (marco & melanie), im rauental 20, 56073 koblenz": {
     "lat": 50.362934,
@@ -1625,17 +2003,17 @@
     "query": "Venloer Str. 1031, 50829 Köln",
     "updatedAt": "2026-12-16"
   },
-  "kopenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
-    "lat": 55.692564,
-    "lng": 12.577568,
-    "query": "Øster Farimagsgade 40, 2100 København Ø, Kopenhagen (DK)",
-    "updatedAt": "2026-12-19"
-  },
   "kopenhagen|svanemøllehallen (dansesalen), østerbrogade 240, 2100 københavn ø": {
     "lat": 55.714227,
     "lng": 12.578719,
     "query": "Østerbrogade 240, 2100 København Ø, Kopenhagen (DK)",
     "updatedAt": "2026-12-18"
+  },
+  "kopenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
+    "lat": 55.692564,
+    "lng": 12.577568,
+    "query": "Øster Farimagsgade 40, 2100 København Ø, Kopenhagen (DK)",
+    "updatedAt": "2026-12-19"
   },
   "krakow|skalski dance school (sala duża), ul. tatarska 5, 30-103 kraków": {
     "lat": null,
@@ -1691,6 +2069,36 @@
     "query": "Langley, BC (CA)",
     "updatedAt": "2026-12-29"
   },
+  "lasvegas|alchemy breaking academy, 5154 w patrick ln, ste 110-a, las vegas, nv 89118, usa": {
+    "lat": 36.167426,
+    "lng": -115.148413,
+    "query": "Las Vegas, Nevada, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "lasvegas|home & roots studio, south/west las vegas, nv 89148, usa": {
+    "lat": 36.167426,
+    "lng": -115.148413,
+    "query": "Las Vegas, Nevada, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "lasvegas|jordance dance studio, 8655 w flamingo rd, ste 200, las vegas, nv 89147, usa": {
+    "lat": 36.167426,
+    "lng": -115.148413,
+    "query": "Las Vegas, Nevada, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "lasvegas|las vegas dance venue (see vegas westie fix schedule), las vegas, nv, usa": {
+    "lat": 36.167426,
+    "lng": -115.148413,
+    "query": "Las Vegas, Nevada, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "lasvegas|strip movement studio, 353 e bonneville ave, ste 185, las vegas, nv 89101, usa": {
+    "lat": 36.167426,
+    "lng": -115.148413,
+    "query": "Las Vegas, Nevada, USA",
+    "updatedAt": "2026-12-29"
+  },
   "latham|holiday inn express & suites: latham, latham, ny (usa)": {
     "lat": 42.761165,
     "lng": -73.754605,
@@ -1738,6 +2146,12 @@
     "lng": 4.699575,
     "query": "Heilig-Hartinstituut Heverlee, 3001 Leuven (BE)",
     "updatedAt": "2026-12-23"
+  },
+  "lexington|bluegrass ballroom, 4750 hartland pkwy, ste 190, lexington, ky 40515, usa": {
+    "lat": 38.046407,
+    "lng": -84.497039,
+    "query": "Lexington, Kentucky, USA",
+    "updatedAt": "2026-12-29"
   },
   "liege|dance4you, avenue georges truffaut 48, 4020 liège": {
     "lat": 50.650312,
@@ -1798,6 +2212,24 @@
     "lng": -9.145693,
     "query": "Av. 24 de Julho 49, Lissabon, Lissabon (PT)",
     "updatedAt": "2026-12-18"
+  },
+  "littlerock|let's dance studio, 7509 cantrell rd, ste 110, little rock, ar 72207, usa": {
+    "lat": 34.746507,
+    "lng": -92.289627,
+    "query": "Little Rock, Arkansas, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "littlerock|little rock, ar 72201, usa": {
+    "lat": 34.746507,
+    "lng": -92.289627,
+    "query": "Little Rock, Arkansas, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "littlerock|twenty seven, 614 president clinton ave, upper floor, little rock, ar 72201, usa": {
+    "lat": 34.746507,
+    "lng": -92.289627,
+    "query": "Little Rock, Arkansas, USA",
+    "updatedAt": "2026-12-29"
   },
   "ljubljana|cesta na poljane 6, ljubljana": {
     "lat": 46.091523,
@@ -1883,16 +2315,46 @@
     "query": "NY 11101, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "losangeles|3rd street promenade, 1219 3rd st, santa monica, ca 90401, usa": {
+    "lat": 34.018076,
+    "lng": -118.49845,
+    "query": "1219 3rd St, Santa Monica, CA 90401, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "losangeles|aesthetic dance studios, 14801 ventura blvd, sherman oaks, ca 91403, usa": {
+    "lat": 34.152105,
+    "lng": -118.455366,
+    "query": "14801 Ventura Blvd, Sherman Oaks, CA 91403, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "losangeles|burbank moose lodge, 1901 w burbank blvd, burbank, ca 91506, usa": {
+    "lat": 34.181209,
+    "lng": -118.307201,
+    "query": "Burbank, California, USA",
+    "updatedAt": "2026-12-29"
+  },
   "losangeles|by your side dance studio, 12613 washington blvd, los angeles, ca 90066, usa": {
     "lat": 34.194371,
     "lng": -118.465913,
     "query": "CA 90066, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "losangeles|los angeles, ca 90045, usa": {
+    "lat": 34.053692,
+    "lng": -118.242768,
+    "query": "Los Angeles, California, USA",
+    "updatedAt": "2026-12-29"
+  },
   "losangeles|throop unitarian universalist church, 300 s los robles ave, pasadena, ca 91101, usa": {
     "lat": 34.194371,
     "lng": -118.465913,
     "query": "CA 91101, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "louisville|ballroom east, 906 dupont rd, louisville, ky 40207, usa": {
+    "lat": 38.254238,
+    "lng": -85.759407,
+    "query": "Louisville, Kentucky, USA",
     "updatedAt": "2026-12-29"
   },
   "louisville|crown plaza hotel louisville, louisville, kentucky (usa)": {
@@ -1902,9 +2364,9 @@
     "updatedAt": "2026-12-17"
   },
   "louisville|dance louisville, 8023 catherine ln, louisville, ky 40222, usa": {
-    "lat": 18.346498,
-    "lng": -64.710233,
-    "query": "KY 40222, USA (US)",
+    "lat": 38.254238,
+    "lng": -85.759407,
+    "query": "Louisville, Kentucky, USA",
     "updatedAt": "2026-12-29"
   },
   "lueneburg|tanzkult – die tanzschule, august-horch-straße 17, 21337 lüneburg": {
@@ -1950,9 +2412,15 @@
     "updatedAt": "2026-12-25"
   },
   "madison|dancesport of madison, madison, wi, usa": {
-    "lat": 18.319988,
-    "lng": -64.957227,
-    "query": "WI, USA (US)",
+    "lat": 43.07469,
+    "lng": -89.384166,
+    "query": "Madison, Wisconsin, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "madison|myarts – madison youth arts center, 1031 e mifflin st, madison, wi 53703, usa": {
+    "lat": 43.084772,
+    "lng": -89.372019,
+    "query": "1031 E Mifflin St, Madison, WI 53703, USA",
     "updatedAt": "2026-12-29"
   },
   "madrid|círculo de baile, plaza del conde del valle de súchil 3, 28015 madrid (spanien)": {
@@ -2057,6 +2525,12 @@
     "query": "Popovičeva ulica 10, Maribor (SI)",
     "updatedAt": "2026-12-29"
   },
+  "marquette|ore dock brewing co., 114 w spring st, marquette, mi 49855, usa": {
+    "lat": 46.541891,
+    "lng": -87.393886,
+    "query": "114 W Spring St, Marquette, MI 49855, USA",
+    "updatedAt": "2026-12-29"
+  },
   "martfu|martfű termál spa, ifjúsági út 2, 5435 martfű (ungarn)": {
     "lat": 47.018615,
     "lng": 20.281393,
@@ -2118,21 +2592,39 @@
     "updatedAt": "2026-12-23"
   },
   "milwaukee|delaware house, 2499 s delaware ave, milwaukee, wi 53207, usa": {
-    "lat": 18.319988,
-    "lng": -64.957227,
-    "query": "WI 53207, USA (US)",
+    "lat": 42.998075,
+    "lng": -87.89168,
+    "query": "2499 S Delaware Ave, Milwaukee, WI 53207, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "minneapolisstpaul|triune masonic temple, 1898 iglehart ave, st. paul, mn 55104, usa": {
+    "lat": 44.949368,
+    "lng": -93.18058,
+    "query": "1898 Iglehart Ave, St. Paul, MN 55104, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "minneapolis|cinema ballroom, 1560 st clair ave, st. paul, mn 55105, usa": {
+    "lat": 44.934171,
+    "lng": -93.166853,
+    "query": "1560 St Clair Ave, St. Paul, MN 55105, USA",
     "updatedAt": "2026-12-29"
   },
   "minneapolis|triune masonic temple, 1898 iglehart ave, st. paul, mn 55104, usa": {
-    "lat": 12.129413,
-    "lng": -86.310774,
-    "query": "MN 55104, USA (US)",
+    "lat": 44.949368,
+    "lng": -93.18058,
+    "query": "1898 Iglehart Ave, St. Paul, MN 55104, USA",
     "updatedAt": "2026-12-29"
   },
   "mississauga|blueheel dance studio, 34 lakeshore road east, suite 205, mississauga, on": {
     "lat": 43.588473,
     "lng": -79.643658,
     "query": "Mississauga, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "missoula|lifelong learning center, 310 s curtis st, missoula, mt 59801, usa": {
+    "lat": 46.868879,
+    "lng": -114.031498,
+    "query": "310 S Curtis St, Missoula, MT 59801, USA",
     "updatedAt": "2026-12-29"
   },
   "moncton|mary cain dance, 80 lockhart ave, moncton, nb": {
@@ -2315,6 +2807,12 @@
     "query": "Marktstraße 26, 31535 Neustadt am Rübenberge",
     "updatedAt": "2026-12-14"
   },
+  "newbraunfels|swing junction, 134 rusch ln, new braunfels, tx 78130, usa": {
+    "lat": 29.65741,
+    "lng": -98.185354,
+    "query": "134 Rusch Ln, New Braunfels, TX 78130, USA",
+    "updatedAt": "2026-12-29"
+  },
   "newbrunswick|hyatt regency new brunswick, new brunswick, new jersey (usa)": {
     "lat": 40.496298,
     "lng": -74.441038,
@@ -2327,10 +2825,40 @@
     "query": "Newcastle, NSW (AU)",
     "updatedAt": "2026-12-29"
   },
+  "newjersey|dance at le pari, 34 south ave, fanwood, nj 07023, usa": {
+    "lat": 40.635732,
+    "lng": -74.391572,
+    "query": "34 South Ave, Fanwood, NJ 07023, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "newjersey|the dance loft (check jerseywesties.com), nj, usa": {
+    "lat": 40.813507,
+    "lng": -74.074344,
+    "query": "New Jersey, New Jersey, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "newjersey|the dance loft, new jersey, nj 07030, usa": {
+    "lat": 40.813507,
+    "lng": -74.074344,
+    "query": "New Jersey, New Jersey, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "newjersey|usa ballroom, 174 patterson ave #5, shrewsbury, nj 07702, usa": {
+    "lat": 40.329555,
+    "lng": -74.061528,
+    "query": "Shrewsbury, New Jersey, USA",
+    "updatedAt": "2026-12-29"
+  },
   "newmarket|rockingham ballroom, 22 ash swamp rd, newmarket, nh 03857, usa": {
     "lat": 43.027499,
     "lng": -70.893544,
     "query": "NH 03857, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "neworleans|fleur de dance studio, new orleans, la, usa": {
+    "lat": 29.957466,
+    "lng": -90.062949,
+    "query": "New Orleans, Louisiana, USA",
     "updatedAt": "2026-12-29"
   },
   "newton|boston marriott newton, newton, ma (usa)": {
@@ -2338,6 +2866,12 @@
     "lng": -71.25882,
     "query": "Boston Marriott Newton, Newton, MA, Newton (US)",
     "updatedAt": "2026-12-17"
+  },
+  "newyork|dance with me soho, 676 broadway, 4th floor, new york, ny 10012, usa": {
+    "lat": 40.712728,
+    "lng": -74.006015,
+    "query": "New York, New York, USA",
+    "updatedAt": "2026-12-29"
   },
   "newyork|danznik studios nyc, 240 w 37th st, 2nd floor, new york, ny 10018, usa": {
     "lat": 41.346532,
@@ -2356,6 +2890,12 @@
     "lng": 5.838247,
     "query": "De Kolk 16, 6541 AV Nijmegen, Nijmegen (NL)",
     "updatedAt": "2026-12-18"
+  },
+  "norwalk|norwalk, ct 06850, usa": {
+    "lat": 41.117597,
+    "lng": -73.407897,
+    "query": "Norwalk, Connecticut, USA",
+    "updatedAt": "2026-12-29"
   },
   "nottingham|cotgrave welfare social club, woodview, cotgrave, nottingham, ng12 3pj": {
     "lat": 52.953419,
@@ -2399,6 +2939,12 @@
     "query": "Warmonderweg 2, 2341 KV Oegstgeest, Oegstgeest (NL)",
     "updatedAt": "2026-12-18"
   },
+  "oklahomacity|oklahoma city swing dance club venue (check swingdanceokc.com), oklahoma city, ok, usa": {
+    "lat": 35.472989,
+    "lng": -97.517054,
+    "query": "Oklahoma City, Oklahoma, USA",
+    "updatedAt": "2026-12-29"
+  },
   "oldenburg|adtv-tanzschule ralf beyer, hansa-ring 48, 26133 oldenburg": {
     "lat": 53.119808,
     "lng": 8.214664,
@@ -2417,11 +2963,29 @@
     "query": "NE, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "omaha|omaha, ne (see westcoastomaha.org e-news), usa": {
+    "lat": 41.258746,
+    "lng": -95.938376,
+    "query": "Omaha, Nebraska, USA",
+    "updatedAt": "2026-12-29"
+  },
   "orebro|dansklubben rockrullarna (stora salen), vaktelvägen 2, haga centrum, 703 48 örebro": {
     "lat": 59.276643,
     "lng": 15.164822,
     "query": "Haga Centrum, 703 48 Örebro (SE)",
     "updatedAt": "2026-12-26"
+  },
+  "orlando|orlando wcs community venue (check otown swing schedule), orlando, fl, usa": {
+    "lat": 28.542122,
+    "lng": -81.379045,
+    "query": "Orlando, Florida, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "orlando|orlando, fl 32819, usa": {
+    "lat": 28.542122,
+    "lng": -81.379045,
+    "query": "Orlando, Florida, USA",
+    "updatedAt": "2026-12-29"
   },
   "orlando|rosen plaza, orlando, florida (usa)": {
     "lat": 28.42997,
@@ -2543,6 +3107,12 @@
     "query": "4 rue Léon Blum, 91120 Palaiseau (FR)",
     "updatedAt": "2026-12-25"
   },
+  "paloalto|cubberley community center, room h6, 4000 middlefield rd, palo alto, ca 94303, usa": {
+    "lat": 37.444329,
+    "lng": -122.159847,
+    "query": "Palo Alto, California, USA",
+    "updatedAt": "2026-12-29"
+  },
   "paris|studio shake that swing, 25 rue pétion, 75011 paris": {
     "lat": 48.859319,
     "lng": 2.380956,
@@ -2565,6 +3135,12 @@
     "lat": 30.470779,
     "lng": -84.360156,
     "query": "FL 32501, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "pensacola|pensacola, fl, usa": {
+    "lat": 30.421309,
+    "lng": -87.216915,
+    "query": "Pensacola, Florida, USA",
     "updatedAt": "2026-12-29"
   },
   "perth|dance amanda, 18/443 albany highway, victoria park, perth, wa": {
@@ -2597,11 +3173,23 @@
     "query": "New Peterhof hotel, Peterhof, St. Petersburg, Peterhof (RU)",
     "updatedAt": "2026-12-17"
   },
-  "phoenix|az grand resort and spa, phoenix, az (usa)": {
-    "lat": null,
-    "lng": null,
-    "query": "AZ Grand Resort and Spa, Phoenix, AZ, Phoenix (US)",
-    "updatedAt": "2026-12-17"
+  "philadelphia|concierge ballroom, 30 s 7th st, philadelphia, pa 19106, usa": {
+    "lat": 39.949956,
+    "lng": -75.152405,
+    "query": "30 S 7th St, Philadelphia, PA 19106, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "philadelphia|philadelphia center city ballroom (see swingadelphia event page), philadelphia, pa, usa": {
+    "lat": 39.952724,
+    "lng": -75.163526,
+    "query": "Philadelphia, Pennsylvania, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "philadelphia|university city, philadelphia, pa, usa": {
+    "lat": 39.952724,
+    "lng": -75.163526,
+    "query": "Philadelphia, Pennsylvania, USA",
+    "updatedAt": "2026-12-29"
   },
   "phoenixaz|hilton phoenix tapatio cliffs, phoenix, az, arizona (usa)": {
     "lat": null,
@@ -2609,16 +3197,46 @@
     "query": "Hilton Phoenix Tapatio Cliffs, Phoenix, AZ, Arizona, Phoenix, AZ (US)",
     "updatedAt": "2026-12-17"
   },
+  "phoenix|az grand resort and spa, phoenix, az (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "AZ Grand Resort and Spa, Phoenix, AZ, Phoenix (US)",
+    "updatedAt": "2026-12-17"
+  },
+  "phoenix|fatcat ballroom, 3131 e thunderbird rd, suite 33, phoenix, az 85032, usa": {
+    "lat": 33.448437,
+    "lng": -112.074141,
+    "query": "Phoenix, Arizona, USA",
+    "updatedAt": "2026-12-29"
+  },
   "pittsburgh|doubletree by hilton hotel pittsburgh - green tree, pittsburgh, pennsylvania (usa)": {
     "lat": 40.418726,
     "lng": -80.058698,
     "query": "DoubleTree by Hilton Hotel Pittsburgh - Green Tree, Pittsburgh, Pennsylvania, Pittsburgh (US)",
     "updatedAt": "2026-12-17"
   },
+  "pittsburgh|pittsburgh, pa 15222, usa": {
+    "lat": 40.440697,
+    "lng": -80.002567,
+    "query": "Pittsburgh, Pennsylvania, USA",
+    "updatedAt": "2026-12-29"
+  },
   "pittsburgh|the eighty two collective, 82 center ave, emsworth, pittsburgh, pa 15202, usa": {
-    "lat": 18.341458,
-    "lng": -64.933517,
-    "query": "PA 15202, USA (US)",
+    "lat": 40.440697,
+    "lng": -80.002567,
+    "query": "Pittsburgh, Pennsylvania, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "portlandme|the gold room, 512 warren ave, portland, me 04103, usa": {
+    "lat": 43.687141,
+    "lng": -70.315245,
+    "query": "512 Warren Ave, Portland, ME 04103, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "portland|dance with joy studios, 8051 se 16th ave, portland, or 97202, usa": {
+    "lat": 45.46487,
+    "lng": -122.649332,
+    "query": "8051 SE 16th Ave, Portland, OR 97202, USA",
     "updatedAt": "2026-12-29"
   },
   "portland|embassy suites by hilton portland airport, portland, or (usa)": {
@@ -2627,10 +3245,22 @@
     "query": "Embassy Suites by Hilton Portland Airport, Portland, OR, Portland (US)",
     "updatedAt": "2026-12-17"
   },
-  "portlandme|the gold room, 512 warren ave, portland, me 04103, usa": {
-    "lat": 18.33937,
-    "lng": -64.890393,
-    "query": "ME 04103, USA (US)",
+  "portland|norse hall, 111 ne 11th ave, portland, or 97232, usa": {
+    "lat": 45.523857,
+    "lng": -122.654962,
+    "query": "111 NE 11th Ave, Portland, OR 97232, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "portland|shawn gardner dancing, 8900 sw commercial st, tigard, or 97223, usa": {
+    "lat": 45.429808,
+    "lng": -122.768733,
+    "query": "8900 SW Commercial St, Tigard, OR 97223, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "portland|vitalidad movement arts center (vmac), 116 se yamhill st, portland, or 97214, usa": {
+    "lat": 45.515559,
+    "lng": -122.664493,
+    "query": "116 SE Yamhill St, Portland, OR 97214, USA",
     "updatedAt": "2026-12-29"
   },
   "posen|chicago dance studio, ul. unii lubelskiej 3 (bud. 3), 61-249 poznań": {
@@ -2669,6 +3299,18 @@
     "query": "Štorchova 1555, 180 00 Praha 8, Prag (CZ)",
     "updatedAt": "2026-12-18"
   },
+  "providence|providence, ri 02903, usa": {
+    "lat": 41.823989,
+    "lng": -71.412834,
+    "query": "Providence, Rhode Island, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "provincetown|provincetown, ma 02657, usa": {
+    "lat": 42.052561,
+    "lng": -70.185864,
+    "query": "Provincetown, Massachusetts, USA",
+    "updatedAt": "2026-12-29"
+  },
   "quebeccity|école de danse port-o-swing basse-ville, 766 rue kirouac, québec, qc g1n 2j4": {
     "lat": 46.805077,
     "lng": -71.240753,
@@ -2687,10 +3329,22 @@
     "query": "20 Robins Road, Queenstown (NZ)",
     "updatedAt": "2026-12-29"
   },
+  "raleigh|carolina dance club venue (raleigh-durham triangle), durham, nc, usa": {
+    "lat": 35.996653,
+    "lng": -78.901805,
+    "query": "Durham, North Carolina, USA",
+    "updatedAt": "2026-12-29"
+  },
   "raleigh|carolina dance club, raleigh, nc, usa": {
     "lat": 36.436465,
     "lng": -78.960273,
     "query": "NC, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "raleigh|chavis community center, 505 martin luther king jr blvd, raleigh, nc 27601, usa": {
+    "lat": 35.769645,
+    "lng": -78.629832,
+    "query": "505 Martin Luther King Jr Blvd, Raleigh, NC 27601, USA",
     "updatedAt": "2026-12-29"
   },
   "raleigh|hilton raleigh north hills, raleigh, north carolina (usa)": {
@@ -2759,6 +3413,30 @@
     "query": "Reykjavík (IS)",
     "updatedAt": "2026-12-29"
   },
+  "richmond|the dance space, 6004 w broad st, richmond, va 23230, usa": {
+    "lat": 37.581816,
+    "lng": -77.493608,
+    "query": "6004 W Broad St, Richmond, VA 23230, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "richmond|the dance space, 6004-a west broad st, richmond, va 23230, usa": {
+    "lat": 37.581816,
+    "lng": -77.493608,
+    "query": "6004-A West Broad St, Richmond, VA 23230, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "ridgefieldpark|1 teaneck rd, ridgefield park, nj 07660, usa": {
+    "lat": 40.856386,
+    "lng": -74.024919,
+    "query": "Ridgefield Park, New Jersey, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "rochester|rochester / finger lakes dance venues (see fingerlakeswcs.com), rochester, ny, usa": {
+    "lat": 43.157285,
+    "lng": -77.615214,
+    "query": "Rochester, New York, USA",
+    "updatedAt": "2026-12-29"
+  },
   "romulus|sheraton detroit metro airport hotel, romulus, michigan (usa)": {
     "lat": 42.246445,
     "lng": -83.349012,
@@ -2789,16 +3467,34 @@
     "query": "Werkstrasse 2d, 8630 Rüti (CH)",
     "updatedAt": "2026-12-23"
   },
+  "sacramento|2001 point west way, sacramento, ca 95815, usa": {
+    "lat": 38.581061,
+    "lng": -121.493895,
+    "query": "Sacramento, California, USA",
+    "updatedAt": "2026-12-29"
+  },
   "sacramento|doubletree by hilton, sacramento, ca (usa)": {
     "lat": 38.600881,
     "lng": -121.432933,
     "query": "Doubletree By Hilton, Sacramento, CA, Sacramento (US)",
     "updatedAt": "2026-12-17"
   },
+  "sacramento|spotlight ballroom, 2534 industrial blvd, suite 150, west sacramento, ca 95691, usa": {
+    "lat": 38.580461,
+    "lng": -121.530234,
+    "query": "West Sacramento, California, USA",
+    "updatedAt": "2026-12-29"
+  },
   "sacramento|the ballroom of sacramento, 9500 micron ave, suite 120, sacramento, ca 95827, usa": {
     "lat": 34.194371,
     "lng": -118.465913,
     "query": "CA 95827, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "sacramento|the press club, 1119 21st st, sacramento, ca 95811, usa": {
+    "lat": 38.5619,
+    "lng": -121.484829,
+    "query": "1119 21st St, Sacramento, CA 95811, USA",
     "updatedAt": "2026-12-29"
   },
   "saltlakecity|df dance studio, 2978 s state st, salt lake city, ut 84115, usa": {
@@ -2837,6 +3533,12 @@
     "query": "The Westin San Antonio North, San Antonio, Texas, San Antonio (US)",
     "updatedAt": "2026-12-17"
   },
+  "sandiego|dance headquarters, 5035 shawline st, san diego, ca 92111, usa": {
+    "lat": 32.833377,
+    "lng": -117.16373,
+    "query": "5035 Shawline St, San Diego, CA 92111, USA",
+    "updatedAt": "2026-12-29"
+  },
   "sandiego|mccann dance, 1906 oceanside blvd, suite t, oceanside, ca 92054, usa": {
     "lat": 33.127822,
     "lng": -117.311411,
@@ -2855,10 +3557,64 @@
     "query": "Wyndham San Diego Bayside, San Diego, CA, San Diego (US)",
     "updatedAt": "2026-12-17"
   },
+  "sanfrancisco|golden city dance collective, 1339 mission st, san francisco, ca 94103, usa": {
+    "lat": 37.775622,
+    "lng": -122.415088,
+    "query": "1339 Mission St, San Francisco, CA 94103, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "sanfrancisco|monte cristo club, 136 missouri st, san francisco, ca 94107, usa": {
+    "lat": 37.764626,
+    "lng": -122.397031,
+    "query": "136 Missouri St, San Francisco, CA 94107, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "sanfrancisco|russian center of san francisco, 2450 sutter st, san francisco, ca 94115, usa": {
+    "lat": 37.785481,
+    "lng": -122.440951,
+    "query": "2450 Sutter St, San Francisco, CA 94115, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "sanfrancisco|sundance saloon, 550 barneveld ave, san francisco, ca 94124, usa": {
+    "lat": 37.739981,
+    "lng": -122.404471,
+    "query": "550 Barneveld Ave, San Francisco, CA 94124, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "sanfrancisco|the polish club of san francisco, 3040 22nd st, san francisco, ca 94110, usa": {
+    "lat": 37.755831,
+    "lng": -122.41528,
+    "query": "3040 22nd St, San Francisco, CA 94110, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "sanjose|dance boulevard, 1824 hillsdale ave, san jose, ca 95124, usa": {
+    "lat": 37.262142,
+    "lng": -121.917874,
+    "query": "1824 Hillsdale Ave, San Jose, CA 95124, USA",
+    "updatedAt": "2026-12-29"
+  },
   "sanjose|the starlite ballroom, 5178 moorpark ave #60, san jose, ca 95129, usa": {
     "lat": 34.194371,
     "lng": -118.465913,
     "query": "CA 95129, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "sanmateo|piasc, 100 north b st, san mateo, ca 94401, usa": {
+    "lat": 37.568507,
+    "lng": -122.325319,
+    "query": "100 North B St, San Mateo, CA 94401, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "santacruz|santa cruz municipal wharf, santa cruz, ca 95060, usa": {
+    "lat": 37.050096,
+    "lng": -121.99059,
+    "query": "Santa Cruz, California, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "santacruz|the 418 project, 155 river st s, santa cruz, ca 95060, usa": {
+    "lat": 36.975604,
+    "lng": -122.024002,
+    "query": "155 River St S, Santa Cruz, CA 95060, USA",
     "updatedAt": "2026-12-29"
   },
   "sanxenxo|sanxenxo (galicien, spanien)": {
@@ -2866,6 +3622,12 @@
     "lng": -8.835337,
     "query": "Sanxenxo",
     "updatedAt": "2026-12-14"
+  },
+  "sarasota|sara dance center, 2821 cattlemen rd, sarasota, fl 34232, usa": {
+    "lat": 27.307731,
+    "lng": -82.451419,
+    "query": "2821 Cattlemen Rd, Sarasota, FL 34232, USA",
+    "updatedAt": "2026-12-29"
   },
   "saskatoon|legion hall, 606 spadina crescent west, saskatoon, sk": {
     "lat": 52.122894,
@@ -2904,15 +3666,39 @@
     "updatedAt": "2026-12-17"
   },
   "seattle|alki masonic center, 4736 40th ave sw, seattle, wa 98116, usa": {
-    "lat": -3.371401,
-    "lng": 36.85822,
-    "query": "WA 98116, USA (US)",
+    "lat": 47.560004,
+    "lng": -122.382468,
+    "query": "4736 40th Ave SW, Seattle, WA 98116, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "seattle|baila district, 2920 ne blakeley st, suite f, seattle, wa 98105, usa": {
+    "lat": 47.603832,
+    "lng": -122.330062,
+    "query": "Seattle, Washington, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "seattle|century ballroom, 915 e pine st, 2nd floor, seattle, wa 98122, usa": {
+    "lat": 47.603832,
+    "lng": -122.330062,
+    "query": "Seattle, Washington, USA",
     "updatedAt": "2026-12-29"
   },
   "seattle|seattle swing dance club (see calendar for hall), seattle, wa, usa": {
     "lat": 38.900745,
     "lng": -77.044019,
     "query": "WA, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "seattle|seattle, wa 98101, usa": {
+    "lat": 47.603832,
+    "lng": -122.330062,
+    "query": "Seattle, Washington, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "seattle|sunset hill community hall, 3003 nw 66th st, seattle, wa 98117, usa": {
+    "lat": 47.67637,
+    "lng": -122.396065,
+    "query": "3003 NW 66th St, Seattle, WA 98117, USA",
     "updatedAt": "2026-12-29"
   },
   "sherbrooke|188 rue wellington nord, sherbrooke, qc": {
@@ -2969,11 +3755,23 @@
     "query": "Sofia (BG)",
     "updatedAt": "2026-12-29"
   },
+  "somersworth|sole city dance, 187 nh-108, somersworth, nh 03878, usa": {
+    "lat": 43.235347,
+    "lng": -70.89786,
+    "query": "187 NH-108, Somersworth, NH 03878, USA",
+    "updatedAt": "2026-12-29"
+  },
   "sopaulo|casa de portugal, são paulo (brasilien)": {
     "lat": -23.55807,
     "lng": -46.637098,
     "query": "Casa de Portugal, São Paulo, São Paulo (BR)",
     "updatedAt": "2026-12-17"
+  },
+  "southlaketahoe|forever dance lake tahoe, 1831 lake tahoe blvd, south lake tahoe, ca 96150, usa": {
+    "lat": 38.909908,
+    "lng": -120.010801,
+    "query": "1831 Lake Tahoe Blvd, South Lake Tahoe, CA 96150, USA",
+    "updatedAt": "2026-12-29"
   },
   "speyer|tanzschule dance dreams – die tanzeria, daimlerstraße 8, 67346 speyer": {
     "lat": 49.340124,
@@ -2986,6 +3784,18 @@
     "lng": 7.169376,
     "query": "Zum Nassenwald 1, 66583 Spiesen-Elversberg",
     "updatedAt": "2026-12-16"
+  },
+  "spokane|follow my lead dance studio, 221 e railroad ave, post falls, id 83854, usa": {
+    "lat": 47.710038,
+    "lng": -116.946125,
+    "query": "221 E Railroad Ave, Post Falls, ID 83854, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "spokane|wellspring studio, 220 e wellesley ave, suite 102, spokane, wa 99207, usa": {
+    "lat": 47.657193,
+    "lng": -117.42351,
+    "query": "Spokane, Washington, USA",
+    "updatedAt": "2026-12-29"
   },
   "spring|marriott at springwoods village, spring, texas (usa)": {
     "lat": null,
@@ -3028,6 +3838,12 @@
     "lng": -90.191121,
     "query": "Hilton St. Louis at the Ballpark, St. Louis, MO, St. Louis (US)",
     "updatedAt": "2026-12-17"
+  },
+  "stlouis|just dancing studio, 236 old meramec station rd, manchester, mo 63021, usa": {
+    "lat": 38.590457,
+    "lng": -90.511247,
+    "query": "236 Old Meramec Station Rd, Manchester, MO 63021, USA",
+    "updatedAt": "2026-12-29"
   },
   "stlouis|renaissance hotel, st. louis, mo (usa)": {
     "lat": 38.731863,
@@ -3083,6 +3899,12 @@
     "query": "15 Warrane Road, Willoughby East, NSW (AU)",
     "updatedAt": "2026-12-29"
   },
+  "syracuse|swing dance alley, 6361 thompson rd, 2nd floor, syracuse, ny 13206, usa": {
+    "lat": 43.048122,
+    "lng": -76.147424,
+    "query": "Syracuse, New York, USA",
+    "updatedAt": "2026-12-29"
+  },
   "szczecin|szkoła tańca kimama (sala akwarium, ch nowy turzyn, 1. og), al. bohaterów warszawy 40, 70-342 szczecin": {
     "lat": 53.427446,
     "lng": 14.530323,
@@ -3094,6 +3916,12 @@
     "lng": 14.530323,
     "query": "al. Bohaterów Warszawy 40, 70-342 Szczecin (PL)",
     "updatedAt": "2026-12-26"
+  },
+  "tacoma|studio 6 ballroom, 2608 6th ave, tacoma, wa 98406, usa": {
+    "lat": 47.255318,
+    "lng": -122.470612,
+    "query": "2608 6th Ave, Tacoma, WA 98406, USA",
+    "updatedAt": "2026-12-29"
   },
   "taipei|skyco nanjing fuxing (9f), no. 287, sec. 3, nanjing e. rd., songshan dist., taipei": {
     "lat": 25.049885,
@@ -3113,11 +3941,29 @@
     "query": "Tallinn (EE)",
     "updatedAt": "2026-12-24"
   },
+  "tampa|district dance academy, 11141 us hwy 19 n, suite 206, clearwater, fl 33764, usa": {
+    "lat": 27.965853,
+    "lng": -82.800103,
+    "query": "Clearwater, Florida, USA",
+    "updatedAt": "2026-12-29"
+  },
   "tampa|hotel alba, tampa, fl (usa)": {
     "lat": 27.945764,
     "lng": -82.532736,
     "query": "Hotel Alba, Tampa, FL, Tampa (US)",
     "updatedAt": "2026-12-17"
+  },
+  "tampa|swing time dance studio (st. petersburg / tampa bay), st. petersburg, fl, usa": {
+    "lat": 27.771226,
+    "lng": -82.634026,
+    "query": "St. Petersburg, Florida, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "tampa|the dance factory, 203 westshore plaza, tampa, fl 33609, usa": {
+    "lat": 27.94951,
+    "lng": -82.457707,
+    "query": "Tampa, Florida, USA",
+    "updatedAt": "2026-12-29"
   },
   "tauranga|tauranga, bay of plenty, new zealand": {
     "lat": -37.670187,
@@ -3130,6 +3976,12 @@
     "lng": 2.225904,
     "query": "Place Charles de Gaulle, 95150 Taverny (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "thousandoaks|1321 e thousand oaks blvd #108, thousand oaks, ca 91362, usa": {
+    "lat": 34.170561,
+    "lng": -118.837594,
+    "query": "Thousand Oaks, California, USA",
+    "updatedAt": "2026-12-29"
   },
   "tigard|embassy suites by hilton portland, tigard, or (usa)": {
     "lat": null,
@@ -3214,6 +4066,18 @@
     "lng": 10.380584,
     "query": "Østre Rosten 4C, Trondheim",
     "updatedAt": "2026-12-18"
+  },
+  "tucson|dream dance, 405 e wetmore rd #125, tucson, az 85705, usa": {
+    "lat": 32.222876,
+    "lng": -110.974847,
+    "query": "Tucson, Arizona, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "tucson|invictus dancesport, 1980 w river rd, suite 140, tucson, az 85704, usa": {
+    "lat": 32.222876,
+    "lng": -110.974847,
+    "query": "Tucson, Arizona, USA",
+    "updatedAt": "2026-12-29"
   },
   "tuebingen|adtv tanzschule olaf s., europaplatz 5, 72072 tübingen": {
     "lat": 48.516259,
@@ -3323,6 +4187,12 @@
     "query": "Prins Willem Alexander Sportpark 5, 5461 XL Veghel, Veghel (NL)",
     "updatedAt": "2026-12-18"
   },
+  "ventura|poinsettia swing dance club venue (check meetup), ventura, ca, usa": {
+    "lat": 34.445825,
+    "lng": -119.077936,
+    "query": "Ventura, California, USA",
+    "updatedAt": "2026-12-29"
+  },
   "versailles|salle tassencourt, 7 bis rue pierre lescot, 78000 versailles": {
     "lat": 48.811351,
     "lng": 2.143069,
@@ -3359,6 +4229,12 @@
     "query": "Max-Eyth-Straße 12, 71332 Waiblingen (DE)",
     "updatedAt": "2026-12-23"
   },
+  "warren|fred astaire dance studios, warren, nj 07059, usa": {
+    "lat": 40.860222,
+    "lng": -74.972049,
+    "query": "Warren, New Jersey, USA",
+    "updatedAt": "2026-12-29"
+  },
   "warsaw|the westin warsaw hotel (warschau, polen)": {
     "lat": 52.235276,
     "lng": 20.996573,
@@ -3370,6 +4246,18 @@
     "lng": null,
     "query": "ul. Nowowiejska 37B, 02 Warszawa, Warschau",
     "updatedAt": "2026-12-18"
+  },
+  "warwick|the dancing feeling, 2429 post rd, warwick, ri 02886, usa": {
+    "lat": 41.716981,
+    "lng": -71.445538,
+    "query": "2429 Post Rd, Warwick, RI 02886, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "washingtondc|414 n fillmore st, arlington, va 22201, usa": {
+    "lat": 38.876933,
+    "lng": -77.089309,
+    "query": "Arlington, Virginia, USA",
+    "updatedAt": "2026-12-29"
   },
   "washingtondc|hollywood ballroom dance center, 2126 industrial pkwy, silver spring, md 20904, usa": {
     "lat": 38.999762,
@@ -3401,6 +4289,24 @@
     "query": "Swingvasion, Wellington, Wellington (NZ)",
     "updatedAt": "2026-12-17"
   },
+  "westchester|danznik studios westchester, hawthorne, ny, usa": {
+    "lat": 41.104399,
+    "lng": -73.797591,
+    "query": "Hawthorne, New York, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "westpalmbeach|dance all night studio, 2250 palm beach lakes blvd #112, west palm beach, fl 33409, usa": {
+    "lat": 26.715364,
+    "lng": -80.053294,
+    "query": "West Palm Beach, Florida, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "wichita|a step ahead dance studio, 1085 s washington st, wichita, ks 67211, usa": {
+    "lat": 37.673541,
+    "lng": -97.326441,
+    "query": "1085 S Washington St, Wichita, KS 67211, USA",
+    "updatedAt": "2026-12-29"
+  },
   "wien|tanzbogen in der fabrik, spengergasse 37, 1050 wien": {
     "lat": 48.186761,
     "lng": 16.355209,
@@ -3418,6 +4324,12 @@
     "lng": -75.546765,
     "query": "DoubleTree by Hilton Hotel Wilmington, Wilmington, Delaware, Wilmington (US)",
     "updatedAt": "2026-12-17"
+  },
+  "wilmington|wilmington westies, wilmington, de 19801, usa": {
+    "lat": 39.738331,
+    "lng": -75.552747,
+    "query": "Wilmington, Delaware, USA",
+    "updatedAt": "2026-12-29"
   },
   "windsorlocks|ramada inn windsor locks, ct, windsor locks, connecticut (usa)": {
     "lat": null,
@@ -3479,11 +4391,23 @@
     "query": "ADTV Tanzschule Wehke, Wolfsburg",
     "updatedAt": "2026-12-14"
   },
+  "worcester|first baptist church, gordon hall, 111 park ave, worcester, ma 01609, usa": {
+    "lat": 42.262562,
+    "lng": -71.801888,
+    "query": "Worcester, Massachusetts, USA",
+    "updatedAt": "2026-12-29"
+  },
   "worms|adtv tanzschule schmitt-seehaus, steinstraße 4, 67547 worms": {
     "lat": 49.63524,
     "lng": 8.360045,
     "query": "Steinstraße 4, 67547 Worms (DE)",
     "updatedAt": "2026-12-23"
+  },
+  "worthington|the crystal ballroom dance center, 402 e wilson bridge rd, ste a, worthington, oh 43085, usa": {
+    "lat": 40.093094,
+    "lng": -83.017959,
+    "query": "Worthington, Ohio, USA",
+    "updatedAt": "2026-12-29"
   },
   "wuerzburg|kleks-haus, matterstockstr. 32, 97080 würzburg": {
     "lat": 49.802369,

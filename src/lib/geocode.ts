@@ -119,10 +119,19 @@ export function buildNominatimQueries(ev: GeocodeEventInput): string[] {
       if (withoutFirst.length >= 5) {
         add(`${withoutFirst}${cc && !new RegExp(`\\b${cc}\\b`, 'i').test(withoutFirst) ? ccSuffix : ''}`);
       }
-      // Falls nur "Studio Name, Stadt" oder 3+ Teile: letzte 2 Teile mit Land
+      // Falls 3+ Teile: bei Länder-Suffix (z. B. "..., Tacoma, WA 98406, USA") die letzten 3 Teile behalten,
+      // damit niemals nur "WA 98406, USA" ohne Stadtname abgefragt wird.
       if (parts.length >= 3) {
-        const tail = parts.slice(-2).join(', ');
-        add(`${tail}${cc && !new RegExp(`\\b${cc}\\b`, 'i').test(tail) ? ccSuffix : ''}`);
+        const lastPart = parts[parts.length - 1];
+        const endsWithCountry = /^(usa|united states|us|canada|ca|australia|au|new zealand|nz|uk|united kingdom|gb|germany|deutschland|france|poland|austria|switzerland|netherlands|iceland)$/i.test(
+          lastPart,
+        );
+        const tailParts = endsWithCountry && parts.length >= 4 ? parts.slice(-3) : parts.slice(-2);
+        const tail = tailParts.join(', ');
+        const tailHasCity = !cityLabel || tail.toLowerCase().includes(cityLabel.toLowerCase());
+        if (tailHasCity) {
+          add(`${tail}${cc && !new RegExp(`\\b${cc}\\b`, 'i').test(tail) ? ccSuffix : ''}`);
+        }
       }
     }
   }

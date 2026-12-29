@@ -242,7 +242,7 @@ async function updateEventViaAdminApi(baseUrl, token, runId, existingEvent, patc
 
 let lastNominatimAt = 0;
 
-async function queryNominatim(query, delayMs) {
+async function queryNominatim(query, delayMs, countryCode = '') {
   const now = Date.now();
   const wait = lastNominatimAt + delayMs - now;
   if (lastNominatimAt > 0 && wait > 0) {
@@ -250,7 +250,9 @@ async function queryNominatim(query, delayMs) {
   }
   lastNominatimAt = Date.now();
 
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(
+  const cc = String(countryCode || '').trim().toLowerCase();
+  const ccParam = /^[a-z]{2}$/.test(cc) ? `&countrycodes=${encodeURIComponent(cc)}` : '';
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1${ccParam}&q=${encodeURIComponent(
     query,
   )}`;
   const res = await fetch(url, {
@@ -385,7 +387,7 @@ async function main() {
         nominatimCalls += 1;
         nominatimSinceSave += 1;
         try {
-          const hit = await queryNominatim(query, args.delayMs);
+          const hit = await queryNominatim(query, args.delayMs, ev.countryCode);
           if (hit) {
             found = hit;
             break;

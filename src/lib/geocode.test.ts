@@ -61,4 +61,15 @@ describe('geocode helpers', () => {
     expect(hannover?.distanceKm).toBe(0);
     expect(computeHannoverDistanceKm(43.6047, 1.4442)).toBeGreaterThan(1100);
   });
+
+  it('never drops the city name on 5-part US addresses ending in USA', () => {
+    const queries = buildNominatimQueries({
+      region: 'tacoma',
+      regionLabel: 'Tacoma',
+      countryCode: 'US',
+      ort: 'Studio 6 Ballroom, 2608 6th Ave, Tacoma, WA 98406, USA',
+    });
+    expect(queries.some((q) => /^WA\b/i.test(q))).toBe(false);
+    expect(queries.every((q) => q.toLowerCase().includes('tacoma'))).toBe(true);
+  });
 });

@@ -1,0 +1,47 @@
+# Auftrag: Wöchentlicher Social-Radar Kanada – CA (Pilot, rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=party&country=CA` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
+* **`0` → Cluster `CA-Toronto-GTA`:** Toronto, Etobicoke, Ancaster/Hamilton, Kitchener-Waterloo.
+* **`1` → Cluster `CA-Ottawa-London`:** Ottawa, London (Ontario) *(Achtung: `westcoastswinglondon.ca` = **London, Ontario/CA**, niemals `GB`!)*.
+* **`2` → Cluster `CA-Quebec`:** Montreal, Québec City.
+* **`3` → Cluster `CA-Alberta`:** Calgary, Edmonton *(Achtung: WCS Edmonton ist ab Jan 2027 von Bonnie Doon Hall nach **Aldergrove Hall** umgezogen!)*.
+* **`4` → Cluster `CA-BC-Atlantic`:** Vancouver/Lower Mainland, Nanaimo, Victoria (`BC`), Halifax (`NS`), Winnipeg (`MB`).
+
+## Abgrenzung (wichtig!)
+* **Nur offene WCS-Socials/Partys (`kategorie = party`) sowie substanzielle Non-Pro-Workshops (`workshop`) in Kanada (`CA`).**
+* Keine wöchentlichen Kurse (`update_courses_ca.txt`) und keine WSDC-/Pro-Festivals (`update_wsdc_global.txt`, `update_pro_na.txt`) anlegen.
+* **Sprachregel (`v5.0.0`):** Alle neuen Socials in Kanada auf **Englisch (`source_lang = "en"`)** erfassen.
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Toronto & GTA (`CA-Toronto-GTA`):**
+  * `https://towestcoast.com/events/` & `https://towestcoast.com/classes/`
+  * `https://shelleydance.com/west-coast-swing-toronto/`, `https://www.swingbanditsdance.ca/`, `https://www.joyofdance.ca/adult-classes/events-and-workshops/`
+* **Ottawa & London ON (`CA-Ottawa-London`):**
+  * Ottawa: `https://rideauswingcollective.ca/`, `https://westieunderground.ca/`
+  * London (ON): `https://westcoastswinglondon.ca/monthly-social`
+* **Québec (`CA-Quebec`):**
+  * Montreal: `https://en.westiemontreal.com/inscription-aux-soir%C3%A9es` (Tuesday Westie Night, Westie Swing Evening, Soirée Évo)
+  * Québec City: `https://wcsquebec.ca/`
+* **Alberta (`CA-Alberta`):**
+  * Calgary: `https://www.wcscalgary.com/calendar`
+  * Edmonton: `https://westcoastswingedmonton.com/` (Aldergrove Community League, 8535 182 St NW)
+* **BC & Atlantic (`CA-BC-Atlantic`):**
+  * Halifax (`NS`): `https://halifaxwcs.ca/socialevents/` (King's College Dance Studio, 14-tägig freitags)
+  * Vancouver / BC: `https://bcswingdance.ca/`, `https://wcsnanaimo.com/`
+
+## Pflichtfelder bei jeder Social-Zeile
+* `kategorie = "party"`, `countryCode = "CA"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `ca-social-<stadt>-<kurzname>` (bei Einzelterminen `-<jjjjmmtt>`; bei London immer `londonon`!).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel/Provinz.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Mitgliedschaft, Schuhe/Etikette).
+* `wiederholung`: bei regelmäßigen Socials immer setzen (z. B. `Dienstags`, `Mittwochs`, `Freitags`, `Freitags (14-tägig)`, `Jeden 1. Samstag im Monat`).
+* `lat`/`lng` über Nominatim (max. 1 Request/s) — **immer Provinz/Kanada mitgeben**. `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = socials_ca`** (im Summary den bearbeiteten Cluster nennen).
+* Bei wiederverwendbaren Erkenntnissen (neue Städte, Venue-Umzüge, Bot-Checks): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

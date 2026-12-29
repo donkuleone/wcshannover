@@ -58,6 +58,8 @@ export const SOCIAL_MONITORED_COUNTRIES: ReadonlySet<string> = new Set([
   'PL', 'CZ', 'HU', 'SK', 'EE', 'LV', 'LT',
   // EU-Sued (prompts/update_socials_eu_sued.txt)
   'IT', 'SI', 'HR', 'RO', 'BG', 'GR',
+  // Kanada-Pilot (prompts/update_socials_ca.txt)
+  'CA',
 ]);
 
 export function getCountryMonitoringScope(isoCode: string): CountryMonitoringScope {

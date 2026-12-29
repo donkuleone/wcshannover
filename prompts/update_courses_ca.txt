@@ -1,0 +1,49 @@
+# Auftrag: Wöchentlicher Kurs-Radar Kanada – CA (Pilot, rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=CA` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
+* **`0` → Cluster `CA-Toronto-GTA`:** Toronto, North York, Etobicoke *(sowie Prüfung auf Ancaster/Hamilton/Kitchener-Waterloo)*.
+* **`1` → Cluster `CA-Ottawa-London`:** Ottawa, London (Ontario) *(Achtung: `westcoastswinglondon.ca` = **London, Ontario/CA**, niemals `GB`!)*.
+* **`2` → Cluster `CA-Quebec`:** Montreal, Québec City *(sowie Gatineau/Sherbrooke bei Treffern)*.
+* **`3` → Cluster `CA-Alberta`:** Calgary, Edmonton.
+* **`4` → Cluster `CA-BC-Atlantic`:** Vancouver/Lower Mainland, Nanaimo, Victoria (`BC`), Halifax (`NS`) *(sowie Winnipeg `MB` bei Treffern)*.
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in Kanada (`CA`).**
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_ca.txt`, `prompts/update_wsdc_global.txt` und `prompts/update_pro_na.txt`.
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in Kanada auf **Englisch (`source_lang = "en"`)** erfassen (in `QC` bei zweisprachigem Unterricht `courseLanguage = "fr,en"` setzen).
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Toronto & GTA (`CA-Toronto-GTA`):**
+  * Zentrale Übersicht: `https://towestcoast.com/classes/` (TSDS, Toronto Dance Spot, Prosserman JCC, Joy of Dance, Shelley Dance, The West-Way Club, Swing Expansion).
+  * Direktquellen: `https://torontoswingdancesociety.ca/`, `https://torontowestcoastswing.com/`, `https://www.swingbanditsdance.ca/`, `https://shelleydance.com/west-coast-swing-toronto/`, `https://thewestwayclub.ca/`.
+* **Ottawa & London ON (`CA-Ottawa-London`):**
+  * Ottawa: Rideau Swing Collective `https://rideauswingcollective.ca/collections/classes`, Westie Underground `https://westieunderground.ca/`.
+  * London (ON): West Coast Swing London `https://westcoastswinglondon.ca/group-classes`.
+* **Québec (`CA-Quebec`):**
+  * Montreal: Evolution Swing `https://www.evolutionswing.ca/en`, Westie Montreal `https://en.westiemontreal.com/initiations`.
+  * Québec City: `https://wcsquebec.ca/`.
+* **Alberta (`CA-Alberta`):**
+  * Calgary: WCS Calgary `https://www.wcscalgary.com/classes`, The Calgary Dance Club `https://thecalgarydanceclub.ca/2026-2027/`.
+  * Edmonton: West Coast Swing Addicts `https://westcoastswingedmonton.com/`.
+* **BC & Atlantic (`CA-BC-Atlantic`):**
+  * Vancouver / Lower Mainland: `https://michaelandamywcs.com/` *(403 für einfache Bots → bei Bedarf Live-Browser nutzen!)*, `https://www.swingliteracy.com/swingsoul/`, `https://bcswingdance.ca/`.
+  * Nanaimo & Victoria: `https://wcsnanaimo.com/`, `https://vbds.org/dances/west-coast-swing/`.
+  * Halifax (`NS`): `https://halifaxwcs.ca/classes/`.
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "CA"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `ca-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen; bei London immer `londonon`!).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel/Provinz (z. B. `Toronto`, `Montreal`, `London`, `Calgary`, `Halifax`, `Nanaimo`).
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Start-/Enddaten, Praxis-/Social-Anschluss, Vereinsmitgliedschaft).
+* `wiederholung`: bei laufenden oder mehrwöchigen Serienkursen immer setzen (`Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`). Bei einmaligen Schnupperterminen leer lassen.
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage` (`en` bzw. `fr,en` in Québec), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* `lat`/`lng` über Nominatim (max. 1 Request/s) — **immer Provinz/Kanada mitgeben** (`London, Ontario, Canada` ≠ `London, UK`!). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_ca`** (im Summary den bearbeiteten Cluster nennen).
+* Bei wiederverwendbaren Erkenntnissen (neue Vancouver-Termine, Bot-Checks, neue Städte): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

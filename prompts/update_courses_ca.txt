@@ -23,16 +23,16 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
   * Ottawa: Rideau Swing Collective `https://rideauswingcollective.ca/collections/classes`, Westie Underground `https://westieunderground.ca/`.
   * London (ON): West Coast Swing London `https://westcoastswinglondon.ca/group-classes`.
 * **Québec (`CA-Quebec`):**
-  * Montreal: Evolution Swing `https://www.evolutionswing.ca/en`, Westie Montreal `https://en.westiemontreal.com/initiations`, Longueuil (Rive-Sud): Résonance Danse `https://resonancedanse.com/` *(SPA → bei Bedarf Live-Browser nutzen)*.
+  * Montreal: Evolution Swing `https://www.evolutionswing.ca/en`, Westie Montreal `https://en.westiemontreal.com/initiations`, Beauharnois / Salaberry-de-Valleyfield (Rive-Sud): Résonance Danse `https://resonancedanse.com/` *(SPA — Stand 29.12.2026 nur alte 2025-Session gelistet, auf 2027 prüfen)*.
   * Québec City: `https://wcsquebec.ca/`, École de danse Port-O-Swing `https://www.portoswing.com/venez-apprendre`.
-  * Sherbrooke: Swing Sherbrooke `https://swingsherbrooke.com/index.php/inscriptions/` *(evtl. leere HTML-Antwort für einfache Bots → bei Bedarf Live-Browser nutzen)*.
+  * Sherbrooke: Swing Sherbrooke `https://swingsherbrooke.com/index.php/inscriptions/` *(SiteGround-Bot-Check — ggf. manuell oder über Sekundärquellen prüfen)*.
 * **Alberta & Prairies (`CA-Alberta`):**
   * Calgary: WCS Calgary `https://www.wcscalgary.com/classes`, The Calgary Dance Club `https://thecalgarydanceclub.ca/product-category/classes/` & `https://thecalgarydanceclub.ca/2026-2027/`.
   * Edmonton: West Coast Swing Addicts `https://westcoastswingedmonton.com/`.
   * Winnipeg (`MB`): Ted Motyka Dance Studio `https://www.teddancestudio.com/`.
   * Saskatoon (`SK`): Dance Addiction YXE `https://danceaddictionyxe.ca/`.
 * **BC & Atlantic (`CA-BC-Atlantic`):**
-  * Vancouver / Lower Mainland / Sea-to-Sky: `https://michaelandamywcs.com/` *(403 für einfache Bots → bei Bedarf Live-Browser nutzen!)*, `https://www.swingliteracy.com/swingsoul/`, `https://bcswingdance.ca/`, Langley: `https://www.dancingfordessert.ca/west-coast-swing`, Squamish: GNR Dance `https://www.dancelessonssquamish.com/group-dance-classes`.
+  * Vancouver / Lower Mainland / Sea-to-Sky: `https://michaelandamywcs.com/` *(Bot-Check/403 — ggf. manuell oder über Sekundärquellen prüfen)*, `https://www.swingliteracy.com/swingsoul/`, `https://bcswingdance.ca/`, Langley: `https://www.dancingfordessert.ca/west-coast-swing`, Squamish: GNR Dance `https://www.dancelessonssquamish.com/group-dance-classes`.
   * Kelowna, Nanaimo & Victoria: `https://www.kelownawcs.ca/`, `https://wcsnanaimo.com/`, `https://vbds.org/dances/west-coast-swing/`.
   * Halifax (`NS`): `https://halifaxwcs.ca/classes/`.
 

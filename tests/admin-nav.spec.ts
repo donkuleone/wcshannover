@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * Admin-Navigation: Bereiche Moderation / Datenpflege / Analyse / Statistik + Startseite „Heute zu tun“.
- * Desktop: Sidebar; mobil (< lg): Bottom-Bar + Chip-Leiste. Die Admin-API wird gemockt.
+ * Admin-Navigation: Bereiche Moderation / Datenpflege / Bestand & Betrieb + Startseite „Heute zu tun“.
+ * Desktop: Sidebar; mobil (< lg): 4-Slot-Bottom-Bar + Chip-Leiste. Die Admin-API wird gemockt.
  */
 test.describe('Admin-Navigation', () => {
   test.beforeEach(async ({ page }) => {
@@ -44,9 +44,21 @@ test.describe('Admin-Navigation', () => {
       } else if (url.includes('/api/admin/analytics')) {
         body = {
           ok: true,
-          runs: [{ status: 'fehler', started_at: '2026-12-22T10:00:00Z' }],
-          totals: { failedRuns: 3 },
-          overdue: [{ overdue: true }],
+          days: 30,
+          generatedAt: '2026-12-29T10:00:00Z',
+          totals: { created: 4, updated: 8, enriched: 2, archived: 1, reactivated: 0, deleted: 0, runs: 5, failedRuns: 3 },
+          tokens: { runsWithTokens: 0, tokensIn: 0, tokensOut: 0, cost: 0 },
+          quality: { active: 541, noinfo: 2, noDescription: 1, noCoords: 0, noLink: 0 },
+          daily: [],
+          runs: [{ run_id: 'r1', source: 'regional_daily', status: 'fehler', started_at: '2026-12-22T10:00:00Z', created: 0, updated: 0, enriched: 0, archived: 0, reactivated: 0, deleted: 0, duration_ms: 12000 }],
+          ranking: [],
+          overdue: [{ source: 'socials_eu_ost', lastRunAt: null, hoursSince: null, expectedHours: 180, overdue: true }],
+        };
+      } else if (url.includes('/api/admin/feedback')) {
+        body = {
+          ok: true,
+          items: [],
+          counts: { open: 2, applied: 0, dismissed: 0 },
         };
       } else if (url.includes('/api/admin/pro-requests')) {
         body = {
@@ -96,12 +108,25 @@ test.describe('Admin-Navigation', () => {
     } else {
       await expect(page.locator('[data-admin-nav=sidebar]')).toBeVisible();
       await expect(page.locator('[data-admin-nav=bottom]')).toBeHidden();
+      // Bestand & Betrieb enthält 3 Unterpunkte und das Automations-Badge (1 überfällig + 2 Feedback = 3)
+      const opsGroup = page.locator('[data-admin-area-group=ops]');
+      await expect(opsGroup).toContainText('Bestand & Betrieb');
+      await expect(opsGroup.locator('[data-admin-tab=automations]')).toContainText('3');
     }
   });
 
-  test('Alte ?tab=-Links funktionieren weiter', async ({ page }) => {
+  test('Alte ?tab=-Links funktionieren weiter (inkl. stats → inventory und analytics → automations)', async ({ page }) => {
     await page.goto('/admin/?lang=en&tab=limits');
     await expect(page.getByText('Public flyer & URL analysis (rate limits)')).toBeVisible();
+
+    await page.goto('/admin/?lang=de&tab=stats');
+    await expect(page).toHaveURL(/tab=inventory/);
+    await expect(page.getByRole('heading', { name: 'Datenbestand & Qualität' })).toBeVisible();
+
+    await page.goto('/admin/?lang=de&tab=analytics');
+    await expect(page).toHaveURL(/tab=automations/);
+    await expect(page.getByRole('heading', { name: 'Automations & Läufe' })).toBeVisible();
+    await expect(page.locator('[data-automation-health]')).toContainText('1 überfällig');
   });
 
   test('Pro-Radar-Limits liegen im Tab Rate-Limits, Pro-Anfragen zeigen nur den Hinweis', async ({ page }) => {
@@ -115,12 +140,15 @@ test.describe('Admin-Navigation', () => {
     await expect(page).toHaveURL(/tab=limits/);
   });
 
-  test('Mobil: Bottom-Bar wechselt die Bereiche', async ({ page, isMobile }) => {
+  test('Mobil: Bottom-Bar wechselt die 4 Bereiche und zeigt Unterpunkt-Chips für Bestand & Betrieb', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Bottom-Bar nur mobil sichtbar');
     await page.goto('/admin/?lang=de');
+    await expect(page.locator('[data-admin-nav=bottom] button')).toHaveCount(4);
     await page.locator('[data-admin-area=data]').click();
     await expect(page).toHaveURL(/tab=events/);
-    await page.locator('[data-admin-area=stats]').click();
-    await expect(page).toHaveURL(/tab=stats/);
+    await page.locator('[data-admin-area=ops]').click();
+    await expect(page).toHaveURL(/tab=inventory/);
+    await expect(page.locator('[data-admin-nav=chips] [data-admin-tab=seeding]')).toBeVisible();
+    await expect(page.locator('[data-admin-nav=chips] [data-admin-tab=automations]')).toBeVisible();
   });
 });

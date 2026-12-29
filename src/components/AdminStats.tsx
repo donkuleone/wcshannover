@@ -58,11 +58,25 @@ function getSeedingBadge(country: CountryStats): { label: string; cls: string } 
   return null;
 }
 
-export function AdminStats() {
+type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
+
+interface AdminStatsAnalyticsSlice {
+  quality?: { noinfo?: number };
+  snapshots?: { data?: { byCountry?: Record<string, number> } }[];
+}
+
+export interface AdminStatsProps {
+  section?: 'inventory' | 'seeding';
+  fetchJson?: FetchJson;
+}
+
+export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps) {
+  const isInventory = section === 'inventory';
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [historyPayload, setHistoryPayload] = useState<StatsHistoryPayload | null>(null);
   const [proProfilesPayload, setProProfilesPayload] = useState<ProProfilesPayload | null>(null);
   const [translationsPayload, setTranslationsPayload] = useState<TranslationsPayload | null>(null);
+  const [analyticsSlice, setAnalyticsSlice] = useState<AdminStatsAnalyticsSlice | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [d1Health, setD1Health] = useState<D1HealthStatus | null>(null);
@@ -111,33 +125,39 @@ export function AdminStats() {
       };
     });
 
-    const historyPromise = fetch('/data/stats-history.json')
-      .then((res) => (res.ok ? (res.json() as Promise<StatsHistoryPayload>) : null))
-      .catch(() => null);
+    const historyPromise = isInventory
+      ? fetch('/data/stats-history.json')
+          .then((res) => (res.ok ? (res.json() as Promise<StatsHistoryPayload>) : null))
+          .catch(() => null)
+      : Promise.resolve(null);
 
-    const proProfilesPromise = fetch('/data/pro-profiles.json')
-      .then((res) => (res.ok ? (res.json() as Promise<ProProfilesPayload>) : null))
-      .catch(() => null);
+    const proProfilesPromise = isInventory
+      ? fetch('/data/pro-profiles.json')
+          .then((res) => (res.ok ? (res.json() as Promise<ProProfilesPayload>) : null))
+          .catch(() => null)
+      : Promise.resolve(null);
 
-    const translationsPromise = Promise.all([
-      fetch('/data/translations-en.json')
-        .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
-        .catch(() => null),
-      fetch('/data/courses-translations-en.json')
-        .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
-        .catch(() => null),
-    ]).then(([evTr, courseTr]) => {
-      if (!evTr && !courseTr) return null;
-      const mergedTranslations = {
-        ...(evTr?.translations ?? {}),
-        ...(courseTr?.translations ?? {}),
-      };
-      return {
-        ...(evTr ?? courseTr!),
-        count: Object.keys(mergedTranslations).length,
-        translations: mergedTranslations,
-      };
-    });
+    const translationsPromise = isInventory
+      ? Promise.all([
+          fetch('/data/translations-en.json')
+            .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
+            .catch(() => null),
+          fetch('/data/courses-translations-en.json')
+            .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
+            .catch(() => null),
+        ]).then(([evTr, courseTr]) => {
+          if (!evTr && !courseTr) return null;
+          const mergedTranslations = {
+            ...(evTr?.translations ?? {}),
+            ...(courseTr?.translations ?? {}),
+          };
+          return {
+            ...(evTr ?? courseTr!),
+            count: Object.keys(mergedTranslations).length,
+            translations: mergedTranslations,
+          };
+        })
+      : Promise.resolve(null);
 
     Promise.all([eventsPromise, historyPromise, proProfilesPromise, translationsPromise])
       .then(([data, history, proProfiles, translations]) => {
@@ -157,9 +177,10 @@ export function AdminStats() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isInventory]);
 
   useEffect(() => {
+    if (!isInventory) return;
     let active = true;
     fetchD1Health().then((status) => {
       if (active && status) setD1Health(status);
@@ -167,7 +188,21 @@ export function AdminStats() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isInventory]);
+
+  useEffect(() => {
+    if (!fetchJson) return;
+    let active = true;
+    const days = isInventory ? 30 : 90;
+    fetchJson<AdminStatsAnalyticsSlice>(`/api/admin/analytics?days=${days}`)
+      .then((res) => {
+        if (active && res) setAnalyticsSlice(res);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [fetchJson, isInventory]);
 
   const stats = useMemo(() => {
     if (!payload) return null;
@@ -177,8 +212,21 @@ export function AdminStats() {
     });
   }, [payload]);
 
+  const countryDeltaByCode = useMemo(() => {
+    const snaps = analyticsSlice?.snapshots ?? [];
+    if (snaps.length < 2) return {} as Record<string, number>;
+    const first = snaps[0]?.data?.byCountry ?? {};
+    const last = snaps[snaps.length - 1]?.data?.byCountry ?? {};
+    const deltas: Record<string, number> = {};
+    for (const [cc, n] of Object.entries(last)) {
+      const diff = n - (first[cc] ?? 0);
+      if (diff !== 0) deltas[cc.toUpperCase()] = diff;
+    }
+    return deltas;
+  }, [analyticsSlice]);
+
   const { historySnapshots, delta7d } = useMemo(() => {
-    if (!stats) {
+    if (!stats || !isInventory) {
       return { historySnapshots: [], delta7d: null };
     }
     const currentSnap = buildStatsHistorySnapshot(stats);
@@ -187,7 +235,7 @@ export function AdminStats() {
       historySnapshots: merged.snapshots,
       delta7d: computeStatsDelta(merged.snapshots, currentSnap, 7),
     };
-  }, [stats, historyPayload]);
+  }, [stats, historyPayload, isInventory]);
 
   const actionsById = useMemo(() => {
     const map = new Map<string, SeedingAction>();
@@ -373,16 +421,22 @@ export function AdminStats() {
   };
 
   return (
-    <section class="space-y-6">
+    <section class="space-y-6" data-admin-stats-section={section}>
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div class="space-y-1.5">
           <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-            {ta('Datenstatistik & Seeding-Report')}
+            {isInventory ? ta('Datenbestand & Qualität') : ta('Seeding & geografische Abdeckung')}
           </h2>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-            {ta('Tagesaktuelle Bestandsübersicht aus')}{' '}
-            <code class="text-[11px] px-1 py-0.5 rounded bg-wcsNavy-200/70 dark:bg-slate-800">events.json</code>{' '}
-            {ta('nach Ländern, Städten und Event-Typen – als Entscheidungshilfe für gezieltes Nachpflegen.')}
+            {isInventory ? (
+              <>
+                {ta('Tagesaktuelle Bestandsübersicht aus')}{' '}
+                <code class="text-[11px] px-1 py-0.5 rounded bg-wcsNavy-200/70 dark:bg-slate-800">events.json</code>{' '}
+                {ta('nach Wachstum, Kategorien, Pro-Abdeckung, Übersetzungen und Datenqualität.')}
+              </>
+            ) : (
+              ta('Crawler-Abdeckung, weiße Flecken in Europa und konkrete Seeding-Maßnahmen nach Ländern und Städten.')
+            )}
           </p>
           {stats && (
             <div class="flex flex-wrap items-center gap-2 text-xs text-wcsNavy-600 dark:text-slate-400">
@@ -390,7 +444,7 @@ export function AdminStats() {
                 {ta('Datenstand:')}{' '}
                 <strong class="text-wcsNavy-800 dark:text-slate-200">{formatTimestamp(stats.generatedAt)}</strong>
               </span>
-              {d1Health && (
+              {isInventory && d1Health && (
                 <a
                   href="/?source=d1"
                   class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
@@ -407,23 +461,19 @@ export function AdminStats() {
           )}
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="stats-copy-report-btn"
-            disabled={!stats}
-            onClick={handleCopyPlainTextReport}
-            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors disabled:opacity-50"
-          >
-            {copiedReport ? ta('Klartext-Bericht kopiert') : ta('Klartext-Bericht kopieren')}
-          </button>
-          <a
-            href="/events/"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
-          >
-            {ta('Zum Event-Planer →')}
-          </a>
-        </div>
+        {isInventory && (
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="stats-copy-report-btn"
+              disabled={!stats}
+              onClick={handleCopyPlainTextReport}
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors disabled:opacity-50"
+            >
+              {copiedReport ? ta('Klartext-Bericht kopiert') : ta('Klartext-Bericht kopieren')}
+            </button>
+          </div>
+        )}
       </div>
 
       {loading && (
@@ -438,7 +488,7 @@ export function AdminStats() {
         </div>
       )}
 
-      {stats && (
+      {stats && isInventory && (
         <>
           {/* 1. Kopf-KPIs */}
           <div id="stats-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -586,7 +636,63 @@ export function AdminStats() {
             </div>
           </div>
 
-          {/* 1a. Datenqualität: Pro-Radar & EN-Übersetzungen */}
+          {/* 2. Zeitverlauf */}
+          <StatsTimelineChart snapshots={historySnapshots} />
+
+          {/* 3. Kategorie-Verteilung */}
+          <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                {ta('Verteilung nach Kategorie & Event-Typ')}
+              </h3>
+              <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                {ta('Hinweis: Pro-Events sind zusätzlich in ihrer jeweiligen Kategorie (meist Workshop/Festival) enthalten.')}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+              {[
+                { label: ta('Partys / Socials'), value: stats.totals.socials, sub: ta('+{n} offen', { n: stats.totals.openWorkshopParties }), color: '#E83E8C' },
+                { label: ta('WSDC-Festivals'), value: stats.totals.wsdcEvents, sub: ta('akkreditiert'), color: '#7c3aed' },
+                { label: ta('Pro-Events'), value: stats.totals.proEvents, sub: ta('Non-WSDC'), color: '#0d9488' },
+                { label: ta('Kurse'), value: stats.totals.kurse, sub: ta('regelmäßig / Block'), color: '#0ea5e9' },
+                { label: ta('Workshops'), value: stats.totals.workshops, sub: ta('Non-WSDC'), color: '#f59e0b' },
+                { label: ta('Festivals'), value: stats.totals.festivals, sub: ta('Non-WSDC'), color: '#4f46e5' },
+                { label: ta('Sonstiges'), value: stats.totals.sonstiges, sub: ta('Spezialformate'), color: '#64748b' },
+              ].map((item) => {
+                const pct = stats.totals.total > 0 ? Math.round((item.value / stats.totals.total) * 100) : 0;
+                return (
+                  <div
+                    key={item.label}
+                    class="rounded-xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3 space-y-1.5"
+                  >
+                    <div class="flex items-center gap-1.5">
+                      <span
+                        class="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span class="text-xs font-bold text-wcsNavy-800 dark:text-slate-200 truncate">
+                        {item.label}
+                      </span>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                      <span class="text-xl font-extrabold text-wcsNavy-900 dark:text-white">
+                        {item.value}
+                      </span>
+                      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
+                        {pct} %
+                      </span>
+                    </div>
+                    <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400 truncate">
+                      {item.sub}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4. Datenqualität & Anreicherung (vereint: Pro-Radar, DE/EN & Pflege-Hinweise) */}
           {payload &&
             (() => {
               const activeEvents = (payload.events || []).filter((ev) => {
@@ -632,6 +738,17 @@ export function AdminStats() {
               const pct = (n: number, total: number) =>
                 total > 0 ? Math.round((n / total) * 100) : 0;
 
+              const qualityCounters = [
+                { label: ta('Ohne Koordinaten'), value: stats.quality.missingCoords, warn: stats.quality.missingCoords > 0 },
+                { label: ta('City-Fallback-Koords'), value: stats.quality.cityFallbackCoords, warn: false },
+                { label: ta('Ohne Beschreibung'), value: stats.quality.missingDescription, warn: stats.quality.missingDescription > 0 },
+                { label: ta('Ohne Link'), value: stats.quality.missingLinks, warn: stats.quality.missingLinks > 0 },
+                { label: ta('Status „manuell“'), value: stats.quality.manualStatus, warn: false },
+                ...(analyticsSlice?.quality?.noinfo !== undefined
+                  ? [{ label: ta('Status „noinfo“'), value: analyticsSlice.quality.noinfo, warn: false }]
+                  : []),
+              ];
+
               return (
                 <div
                   id="stats-enrichment-coverage"
@@ -640,10 +757,10 @@ export function AdminStats() {
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
-                        {ta('Seeding-Stand: Pro-Radar & Übersetzungen (DE/EN)')}
+                        {ta('Datenqualität & Anreicherung')}
                       </h3>
                       <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                        {ta('Aktuelle Abdeckung aus events.json, pro-profiles.json und translations-en.json')}
+                        {ta('Pro-Radar, Übersetzungen (DE/EN) und Pflege-Hinweise an einem Ort')}
                       </p>
                     </div>
                   </div>
@@ -756,70 +873,40 @@ export function AdminStats() {
                       </p>
                     </div>
                   </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
+                    {qualityCounters.map((q) => (
+                      <div
+                        key={q.label}
+                        class="rounded-xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3"
+                      >
+                        <div class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-400">
+                          {q.label}
+                        </div>
+                        <div
+                          class={`text-xl font-extrabold mt-0.5 tabular-nums ${
+                            q.warn
+                              ? 'text-amber-700 dark:text-amber-300'
+                              : 'text-wcsNavy-900 dark:text-white'
+                          }`}
+                        >
+                          {q.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               );
             })()}
+        </>
+      )}
 
-          {/* 1b. Zeitverlauf */}
-          <StatsTimelineChart snapshots={historySnapshots} />
-
-          {/* 1c. Crawler-Abdeckungskarte (Monitoring vs. Funde) */}
+      {stats && !isInventory && (
+        <>
+          {/* 1. Crawler-Abdeckungskarte (Monitoring vs. Funde) */}
           <AdminCoverageMap events={payload?.events ?? []} />
 
-          {/* 2. Kategorie-Verteilung */}
-          <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
-                {ta('Verteilung nach Kategorie & Event-Typ')}
-              </h2>
-              <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                {ta('Hinweis: Pro-Events sind zusätzlich in ihrer jeweiligen Kategorie (meist Workshop/Festival) enthalten.')}
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              {[
-                { label: ta('Partys / Socials'), value: stats.totals.socials, sub: ta('+{n} offen', { n: stats.totals.openWorkshopParties }), color: '#E83E8C' },
-                { label: ta('WSDC-Festivals'), value: stats.totals.wsdcEvents, sub: ta('akkreditiert'), color: '#7c3aed' },
-                { label: ta('Pro-Events'), value: stats.totals.proEvents, sub: ta('Non-WSDC'), color: '#0d9488' },
-                { label: ta('Kurse'), value: stats.totals.kurse, sub: ta('regelmäßig / Block'), color: '#0ea5e9' },
-                { label: ta('Workshops'), value: stats.totals.workshops, sub: ta('Non-WSDC'), color: '#f59e0b' },
-                { label: ta('Festivals'), value: stats.totals.festivals, sub: ta('Non-WSDC'), color: '#4f46e5' },
-                { label: ta('Sonstiges'), value: stats.totals.sonstiges, sub: ta('Spezialformate'), color: '#64748b' },
-              ].map((item) => {
-                const pct = stats.totals.total > 0 ? Math.round((item.value / stats.totals.total) * 100) : 0;
-                return (
-                  <div
-                    key={item.label}
-                    class="rounded-xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3 space-y-1.5"
-                  >
-                    <div class="flex items-center gap-1.5">
-                      <span
-                        class="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span class="text-xs font-bold text-wcsNavy-800 dark:text-slate-200 truncate">
-                        {item.label}
-                      </span>
-                    </div>
-                    <div class="flex items-baseline justify-between">
-                      <span class="text-xl font-extrabold text-wcsNavy-900 dark:text-white">
-                        {item.value}
-                      </span>
-                      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
-                        {pct} %
-                      </span>
-                    </div>
-                    <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400 truncate">
-                      {item.sub}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 3. Seeding-Radar Europa */}
+          {/* 2. Seeding-Radar Europa */}
           <div
             id="stats-seeding-radar"
             class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4"
@@ -1146,8 +1233,20 @@ export function AdminStats() {
                             <td class="py-2.5 px-2 text-right text-violet-700 dark:text-violet-300 font-semibold">
                               {country.wsdcEvents}
                             </td>
-                            <td class="py-2.5 pl-2 text-right font-extrabold text-wcsNavy-900 dark:text-white">
+                            <td class="py-2.5 pl-2 text-right font-extrabold text-wcsNavy-900 dark:text-white whitespace-nowrap tabular-nums">
                               {country.total}
+                              {countryDeltaByCode[country.countryCode] ? (
+                                <span
+                                  class={`ml-1 text-[11px] font-bold ${
+                                    countryDeltaByCode[country.countryCode] > 0
+                                      ? 'text-emerald-600 dark:text-emerald-400'
+                                      : 'text-rose-600 dark:text-rose-400'
+                                  }`}
+                                  title={ta('Veränderung seit erstem Schnappschuss (90 Tage)')}
+                                >
+                                  {formatSignedDelta(countryDeltaByCode[country.countryCode])}
+                                </span>
+                              ) : null}
                             </td>
                           </tr>
 
@@ -1245,40 +1344,6 @@ export function AdminStats() {
                   )}
                 </tbody>
               </table>
-            </div>
-          </div>
-
-          {/* 5. Datenqualität */}
-          <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-3">
-            <h2 class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
-              {ta('Datenqualität & Pflege-Hinweise')}
-            </h2>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {[
-                { label: ta('Ohne Koordinaten'), value: stats.quality.missingCoords, warn: stats.quality.missingCoords > 0 },
-                { label: ta('City-Fallback-Koords'), value: stats.quality.cityFallbackCoords, warn: false },
-                { label: ta('Ohne Beschreibung'), value: stats.quality.missingDescription, warn: stats.quality.missingDescription > 0 },
-                { label: ta('Ohne Link'), value: stats.quality.missingLinks, warn: stats.quality.missingLinks > 0 },
-                { label: ta('Status „manuell“'), value: stats.quality.manualStatus, warn: false },
-              ].map((q) => (
-                <div
-                  key={q.label}
-                  class="rounded-xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3"
-                >
-                  <div class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-400">
-                    {q.label}
-                  </div>
-                  <div
-                    class={`text-xl font-extrabold mt-0.5 ${
-                      q.warn
-                        ? 'text-amber-700 dark:text-amber-300'
-                        : 'text-wcsNavy-900 dark:text-white'
-                    }`}
-                  >
-                    {q.value}
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
 

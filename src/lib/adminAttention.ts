@@ -4,6 +4,8 @@ export interface AttentionCounts {
   proRequests: number;
   /** Live übernommene Änderungen, die noch bestätigt werden müssen (Absagen), plus offene Hero-Anträge. */
   liveChanges: number;
+  /** Überfällige Automations plus offenes Prompt-Feedback für das Badge im Bereich „Bestand & Betrieb“. */
+  automations: number;
   /** Kürzlich live übernommene Änderungen (letzte Tage, nicht zurückgenommen) zur Nachkontrolle. */
   recentLive: RecentLiveItem[];
 }
@@ -26,6 +28,15 @@ export function countLiveAttention(
     (i) => i.payload?.cancellationPending && !i.payload.confirmedAt && !i.payload.revertedAt,
   ).length;
   return cancellations + (heroRequests?.requests?.length ?? 0);
+}
+
+export function countAutomationAttention(
+  analytics: { overdue?: readonly { overdue?: boolean }[] } | null | undefined,
+  feedback: { counts?: { open?: number } } | null | undefined,
+): number {
+  const overdue = (analytics?.overdue ?? []).filter((o) => Boolean(o.overdue)).length;
+  const openFeedback = Math.max(0, feedback?.counts?.open ?? 0);
+  return overdue + openFeedback;
 }
 
 export const RECENT_LIVE_DAYS = 3;

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { countLiveAttention, countProRequests, recentLiveChanges } from './adminAttention.ts';
+import {
+  countAutomationAttention,
+  countLiveAttention,
+  countProRequests,
+  recentLiveChanges,
+} from './adminAttention.ts';
 
 describe('adminAttention', () => {
   it('zählt offene Pro-Anfragen', () => {
@@ -17,6 +22,15 @@ describe('adminAttention', () => {
     };
     expect(countLiveAttention(activity, { requests: [{}, {}] })).toBe(3);
     expect(countLiveAttention(null, null)).toBe(0);
+  });
+  it('zählt überfällige Automations plus offenes Prompt-Feedback', () => {
+    expect(
+      countAutomationAttention(
+        { overdue: [{ overdue: true }, { overdue: false }, { overdue: true }] },
+        { counts: { open: 3 } },
+      ),
+    ).toBe(5);
+    expect(countAutomationAttention(null, null)).toBe(0);
   });
 });
 

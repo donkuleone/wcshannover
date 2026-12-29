@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
-import { countLiveAttention, countProRequests, recentLiveChanges, type AttentionCounts } from '../lib/adminAttention.ts';
+import {
+  countAutomationAttention,
+  countLiveAttention,
+  countProRequests,
+  recentLiveChanges,
+  type AttentionCounts,
+} from '../lib/adminAttention.ts';
 import { AdminHome } from '../components/AdminHome.tsx';
 import { AdminNav, type AdminTab } from '../components/AdminNav.tsx';
 import { AdminAnalytics } from '../components/AdminAnalytics.tsx';
@@ -237,6 +243,8 @@ function getInitialAdminTab(): AdminTab {
   if (typeof window === 'undefined') return 'home';
   const raw = new URLSearchParams(window.location.search).get('tab') ?? '';
   const param = raw.toLowerCase() === 'prorequests' ? 'proRequests' : raw.toLowerCase();
+  if (param === 'stats') return 'inventory';
+  if (param === 'analytics') return 'automations';
   if (
     param === 'home' ||
     param === 'proRequests' ||
@@ -244,8 +252,9 @@ function getInitialAdminTab(): AdminTab {
     param === 'events' ||
     param === 'submissions' ||
     param === 'limits' ||
-    param === 'analytics' ||
-    param === 'stats' ||
+    param === 'inventory' ||
+    param === 'seeding' ||
+    param === 'automations' ||
     param === 'edits' ||
     param === 'pros' ||
     param === 'board'
@@ -285,8 +294,13 @@ export function AdminPage() {
   }, [activeTab]);
 
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
-  const [attention, setAttention] = useState<AttentionCounts>({ proRequests: 0, liveChanges: 0, recentLive: [] });
-  // Zusätzliche Zähler (Pro-Anfragen, Live-Änderungen) für „Heute zu tun“ und die Navigations-Badges.
+  const [attention, setAttention] = useState<AttentionCounts>({
+    proRequests: 0,
+    liveChanges: 0,
+    automations: 0,
+    recentLive: [],
+  });
+  // Zusätzliche Zähler (Pro-Anfragen, Live-Änderungen, Automations) für „Heute zu tun“ und die Navigations-Badges.
   useEffect(() => {
     if (!overview) return;
     let active = true;
@@ -294,11 +308,14 @@ export function AdminPage() {
       fetchAdminJson<{ counts?: { pending?: number } }>('/api/admin/pro-requests').catch(() => null),
       fetchAdminJson<Parameters<typeof countLiveAttention>[0] & Parameters<typeof recentLiveChanges>[0]>('/api/admin/edit-activity').catch(() => null),
       fetchAdminJson<{ requests?: unknown[] }>('/api/admin/hero-requests').catch(() => null),
-    ]).then(([pro, activity, heroes]) => {
+      fetchAdminJson<{ overdue?: { overdue?: boolean }[] }>('/api/admin/analytics?days=7').catch(() => null),
+      fetchAdminJson<{ counts?: { open?: number } }>('/api/admin/feedback?status=open&limit=1').catch(() => null),
+    ]).then(([pro, activity, heroes, analyticsData, feedbackData]) => {
       if (!active) return;
       setAttention({
         proRequests: countProRequests(pro),
         liveChanges: countLiveAttention(activity, heroes),
+        automations: countAutomationAttention(analyticsData, feedbackData),
         recentLive: recentLiveChanges(activity),
       });
     });
@@ -1224,7 +1241,7 @@ export function AdminPage() {
                 data-admin-refresh-all
                 onClick={() => void refreshAll()}
                 disabled={refreshingAll}
-                title={ta('Lädt alle Bereiche (Meldungen, Anfragen, Live-Änderungen, Analyse, Statistik, Limits) neu')}
+                title={ta('Lädt alle Bereiche (Meldungen, Anfragen, Live-Änderungen, Bestand, Seeding, Automations, Limits) neu')}
                 class="px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 disabled:opacity-60 transition-colors"
               >{refreshingAll ? ta('Aktualisiere…') : ta('Aktualisieren')}</button>
               {lastRefreshedAt && (
@@ -1282,6 +1299,7 @@ export function AdminPage() {
                 events: overview.eventCount,
                 proRequests: attention.proRequests,
                 liveChanges: attention.liveChanges,
+                automations: attention.automations,
               }}
               onSelect={setActiveTab}
             />
@@ -1289,8 +1307,9 @@ export function AdminPage() {
             {activeTab === 'home' && (
               <AdminHome key={refreshNonce} fetchJson={fetchAdminJson} overview={overview} attention={attention} submissions={submissions} onNavigate={setActiveTab} />
             )}
-            {activeTab === 'analytics' && <AdminAnalytics key={refreshNonce} fetchJson={fetchAdminJson} />}
-            {activeTab === 'stats' && <AdminStats key={refreshNonce} />}
+            {activeTab === 'inventory' && <AdminStats key={`inv-${refreshNonce}`} section="inventory" fetchJson={fetchAdminJson} />}
+            {activeTab === 'seeding' && <AdminStats key={`seed-${refreshNonce}`} section="seeding" fetchJson={fetchAdminJson} />}
+            {activeTab === 'automations' && <AdminAnalytics key={refreshNonce} fetchJson={fetchAdminJson} />}
             {activeTab === 'pros' && <AdminProProfiles key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
             {activeTab === 'proRequests' && <AdminProRequests key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} onNavigate={setActiveTab} />}
             {activeTab === 'board' && (

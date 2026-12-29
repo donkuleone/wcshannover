@@ -6,14 +6,15 @@ export type AdminTab =
   | 'whatsapp'
   | 'events'
   | 'limits'
-  | 'analytics'
-  | 'stats'
+  | 'inventory'
+  | 'seeding'
+  | 'automations'
   | 'edits'
   | 'pros'
   | 'proRequests'
   | 'board';
 
-export type AdminAreaId = 'home' | 'moderation' | 'data' | 'analysis' | 'stats';
+export type AdminAreaId = 'home' | 'moderation' | 'data' | 'ops';
 
 export interface AdminNavCounts {
   submissions: number;
@@ -21,6 +22,7 @@ export interface AdminNavCounts {
   events: number;
   proRequests: number;
   liveChanges: number;
+  automations: number;
 }
 
 interface NavItem {
@@ -32,6 +34,7 @@ interface NavItem {
 interface NavArea {
   id: AdminAreaId;
   label: string;
+  mobileLabel?: string;
   items: NavItem[];
 }
 
@@ -40,8 +43,7 @@ const AREA_ICON_PATHS: Record<AdminAreaId, string> = {
   home: 'M2.25 12 11.2 3.05a1.13 1.13 0 0 1 1.6 0L21.75 12M4.5 9.75V19.5a.75.75 0 0 0 .75.75H9.75v-4.5h4.5v4.5h4.5a.75.75 0 0 0 .75-.75V9.75',
   moderation: 'M12 2.25 4.5 5.25v6c0 4.6 3.1 8.4 7.5 9.75 4.4-1.35 7.5-5.15 7.5-9.75v-6L12 2.25ZM9 12l2 2 4-4',
   data: 'M3.75 7.5A2.25 2.25 0 0 1 6 5.25h3.4l2 2.25H18A2.25 2.25 0 0 1 20.25 9.75v7.5A2.25 2.25 0 0 1 18 19.5H6a2.25 2.25 0 0 1-2.25-2.25V7.5Z',
-  analysis: 'm21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z',
-  stats: 'M4.5 20.25V12m5.25 8.25V4.5M15 20.25v-6m5.25 6V8.25',
+  ops: 'M4.5 20.25V12m5.25 8.25V4.5M15 20.25v-6m5.25 6V8.25',
 };
 
 /** Outline-Icon je Admin-Bereich; Farbe über `currentColor` (Markenfarben per Tailwind-Klasse). */
@@ -63,19 +65,17 @@ function AdminAreaIcon({ id, class: className }: { id: AdminAreaId; class?: stri
   );
 }
 
-/** Gruppierung der Admin-Bereiche (Moderation, Datenpflege, Analyse, Statistik) plus Startseite „Heute zu tun“. */
+/** Gruppierung der Admin-Bereiche (Moderation, Datenpflege, Bestand & Betrieb) plus Startseite „Heute zu tun“. */
 export function buildAdminAreas(counts: AdminNavCounts): NavArea[] {
   return [
     {
       id: 'home',
       label: ta('Heute zu tun'),
-      
       items: [{ tab: 'home', label: ta('Heute zu tun') }],
     },
     {
       id: 'moderation',
       label: ta('Moderation'),
-      
       items: [
         { tab: 'submissions', label: ta('Event-Prüfung'), count: counts.submissions },
         { tab: 'edits', label: ta('Live-Änderungen'), count: counts.liveChanges },
@@ -86,7 +86,6 @@ export function buildAdminAreas(counts: AdminNavCounts): NavArea[] {
     {
       id: 'data',
       label: ta('Datenpflege'),
-      
       items: [
         { tab: 'events', label: ta('Events'), count: counts.events },
         { tab: 'pros', label: ta('Pro-Profile') },
@@ -95,16 +94,14 @@ export function buildAdminAreas(counts: AdminNavCounts): NavArea[] {
       ],
     },
     {
-      id: 'analysis',
-      label: ta('Analyse'),
-      
-      items: [{ tab: 'analytics', label: ta('Analytics') }],
-    },
-    {
-      id: 'stats',
-      label: ta('Statistik'),
-      
-      items: [{ tab: 'stats', label: ta('Statistik & Seeding') }],
+      id: 'ops',
+      label: ta('Bestand & Betrieb'),
+      mobileLabel: ta('Betrieb'),
+      items: [
+        { tab: 'inventory', label: ta('Datenbestand') },
+        { tab: 'seeding', label: ta('Seeding & Karte') },
+        { tab: 'automations', label: ta('Automations'), count: counts.automations },
+      ],
     },
   ];
 }
@@ -224,7 +221,7 @@ export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
       <nav
         data-admin-nav="bottom"
         aria-label={ta('Admin-Navigation')}
-        class="lg:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/95 backdrop-blur border-t border-wcsNavy-200 dark:border-slate-700 pb-[env(safe-area-inset-bottom)]"
+        class="lg:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/95 backdrop-blur border-t border-wcsNavy-200 dark:border-slate-700 pb-[env(safe-area-inset-bottom)]"
       >
         {areas.map((area) => {
           const active = activeArea.id === area.id;
@@ -241,7 +238,7 @@ export function AdminNav({ activeTab, counts, onSelect }: AdminNavProps) {
               }`}
             >
               <AdminAreaIcon id={area.id} class="w-5 h-5 text-wcsPink-500 dark:text-wcsPink-400" />
-              <span class="truncate max-w-full px-1">{area.label}</span>
+              <span class="truncate max-w-full px-1">{area.mobileLabel ?? area.label}</span>
               {badge > 0 && (
                 <span class="absolute top-1 left-1/2 ml-2 px-1 min-w-[1rem] text-center rounded-full text-[9px] font-extrabold bg-wcsPink-500 text-white">
                   {badge}

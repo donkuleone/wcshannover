@@ -94,12 +94,19 @@ test.describe('Admin-UI: DE/EN', () => {
     }
   });
 
-  test('"Stats & Seeding" tab is translated to English inside /admin/?tab=stats', async ({ page }) => {
+  test('"Inventory" & "Seeding & Map" tabs are translated to English inside /admin/', async ({ page }) => {
     await page.goto('/admin/?lang=en&tab=stats');
-    await expect(page.getByRole('button', { name: 'Stats & Seeding' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Data Statistics & Seeding Report' })).toBeVisible();
+    await expect(page).toHaveURL(/tab=inventory/);
+    await expect(page.getByRole('button', { name: 'Inventory' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Seeding & Map' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inventory & Quality' })).toBeVisible();
     await expect(page.locator('#stats-kpi-grid')).toBeVisible();
     await expect(page.getByText('Aktive Angebote')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Seeding & Map' }).click();
+    await expect(page).toHaveURL(/tab=seeding/);
+    await expect(page.getByRole('heading', { name: 'Seeding & Geographic Coverage' })).toBeVisible();
+    await expect(page.locator('#stats-seeding-radar')).toBeVisible();
     await expect(page.getByText('Seeding-Radar Europa')).toHaveCount(0);
   });
 });

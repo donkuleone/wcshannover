@@ -1,6 +1,6 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
-import type { OverdueEntry, RunRow, SnapshotData, SourceRanking } from '../lib/runAnalytics.ts';
+import type { OverdueEntry, RunRow, SourceRanking } from '../lib/runAnalytics.ts';
 import { ta } from '../lib/adminI18n.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import { AdminFeedback } from './AdminFeedback.tsx';
@@ -11,13 +11,6 @@ interface DailyRow {
   day: string;
   action: string;
   n: number;
-}
-
-interface SnapshotRow {
-  week: string;
-  takenAt: string;
-  activeTotal: number;
-  data: Partial<SnapshotData>;
 }
 
 interface AnalyticsPayload {
@@ -40,7 +33,6 @@ interface AnalyticsPayload {
   runs: RunRow[];
   ranking: SourceRanking[];
   overdue: OverdueEntry[];
-  snapshots: SnapshotRow[];
 }
 
 interface RunDetail {
@@ -202,61 +194,6 @@ function StackedBars({ series }: { series: ReturnType<typeof buildDailySeries> }
   );
 }
 
-function LineChart({
-  lines,
-  labels,
-}: {
-  lines: { name: string; color: string; values: number[] }[];
-  labels: string[];
-}) {
-  const W = 720;
-  const H = 180;
-  const pad = { l: 34, r: 8, t: 8, b: 20 };
-  const max = Math.max(1, ...lines.flatMap((l) => l.values));
-  const n = Math.max(labels.length, 2);
-  const x = (i: number) => pad.l + (i / (n - 1)) * (W - pad.l - pad.r);
-  const y = (v: number) => H - pad.b - (v / max) * (H - pad.t - pad.b);
-  return (
-    <div>
-      <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto" role="img" aria-label={ta('Bestandsverlauf')}>
-        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke="currentColor" opacity="0.25" />
-        <text x={2} y={y(max) + 4} font-size="10" fill="currentColor" opacity="0.6">
-          {max}
-        </text>
-        {lines.map((l) => (
-          <g key={l.name}>
-            <polyline
-              fill="none"
-              stroke={l.color}
-              stroke-width="2"
-              points={l.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')}
-            />
-            {l.values.map((v, i) => (
-              <circle key={i} cx={x(i)} cy={y(v)} r="2.5" fill={l.color}>
-                <title>{`${labels[i]}: ${l.name} ${v}`}</title>
-              </circle>
-            ))}
-          </g>
-        ))}
-        <text x={pad.l} y={H - 5} font-size="10" fill="currentColor" opacity="0.6">
-          {labels[0]}
-        </text>
-        <text x={W - pad.r} y={H - 5} font-size="10" text-anchor="end" fill="currentColor" opacity="0.6">
-          {labels[labels.length - 1]}
-        </text>
-      </svg>
-      <div class="flex flex-wrap gap-3 text-[11px] mt-1">
-        {lines.map((l) => (
-          <span key={l.name} class="inline-flex items-center gap-1">
-            <span class="inline-block w-3 h-1.5 rounded" style={{ background: l.color }} />
-            {l.name}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function Kpi({ label, value, hint, tone }: { label: string; value: string | number; hint?: string; tone?: string }) {
   return (
     <div class={`${CARD} p-4`}>
@@ -331,29 +268,6 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
     return data.runs.filter((r) => Date.parse(r.started_at) >= cutoff).slice(0, 50);
   }, [data, showAllRuns]);
 
-  const snapshotLines = useMemo(() => {
-    const snaps = data?.snapshots || [];
-    return {
-      labels: snaps.map((s) => s.week),
-      lines: [
-        { name: ta('Gesamt'), color: '#6366f1', values: snaps.map((s) => s.activeTotal) },
-        { name: 'WSDC', color: '#a855f7', values: snaps.map((s) => s.data.byScope?.wsdc ?? 0) },
-        { name: 'Pro', color: '#14b8a6', values: snaps.map((s) => s.data.byScope?.pro ?? 0) },
-        { name: ta('Regional'), color: '#f59e0b', values: snaps.map((s) => s.data.byScope?.regional ?? 0) },
-        { name: ta('Überregional'), color: '#ec4899', values: snaps.map((s) => s.data.byScope?.beyond ?? 0) },
-      ],
-    };
-  }, [data]);
-
-  const countryRows = useMemo(() => {
-    const snaps = data?.snapshots || [];
-    const last = snaps[snaps.length - 1]?.data.byCountry || {};
-    const first = snaps[0]?.data.byCountry || {};
-    return Object.entries(last)
-      .map(([cc, n]) => ({ cc, n, delta: snaps.length > 1 ? n - (first[cc] || 0) : 0 }))
-      .sort((a, b) => b.n - a.n);
-  }, [data]);
-
   if (error) {
     return (
       <div class={`${CARD} p-5 text-xs space-y-2`}>
@@ -367,16 +281,22 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
     );
   }
 
-  if (!data) return <p class="text-xs text-wcsNavy-500">{ta('Lade Analytics…')}</p>;
+  if (!data) return <p class="text-xs text-wcsNavy-500">{ta('Lade Automations…')}</p>;
 
   const t = data.totals;
   const removed = t.archived + t.deleted;
-  const latestSnap = data.snapshots[data.snapshots.length - 1];
+  const overdueEntries = data.overdue ?? [];
+  const overdueAlerts = overdueEntries.filter((o) => o.overdue);
 
   return (
     <section class="space-y-4" data-admin-analytics>
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-wcsNavy-900 dark:text-white">{ta('Lauf-Analytics')}</h2>
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div class="space-y-0.5">
+          <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">{ta('Automations & Läufe')}</h2>
+          <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+            {ta('Gesundheits-Ampel, Prompt-Feedback und Lauf-Protokoll der geplanten Automations.')}
+          </p>
+        </div>
         <div class="flex flex-wrap items-center gap-1.5">
           {RANGES.map((r) => (
             <button
@@ -395,6 +315,82 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         </div>
       </div>
 
+      {/* 1. Automations-Gesundheit (ganz oben, statt eingeklappt am Seitenende) */}
+      <div
+        data-automation-health
+        class={`rounded-2xl border p-4 space-y-3 ${
+          overdueAlerts.length > 0
+            ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/70'
+            : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
+        }`}
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span
+              class={`inline-block w-2.5 h-2.5 rounded-full ${
+                overdueAlerts.length > 0 ? 'bg-rose-500' : 'bg-emerald-500'
+              }`}
+              aria-hidden="true"
+            />
+            <h3 class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white">
+              {overdueAlerts.length > 0
+                ? ta('Automations-Gesundheit: {p0} überfällig', { p0: overdueAlerts.length })
+                : ta('Automations-Gesundheit: Alle {p0} im Takt', { p0: overdueEntries.length })}
+            </h3>
+          </div>
+          <span class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-300 tabular-nums">
+            {ta('{ok} ok · {overdue} überfällig', {
+              ok: overdueEntries.length - overdueAlerts.length,
+              overdue: overdueAlerts.length,
+            })}
+          </span>
+        </div>
+
+        {overdueAlerts.length > 0 && (
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+            {overdueAlerts.map((o) => (
+              <div
+                key={o.source}
+                class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-rose-200 dark:border-rose-800/70 px-3 py-2 flex items-center justify-between gap-2"
+              >
+                <span class="font-bold text-wcsNavy-900 dark:text-white truncate">{o.source}</span>
+                <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400 tabular-nums shrink-0">
+                  {o.hoursSince === null ? ta('noch nie') : ta('vor {hoursSince} h', { hoursSince: o.hoursSince })}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <details class="text-xs text-wcsNavy-700 dark:text-slate-300">
+          <summary class="cursor-pointer select-none font-semibold text-wcsNavy-700 dark:text-slate-200">
+            {ta('Alle {p0} überwachten Automations anzeigen', { p0: overdueEntries.length })}
+          </summary>
+          <table class="w-full text-left mt-2">
+            <tbody>
+              {overdueEntries.map((o) => (
+                <tr key={o.source} class="border-t border-wcsNavy-200/70 dark:border-slate-700/70">
+                  <td class="py-1 pr-3 font-semibold">{o.source}</td>
+                  <td class="py-1 pr-3">{o.lastRunAt ? fmtDateTime(o.lastRunAt) : ta('noch nie')}</td>
+                  <td class="py-1 pr-3 text-right tabular-nums">
+                    {o.hoursSince === null ? '–' : ta('vor {hoursSince} h', { hoursSince: o.hoursSince })}{' '}{ta('/ erwartet ≤')}{' '}{o.expectedHours} h
+                  </td>
+                  <td class="py-1 text-right">
+                    <span class={o.overdue ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
+                      {o.overdue ? ta('● überfällig') : ta('● ok')}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      {/* 2. Prompt-Feedback & Verbesserungen (direkt sichtbar statt ganz am Ende) */}
+      <AdminFeedback fetchJson={fetchJson} />
+
+      {/* 3. Lauf-KPIs */}
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi label={ta('Neu')} value={t.created + t.reactivated} hint={ta('{reactivated} reaktiviert', { reactivated: t.reactivated })} tone="text-emerald-600 dark:text-emerald-400" />
         <Kpi label={ta('Geändert')} value={t.updated + t.enriched} hint={ta('{enriched} nur angereichert', { enriched: t.enriched })} tone="text-blue-600 dark:text-blue-400" />
@@ -402,6 +398,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         <Kpi label={ta('Aktive Events')} value={data.quality.active} hint={ta('{runs} Läufe · {failedRuns} mit Fehler', { runs: t.runs, failedRuns: t.failedRuns })} />
       </div>
 
+      {/* 4. Änderungen im Zeitverlauf */}
       <div class={`${CARD} p-4`}>
         <div class="flex items-center justify-between mb-1">
           <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">{ta('Änderungen im Zeitverlauf')}</h3>
@@ -415,6 +412,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         {days > 120 && <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{ta('Balken = Wochensummen.')}</p>}
       </div>
 
+      {/* 5. Läufe-Protokoll */}
       <div class={`${CARD} overflow-x-auto`}>
         <div class="flex items-center justify-between px-4 pt-3">
           <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">{ta('Läufe')}{' '}{showAllRuns ? ta('({days} Tage)', { days: data.days }) : ta('(letzte 14 Tage)')}
@@ -502,6 +500,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         )}
       </div>
 
+      {/* 6. Ertrag pro Prompt & Kosten */}
       <Fold title={ta('Ertrag pro Prompt (Ranking)')}>
         {data.ranking.length === 0 ? (
           <p>{ta('Noch keine abgeschlossenen Läufe im Zeitraum.')}</p>
@@ -533,68 +532,6 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         )}
       </Fold>
 
-      <Fold title={ta('Bestandsverlauf (wöchentlich)')}>
-        {data.snapshots.length < 2 ? (
-          <p>{ta('Erst')}{' '}{data.snapshots.length}{' '}{ta('Schnappschuss vorhanden – der Verlauf entsteht mit jeder Woche automatisch.')}</p>
-        ) : (
-          <LineChart labels={snapshotLines.labels} lines={snapshotLines.lines} />
-        )}
-      </Fold>
-
-      <Fold title={ta('Länder (aktueller Bestand, Δ seit erstem Schnappschuss)')}>
-        {countryRows.length === 0 ? (
-          <p>{ta('Noch kein Schnappschuss vorhanden.')}</p>
-        ) : (
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
-            {countryRows.map((c) => (
-              <div key={c.cc} class="rounded-lg bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-2 py-1.5">
-                <span class="font-bold">{c.cc}</span> <span class="tabular-nums">{c.n}</span>
-                {c.delta !== 0 && (
-                  <span class={`ml-1 tabular-nums ${c.delta > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {c.delta > 0 ? `+${c.delta}` : c.delta}
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </Fold>
-
-      <Fold title={ta('Datenqualität')}>
-        <ul class="space-y-1">
-          <li>{ta('Aktive Events:')}{' '}<strong>{data.quality.active}</strong>{' '}{ta('· auf')}{' '}<code>{ta('noinfo')}</code>: <strong>{data.quality.noinfo}</strong></li>
-          <li>{ta('Ohne Beschreibung:')}{' '}<strong>{data.quality.noDescription}</strong></li>
-          <li>{ta('Ohne Koordinaten:')}{' '}<strong>{data.quality.noCoords}</strong></li>
-          <li>{ta('Ohne Website/Anmeldung:')}{' '}<strong>{data.quality.noLink}</strong></li>
-          {latestSnap?.data.completeness && (
-            <li class="text-wcsNavy-500 dark:text-slate-400">{ta('Vollständigkeit (Schnappschuss')}{' '}{latestSnap.week}{ta('): Beschreibung')}{' '}{latestSnap.data.completeness.beschreibung}{' '}{ta('% · Koordinaten')}{' '}{latestSnap.data.completeness.coords}{' '}{ta('% · Link')}{' '}{latestSnap.data.completeness.website}{' '}{ta('% · Trainer (Pro/WSDC)')}{' '}
-              {latestSnap.data.completeness.trainer} %
-            </li>
-          )}
-        </ul>
-      </Fold>
-
-      <Fold title={ta('Gesundheit: überfällige Automations ({p0})', { p0: data.overdue.filter((o) => o.overdue).length })}>
-        <table class="w-full text-left">
-          <tbody>
-            {data.overdue.map((o) => (
-              <tr key={o.source} class="border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-                <td class="py-1 pr-3 font-semibold">{o.source}</td>
-                <td class="py-1 pr-3">{o.lastRunAt ? fmtDateTime(o.lastRunAt) : ta('noch nie')}</td>
-                <td class="py-1 pr-3 text-right tabular-nums">
-                  {o.hoursSince === null ? '–' : ta('vor {hoursSince} h', { hoursSince: o.hoursSince })}{' '}{ta('/ erwartet ≤')}{' '}{o.expectedHours} h
-                </td>
-                <td class="py-1 text-right">
-                  <span class={o.overdue ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
-                    {o.overdue ? ta('● überfällig') : ta('● ok')}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Fold>
-
       {data.tokens.runsWithTokens > 0 && (
         <Fold title={ta('Token- & Kosten-Tracking')}>
           <p>
@@ -603,7 +540,6 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           </p>
         </Fold>
       )}
-      <AdminFeedback fetchJson={fetchJson} />
     </section>
   );
 }

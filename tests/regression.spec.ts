@@ -1856,13 +1856,16 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     });
 
     await page.goto('/admin/?tab=stats&lang=de');
+    await expect(page).toHaveURL(/tab=inventory/);
 
     // noindex, nofollow sicherstellen
     const robotsMeta = await page.locator('meta[name="robots"]').getAttribute('content');
     expect(robotsMeta).toBe('noindex, nofollow');
 
-    // KPI-Karten & Länder-Tabelle werden aus events.json geladen
+    // KPI-Karten & vereinte Datenqualität werden auf „Datenbestand“ geladen (ohne Event-Planer-Link)
     await expect(page.locator('#stats-kpi-grid')).toBeVisible();
+    await expect(page.locator('#stats-enrichment-coverage')).toBeVisible();
+    await expect(page.locator('[data-admin-stats-section] a[href="/events/"]')).toHaveCount(0);
     const totalEventsText = await page.locator('[data-stat="total-events"]').textContent();
     expect(Number((totalEventsText || '').replace(/\./g, ''))).toBeGreaterThan(0);
 
@@ -1888,6 +1891,11 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await timelineSection.locator('[data-timeline-tab="quality"]').click();
     await expect(timelineSection).toContainText('Ohne Koordinaten');
     await timelineSection.locator('[data-timeline-range="all"]').click();
+
+    // Wechsel in „Seeding & Karte“ (ohne Event-Planer-Knopf)
+    await page.locator('[data-admin-nav=sidebar] [data-admin-tab=seeding]').click();
+    await expect(page).toHaveURL(/tab=seeding/);
+    await expect(page.locator('[data-admin-stats-section] a[href="/events/"]')).toHaveCount(0);
 
     // Deutschland-Zeile anklicken -> Städte-Drilldown öffnet sich
     const deRow = page.locator('#stats-country-DE');

@@ -119,16 +119,16 @@ export function AdminHome({ fetchJson, overview, attention, submissions, onNavig
             }),
     },
     {
-      tab: 'analytics',
-      title: ta('Analyse'),
-      value: analyticsCard.value,
-      hint: analyticsCard.hint,
-    },
-    {
-      tab: 'stats',
-      title: ta('Statistik'),
+      tab: 'inventory',
+      title: ta('Datenbestand & Seeding'),
       value: statsCard.value,
       hint: statsCard.hint,
+    },
+    {
+      tab: 'automations',
+      title: ta('Automations'),
+      value: analyticsCard.value,
+      hint: analyticsCard.hint,
     },
   ];
 

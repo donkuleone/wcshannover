@@ -449,6 +449,12 @@
     "query": "Holland Park Sports Club, 49 Abbotsleigh Street, Holland Park, Brisbane, QLD (AU)",
     "updatedAt": "2026-12-29"
   },
+  "brisbane|precision swing studio, 30 wellington road, woolloongabba, qld 4102, australia": {
+    "lat": -27.435992,
+    "lng": 153.077928,
+    "query": "QLD 4102, Australia (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "brisbane|precision swing, 30 wellington road, woolloongabba, brisbane, qld": {
     "lat": -27.489956,
     "lng": 153.039266,
@@ -645,6 +651,12 @@
     "lat": 51.092006,
     "lng": -114.149277,
     "query": "Varsity Community Centre, 4303 Varsity Drive NW, Calgary, AB T3A 0Z7 (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "canberra|belconnen arts centre, 118 emu bank drive, belconnen, canberra, act 2617, australia": {
+    "lat": -35.28085,
+    "lng": 149.131714,
+    "query": "ACT 2617, Australia (AU)",
     "updatedAt": "2026-12-29"
   },
   "canberra|belconnen arts centre, 118 emu bank, belconnen, canberra, act": {
@@ -1223,6 +1235,12 @@
     "query": "Hobart Town Hall, Hobart, Tasmania, Hobart (AU)",
     "updatedAt": "2026-12-17"
   },
+  "hobart|mt stuart memorial hall, 14 byard st, mount stuart, hobart, tas 7000, australia": {
+    "lat": -41.334355,
+    "lng": 146.416691,
+    "query": "TAS 7000, Australia (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "hobart|mt stuart memorial hall, 14 byard street, mount stuart, hobart, tas": {
     "lat": -42.87313,
     "lng": 147.304425,
@@ -1799,10 +1817,28 @@
     "query": "760 Boronia Road, Wantirna, Melbourne, VIC (AU)",
     "updatedAt": "2026-12-29"
   },
+  "melbourne|i.am.dance, 1/393 smith st (entry via kerr st), fitzroy, vic 3065, australia": {
+    "lat": -31.972355,
+    "lng": 115.895451,
+    "query": "VIC 3065, Australia (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "melbourne|russian house, 118 greeves street, fitzroy, vic": {
     "lat": -37.800492,
     "lng": 144.982327,
     "query": "Russian House, 118 Greeves Street, Fitzroy, VIC, Melbourne (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "melbourne|st peter's anglican church hall, 1 monckton rd, bundoora, vic 3083, australia": {
+    "lat": -31.972355,
+    "lng": 115.895451,
+    "query": "VIC 3083, Australia (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "melbourne|the victoria hotel, 188 hyde st, yarraville, vic 3013, australia": {
+    "lat": -31.972355,
+    "lng": 115.895451,
+    "query": "VIC 3013, Australia (AU)",
     "updatedAt": "2026-12-29"
   },
   "miltonkeynes|chrysalis theatre, japonica lane, milton keynes, mk15 9jy": {
@@ -2199,6 +2235,12 @@
     "lat": -31.955897,
     "lng": 115.860578,
     "query": "Perth, WA (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "perth|humphreys dance studio, 18/443 albany hwy, victoria park, perth, wa 6100, australia": {
+    "lat": -31.980914,
+    "lng": 115.900292,
+    "query": "WA 6100, Australia (AU)",
     "updatedAt": "2026-12-29"
   },
   "perth|juan rando dance academy (jrda), 302 churchill avenue, subiaco, perth, wa": {

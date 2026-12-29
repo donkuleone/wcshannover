@@ -134,6 +134,7 @@ async function fetchEventsFromD1(env) {
     sql: `SELECT id, status, region, region_label, ort, country_code, lat, lng, coord_source, distance_km
           FROM events
           WHERE status = 'aktiv'
+            AND (lat IS NULL OR lng IS NULL OR (lat = 0 AND lng = 0) OR distance_km IS NULL OR distance_km < 0)
           ORDER BY datum ASC, id ASC;`,
   });
   return rows.map((r) => ({
@@ -165,7 +166,7 @@ async function fetchEventsFromAdminApi(baseUrl, token) {
   const limit = 200;
   let offset = 0;
   while (true) {
-    const url = `${baseUrl}/api/admin/events?status=aktiv&limit=${limit}&offset=${offset}`;
+    const url = `${baseUrl}/api/admin/events?status=aktiv&skipCount=1&limit=${limit}&offset=${offset}`;
     const res = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -175,7 +176,7 @@ async function fetchEventsFromAdminApi(baseUrl, token) {
     }
     const batch = Array.isArray(data.events) ? data.events : [];
     events.push(...batch);
-    if (batch.length < limit || events.length >= Number(data.total ?? 0)) {
+    if (batch.length < limit || (typeof data.total === 'number' && events.length >= data.total)) {
       break;
     }
     offset += batch.length;

@@ -120,3 +120,19 @@ Der Google-Sheet-Hybrid ist bewusst nur das risikofreie Sprungbrett. Da D1 und d
 - [ ] **\[Danach – Rest Phase 4\]** Kontaktformular (contact\_message) von Code.gs auf POST /api/submit \+ Resend umstellen (sobald Resend live ist) und eine Test-Meldung \+ WhatsApp-Testanfrage inkl. Direktlink prüfen.  
 - [ ] **\[ERLEDIGT 19.12.2026 – Phase 5: D1 Live \+ Read-Only Sheet-Mirror\]** events.json-Build direkt aus D1 speisen, prompts/sheet\_rules.md & Automations auf D1-API (ADMIN\_API\_TOKEN) umstellen, optionales Read-Only-Backup anlegen und Code.gs abschalten.
 
+## 11\. D1-`rows_read`-Optimierung & Edge-Cache (29.12.2026)
+
+Nach einem intensiven globalen Seeding-Tag (125 Crawler-Läufe, 40× `sync-events.yml`, 87 % des täglichen Free-Tier-Limits von 5 Mio. `rows_read`) wurde ein gezieltes Sparpaket ausgerollt:
+
+* **Single-Pass `scripts/translate-d1.mjs --langs de,en,fr,pl`:** Lädt `events` und `event_translations` nur noch **1× statt 4×** pro Sync; legt Tabelle/Index per `CREATE TABLE/INDEX IF NOT EXISTS` nur noch im `no such table`-Fehlerfall an.
+* **Single-Pass `scripts/export-d1.mjs`:** Ermittelt abgelaufene Events (`findExpiredEventIds`) direkt im Speicher aus dem einen `fetchAllEventsFromD1`-Ergebnis statt eines zweiten Full-Table-Scans.
+* **Gefiltertes `scripts/geocode-d1.mjs`:** Filtert bereits im SQL auf `status = 'aktiv' AND (lat IS NULL OR lng IS NULL OR (lat = 0 AND lng = 0) OR distance_km IS NULL OR distance_km < 0)` (und nutzt `--via-admin-api` mit `skipCount=1`).
+* **Debounce in `.github/workflows/sync-events.yml`:** Bündelt neben `repository_dispatch` nun auch `workflow_dispatch`-Wellen über `sleep 120` + `cancel-in-progress: true` (optionales Input `immediate: true` zum Überspringen).
+* **Migration `033_d1_read_optimization_indexes.sql` (auch in `db/schema.sql`):**
+  * `idx_sync_runs_status_started ON sync_runs (status, started_at)`
+  * `idx_events_needs_geocode ON events (status, datum, id) WHERE status = 'aktiv' AND (lat IS NULL OR lng IS NULL OR distance_km IS NULL)`
+  * `idx_board_posts_active_end ON board_posts (status, event_end_date, created_at DESC)`
+* **API-Entlastung:**
+  * In-Isolate-Cache (`runId → source`, max. 200 Einträge) in `functions/api/_runLog.ts`.
+  * Optionales `?skipCount=1` in `GET /api/admin/events` und `GET /api/events` (überspringt `SELECT COUNT(*)` bei Paginierung).
+  * **Cloudflare Edge-Cache (`functions/api/_edgeCache.ts`, `caches.default`)** auf öffentlichen GET-Endpunkten: `/api/board` (60 s, bypass bei `?_`), `/api/health` (60 s), `/api/events` (300 s), `/api/feed.ics` (3600 s). CORS-Header (`Access-Control-Allow-Origin`, `Vary: Origin`) werden pro Request frisch gesetzt.

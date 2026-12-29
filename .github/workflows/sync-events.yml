@@ -5,6 +5,11 @@ on:
     # Alle 4 Stunden automatisch aktualisieren
     - cron: '17 */4 * * *'
   workflow_dispatch:
+    inputs:
+      immediate:
+        description: 'Skip debounce wait and sync immediately'
+        type: boolean
+        default: false
   repository_dispatch:
     types: [sync-events]
 
@@ -14,13 +19,13 @@ permissions:
 
 jobs:
   debounce:
-    if: github.event_name == 'repository_dispatch'
+    if: github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.immediate != true)
     runs-on: ubuntu-latest
     concurrency:
       group: sync-events-debounce
       cancel-in-progress: true
     steps:
-      - name: Debounce rapid admin updates
+      - name: Debounce rapid sync triggers
         run: sleep 120
 
   sync:
@@ -46,10 +51,7 @@ jobs:
             echo "ℹ GEMINI_API_KEY nicht gesetzt – Übersetzungsschritt übersprungen."
             exit 0
           fi
-          node scripts/translate-d1.mjs --lang de --batch-size 10
-          node scripts/translate-d1.mjs --lang en --batch-size 10
-          node scripts/translate-d1.mjs --lang fr --batch-size 10
-          node scripts/translate-d1.mjs --lang pl --batch-size 10
+          node scripts/translate-d1.mjs --langs de,en,fr,pl --batch-size 10
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -13,6 +13,7 @@ import {
   mapD1RowToApiEvent,
   parseEventQueryFilters,
 } from '../../src/lib/d1.ts';
+import { withEdgeCache } from './_edgeCache.ts';
 import {
   jsonResponse,
   missingDbResponse,
@@ -29,39 +30,61 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
   const db = context.env.DB;
   if (!db) return missingDbResponse(corsHeaders);
 
-  try {
-    const url = new URL(context.request.url);
-    const filters = parseEventQueryFilters(url.searchParams);
-    const { sql, countSql, params, countParams } = buildEventListQuery(filters);
+  return withEdgeCache(context, { ttlSeconds: 300, corsHeaders }, async () => {
+    try {
+      const url = new URL(context.request.url);
+      const filters = parseEventQueryFilters(url.searchParams);
+      const skipCount =
+        url.searchParams.get('skipCount') === '1' || url.searchParams.get('skipCount') === 'true';
+      const { sql, countSql, params, countParams } = buildEventListQuery(filters);
 
-    const [rowsResult, countRow] = await Promise.all([
-      db.prepare(sql).bind(...params).all<Record<string, unknown>>(),
-      db.prepare(countSql).bind(...countParams).first<{ total: number }>(),
-    ]);
+      if (skipCount) {
+        const rowsResult = await db.prepare(sql).bind(...params).all<Record<string, unknown>>();
+        const events = (rowsResult.results || []).map((row) => mapD1RowToApiEvent(row));
+        return jsonResponse(
+          {
+            ok: true,
+            count: events.length,
+            hasMore: events.length === filters.limit,
+            limit: filters.limit,
+            offset: filters.offset,
+            events,
+          },
+          200,
+          corsHeaders,
+        );
+      }
 
-    const events = (rowsResult.results || []).map((row) => mapD1RowToApiEvent(row));
-    const total = Number(countRow?.total ?? events.length);
+      const [rowsResult, countRow] = await Promise.all([
+        db.prepare(sql).bind(...params).all<Record<string, unknown>>(),
+        db.prepare(countSql).bind(...countParams).first<{ total: number }>(),
+      ]);
 
-    return jsonResponse(
-      {
-        ok: true,
-        total,
-        count: events.length,
-        limit: filters.limit,
-        offset: filters.offset,
-        events,
-      },
-      200,
-      corsHeaders,
-    );
-  } catch (err) {
-    return jsonResponse(
-      {
-        ok: false,
-        error: err instanceof Error ? err.message : 'Unexpected D1 query error',
-      },
-      500,
-      corsHeaders,
-    );
-  }
+      const events = (rowsResult.results || []).map((row) => mapD1RowToApiEvent(row));
+      const total = Number(countRow?.total ?? events.length);
+
+      return jsonResponse(
+        {
+          ok: true,
+          total,
+          count: events.length,
+          hasMore: filters.offset + events.length < total,
+          limit: filters.limit,
+          offset: filters.offset,
+          events,
+        },
+        200,
+        corsHeaders,
+      );
+    } catch (err) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Unexpected D1 query error',
+        },
+        500,
+        corsHeaders,
+      );
+    }
+  });
 }

@@ -137,18 +137,26 @@ async function executeD1Query({ accountId, databaseId, apiToken, sql, params = [
   return payload.result;
 }
 
-async function archiveExpiredEventsInD1({ accountId, databaseId, apiToken, todayIso, dryRun }) {
-  const sql = `
-    SELECT id FROM events
-    WHERE lower(status) IN ('aktiv', 'manuell')
-      AND (
-        (trim(COALESCE(wiederholung, '')) = '' AND trim(COALESCE(NULLIF(end_datum, ''), datum, '')) != '' AND trim(COALESCE(NULLIF(end_datum, ''), datum, '')) < ?)
-        OR (trim(COALESCE(wiederholung, '')) != '' AND trim(COALESCE(end_datum, '')) != '' AND trim(end_datum) < ?)
-      );
-  `;
-  const res = await executeD1Query({ accountId, databaseId, apiToken, sql, params: [todayIso, todayIso] });
-  const ids = (res?.[0]?.results || []).map((row) => String(row.id));
+function findExpiredEventIds(events, todayIso) {
+  const ids = [];
+  for (const ev of events) {
+    const status = String(ev.status || '').trim().toLowerCase();
+    if (status !== 'aktiv' && status !== 'manuell') continue;
+    const wiederholung = String(ev.wiederholung || '').trim();
+    const endDatum = String(ev.endDatum || '').trim();
+    const datum = String(ev.datum || '').trim();
+    const effectiveEnd = endDatum || datum;
+    const isExpired =
+      (!wiederholung && effectiveEnd !== '' && effectiveEnd < todayIso) ||
+      (wiederholung !== '' && endDatum !== '' && endDatum < todayIso);
+    if (isExpired && ev.id) {
+      ids.push(String(ev.id));
+    }
+  }
+  return ids;
+}
 
+async function archiveEventIdsInD1({ accountId, databaseId, apiToken, ids, dryRun }) {
   if (ids.length === 0 || dryRun) {
     return ids.length;
   }
@@ -209,21 +217,6 @@ async function main() {
       );
     }
 
-    if (args.archivePast) {
-      archivedCount = await archiveExpiredEventsInD1({
-        accountId,
-        databaseId,
-        apiToken,
-        todayIso,
-        dryRun: args.dryRun,
-      });
-      console.log(
-        args.dryRun
-          ? `ℹ Dry-Run: ${archivedCount} abgelaufene Events würden auf status='archiv' gesetzt.`
-          : `✓ ${archivedCount} abgelaufene Events in D1 auf status='archiv' gesetzt.`,
-      );
-    }
-
     const includeArchived = Boolean(args.allRowsOut);
     allEvents = await fetchAllEventsFromD1({ accountId, databaseId, apiToken, includeArchived });
     console.log(
@@ -231,6 +224,30 @@ async function main() {
         ? `✓ ${allEvents.length} Gesamtzeilen aus Cloudflare D1 geladen.`
         : `✓ ${allEvents.length} aktive/manuelle Events aus Cloudflare D1 geladen.`,
     );
+
+    if (args.archivePast) {
+      const expiredIds = findExpiredEventIds(allEvents, todayIso);
+      archivedCount = await archiveEventIdsInD1({
+        accountId,
+        databaseId,
+        apiToken,
+        ids: expiredIds,
+        dryRun: args.dryRun,
+      });
+      if (expiredIds.length > 0 && !args.dryRun) {
+        const expiredSet = new Set(expiredIds);
+        for (const ev of allEvents) {
+          if (expiredSet.has(String(ev.id))) {
+            ev.status = 'archiv';
+          }
+        }
+      }
+      console.log(
+        args.dryRun
+          ? `ℹ Dry-Run: ${archivedCount} abgelaufene Events würden auf status='archiv' gesetzt.`
+          : `✓ ${archivedCount} abgelaufene Events in D1 auf status='archiv' gesetzt.`,
+      );
+    }
   }
 
   if (args.allRowsOut && !args.dryRun) {

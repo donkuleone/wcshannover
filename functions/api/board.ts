@@ -31,6 +31,7 @@ import {
 import { getCorsHeaders } from '../../src/lib/d1.ts';
 import { DEFAULT_NOTIFY_FROM, sendResendEmail } from '../../src/lib/d1Notify.ts';
 import { consumeBoardCreateQuota } from './_boardRateLimit.ts';
+import { withEdgeCache } from './_edgeCache.ts';
 import { ensureSchemaOnce } from './_ensureSchema.ts';
 import {
   jsonResponse,
@@ -82,8 +83,12 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
   const url = new URL(context.request.url);
   const todayIso = getTodayIso();
 
-  try {
-    await ensureBoardTable(db);
+  return withEdgeCache(
+    context,
+    { ttlSeconds: 60, corsHeaders, bypass: url.searchParams.has('_') },
+    async () => {
+      try {
+        await ensureBoardTable(db);
 
     if (url.searchParams.get('counts') === '1') {
       const result = await db
@@ -266,6 +271,8 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       'no-store',
     );
   }
+    },
+  );
 }
 
 export async function onRequestPost(context: PagesFunctionContext): Promise<Response> {

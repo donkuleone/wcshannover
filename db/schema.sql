@@ -72,6 +72,7 @@ CREATE INDEX IF NOT EXISTS idx_events_lower_status_datum ON events (LOWER(status
 CREATE INDEX IF NOT EXISTS idx_events_lower_region ON events (LOWER(region));
 CREATE INDEX IF NOT EXISTS idx_events_lower_kategorie ON events (LOWER(kategorie));
 CREATE INDEX IF NOT EXISTS idx_events_upper_country ON events (UPPER(country_code));
+CREATE INDEX IF NOT EXISTS idx_events_needs_geocode ON events (status, datum, id) WHERE status = 'aktiv' AND (lat IS NULL OR lng IS NULL OR distance_km IS NULL);
 
 -- Metadaten zum letzten erfolgreichen Sync (für /api/health & Monitoring)
 CREATE TABLE IF NOT EXISTS sync_meta (
@@ -184,6 +185,7 @@ CREATE TABLE IF NOT EXISTS sync_runs (
 
 CREATE INDEX IF NOT EXISTS idx_sync_runs_started ON sync_runs (started_at);
 CREATE INDEX IF NOT EXISTS idx_sync_runs_source ON sync_runs (source, started_at);
+CREATE INDEX IF NOT EXISTS idx_sync_runs_status_started ON sync_runs (status, started_at);
 
 CREATE TABLE IF NOT EXISTS event_changes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

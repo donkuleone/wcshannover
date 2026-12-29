@@ -24,6 +24,18 @@ export interface RunContext {
 
 export const RUN_HEADERS = 'X-Run-Id, X-Run-Source';
 
+const MAX_RUN_SOURCE_CACHE = 200;
+const runSourceCache = new Map<string, string>();
+
+function rememberRunSource(runId: string, source: string): void {
+  if (!runId || !source) return;
+  if (runSourceCache.size >= MAX_RUN_SOURCE_CACHE) {
+    const oldestKey = runSourceCache.keys().next().value;
+    if (oldestKey !== undefined) runSourceCache.delete(oldestKey);
+  }
+  runSourceCache.set(runId, source);
+}
+
 function isMissingTableError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return /no such table|event_changes|sync_runs/i.test(msg);
@@ -39,14 +51,20 @@ export async function resolveRunContext(
   const runId = normalizeRunId(context.request.headers.get('X-Run-Id'));
   let source = resolveChangeSource(context.request.headers.get('X-Run-Source'), runId, method);
   if (!source && runId) {
-    try {
-      const row = await db
-        .prepare('SELECT source FROM sync_runs WHERE run_id = ? LIMIT 1;')
-        .bind(runId)
-        .first<{ source: string }>();
-      source = row?.source || '';
-    } catch {
-      source = '';
+    const cached = runSourceCache.get(runId);
+    if (cached) {
+      source = cached;
+    } else {
+      try {
+        const row = await db
+          .prepare('SELECT source FROM sync_runs WHERE run_id = ? LIMIT 1;')
+          .bind(runId)
+          .first<{ source: string }>();
+        source = row?.source || '';
+        if (source) rememberRunSource(runId, source);
+      } catch {
+        source = '';
+      }
     }
     if (!source) source = 'unknown_run';
   }

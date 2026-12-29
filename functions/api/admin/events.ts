@@ -47,7 +47,25 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
   try {
     const url = new URL(context.request.url);
     const filters = parseEventQueryFilters(url.searchParams);
+    const skipCount =
+      url.searchParams.get('skipCount') === '1' || url.searchParams.get('skipCount') === 'true';
     const { sql, countSql, params, countParams } = buildEventListQuery(filters);
+
+    if (skipCount) {
+      const rowsResult = await db.prepare(sql).bind(...params).all<Record<string, unknown>>();
+      const events = (rowsResult.results || []).map((row) => mapD1RowToApiEvent(row));
+      return jsonResponse(
+        {
+          ok: true,
+          count: events.length,
+          hasMore: events.length === filters.limit,
+          events,
+        },
+        200,
+        corsHeaders,
+        'no-store',
+      );
+    }
 
     const [rowsResult, countRow] = await Promise.all([
       db.prepare(sql).bind(...params).all<Record<string, unknown>>(),
@@ -60,6 +78,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         ok: true,
         total: Number(countRow?.total ?? events.length),
         count: events.length,
+        hasMore: filters.offset + events.length < Number(countRow?.total ?? events.length),
         events,
       },
       200,

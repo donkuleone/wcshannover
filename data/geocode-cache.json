@@ -437,6 +437,12 @@
     "query": "Hauptstrasse 129, 4102 Binningen, Binningen (CH)",
     "updatedAt": "2026-12-18"
   },
+  "bjerringbro|nørgaards højskole, vestre ringvej 9, 8850 bjerringbro": {
+    "lat": 56.377182,
+    "lng": 9.64424,
+    "query": "Vestre Ringvej 9, 8850 Bjerringbro (DK)",
+    "updatedAt": "2026-12-29"
+  },
   "bochum|discofox & more, alte wittener straße 22, 44803 bochum": {
     "lat": 51.469803,
     "lng": 7.268652,

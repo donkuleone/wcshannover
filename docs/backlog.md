@@ -705,7 +705,7 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
     * `prompts/update_courses_eu_nord.txt` (`courses_eu_nord`, `source_lang = en`, Initial-Seed 28.12.2026: **61 Kurse** — `SE`: 22, `NO`: 16, `FI`: 23; erweiterbar auf `DK`/`IS`)
     * `prompts/update_courses_benelux.txt` (`courses_benelux`, `source_lang = en`, Initial-Seed 28.12.2026: **23 Kurse** — `NL`: 12, `BE-Flandern`: 8, `LU`: 3; Brüssel/Wallonie bleiben bei `courses_fr`)
     * `prompts/update_courses_uk.txt` (`courses_uk`, `source_lang = en`, Initial-Seed 29.12.2026: **40 Kurse** — 5 rotierende UK-Cluster; erweiterbar auf `IE`)
-    * `prompts/update_courses_eu_ost.txt` (`courses_eu_ost`, `source_lang = en`, Initial-Seed 29.12.2026: **34 Kurse** — `HU`: Budapest & Regional; erweiterbar auf `CZ`/`SK`/Baltikum, getrennt von `courses_pl`)
+    * `prompts/update_courses_eu_ost.txt` (`courses_eu_ost`, `source_lang = en`, Initial-Seed 29.12.2026: **58 Kurse** — `HU`: 34, `CZ`: 18, `SK`: 2, `EE`: 2, `LT`: 2 + Riga/`LV`-Anker `WE Dance`; `isoWeek % 4`, getrennt von `courses_pl`)
     * `prompts/update_courses_pl.txt` (`courses_pl`, `source_lang = pl` + `EN`, inkl. Beifang-Regel) & `prompts/update_courses_fr.txt` (`courses_fr`, `source_lang = fr` + `EN`, inkl. Romandie/Wallonie/Brüssel)
   * **Manuelles To-do (Rolf):** Die Automations in der UI anlegen (wöchentlich rotierend, z. B. analog zu `courses_de`), danach die Kennungen in `EXPECTED_RUN_INTERVAL_HOURS` (`src/lib/runAnalytics.ts`) und `docs/automations.md` ergänzen.
 * **Aufräumen geteilter persönlicher Merklisten in D1 (`shared_watchlists`) *(aufgenommen am 21.12.2026, bewusst zurückgestellt)*:**

@@ -1,0 +1,44 @@
+# Auftrag: Wöchentlicher Kurs-Radar Benelux – NL, BE-Flandern & LU (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Cluster pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
+* **`0` → Cluster `NL-Nord-Mitte`:** Amsterdam, Houten, Utrecht, Lelystad, Amersfoort, Joure, Leeuwarden.
+* **`1` → Cluster `NL-West-Süd`:** Den Haag, Rotterdam, Eindhoven, Nijmegen, Tilburg, Maastricht.
+* **`2` → Cluster `BE-Flandern & LU`:** Leuven, Mechelen, Gent, Antwerpen, Hasselt, Kortrijk **sowie Luxemburg (`LU`)**.
+
+*(Bleibt bewusst **eine** gemeinsame Benelux-Automation für alle 3 Länder, um die Anzahl der Automations minimal zu halten.)*
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in `NL`, `BE` (ausschließlich Flandern!) und `LU`.**
+* **Wichtig:** Brüssel und die Wallonie (`BE`, z. B. Bruxelles, Liège, Namur, Charleroi, Louvain-la-Neuve) bleiben **exklusiv** bei `prompts/update_courses_fr.txt` (`source_lang = "fr"`) — dort keine Duplikate anlegen!
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_nl.txt`, `prompts/update_socials_eu_west_fr_be.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_dach_benelux.txt`.
+* **Sprachregel (`v5.0.0`):** Alle neuen Kurse in `NL`, `BE-Flandern` und `LU` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **`NL`:**
+  * Amsterdam: `https://ams2dance.nl/schedule`
+  * Houten / Lelystad / Utrecht: `https://westiedancecamp.nl/en/classes/`, `/en/schedule/`, `/register/`
+  * Den Haag: `https://wcs-denhaag.nl/beginners`
+  * Eindhoven / Utrecht / Amersfoort / Friesland: `https://www.wcsineindhoven.nl/`, `https://www.dutchwestieacademy.nl/`, `https://www.sicora.nl/`, `https://www.salsatipica.nl/`
+* **`BE-Flandern`:**
+  * Leuven & Mechelen: `https://www.12swing.be/lessen` & `/kalender`
+  * Gent: `https://de-ingang.be/cursussen/west-coast-swing-sylvie-micha/` & `/west-coast-swing-daniel-en-anja/`
+* **`LU`:**
+  * Luxemburg: `https://www.wcslux.com/courses`, `/calendar`, `/event` (**Cloudflare/403 per curl — ggf. Live-Browser nutzen!**)
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "NL"|"BE"|"LU"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `<nl|be|lu>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Praxis-/Social-Anschluss).
+* `wiederholung`: bei laufenden oder mehrwöchigen Serienkursen immer setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`). Bei einmaligen Bootcamps/Schnupperterminen leer lassen.
+* **Strukturierte Kursfelder (§2b):** `course_weekday`, `course_start_time`, `course_end_time`, `course_level`, `course_format`, `course_entry`, `course_partner`, `course_language` (`nl,en` / `en` / `nl`), `last_verified_at` (`YYYY-MM-DD`), `verify_status = "ok"`.
+* `lat`/`lng` über Nominatim (max. 1 Request/s). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_benelux`** (im Summary das bearbeitete Cluster nennen).
+* Bei wiederverwendbaren Erkenntnissen: bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

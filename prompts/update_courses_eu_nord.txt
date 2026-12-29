@@ -1,0 +1,38 @@
+# Auftrag: Wöchentlicher Kurs-Radar Nordeuropa – SE & NO (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
+* **`0` → Cluster `SE` (Schweden):** Stockholm, Uppsala, Göteborg, Linköping, Borås, Malmö, Lund, Örebro, Jönköping/Huskvarna, Falun, Kalmar.
+* **`1` → Cluster `NO` (Norwegen):** Oslo, Ås, Bergen, Stavanger, Trondheim, Kristiansand, Moss, Hamar.
+
+*(Erweiterbar auf `DK`, `FI`, `IS` bei späterem Ausbau – bleibt bewusst **eine** gemeinsame Automation, um die Anzahl der Automations minimal zu halten.)*
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in Schweden (`SE`) und Norwegen (`NO`).**
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_nord.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_nord.txt`.
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `SE` und `NO` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Schweden (`SE`):**
+  * Sammelkalender (hochergiebig, mit moderatem Abstand abrufen wg. 503-Rate-Limit): `https://danskurser.com/stockholm/west-coast-swing`, `/uppsala/west-coast-swing`, `/goteborg/west-coast-swing`, `/linkoping/west-coast-swing`, `/lund/west-coast-swing`.
+  * Direktquellen: `https://www.westcoastnights.se/evenemang`, `https://www.ivrakurser.se/kurser/west-coast-swing/`, `https://wcsuppsala.se/en-gb/`, `https://www.swinginmotion.se/veckokurser` & `/helgkurser`, `https://www.rhythmandconnection.se/`, `https://www.rockrullarna.se/`, `https://dalawesties.se/`.
+* **Norwegen (`NO`):**
+  * `https://www.komogdans.no/rogaland/west-coast-swing-stavanger/`, `https://www.komogdans.no/vestland/avdelinger/bergen/wcs/`, `https://www.komogdans.no/oslo/`, `https://www.komogdans.no/agder/avdelinger/kristiansand/`.
+  * `https://www.argomovement.com/west-coast-swing-oslo/` (**JS-Widget, Live-Browser nötig!**), `https://www.moss-swingclub.no/kurs`, `https://dancepoint.no/`.
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "SE"|"NO"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `<se|no>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Praxis-/Social-Anschluss).
+* `wiederholung`: bei laufenden oder mehrwöchigen Serienkursen immer setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Samstags`). Bei einmaligen Schnupperterminen/Intensives leer lassen.
+* **Strukturierte Kursfelder (§2b):** `course_weekday`, `course_start_time`, `course_end_time`, `course_level`, `course_format`, `course_entry`, `course_partner`, `course_language` (z. B. `sv,en` / `nb,en`), `last_verified_at` (`YYYY-MM-DD`), `verify_status = "ok"`.
+* `lat`/`lng` über Nominatim (max. 1 Request/s). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_eu_nord`** (im Summary das bearbeitete Land `SE` oder `NO` nennen).
+* Bei wiederverwendbaren Erkenntnissen (Widgets, Rate-Limits, neue Quellen): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

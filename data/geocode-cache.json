@@ -107,6 +107,12 @@
     "query": "Viktoriastraße 3b, 86150 Augsburg (DE)",
     "updatedAt": "2026-12-24"
   },
+  "austin|go dance studio, 12112 anderson mill rd, bldg 16, austin, tx 78750, usa": {
+    "lat": 31.892595,
+    "lng": -102.338246,
+    "query": "TX 78750, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "autransmeaudre|village vacances l’escandille (cap france), autrans-méaudre en vercors (frankreich)": {
     "lat": 45.171315,
     "lng": 5.547486,
@@ -352,6 +358,12 @@
     "lng": -0.857328,
     "query": "Forest Community Centre, Pinehill Road, Bordon, Hampshire, GU35 0BS (GB)",
     "updatedAt": "2026-12-23"
+  },
+  "boston|dance boston venue, lexington, ma, usa": {
+    "lat": 18.341458,
+    "lng": -64.933517,
+    "query": "MA, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "bourglesvalence|centre de danse olivier terisse, 25 quai thannaron, 26500 bourg-lès-valence": {
     "lat": 44.937849,
@@ -683,6 +695,12 @@
     "query": "16 rue des Quilles, 77700 Chessy (FR)",
     "updatedAt": "2026-12-25"
   },
+  "chicago|may i have this dance, 5941 n milwaukee ave, chicago, il 60646, usa": {
+    "lat": 42.265205,
+    "lng": -88.432259,
+    "query": "IL 60646, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "christchurch|the village presbyterian church & community centre, 460a papanui road, papanui, christchurch": {
     "lat": -43.498261,
     "lng": 172.60947,
@@ -766,6 +784,12 @@
     "lng": -104.90431,
     "query": "DoubleTree by Hilton Hotel Denver, Denver, CO, Denver (US)",
     "updatedAt": "2026-12-17"
+  },
+  "denver|the stampede, 2430 s havana st, aurora, co 80014, usa": {
+    "lat": 18.342387,
+    "lng": -64.912571,
+    "query": "CO 80014, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "denzlingen|tanzstudio let's move (b3-center), markgrafenstraße 125/3, 79211 denzlingen": {
     "lat": 48.068646,
@@ -1271,11 +1295,23 @@
     "query": "Innsbruck (AT)",
     "updatedAt": "2026-12-24"
   },
+  "irvine|atomic ballroom, 17961 sky park circle, suite c, irvine, ca 92614, usa": {
+    "lat": 33.483005,
+    "lng": -117.14391,
+    "query": "CA 92614, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "irvine|hilton irvine/orange county airport, irvine, ca (usa)": {
     "lat": 33.674681,
     "lng": -117.861031,
     "query": "Hilton Irvine/Orange County Airport, Irvine, CA, Irvine (US)",
     "updatedAt": "2026-12-17"
+  },
+  "jacksonville|monarch ballroom / jacksonville wcs venue, jacksonville, fl, usa": {
+    "lat": 30.364652,
+    "lng": -81.704091,
+    "query": "Jacksonville, FL, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "joure|party- en zalencentrum 't haske, vegelinsweg 20, 8501 ba joure": {
     "lat": 52.974786,
@@ -1847,6 +1883,12 @@
     "query": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY (GB)",
     "updatedAt": "2026-12-23"
   },
+  "minneapolis|triune masonic temple, 1898 iglehart ave, st. paul, mn 55104, usa": {
+    "lat": 12.129413,
+    "lng": -86.310774,
+    "query": "MN 55104, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "mississauga|blueheel dance studio, 34 lakeshore road east, suite 205, mississauga, on": {
     "lat": 43.588473,
     "lng": -79.643658,
@@ -1997,11 +2039,23 @@
     "query": "Onekawa, Napier (NZ)",
     "updatedAt": "2026-12-29"
   },
+  "nashville|brentwood skate center, 402 wilson pike cir, brentwood, tn 37027, usa": {
+    "lat": 35.851875,
+    "lng": -86.43296,
+    "query": "TN 37027, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "nashville|sheraton music city, nashville, tn (usa)": {
     "lat": 36.144467,
     "lng": -86.68301,
     "query": "Sheraton Music City, Nashville, TN, Nashville (US)",
     "updatedAt": "2026-12-17"
+  },
+  "nashville|the ballroom of nashville, 4928 edmonson pike, unit 107, nashville, tn 37211, usa": {
+    "lat": 35.851875,
+    "lng": -86.43296,
+    "query": "TN 37211, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "neunkirchen|tanzschule zentz, bexbacher str. 8-12, 66540 neunkirchen": {
     "lat": 49.369297,
@@ -2423,6 +2477,18 @@
     "query": "Doubletree By Hilton, Sacramento, CA, Sacramento (US)",
     "updatedAt": "2026-12-17"
   },
+  "sacramento|the ballroom of sacramento, 9500 micron ave, suite 120, sacramento, ca 95827, usa": {
+    "lat": 34.194371,
+    "lng": -118.465913,
+    "query": "CA 95827, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "saltlakecity|df dance studio, 2978 s state st, south salt lake, ut 84115, usa": {
+    "lat": 39.637476,
+    "lng": -110.939908,
+    "query": "UT 84115, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "salzburg|dance base / art base, ziegeleistraße 18e, 5020 salzburg": {
     "lat": 47.824971,
     "lng": 13.058246,
@@ -2482,6 +2548,12 @@
     "lng": null,
     "query": "Hilton Seatac Hotel & Conference Center, Seatac, WA, Seatac (US)",
     "updatedAt": "2026-12-17"
+  },
+  "seattle|seattle swing dance club (see calendar for hall), seattle, wa, usa": {
+    "lat": 38.900745,
+    "lng": -77.044019,
+    "query": "WA, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "sherbrooke|188 rue wellington nord, sherbrooke, qc": {
     "lat": 45.404326,
@@ -2920,6 +2992,12 @@
     "lng": null,
     "query": "ul. Nowowiejska 37B, 02 Warszawa, Warschau",
     "updatedAt": "2026-12-18"
+  },
+  "washingtondc|hollywood ballroom dance center, 2126 industrial pkwy, silver spring, md 20904, usa": {
+    "lat": 38.999762,
+    "lng": -77.024037,
+    "query": "Silver Spring (US)",
+    "updatedAt": "2026-12-29"
   },
   "waterloo|remix swing, 92 king st s, waterloo, on": {
     "lat": 43.463102,

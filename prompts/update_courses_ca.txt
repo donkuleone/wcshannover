@@ -18,12 +18,12 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Toronto & GTA (`CA-Toronto-GTA`):**
   * Zentrale Übersicht: `https://towestcoast.com/classes/` (TSDS, Toronto Dance Spot, Prosserman JCC, Joy of Dance, Shelley Dance, The West-Way Club, Swing Expansion).
-  * Direktquellen: `https://torontoswingdancesociety.ca/`, `https://torontowestcoastswing.com/`, `https://www.swingbanditsdance.ca/`, `https://www.swingexpansion.ca/`, `https://shelleydance.com/west-coast-swing-toronto/`, `https://thewestwayclub.ca/`, Waterloo & Guelph (42 Carden St): `https://remixswing.com/`, Barrie: `https://uptempobarrie.com/all-current-%26-new-classes`, Niagara (St. Catharines): `https://www.socialeasedance.com/`.
+  * Direktquellen: `https://torontoswingdancesociety.ca/`, `https://torontowestcoastswing.com/`, `https://www.swingbanditsdance.ca/`, `https://www.swingexpansion.ca/`, `https://shelleydance.com/west-coast-swing-toronto/`, `https://thewestwayclub.ca/`, Waterloo & Guelph (42 Carden St): `https://remixswing.com/`, Barrie: `https://uptempobarrie.com/all-current-%26-new-classes`, Mississauga: `https://www.blueheeldance.com/swing-dances`, Niagara (St. Catharines): `https://www.socialeasedance.com/`.
 * **Ottawa & London ON (`CA-Ottawa-London`):**
   * Ottawa: Rideau Swing Collective `https://rideauswingcollective.ca/collections/classes`, Westie Underground `https://westieunderground.ca/`.
   * London (ON): West Coast Swing London `https://westcoastswinglondon.ca/group-classes`.
 * **Québec (`CA-Quebec`):**
-  * Montreal: Evolution Swing `https://www.evolutionswing.ca/en`, Westie Montreal `https://en.westiemontreal.com/initiations`.
+  * Montreal: Evolution Swing `https://www.evolutionswing.ca/en`, Westie Montreal `https://en.westiemontreal.com/initiations`, Longueuil (Rive-Sud): Résonance Danse `https://resonancedanse.com/` *(SPA → bei Bedarf Live-Browser nutzen)*.
   * Québec City: `https://wcsquebec.ca/`, École de danse Port-O-Swing `https://www.portoswing.com/venez-apprendre`.
   * Sherbrooke: Swing Sherbrooke `https://swingsherbrooke.com/index.php/inscriptions/` *(evtl. leere HTML-Antwort für einfache Bots → bei Bedarf Live-Browser nutzen)*.
 * **Alberta & Prairies (`CA-Alberta`):**
@@ -32,7 +32,7 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
   * Winnipeg (`MB`): Ted Motyka Dance Studio `https://www.teddancestudio.com/`.
   * Saskatoon (`SK`): Dance Addiction YXE `https://danceaddictionyxe.ca/`.
 * **BC & Atlantic (`CA-BC-Atlantic`):**
-  * Vancouver / Lower Mainland: `https://michaelandamywcs.com/` *(403 für einfache Bots → bei Bedarf Live-Browser nutzen!)*, `https://www.swingliteracy.com/swingsoul/`, `https://bcswingdance.ca/`, Langley: `https://www.dancingfordessert.ca/west-coast-swing`.
+  * Vancouver / Lower Mainland / Sea-to-Sky: `https://michaelandamywcs.com/` *(403 für einfache Bots → bei Bedarf Live-Browser nutzen!)*, `https://www.swingliteracy.com/swingsoul/`, `https://bcswingdance.ca/`, Langley: `https://www.dancingfordessert.ca/west-coast-swing`, Squamish: GNR Dance `https://www.dancelessonssquamish.com/group-dance-classes`.
   * Kelowna, Nanaimo & Victoria: `https://www.kelownawcs.ca/`, `https://wcsnanaimo.com/`, `https://vbds.org/dances/west-coast-swing/`.
   * Halifax (`NS`): `https://halifaxwcs.ca/classes/`.
 

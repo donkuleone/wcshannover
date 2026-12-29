@@ -33,7 +33,7 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
 * **BC & Atlantic (`CA-BC-Atlantic`):**
   * Halifax (`NS`): `https://halifaxwcs.ca/socialevents/` (King's College Dance Studio, 14-tägig freitags)
   * Moncton (`NB`): `https://www.marycaindance.com/events-parties/`
-  * Vancouver / Lower Mainland / Kelowna (`BC`): Rx Vancouver `https://www.rxvancouver.ca/schedule/` (Fr 20–23 Uhr, UOC Auditorium 154 E 10th Ave), Langley `https://www.dancingfordessert.ca/events-workshops` (1. & 2. Sa), `https://bcswingdance.ca/`, `https://www.kelownawcs.ca/`, `https://wcsnanaimo.com/`
+  * Vancouver / Lower Mainland / Sea-to-Sky / Island (`BC`): Rx Vancouver `https://www.rxvancouver.ca/schedule/` (Fr 20–23 Uhr, UOC Auditorium 154 E 10th Ave), Langley `https://www.dancingfordessert.ca/events-workshops` (1. & 2. Sa), Squamish GNR Dance `https://www.dancelessonssquamish.com/group-dance-classes`, Victoria WoW (`https://localdances.com/in/victoria`, Sa 19–22:15 Uhr, Dance Victoria), `https://bcswingdance.ca/`, `https://www.kelownawcs.ca/`, `https://wcsnanaimo.com/`
 
 ## Pflichtfelder bei jeder Social-Zeile
 * `kategorie = "party"`, `countryCode = "CA"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.

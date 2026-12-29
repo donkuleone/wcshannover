@@ -18,13 +18,14 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Toronto & GTA (`CA-Toronto-GTA`):**
   * Zentrale Übersicht: `https://towestcoast.com/classes/` (TSDS, Toronto Dance Spot, Prosserman JCC, Joy of Dance, Shelley Dance, The West-Way Club, Swing Expansion).
-  * Direktquellen: `https://torontoswingdancesociety.ca/`, `https://torontowestcoastswing.com/`, `https://www.swingbanditsdance.ca/`, `https://shelleydance.com/west-coast-swing-toronto/`, `https://thewestwayclub.ca/`, Waterloo: `https://remixswing.com/`.
+  * Direktquellen: `https://torontoswingdancesociety.ca/`, `https://torontowestcoastswing.com/`, `https://www.swingbanditsdance.ca/`, `https://www.swingexpansion.ca/`, `https://shelleydance.com/west-coast-swing-toronto/`, `https://thewestwayclub.ca/`, Waterloo & Guelph (42 Carden St): `https://remixswing.com/`.
 * **Ottawa & London ON (`CA-Ottawa-London`):**
   * Ottawa: Rideau Swing Collective `https://rideauswingcollective.ca/collections/classes`, Westie Underground `https://westieunderground.ca/`.
   * London (ON): West Coast Swing London `https://westcoastswinglondon.ca/group-classes`.
 * **Québec (`CA-Quebec`):**
   * Montreal: Evolution Swing `https://www.evolutionswing.ca/en`, Westie Montreal `https://en.westiemontreal.com/initiations`.
   * Québec City: `https://wcsquebec.ca/`, École de danse Port-O-Swing `https://www.portoswing.com/venez-apprendre`.
+  * Sherbrooke: Swing Sherbrooke `https://swingsherbrooke.com/index.php/inscriptions/` *(evtl. leere HTML-Antwort für einfache Bots → bei Bedarf Live-Browser nutzen)*.
 * **Alberta & Prairies (`CA-Alberta`):**
   * Calgary: WCS Calgary `https://www.wcscalgary.com/classes`, The Calgary Dance Club `https://thecalgarydanceclub.ca/2026-2027/`.
   * Edmonton: West Coast Swing Addicts `https://westcoastswingedmonton.com/`.

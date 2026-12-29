@@ -17,8 +17,8 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Toronto & GTA (`CA-Toronto-GTA`):**
-  * `https://towestcoast.com/events/` & `https://towestcoast.com/classes/`
-  * `https://shelleydance.com/west-coast-swing-toronto/`, `https://www.swingbanditsdance.ca/`, `https://www.joyofdance.ca/adult-classes/events-and-workshops/`, Waterloo: `https://remixswing.com/`
+  * `https://towestcoast.com/events/`, `https://towestcoast.com/classes/` & Burlington/Ancaster `https://towestcoast.com/ancaster/`
+  * `https://shelleydance.com/west-coast-swing-toronto/`, `https://www.swingbanditsdance.ca/` (3. Samstag), `https://www.joyofdance.ca/adult-classes/events-and-workshops/`, Waterloo: `https://remixswing.com/` (Mi & So)
 * **Ottawa & London ON (`CA-Ottawa-London`):**
   * Ottawa: `https://rideauswingcollective.ca/`, `https://westieunderground.ca/` (1574 Walkley Rd)
   * London (ON): `https://westcoastswinglondon.ca/monthly-social`

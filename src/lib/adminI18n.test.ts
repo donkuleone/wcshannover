@@ -74,6 +74,7 @@ const DYNAMIC_KEYS = [
   'ab 5 freigegebenen Meldungen',
   'noch nicht vertraut',
   // StatsTimelineChart
+  'Aktive Angebote',
   'Bestand & Socials',
   'Kategorien',
   'EU-Abdeckung',

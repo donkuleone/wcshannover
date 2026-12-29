@@ -101,7 +101,13 @@ test.describe('Admin-UI: DE/EN', () => {
     await expect(page.getByRole('button', { name: 'Seeding & Map' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Inventory & Quality' })).toBeVisible();
     await expect(page.locator('#stats-kpi-grid')).toBeVisible();
-    await expect(page.getByText('Aktive Angebote')).toHaveCount(0);
+    await expect(page.locator('#stats-continent-matrix')).toBeVisible();
+    await expect(page.locator('#stats-kpi-grid')).toContainText('All continents');
+    await expect(page.locator('#stats-continent-matrix')).toContainText('Continent × Category');
+    await expect(page.locator('#stats-continent-matrix')).toContainText('Global total');
+    for (const german of ['Aktive Angebote', 'Kontinent × Kategorie', 'Alle Kontinente', 'Gesamt weltweit']) {
+      await expect(page.getByText(german)).toHaveCount(0);
+    }
 
     await page.getByRole('button', { name: 'Seeding & Map' }).click();
     await expect(page).toHaveURL(/tab=seeding/);

@@ -19,8 +19,7 @@ import {
   type CountryFreshnessSummary,
 } from '../lib/countryFreshness.ts';
 import { fetchD1Health, type D1HealthStatus } from '../lib/d1Client.ts';
-import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
-import { formatRadiusKm, resolveContinentCode, type ContinentCode } from '../lib/geo.ts';
+import { formatRadiusKm, getContinentLabel, resolveContinentCode, type ContinentCode } from '../lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import { aggregatePros, type ProProfilesPayload } from '../lib/pros.ts';
 import type { OverdueEntry, SourceRanking } from '../lib/runAnalytics.ts';
@@ -138,6 +137,8 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
   const [d1Health, setD1Health] = useState<D1HealthStatus | null>(null);
 
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('all');
+  const [inventoryContinent, setInventoryContinent] = useState<'all' | ContinentCode>('all');
+  const [matrixMode, setMatrixMode] = useState<'abs' | 'pct'>('abs');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortField, setSortField] = useState<SortField>('total');
   const [sortDesc, setSortDesc] = useState(true);
@@ -627,7 +628,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
               <>
                 {ta('Tagesaktuelle Bestandsübersicht aus')}{' '}
                 <code class="text-[11px] px-1 py-0.5 rounded bg-wcsNavy-200/70 dark:bg-slate-800">events.json</code>{' '}
-                {ta('nach Wachstum, Kategorien, Pro-Abdeckung, Übersetzungen und Datenqualität.')}
+                {ta('nach Kontinenten, Kategorien, Pro-Abdeckung, Übersetzungen und Datenqualität.')}
               </>
             ) : (
               ta('Crawler-Abdeckung, weiße Flecken in Europa und konkrete Seeding-Maßnahmen nach Ländern und Städten.')
@@ -685,207 +686,556 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
 
       {stats && isInventory && (
         <>
-          {/* 1. Kopf-KPIs */}
-          <div id="stats-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                  {ta('Aktive Angebote')}
-                </div>
-                {delta7d && (
-                  <span
-                    data-stat-delta="total"
-                    title={ta('Veränderung seit {date} ({days} Tage)', {
-                      date: delta7d.baselineDate,
-                      days: delta7d.daysSpan,
-                    })}
-                    class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
-                      delta7d.total > 0
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                        : delta7d.total < 0
-                          ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
-                          : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {formatSignedDelta(delta7d.total)} ({delta7d.daysSpan}{ta('T')})
-                  </span>
-                )}
-              </div>
-              <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white" data-stat="total-events">
-                {stats.totals.total.toLocaleString(bcp47)}
-              </div>
-              <div class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                {ta('{regional} Region (≤ {radius} km) · {europe} Europa · {global} Global', {
-                  regional: stats.scopes.regionalHannover,
-                  radius: REGIONAL_RADIUS_KM,
-                  europe: stats.scopes.europe,
-                  global: stats.scopes.globalNonEurope,
-                })}
-              </div>
-            </div>
+          {/* 1. Globaler Bestands-Explorer (Mockup B + 100-%-Kompositionsbalken) */}
+          {(() => {
+            const isAll = inventoryContinent === 'all';
+            const selectedCont = isAll
+              ? null
+              : stats.continents.find((c) => c.continentCode === inventoryContinent) ?? null;
+            const activeView = selectedCont ?? {
+              ...stats.totals,
+              countriesCount: stats.countryCount,
+              citiesCount: stats.cityCount,
+            };
 
-            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
-                  {ta('Geografische Abdeckung')}
-                </div>
-                {delta7d && (
-                  <span
-                    data-stat-delta="cities"
-                    title={ta('Städte-Veränderung seit {date} ({days} Tage)', {
-                      date: delta7d.baselineDate,
-                      days: delta7d.daysSpan,
-                    })}
-                    class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
-                      delta7d.cities > 0
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                        : delta7d.cities < 0
-                          ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
-                          : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {formatSignedDelta(delta7d.cities)} {ta('Städte')}
-                  </span>
-                )}
-              </div>
-              <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
-                <span data-stat="country-count">{stats.countryCount}</span>{' '}
-                <span class="text-base font-bold text-wcsNavy-600 dark:text-slate-300">{ta('Länder')}</span>
-              </div>
-              <div class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                <strong class="text-wcsNavy-800 dark:text-slate-200" data-stat="city-count">{stats.cityCount}</strong>{' '}
-                {ta('Städte erfasst · {dach} Angebote in DACH', { dach: stats.scopes.dach })}
-              </div>
-            </div>
+            const fmtSharePct = (part: number, whole: number) => {
+              if (!whole || part <= 0) return '0 %';
+              const p = (part / whole) * 100;
+              if (p < 0.1) return '<0,1 %';
+              return `${p.toFixed(1).replace('.', ',')} %`;
+            };
 
-            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
-                  {ta('Socials & Partys')}
-                </div>
-                {delta7d && (
-                  <span
-                    data-stat-delta="socials"
-                    title={ta('Socials-Veränderung seit {date} ({days} Tage)', {
-                      date: delta7d.baselineDate,
-                      days: delta7d.daysSpan,
-                    })}
-                    class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
-                      delta7d.socialsTotal > 0
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                        : delta7d.socialsTotal < 0
-                          ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
-                          : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {formatSignedDelta(delta7d.socialsTotal)} ({delta7d.daysSpan}{ta('T')})
-                  </span>
-                )}
-              </div>
-              <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white" data-stat="socials-total">
-                {stats.totals.socialsTotal.toLocaleString(bcp47)}
-              </div>
-              <div class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                {ta('{socials} reine Partys + {open} offene Workshop-Partys', {
-                  socials: stats.totals.socials,
-                  open: stats.totals.openWorkshopParties,
-                })}
-              </div>
-            </div>
+            const recurringPct = activeView.total > 0
+              ? ((activeView.recurring / activeView.total) * 100).toFixed(1).replace('.', ',')
+              : '0,0';
 
-            <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
-                  {ta('WSDC · Pro · Kurse')}
-                </div>
-                {delta7d && (
-                  <span
-                    data-stat-delta="eu-gaps"
-                    title={ta('EU-Seeding-Lücken (0 Socials + fehlend) seit {date}', {
-                      date: delta7d.baselineDate,
+            const deltaBadgeClass = (value: number) =>
+              value > 0
+                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                : value < 0
+                  ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300'
+                  : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300';
+
+            const compositionSegments = [
+              { key: 'kurse', label: ta('Kurse'), value: activeView.kurse, color: '#0ea5e9' },
+              { key: 'socials', label: ta('Partys / Socials'), value: activeView.socials, color: '#E83E8C' },
+              { key: 'wsdc', label: ta('WSDC'), value: activeView.wsdcEvents, color: '#7c3aed' },
+              { key: 'workshops', label: ta('Workshops'), value: activeView.workshops, color: '#f59e0b' },
+              { key: 'festivals', label: ta('Festivals'), value: activeView.festivals, color: '#4f46e5' },
+              { key: 'sonstiges', label: ta('Sonst.'), value: activeView.sonstiges, color: '#64748b' },
+            ];
+
+            const globalWorkshopsOther = stats.totals.workshops + stats.totals.festivals + stats.totals.sonstiges;
+            const activeWorkshopsOther = activeView.workshops + activeView.festivals + activeView.sonstiges;
+
+            const categoryCards = [
+              {
+                label: ta('Kurse'),
+                value: activeView.kurse,
+                global: stats.totals.kurse,
+                color: '#0ea5e9',
+                statAttr: 'kurse-count',
+                delta: isAll && delta7d ? delta7d.kurse : null,
+                sub: isAll
+                  ? ta('regelmäßig / Block')
+                  : `${fmtSharePct(activeView.kurse, activeView.total)} · ${ta('Kurse')}`,
+              },
+              {
+                label: ta('Socials & Partys'),
+                value: activeView.socialsTotal,
+                global: stats.totals.socialsTotal,
+                color: '#E83E8C',
+                statAttr: 'socials-total',
+                deltaAttr: 'socials',
+                delta: isAll && delta7d ? delta7d.socialsTotal : null,
+                sub: ta('{socials} Partys + {open} offen', {
+                  socials: activeView.socials,
+                  open: activeView.openWorkshopParties,
+                }),
+              },
+              {
+                label: ta('WSDC-Festivals'),
+                value: activeView.wsdcEvents,
+                global: stats.totals.wsdcEvents,
+                color: '#7c3aed',
+                statAttr: 'wsdc-count',
+                delta: isAll && delta7d ? delta7d.wsdcEvents : null,
+                sub: isAll
+                  ? ta('akkreditiert weltweit')
+                  : `${fmtSharePct(activeView.wsdcEvents, stats.totals.wsdcEvents)} ${ta('aller WSDC')}`,
+              },
+              {
+                label: ta('Pro-Events'),
+                value: activeView.proEvents,
+                global: stats.totals.proEvents,
+                color: '#0d9488',
+                statAttr: 'pro-count',
+                delta: isAll && delta7d ? delta7d.proEvents : null,
+                sub: isAll
+                  ? ta('Non-WSDC Tag')
+                  : `${fmtSharePct(activeView.proEvents, stats.totals.proEvents)} ${ta('aller Pro-Events')}`,
+              },
+              {
+                label: ta('Workshops & Fest.'),
+                value: activeWorkshopsOther,
+                global: globalWorkshopsOther,
+                color: '#f59e0b',
+                statAttr: 'workshops-other-count',
+                delta: null,
+                sub: `${activeView.workshops} WS · ${activeView.festivals} ${ta('Fest.')} · ${activeView.sonstiges} ${ta('Sonst.')}`,
+              },
+            ];
+
+            const heatStyle = (val: number, rowTotal: number, hex: string) => {
+              if (val === 0) return undefined;
+              const ratio =
+                matrixMode === 'abs'
+                  ? Math.min(val / 900, 1) * 0.24 + 0.05
+                  : Math.min(val / Math.max(rowTotal, 1), 1) * 0.3 + 0.04;
+              const r = parseInt(hex.slice(1, 3), 16);
+              const g = parseInt(hex.slice(3, 5), 16);
+              const b = parseInt(hex.slice(5, 7), 16);
+              return { backgroundColor: `rgba(${r}, ${g}, ${b}, ${ratio.toFixed(2)})` };
+            };
+
+            const cellLabel = (val: number, rowTotal: number) => {
+              if (val === 0) return '0';
+              if (matrixMode === 'abs') return val.toLocaleString(bcp47);
+              return `${Math.round((val / Math.max(rowTotal, 1)) * 100)} %`;
+            };
+
+            const matrixCellClass = (val: number) =>
+              val === 0
+                ? 'py-3 px-3 text-right text-wcsNavy-400 dark:text-slate-600'
+                : 'py-3 px-3 text-right font-semibold text-wcsNavy-900 dark:text-slate-100';
+
+            return (
+              <div class="space-y-4">
+                <div id="stats-kpi-grid" class="space-y-4">
+                  {/* Global Pulse Banner + 100-%-Kompositionsbalken + Kontinent-Filter-Pills */}
+                  <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <div class="flex items-baseline gap-2">
+                          <span
+                            class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums"
+                            data-stat="total-events"
+                          >
+                            {activeView.total.toLocaleString(bcp47)}
+                          </span>
+                          <span class="text-sm font-bold text-wcsNavy-600 dark:text-slate-400">
+                            {isAll
+                              ? ta('Angebote weltweit')
+                              : ta('Angebote in {continent}', {
+                                  continent: ta(getContinentLabel(inventoryContinent, 'de')),
+                                })}
+                          </span>
+                        </div>
+                        {isAll && delta7d ? (
+                          <span
+                            data-stat-delta="total"
+                            title={ta('Veränderung seit {date} ({days} Tage)', {
+                              date: delta7d.baselineDate,
+                              days: delta7d.daysSpan,
+                            })}
+                            class={`px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${deltaBadgeClass(delta7d.total)}`}
+                          >
+                            {formatSignedDelta(delta7d.total)} ({delta7d.daysSpan}{ta('T')})
+                          </span>
+                        ) : (
+                          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-200">
+                            {fmtSharePct(activeView.total, stats.totals.total)} {ta('vom Weltbestand')}
+                          </span>
+                        )}
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-wcsNavy-600 dark:text-slate-400 tabular-nums">
+                        {isAll && (
+                          <>
+                            <span>
+                              <strong class="text-wcsNavy-900 dark:text-white" data-stat="continent-count">
+                                {stats.continentCount}
+                              </strong>{' '}
+                              {ta('Kontinente')}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                          </>
+                        )}
+                        <span>
+                          <strong class="text-wcsNavy-900 dark:text-white" data-stat="country-count">
+                            {activeView.countriesCount}
+                          </strong>{' '}
+                          {activeView.countriesCount === 1 ? ta('Land') : ta('Länder')}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          <strong class="text-wcsNavy-900 dark:text-white" data-stat="city-count">
+                            {activeView.citiesCount}
+                          </strong>{' '}
+                          {activeView.citiesCount === 1 ? ta('Stadt') : ta('Städte')}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {recurringPct} % {ta('wiederkehrend')}
+                        </span>
+                        {isAll && delta7d && (
+                          <span
+                            data-stat-delta="cities"
+                            title={ta('Städte-Veränderung seit {date} ({days} Tage)', {
+                              date: delta7d.baselineDate,
+                              days: delta7d.daysSpan,
+                            })}
+                            class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${deltaBadgeClass(delta7d.cities)}`}
+                          >
+                            {formatSignedDelta(delta7d.cities)} {ta('Städte')}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Extra 1: 100-%-Kompositionsbalken */}
+                    <div class="space-y-1.5">
+                      <div
+                        class="h-2.5 w-full rounded-full overflow-hidden flex gap-0.5 bg-wcsNavy-200/70 dark:bg-slate-700/70"
+                        role="img"
+                        aria-label={ta('Kategorie-Komposition')}
+                      >
+                        {compositionSegments.map((seg) => {
+                          if (seg.value <= 0 || activeView.total <= 0) return null;
+                          const pct = (seg.value / activeView.total) * 100;
+                          return (
+                            <div
+                              key={seg.key}
+                              title={`${seg.label}: ${seg.value.toLocaleString(bcp47)} (${fmtSharePct(seg.value, activeView.total)})`}
+                              class="h-full first:rounded-l-full last:rounded-r-full transition-all duration-300"
+                              style={{ width: `${Math.max(pct, 0.8)}%`, backgroundColor: seg.color }}
+                            />
+                          );
+                        })}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-400 tabular-nums">
+                        {compositionSegments.map((seg) => (
+                          <span key={seg.key} class="inline-flex items-center gap-1.5">
+                            <span
+                              class="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: seg.color }}
+                              aria-hidden="true"
+                            />
+                            <span class={seg.value > 0 ? 'font-semibold text-wcsNavy-800 dark:text-slate-200' : 'opacity-60'}>
+                              {seg.label}
+                            </span>
+                            <span>
+                              {activeView.total > 0 ? Math.round((seg.value / activeView.total) * 100) : 0} %
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Interaktive Kontinent-Filter-Pills */}
+                    <div
+                      class="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                      role="tablist"
+                      aria-label={ta('Kontinent filtern')}
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={isAll}
+                        data-inventory-continent-pill="all"
+                        onClick={() => setInventoryContinent('all')}
+                        class={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border tabular-nums ${
+                          isAll
+                            ? 'bg-wcsPink-500 text-white border-wcsPink-500'
+                            : 'bg-white dark:bg-wcsNavy-900/70 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                        }`}
+                      >
+                        {ta('Alle Kontinente')}{' '}
+                        <span class="opacity-80 ml-0.5">{stats.totals.total.toLocaleString(bcp47)}</span>
+                      </button>
+                      {stats.continents.map((c) => {
+                        const active = inventoryContinent === c.continentCode;
+                        return (
+                          <button
+                            key={c.continentCode}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            data-inventory-continent-pill={c.continentCode}
+                            onClick={() => setInventoryContinent(c.continentCode)}
+                            class={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors border tabular-nums ${
+                              active
+                                ? 'bg-wcsPink-500 text-white border-wcsPink-500'
+                                : 'bg-white dark:bg-wcsNavy-900/70 text-wcsNavy-700 dark:text-slate-300 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
+                            }`}
+                          >
+                            {ta(getContinentLabel(c.continentCode, 'de'))}{' '}
+                            <span class="opacity-80 ml-0.5">{c.total.toLocaleString(bcp47)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* 5 eigenständige Kategorie-Karten */}
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    {categoryCards.map((card) => {
+                      const barPct = isAll
+                        ? activeView.total > 0
+                          ? (card.value / activeView.total) * 100
+                          : 0
+                        : card.global > 0
+                          ? (card.value / card.global) * 100
+                          : 0;
+                      const shareGlobal = card.global > 0 ? Math.round((card.value / card.global) * 100) : 0;
+
+                      return (
+                        <div
+                          key={card.statAttr}
+                          class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-2"
+                        >
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400 truncate">
+                              <span
+                                class="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: card.color }}
+                                aria-hidden="true"
+                              />
+                              {card.label}
+                            </span>
+                            {isAll && card.delta !== null && delta7d ? (
+                              <span
+                                data-stat-delta={card.deltaAttr}
+                                class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums shrink-0 ${deltaBadgeClass(card.delta)}`}
+                              >
+                                {formatSignedDelta(card.delta)}
+                              </span>
+                            ) : !isAll ? (
+                              <span class="text-[11px] font-bold tabular-nums text-wcsNavy-500 dark:text-slate-400 shrink-0">
+                                {shareGlobal} %
+                              </span>
+                            ) : null}
+                          </div>
+                          <div
+                            data-stat={card.statAttr}
+                            class={`text-2xl font-extrabold tabular-nums ${
+                              card.value === 0
+                                ? 'text-wcsNavy-400 dark:text-slate-500'
+                                : 'text-wcsNavy-900 dark:text-white'
+                            }`}
+                          >
+                            {card.value.toLocaleString(bcp47)}
+                          </div>
+                          <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                            <div
+                              class="h-full rounded-full transition-all duration-300"
+                              style={{
+                                width: `${Math.max(barPct, card.value > 0 ? 4 : 0)}%`,
+                                backgroundColor: card.color,
+                              }}
+                            />
+                          </div>
+                          <p class="text-[11px] text-wcsNavy-600 dark:text-slate-400 tabular-nums truncate">
+                            {card.sub}
+                          </p>
+                        </div>
+                      );
                     })}
-                    class={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums ${
-                      delta7d.euGaps < 0
-                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
-                        : delta7d.euGaps > 0
-                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
-                          : 'bg-wcsNavy-200/70 text-wcsNavy-700 dark:bg-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {ta('EU-Lücken')} {formatSignedDelta(delta7d.euGaps)}
-                  </span>
-                )}
+                  </div>
+                </div>
+
+                {/* Kontinent × Kategorie Heatmap-Matrix */}
+                <div
+                  id="stats-continent-matrix"
+                  class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 overflow-hidden"
+                >
+                  <div class="p-4 sm:px-5 border-b border-wcsNavy-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                        {ta('Kontinent × Kategorie')}
+                      </h3>
+                      <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                        {ta('Klick auf eine Zeile filtert die 5 Karten oben · 0 markiert globale Ausbau-Lücken')}
+                      </p>
+                    </div>
+                    <div
+                      class="inline-flex items-center gap-1 p-1 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200 dark:border-slate-700"
+                      role="group"
+                      aria-label={ta('Anzeigemodus')}
+                    >
+                      <button
+                        type="button"
+                        data-matrix-mode="abs"
+                        onClick={() => setMatrixMode('abs')}
+                        class={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                          matrixMode === 'abs'
+                            ? 'bg-wcsPink-500 text-white'
+                            : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
+                        }`}
+                      >
+                        {ta('Absolut')}
+                      </button>
+                      <button
+                        type="button"
+                        data-matrix-mode="pct"
+                        onClick={() => setMatrixMode('pct')}
+                        class={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                          matrixMode === 'pct'
+                            ? 'bg-wcsPink-500 text-white'
+                            : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-white'
+                        }`}
+                      >
+                        {ta('% je Kontinent')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[680px]">
+                      <thead>
+                        <tr class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 border-b border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-100/70 dark:bg-wcsNavy-900/50">
+                          <th class="py-2.5 px-4">{ta('Kontinent')}</th>
+                          <th class="py-2.5 px-3 text-right">{ta('Gesamt')}</th>
+                          <th class="py-2.5 px-3 text-right">{ta('Länder / Städte')}</th>
+                          <th class="py-2.5 px-3 text-right">
+                            <span class="inline-flex items-center gap-1.5">
+                              <span class="w-2 h-2 rounded-full" style={{ backgroundColor: '#0ea5e9' }} aria-hidden="true" />
+                              {ta('Kurse')}
+                            </span>
+                          </th>
+                          <th class="py-2.5 px-3 text-right">
+                            <span class="inline-flex items-center gap-1.5">
+                              <span class="w-2 h-2 rounded-full" style={{ backgroundColor: '#E83E8C' }} aria-hidden="true" />
+                              {ta('Socials')}
+                            </span>
+                          </th>
+                          <th class="py-2.5 px-3 text-right">
+                            <span class="inline-flex items-center gap-1.5">
+                              <span class="w-2 h-2 rounded-full" style={{ backgroundColor: '#7c3aed' }} aria-hidden="true" />
+                              {ta('WSDC')}
+                            </span>
+                          </th>
+                          <th class="py-2.5 px-3 text-right">
+                            <span class="inline-flex items-center gap-1.5">
+                              <span class="w-2 h-2 rounded-full" style={{ backgroundColor: '#0d9488' }} aria-hidden="true" />
+                              {ta('Pro')}*
+                            </span>
+                          </th>
+                          <th class="py-2.5 px-3 text-right">
+                            <span class="inline-flex items-center gap-1.5">
+                              <span class="w-2 h-2 rounded-full" style={{ backgroundColor: '#f59e0b' }} aria-hidden="true" />
+                              {ta('Workshops')}
+                            </span>
+                          </th>
+                          <th class="py-2.5 px-4 text-right">
+                            <span class="inline-flex items-center gap-1.5">
+                              <span class="w-2 h-2 rounded-full" style={{ backgroundColor: '#4f46e5' }} aria-hidden="true" />
+                              {ta('Fest./Sonst.')}
+                            </span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-700/60 text-xs tabular-nums">
+                        {stats.continents.map((c) => {
+                          const rowActive = inventoryContinent === c.continentCode;
+                          const festSonst = c.festivals + c.sonstiges;
+                          return (
+                            <tr
+                              key={c.continentCode}
+                              data-matrix-continent={c.continentCode}
+                              onClick={() =>
+                                setInventoryContinent((prev) =>
+                                  prev === c.continentCode ? 'all' : c.continentCode,
+                                )
+                              }
+                              class={`cursor-pointer transition-colors ${
+                                rowActive
+                                  ? 'bg-wcsPink-500/10 dark:bg-wcsPink-500/15'
+                                  : 'hover:bg-wcsNavy-100/60 dark:hover:bg-wcsNavy-900/40'
+                              }`}
+                            >
+                              <td class="py-3 px-4 font-bold whitespace-nowrap text-wcsNavy-900 dark:text-white">
+                                <span class="inline-flex items-center gap-2">
+                                  <span class="inline-flex items-center justify-center w-8 h-5 rounded-md bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-extrabold uppercase">
+                                    {c.continentCode}
+                                  </span>
+                                  <span>{ta(getContinentLabel(c.continentCode, 'de'))}</span>
+                                </span>
+                              </td>
+                              <td class="py-3 px-3 text-right font-extrabold text-wcsNavy-900 dark:text-white">
+                                {c.total.toLocaleString(bcp47)}
+                              </td>
+                              <td class="py-3 px-3 text-right text-wcsNavy-600 dark:text-slate-400">
+                                {c.countriesCount} / {c.citiesCount}
+                              </td>
+                              <td class={matrixCellClass(c.kurse)} style={heatStyle(c.kurse, c.total, '#0ea5e9')}>
+                                {cellLabel(c.kurse, c.total)}
+                              </td>
+                              <td
+                                class={matrixCellClass(c.socialsTotal)}
+                                style={heatStyle(c.socialsTotal, c.total, '#E83E8C')}
+                              >
+                                {cellLabel(c.socialsTotal, c.total)}
+                              </td>
+                              <td
+                                class={matrixCellClass(c.wsdcEvents)}
+                                style={heatStyle(c.wsdcEvents, c.total, '#7c3aed')}
+                              >
+                                {cellLabel(c.wsdcEvents, c.total)}
+                              </td>
+                              <td
+                                class={matrixCellClass(c.proEvents)}
+                                style={heatStyle(c.proEvents, c.total, '#0d9488')}
+                              >
+                                {cellLabel(c.proEvents, c.total)}
+                              </td>
+                              <td
+                                class={matrixCellClass(c.workshops)}
+                                style={heatStyle(c.workshops, c.total, '#f59e0b')}
+                              >
+                                {cellLabel(c.workshops, c.total)}
+                              </td>
+                              <td
+                                class={`${c.festivals + c.sonstiges === 0 ? 'text-wcsNavy-400 dark:text-slate-600' : 'font-semibold text-wcsNavy-900 dark:text-slate-100'} py-3 px-4 text-right`}
+                                style={heatStyle(festSonst, c.total, '#4f46e5')}
+                              >
+                                {cellLabel(festSonst, c.total)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        <tr
+                          data-matrix-continent="all"
+                          onClick={() => setInventoryContinent('all')}
+                          class="cursor-pointer bg-wcsNavy-100/80 dark:bg-wcsNavy-900/60 font-extrabold border-t-2 border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-900 dark:text-white"
+                        >
+                          <td class="py-3 px-4">{ta('Gesamt weltweit')}</td>
+                          <td class="py-3 px-3 text-right">{stats.totals.total.toLocaleString(bcp47)}</td>
+                          <td class="py-3 px-3 text-right text-wcsNavy-600 dark:text-slate-400">
+                            {stats.countryCount} / {stats.cityCount}
+                          </td>
+                          <td class="py-3 px-3 text-right">{cellLabel(stats.totals.kurse, stats.totals.total)}</td>
+                          <td class="py-3 px-3 text-right">{cellLabel(stats.totals.socialsTotal, stats.totals.total)}</td>
+                          <td class="py-3 px-3 text-right">{cellLabel(stats.totals.wsdcEvents, stats.totals.total)}</td>
+                          <td class="py-3 px-3 text-right">{cellLabel(stats.totals.proEvents, stats.totals.total)}</td>
+                          <td class="py-3 px-3 text-right">{cellLabel(stats.totals.workshops, stats.totals.total)}</td>
+                          <td class="py-3 px-4 text-right">
+                            {cellLabel(stats.totals.festivals + stats.totals.sonstiges, stats.totals.total)}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="px-4 py-2.5 border-t border-wcsNavy-200/70 dark:border-slate-700/60 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                    {ta('* Pro-Events (Non-WSDC) sind Querschnitts-Tags und zusätzlich in Workshops / Festivals enthalten.')}
+                  </div>
+                </div>
               </div>
-              <div class="text-3xl font-extrabold text-wcsNavy-900 dark:text-white">
-                <span data-stat="wsdc-count">{stats.totals.wsdcEvents}</span>
-                <span class="text-sm font-bold text-wcsNavy-500 dark:text-slate-400 mx-1.5">/</span>
-                <span data-stat="pro-count">{stats.totals.proEvents}</span>
-                <span class="text-sm font-bold text-wcsNavy-500 dark:text-slate-400 mx-1.5">/</span>
-                <span data-stat="kurse-count">{stats.totals.kurse}</span>
-              </div>
-              <div class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                {ta('WSDC-Festivals · Pro-Events · Kurse ({recurring} wiederkehrend)', {
-                  recurring: stats.totals.recurring,
-                })}
-              </div>
-            </div>
-          </div>
+            );
+          })()}
 
           {/* 2. Zeitverlauf */}
           <StatsTimelineChart snapshots={historySnapshots} />
-
-          {/* 3. Kategorie-Verteilung */}
-          <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 class="text-base font-extrabold text-wcsNavy-900 dark:text-white">
-                {ta('Verteilung nach Kategorie & Event-Typ')}
-              </h3>
-              <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                {ta('Hinweis: Pro-Events sind zusätzlich in ihrer jeweiligen Kategorie (meist Workshop/Festival) enthalten.')}
-              </span>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-              {[
-                { label: ta('Partys / Socials'), value: stats.totals.socials, sub: ta('+{n} offen', { n: stats.totals.openWorkshopParties }), color: '#E83E8C' },
-                { label: ta('WSDC-Festivals'), value: stats.totals.wsdcEvents, sub: ta('akkreditiert'), color: '#7c3aed' },
-                { label: ta('Pro-Events'), value: stats.totals.proEvents, sub: ta('Non-WSDC'), color: '#0d9488' },
-                { label: ta('Kurse'), value: stats.totals.kurse, sub: ta('regelmäßig / Block'), color: '#0ea5e9' },
-                { label: ta('Workshops'), value: stats.totals.workshops, sub: ta('Non-WSDC'), color: '#f59e0b' },
-                { label: ta('Festivals'), value: stats.totals.festivals, sub: ta('Non-WSDC'), color: '#4f46e5' },
-                { label: ta('Sonstiges'), value: stats.totals.sonstiges, sub: ta('Spezialformate'), color: '#64748b' },
-              ].map((item) => {
-                const pct = stats.totals.total > 0 ? Math.round((item.value / stats.totals.total) * 100) : 0;
-                return (
-                  <div
-                    key={item.label}
-                    class="rounded-xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3 space-y-1.5"
-                  >
-                    <div class="flex items-center gap-1.5">
-                      <span
-                        class="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: item.color }}
-                      />
-                      <span class="text-xs font-bold text-wcsNavy-800 dark:text-slate-200 truncate">
-                        {item.label}
-                      </span>
-                    </div>
-                    <div class="flex items-baseline justify-between">
-                      <span class="text-xl font-extrabold text-wcsNavy-900 dark:text-white">
-                        {item.value}
-                      </span>
-                      <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
-                        {pct} %
-                      </span>
-                    </div>
-                    <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400 truncate">
-                      {item.sub}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
 
           {/* 4. Datenqualität & Anreicherung (vereint: Pro-Radar, DE/EN & Pflege-Hinweise) */}
           {payload &&

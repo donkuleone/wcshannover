@@ -2,10 +2,13 @@ import { getEventLinks } from './events.ts';
 import { isProEvent, isRegionalEvent, REGIONAL_RADIUS_KM } from './filter.ts';
 import {
   formatCityDisplayName,
+  getContinentLabel,
   isDachCountryCode,
   isEuropeanCountryCode,
   normalizeKey,
+  resolveContinentCode,
   resolveEventCountryCode,
+  type ContinentCode,
 } from './geo.ts';
 import { getCountryFlag, getCountryNameDe } from './timeline.ts';
 import {
@@ -112,10 +115,20 @@ export interface ScopeCounts {
   globalNonEurope: number;
 }
 
+export const ALL_CONTINENT_CODES: readonly ContinentCode[] = ['eu', 'na', 'as', 'oc', 'sa', 'af'];
+
+export interface ContinentStats extends CategoryBreakdown {
+  continentCode: ContinentCode;
+  countriesCount: number;
+  citiesCount: number;
+}
+
 export interface DatasetStats {
   generatedAt: string;
   todayIso: string;
   totals: CategoryBreakdown;
+  continentCount: number;
+  continents: ContinentStats[];
   countryCount: number;
   cityCount: number;
   scopes: ScopeCounts;
@@ -621,10 +634,46 @@ export function computeDatasetStats(
       };
     });
 
+  const continentMap = new Map<ContinentCode, ContinentStats>();
+  for (const code of ALL_CONTINENT_CODES) {
+    continentMap.set(code, {
+      continentCode: code,
+      countriesCount: 0,
+      citiesCount: 0,
+      ...createEmptyBreakdown(),
+    });
+  }
+  for (const country of countries) {
+    const contCode = resolveContinentCode(country.countryCode);
+    if (!contCode) continue;
+    const target = continentMap.get(contCode)!;
+    target.countriesCount += 1;
+    target.citiesCount += country.citiesCount;
+    target.total += country.total;
+    target.socials += country.socials;
+    target.openWorkshopParties += country.openWorkshopParties;
+    target.socialsTotal += country.socialsTotal;
+    target.kurse += country.kurse;
+    target.workshops += country.workshops;
+    target.festivals += country.festivals;
+    target.sonstiges += country.sonstiges;
+    target.proEvents += country.proEvents;
+    target.wsdcEvents += country.wsdcEvents;
+    target.recurring += country.recurring;
+  }
+  const continents = Array.from(continentMap.values()).sort(
+    (a, b) =>
+      b.total - a.total ||
+      ALL_CONTINENT_CODES.indexOf(a.continentCode) - ALL_CONTINENT_CODES.indexOf(b.continentCode),
+  );
+  const continentCount = continents.filter((c) => c.total > 0).length;
+
   return {
     generatedAt: meta.generatedAt || '',
     todayIso: meta.todayIso || new Date().toISOString().slice(0, 10),
     totals,
+    continentCount,
+    continents,
     countryCount: countries.length,
     cityCount: globalCityKeys.size,
     scopes,
@@ -675,9 +724,10 @@ export function formatStatsPlainTextReport(
 
   lines.push('ÜBERBLICK:');
   lines.push(`• Aktive Angebote gesamt: ${stats.totals.total} in ${stats.countryCount} Ländern und ${stats.cityCount} Städten`);
-  lines.push(
-    `• Räume:                  ${stats.scopes.regionalHannover} Region Hannover (≤ ${REGIONAL_RADIUS_KM} km) · ${stats.scopes.overregionalDe} Rest-DE (Non-WSDC) · ${stats.scopes.europe} Europa gesamt · ${stats.scopes.globalNonEurope} Global (außerhalb EU)`,
-  );
+  const continentSummary = stats.continents
+    .map((c) => `${getContinentLabel(c.continentCode, 'de')} ${c.total}`)
+    .join(' · ');
+  lines.push(`• Kontinente (${stats.continentCount}/6):       ${continentSummary}`);
   if (options.delta) {
     lines.push(`• ${formatDeltaSummaryLine(options.delta)}`);
   }

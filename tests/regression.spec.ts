@@ -1883,15 +1883,28 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const robotsMeta = await page.locator('meta[name="robots"]').getAttribute('content');
     expect(robotsMeta).toBe('noindex, nofollow');
 
-    // KPI-Karten & vereinte Datenqualität werden auf „Datenbestand“ geladen (ohne Event-Planer-Link)
+    // KPI-Karten, Kontinent × Kategorie Matrix & vereinte Datenqualität werden auf „Datenbestand“ geladen (ohne Event-Planer-Link)
     await expect(page.locator('#stats-kpi-grid')).toBeVisible();
+    await expect(page.locator('#stats-continent-matrix')).toBeVisible();
     await expect(page.locator('#stats-enrichment-coverage')).toBeVisible();
     await expect(page.locator('[data-admin-stats-section] a[href="/events/"]')).toHaveCount(0);
     const totalEventsText = await page.locator('[data-stat="total-events"]').textContent();
-    expect(Number((totalEventsText || '').replace(/\./g, ''))).toBeGreaterThan(0);
+    const globalTotal = Number((totalEventsText || '').replace(/\./g, ''));
+    expect(globalTotal).toBeGreaterThan(0);
 
     const countryCountText = await page.locator('[data-stat="country-count"]').textContent();
     expect(Number(countryCountText)).toBeGreaterThan(0);
+
+    // Interaktiver Kontinent-Filter & Matrix-Umschalter (Absolut / % je Kontinent)
+    await page.locator('[data-inventory-continent-pill="na"]').click();
+    const naTotalText = await page.locator('[data-stat="total-events"]').textContent();
+    const naTotal = Number((naTotalText || '').replace(/\./g, ''));
+    expect(naTotal).toBeGreaterThan(0);
+    expect(naTotal).toBeLessThan(globalTotal);
+    await page.locator('[data-matrix-mode="pct"]').click();
+    await expect(page.locator('[data-matrix-continent="na"]')).toContainText('%');
+    await page.locator('[data-inventory-continent-pill="all"]').click();
+    await expect(page.locator('[data-stat="total-events"]')).toHaveText(totalEventsText || '');
 
     // KPI-Delta-Badges & Zeitverlaufs-Chart aus stats-history.json
     await expect(page.locator('[data-stat-delta="total"]')).toBeVisible();

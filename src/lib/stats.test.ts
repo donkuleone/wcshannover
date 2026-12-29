@@ -147,6 +147,23 @@ describe('computeDatasetStats', () => {
     expect(stats.scopes.europe).toBe(6);
     expect(stats.scopes.globalNonEurope).toBe(1);
 
+    expect(stats.continentCount).toBe(2);
+    expect(stats.continents).toHaveLength(6);
+    expect(stats.continents[0]).toMatchObject({
+      continentCode: 'eu',
+      total: 6,
+      countriesCount: 3,
+      citiesCount: 5,
+    });
+    expect(stats.continents[1]).toMatchObject({
+      continentCode: 'na',
+      total: 1,
+      countriesCount: 1,
+      citiesCount: 1,
+      wsdcEvents: 1,
+    });
+    expect(stats.continents.slice(2).every((c) => c.total === 0)).toBe(true);
+
     const ie = stats.countries.find((c) => c.countryCode === 'IE');
     expect(ie?.seedingHint).toBe('wsdc-no-socials');
     expect(ie?.seedingRecommendation?.reason).toContain('Irland');
@@ -227,6 +244,9 @@ describe('computeDatasetStats', () => {
 
     const report = formatStatsPlainTextReport(stats);
     expect(report).toContain('https://www.wcs-hannover.de/admin/?tab=stats');
+    expect(report).toContain('Kontinente (1/6):');
+    expect(report).toContain('Europa 2');
+    expect(report).not.toContain('Region Hannover (≤');
     expect(report).toContain('SEEDING-RADAR (EUROPA)');
     expect(report).toContain('DE Deutschland');
     expect(report).toContain('[DE-SEED]');

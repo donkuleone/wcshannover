@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T09:40:49.774Z",
+  "generatedAt": "2026-12-29T10:06:59.536Z",
   "todayIso": "2026-12-29",
   "count": 1050,
   "regionalCount": 1050,
@@ -77,7 +77,7 @@
       "kategorie": "kurs",
       "region": "Milwaukee",
       "regionLabel": "Milwaukee",
-      "distanceKm": 7372,
+      "distanceKm": 6811,
       "countryCode": "US",
       "ort": "Delaware House, 2499 S Delaware Ave, Milwaukee, WI 53207, USA",
       "veranstalter": "",
@@ -91,8 +91,8 @@
       "website": "https://www.milwaukeerebels.com/",
       "anmeldung": "https://www.milwaukeerebels.com/",
       "wiederholung": "Sonntags (03.01., 10.01., 17.01., 31.01., 07.02., 21.02.2027)",
-      "lat": 18.319988,
-      "lng": -64.957227,
+      "lat": 42.998075,
+      "lng": -87.89168,
       "coordSource": "nominatim"
     },
     {
@@ -133,7 +133,7 @@
       "kategorie": "kurs",
       "region": "Seattle",
       "regionLabel": "Seattle",
-      "distanceKm": 6702,
+      "distanceKm": 8011,
       "countryCode": "US",
       "ort": "Alki Masonic Center, 4736 40th Ave SW, Seattle, WA 98116, USA",
       "veranstalter": "",
@@ -147,8 +147,8 @@
       "website": "https://seattleswingdanceclub.com/beginner",
       "anmeldung": "",
       "wiederholung": "1. & 3. Sonntag im Monat",
-      "lat": -3.371401,
-      "lng": 36.85822,
+      "lat": 47.560004,
+      "lng": -122.382468,
       "coordSource": "nominatim"
     },
     {
@@ -161,7 +161,7 @@
       "kategorie": "kurs",
       "region": "Denver",
       "regionLabel": "Denver",
-      "distanceKm": 8566,
+      "distanceKm": 7999,
       "countryCode": "US",
       "ort": "The Denver Turnverein, 1570 Clarkson St, Denver, CO 80218, USA",
       "veranstalter": "",
@@ -175,8 +175,8 @@
       "website": "https://www.denverturnverein.com/",
       "anmeldung": "",
       "wiederholung": "woechentlich (siehe Kalender)",
-      "lat": 35.45022,
-      "lng": 127.94242,
+      "lat": 39.74126,
+      "lng": -104.977151,
       "coordSource": "nominatim"
     },
     {
@@ -2498,7 +2498,7 @@
       "kategorie": "kurs",
       "region": "Hatfield",
       "regionLabel": "Hatfield",
-      "distanceKm": 7369,
+      "distanceKm": 6276,
       "countryCode": "US",
       "ort": "309 Westies, 1713 Bethlehem Pike, Hatfield, PA 19440, USA",
       "veranstalter": "",
@@ -2512,8 +2512,8 @@
       "website": "https://309westies.com/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Di)",
-      "lat": 18.341458,
-      "lng": -64.933517,
+      "lat": 40.291436,
+      "lng": -75.271995,
       "coordSource": "nominatim"
     },
     {
@@ -2845,7 +2845,7 @@
       "kategorie": "kurs",
       "region": "Boston",
       "regionLabel": "Lexington",
-      "distanceKm": 7369,
+      "distanceKm": 5868,
       "countryCode": "US",
       "ort": "Lexington Elks Lodge, 959 Waltham St, Lexington, MA 02421, USA",
       "veranstalter": "",
@@ -2859,8 +2859,8 @@
       "website": "https://wcs.boston/",
       "anmeldung": "https://wcs.boston/",
       "wiederholung": "woechentlich (Di)",
-      "lat": 18.341458,
-      "lng": -64.933517,
+      "lat": 42.416677,
+      "lng": -71.232322,
       "coordSource": "nominatim"
     },
     {
@@ -2901,7 +2901,7 @@
       "kategorie": "kurs",
       "region": "Louisville",
       "regionLabel": "Louisville",
-      "distanceKm": 7353,
+      "distanceKm": 7073,
       "countryCode": "US",
       "ort": "Dance Louisville, 8023 Catherine Ln, Louisville, KY 40222, USA",
       "veranstalter": "",
@@ -2915,8 +2915,8 @@
       "website": "https://dancelouisville.com/west-coast-swing/",
       "anmeldung": "",
       "wiederholung": "woechentlich (siehe Kalender)",
-      "lat": 18.346498,
-      "lng": -64.710233,
+      "lat": 38.254238,
+      "lng": -85.759407,
       "coordSource": "nominatim"
     },
     {
@@ -3402,7 +3402,7 @@
       "kategorie": "kurs",
       "region": "Madison",
       "regionLabel": "Madison",
-      "distanceKm": 7372,
+      "distanceKm": 6888,
       "countryCode": "US",
       "ort": "Dancesport of Madison, Madison, WI, USA",
       "veranstalter": "",
@@ -3416,8 +3416,8 @@
       "website": "https://mwcsc.org/register-for-event/",
       "anmeldung": "https://mwcsc.org/register-for-event/",
       "wiederholung": "woechentlich (Di, Monatsserien ab 05.01.2027)",
-      "lat": 18.319988,
-      "lng": -64.957227,
+      "lat": 43.07469,
+      "lng": -89.384166,
       "coordSource": "nominatim"
     },
     {
@@ -3486,7 +3486,7 @@
       "kategorie": "kurs",
       "region": "Pittsburgh",
       "regionLabel": "Pittsburgh",
-      "distanceKm": 7369,
+      "distanceKm": 6554,
       "countryCode": "US",
       "ort": "The Eighty Two Collective, 82 Center Ave, Emsworth, Pittsburgh, PA 15202, USA",
       "veranstalter": "",
@@ -3500,8 +3500,8 @@
       "website": "https://pittsburghwestcoastswing.com/start-here",
       "anmeldung": "https://pittsburghwestcoastswing.com/start-here",
       "wiederholung": "woechentlich (Mo/Di + 4-Wochen-Einsteigerkurse)",
-      "lat": 18.341458,
-      "lng": -64.933517,
+      "lat": 40.440697,
+      "lng": -80.002567,
       "coordSource": "nominatim"
     },
     {
@@ -3605,7 +3605,7 @@
       "kategorie": "kurs",
       "region": "Fort Collins",
       "regionLabel": "Fort Collins",
-      "distanceKm": 932,
+      "distanceKm": 7927,
       "countryCode": "US",
       "ort": "Genesis Health Club (Prospect & Lemay), Fort Collins, CO, USA",
       "veranstalter": "",
@@ -3619,8 +3619,8 @@
       "website": "https://www.smoothdanceconnection.com/classes.html",
       "anmeldung": "https://www.smoothdanceconnection.com/classes.html",
       "wiederholung": "woechentlich (Di)",
-      "lat": 59.333569,
-      "lng": 18.105811,
+      "lat": 40.587178,
+      "lng": -105.077011,
       "coordSource": "nominatim"
     },
     {
@@ -3661,7 +3661,7 @@
       "kategorie": "kurs",
       "region": "Cincinnati",
       "regionLabel": "Newport",
-      "distanceKm": 7353,
+      "distanceKm": 6930,
       "countryCode": "US",
       "ort": "Swing N' Cincy, 629 York St, Newport, KY 41071, USA",
       "veranstalter": "",
@@ -3675,8 +3675,8 @@
       "website": "https://www.swingncincy.com/classes",
       "anmeldung": "https://www.swingncincy.com/classes",
       "wiederholung": "woechentlich (Di)",
-      "lat": 18.346498,
-      "lng": -64.710233,
+      "lat": 39.090119,
+      "lng": -84.494123,
       "coordSource": "nominatim"
     },
     {
@@ -3745,7 +3745,7 @@
       "kategorie": "kurs",
       "region": "Minneapolis",
       "regionLabel": "St. Paul",
-      "distanceKm": 9346,
+      "distanceKm": 6941,
       "countryCode": "US",
       "ort": "Triune Masonic Temple, 1898 Iglehart Ave, St. Paul, MN 55104, USA",
       "veranstalter": "",
@@ -3759,8 +3759,8 @@
       "website": "https://www.tcrebels.com/",
       "anmeldung": "https://www.tcrebels.com/",
       "wiederholung": "monatliche Kursserien (Start Jan 2027)",
-      "lat": 12.129413,
-      "lng": -86.310774,
+      "lat": 44.949368,
+      "lng": -93.18058,
       "coordSource": "nominatim"
     },
     {
@@ -5546,7 +5546,7 @@
       "kategorie": "kurs",
       "region": "Grand Rapids",
       "regionLabel": "Grand Rapids",
-      "distanceKm": 7353,
+      "distanceKm": 6688,
       "countryCode": "US",
       "ort": "Social Dance Studio, 925 4 Mile Rd NW, Grand Rapids, MI 49544, USA",
       "veranstalter": "",
@@ -5560,8 +5560,8 @@
       "website": "https://westernmiwesties.com/events/",
       "anmeldung": "https://westernmiwesties.com/lessons/",
       "wiederholung": "woechentlich (Di)",
-      "lat": 18.355984,
-      "lng": -64.725226,
+      "lat": 42.963242,
+      "lng": -85.667864,
       "coordSource": "nominatim"
     },
     {
@@ -5602,7 +5602,7 @@
       "kategorie": "kurs",
       "region": "Albuquerque",
       "regionLabel": "Albuquerque",
-      "distanceKm": null,
+      "distanceKm": 8508,
       "countryCode": "US",
       "ort": "2 Left Feet Dance Studio, 1410 Wyoming Blvd NE, Suites A&B, Albuquerque, NM 87112, USA",
       "veranstalter": "",
@@ -5616,9 +5616,9 @@
       "website": "https://2lfabq.com/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 35.084103,
+      "lng": -106.650985,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5692,7 +5692,7 @@
       "kategorie": "kurs",
       "region": "Ann Arbor",
       "regionLabel": "Ann Arbor",
-      "distanceKm": null,
+      "distanceKm": 6634,
       "countryCode": "US",
       "ort": "Ann Arbor Community Education & Recreation, 1515 S 7th St, Ann Arbor, MI 48103, USA",
       "veranstalter": "",
@@ -5706,9 +5706,9 @@
       "website": "https://www.active.com/ann-arbor-mi/dance/classes/beginning-west-coast-swing-2027",
       "anmeldung": "https://anc.apm.activecommunities.com/aareced/activity/search/detail/65969?onlineSiteId=0&from_original_cui=true",
       "wiederholung": "woechentlich (Winter-Serie ab 06.01.2027)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 42.262388,
+      "lng": -83.7574,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5755,7 +5755,7 @@
       "kategorie": "kurs",
       "region": "Lexington",
       "regionLabel": "Lexington",
-      "distanceKm": null,
+      "distanceKm": 7015,
       "countryCode": "US",
       "ort": "Bluegrass Ballroom, 4750 Hartland Pkwy, Ste 190, Lexington, KY 40515, USA",
       "veranstalter": "",
@@ -5769,9 +5769,9 @@
       "website": "https://www.bluegrassballroom.com/",
       "anmeldung": "",
       "wiederholung": "woechentlich (siehe Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 38.046407,
+      "lng": -84.497039,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5783,7 +5783,7 @@
       "kategorie": "kurs",
       "region": "Detroit",
       "regionLabel": "Center Line",
-      "distanceKm": null,
+      "distanceKm": 6574,
       "countryCode": "US",
       "ort": "The Dance Scene, 25333 Van Dyke Ave, Center Line, MI 48015, USA",
       "veranstalter": "",
@@ -5797,9 +5797,9 @@
       "website": "https://www.dancefanatics.com/",
       "anmeldung": "https://www.dancefanatics.com/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 42.480231,
+      "lng": -83.028526,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5811,7 +5811,7 @@
       "kategorie": "kurs",
       "region": "New York",
       "regionLabel": "New York",
-      "distanceKm": null,
+      "distanceKm": 6166,
       "countryCode": "US",
       "ort": "Dance With Me Soho, 676 Broadway, 4th Floor, New York, NY 10012, USA",
       "veranstalter": "",
@@ -5825,9 +5825,9 @@
       "website": "https://www.danceus.org/events/swing/new-york-nyc-swing-calendar/",
       "anmeldung": "https://www.danceus.org/events/swing/new-york-nyc-swing-calendar/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.712728,
+      "lng": -74.006015,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5945,7 +5945,7 @@
       "kategorie": "kurs",
       "region": "Westchester",
       "regionLabel": "Hawthorne",
-      "distanceKm": null,
+      "distanceKm": 6124,
       "countryCode": "US",
       "ort": "Danznik Studios Westchester, Hawthorne, NY, USA",
       "veranstalter": "",
@@ -5959,9 +5959,9 @@
       "website": "https://www.danznik.com/schedule/",
       "anmeldung": "https://www.danznik.com/schedule/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.104399,
+      "lng": -73.797591,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -5973,7 +5973,7 @@
       "kategorie": "kurs",
       "region": "El Paso",
       "regionLabel": "El Paso",
-      "distanceKm": null,
+      "distanceKm": 8802,
       "countryCode": "US",
       "ort": "El Paso Ballroom Dance Academy, 7220 N Mesa St, El Paso, TX 79912, USA",
       "veranstalter": "",
@@ -5987,9 +5987,9 @@
       "website": "https://www.eventbrite.com/e/free-west-coast-swing-class-tickets-1994517068242",
       "anmeldung": "",
       "wiederholung": "woechentlich (Mi, siehe Eventbrite)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 31.837045,
+      "lng": -106.556765,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6001,7 +6001,7 @@
       "kategorie": "kurs",
       "region": "New Orleans",
       "regionLabel": "New Orleans",
-      "distanceKm": null,
+      "distanceKm": 8029,
       "countryCode": "US",
       "ort": "Fleur De Dance Studio, New Orleans, LA, USA",
       "veranstalter": "",
@@ -6015,9 +6015,9 @@
       "website": "https://fleurdedance.com/classes-events/",
       "anmeldung": "https://fleurdedance.com/classes-events/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 29.957466,
+      "lng": -90.062949,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6029,7 +6029,7 @@
       "kategorie": "kurs",
       "region": "Chicago",
       "regionLabel": "Chicago",
-      "distanceKm": null,
+      "distanceKm": 6887,
       "countryCode": "US",
       "ort": "Fred Astaire Dance Studios, 943 W Randolph St, Unit 3E, Chicago, IL 60607, USA",
       "veranstalter": "",
@@ -6043,9 +6043,9 @@
       "website": "https://www.danceus.org/events/swing/chicago-il-swing-calendar/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.875562,
+      "lng": -87.624421,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6174,7 +6174,7 @@
       "kategorie": "kurs",
       "region": "Indianapolis",
       "regionLabel": "Indianapolis",
-      "distanceKm": null,
+      "distanceKm": 6968,
       "countryCode": "US",
       "ort": "Estereo Nightclub, 6378 E 82nd St, Indianapolis, IN 46250, USA",
       "veranstalter": "",
@@ -6188,9 +6188,9 @@
       "website": "https://www.indysfinest.dance/",
       "anmeldung": "https://www.indysfinest.dance/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 39.779845,
+      "lng": -86.093247,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6202,7 +6202,7 @@
       "kategorie": "kurs",
       "region": "Tucson",
       "regionLabel": "Tucson",
-      "distanceKm": null,
+      "distanceKm": 8993,
       "countryCode": "US",
       "ort": "Invictus Dancesport, 1980 W River Rd, Suite 140, Tucson, AZ 85704, USA",
       "veranstalter": "",
@@ -6216,9 +6216,9 @@
       "website": "https://allevents.in/tucson/west-coast-swing-group-class/200031081451021",
       "anmeldung": "https://allevents.in/tucson/west-coast-swing-group-class/200031081451021",
       "wiederholung": "woechentlich (Mi, Monatsprogression)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 32.222876,
+      "lng": -110.974847,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6230,7 +6230,7 @@
       "kategorie": "kurs",
       "region": "Kansas City",
       "regionLabel": "Kansas City",
-      "distanceKm": null,
+      "distanceKm": 7513,
       "countryCode": "US",
       "ort": "Kindred Dance & Events, 4300 Bell St, Kansas City, MO 64111, USA",
       "veranstalter": "",
@@ -6244,9 +6244,9 @@
       "website": "https://allevents.in/kansas-city/west-coast-swing-wednesdays/100002005548693129",
       "anmeldung": "https://allevents.in/kansas-city/west-coast-swing-wednesdays/100002005548693129",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 39.050094,
+      "lng": -94.60654,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6298,7 +6298,7 @@
       "kategorie": "kurs",
       "region": "Las Vegas",
       "regionLabel": "Las Vegas",
-      "distanceKm": null,
+      "distanceKm": 8818,
       "countryCode": "US",
       "ort": "Alchemy Breaking Academy, 5154 W Patrick Ln, Ste 110-A, Las Vegas, NV 89118, USA",
       "veranstalter": "",
@@ -6312,9 +6312,9 @@
       "website": "https://www.westcoastswingvegas.com/lv/where-to-learn-wcs/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 36.167426,
+      "lng": -115.148413,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6326,7 +6326,7 @@
       "kategorie": "kurs",
       "region": "Madison",
       "regionLabel": "Madison",
-      "distanceKm": 7372,
+      "distanceKm": 6888,
       "countryCode": "US",
       "ort": "Dancesport of Madison, Madison, WI, USA",
       "veranstalter": "",
@@ -6340,8 +6340,8 @@
       "website": "https://mwcsc.org/register-for-event/",
       "anmeldung": "https://mwcsc.org/register-for-event/",
       "wiederholung": "woechentlich (Mi, 8-Wochen-Serie 06.01.–24.02.2027)",
-      "lat": 18.319988,
-      "lng": -64.957227,
+      "lat": 43.07469,
+      "lng": -89.384166,
       "coordSource": "nominatim"
     },
     {
@@ -6354,7 +6354,7 @@
       "kategorie": "kurs",
       "region": "San Francisco",
       "regionLabel": "San Francisco",
-      "distanceKm": null,
+      "distanceKm": 8975,
       "countryCode": "US",
       "ort": "Russian Center of San Francisco, 2450 Sutter St, San Francisco, CA 94115, USA",
       "veranstalter": "",
@@ -6368,9 +6368,9 @@
       "website": "https://missioncityswing.com/",
       "anmeldung": "https://missioncityswing.com/event-tickets/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 37.785481,
+      "lng": -122.440951,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6421,7 +6421,7 @@
       "kategorie": "kurs",
       "region": "Iowa City",
       "regionLabel": "Iowa City",
-      "distanceKm": null,
+      "distanceKm": 7124,
       "countryCode": "US",
       "ort": "PS1 Close House, 538 S Gilbert St, Iowa City, IA 52240, USA",
       "veranstalter": "",
@@ -6435,9 +6435,9 @@
       "website": "https://www.publicspaceone.com/",
       "anmeldung": "https://www.planomato.com/en/iowa-city/p/west-coast-swing-foundations",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.654294,
+      "lng": -91.530133,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6449,7 +6449,7 @@
       "kategorie": "kurs",
       "region": "Bellevue",
       "regionLabel": "Bellevue",
-      "distanceKm": null,
+      "distanceKm": 7999,
       "countryCode": "US",
       "ort": "Bellevue, WA 98004, USA",
       "veranstalter": "",
@@ -6463,9 +6463,9 @@
       "website": "https://rassamy.com/west-coast-swing-learn",
       "anmeldung": "",
       "wiederholung": "woechentlich (Serien, siehe Website)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.614422,
+      "lng": -122.192337,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6516,7 +6516,7 @@
       "kategorie": "kurs",
       "region": "Davie",
       "regionLabel": "Davie",
-      "distanceKm": null,
+      "distanceKm": 7741,
       "countryCode": "US",
       "ort": "Round Up Nightclub, 9020 W State Rd 84, Davie, FL 33324, USA",
       "veranstalter": "",
@@ -6530,9 +6530,9 @@
       "website": "https://www.westcoastswingflorida.com/events.html",
       "anmeldung": "",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 26.062866,
+      "lng": -80.233104,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6544,7 +6544,7 @@
       "kategorie": "kurs",
       "region": "Syracuse",
       "regionLabel": "Syracuse",
-      "distanceKm": null,
+      "distanceKm": 6122,
       "countryCode": "US",
       "ort": "Swing Dance Alley, 6361 Thompson Rd, 2nd Floor, Syracuse, NY 13206, USA",
       "veranstalter": "",
@@ -6558,9 +6558,9 @@
       "website": "https://saltcitywestie.com/upcoming-events",
       "anmeldung": "https://saltcitywestie.com/upcoming-events",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 43.048122,
+      "lng": -76.147424,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6600,7 +6600,7 @@
       "kategorie": "kurs",
       "region": "Dallas",
       "regionLabel": "Dallas",
-      "distanceKm": null,
+      "distanceKm": 8181,
       "countryCode": "US",
       "ort": "Studio 22, 14902 Preston Rd #400, Dallas, TX 75254, USA",
       "veranstalter": "",
@@ -6614,9 +6614,9 @@
       "website": "https://offers.studio22dallas.com/calendar",
       "anmeldung": "https://offers.studio22dallas.com/calendar",
       "wiederholung": "woechentlich (laut Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 32.776272,
+      "lng": -96.796856,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6628,7 +6628,7 @@
       "kategorie": "kurs",
       "region": "Tacoma",
       "regionLabel": "Tacoma",
-      "distanceKm": null,
+      "distanceKm": 8044,
       "countryCode": "US",
       "ort": "Studio 6 Ballroom, 2608 6th Ave, Tacoma, WA 98406, USA",
       "veranstalter": "",
@@ -6642,9 +6642,9 @@
       "website": "https://studio6ballroom.com/lessons/classes/",
       "anmeldung": "",
       "wiederholung": "woechentlich (siehe Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.255318,
+      "lng": -122.470612,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6656,7 +6656,7 @@
       "kategorie": "kurs",
       "region": "Tampa",
       "regionLabel": "St. Petersburg",
-      "distanceKm": null,
+      "distanceKm": 7752,
       "countryCode": "US",
       "ort": "Swing Time Dance Studio (St. Petersburg / Tampa Bay), St. Petersburg, FL, USA",
       "veranstalter": "",
@@ -6670,9 +6670,9 @@
       "website": "https://www.swingtime.info/lessons-wcs.html",
       "anmeldung": "https://www.swingtime.info/lessons-wcs.html",
       "wiederholung": "woechentlich (laut Stundenplan)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 27.771226,
+      "lng": -82.634026,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6684,7 +6684,7 @@
       "kategorie": "kurs",
       "region": "Minneapolis",
       "regionLabel": "St. Paul",
-      "distanceKm": 9346,
+      "distanceKm": 6941,
       "countryCode": "US",
       "ort": "Triune Masonic Temple, 1898 Iglehart Ave, St. Paul, MN 55104, USA",
       "veranstalter": "",
@@ -6698,8 +6698,8 @@
       "website": "https://www.swingesota.com/",
       "anmeldung": "https://www.swingesota.com/",
       "wiederholung": "woechentlich (Mi, inkl. FREE Beginner Month Feb 2027)",
-      "lat": 12.129413,
-      "lng": -86.310774,
+      "lat": 44.949368,
+      "lng": -93.18058,
       "coordSource": "nominatim"
     },
     {
@@ -6790,7 +6790,7 @@
       "kategorie": "kurs",
       "region": "New Jersey",
       "regionLabel": "New Jersey",
-      "distanceKm": null,
+      "distanceKm": 6163,
       "countryCode": "US",
       "ort": "The Dance Loft (check jerseywesties.com), NJ, USA",
       "veranstalter": "",
@@ -6804,9 +6804,9 @@
       "website": "https://jerseywesties.com/",
       "anmeldung": "https://jerseywesties.com/",
       "wiederholung": "woechentlich (Mi, ab 06.01.2027)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.813507,
+      "lng": -74.074344,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6818,7 +6818,7 @@
       "kategorie": "kurs",
       "region": "Warwick",
       "regionLabel": "Warwick",
-      "distanceKm": null,
+      "distanceKm": 5932,
       "countryCode": "US",
       "ort": "The Dancing Feeling, 2429 Post Rd, Warwick, RI 02886, USA",
       "veranstalter": "",
@@ -6832,9 +6832,9 @@
       "website": "https://dancingfeeling.com/rhode-island-dance-studio/club-style-west-coast-swing-in-ri/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.716981,
+      "lng": -71.445538,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6846,7 +6846,7 @@
       "kategorie": "kurs",
       "region": "Philadelphia",
       "regionLabel": "Philadelphia",
-      "distanceKm": null,
+      "distanceKm": 6295,
       "countryCode": "US",
       "ort": "University City, Philadelphia, PA, USA",
       "veranstalter": "",
@@ -6860,9 +6860,9 @@
       "website": "https://www.phillywestiedance.com/",
       "anmeldung": "https://www.phillywestiedance.com/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 39.952724,
+      "lng": -75.163526,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6874,7 +6874,7 @@
       "kategorie": "kurs",
       "region": "New Jersey",
       "regionLabel": "Shrewsbury",
-      "distanceKm": null,
+      "distanceKm": 6198,
       "countryCode": "US",
       "ort": "USA Ballroom, 174 Patterson Ave #5, Shrewsbury, NJ 07702, USA",
       "veranstalter": "",
@@ -6888,9 +6888,9 @@
       "website": "https://jerseywesties.com/",
       "anmeldung": "https://jerseywesties.com/",
       "wiederholung": "woechentlich (Mi, ab 06.01.2027)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.329555,
+      "lng": -74.061528,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -6902,7 +6902,7 @@
       "kategorie": "kurs",
       "region": "Portland",
       "regionLabel": "Portland",
-      "distanceKm": null,
+      "distanceKm": 8222,
       "countryCode": "US",
       "ort": "Vitalidad Movement Arts Center (VMAC), 116 SE Yamhill St, Portland, OR 97214, USA",
       "veranstalter": "",
@@ -6916,9 +6916,9 @@
       "website": "https://www.vmacpdx.com/west-coast-swing.html",
       "anmeldung": "https://www.vmacpdx.com/west-coast-swing.html",
       "wiederholung": "woechentlich (laut VMAC-Stundenplan)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 45.515559,
+      "lng": -122.664493,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8599,7 +8599,7 @@
       "kategorie": "kurs",
       "region": "Chicago",
       "regionLabel": "Downers Grove",
-      "distanceKm": null,
+      "distanceKm": 6915,
       "countryCode": "US",
       "ort": "1211 Butterfield Rd, Downers Grove, IL 60515, USA",
       "veranstalter": "",
@@ -8613,9 +8613,9 @@
       "website": "https://westcoastwednesdays.com/",
       "anmeldung": "https://westcoastwednesdays.com/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.793682,
+      "lng": -88.010228,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8627,7 +8627,7 @@
       "kategorie": "kurs",
       "region": "Boston",
       "regionLabel": "Somerville",
-      "distanceKm": null,
+      "distanceKm": 5862,
       "countryCode": "US",
       "ort": "Dilboy VFW, 351 Summer St, Davis Square, Somerville, MA 02144, USA",
       "veranstalter": "",
@@ -8641,9 +8641,9 @@
       "website": "https://wcs.boston/",
       "anmeldung": "https://wcs.boston/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 42.393693,
+      "lng": -71.119445,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8655,7 +8655,7 @@
       "kategorie": "kurs",
       "region": "Atlanta",
       "regionLabel": "Atlanta",
-      "distanceKm": null,
+      "distanceKm": 7361,
       "countryCode": "US",
       "ort": "Northeast Atlanta Studio (check Wicked Westie schedule), Atlanta, GA, USA",
       "veranstalter": "",
@@ -8669,9 +8669,9 @@
       "website": "https://www.zoukatlanta.com/swing-dancing-in-atlanta/",
       "anmeldung": "https://www.zoukatlanta.com/swing-dancing-in-atlanta/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 33.754466,
+      "lng": -84.389815,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8683,7 +8683,7 @@
       "kategorie": "kurs",
       "region": "Worcester",
       "regionLabel": "Worcester",
-      "distanceKm": null,
+      "distanceKm": 5914,
       "countryCode": "US",
       "ort": "First Baptist Church, Gordon Hall, 111 Park Ave, Worcester, MA 01609, USA",
       "veranstalter": "",
@@ -8697,9 +8697,9 @@
       "website": "https://wcs.boston/",
       "anmeldung": "https://wcs.boston/",
       "wiederholung": "woechentlich (Mi)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 42.262562,
+      "lng": -71.801888,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8711,7 +8711,7 @@
       "kategorie": "kurs",
       "region": "Wichita",
       "regionLabel": "Wichita",
-      "distanceKm": null,
+      "distanceKm": 7782,
       "countryCode": "US",
       "ort": "A Step Ahead Dance Studio, 1085 S Washington St, Wichita, KS 67211, USA",
       "veranstalter": "",
@@ -8725,9 +8725,9 @@
       "website": "https://allevents.in/wichita/west-coast-swing-group-lessons/200031239822341",
       "anmeldung": "https://allevents.in/wichita/west-coast-swing-group-lessons/200031239822341",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 37.673541,
+      "lng": -97.326441,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8739,7 +8739,7 @@
       "kategorie": "kurs",
       "region": "Louisville",
       "regionLabel": "Louisville",
-      "distanceKm": null,
+      "distanceKm": 7073,
       "countryCode": "US",
       "ort": "Ballroom East, 906 Dupont Rd, Louisville, KY 40207, USA",
       "veranstalter": "",
@@ -8753,9 +8753,9 @@
       "website": "https://ballroomeast.com/event/beginner-west-coast-swing-group-class/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Do, saisonale Serien)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 38.254238,
+      "lng": -85.759407,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8767,7 +8767,7 @@
       "kategorie": "kurs",
       "region": "Baltimore",
       "regionLabel": "Baltimore",
-      "distanceKm": null,
+      "distanceKm": 6436,
       "countryCode": "US",
       "ort": "Baltimore Westies Studio Venue (check smooth-dancer.com), Baltimore, MD, USA",
       "veranstalter": "",
@@ -8781,9 +8781,9 @@
       "website": "https://smooth-dancer.com/baltimore-westies/",
       "anmeldung": "https://smooth-dancer.com/baltimore-westies/",
       "wiederholung": "woechentlich (Do & So Workshops)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 39.290882,
+      "lng": -76.610759,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8795,7 +8795,7 @@
       "kategorie": "kurs",
       "region": "Colorado Springs",
       "regionLabel": "Colorado Springs",
-      "distanceKm": null,
+      "distanceKm": 8073,
       "countryCode": "US",
       "ort": "COS Westies Venue (check coswesties.com/calendar), Colorado Springs, CO, USA",
       "veranstalter": "",
@@ -8809,9 +8809,9 @@
       "website": "https://www.coswesties.com/",
       "anmeldung": "https://www.coswesties.com/calendar",
       "wiederholung": "woechentlich (laut Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 38.833958,
+      "lng": -104.825348,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8823,7 +8823,7 @@
       "kategorie": "kurs",
       "region": "Worthington",
       "regionLabel": "Worthington",
-      "distanceKm": null,
+      "distanceKm": 6762,
       "countryCode": "US",
       "ort": "The Crystal Ballroom Dance Center, 402 E Wilson Bridge Rd, Ste A, Worthington, OH 43085, USA",
       "veranstalter": "",
@@ -8837,9 +8837,9 @@
       "website": "https://www.columbusmakesart.com/organization/9170-the-crystal-ballroom-dance-center",
       "anmeldung": "",
       "wiederholung": "woechentlich (Do, Monatsserien)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.093094,
+      "lng": -83.017959,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8851,7 +8851,7 @@
       "kategorie": "kurs",
       "region": "Champaign-Urbana",
       "regionLabel": "Urbana",
-      "distanceKm": null,
+      "distanceKm": 7064,
       "countryCode": "US",
       "ort": "Phillips Recreation Center, 505 W Stoughton St, Urbana, IL 61801, USA",
       "veranstalter": "",
@@ -8865,9 +8865,9 @@
       "website": "https://cuwestcoastswingdancers.com/location-information",
       "anmeldung": "",
       "wiederholung": "woechentlich (siehe Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.112588,
+      "lng": -88.213672,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -8918,7 +8918,7 @@
       "kategorie": "kurs",
       "region": "Providence",
       "regionLabel": "Providence",
-      "distanceKm": null,
+      "distanceKm": 5922,
       "countryCode": "US",
       "ort": "Providence, RI 02903, USA",
       "veranstalter": "",
@@ -8932,9 +8932,9 @@
       "website": "https://pvdfest.com/artist/ri-west-coast-swing-with-first-on-the-floor-northeast-swing-classic/",
       "anmeldung": "",
       "wiederholung": "woechentlich (siehe Community-Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.823989,
+      "lng": -71.412834,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9063,7 +9063,7 @@
       "kategorie": "kurs",
       "region": "San Francisco",
       "regionLabel": "San Francisco",
-      "distanceKm": null,
+      "distanceKm": 8975,
       "countryCode": "US",
       "ort": "Golden City Dance Collective, 1339 Mission St, San Francisco, CA 94103, USA",
       "veranstalter": "",
@@ -9077,9 +9077,9 @@
       "website": "https://www.eventbrite.com/e/free-first-time-west-coast-swing-class-tickets-2007905103215",
       "anmeldung": "https://www.eventbrite.com/e/free-first-time-west-coast-swing-class-tickets-2007905103215",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 37.775622,
+      "lng": -122.415088,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9129,7 +9129,7 @@
       "kategorie": "kurs",
       "region": "Spokane",
       "regionLabel": "Spokane",
-      "distanceKm": null,
+      "distanceKm": 7817,
       "countryCode": "US",
       "ort": "Wellspring Studio, 220 E Wellesley Ave, Suite 102, Spokane, WA 99207, USA",
       "veranstalter": "",
@@ -9143,9 +9143,9 @@
       "website": "https://joyinmotionspokane.com/event/free-class-west-coast-swing-2/",
       "anmeldung": "https://joyinmotionspokane.com/event/free-class-west-coast-swing-2/",
       "wiederholung": "regelmaessig (laut Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.657193,
+      "lng": -117.42351,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9157,7 +9157,7 @@
       "kategorie": "kurs",
       "region": "Las Vegas",
       "regionLabel": "Las Vegas",
-      "distanceKm": null,
+      "distanceKm": 8818,
       "countryCode": "US",
       "ort": "Strip Movement Studio, 353 E Bonneville Ave, Ste 185, Las Vegas, NV 89101, USA",
       "veranstalter": "",
@@ -9171,9 +9171,9 @@
       "website": "https://www.westcoastswingvegas.com/lv/where-to-learn-wcs/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 36.167426,
+      "lng": -115.148413,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9185,7 +9185,7 @@
       "kategorie": "kurs",
       "region": "Las Vegas",
       "regionLabel": "Las Vegas",
-      "distanceKm": null,
+      "distanceKm": 8818,
       "countryCode": "US",
       "ort": "Jordance Dance Studio, 8655 W Flamingo Rd, Ste 200, Las Vegas, NV 89147, USA",
       "veranstalter": "",
@@ -9199,9 +9199,9 @@
       "website": "https://www.westcoastswingvegas.com/lv/where-to-learn-wcs/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 36.167426,
+      "lng": -115.148413,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9213,7 +9213,7 @@
       "kategorie": "kurs",
       "region": "Little Rock",
       "regionLabel": "Little Rock",
-      "distanceKm": null,
+      "distanceKm": 7750,
       "countryCode": "US",
       "ort": "Little Rock, AR 72201, USA",
       "veranstalter": "",
@@ -9227,9 +9227,9 @@
       "website": "https://www.centralarkansasdanceassociation.org/dance-clubs/",
       "anmeldung": "",
       "wiederholung": "regelmaessig (siehe CADA Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 34.746507,
+      "lng": -92.289627,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9241,7 +9241,7 @@
       "kategorie": "kurs",
       "region": "Missoula",
       "regionLabel": "Missoula",
-      "distanceKm": null,
+      "distanceKm": 7756,
       "countryCode": "US",
       "ort": "Lifelong Learning Center, 310 S Curtis St, Missoula, MT 59801, USA",
       "veranstalter": "",
@@ -9255,9 +9255,9 @@
       "website": "https://montanagypsy.com/swing-and-c%26w",
       "anmeldung": "",
       "wiederholung": "4-Wochen-Serien (siehe Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 46.868879,
+      "lng": -114.031498,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9382,7 +9382,7 @@
       "kategorie": "kurs",
       "region": "Santa Cruz",
       "regionLabel": "Santa Cruz",
-      "distanceKm": null,
+      "distanceKm": 9038,
       "countryCode": "US",
       "ort": "The 418 Project, 155 River St S, Santa Cruz, CA 95060, USA",
       "veranstalter": "",
@@ -9396,9 +9396,9 @@
       "website": "https://www.santacruzswing.com/register-5-week-3-levels",
       "anmeldung": "https://www.santacruzswing.com/register-5-week-3-levels",
       "wiederholung": "woechentlich (5-Wochen-Serien)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 36.975604,
+      "lng": -122.024002,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9447,7 +9447,7 @@
       "kategorie": "kurs",
       "region": "Sacramento",
       "regionLabel": "West Sacramento",
-      "distanceKm": null,
+      "distanceKm": 8860,
       "countryCode": "US",
       "ort": "Spotlight Ballroom, 2534 Industrial Blvd, Suite 150, West Sacramento, CA 95691, USA",
       "veranstalter": "",
@@ -9461,9 +9461,9 @@
       "website": "https://spotlightballroom.com/west-coast-swing",
       "anmeldung": "https://spotlightballroom.com/calendar",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 38.580461,
+      "lng": -121.530234,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9475,7 +9475,7 @@
       "kategorie": "kurs",
       "region": "Norwalk",
       "regionLabel": "Norwalk",
-      "distanceKm": null,
+      "distanceKm": 6099,
       "countryCode": "US",
       "ort": "Norwalk, CT 06850, USA",
       "veranstalter": "",
@@ -9489,9 +9489,9 @@
       "website": "https://www.meetup.com/find/us--ct--norwalk/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.117597,
+      "lng": -73.407897,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9503,7 +9503,7 @@
       "kategorie": "kurs",
       "region": "Concord",
       "regionLabel": "Concord",
-      "distanceKm": null,
+      "distanceKm": 5830,
       "countryCode": "US",
       "ort": "Royal Palace Dance Studio, 5 N Main St, Concord, NH 03301, USA",
       "veranstalter": "",
@@ -9517,9 +9517,9 @@
       "website": "https://www.meetup.com/swing-dancers-of-new-hampshire/",
       "anmeldung": "",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 43.204435,
+      "lng": -71.535882,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9570,7 +9570,7 @@
       "kategorie": "kurs",
       "region": "Tucson",
       "regionLabel": "Tucson",
-      "distanceKm": null,
+      "distanceKm": 8993,
       "countryCode": "US",
       "ort": "Dream Dance, 405 E Wetmore Rd #125, Tucson, AZ 85705, USA",
       "veranstalter": "",
@@ -9584,9 +9584,9 @@
       "website": "https://tsdc.net/lessons/",
       "anmeldung": "https://tsdc.net/",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 32.222876,
+      "lng": -110.974847,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -9598,7 +9598,7 @@
       "kategorie": "kurs",
       "region": "Boston",
       "regionLabel": "Wakefield",
-      "distanceKm": null,
+      "distanceKm": 5851,
       "countryCode": "US",
       "ort": "Waterside Westies Venue, Wakefield, MA, USA",
       "veranstalter": "",
@@ -9612,9 +9612,9 @@
       "website": "https://wcs.boston/",
       "anmeldung": "https://wcs.boston/",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 42.506484,
+      "lng": -71.072831,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10680,7 +10680,7 @@
       "kategorie": "kurs",
       "region": "Houston",
       "regionLabel": "Houston",
-      "distanceKm": null,
+      "distanceKm": 8364,
       "countryCode": "US",
       "ort": "Zach and Rachel Dance, 18125 Egret Bay Blvd, Houston, TX 77058, USA",
       "veranstalter": "",
@@ -10694,9 +10694,9 @@
       "website": "https://mysite.vagaro.com/zachandracheldance/classes",
       "anmeldung": "https://mysite.vagaro.com/zachandracheldance/classes",
       "wiederholung": "woechentlich (Do)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 29.758938,
+      "lng": -95.367697,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10708,7 +10708,7 @@
       "kategorie": "kurs",
       "region": "Asheville",
       "regionLabel": "Asheville",
-      "distanceKm": null,
+      "distanceKm": 7097,
       "countryCode": "US",
       "ort": "Asia House Asheville, 119 Coxe Ave, Asheville, NC 28801, USA",
       "veranstalter": "",
@@ -10722,9 +10722,9 @@
       "website": "https://allevents.in/asheville/4-week-beginner-plus-west-coast-swing-series/200031385621821",
       "anmeldung": "https://allevents.in/asheville/4-week-beginner-plus-west-coast-swing-series/200031385621821",
       "wiederholung": "4-Wochen-Serie (Fr 08.01.–29.01.2027)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 35.590293,
+      "lng": -82.555202,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10736,7 +10736,7 @@
       "kategorie": "kurs",
       "region": "Columbus",
       "regionLabel": "Worthington",
-      "distanceKm": null,
+      "distanceKm": 6762,
       "countryCode": "US",
       "ort": "The Crystal Ballroom Dance Center, 402 E Wilson Bridge Rd, Suite A, Worthington, OH 43085, USA",
       "veranstalter": "",
@@ -10750,9 +10750,9 @@
       "website": "https://www.crystalballroomcolumbus.com/schedule-general",
       "anmeldung": "https://www.crystalballroomcolumbus.com/schedule-general",
       "wiederholung": "monatlich (Fr, laut Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.093094,
+      "lng": -83.017959,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10792,7 +10792,7 @@
       "kategorie": "kurs",
       "region": "Phoenix",
       "regionLabel": "Phoenix",
-      "distanceKm": null,
+      "distanceKm": 8932,
       "countryCode": "US",
       "ort": "Fatcat Ballroom, 3131 E Thunderbird Rd, Suite 33, Phoenix, AZ 85032, USA",
       "veranstalter": "",
@@ -10806,9 +10806,9 @@
       "website": "https://www.fatcatballroom.com/phoenix-dance-studio-adult-classes/west-coast-swing-fridays",
       "anmeldung": "https://www.fatcatballroom.com/phoenix-dance-studio-adult-classes/west-coast-swing-fridays",
       "wiederholung": "woechentlich (Fr)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 33.448437,
+      "lng": -112.074141,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10820,7 +10820,7 @@
       "kategorie": "kurs",
       "region": "St. Louis",
       "regionLabel": "Manchester",
-      "distanceKm": null,
+      "distanceKm": 7322,
       "countryCode": "US",
       "ort": "Just Dancing Studio, 236 Old Meramec Station Rd, Manchester, MO 63021, USA",
       "veranstalter": "",
@@ -10834,9 +10834,9 @@
       "website": "https://www.stl-wcs.com/lessons",
       "anmeldung": "https://www.stldestinationswing.com/",
       "wiederholung": "2. und 4. Freitag im Monat + Kursserien",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 38.590457,
+      "lng": -90.511247,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -10848,7 +10848,7 @@
       "kategorie": "kurs",
       "region": "Los Angeles",
       "regionLabel": "Sherman Oaks",
-      "distanceKm": null,
+      "distanceKm": 9162,
       "countryCode": "US",
       "ort": "Aesthetic Dance Studios, 14801 Ventura Blvd, Sherman Oaks, CA 91403, USA",
       "veranstalter": "",
@@ -10862,9 +10862,9 @@
       "website": "https://allevents.in/sherman-oaks/the-flow-west-coast-swing/200029490612356",
       "anmeldung": "https://allevents.in/sherman-oaks/the-flow-west-coast-swing/200029490612356",
       "wiederholung": "woechentlich (Fr, bis Apr 2027)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 34.152105,
+      "lng": -118.455366,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -11542,7 +11542,7 @@
       "kategorie": "kurs",
       "region": "Chicago",
       "regionLabel": "Chicago",
-      "distanceKm": null,
+      "distanceKm": 6884,
       "countryCode": "US",
       "ort": "Ballroom Dance Chicago, 4039B N Ravenswood Ave, Chicago, IL 60613, USA",
       "veranstalter": "",
@@ -11556,9 +11556,9 @@
       "website": "https://www.ballroomdancechicago.com/new-events/west-coast-swing-class-open-social-winter-2026",
       "anmeldung": "",
       "wiederholung": "regelmaessig (siehe Studio-Kalender)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 41.948717,
+      "lng": -87.673653,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -18513,7 +18513,7 @@
       "kategorie": "kurs",
       "region": "Tampa",
       "regionLabel": "Clearwater",
-      "distanceKm": null,
+      "distanceKm": 7746,
       "countryCode": "US",
       "ort": "District Dance Academy, 11141 US Hwy 19 N, Suite 206, Clearwater, FL 33764, USA",
       "veranstalter": "",
@@ -18527,9 +18527,9 @@
       "website": "https://allevents.in/pinellas-park/west-coast-swing-accelerator-series-with-nik-and-lily/200031362519435",
       "anmeldung": "https://allevents.in/pinellas-park/west-coast-swing-accelerator-series-with-nik-and-lily/200031362519435",
       "wiederholung": "woechentlich (Mi, ab 20.01.2027)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 27.965853,
+      "lng": -82.800103,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -19848,7 +19848,7 @@
       "kategorie": "kurs",
       "region": "Haddonfield",
       "regionLabel": "Haddonfield",
-      "distanceKm": null,
+      "distanceKm": 6292,
       "countryCode": "US",
       "ort": "Dance Haddonfield, Haddonfield, NJ 08033, USA",
       "veranstalter": "",
@@ -19862,9 +19862,9 @@
       "website": "https://dancehaddonfield.org/",
       "anmeldung": "",
       "wiederholung": "woechentlich (So, Feb 2027 Serie)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 39.891502,
+      "lng": -75.037671,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -20319,7 +20319,7 @@
       "kategorie": "kurs",
       "region": "San Francisco",
       "regionLabel": "San Francisco",
-      "distanceKm": null,
+      "distanceKm": 8975,
       "countryCode": "US",
       "ort": "Monte Cristo Club, 136 Missouri St, San Francisco, CA 94107, USA",
       "veranstalter": "",
@@ -20333,9 +20333,9 @@
       "website": "https://michelledance.com/group-classes/",
       "anmeldung": "https://michelledance.com/group-classes/",
       "wiederholung": "woechentlich (Di, 4-Wochen-Serien)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 37.764626,
+      "lng": -122.397031,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -20657,7 +20657,7 @@
       "kategorie": "kurs",
       "region": "Warren",
       "regionLabel": "Warren",
-      "distanceKm": null,
+      "distanceKm": 6215,
       "countryCode": "US",
       "ort": "Fred Astaire Dance Studios, Warren, NJ 07059, USA",
       "veranstalter": "",
@@ -20671,9 +20671,9 @@
       "website": "https://www.meetup.com/ballroom-latin-group-central-new-jersey/events/rhvlcvykcdbfb/",
       "anmeldung": "",
       "wiederholung": "regelmaessig (Mi, siehe Meetup)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 40.860222,
+      "lng": -74.972049,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -20957,7 +20957,7 @@
       "kategorie": "kurs",
       "region": "Palo Alto",
       "regionLabel": "Palo Alto",
-      "distanceKm": null,
+      "distanceKm": 8997,
       "countryCode": "US",
       "ort": "Cubberley Community Center, Room H6, 4000 Middlefield Rd, Palo Alto, CA 94303, USA",
       "veranstalter": "",
@@ -20971,9 +20971,9 @@
       "website": "https://michelledance.com/group-classes/",
       "anmeldung": "https://michelledance.com/group-classes/",
       "wiederholung": "woechentlich (Do, 4-Wochen-Serien)",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 37.444329,
+      "lng": -122.159847,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

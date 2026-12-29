@@ -396,7 +396,9 @@ function TimelineCompactDescription({
     <div data-event-desc-container="true" class="space-y-1.5">
       {text && (
         <div>
-          {locale === 'en' && !ev.beschreibungTranslated && (
+          {locale === 'en' &&
+            !ev.beschreibungTranslated &&
+            String(ev.sourceLang || '').trim().toLowerCase() !== 'en' && (
             <span
               data-german-desc-hint="true"
               class="inline-block mr-1.5 text-[10px] font-medium text-wcsNavy-500 dark:text-slate-400 italic"

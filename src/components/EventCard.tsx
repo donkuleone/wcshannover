@@ -1003,7 +1003,10 @@ export function EventCard({
             highlight={event.highlight}
             hero={event.hero}
             detailPath={detailPath}
-            descriptionIsTranslated={event.beschreibungTranslated}
+            descriptionIsTranslated={
+              event.beschreibungTranslated ||
+              String(event.sourceLang || '').trim().toLowerCase() === 'en'
+            }
           />
         )}
       </div>

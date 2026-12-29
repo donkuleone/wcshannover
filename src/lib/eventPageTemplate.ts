@@ -1231,7 +1231,8 @@ export function renderStaticEventDetailHtml(
   const previewTheme = options.theme === 'dark' ? 'dark' : 'light';
   const locale: 'de' | 'en' = options.locale === 'en' ? 'en' : 'de';
   const isEn = locale === 'en';
-  const hasEnTranslation = Boolean(options.hasEnTranslation);
+  const isNativeEn = String(ev.sourceLang || '').trim().toLowerCase() === 'en';
+  const hasEnTranslation = Boolean(options.hasEnTranslation) || isNativeEn;
   const L = isEn
     ? {
         home: 'Home',

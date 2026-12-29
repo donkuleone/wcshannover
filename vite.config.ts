@@ -1285,7 +1285,9 @@ function generateEventDetailPages(): Plugin {
             const enRes =
               enTranslationResults.get(ev.id) ?? applyEventTranslation(ev, enTranslations[ev.id]);
             const { event: evEn, hasTranslatedDescription } = enRes;
-            if (hasTranslatedDescription) {
+            const isNativeEn = String(ev.sourceLang || '').trim().toLowerCase() === 'en';
+            const hasEnContent = hasTranslatedDescription || isNativeEn;
+            if (hasEnContent) {
               enTranslatedCount += 1;
             } else if ((ev.beschreibung || '').trim()) {
               missingEnEvents.push(`${ev.id} (${ev.titel})`);
@@ -1293,7 +1295,7 @@ function generateEventDetailPages(): Plugin {
             fs.mkdirSync(enTargetDir, { recursive: true });
             const enHtml = renderStaticEventDetailHtml(evEn, eventsEn, {
               locale: 'en',
-              hasEnTranslation: hasTranslatedDescription,
+              hasEnTranslation: hasEnContent,
               landingLinks: landingLinksEn,
               context: enContext,
               externalAssets: { cssHref, scriptSrc: enScriptSrc },

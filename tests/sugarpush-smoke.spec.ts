@@ -701,4 +701,98 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     expect(errors).toEqual([]);
   });
+
+  test('renders unified 2x2 hero cards with category reach and 3 visible CTAs across EN, DE, FR, PL and mobile', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    // 1. Global EN (`/`)
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const enGrid = page.locator('[data-hero-ab-grid="true"]');
+    await expect(enGrid).toBeVisible();
+    await expect(enGrid.locator('[data-hero-ab-card]')).toHaveCount(4);
+
+    for (const id of ['classes', 'socials', 'pro', 'wsdc']) {
+      const card = enGrid.locator(`[data-hero-ab-card="${id}"]`);
+      await expect(card).toBeVisible();
+      await expect(card).toContainText(/in \d+ cit(y|ies) · \d+ countr(y|ies)/);
+      await expect(card.locator(`[data-hero-ab-card-secondary="${id}"]`)).toBeVisible();
+      await expect(card.locator(`[data-hero-ab-card-tertiary="${id}"]`)).toBeVisible();
+    }
+    await expect(enGrid).not.toContainText('DE, FR, US');
+    await expect(enGrid.locator('[data-hero-ab-card="classes"]')).toContainText('Near me →');
+    await expect(enGrid.locator('[data-hero-ab-card="classes"]')).toContainText('50 km');
+    await expect(enGrid.locator('[data-hero-ab-card="classes"]')).toContainText('All');
+    await expect(enGrid.locator('[data-hero-ab-card="socials"]')).toContainText('In my region');
+    await expect(enGrid.locator('[data-hero-ab-card="pro"]')).toContainText('Explore →');
+    await expect(enGrid.locator('[data-hero-ab-card="pro"]')).toContainText('In my country');
+    await expect(enGrid.locator('[data-hero-ab-card="pro"]')).toContainText('My continent');
+    await expect(enGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText('In my country');
+    await expect(enGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText('My continent');
+
+    // Clicking `All` on Socials filters to party + regionalScope=all
+    await enGrid.locator('[data-hero-ab-card-tertiary="socials"]').click();
+    await page.waitForFunction(() => {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('cats') === 'party' && params.get('reg') === 'all';
+    });
+
+    // 2. Mobile 390px: all 4 tertiary links remain visible with no horizontal overflow
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const mobileGrid = page.locator('[data-hero-ab-grid="true"]');
+    await expect(mobileGrid.locator('[data-hero-ab-card-tertiary]')).toHaveCount(4);
+    for (const id of ['classes', 'socials', 'pro', 'wsdc']) {
+      await expect(mobileGrid.locator(`[data-hero-ab-card-tertiary="${id}"]`)).toBeVisible();
+    }
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(mobileOverflow).toBe(false);
+
+    // 3. Desktop DE (`/de/`)
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/de/', { waitUntil: 'networkidle' });
+    const deGrid = page.locator('[data-hero-ab-grid="true"]');
+    await expect(deGrid.locator('[data-hero-ab-card]')).toHaveCount(4);
+    await expect(deGrid.locator('[data-hero-ab-card="classes"]')).toContainText('Reguläre Kurse');
+    await expect(deGrid.locator('[data-hero-ab-card="classes"]')).toContainText(/in \d+ (Stadt|Städten)/);
+    await expect(deGrid.locator('[data-hero-ab-card="socials"]')).toContainText('Socials & Partys');
+    await expect(deGrid.locator('[data-hero-ab-card="socials"]')).toContainText(/in \d+ (Stadt|Städten)/);
+    await expect(deGrid.locator('[data-hero-ab-card="pro"]')).toContainText('Pro-Events & Workshops');
+    await expect(deGrid.locator('[data-hero-ab-card="pro"]')).toContainText(/\d+ weltweit/);
+    await expect(deGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText('WSDC Festivals');
+    await expect(deGrid.locator('[data-hero-ab-card="wsdc"]')).not.toContainText('WSDC in DE ·');
+    await expect(deGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText(/\d+ weltweit/);
+    await expect(deGrid.locator('[data-hero-ab-card-tertiary]')).toHaveCount(4);
+
+    // 4. Desktop FR (`/fr/`)
+    await page.goto('/fr/', { waitUntil: 'networkidle' });
+    const frGrid = page.locator('[data-hero-ab-grid="true"]');
+    await expect(frGrid.locator('[data-hero-ab-card]')).toHaveCount(4);
+    await expect(frGrid.locator('[data-hero-ab-card="classes"]')).toContainText(/dans \d+ (ville|villes)/);
+    await expect(frGrid.locator('[data-hero-ab-card="socials"]')).toContainText(/dans \d+ (ville|villes)/);
+    await expect(frGrid.locator('[data-hero-ab-card="pro"]')).toContainText('Stages Pro & Workshops');
+    await expect(frGrid.locator('[data-hero-ab-card="pro"]')).toContainText(/\d+ monde/);
+    await expect(frGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText('Festivals WSDC');
+    await expect(frGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText(/\d+ monde/);
+    await expect(frGrid.locator('[data-hero-ab-card-tertiary]')).toHaveCount(4);
+
+    // 5. Desktop PL (`/pl/`)
+    await page.goto('/pl/', { waitUntil: 'networkidle' });
+    const plGrid = page.locator('[data-hero-ab-grid="true"]');
+    await expect(plGrid.locator('[data-hero-ab-card]')).toHaveCount(4);
+    await expect(plGrid.locator('[data-hero-ab-card="classes"]')).toContainText('Kursy regularne');
+    await expect(plGrid.locator('[data-hero-ab-card="classes"]')).toContainText(/w \d+ (mieście|miastach)/);
+    await expect(plGrid.locator('[data-hero-ab-card="socials"]')).toContainText(/w \d+ (mieście|miastach)/);
+    await expect(plGrid.locator('[data-hero-ab-card="workshops"]')).toContainText('Warsztaty i Pro');
+    await expect(plGrid.locator('[data-hero-ab-card="workshops"]')).toContainText(/\d+ na świecie/);
+    await expect(plGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText('Festiwale WSDC');
+    await expect(plGrid.locator('[data-hero-ab-card="wsdc"]')).toContainText(/\d+ na świecie/);
+    await expect(plGrid.locator('[data-hero-ab-card-tertiary]')).toHaveCount(4);
+
+    expect(errors).toEqual([]);
+  });
 });

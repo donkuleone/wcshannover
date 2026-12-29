@@ -9,7 +9,9 @@ import {
 import { isProEvent } from './filter.ts';
 import type { PublicLocale } from './i18n.ts';
 import {
+  canonicalizeAreaScope,
   getDefaultPlannerFilterForBrand,
+  type AreaScopeKey,
   type PlannerFilterState,
 } from './plannerFilter.ts';
 import type { WcsEvent } from './types.ts';
@@ -35,15 +37,29 @@ export interface SugarPushHeroStats {
   globalProCount: number;
   globalSocialCount: number;
   globalClassCount: number;
+  globalClassCityCount: number;
+  globalClassCountryCount: number;
+  globalSocialCityCount: number;
+  globalSocialCountryCount: number;
+  globalProCityCount: number;
+  globalProCountryCount: number;
+  globalWsdcCityCount: number;
+  globalWsdcCountryCount: number;
   globalClassCountries: string[];
   activeContinents: SugarPushHeroContinentOption[];
   scopeCountry: string | null;
   scopeTotalCount: number;
   scopeClassCount: number;
+  scopeClassCityCount: number;
   scopeSocialCount: number;
+  scopeSocialCityCount: number;
   scopeWorkshopCount: number;
+  scopeWorkshopOrProCount: number;
+  scopeWorkshopOrProCityCount: number;
   scopeWsdcCount: number;
+  scopeWsdcCityCount: number;
   scopeProCount: number;
+  scopeProCityCount: number;
   scopeCityCount: number;
   topCities: SugarPushHeroCityOption[];
 }
@@ -95,14 +111,27 @@ export function computeSugarPushHeroStats(
   let globalClassCount = 0;
   const countrySet = new Set<string>();
   const classCountryCounts = new Map<string, number>();
+  const globalClassCities = new Set<string>();
+  const globalSocialCities = new Set<string>();
+  const globalSocialCountries = new Set<string>();
+  const globalProCities = new Set<string>();
+  const globalProCountries = new Set<string>();
+  const globalWsdcCities = new Set<string>();
+  const globalWsdcCountries = new Set<string>();
   const continentCounts = new Map<ContinentCode, number>();
 
   let scopeTotalCount = 0;
   let scopeClassCount = 0;
   let scopeSocialCount = 0;
   let scopeWorkshopCount = 0;
+  let scopeWorkshopOrProCount = 0;
   let scopeWsdcCount = 0;
   let scopeProCount = 0;
+  const scopeClassCities = new Set<string>();
+  const scopeSocialCities = new Set<string>();
+  const scopeProCities = new Set<string>();
+  const scopeWorkshopOrProCities = new Set<string>();
+  const scopeWsdcCities = new Set<string>();
   const scopeCityMap = new Map<
     string,
     { option: SugarPushHeroCityOption; eventScore: number; courseOrgs: Set<string>; hasUnnamedCourse: boolean }
@@ -115,15 +144,28 @@ export function computeSugarPushHeroStats(
     const cc = getNormalizedCountry(ev);
     if (cc) countrySet.add(cc);
 
+    const cityKey = normalizeKey(ev.region || ev.ort || '');
     const pro = isProEvent(ev);
-    if (ev.wsdc) globalWsdcCount += 1;
-    else if (pro) globalProCount += 1;
+    if (ev.wsdc) {
+      globalWsdcCount += 1;
+      if (cityKey) globalWsdcCities.add(cityKey);
+      if (cc) globalWsdcCountries.add(cc);
+    } else if (pro) {
+      globalProCount += 1;
+      if (cityKey) globalProCities.add(cityKey);
+      if (cc) globalProCountries.add(cc);
+    }
 
     if (ev.kategorie === 'kurs') {
       globalClassCount += 1;
+      if (cityKey) globalClassCities.add(cityKey);
       if (cc) classCountryCounts.set(cc, (classCountryCounts.get(cc) ?? 0) + 1);
     } else {
-      if (ev.kategorie === 'party') globalSocialCount += 1;
+      if (ev.kategorie === 'party') {
+        globalSocialCount += 1;
+        if (cityKey) globalSocialCities.add(cityKey);
+        if (cc) globalSocialCountries.add(cc);
+      }
       const cont = resolveContinentCode(cc);
       if (cont) continentCounts.set(cont, (continentCounts.get(cont) ?? 0) + 1);
     }
@@ -132,14 +174,29 @@ export function computeSugarPushHeroStats(
     if (!inScope) continue;
 
     scopeTotalCount += 1;
-    if (ev.kategorie === 'kurs') scopeClassCount += 1;
-    else if (ev.kategorie === 'party') scopeSocialCount += 1;
-    else if (ev.kategorie === 'workshop') scopeWorkshopCount += 1;
+    if (ev.kategorie === 'kurs') {
+      scopeClassCount += 1;
+      if (cityKey) scopeClassCities.add(cityKey);
+    } else if (ev.kategorie === 'party') {
+      scopeSocialCount += 1;
+      if (cityKey) scopeSocialCities.add(cityKey);
+    } else if (ev.kategorie === 'workshop') {
+      scopeWorkshopCount += 1;
+    }
 
-    if (ev.wsdc) scopeWsdcCount += 1;
-    else if (pro) scopeProCount += 1;
+    if (ev.wsdc) {
+      scopeWsdcCount += 1;
+      if (cityKey) scopeWsdcCities.add(cityKey);
+    } else if (pro) {
+      scopeProCount += 1;
+      if (cityKey) scopeProCities.add(cityKey);
+    }
 
-    const cityKey = normalizeKey(ev.region || ev.ort || '');
+    if (!ev.wsdc && (ev.kategorie === 'workshop' || pro)) {
+      scopeWorkshopOrProCount += 1;
+      if (cityKey) scopeWorkshopOrProCities.add(cityKey);
+    }
+
     if (cityKey) {
       let entry = scopeCityMap.get(cityKey);
       if (entry) {
@@ -206,18 +263,98 @@ export function computeSugarPushHeroStats(
     globalProCount,
     globalSocialCount,
     globalClassCount,
+    globalClassCityCount: globalClassCities.size,
+    globalClassCountryCount: classCountryCounts.size,
+    globalSocialCityCount: globalSocialCities.size,
+    globalSocialCountryCount: globalSocialCountries.size,
+    globalProCityCount: globalProCities.size,
+    globalProCountryCount: globalProCountries.size,
+    globalWsdcCityCount: globalWsdcCities.size,
+    globalWsdcCountryCount: globalWsdcCountries.size,
     globalClassCountries,
     activeContinents,
     scopeCountry,
     scopeTotalCount,
     scopeClassCount,
+    scopeClassCityCount: scopeClassCities.size,
     scopeSocialCount,
+    scopeSocialCityCount: scopeSocialCities.size,
     scopeWorkshopCount,
+    scopeWorkshopOrProCount,
+    scopeWorkshopOrProCityCount: scopeWorkshopOrProCities.size,
     scopeWsdcCount,
+    scopeWsdcCityCount: scopeWsdcCities.size,
     scopeProCount,
+    scopeProCityCount: scopeProCities.size,
     scopeCityCount: scopeCityMap.size,
     topCities,
   };
+}
+
+/**
+ * Löst für die globalen EN-Hero-Links (`In my country` / `My continent`) den kanonischen
+ * `AreaScopeKey` auf. Gibt es im eigenen Land 0 aktive Treffer der Kategorie, wird automatisch
+ * auf den eigenen Kontinent (bzw. `'all'`) zurückgefallen.
+ */
+export function resolveProOrWsdcAreaScopeWithFallback(
+  events: readonly WcsEvent[],
+  kind: 'pro' | 'wsdc',
+  requestedScope: 'country' | 'continent',
+  homeCountryCode: string | null,
+  options?: { todayIso?: string },
+): { scope: AreaScopeKey | 'all'; fellBackFromCountry: boolean } {
+  const rawCc = (homeCountryCode || '').trim().toUpperCase();
+  const cc = rawCc === 'UK' ? 'GB' : rawCc;
+  if (!/^[A-Z]{2}$/.test(cc) || cc === 'EU') {
+    return { scope: 'all', fellBackFromCountry: false };
+  }
+
+  const todayIso = options?.todayIso ?? new Date().toISOString().slice(0, 10);
+  const continent = resolveContinentCode(cc);
+
+  let hasCountryMatch = false;
+  let hasContinentMatch = false;
+
+  for (const ev of events) {
+    if (!isEventActive(ev, todayIso)) continue;
+    const matchesKind = kind === 'wsdc' ? Boolean(ev.wsdc) : !ev.wsdc && isProEvent(ev);
+    if (!matchesKind) continue;
+
+    const evCc = getNormalizedCountry(ev);
+    if (!evCc) continue;
+    if (evCc === cc) {
+      hasCountryMatch = true;
+      hasContinentMatch = true;
+      if (requestedScope === 'country') break;
+    } else if (continent && resolveContinentCode(evCc) === continent) {
+      hasContinentMatch = true;
+      if (requestedScope === 'continent') break;
+    }
+  }
+
+  if (requestedScope === 'country') {
+    if (hasCountryMatch) {
+      return {
+        scope: canonicalizeAreaScope(`country:${cc}`) ?? 'all',
+        fellBackFromCountry: false,
+      };
+    }
+    if (continent && hasContinentMatch) {
+      return {
+        scope: canonicalizeAreaScope(`continent:${continent}`) ?? 'all',
+        fellBackFromCountry: true,
+      };
+    }
+    return { scope: 'all', fellBackFromCountry: true };
+  }
+
+  if (continent && hasContinentMatch) {
+    return {
+      scope: canonicalizeAreaScope(`continent:${continent}`) ?? 'all',
+      fellBackFromCountry: false,
+    };
+  }
+  return { scope: 'all', fellBackFromCountry: false };
 }
 
 /**

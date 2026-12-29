@@ -3,6 +3,7 @@ import {
   computeSugarPushHeroStats,
   getSugarPushDefaultFilterForLocale,
   getSugarPushScopeCountryForLocale,
+  resolveProOrWsdcAreaScopeWithFallback,
   searchSugarPushCities,
 } from './sugarpushHero.ts';
 import type { WcsEvent } from './types.ts';
@@ -163,5 +164,95 @@ describe('sugarpushHero', () => {
     expect(de.topCities[0].count).toBe(2);
     expect(de.topCities[1].count).toBe(5);
     expect(de.topCities[2].count).toBe(5);
+  });
+
+  it('tracks category-accurate city/country counts and avoids double-counting workshop+pro', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'c1', countryCode: 'DE', region: 'berlin', kategorie: 'kurs' }),
+      makeEvent({ id: 'c2', countryCode: 'DE', region: 'Berlin', kategorie: 'kurs' }),
+      makeEvent({ id: 'c3', countryCode: 'FR', region: 'paris', kategorie: 'kurs' }),
+      makeEvent({ id: 's1', countryCode: 'DE', region: 'hamburg', kategorie: 'party' }),
+      makeEvent({ id: 's2', countryCode: 'PL', region: 'poznan', kategorie: 'party' }),
+      makeEvent({ id: 'w1', countryCode: 'PL', region: 'krakow', kategorie: 'workshop' }),
+      makeEvent({ id: 'wp1', countryCode: 'PL', region: 'krakow', kategorie: 'workshop', pro: true }),
+      makeEvent({ id: 'p1', countryCode: 'PL', region: 'warschau', kategorie: 'festival', pro: true }),
+      makeEvent({ id: 'f1', countryCode: 'US', region: 'boston', kategorie: 'festival', wsdc: true }),
+      makeEvent({ id: 'f2', countryCode: 'PL', region: 'gdansk', kategorie: 'festival', wsdc: true }),
+      // Event with wsdc + workshop must only count in WSDC, not in scopeWorkshopOrProCount
+      makeEvent({ id: 'fw1', countryCode: 'PL', region: 'gdansk', kategorie: 'workshop', wsdc: true }),
+    ];
+
+    const en = computeSugarPushHeroStats(events, 'en', { todayIso: '2026-12-29' });
+    expect(en.globalClassCount).toBe(3);
+    expect(en.globalClassCityCount).toBe(2);
+    expect(en.globalClassCountryCount).toBe(2);
+    expect(en.globalSocialCount).toBe(2);
+    expect(en.globalSocialCityCount).toBe(2);
+    expect(en.globalSocialCountryCount).toBe(2);
+    expect(en.globalProCount).toBe(2);
+    expect(en.globalProCityCount).toBe(2);
+    expect(en.globalProCountryCount).toBe(1);
+    expect(en.globalWsdcCount).toBe(3);
+    expect(en.globalWsdcCityCount).toBe(2);
+    expect(en.globalWsdcCountryCount).toBe(2);
+
+    const de = computeSugarPushHeroStats(events, 'de', { todayIso: '2026-12-29' });
+    expect(de.scopeClassCount).toBe(2);
+    expect(de.scopeClassCityCount).toBe(1);
+    expect(de.scopeSocialCount).toBe(1);
+    expect(de.scopeSocialCityCount).toBe(1);
+    expect(de.scopeProCount).toBe(0);
+    expect(de.scopeProCityCount).toBe(0);
+    expect(de.scopeWsdcCount).toBe(0);
+    expect(de.scopeWsdcCityCount).toBe(0);
+
+    const pl = computeSugarPushHeroStats(events, 'pl', { todayIso: '2026-12-29' });
+    expect(pl.scopeWorkshopOrProCount).toBe(3); // w1 + wp1 (once!) + p1; fw1 excluded (wsdc)
+    expect(pl.scopeWorkshopOrProCityCount).toBe(2); // krakow, warschau
+    expect(pl.scopeWsdcCount).toBe(2);
+    expect(pl.scopeWsdcCityCount).toBe(1); // gdansk
+  });
+
+  it('resolves Pro/WSDC country and continent scopes with 0-hit fallback', () => {
+    const events: WcsEvent[] = [
+      makeEvent({ id: 'de-pro', countryCode: 'DE', region: 'berlin', kategorie: 'workshop', pro: true }),
+      makeEvent({ id: 'fr-wsdc', countryCode: 'FR', region: 'paris', kategorie: 'festival', wsdc: true }),
+      makeEvent({ id: 'us-wsdc', countryCode: 'US', region: 'boston', kategorie: 'festival', wsdc: true }),
+      makeEvent({ id: 'expired-at', datum: '2025-01-01', countryCode: 'AT', region: 'wien', kategorie: 'workshop', pro: true }),
+    ];
+
+    // Country hits (canonicalized DE -> 'de', US -> 'country:US')
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'pro', 'country', 'DE', { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'de', fellBackFromCountry: false });
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'wsdc', 'country', 'US', { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'country:US', fellBackFromCountry: false });
+
+    // Country 0-hit (AT only has expired Pro) -> falls back to continent 'eu'
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'pro', 'country', 'AT', { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'eu', fellBackFromCountry: true });
+
+    // Country 0-hit & continent 0-hit (AU has 0 Pro in Oceania) -> falls back to 'all'
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'pro', 'country', 'AU', { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'all', fellBackFromCountry: true });
+
+    // Direct continent requests
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'wsdc', 'continent', 'US', { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'continent:na', fellBackFromCountry: false });
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'pro', 'continent', 'FR', { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'eu', fellBackFromCountry: false });
+
+    // Null / invalid country code
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'wsdc', 'country', null, { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'all', fellBackFromCountry: false });
+    expect(
+      resolveProOrWsdcAreaScopeWithFallback(events, 'wsdc', 'country', 'EU', { todayIso: '2026-12-29' }),
+    ).toEqual({ scope: 'all', fellBackFromCountry: false });
   });
 });

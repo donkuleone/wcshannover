@@ -21,11 +21,13 @@ import {
   canonicalizeAreaScope,
   getHomeCityStorageKey,
   readStoredHomeCity,
+  resolveHomeCityCountryCode,
   type PlannerFilterState,
 } from '../lib/plannerFilter.ts';
 import {
   computeSugarPushHeroStats,
   getSugarPushDefaultFilterForLocale,
+  resolveProOrWsdcAreaScopeWithFallback,
   searchSugarPushCities,
   type SugarPushHeroCityOption,
 } from '../lib/sugarpushHero.ts';
@@ -122,10 +124,33 @@ function scrollToEventsSection() {
   });
 }
 
-function formatClassCountriesLabel(codes: readonly string[]): string {
-  if (codes.length === 0) return '';
-  if (codes.length === 1) return codes[0];
-  return `${codes.slice(0, -1).join(', ')} & ${codes[codes.length - 1]}`;
+function formatGlobalReachEn(cities: number, countries: number): string {
+  if (cities > 0 && countries > 0) {
+    return `in ${cities} ${cities === 1 ? 'city' : 'cities'} · ${countries} ${countries === 1 ? 'country' : 'countries'}`;
+  }
+  if (countries > 0) {
+    return `in ${countries} ${countries === 1 ? 'country' : 'countries'}`;
+  }
+  return 'Worldwide';
+}
+
+function formatScopedReach(
+  locale: 'de' | 'fr' | 'pl',
+  cities: number,
+  globalCount?: number,
+): string {
+  const parts: string[] = [];
+  if (locale === 'de') {
+    if (cities > 0) parts.push(`in ${cities} ${cities === 1 ? 'Stadt' : 'Städten'}`);
+    if (globalCount !== undefined) parts.push(`${globalCount} weltweit`);
+  } else if (locale === 'fr') {
+    if (cities > 0) parts.push(`dans ${cities} ${cities === 1 ? 'ville' : 'villes'}`);
+    if (globalCount !== undefined) parts.push(`${globalCount} monde`);
+  } else {
+    if (cities > 0) parts.push(`w ${cities} ${cities === 1 ? 'mieście' : 'miastach'}`);
+    if (globalCount !== undefined) parts.push(`${globalCount} na świecie`);
+  }
+  return parts.join(' · ');
 }
 
 export function SugarPushHeroAB({
@@ -305,6 +330,20 @@ export function SugarPushHeroAB({
     });
   };
 
+  const handleAllSocials = () => {
+    trackUmamiEvent('Hero-Karte: Alle Socials', { sprache: publicLocale });
+    applyAndScroll({
+      country: 'all',
+      city: 'all',
+      regionalScope: scopeArea ?? 'all',
+      proScope: 'off',
+      wsdcScope: 'off',
+      categories: ['party'],
+      maxRadius: null,
+      selectedDate: null,
+    });
+  };
+
   const applyCategoryFallbackCountry = (category: 'kurs' | 'party') => {
     if (category === 'kurs') {
       handleAllCourses();
@@ -466,7 +505,120 @@ export function SugarPushHeroAB({
     );
   };
 
-  const classCountriesLabel = formatClassCountriesLabel(stats.globalClassCountries);
+  const applyProOrWsdcWithLocation = (
+    kind: 'pro' | 'wsdc',
+    requestedScope: 'country' | 'continent',
+  ) => {
+    const applyResolvedForCity = (
+      cityKey: string,
+      source: 'saved-city' | 'saved-geo' | 'geo',
+    ) => {
+      const homeCountryCode = resolveHomeCityCountryCode(cityKey, events);
+      const resolved = resolveProOrWsdcAreaScopeWithFallback(
+        events,
+        kind,
+        requestedScope,
+        homeCountryCode,
+      );
+      trackUmamiEvent(kind === 'pro' ? 'Hero-Karte: Pro' : 'Hero-Karte: WSDC', {
+        scope: resolved.scope,
+        angefragt: requestedScope,
+        fallback: resolved.fellBackFromCountry ? 'ja' : 'nein',
+        quelle: source,
+        sprache: publicLocale,
+      });
+      applyAndScroll(
+        {
+          country: 'all',
+          city: 'all',
+          homeCity: cityKey,
+          regionalScope: 'off',
+          proScope: kind === 'pro' ? resolved.scope : 'off',
+          wsdcScope: kind === 'wsdc' ? resolved.scope : 'off',
+          categories: [...NO_KURS_CATEGORIES],
+          maxRadius: null,
+          selectedDate: null,
+        },
+        { saveHomeCity: cityKey, viewMode: 'timeline' },
+      );
+    };
+
+    const storedHomeCity = readStoredHomeCity(undefined, homeStorageKey);
+    if (storedHomeCity) {
+      applyResolvedForCity(storedHomeCity, 'saved-city');
+      return;
+    }
+
+    const storedLoc = readStoredUserLocation();
+    if (storedLoc) {
+      const label = storedLoc.label || findNearestCityLabel([storedLoc.lat, storedLoc.lng], events);
+      const cityKey = label ? normalizeKey(label) : '';
+      if (cityKey) {
+        applyResolvedForCity(cityKey, 'saved-geo');
+        return;
+      }
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setLocationError(
+        pickPublic(
+          {
+            de: 'Standortabfrage ist in diesem Browser nicht verfügbar.',
+            en: 'Location is not available in this browser.',
+            fr: 'La géolocalisation n’est pas disponible dans ce navigateur.',
+            pl: 'Lokalizacja nie jest dostępna w tej przeglądarce.',
+          },
+          locale,
+        ),
+      );
+      if (kind === 'pro') applyProScope('all');
+      else applyWsdcScope('all');
+      return;
+    }
+
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const label = findNearestCityLabel([lat, lng], events);
+        writeStoredUserLocation({
+          lat,
+          lng,
+          ...(label ? { label } : {}),
+          updatedAt: Date.now(),
+        });
+        setLocating(false);
+        const cityKey = label ? normalizeKey(label) : '';
+        if (cityKey) {
+          applyResolvedForCity(cityKey, 'geo');
+        } else if (kind === 'pro') {
+          applyProScope('all');
+        } else {
+          applyWsdcScope('all');
+        }
+      },
+      () => {
+        setLocating(false);
+        setLocationError(
+          pickPublic(
+            {
+              de: 'Standortzugriff abgelehnt – wähle einfach eine Stadt.',
+              en: 'Location access declined – simply pick a city instead.',
+              fr: 'Accès à la position refusé – choisissez simplement une ville.',
+              pl: 'Brak dostępu do lokalizacji – po prostu wybierz miasto.',
+            },
+            locale,
+          ),
+        );
+        if (kind === 'pro') applyProScope('all');
+        else applyWsdcScope('all');
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    );
+  };
+
   const scopeCountry = stats.scopeCountry;
 
   const cards: HeroCardSpec[] = useMemo(() => {
@@ -477,10 +629,10 @@ export function SugarPushHeroAB({
           icon: 'book',
           value: stats.scopeClassCount,
           title: 'Cours réguliers',
-          subtitle: `dans ${stats.scopeCityCount} villes`,
-          cta: 'Cours près de moi →',
-          secondaryCta: 'Rayon (50 km)',
-          tertiaryCta: `Tout (${stats.scopeClassCount})`,
+          subtitle: formatScopedReach('fr', stats.scopeClassCityCount),
+          cta: 'Près de moi →',
+          secondaryCta: '50 km',
+          tertiaryCta: 'Tous',
           onClick: handleCoursesNearMe,
           onSecondaryClick: handleCourses50km,
           onTertiaryClick: handleAllCourses,
@@ -490,41 +642,39 @@ export function SugarPushHeroAB({
           icon: 'calendar',
           value: stats.scopeSocialCount,
           title: 'Socials & Soirées',
-          subtitle: 'France · toute l’année',
-          cta: 'Soirées près de moi →',
-          secondaryCta: 'Dans ma région',
+          subtitle: formatScopedReach('fr', stats.scopeSocialCityCount),
+          cta: 'Près de moi →',
+          secondaryCta: 'Région',
+          tertiaryCta: 'Tous',
           onClick: handleSocialsNearMe,
           onSecondaryClick: handleSocialsInRegion,
+          onTertiaryClick: handleAllSocials,
         },
         {
-          id: 'wsdc-fr',
+          id: 'pro',
+          icon: 'users',
+          value: stats.scopeProCount,
+          title: 'Stages Pro & Workshops',
+          subtitle: formatScopedReach('fr', stats.scopeProCityCount, stats.globalProCount),
+          cta: 'En France →',
+          secondaryCta: 'Europe',
+          tertiaryCta: 'Monde',
+          onClick: () => applyProScope('country'),
+          onSecondaryClick: () => applyProScope('continent'),
+          onTertiaryClick: () => applyProScope('all'),
+        },
+        {
+          id: 'wsdc',
           icon: 'trophy',
           value: stats.scopeWsdcCount,
-          title: `WSDC & ${stats.scopeProCount} Pro (FR)`,
-          subtitle: 'Festivals & stages en France',
-          cta: 'Explorer les festivals →',
-          onClick: () =>
-            applyAndScroll({
-              country: 'all',
-              city: 'all',
-              regionalScope: 'off',
-              proScope: scopeArea ?? 'all',
-              wsdcScope: scopeArea ?? 'all',
-              categories: [...NO_KURS_CATEGORIES],
-              maxRadius: null,
-              selectedDate: null,
-            }),
-        },
-        {
-          id: 'wsdc-global',
-          icon: 'globe',
-          value: stats.globalWsdcCount,
-          title: 'WSDC Monde',
-          subtitle: 'Tous les festivals internationaux',
-          cta: 'WSDC en Europe →',
-          secondaryCta: 'Monde',
-          onClick: () => applyWsdcScope('continent'),
-          onSecondaryClick: () => applyWsdcScope('all'),
+          title: 'Festivals WSDC',
+          subtitle: formatScopedReach('fr', stats.scopeWsdcCityCount, stats.globalWsdcCount),
+          cta: 'En France →',
+          secondaryCta: 'Europe',
+          tertiaryCta: 'Monde',
+          onClick: () => applyWsdcScope('country'),
+          onSecondaryClick: () => applyWsdcScope('continent'),
+          onTertiaryClick: () => applyWsdcScope('all'),
         },
       ];
     }
@@ -535,11 +685,11 @@ export function SugarPushHeroAB({
           id: 'classes',
           icon: 'book',
           value: stats.scopeClassCount,
-          title: 'Kursów WCS',
-          subtitle: `Regularne zajęcia w ${stats.scopeCityCount} miastach`,
-          cta: 'Kursy w pobliżu →',
-          secondaryCta: 'W promieniu 50 km',
-          tertiaryCta: `Wszystkie (${stats.scopeClassCount})`,
+          title: 'Kursy regularne',
+          subtitle: formatScopedReach('pl', stats.scopeClassCityCount),
+          cta: 'W pobliżu →',
+          secondaryCta: '50 km',
+          tertiaryCta: 'Wszystkie',
           onClick: handleCoursesNearMe,
           onSecondaryClick: handleCourses50km,
           onTertiaryClick: handleAllCourses,
@@ -549,19 +699,23 @@ export function SugarPushHeroAB({
           icon: 'calendar',
           value: stats.scopeSocialCount,
           title: 'Socials i imprezy',
-          subtitle: 'Praktisy i wieczory w Polsce',
-          cta: 'Socials w pobliżu →',
-          secondaryCta: 'W moim regionie',
+          subtitle: formatScopedReach('pl', stats.scopeSocialCityCount),
+          cta: 'W pobliżu →',
+          secondaryCta: 'Region',
+          tertiaryCta: 'Wszystkie',
           onClick: handleSocialsNearMe,
           onSecondaryClick: handleSocialsInRegion,
+          onTertiaryClick: handleAllSocials,
         },
         {
           id: 'workshops',
           icon: 'users',
-          value: stats.scopeWorkshopCount + stats.scopeProCount,
-          title: 'Warsztatów i Pro',
-          subtitle: 'Weekendowe warsztaty w Polsce',
-          cta: 'Zobacz warsztaty →',
+          value: stats.scopeWorkshopOrProCount,
+          title: 'Warsztaty i Pro',
+          subtitle: formatScopedReach('pl', stats.scopeWorkshopOrProCityCount, stats.globalProCount),
+          cta: 'W Polsce →',
+          secondaryCta: 'Europa',
+          tertiaryCta: 'Świat',
           onClick: () =>
             applyAndScroll({
               country: 'all',
@@ -573,14 +727,16 @@ export function SugarPushHeroAB({
               maxRadius: null,
               selectedDate: null,
             }),
+          onSecondaryClick: () => applyProScope('continent'),
+          onTertiaryClick: () => applyProScope('all'),
         },
         {
-          id: 'wsdc-pl',
+          id: 'wsdc',
           icon: 'trophy',
           value: stats.scopeWsdcCount,
-          title: `WSDC w PL · ${stats.globalWsdcCount} na świecie`,
-          subtitle: 'Polskie i światowe festiwale',
-          cta: 'WSDC w PL →',
+          title: 'Festiwale WSDC',
+          subtitle: formatScopedReach('pl', stats.scopeWsdcCityCount, stats.globalWsdcCount),
+          cta: 'W Polsce →',
           secondaryCta: 'Europa',
           tertiaryCta: 'Świat',
           onClick: () => applyWsdcScope('country'),
@@ -597,10 +753,10 @@ export function SugarPushHeroAB({
           icon: 'book',
           value: stats.scopeClassCount,
           title: 'Reguläre Kurse',
-          subtitle: `in ${stats.scopeCityCount} Städten in Deutschland`,
-          cta: 'Kurse in meiner Nähe →',
-          secondaryCta: 'Umkreis (50 km)',
-          tertiaryCta: `Alle (${stats.scopeClassCount})`,
+          subtitle: formatScopedReach('de', stats.scopeClassCityCount),
+          cta: 'In meiner Nähe →',
+          secondaryCta: '50 km',
+          tertiaryCta: 'Alle',
           onClick: handleCoursesNearMe,
           onSecondaryClick: handleCourses50km,
           onTertiaryClick: handleAllCourses,
@@ -610,19 +766,21 @@ export function SugarPushHeroAB({
           icon: 'calendar',
           value: stats.scopeSocialCount,
           title: 'Socials & Partys',
-          subtitle: 'Deutschlandweit tanzen',
-          cta: 'Socials in meiner Nähe →',
-          secondaryCta: 'In meiner Region',
+          subtitle: formatScopedReach('de', stats.scopeSocialCityCount),
+          cta: 'In meiner Nähe →',
+          secondaryCta: 'Region',
+          tertiaryCta: 'Alle',
           onClick: handleSocialsNearMe,
           onSecondaryClick: handleSocialsInRegion,
+          onTertiaryClick: handleAllSocials,
         },
         {
           id: 'pro',
           icon: 'users',
           value: stats.scopeProCount,
           title: 'Pro-Events & Workshops',
-          subtitle: 'Intensives in Deutschland',
-          cta: 'Pro-Events in DE →',
+          subtitle: formatScopedReach('de', stats.scopeProCityCount, stats.globalProCount),
+          cta: 'In DE →',
           secondaryCta: 'Europa',
           tertiaryCta: 'Weltweit',
           onClick: () => applyProScope('country'),
@@ -633,9 +791,9 @@ export function SugarPushHeroAB({
           id: 'wsdc',
           icon: 'trophy',
           value: stats.scopeWsdcCount,
-          title: `WSDC in DE · ${stats.globalWsdcCount} weltweit`,
-          subtitle: 'Festivals im In- und Ausland',
-          cta: 'WSDC in DE →',
+          title: 'WSDC Festivals',
+          subtitle: formatScopedReach('de', stats.scopeWsdcCityCount, stats.globalWsdcCount),
+          cta: 'In DE →',
           secondaryCta: 'Europa',
           tertiaryCta: 'Weltweit',
           onClick: () => applyWsdcScope('country'),
@@ -645,17 +803,17 @@ export function SugarPushHeroAB({
       ];
     }
 
-    // Global EN (`/`) – Kurse- & Socials-Karten analog zu DE/FR/PL (ehrliche Länderliste bei Kursen)
+    // Global EN (`/`) – einheitliche Reichweiten-Formel + symmetrische 3er-Links (mit 0-Treffer-Fallback)
     return [
       {
         id: 'classes',
         icon: 'book',
         value: stats.globalClassCount,
         title: 'Regular Classes',
-        subtitle: classCountriesLabel ? `in ${classCountriesLabel}` : 'Weekly classes & series',
-        cta: 'Classes near me →',
-        secondaryCta: 'Radius (50 km)',
-        tertiaryCta: `All (${stats.globalClassCount})`,
+        subtitle: formatGlobalReachEn(stats.globalClassCityCount, stats.globalClassCountryCount),
+        cta: 'Near me →',
+        secondaryCta: '50 km',
+        tertiaryCta: 'All',
         onClick: handleCoursesNearMe,
         onSecondaryClick: handleCourses50km,
         onTertiaryClick: handleAllCourses,
@@ -665,32 +823,42 @@ export function SugarPushHeroAB({
         icon: 'calendar',
         value: stats.globalSocialCount,
         title: 'Socials & Parties',
-        subtitle: `Across ${stats.countriesCount} countries`,
-        cta: 'Socials near me →',
+        subtitle: formatGlobalReachEn(stats.globalSocialCityCount, stats.globalSocialCountryCount),
+        cta: 'Near me →',
         secondaryCta: 'In my region',
+        tertiaryCta: 'All',
         onClick: handleSocialsNearMe,
         onSecondaryClick: handleSocialsInRegion,
+        onTertiaryClick: handleAllSocials,
       },
       {
         id: 'pro',
         icon: 'users',
         value: stats.globalProCount,
         title: 'Pro Events & Workshops',
-        subtitle: 'Intensives across Europe & beyond',
-        cta: 'Explore Pro events →',
+        subtitle: formatGlobalReachEn(stats.globalProCityCount, stats.globalProCountryCount),
+        cta: 'Explore →',
+        secondaryCta: 'In my country',
+        tertiaryCta: 'My continent',
         onClick: () => applyProScope('all'),
+        onSecondaryClick: () => applyProOrWsdcWithLocation('pro', 'country'),
+        onTertiaryClick: () => applyProOrWsdcWithLocation('pro', 'continent'),
       },
       {
         id: 'wsdc',
         icon: 'trophy',
         value: stats.globalWsdcCount,
         title: 'WSDC Festivals',
-        subtitle: 'Worldwide registry & trial events',
-        cta: 'Explore WSDC →',
+        subtitle: formatGlobalReachEn(stats.globalWsdcCityCount, stats.globalWsdcCountryCount),
+        cta: 'Explore →',
+        secondaryCta: 'In my country',
+        tertiaryCta: 'My continent',
         onClick: () => applyWsdcScope('all'),
+        onSecondaryClick: () => applyProOrWsdcWithLocation('wsdc', 'country'),
+        onTertiaryClick: () => applyProOrWsdcWithLocation('wsdc', 'continent'),
       },
     ];
-  }, [locale, publicLocale, scopeCountry, stats, classCountriesLabel]);
+  }, [locale, publicLocale, scopeCountry, stats, scopeArea, homeStorageKey, events]);
 
   const leadText = scopeCountry === 'PL'
     ? `${stats.scopeTotalCount} wydarzeń West Coast Swing w ${stats.scopeCityCount} polskich miastach: regularne kursy, sociale, warsztaty i festiwale WSDC. `
@@ -1145,7 +1313,7 @@ export function SugarPushHeroAB({
                           type="button"
                           data-hero-ab-card-tertiary={card.id}
                           onClick={() => card.onTertiaryClick?.()}
-                          class="hidden lg:inline text-xs font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline underline-offset-2 decoration-dotted transition-colors cursor-pointer whitespace-nowrap"
+                          class="text-xs font-medium text-wcsNavy-500 dark:text-slate-400 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline underline-offset-2 decoration-dotted transition-colors cursor-pointer whitespace-nowrap"
                         >
                           {card.tertiaryCta}
                         </button>

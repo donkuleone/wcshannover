@@ -220,6 +220,79 @@ def card_07_outro():
     save(img, "07_outro")
 
 
+def card_08_endscreen():
+    """Calm 5.5s timeless community feedback & support endscreen.
+
+    Keeps the right-hand zone (x >= 900, y >= 210) intentionally clean & airy
+    so YouTube Studio's circular @sugarpushdance Subscribe endscreen element can
+    sit there cleanly without covering a single word — while also looking balanced
+    as a standalone MP4 in WhatsApp.
+    """
+    img = make_bg()
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((28, 28, W - 28, H - 28), radius=24, outline=(36, 56, 78), width=2)
+
+    # Top-left: official logo + calm badge
+    draw_official_logo(img, d, 84, 78, 64)
+    badge = "COMMUNITY & FEEDBACK" if LANG == "en" else "COMMUNITY & FEEDBACK"
+    draw_pill(d, 166, 94, badge)
+
+    if LANG == "en":
+        f_h = fnt("InterDisplay-ExtraBold.otf", 46)
+        d.text((84, 186), "Missing an event,", font=f_h, fill=TEXT_MAIN)
+        d.text((84, 246), "spotted a bug, or have an idea?", font=f_h, fill=TEAL)
+        sub = (
+            "Tell us anytime on sugarpush.dance — or drop a note\n"
+            "in the comments below. No account needed."
+        )
+        pills = ["Submit an event (free)", "Report a fix", "Share an idea"]
+        cta_url = "sugarpush.dance/submit"
+        foot = "Built together with the WCS community  ·  More short walkthroughs coming soon (@sugarpushdance)"
+    else:
+        f_h = fnt("InterDisplay-ExtraBold.otf", 42)
+        d.text((84, 186), "Fehlt ein Termin, stimmt etwas nicht", font=f_h, fill=TEXT_MAIN)
+        d.text((84, 242), "oder hast du eine Idee?", font=f_h, fill=TEAL)
+        sub = (
+            "Sag uns jederzeit Bescheid — direkt auf sugarpush.dance\n"
+            "oder unten in den Kommentaren. Ganz ohne Account."
+        )
+        pills = ["Event melden (kostenlos)", "Fehler melden", "Idee teilen"]
+        cta_url = "sugarpush.dance/de/melden"
+        foot = "Gemeinsam mit der WCS-Community gebaut  ·  Weitere kurze Walkthroughs folgen (@sugarpushdance)"
+
+    d.multiline_text((84, 326), sub, font=fnt("Inter-Regular.otf", 23), fill=(203, 213, 225), spacing=12)
+
+    # 3 crisp action pills in the left/lower-left area (well clear of YouTube endscreen zone on the right)
+    px = 84
+    for ptxt in pills:
+        pw, _ = draw_pill(
+            d,
+            px,
+            436,
+            ptxt,
+            border_col=SLATE_BORDER,
+            bg_col=SLATE_CARD,
+            text_col=TEXT_MAIN,
+            font=fnt("Inter-SemiBold.otf", 18),
+        )
+        px += pw + 14
+
+    # Calm URL pill
+    draw_pill(
+        d,
+        84,
+        516,
+        cta_url,
+        border_col=TEAL,
+        bg_col=(16, 46, 52),
+        text_col=TEAL,
+        font=fnt("InterDisplay-Bold.otf", 22),
+    )
+
+    d.text((84, 624), foot, font=F_SMALL, fill=TEXT_MUTED)
+    save(img, "08_community_endscreen")
+
+
 def ensure_map_bg():
     """Capture a crisp, cursor-free live WCS World Map (All + Pins) screenshot for the YouTube thumbnail."""
     bg_path = os.path.join(OUT_DIR, "map-bg.png")
@@ -370,6 +443,7 @@ def main():
     card_01_intro()
     card_06_holistic_payoff()
     card_07_outro()
+    card_08_endscreen()
     card_youtube_thumbnail()
 
 

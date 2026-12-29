@@ -100,11 +100,11 @@ Useful links:
 
 ---
 
-## Debut Channel Trailer Upload Kit (v4 EN · `1:39`)
+## Debut Channel Trailer Upload Kit (v5 EN · `1:43`)
 
 **Video & Thumbnail (YouTube Studio):**
-* Video MP4: `sugarpush-youtube-trailer-v4-en.mp4` (`98.54 s / 8.52 MB / -16.1 LUFS`, Drive ID: `1WlQH2DXjc9nWVJCkzKxJPRO_X1e8LxjJ`)
-* Custom Thumbnail PNG (`1280×720`, `280 KB`): `sugarpush-youtube-trailer-v4-en-thumbnail.png` (Drive ID: `1k3qgxx6K63gxBQwJEhO9YbVvDwywym5K`) — mobile-legible high-contrast split (`1,200+ WCS Events on One Map` + real live WCS World Map Pins preview, bottom-right clear for duration badge).
+* Video MP4: `sugarpush-youtube-trailer-v5-en.mp4` (`102.84 s / 8.81 MB / -16.2 LUFS`, Drive ID: `1hPeWpyO21AAOQMX0rACDwFIYb_ARauJP`) — includes calm 5.5s Community & Feedback endscreen (`1:37–1:43`) with clean right-hand space for YouTube Studio’s circular `@sugarpushdance` Subscribe endscreen element.
+* Custom Thumbnail PNG (`1280×720`, `280 KB`): `sugarpush-youtube-trailer-v5-en-thumbnail.png` (Drive ID: `1HMmGnR2E3PfzEn2QR9HRXi1b2CAW49VJ`) — mobile-legible high-contrast split (`1,200+ WCS Events on One Map` + real live WCS World Map Pins preview, bottom-right clear for duration badge).
 
 **Title (56 chars — top search keywords first, never truncated on mobile):**
 ```text
@@ -126,6 +126,7 @@ Chapters:
 0:53 Calendar Sync (Apple / Google) & Pro Travel Line
 1:08 Speed, Craft, and Zero Ads
 1:23 Every Floor Matters – Welcome to Sugar Push
+1:37 Missing an Event, Spotted a Bug, or Have an Idea?
 
 Useful links:
 • Events & Annual Tourline: https://sugarpush.dance/events/
@@ -139,9 +140,9 @@ Subtitles available in English, Deutsch, Polski & Français.
 #WestCoastSwing #WCS #WSDC #SugarPush #WestCoastSwingEvents
 ```
 
-**Optional Pinned First Comment (calm, unobtrusive subscribe invitation — keeps the trailer itself timeless):**
+**Optional Pinned First Comment (calm, unobtrusive subscribe & feedback invitation):**
 ```text
-Thanks for stopping by — we’re just getting started on this channel! Next short walkthroughs coming up: the Community Pinboard (tickets, ride-shares & partners), the BPM Counter, and Organizer Tools. Feel free to subscribe if you’d like to follow along — and let us know which feature you want to see first!
+Thanks for stopping by — we’re just getting started on this channel! Missing an event, spotted something off, or have an idea? Drop a note right here or on sugarpush.dance. Next short walkthroughs coming up: the Community Pinboard (tickets, ride-shares & partners), Local Communities & Organizers, and the BPM Counter — feel free to subscribe if you’d like to follow along!
 ```
 
 ---
@@ -154,5 +155,5 @@ Thanks for stopping by — we’re just getting started on this channel! Next sh
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v4-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v4-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v5-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v5-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:37–1:43`).
 - [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

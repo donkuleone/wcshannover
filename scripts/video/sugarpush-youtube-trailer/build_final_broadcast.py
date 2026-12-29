@@ -22,7 +22,7 @@ if not os.path.exists(MUSIC_SRC):
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
 assert LANG in ("de", "en")
 
-OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v4-{LANG}")
+OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v5-{LANG}")
 CARD_DIR = os.path.join(BASE, f"cards-{LANG}")
 CLIP_DIR = os.path.join(BASE, f"clips-{LANG}")
 meta = json.load(open(os.path.join(BASE, f"tts-{LANG}", "meta.json"), encoding="utf-8"))
@@ -31,7 +31,8 @@ LIVE_IDS = {"02_home_walkthrough", "03_world_map", "04_timeline_tutorial", "05_c
 
 LEAD_IN = 0.65
 GAP = 0.70
-OUTRO_TAIL = 2.80
+OUTRO_TAIL = 1.60
+ENDSCREEN_DUR = 5.50
 
 # Broadcast voice chain with gentle 12ms fade-in / 25ms fade-out so no edge can ever click
 BROADCAST_VOICE_FILTER = (
@@ -67,8 +68,9 @@ for i, s in enumerate(segments):
     })
     cursor = win_end
 
-TOTAL_DUR = cursor
-print(f"[{LANG}] Total trailer duration: {TOTAL_DUR:.2f}s ({TOTAL_DUR/60:.2f} min)", flush=True)
+ENDSCREEN_START = cursor
+TOTAL_DUR = cursor + ENDSCREEN_DUR
+print(f"[{LANG}] Total trailer duration: {TOTAL_DUR:.2f}s ({TOTAL_DUR/60:.2f} min, endscreen {ENDSCREEN_START:.2f}-{TOTAL_DUR:.2f}s)", flush=True)
 
 SR = 48000
 N = int(math.ceil(TOTAL_DUR * SR))
@@ -124,13 +126,13 @@ def music_gain(t):
         return 0.18 + (0.055 - 0.18) * (0.5 - 0.5 * math.cos(math.pi * u))
     if t < seg_windows[-1]["speech_end"]:
         return 0.055
-    if t < seg_windows[-1]["speech_end"] + 0.6:
-        u = (t - seg_windows[-1]["speech_end"]) / 0.6
-        return 0.055 + (0.20 - 0.055) * (0.5 - 0.5 * math.cos(math.pi * u))
-    if t < TOTAL_DUR - 1.8:
-        return 0.20
-    u = max(0.0, min(1.0, (TOTAL_DUR - t) / 1.8))
-    return 0.20 * (0.5 - 0.5 * math.cos(math.pi * u))
+    if t < seg_windows[-1]["speech_end"] + 0.7:
+        u = (t - seg_windows[-1]["speech_end"]) / 0.7
+        return 0.055 + (0.19 - 0.055) * (0.5 - 0.5 * math.cos(math.pi * u))
+    if t < TOTAL_DUR - 2.2:
+        return 0.19
+    u = max(0.0, min(1.0, (TOTAL_DUR - t) / 2.2))
+    return 0.19 * (0.5 - 0.5 * math.cos(math.pi * u))
 
 
 raw_mix = os.path.join(BASE, f"mix_raw_{LANG}.wav")
@@ -224,7 +226,7 @@ for i, w in enumerate(seg_windows):
     else:
         src = os.path.join(CARD_DIR, f"{sid}.png")
         fade_in = "fade=t=in:st=0:d=0.30," if i > 0 else ""
-        fade_out_d = 0.90 if i == len(seg_windows) - 1 else 0.22
+        fade_out_d = 0.45 if i == len(seg_windows) - 1 else 0.22
         vf = f"scale=1280:720,fps=30,{fade_in}fade=t=out:st={max(0.2, dur - fade_out_d):.3f}:d={fade_out_d:.2f},format=yuv420p"
         subprocess.check_call([
             "ffmpeg", "-y", "-v", "warning",
@@ -234,6 +236,25 @@ for i, w in enumerate(seg_windows):
             out_seg,
         ])
     seg_files.append(out_seg)
+
+# Append calm 5.5s community feedback & YouTube endscreen card over fading ambient bed
+end_src = os.path.join(CARD_DIR, "08_community_endscreen.png")
+if os.path.exists(end_src) and ENDSCREEN_DUR > 0:
+    end_seg = os.path.join(seg_dir, "08_community_endscreen.mp4")
+    vf = (
+        f"scale=1280:720,fps=30,"
+        f"fade=t=in:st=0:d=0.45,"
+        f"fade=t=out:st={max(0.2, ENDSCREEN_DUR - 0.90):.3f}:d=0.90,"
+        f"format=yuv420p"
+    )
+    subprocess.check_call([
+        "ffmpeg", "-y", "-v", "warning",
+        "-loop", "1", "-t", f"{ENDSCREEN_DUR:.3f}", "-i", end_src,
+        "-vf", vf,
+        "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-an",
+        end_seg,
+    ])
+    seg_files.append(end_seg)
 
 concat_txt = os.path.join(seg_dir, "concat.txt")
 with open(concat_txt, "w", encoding="utf-8") as f:

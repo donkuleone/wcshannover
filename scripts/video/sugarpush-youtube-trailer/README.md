@@ -1,6 +1,6 @@
 # Sugar Push – YouTube-Debüt-Trailer (`@sugarpushdance`)
 
-Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*Walkthrough, Craft & holistischer Ansatz*, **v4:** EN `1:39` / DE `1:41`, Broadcast `-16 LUFS`, Web-/iOS-Encoding, 4 Untertitelspuren, dediziertes YouTube-Thumbnail PNG).
+Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*Walkthrough, Craft, holistischer Ansatz & ruhige 5,5-s-Community-Endkarte*, **v5:** EN `1:43` / DE `1:46`, Broadcast `-16 LUFS`, Web-/iOS-Encoding, 4 Untertitelspuren, dediziertes YouTube-Thumbnail PNG).
 
 ## Voraussetzungen
 * Python 3.12 + `Pillow` + `playwright` (`chromium`)
@@ -15,12 +15,12 @@ Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*Walkthro
 | :--- | :--- |
 | `generate_tts.py` | Sprechertexte (EN/DE), TTS-`style`-Regieanweisung (Rolfs Stimme `voice_r18fhqhrm44a`), 4 Untertitelspuren (`.en`/`.de`/`.pl`/`.fr`) & automatischer Akustik-QA-Check (`tail_rms`, `head_rms`, Sprechtempo `cps`). |
 | `record_screencasts.py` | Echte `1280×720`-Playwright-Live-Screencasts (`record_video_dir`) mit blockiertem Umami/Analytics, passendem `locale` (`en-US`/`de-DE`), sichtbarem Mauszeiger, Klick-Ripples, Fokus-Halos, 4-Stufen-Polen-Zoom auf der Weltkarte, Zürich-Timeline mit unbeschnittenen `CHF`-Preisen & Einzel-/Konflikt-Kontrast, elementbasiertem Smooth-Scrolling & 3 Prüfbildern pro Clip (`keyframes/`). |
-| `render_cards.py` | Editorial-Karten (`01_intro`, `06_holistic_payoff` mit Craft-Statement *„Speed, craft, and zero ads.“*, `07_outro` mit Mantra-Clip-Outro *„Every floor matters. Welcome to Sugar Push.“*) **plus dediziertes mobil-lesbares YouTube-Thumbnail (`youtube_thumbnail.png`, `1280×720` PNG `< 2 MB` mit Live-Weltkarte & offiziellem Logo `public/brands/sugarpush/logo-512.png`)**. |
-| `build_final_broadcast.py` | Broadcast-Mastering (`-16 LUFS` EBU R128, Mikro-Fade-In/Out gegen Klicks, geducktes Ambient-Musikbett mit `2,80 s` Outro-Tail), Zusammenbau der Live-Clips & Karten, 4 `.vtt`-Dateien, Poster-WebP, **automatischer Export von `{OUT_PREFIX}-thumbnail.png`** und Web-/iOS-H.264-Export (`High@L3.1`, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo). |
-| `manifest-v4.json` | Maschinenlesbares Snapshot-Manifest der aktuellen `v4`-Fassung (`manifest-v1.json`..`v3.json` bleiben als Historie erhalten): exakte Segment-Dauern, Akustik-QA-Werte, sekundengenaue Wort-Sync-Cues sowie alle Google-Drive-IDs inkl. YouTube-Thumbnails & WAV-Backup-Archiv. |
+| `render_cards.py` | Editorial-Karten (`01_intro`, `06_holistic_payoff` mit Craft-Statement *„Speed, craft, and zero ads.“*, `07_outro` mit Mantra-Clip-Outro *„Every floor matters. Welcome to Sugar Push.“*, **`08_community_endscreen`** mit ruhiger 5,5-s-Feedback-/Mitmach-Einladung & freier rechter Zone für YouTubes Abo-Button) **plus dediziertes mobil-lesbares YouTube-Thumbnail (`youtube_thumbnail.png`, `1280×720` PNG `< 2 MB` mit Live-Weltkarte & offiziellem Logo `public/brands/sugarpush/logo-512.png`)**. |
+| `build_final_broadcast.py` | Broadcast-Mastering (`-16 LUFS` EBU R128, Mikro-Fade-In/Out gegen Klicks, geducktes Ambient-Musikbett mit `1,60 s` Outro-Nachhall + `5,50 s` Community-Endscreen), Zusammenbau der Live-Clips & Karten, 4 `.vtt`-Dateien, Poster-WebP, **automatischer Export von `{OUT_PREFIX}-thumbnail.png`** und Web-/iOS-H.264-Export (`High@L3.1`, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo). |
+| `manifest-v5.json` | Maschinenlesbares Snapshot-Manifest der aktuellen `v5`-Fassung (`manifest-v1.json`..`v4.json` bleiben als Historie erhalten): exakte Segment-Dauern, Endscreen-Fenster, Akustik-QA-Werte, sekundengenaue Wort-Sync-Cues sowie alle Google-Drive-IDs inkl. YouTube-Thumbnails & WAV-Backup-Archiv. |
 
-## Geprüfte `v2`–`v4`-Sprachclips auf einer frischen VM wiederherstellen
-Damit beim späteren Nachbearbeiten einzelner Sätze nicht alle 14 bereits glitchfrei abgenommenen `.wav`-Takes neu generiert werden müssen, liegt das komplette WAV-Archiv (`6,34 MB`, unverändert für `v2`, `v3` & `v4`) in Google Drive (`Google Voice Model`, ID `1FwOtYJkkDke05La53svOaFRS4s8AHSpc`; `v1`-Archiv: `14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`):
+## Geprüfte `v2`–`v5`-Sprachclips auf einer frischen VM wiederherstellen
+Damit beim späteren Nachbearbeiten einzelner Sätze nicht alle 14 bereits glitchfrei abgenommenen `.wav`-Takes neu generiert werden müssen, liegt das komplette WAV-Archiv (`6,34 MB`, unverändert für `v2`–`v5`) in Google Drive (`Google Voice Model`, ID `1FwOtYJkkDke05La53svOaFRS4s8AHSpc`; `v1`-Archiv: `14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`):
 
 ```bash
 mkdir -p videos/sugarpush-youtube-trailer

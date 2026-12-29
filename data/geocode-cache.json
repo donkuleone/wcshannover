@@ -599,6 +599,12 @@
     "query": "Hyatt Regency Calgary, Calgary, AB, Calgary (CA)",
     "updatedAt": "2026-12-17"
   },
+  "calgary|varsity community centre, 4303 varsity drive nw, calgary, ab": {
+    "lat": 51.092006,
+    "lng": -114.149277,
+    "query": "Varsity Community Centre, 4303 Varsity Drive NW, Calgary, AB (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "calgary|varsity community centre, 4303 varsity drive nw, calgary, ab t3a 0z7": {
     "lat": 51.092006,
     "lng": -114.149277,
@@ -2272,6 +2278,12 @@
     "lng": -8.835337,
     "query": "Sanxenxo",
     "updatedAt": "2026-12-14"
+  },
+  "saskatoon|legion hall, 606 spadina crescent west, saskatoon, sk": {
+    "lat": 52.122894,
+    "lng": -106.670618,
+    "query": "606 Spadina Crescent West, Saskatoon, SK (CA)",
+    "updatedAt": "2026-12-29"
   },
   "saskatoon|studio 301, 301 1st ave n, saskatoon, sk": {
     "lat": 52.132542,

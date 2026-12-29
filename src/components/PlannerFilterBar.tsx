@@ -649,7 +649,7 @@ export function PlannerFilterBar({
                   class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? opt.value === 'off'
-                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
+                        ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
                         : 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950 shadow-xs'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
@@ -750,7 +750,7 @@ export function PlannerFilterBar({
                   class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? opt.value === 'off'
-                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
+                        ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
                         : 'bg-teal-600 text-white shadow-xs'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}
@@ -797,7 +797,7 @@ export function PlannerFilterBar({
                   class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                     active
                       ? opt.value === 'off'
-                        ? 'bg-wcsNavy-700 dark:bg-slate-600 text-white shadow-xs'
+                        ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
                         : 'bg-violet-600 text-white shadow-xs'
                       : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
                   }`}

@@ -425,7 +425,7 @@ export function EventsFilterBar({
                       class={`px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer ${
                         active
                           ? m.key === 'off'
-                            ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
+                            ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
                             : 'bg-violet-600 text-white shadow-sm'
                           : 'text-wcsNavy-700 dark:text-slate-300 hover:text-violet-700 dark:hover:text-violet-300'
                       }`}
@@ -567,7 +567,7 @@ export function EventsFilterBar({
                     class={`px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-bold transition-colors cursor-pointer ${
                       active
                         ? m.key === 'off'
-                          ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950'
+                          ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
                           : 'bg-teal-600 text-white shadow-sm'
                         : 'text-wcsNavy-700 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300'
                     }`}

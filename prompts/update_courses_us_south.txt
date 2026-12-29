@@ -5,10 +5,10 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachre
 ## Cluster-Rotation (1 Sub-Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
 Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * **`0` → Cluster `US-S-TX-CENTRAL`:** Austin, San Antonio (`TX`).
-* **`1` → Cluster `US-S-TX-METRO`:** Dallas / Fort Worth (`DFW`), Houston / The Woodlands (`TX`).
+* **`1` → Cluster `US-S-TX-METRO`:** Dallas / Fort Worth (`DFW`), Houston / The Woodlands, El Paso (`TX`).
 * **`2` → Cluster `US-S-FL`:** Orlando, Tampa / St. Petersburg / Clearwater, Sarasota, Fort Lauderdale / Miami, Jacksonville, Pensacola (`FL`).
 * **`3` → Cluster `US-S-GA-CAROLINAS`:** Atlanta (`GA`), Charlotte, Raleigh / Durham, Asheville (`NC`), Charleston (`SC`).
-* **`4` → Cluster `US-S-TN-VA-GULF`:** Nashville, Memphis, Knoxville (`TN`), Richmond, Virginia Beach (`VA`), New Orleans (`LA`), Oklahoma City (`OK`).
+* **`4` → Cluster `US-S-TN-VA-GULF`:** Nashville, Memphis, Knoxville (`TN`), Richmond, Virginia Beach (`VA`), Little Rock (`AR`), New Orleans (`LA`), Oklahoma City / Tulsa (`OK`).
 
 ## Abgrenzung (wichtig!)
 * **Nur strukturierte WCS-Kurse (`kategorie = kurs`, wöchentliche Serien/Levels) sowie lokale Non-Pro-Workshops & Beginner-Bootcamps (`kategorie = workshop`, ≥ 2–3 h) im US-Süden (`countryCode = "US"`).**
@@ -19,22 +19,22 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * **Texas Central (`US-S-TX-CENTRAL`):**
   * Austin: `https://godancestudio.com/calendar` (Di WCS Group Classes), Austin Uptown Dance.
   * San Antonio: `https://ma.to/events/san-antonio` (Sway Dance Studio Di).
-* **Texas Metro (`US-S-TX-METRO`):**
+* **Texas Metro & West (`US-S-TX-METRO`):**
   * Dallas / Fort Worth: `https://offers.studio22dallas.com/calendar` (WCS 1–3 & Guided Practice), You Can Dance Dallas (Mo Addison), DanceMakers of Texas Fort Worth (*Fort West* monatlich Sa Workshop & Social).
-  * Houston / The Woodlands: `https://mysite.vagaro.com/zachandracheldance/classes` (Do Foundation & Int), `https://allevents.in/org/mustache-dance/28436737`, Souk Dance Studio The Woodlands (Pro-Workshops).
+  * Houston / The Woodlands & El Paso: `https://mysite.vagaro.com/zachandracheldance/classes` (Do Foundation & Int), `https://allevents.in/org/mustache-dance/28436737`, River Oaks School of Dancing (Di WCS), D'Amico Dance Houston (`https://www.damicodance.com/`), Souk Dance Studio The Woodlands (Pro-Workshops), El Paso Ballroom Dance Academy (Mi WCS).
 * **Florida (`US-S-FL`):**
-  * Orlando: `https://westorlandowesties.com/classes-syllabus/` (4-Level-Syllabus Di).
+  * Orlando: `https://westorlandowesties.com/classes-syllabus/` (4-Level-Syllabus Di), Swingover Orlando (April).
   * South FL / Palm Beach: `https://www.westcoastswingflorida.com/events.html` (Robert Cordoba & Robin Landry Di Wellington, Round Up Mi Davie).
   * Tampa Bay / Sarasota / Pensacola: `https://www.swingtime.info/lessons-wcs.html`, District Dance Academy Clearwater (*WCS Accelerator Series*), Sara Dance Center Sarasota (Pro-Weekends), `https://pensacolaswingdancesociety.com/about` (Mo PSDS & ESS Camp FL).
   * Jacksonville: Monarch Ballroom & Dance Studio (So Beginner WCS).
 * **Georgia & Carolinas (`US-S-GA-CAROLINAS`):**
-  * Atlanta: `https://www.zoukatlanta.com/swing-dancing-in-atlanta/` (Wicked Westie Mi), `https://www.atlantaswingdancers.com/more.html`.
+  * Atlanta: `https://www.zoukatlanta.com/swing-dancing-in-atlanta/` (Wicked Westie Mi), `https://www.atlantaswingdancers.com/more.html`, Peach State Dance Festival (März), Hoedown South (Sep/Okt).
   * Raleigh / Durham / Asheville: `https://www.carolinadanceclub.com/` (5-Wochen Di Social Moves + 3. & 4. So Boot Camp Workshops), MSA Training Camp Raleigh, `https://www.ashevillewcs.com/` (4-Wochen Beginner Plus Serien).
   * Charlotte & Greenville (`SC`): `https://www.meetup.com/charlotte-west-coast-swing/` (Di Lessons), `https://www.meetup.com/greenville-west-coast-swing-dance-club/` (Di Guest Pro Workshops).
-* **TN / VA / Gulf (`US-S-TN-VA-GULF`):**
+* **TN / VA / AR / Gulf (`US-S-TN-VA-GULF`):**
   * Nashville: `https://nashvilleswingdanceclub.com/` (Di Int/Adv & Fr Workshops @ Trevecca Campus), `https://dancemiddletn.com/dance/listing/ballroom-nashville-wcs-monday/`.
   * Virginia: `https://sites.google.com/view/thedancespace` (Richmond Bootcamp & Int/Adv Workshops), DanceSportVA Virginia Beach (`https://dancesportva.com/`, Mo L1–3), Ocean Breeze Dance Studios Yorktown (`https://www.oceanbreezedance.com/groupwcs`, Di 6-Wochen-Serie).
-  * Gulf & Oklahoma: Fleur De Dance New Orleans (`https://www.fleurdedance.com/`, Mi L1–4), 918 Dance Hub Tulsa (`https://www.918dancehubandevents.com/`, Mo & Do).
+  * Arkansas, Gulf & Oklahoma: Little Rock Westies (`AR`), Fleur De Dance New Orleans (`https://www.fleurdedance.com/`, Mi L1–4), 918 Dance Hub Tulsa (`https://www.918dancehubandevents.com/`, Mo & Do).
 
 ## Pflichtfelder bei jedem Kurs/Workshop
 * `kategorie = "kurs"` bzw. `"workshop"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.

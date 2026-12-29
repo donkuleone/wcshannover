@@ -17,7 +17,7 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Illinois & Wisconsin (`US-MW-IL-WI`):**
-  * Chicago: `https://www.mayihavethisdance.com/adult-dance-classes-chicago` (`https://bookwhen.com/mayihavethisdance`, 40+ WCS-Klassen/Monat), `https://westcoastwednesdays.com/` (Mi Downers Grove).
+  * Chicago & Central IL: `https://www.mayihavethisdance.com/adult-dance-classes-chicago` (`https://bookwhen.com/mayihavethisdance`, 40+ WCS-Klassen/Monat), Ballroom Dance Chicago (`https://www.ballroomdancechicago.com/`), West Loop Wed WCS, `https://westcoastwednesdays.com/` (Mi Downers Grove + Special Guest Kickoffs), CU West Coast Swing Urbana IL.
   * Madison: `https://mwcsc.org/register-for-event/` (Di L1 Beginner & Mi Skills/Drills + L2 8-Wochen-Serie).
   * Milwaukee: `https://www.milwaukeerebels.com/` (So Level 1 Drop-in Lessons @ Delaware House).
 * **Minnesota & Iowa (`US-MW-MN-IA`):**
@@ -25,14 +25,14 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
   * Iowa City (`IA`): Public Space One (`https://www.publicspaceone.com/`, Mi Foundations).
 * **Michigan & Indiana (`US-MW-MI-IN`):**
   * Metro Detroit / Ann Arbor / Grand Rapids: `https://www.dancefanatics.com/` (Mi Beg & Int @ The Dance Scene, Center Line), `https://www.miwcs.com/` (2nd Sat Workshops Detroit/Ann Arbor), Ann Arbor Rec&Ed, Western Michigan Westies Grand Rapids (`https://www.westernmiwesties.com/`, Di).
-  * Indianapolis: `https://www.indysfinest.dance/` (Mi & Sa 16–20 Uhr Intensive).
+  * Indianapolis & Fort Wayne: `https://www.indysfinest.dance/` (Mi & Sa 16–20 Uhr Intensive), Dance for All Fort Wayne (`https://fwwesties.com/`).
 * **Ohio & Kentucky (`US-MW-OH-KY`):**
   * Columbus: `https://www.crystalballroomcolumbus.com/schedule-general` (Do Community Class & monatlich Fr), Columbus Northwest Dance Studio, *Jammin In July* (Juli Pro-Workshop-Weekend).
   * Cincinnati / Louisville / Lexington (`KY`): `https://www.swingncincy.com/classes` (Di Newcomer/Novice/Int), `https://dancelouisville.com/west-coast-swing/` (Louisville), `https://ballroomeast.com/event/beginner-west-coast-swing-group-class/` (Do Louisville), `https://www.bluegrassballroom.com/` (Lexington).
   * Cleveland / Akron: `https://www.vivadancestudio.com/` (L1 & L2 Monatszyklen), `https://cashdanceclub.org/`.
 * **Missouri / Kansas / Nebraska (`US-MW-MO-KS-NE`):**
   * St. Louis: `https://www.stl-wcs.com/lessons`, `https://www.stldestinationswing.com/`.
-  * Kansas City & Wichita (`KS`): Kindred Dance & Events (Mi Lessons), A Step Ahead Dance Studio Wichita (Do).
+  * Kansas City & Wichita (`KS`): C.A.S.T. KC Overland Park KS (`https://castkc.com/`, Di Kurse & Mini Privates), Kindred Dance & Events (Mi Lessons), A Step Ahead Dance Studio Wichita (Do).
   * Omaha (`NE`): Omaha Westies (`https://www.westcoastomaha.org/`, Gast-Pro-Workshops).
 
 ## Pflichtfelder bei jedem Kurs/Workshop

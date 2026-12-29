@@ -4,8 +4,8 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachre
 
 ## Cluster-Rotation (1 Sub-Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
 Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
-* **`0` → Cluster `US-NE-NY-NJ`:** New York City (`Manhattan`, `Brooklyn`, `Queens`), Westchester, Long Island, New Jersey, Albany / Buffalo (`NY`).
-* **`1` → Cluster `US-NE-NEWENGLAND`:** Greater Boston (`Somerville`, `Lexington`, `Wakefield`, `Cambridge`), Worcester (`MA`), Providence (`RI`), Hartford (`CT`), Portland (`ME`).
+* **`0` → Cluster `US-NE-NY-NJ`:** New York City (`Manhattan`, `Brooklyn`, `Queens`), Westchester, Long Island, New Jersey (`Bergen`, `Fanwood`, `Shrewsbury`, `Dance Loft`), Albany / Syracuse / Buffalo (`NY`).
+* **`1` → Cluster `US-NE-NEWENGLAND`:** Greater Boston (`Somerville`, `Lexington`, `Wakefield`, `Cambridge`), Worcester (`MA`), Providence / Warwick (`RI`), Concord / Somersworth (`NH`), Hartford (`CT`), Burlington (`VT`), Portland (`ME`).
 * **`2` → Cluster `US-NE-DMV`:** Washington, D.C., Silver Spring / Baltimore (`MD`), Arlington / Northern Virginia (`VA`).
 * **`3` → Cluster `US-NE-PA-DE`:** Philadelphia, Pittsburgh, Harrisburg (`PA`), Wilmington (`DE`).
 
@@ -17,10 +17,10 @@ Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **NY & NJ (`US-NE-NY-NJ`):**
   * NYC & LIC: `https://www.nycwcs.com/` (Gesamtkalender), `https://www.danznik.com/e/house-of-west/` (*House of West* Mi), `https://www.danznik.com/e/soul-sunday/` (*Soul Sunday* monatlich), `https://www.swingiversity.com/schedule/` (*LISwing Social* Di Modega LIC), `https://www.nycswings.net/`.
-  * New Jersey & Upstate NY: `https://jerseywesties.com/` (Le Pari Fanwood, USA Ballroom Shrewsbury), `https://saltcitywestie.com/upcoming-events` (Syracuse Mi), `https://fingerlakeswcs.com/events.html` (Rochester/Ithaca).
+  * New Jersey & Upstate NY: `https://jerseywesties.com/` (Le Pari Fanwood, USA Ballroom Shrewsbury, Bergen Westies 3rd Fri Ridgefield Park, Tuesday Westies @ The Dance Loft), Albany Westies (Mi), `https://saltcitywestie.com/upcoming-events` (Syracuse Mi), `https://fingerlakeswcs.com/events.html` (Rochester/Ithaca).
 * **New England (`US-NE-NEWENGLAND`):**
   * Greater Boston: `https://wcs.boston/` (*Dance Boston* Di Lexington, *Westie617* Mi Somerville Dilboy VFW, *Waterside Westies* Do Wakefield, *Worcester Westies* Mi), `https://www.greaterbostonwcs.com/greater-boston-west-coast-swing`.
-  * CT, VT & ME: `https://westcoastjamn.com/` (East Hartford Di), Burlington VT (North Star Community Hall monatlich Sa), West Coast Swing Portland ME (Mo The Gold Room).
+  * RI, NH, CT, VT & ME: First on the Floor Providence RI, The Dancing Feeling Warwick RI (`https://www.dancingfeeling.com/`, Mi), Sole City Dance Somersworth NH (`https://solecitydance.org/`), `https://westcoastjamn.com/` (East Hartford Di), Burlington VT (North Star Community Hall monatlich Sa), West Coast Swing Portland ME (Mo The Gold Room).
 * **DMV – DC / MD / Northern VA (`US-NE-DMV`):**
   * Washington DC / Silver Spring / Bethesda: `https://dancejamproductions.com/fridays/` (Fr @ Hollywood Ballroom — weltgrößte wöchentliche WCS-Party), `https://hollywoodballroomdc.com/calendar/`, Boogie in Bethesda (Di Woman's Club of Bethesda).
   * Northern Virginia: `https://rjdcwestcoastswing.com/beltway-monthly-dance/` (Arlington VA monatlich So), Swing'n Saturday Den (3. Sa Elegant Dancing Fairfax), Colvin Run Sunday WCS (2. & 4. So Great Falls).

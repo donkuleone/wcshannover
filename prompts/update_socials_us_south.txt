@@ -4,11 +4,11 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachre
 
 ## Cluster-Rotation (1 Sub-Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
 Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
-* **`0` → Cluster `US-S-TX-CENTRAL`:** Austin, San Antonio (`TX`).
-* **`1` → Cluster `US-S-TX-METRO`:** Dallas / Fort Worth (`DFW`), Houston (`TX`).
+* **`0` → Cluster `US-S-TX-CENTRAL`:** Austin, San Antonio, New Braunfels (`TX`).
+* **`1` → Cluster `US-S-TX-METRO`:** Dallas / Fort Worth (`DFW`), Houston, El Paso (`TX`).
 * **`2` → Cluster `US-S-FL`:** Orlando, Tampa / St. Petersburg, Fort Lauderdale / Miami / Pompano Beach, Jacksonville (`FL`).
 * **`3` → Cluster `US-S-GA-CAROLINAS`:** Atlanta (`GA`), Charlotte, Raleigh / Durham (`NC`), Charleston (`SC`).
-* **`4` → Cluster `US-S-TN-VA-GULF`:** Nashville, Memphis (`TN`), Richmond (`VA`), New Orleans (`LA`), Oklahoma City (`OK`), Birmingham (`AL`).
+* **`4` → Cluster `US-S-TN-VA-GULF`:** Nashville, Memphis (`TN`), Richmond (`VA`), Charleston (`WV`), Little Rock (`AR`), New Orleans (`LA`), Oklahoma City (`OK`), Huntsville / Birmingham (`AL`).
 
 ## Abgrenzung (wichtig!)
 * **Nur offene WCS-Socials/Partys (`kategorie = party`) sowie substanzielle Non-Pro-Workshops (`workshop`) im US-Süden (`countryCode = "US"`).**
@@ -18,22 +18,22 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Texas Central (`US-S-TX-CENTRAL`):**
   * Austin: `https://godancestudio.com/calendar` (*Go West* Di).
-  * San Antonio: `https://ma.to/events/san-antonio` (*Sway Dance Studio* Di).
+  * San Antonio & New Braunfels: `https://ma.to/events/san-antonio` (*Sway Dance Studio* Di), Swing Junction New Braunfels (`https://www.swingjunction.org/`).
 * **Texas Metro (`US-S-TX-METRO`):**
   * Dallas / Fort Worth: `https://offers.studio22dallas.com/calendar` (Studio 22).
-  * Houston: `https://allevents.in/org/mustache-dance/28436737` (Mustache Dance Do + monatliche Sa), `https://mysite.vagaro.com/zachandracheldance/classes` (Do Social).
+  * Houston: `https://allevents.in/org/mustache-dance/28436737` (Mustache Dance Do + Last Sat), `https://mysite.vagaro.com/zachandracheldance/classes` (Do Social).
 * **Florida (`US-S-FL`):**
   * Orlando: `https://westorlandowesties.com/calendar/` (WOW Di), `https://www.westcoastswingonline.com/west-coast-swing-orlando/` (OTown Swing Do).
   * Tampa Bay & Florida gesamt: `https://dancinglist.com/florida/`, `https://floridaswingdance.com/about`.
   * South Florida & Palm Beach: `https://www.westcoastswingflorida.com/events.html` (SoFlo Westie Do Pompano Beach, SwingGroove 2. Sa West Palm Beach, Goldcoast 3. Sa Coconut Creek, Starpoint 4. Sa Wellington), Swing Out South Florida (alle 2 Wochen Mi Fort Lauderdale).
   * North Florida: `https://getbailar.com/` (Jacksonville Mo WCS), Tallahassee (*Swing Fusion* Mo @ Lake Ella Dr).
 * **Georgia & Carolinas (`US-S-GA-CAROLINAS`):**
-  * Atlanta: `https://www.atlantaswingdancers.com/more.html` (ASDC Sa), `https://www.zoukatlanta.com/swing-dancing-in-atlanta/` (Wicked Westie Mi).
+  * Atlanta: `https://www.atlantaswingdancers.com/more.html` (ASDC Sa), `https://www.zoukatlanta.com/swing-dancing-in-atlanta/` (Wicked Westie Mi), USA Dance Greater Atlanta 3rd Sat (`https://usadanceatlanta.org/`).
   * North & South Carolina: `https://www.meetup.com/charlotte-west-coast-swing/` (Charlotte Westies Di), `https://www.carolinadanceclub.com/` (Mi Durham WCS & So Raleigh), `https://ashevillewcs.com/`, Greenville Westies (`https://www.meetup.com/greenville-west-coast-swing-dance-club/`, Di Spare Time Greenville SC).
-* **TN / VA / Gulf (`US-S-TN-VA-GULF`):**
+* **TN / VA / WV / AR / Gulf (`US-S-TN-VA-GULF`):**
   * Tennessee & Alabama: `https://nashvilleswingdanceclub.com/` (Mo Brentwood), `https://dancemiddletn.com/dance/listing/ballroom-nashville-wcs-monday/`, Knoxville WCS (Oak Ridge Hwy), Rocket Westies Huntsville (`https://choosehuntsville.com/blog/things-to-do-in-huntsville-february/`, Di Stovehouse).
-  * Virginia: `https://sites.google.com/view/thedancespace` (RVA First Friday WCS @ The Dance Space).
-  * Gulf & Plains: `https://fleurdedance.com/classes-events/` (New Orleans Mi), `https://www.swingdanceokc.com/` (Oklahoma City).
+  * Virginia & West Virginia: `https://sites.google.com/view/thedancespace` (RVA First Friday WCS @ The Dance Space), Charleston / St. Albans WV WCS Social.
+  * Arkansas, Gulf & Plains: Little Rock AR (Diamond State Dance Club Mi & Ballroom, Latin & Swing 2nd Fri), `https://fleurdedance.com/classes-events/` (New Orleans Mi), `https://www.swingdanceokc.com/` (Oklahoma City).
 
 ## Pflichtfelder bei jeder Social-Zeile
 * `kategorie = "party"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.

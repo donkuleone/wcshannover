@@ -156,5 +156,7 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v8-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v8-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:35–1:41`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v9-en.mp4`, Drive ID `101zsVNXZ8WeW07lZIjP7GKhxOS_SeGox` + custom thumbnail `sugarpush-youtube-trailer-v9-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:35–1:41` once a second video is live).
 - [x] Add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push `Organization` structured data (`JSON-LD`, 29.12.2026).
+
+> **Pro Preview Outreach (`v9`):** The short, copy-ready outreach email to **Fernanda Dubiel** (`management@igorandfernanda.com`, fallback: `https://fernanda.dance/contact/`) for the unlisted `v9 EN` YouTube preview is saved in Google Drive folder [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi) as [`Sugar Push – Outreach Fernanda Dubiel (v9 Trailer)`](https://docs.google.com/document/d/1hWYFJb1NF-lKRlm8IemKN8Ia3Zbp8gEZ0r_vmPlTTRM/edit).

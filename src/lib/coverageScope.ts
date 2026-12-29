@@ -52,8 +52,8 @@ export const SOCIAL_MONITORED_COUNTRIES: ReadonlySet<string> = new Set([
   'FR', 'BE', 'LU',
   // EU-West-UK-ES (prompts/update_socials_eu_west_uk_es.txt)
   'GB', 'IE', 'ES', 'PT',
-  // EU-Nord (prompts/update_socials_eu_nord.txt)
-  'SE', 'NO', 'DK', 'FI', 'IS',
+  // EU-Nord (prompts/update_socials_eu_nord.txt, inkl. GL Watch)
+  'SE', 'NO', 'DK', 'FI', 'IS', 'GL',
   // EU-Ost (prompts/update_socials_eu_ost.txt)
   'PL', 'CZ', 'HU', 'SK', 'EE', 'LV', 'LT',
   // EU-Sued (prompts/update_socials_eu_sued.txt)

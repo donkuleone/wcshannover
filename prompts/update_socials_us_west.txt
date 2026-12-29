@@ -6,7 +6,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachre
 Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * **`0` → Cluster `US-W-NORCAL`:** San Francisco Bay Area (`SF`, `San Mateo`, `San Jose`, `Oakland`), Sacramento (`CA`).
 * **`1` → Cluster `US-W-SOCAL`:** Los Angeles / Santa Monica, Orange County (`Irvine`), San Diego (`CA`).
-* **`2` → Cluster `US-W-PNW`:** Seattle / Bellevue / Tacoma (`WA`), Portland / Bend / Ashland (`OR`).
+* **`2` → Cluster `US-W-PNW`:** Seattle / Bellevue / Tacoma (`WA`), Portland / Bend / Ashland (`OR`), Anchorage / Fairbanks / Juneau (`AK`).
 * **`3` → Cluster `US-W-MTN`:** Denver / Aurora / Littleton (`CO`), Salt Lake City (`UT`), Boise (`ID`), Billings / Missoula (`MT`).
 * **`4` → Cluster `US-W-SW-HI`:** Phoenix / Tempe (`AZ`), Las Vegas (`NV`), Albuquerque (`NM`), Honolulu (`HI`).
 
@@ -22,9 +22,10 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * **SoCal (`US-W-SOCAL`):**
   * LA / OC / Ventura: `https://atomicballroom.com/west-coast-swing-program/` (Mo *B-Side Boogie*, Do *Swingin' The Blues* Irvine), `https://www.meetup.com/westside-westies/` (Di Santa Monica), `https://westienights.com/burbank/` (Di *Westie Pit* Burbank), `https://www.meetup.com/west-coast-swing-dance-club-ventura/` (Do *Poinsettia* Ventura), Thousand Oaks Mi WCS Social.
   * San Diego: `https://sdwestie.com/` (*Westie Groove* Mi), `https://westcoastswingsandiego.com/social-dancing/`, `https://www.sandiegoswingdance.com/`.
-* **Pacific NW (`US-W-PNW`):**
+* **Pacific NW & Alaska (`US-W-PNW`):**
   * Seattle / Bellevue / Tacoma: `https://seattleswingdanceclub.com/seattlewcscalendar`, `https://seattleswingdanceclub.com/ssdc-sundays` (1. & 3. So), `https://centuryballroom.com/events/west-coast-swing/` (Di), Rassamy Dance Bellevue (`https://www.rassamydance.com/`, Fr WCS), Studio 6 Ballroom Tacoma (`https://studio6ballroom.com/`).
   * Oregon: `https://www.portlanddancing.com/` (Mi Norse Hall, Sa Dance With Joy), Eugene WCS (Mo 1626 Willamette St & Salseros monthly Wed).
+  * Alaska (`AK`): Anchorage Social Dance Club (`https://www.anchoragesocialdanceclub.com/`, Sa 19–23 Uhr), Ballroom Dance Club of Fairbanks (`https://fairbanksballroom.dance/`, Sa Practice & monatliche Socials @ Pioneer Park), Juneau Dance Social (`https://lastfrontierevents.com/events/juneau-dance-social-friday-nights-12`, Fr 19–22 Uhr @ FilCom).
 * **Mountain (`US-W-MTN`):**
   * Colorado: `https://denverdancecal.com/dance/wcs` (Mo The Stampede, 2. & 4. Sa Colorado Dancesport), `https://colorado.dance/styles/west-coast-swing/` (Do Avalon Ballroom Boulder), `https://www.coswesties.com/calendar` (Colorado Springs).
   * Salt Lake City, Boise & Montana: `https://www.dfdancestudio.com/swing-social` (*WestieHive* 1. & 3. Fr + Practice Labs), `https://www.swinginutah.com/`, Boise (*Swingin' @ Solid* Di), Billings MT WCS Monday Social.

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T08:15:35.444Z",
+  "generatedAt": "2026-12-29T08:16:53.055Z",
   "todayIso": "2026-12-29",
-  "count": 926,
-  "regionalCount": 926,
+  "count": 927,
+  "regionalCount": 927,
   "wsdcCount": 0,
   "proCount": 0,
   "events": [
@@ -15278,6 +15278,41 @@
     },
     {
       "status": "aktiv",
+      "id": "au-kurs-melbourne-toniq-wed-wantirna",
+      "datum": "2027-01-20",
+      "endDatum": "",
+      "uhrzeit": "20:00",
+      "titel": "5-Week Beginner West Coast Swing Course (toniq dance – Wantirna)",
+      "kategorie": "kurs",
+      "region": "Melbourne",
+      "regionLabel": "Melbourne",
+      "distanceKm": 16242,
+      "countryCode": "AU",
+      "ort": "Hungarian Social Club, 760 Boronia Road, Wantirna, Melbourne, VIC",
+      "veranstalter": "toniq dance Melbourne",
+      "preis": "$100 AUD (5 weeks)",
+      "quelle": "https://gather.rsvp/ffuk63q",
+      "beschreibung": "Five-week Wednesday beginner course in modern West Coast Swing run by toniq dance (hosts of Melbourne's Revitalise WCS WSDC event) at the Hungarian Social Club in Wantirna (760 Boronia Rd, just off Eastlink with ample parking). Class starts at 8:00 pm followed by social dancing until 10:00 pm. No partner or prior experience needed; flat or low-heeled shoes recommended.",
+      "hinzugefuegt_am": "2026-12-29",
+      "wsdc": false,
+      "pro": false,
+      "courseWeekday": "wed",
+      "courseStartTime": "20:00",
+      "courseEndTime": "21:00",
+      "courseLevel": "beginner",
+      "courseLanguage": "en",
+      "lastVerifiedAt": "2026-12-29",
+      "verifyStatus": "ok",
+      "sourceLang": "en",
+      "website": "https://www.wcsmix.melbourne/",
+      "anmeldung": "https://www.toniq.dance/",
+      "wiederholung": "Mittwochs",
+      "lat": -37.846541,
+      "lng": 145.218652,
+      "coordSource": "nominatim"
+    },
+    {
+      "status": "aktiv",
       "id": "ev-bs-letsdance-l1-jan27",
       "datum": "2027-01-20",
       "endDatum": "2027-03-24",
@@ -16603,7 +16638,7 @@
       "kategorie": "kurs",
       "region": "Perth",
       "regionLabel": "Perth",
-      "distanceKm": null,
+      "distanceKm": 13818,
       "countryCode": "AU",
       "ort": "Dance Amanda, 18/443 Albany Highway, Victoria Park, Perth, WA",
       "veranstalter": "Dance Amanda Perth",
@@ -16624,9 +16659,9 @@
       "website": "https://danceamanda.com/west-coast-swing/",
       "anmeldung": "https://danceamanda.com/west-coast-swing/",
       "wiederholung": "Sonntags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": -31.955897,
+      "lng": 115.860578,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -16638,7 +16673,7 @@
       "kategorie": "kurs",
       "region": "Perth",
       "regionLabel": "Perth",
-      "distanceKm": null,
+      "distanceKm": 13818,
       "countryCode": "AU",
       "ort": "Dance Amanda, 18/443 Albany Highway, Victoria Park, Perth, WA",
       "veranstalter": "Dance Amanda Perth",
@@ -16659,9 +16694,9 @@
       "website": "https://danceamanda.com/west-coast-swing/",
       "anmeldung": "https://danceamanda.com/west-coast-swing/",
       "wiederholung": "Sonntags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": -31.955897,
+      "lng": 115.860578,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -16712,7 +16747,7 @@
       "kategorie": "kurs",
       "region": "Perth",
       "regionLabel": "Perth",
-      "distanceKm": null,
+      "distanceKm": 13818,
       "countryCode": "AU",
       "ort": "Dance Amanda, 18/443 Albany Highway, Victoria Park, Perth, WA",
       "veranstalter": "Dance Amanda Perth",
@@ -16733,9 +16768,9 @@
       "website": "https://danceamanda.com/west-coast-swing/",
       "anmeldung": "https://danceamanda.com/west-coast-swing/",
       "wiederholung": "Sonntags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": -31.955897,
+      "lng": 115.860578,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -16747,7 +16782,7 @@
       "kategorie": "kurs",
       "region": "Perth",
       "regionLabel": "Perth",
-      "distanceKm": null,
+      "distanceKm": 13818,
       "countryCode": "AU",
       "ort": "Dance Amanda, 18/443 Albany Highway, Victoria Park, Perth, WA",
       "veranstalter": "Dance Amanda Perth",
@@ -16768,9 +16803,9 @@
       "website": "https://danceamanda.com/west-coast-swing/",
       "anmeldung": "https://danceamanda.com/west-coast-swing/",
       "wiederholung": "Sonntags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": -31.955897,
+      "lng": 115.860578,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -17204,7 +17239,7 @@
       "kategorie": "kurs",
       "region": "Canberra",
       "regionLabel": "Canberra",
-      "distanceKm": null,
+      "distanceKm": 16312,
       "countryCode": "AU",
       "ort": "Belconnen Arts Centre, 118 Emu Bank, Belconnen, Canberra, ACT",
       "veranstalter": "Audacity Dance Canberra",
@@ -17225,9 +17260,9 @@
       "website": "https://www.belcoarts.com.au/swing/",
       "anmeldung": "https://www.belcoarts.com.au/swing/",
       "wiederholung": "Dienstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": -35.297591,
+      "lng": 149.101268,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -19551,7 +19586,7 @@
       "kategorie": "kurs",
       "region": "Perth",
       "regionLabel": "Perth",
-      "distanceKm": null,
+      "distanceKm": 13818,
       "countryCode": "AU",
       "ort": "Dance Amanda, 18/443 Albany Highway, Victoria Park, Perth, WA",
       "veranstalter": "Dance Amanda Perth",
@@ -19572,9 +19607,9 @@
       "website": "https://danceamanda.com/west-coast-swing/",
       "anmeldung": "https://danceamanda.com/west-coast-swing/",
       "wiederholung": "Sonntags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": -31.955897,
+      "lng": 115.860578,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

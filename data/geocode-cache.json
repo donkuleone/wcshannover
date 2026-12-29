@@ -647,6 +647,12 @@
     "query": "Varsity Community Centre, 4303 Varsity Drive NW, Calgary, AB T3A 0Z7 (CA)",
     "updatedAt": "2026-12-29"
   },
+  "canberra|belconnen arts centre, 118 emu bank, belconnen, canberra, act": {
+    "lat": -35.297591,
+    "lng": 149.101268,
+    "query": "Canberra, ACT (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "charlotte|hilton charlotte university place hotel, charlotte, north carolina (usa)": {
     "lat": 35.308915,
     "lng": -80.750529,
@@ -1787,6 +1793,12 @@
     "query": "Fitzroy, Melbourne, VIC (AU)",
     "updatedAt": "2026-12-29"
   },
+  "melbourne|hungarian social club, 760 boronia road, wantirna, melbourne, vic": {
+    "lat": -37.846541,
+    "lng": 145.218652,
+    "query": "760 Boronia Road, Wantirna, Melbourne, VIC (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "melbourne|russian house, 118 greeves street, fitzroy, vic": {
     "lat": -37.800492,
     "lng": 144.982327,
@@ -2176,6 +2188,24 @@
     "lng": 5.178387,
     "query": "Route de Lambesc, 13330 Pélissanne (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "perth|dance amanda, 18/443 albany highway, victoria park, perth, wa": {
+    "lat": -31.955897,
+    "lng": 115.860578,
+    "query": "Perth, WA (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "perth|humphreys dance studio, 18/443 albany highway, victoria park, perth, wa": {
+    "lat": -31.955897,
+    "lng": 115.860578,
+    "query": "Perth, WA (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "perth|juan rando dance academy (jrda), 302 churchill avenue, subiaco, perth, wa": {
+    "lat": -31.947632,
+    "lng": 115.825575,
+    "query": "302 Churchill Avenue, Subiaco, Perth, WA (AU)",
+    "updatedAt": "2026-12-29"
   },
   "peterhof|new peterhof hotel, peterhof, st. petersburg (russland)": {
     "lat": 59.879304,

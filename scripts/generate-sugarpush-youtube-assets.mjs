@@ -152,11 +152,11 @@ ${FONT_HEAD}
     box-shadow: 0 0 28px rgba(20,184,166,0.25);
   }
   .n1 { width: 18px; height: 18px; background: #14B8A6; top: 575px; left: 260px; }
-  .n2 { width: 14px; height: 14px; background: #7c3aed; top: 690px; left: 370px; }
-  .n3 { width: 12px; height: 12px; background: #f59e0b; top: 830px; left: 295px; }
+  .n2 { width: 14px; height: 14px; background: #7C3AED; top: 690px; left: 370px; }
+  .n3 { width: 12px; height: 12px; background: #E83E8C; top: 830px; left: 295px; }
   .n4 { width: 16px; height: 16px; background: #0ea5e9; top: 600px; right: 320px; }
   .n5 { width: 18px; height: 18px; background: #14B8A6; top: 750px; right: 250px; }
-  .n6 { width: 14px; height: 14px; background: #7c3aed; top: 845px; right: 380px; }
+  .n6 { width: 14px; height: 14px; background: #7C3AED; top: 845px; right: 380px; }
 
   /* Offizielle YouTube Safe Area: 1546 x 423 px (zentriert in 2560 x 1440) */
   .safe {
@@ -165,13 +165,13 @@ ${FONT_HEAD}
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 54px;
-    padding: 0 42px;
+    gap: 48px;
+    padding: 0 36px;
   }
   .brand-row {
     display: flex;
     align-items: center;
-    gap: 44px;
+    gap: 42px;
     flex: 1;
     min-width: 0;
   }
@@ -211,7 +211,8 @@ ${FONT_HEAD}
   .pills {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+    flex-wrap: nowrap;
   }
   .pill {
     display: inline-flex;
@@ -227,9 +228,10 @@ ${FONT_HEAD}
     white-space: nowrap;
   }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .sky { background: #0ea5e9; }
+  .pink { background: #E83E8C; }
   .teal { background: #14B8A6; }
   .violet { background: #7C3AED; }
-  .amber { background: #F59E0B; }
 
   .cta-col {
     display: flex;
@@ -276,19 +278,20 @@ ${FONT_HEAD}
     <div class="brand-row">
       <div class="logo-box">${LOGO_BOX_SVG(224)}</div>
       <div class="text">
-        <div class="kicker">WEST COAST SWING CALENDAR</div>
+        <div class="kicker">INTERNATIONAL WEST COAST SWING</div>
         <h1>Sugar Push</h1>
-        <div class="claim">Events &amp; Socials across Europe &amp; beyond.</div>
+        <div class="claim">International Events, Classes &amp; Socials.</div>
         <div class="pills">
-          <span class="pill"><span class="dot violet"></span>WSDC Worldwide</span>
-          <span class="pill"><span class="dot amber"></span>Pro Workshops</span>
-          <span class="pill"><span class="dot teal"></span>Socials &amp; Map</span>
+          <span class="pill"><span class="dot sky"></span>Classes</span>
+          <span class="pill"><span class="dot pink"></span>Socials</span>
+          <span class="pill"><span class="dot teal"></span>Pro Radar</span>
+          <span class="pill"><span class="dot violet"></span>WSDC</span>
         </div>
       </div>
     </div>
     <div class="cta-col">
       <div class="url-badge">sugarpush.dance</div>
-      <div class="sub">Free &amp; ad-free · Community project</div>
+      <div class="sub">Free &middot; Ad-free &middot; 40+ countries</div>
     </div>
   </div>
 </body>

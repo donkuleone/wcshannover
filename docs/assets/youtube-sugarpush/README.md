@@ -45,20 +45,21 @@ Sugar Push – West Coast Swing
 
 ### Short version (1–2 sentences)
 ```text
-West Coast Swing events, WSDC festivals, Pro workshops & socials across Europe & beyond. Quick tours and feature demos for the free, ad-free community calendar at https://sugarpush.dance/
+International West Coast Swing events, classes, socials, Pro workshops & WSDC festivals across 40+ countries. Quick tours and feature demos for the free, ad-free community platform at https://sugarpush.dance/
 ```
 
 ### Full version (YouTube „About“ section)
 ```text
-Sugar Push is a free, ad-free community calendar for West Coast Swing events & socials across Europe & beyond.
+Sugar Push is a free, ad-free international Swiss Army knife for West Coast Swing — 2,000+ active events & classes across 40+ countries.
 
 On this channel you’ll find short teasers, feature walkthroughs, and tips on how to get the most out of Sugar Push:
+• 2,000+ active events & classes across 40+ countries
 • WSDC Registry festivals worldwide
-• Pro workshops across DACH & Europe
-• Local West Coast Swing socials & classes
-• Interactive world map, radius search & Tourline timeline
-• BPM Counter for WCS practice & DJs
-• Weekend overlap checks & .ics / Apple / Google Calendar sync
+• 200+ curated Pro & teacher profiles with dance highlights & travel routes
+• Local West Coast Swing classes, socials & Pro workshops
+• Interactive world map, radius search, Tourline timeline & weekend overlap checks
+• Community Swap Board (tickets, passes & partners) + BPM Counter
+• .ics / Apple / Google Calendar sync · Available in EN, DE, FR & PL
 
 Explore all upcoming events at:
 https://sugarpush.dance/
@@ -66,7 +67,7 @@ https://sugarpush.dance/
 Know a social, class, or event that’s missing? Submit it for free—no login required:
 https://sugarpush.dance/submit/
 
-Free & ad-free. Built for the WCS community (initiated in Hannover, Germany).
+Free, ad-free, no account, no cookies. Built for the global WCS community (initiated in Hannover, Germany).
 ```
 
 ---
@@ -74,7 +75,7 @@ Free & ad-free. Built for the WCS community (initiated in Hannover, Germany).
 ## Channel Keywords (YouTube Studio → Settings → Channel)
 
 ```text
-West Coast Swing, WCS, Sugar Push, WSDC, West Coast Swing events, WCS calendar, West Coast Swing Europe, WCS socials, WCS festivals, Pro workshops, West Coast Swing community, BPM counter
+West Coast Swing, WCS, Sugar Push, WSDC, International West Coast Swing, West Coast Swing worldwide, West Coast Swing events, WCS classes, WCS calendar, WCS socials, WCS festivals, Pro workshops, WCS Pro Radar, West Coast Swing community, BPM counter
 ```
 
 ---
@@ -82,7 +83,7 @@ West Coast Swing, WCS, Sugar Push, WSDC, West Coast Swing events, WCS calendar, 
 ## Default Video Description Template (EN)
 
 ```text
-Explore West Coast Swing events, WSDC festivals, Pro workshops & socials across Europe & beyond:
+Explore international West Coast Swing events, classes, socials, Pro workshops & WSDC festivals across 40+ countries:
 👉 https://sugarpush.dance/
 
 [1–2 sentences describing what this short demo/teaser shows.]
@@ -92,6 +93,7 @@ Useful links:
 • WCS World Map: https://sugarpush.dance/world-map/
 • WSDC Festivals: https://sugarpush.dance/wsdc/
 • Pro & Teacher Radar: https://sugarpush.dance/pros/
+• Community Swap Board (passes & partners): https://sugarpush.dance/swap-board/
 • BPM Counter: https://sugarpush.dance/bpm/
 • Submit an event (free, no login): https://sugarpush.dance/submit/
 
@@ -100,12 +102,12 @@ Useful links:
 
 ---
 
-## Debut Channel Trailer Upload Kit (v8 EN · `1:41`)
+## Debut Channel Trailer Upload Kit (v9 EN · `1:41`)
 
 **Video & Thumbnail (YouTube Studio — Google Drive folder [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi)):**
-* Video MP4: `sugarpush-youtube-trailer-v8-en.mp4` (`101.14 s / 9.08 MB / -16.3 LUFS`, Drive ID: `141GJxkire2_6mDRBpdDFkZVp9mP5E1qn`) — freshly recorded on latest live `sugarpush.dance` (unified 2×2 hero cards with category reach & 3-step CTAs, unified event category colors, evergreen `2,000+` events / `40+` countries with longer global map hold, `200+` pro profiles incl. 2-click dance highlights, `No cookies` outro footer, pulsing Sugar Push dot cursor, 5.5s Community & Feedback endscreen at `1:35–1:41` with clean right-hand space for YouTube Studio’s circular `@sugarpushdance` Subscribe endscreen element). *(Also available as Option-B website MP4 without endscreen: `sugarpush-youtube-trailer-v8-en-web.mp4`, Drive ID `1AdXi0uTUMABqrWZWTD7aPR2xo4Rz7x8Y`, `96.63 s / 8.79 MB`.)*
-* Custom Thumbnail PNG (`1280×720`, `302 KB`): `sugarpush-youtube-trailer-v8-en-thumbnail.png` (Drive ID: `1JXrXAQmqrTKz-4NFjbm8Gngwa-3_O5TO`) — mobile-legible high-contrast split (`2,000+ WCS Events on One Map` + live unified-color WCS World Map Pins preview, bottom-right clear for duration badge).
-* Subtitles (`.vtt`): `.en` `1lBOnzbwEmeKWdTrPeAZhsA7LqJ7T9WO9` · `.de` `1u8WpolM83LsXbuJ3fpwzXZFiXPLij3JO` · `.pl` `16mOwXuMiT90do96FOo9qlX4X-xZh-0Up` · `.fr` `1EmwrZYrsFuMEnyq8b5Vh1wO2TwsPKT2M`.
+* Video MP4: `sugarpush-youtube-trailer-v9-en.mp4` (`101.14 s / 9.24 MB / -16.3 LUFS`, Drive ID: `101zsVNXZ8WeW07lZIjP7GKhxOS_SeGox`) — freshly recorded with the `~0:48` halo-pill fix (`position: absolute` + `clear_halos()` + post-click measurement) and **Fernanda Dubiel** (`Rome, Italy` · `14` upcoming events) in `05b_pros`, unified 2×2 hero cards, evergreen `2,000+` events / `40+` countries, `No cookies` outro footer, pulsing Sugar Push dot cursor, and 5.5s Community & Feedback endscreen at `1:35–1:41`. *(Also available as Option-B website MP4 without endscreen: `sugarpush-youtube-trailer-v9-en-web.mp4`, Drive ID `1DVQk0vyuMFpZjtYHO049UyuRFG-WbRS5`, `96.63 s / 8.95 MB`.)*
+* Custom Thumbnail PNG (`1280×720`, `302 KB`): `sugarpush-youtube-trailer-v9-en-thumbnail.png` (Drive ID: `1fVibcdZdbCNq3Ln2mLmvjVoQyfjR9dzo`) — mobile-legible high-contrast split (`2,000+ WCS Events on One Map` + live unified-color WCS World Map Pins preview, bottom-right clear for duration badge).
+* Subtitles (`.vtt`): `.en` `1snb0B3pEFftMblX0HkDxG-0ornyjbLf7` · `.de` `1lKkyb_-Pj1PeBlOeB2JvIuuR-voycYHL` · `.pl` `10WfwAEuGFUW0OKtwRnHqVPKq4yzR1Hkt` · `.fr` `18xna2IjhtL-rOSYd9-vaBYPK3YQDJPc8`.
 
 **Title (56 chars — top search keywords first, never truncated on mobile):**
 ```text
@@ -134,6 +136,7 @@ Useful links:
 • WCS World Map: https://sugarpush.dance/world-map/
 • Pro & Teacher Radar: https://sugarpush.dance/pros/
 • WSDC Festivals: https://sugarpush.dance/wsdc/
+• Community Swap Board (passes & partners): https://sugarpush.dance/swap-board/
 • Submit an event (free, no login): https://sugarpush.dance/submit/
 
 Subtitles available in English, Deutsch, Polski & Français.
@@ -153,9 +156,9 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [x] Claim handle (`@sugarpushdance`, 21.12.2026).
 - [x] Set channel name to `Sugar Push – West Coast Swing`.
 - [x] Upload `sugarpush-youtube-logo-800x800.png` as profile picture.
-- [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
+- [ ] Replace channel banner with updated international **`sugarpush-youtube-banner-2560x1440.png`** (in Drive folder [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
-- [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
+- [ ] Update English channel description, keywords, and upload default template from **`europe & beyond`** to **international / 40+ countries** (copy-ready Google Doc in [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)).
 - [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v9-en.mp4`, Drive ID `101zsVNXZ8WeW07lZIjP7GKhxOS_SeGox` + custom thumbnail `sugarpush-youtube-trailer-v9-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:35–1:41` once a second video is live).
 - [x] Add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push `Organization` structured data (`JSON-LD`, 29.12.2026).
 

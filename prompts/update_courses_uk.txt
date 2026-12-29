@@ -1,0 +1,57 @@
+# Auftrag: Wöchentlicher Kurs-Radar UK – GB (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
+* **`0` → Cluster `GB-London`:** London (Covent Garden, Holborn, Fulham, Chalk Farm, Shoreditch u. a.).
+* **`1` → Cluster `GB-South-West`:** Bristol, Basingstoke, Oxford, Hatfield/Welham Green, Exeter/Clyst St Mary, Farnham, Reading/Shinfield.
+* **`2` → Cluster `GB-Midlands`:** Northampton/Roade, Nottingham/Kegworth, Birmingham, Milton Keynes, Solihull.
+* **`3` → Cluster `GB-North`:** Manchester, Leeds/Headingley, Sheffield, Liverpool, Middlesbrough.
+* **`4` → Cluster `GB-Scotland-NI`:** Glasgow, Edinburgh, Belfast *(perspektivisch erweiterbar auf `IE` / Dublin)*.
+
+*(Bleibt bewusst **eine** gemeinsame Automation für ganz UK, um die Anzahl der Automations minimal zu halten.)*
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in Großbritannien (`GB`).**
+* **Verwechslungsgefahr:** `westcoastswinglondon.ca` gehört zu **London, Ontario (Kanada)** – niemals als `GB` anlegen!
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_west_uk_es.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_west.txt`.
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `GB` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Aggregatoren & Hub-Seiten:** `https://wcsfinder.com/` (UK-weiter Kurs- & Eventkalender), `https://www.affinityswing.com/classes`.
+* **London (`GB-London`):**
+  * Swing Academy UK: `https://swingacademyuk.com/classes/tuesday-wcs-at-covent-garden-swiss-church-endell-street-opening-night-16th-may-2023/` & `https://swingacademyuk.com/classes/thursday-holborn/` (**WordPress kann auf Skript-Bots mit HTTP 403 reagieren → bei Bedarf Live-Browser nutzen!**).
+  * EastonSwing London: `https://eastonswing.com/west-coast-swing-classes/tuesday-west-coast-swing-london-fulham-eastonswing/` & `https://eastonswing.com/west-coast-swing-classes/west-coast-swing-london-chalk-farm/`.
+  * UKDC: `https://ukdc.co.uk/dance-classes/west-coast-swing/`.
+* **South & West (`GB-South-West`):**
+  * Simply Swing Bristol: `https://www.simplyswingbristol.co.uk/classes-schedule`, `/beginner-courses`, `/price-list` (Buchung via `bookwhen.com/simplyswingbristol`).
+  * Sam's West Coast Swing Basingstoke: `https://samswestcoastswing.com/`.
+  * EastonSwing Oxford & Hatfield: `https://eastonswing.com/west-coast-swing-classes/west-coast-swing-oxford-mondays-eastonswing/` & `https://eastonswing.com/west-coast-swing-classes/tuesday-west-coast-swing-hatfield-eastonswing/`.
+* **Midlands (`GB-Midlands`):**
+  * EastonSwing Northampton: `https://eastonswing.com/west-coast-swing-classes/wednesday-west-coast-swing-northampton/`.
+  * Evolve Swing Nottingham/Milton Keynes: `https://www.evolveswing.com/service-page/nottingham-west-coast-swing` & `https://www.evolveswing.com/workshops-socials`.
+  * Birmingham: `https://wcsbir.com/` & `https://www.affinityswing.com/classes/west-coast-swing-birmingham`.
+* **North (`GB-North`):**
+  * Manchester West Coast Swing: `https://www.manchesterwestcoastswing.com/classes/` & `/find-us/`.
+  * Swing Renegades Leeds: `https://www.swingrenegades.co.uk/events/west-coast-swing-classes-leeds` & `/venue`.
+  * Sheffield: `https://www.dancecloud.com/gb/en/org/west-coast-swing-sheffield`.
+* **Scotland & NI (`GB-Scotland-NI`):**
+  * Glasgow University WCS Society: `https://www.glasgowunisrc.org/organisation/westcoastswing/`.
+  * West Coast Swing NI (Belfast): `https://www.wcsni.com/wednesday-belfast`, `/free-january-classes`, `/weekly-classes`.
+  * Edinburgh: `https://www.affinityswing.com/classes/west-coast-swing-edinburgh`.
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "GB"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `gb-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Praxis-/Social-Anschluss, Schließtage).
+* `wiederholung`: bei laufenden Wochenkursen immer setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`). Bei zeitlich begrenzten 4-Wochen-Kursblöcken leer lassen und `endDatum` pflegen.
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage = "en"`, `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* `lat`/`lng` über Nominatim (max. 1 Request/s). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_uk`** (im Summary den bearbeiteten Cluster nennen).
+* Bei wiederverwendbaren Erkenntnissen (Widgets, 403/Bot-Checks, neue Schulen): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

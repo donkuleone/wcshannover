@@ -1,0 +1,40 @@
+# Auftrag: Wöchentlicher Kurs-Radar Osteuropa – HU (rotierend, erweiterbar auf CZ/SK/Baltikum)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Cluster pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Aktuell aktiv für **Ungarn (`HU`)** (`isoWeek % 2`), perspektivisch direkt auf **`CZ`**, **`SK`** und **Baltikum (`EE`/`LV`/`LT`)** erweiterbar — bewusst als **eine** gemeinsame Automation (getrennt von `courses_pl`, das strikt `source_lang = "pl"` bleibt):
+* **`0` → Cluster `HU-Budapest`:** Budapest (Freeswing, Oktogon Tánc Centrum, Everydance, Swinghearts, Ritmo de la Luna, GregMagic, Krisztánc, Iza Communication, Székely Bálint, Goldance).
+* **`1` → Cluster `HU-Regional`:** Szeged, Debrecen, Kecskemét, Gödöllő, Páty *(sowie weitere neue Städte aus `wcshirek.hu`)*.
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in Ungarn (`HU`)** *(künftig ggf. `CZ`/`SK`/Baltikum)*.
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_ost.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_ost_sued.txt`.
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `HU` (und künftig `CZ`/`SK`/Baltikum) auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Zentrale Sammelkalender Ungarn (`HU`, Top-Quellen!):**
+  * Anfänger- & Einsteigerkurse: `https://wcshirek.hu/kezdo-tanfolyamok/`
+  * Mittelstufe & Fortgeschrittene: `https://wcshirek.hu/halado-tanfolyamok/`
+  * *(Partys/Abgleich: `https://wcshirek.hu/bulik/`)*
+* **Direktquellen Schulen:**
+  * Freeswing (Budapest, Super gym, Hajós u. 25): `https://www.freeswing.hu/`
+  * Goldance (Budapest, mehrere Standorte): `https://goldance.hu/tancok/west-coast-swing`
+  * Oktogon Tánc Centrum (Budapest, Aradi u. 1): `https://tanciskola.hu/`
+  * Dancefloor Szeged: `https://dancefloorszeged.hu/orarend/`
+  * GregMagic (Budapest / Gödöllő): `https://gregmagic.hu/2026-szeptember/`
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "HU"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `hu-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel/-Balance, Trainer:innen, ggf. Hinweis auf Schulferien/Wiederöffnung).
+* `wiederholung`: bei laufenden Wochenkursen immer setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Sonntags`). Bei zeitlich begrenzten Kursblöcken leer lassen und `endDatum` pflegen.
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage = "hu"` (bzw. `"hu,en"` wenn explizit zweisprachig), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* `lat`/`lng` über Nominatim (max. 1 Request/s). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_eu_ost`** (im Summary den bearbeiteten Cluster `HU-Budapest` bzw. `HU-Regional` nennen).
+* Bei wiederverwendbaren Erkenntnissen (neue Städte in `wcshirek.hu`, geänderte Adressen/Preise, neue Schulen): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

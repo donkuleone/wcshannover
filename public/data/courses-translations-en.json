@@ -1,9 +1,211 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-27T10:54:34.600Z",
-  "count": 480,
+  "generatedAt": "2026-12-29T00:04:53.317Z",
+  "count": 528,
   "translations": {
+    "at-kurs-baden-salsaysol-level2": {
+      "beschreibung": "Four to five-week intermediate West Coast Swing course (Level 2) at Salsa y Sol in Kolpinghaus Baden. Geared toward dancers with prior experience; singles and couples are welcome. Starts upon reaching sufficient pre-registrations.",
+      "preis": "€ 70 – € 85 (4–5 weeks)"
+    },
+    "at-kurs-graz-eichler-beginner": {
+      "beschreibung": "Five-part West Coast Swing beginner course at Tanzschule Eichler centrally located at Griesplatz in Graz. Start without prior experience, focusing on timing, smooth movements, and your first smooth patterns; student discount available upon request.",
+      "preis": "€ 85 per person (5 sessions; student discount on request)"
+    },
+    "at-kurs-innsbruck-usi-workshop-20270123": {
+      "beschreibung": "Two-day weekend workshop in West Coast Swing (WS 26, course no. 536) at USI Innsbruck for anyone aged 16 and up. A compact, improvisation-rich introduction to pop, funk, and R&B without rigid role expectations; registering in pairs is preferred, solo registrations are also warmly welcome.",
+      "preis": "€ 24 (Rate 1) / € 29 (Rate 2) / € 39 (Rate 3)"
+    },
+    "at-kurs-innsbruck-usi-ws26-278": {
+      "beschreibung": "West Coast Swing semester course (winter semester 2026, course no. 278) at USI Innsbruck in Hall H50 at the Pulverturm. Covers essential 6-count basic patterns and selected 8-count patterns to pop, funk, and R&B with regular partner rotation. Solo registration is welcome; please bring clean, light-soled sneakers.",
+      "preis": "€ 33 (Rate 1) / € 50 (Rate 2) / € 105 (Rate 3)"
+    },
+    "at-kurs-klagenfurt-rabl-beginner": {
+      "beschreibung": "Eight-week West Coast Swing beginner course (partner dance) at Tanzschule Rabl in Klagenfurt-Waidmannsdorf. Teaches the key fundamental patterns and the relaxed dance feel to pop, blues, and R&B with no prior experience required. Course location on the 1st floor at Waidmannsdorfer Straße 89."
+    },
+    "at-kurs-klagenfurt-rabl-level2": {
+      "beschreibung": "West Coast Swing Level 2+ continuation course (partner dance) at Tanzschule Rabl in Klagenfurt-Waidmannsdorf. Builds on the 8-week beginner course and expands pattern repertoire, connection, and dynamic patterns. Course location on the 1st floor at Waidmannsdorfer Straße 89."
+    },
+    "at-kurs-obergrafendorf-einfachtanzen-mixed-20270108": {
+      "beschreibung": "Four-part West Coast Swing block (mixed levels) by einfach tanzen at TPE Arena in Ober-Grafendorf near St. Pölten. For couples with or without prior experience; focus on solid basics, variations, and lead & follow. Beginners should start on the first evening.",
+      "mitgliedschaft": "Single day pass € 20/person; 10-class pass € 120 (usable as a couple for 5 evenings); season pass € 178/semester. 10% discount for school pupils, university students & apprentices.",
+      "preis": "€ 20 single pass / € 120 10-class pass / € 178 season pass"
+    },
+    "at-kurs-regau-hippmann-stufe1-mi": {
+      "beschreibung": "Weekly West Coast Swing beginner course (Level 1) at Tanzschule Hippmann at Star Movie Regau. Suitable with no prior experience; includes flexible choice between the Regau and Wels locations within the shared subscription model.",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancellable monthly); Young-Flex (up to 25 yrs) € 75/month (cancellable monthly). Includes free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-regau-hippmann-stufe3-mi": {
+      "beschreibung": "Advanced West Coast Swing course (Level 3) at Tanzschule Hippmann at Star Movie Regau. Deepens connection, turns, and variations to modern music; flexible participation in parallel courses in Wels and Regau included with subscription.",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancellable monthly); Young-Flex (up to 25 yrs) € 75/month (cancellable monthly). Includes free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-salzburg-dancebase-basic1-20270115": {
+      "beschreibung": "Compact West Coast Swing beginner course (Basic 1) by WCS Salzburg at Weiserhofstraße 3. Covers the basic concept, posture, rhythm, and first 6-count patterns with no prior experience needed; registration with or without a partner possible, roles freely selectable. Further monthly dates starting February 2027.",
+      "preis": "€ 45"
+    },
+    "at-kurs-salzburg-dancebase-basic2-20270117": {
+      "beschreibung": "Compact West Coast Swing continuation course (Basic 2) by WCS Salzburg at Dance Base on Ziegeleistraße 18. Reviews the 6-count basics from Basic 1 and adds variations as well as the first 8-count pattern (Whip). Additional dates regularly through August 2027; no outdoor shoes allowed in the ballroom.",
+      "preis": "€ 45"
+    },
+    "at-kurs-salzburg-dancebase-basicplus-20270116": {
+      "beschreibung": "Monthly continuation workshop (Basic +) by WCS Salzburg at Dance Base on Ziegeleistraße 18 for everyone after Basic 1 & 2. Deepens technique and expands the pattern vocabulary with fresh content each time, ideal right before the evening social dance. No outdoor shoes allowed in the ballroom.",
+      "preis": "€ 45"
+    },
+    "at-kurs-stpoelten-einfachtanzen-mixed-20270223": {
+      "beschreibung": "Four-part West Coast Swing block (mixed levels) by einfach tanzen at Kulturheim Nord in St. Pölten. For couples with and without prior experience, focusing on basics, progressive variations, and partnership communication; flat shoes are recommended.",
+      "mitgliedschaft": "Day pass € 20/person; 10-class pass € 120 (usable as a couple for 5 evenings); season pass € 178/semester. 10% discount for school students, university students & apprentices.",
+      "preis": "€ 20 day pass / € 120 10-class pass / € 178 season pass"
+    },
+    "at-kurs-villach-salsadance-wcs1": {
+      "beschreibung": "Eight-week West Coast Swing beginner course at Salsa Dance Club in St. Niklas near Villach. Teaches the fundamentals of modern swing dance on a weekly basis with no subscription required; bookable as a full course, drop-in class, or monthly all-you-can-dance pass.",
+      "mitgliedschaft": "No commitment: € 15 drop-in class, € 89 for 8 sessions of 1 hr, or € 99/month all-you-can-dance.",
+      "preis": "€ 89 (8 sessions) / € 15 drop-in class / € 99 all-you-can-dance month"
+    },
+    "at-kurs-villach-salsadance-wcs2": {
+      "beschreibung": "Eight-week West Coast Swing continuation course (Level 2) at Salsa Dance Club in St. Niklas near Villach. Follows directly after WCS 1 and expands patterns and flow on a weekly basis with no contract commitment. Can be booked flexibly as a course block or single drop-in class.",
+      "mitgliedschaft": "No commitment: € 15 single class, € 89 for 8 sessions of 1 hr, or € 99/month All-you-can-dance.",
+      "preis": "€ 89 (8 sessions) / € 15 single class / € 99 All-you-can-dance month"
+    },
+    "at-kurs-wels-hippmann-club-mo": {
+      "beschreibung": "Weekly West Coast Swing Club from Level 3 onwards at Tanzschule Hippmann in the Gerstlhaus in Wels. Ongoing training for experienced dancers with alternating patterns, technical concepts, and social dancing via subscription.",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancellable monthly); Young-Flex (up to 25 yrs) € 75/month (cancellable monthly). Includes free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-wels-hippmann-stufe1-fr": {
+      "beschreibung": "Friday entry-level West Coast Swing course (Level 1) at Tanzschule Hippmann in Gerstlhaus in Wels. No prior experience needed; flexible attendance of parallel sessions in Wels and Regau with a subscription or monthly-cancelable FLEX rate.",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancelable monthly); Young-Flex (up to 25 yrs) € 75/month (cancelable monthly). Incl. free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-wels-hippmann-stufe1-so": {
+      "beschreibung": "Weekly West Coast Swing beginner course (Level 1) at Tanzschule Hippmann in Gerstlhaus in Wels. Suitable with no prior dance experience; the subscription allows flexible combinations of all class days and levels in Wels and Regau (taster ticket € 15).",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancelable monthly); Young-Flex (up to 25 yrs) € 75/month (cancelable monthly). Incl. free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-wels-hippmann-stufe2-fr": {
+      "beschreibung": "Friday West Coast Swing continuation course (Level 2, improver) at Tanzschule Hippmann in the Gerstlhaus in Wels. Deepens basics and patterns from Level 1 to modern pop and swing music; all levels flexibly selectable with subscription.",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancellable monthly); Young-Flex (up to 25 yrs) € 75/month (cancellable monthly). Includes free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-wels-hippmann-stufe2-mo": {
+      "beschreibung": "Weekly West Coast Swing continuation course (Level 2, improver) at Tanzschule Hippmann in Wels. Consolidates basics and introduces smoother combinations; flexible attendance of additional dates in Wels and Regau included with subscription.",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancellable monthly); Young-Flex (up to 25 yrs) € 75/month (cancellable monthly). Includes free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-wels-hippmann-stufe3-mi": {
+      "beschreibung": "Advanced West Coast Swing course (Level 3) at Tanzschule Hippmann in the Gerstlhaus in Wels. Builds on Level 2 and develops technique, musicality, and pattern variety; can be flexibly combined with dates in Regau.",
+      "mitgliedschaft": "Taster ticket € 15/person; Hippmann subscription € 75/month (12-month minimum term); FLEX dance course € 95/month (cancellable monthly); Young-Flex (up to 25 yrs) € 75/month (cancellable monthly). Includes free choice of dance day & level in Wels & Regau.",
+      "preis": "€ 15 taster ticket / from € 75/month (subscription)"
+    },
+    "at-kurs-wien-tanzbogen-di-acad1-erster": {
+      "beschreibung": "Supervised Academy practice group (Topic: Back to Basics) at Der Tanzbogen in Vienna's 1st district for highly advanced dancers. Content is adapted individually to the group; admission upon consultation. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 129 (6 sessions)"
+    },
+    "at-kurs-wien-tanzbogen-di-acad2-erster": {
+      "beschreibung": "Second supervised Academy practice group (Topic: Back to Basics) at Der Tanzbogen in Vienna's 1st district for highly advanced dancers. Individual training with direct instructor feedback upon consultation. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 129 (6 sessions)"
+    },
+    "at-kurs-wien-tanzbogen-di-l3-fabrik": {
+      "beschreibung": "Six-week Level 3 themed block (Topic: New Connection Points) at Der Tanzbogen in Vienna. Expands on the fundamentals from Level 1/2 with cleaner connection, new lead impulses, and partner rotation practice. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-di-l4-fabrik": {
+      "beschreibung": "Six-week Level 4 themed block (Topic: Musicality Basics) at Der Tanzbogen in Vienna. Focus on movement quality, active following, musical accents, and versatile combinations following Level 3. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-di-l5-fabrik": {
+      "beschreibung": "Six-week Level 5 themed block (Topic: Advanced Musicality) at Der Tanzbogen in Vienna. Combines complex patterns with creativity, action/reaction, and refined movement quality after completing Level 4. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-di-tech3-erster": {
+      "beschreibung": "Six-week Level 3 technique training (Topic: Back to Basics) at Der Tanzbogen in Vienna's 1st district. Focus on movement quality, communication, and personal expression; admission upon consultation. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 129 (6 sessions)"
+    },
+    "at-kurs-wien-tanzbogen-do-beg-erster": {
+      "beschreibung": "Twelve-week beginner course (Level 1 & 2) at Der Tanzbogen in Vienna's 1st district (no class on 25.03.2027). No prior experience required; both roles are explored and practiced with partner rotation. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 194 (12 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-do-l2-erster": {
+      "beschreibung": "Six-week Level 2 progressive course (topic: 8-Count Basics) at Der Tanzbogen in Vienna's 1st district. Consolidates fundamentals and provides a solid introduction to typical 8-count patterns and dynamic social dancing. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 99 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-do-l3-fabrik": {
+      "beschreibung": "Six-week Level 3 topic block (topic: New Connection Points) at Der Tanzbogen in Vienna, right before the big Thursday social. Deepens connection and leading precision with relaxed partner rotation. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-do-l3p-erster": {
+      "beschreibung": "Ongoing Level 3+ Special Class at Der Tanzbogen in Vienna's 1st district after completing Level 3. Attend flexibly with a 10-class pass to regularly expand your pattern repertoire and styling. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "10-class pass (price on website)"
+    },
+    "at-kurs-wien-tanzbogen-fr-l3-fabrik": {
+      "beschreibung": "Six-week Level 3 topic block (topic: New Connection Points) at Der Tanzbogen in Vienna on early Friday evening. Deepens connection, turns, and footwork for everyone who has completed a beginner course. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-fr-l4-fabrik": {
+      "beschreibung": "Six-week Level 4 topic block (topic: Musicality Basics) at Der Tanzbogen in Vienna. Focuses on movement quality, musical expression, active following, and creative combinations after Level 3. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-mi-l3-fabrik": {
+      "beschreibung": "Six-week Level 3 themed block (Topic: New Connection Points) at Der Tanzbogen in Vienna. Deepens the basics from the beginner course with a focus on connection, footwork, and rotations while rotating partners. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-mi-l3p-erster": {
+      "beschreibung": "Ongoing Level 3+ Special Class at Der Tanzbogen in Vienna's 1st district for everyone after completing Level 3. Flexible drop-in with a 10-class pass featuring alternating combinations, variations, and styling. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "10-class pass (price on website)"
+    },
+    "at-kurs-wien-tanzbogen-mi-l4p-erster": {
+      "beschreibung": "Ongoing Level 4+ Special Class at Der Tanzbogen in Vienna's 1st district after completing Level 4. Flexible attendance with a 10-class pass, including new applications, variations, and creative styling. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "10-class pass (price on website)"
+    },
+    "at-kurs-wien-tanzbogen-mi-masters-erster": {
+      "beschreibung": "Ongoing Masters Special Class (target audience approx. 50+) at Der Tanzbogen in Vienna's 1st district after completing Level 4. Attend flexibly with a 10-class pass, focusing on enjoyment, flow, and fresh ideas. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "10-class pass (price on website)"
+    },
+    "at-kurs-wien-tanzbogen-mi-tech1-fabrik": {
+      "beschreibung": "Six-week Technique Training 1 (Topic: Timing & Footwork Technique) at Der Tanzbogen in Vienna, optional from the end of Level 3 onward. Intensive dance training with repetition and individual feedback to build muscle memory. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 sessions)"
+    },
+    "at-kurs-wien-tanzbogen-mi-tech2-fabrik": {
+      "beschreibung": "Six-week Technique 2 training (topic: Timing & Footwork) at Der Tanzbogen in Vienna. Builds upon Technique 1, refining basics, presentation, and musicality with targeted exercises. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 sessions)"
+    },
+    "at-kurs-wien-tanzbogen-mo-beg-en-erster": {
+      "beschreibung": "Twelve-week beginner course (Level 1 & 2) in English at Der Tanzbogen in Vienna's 1st district (no class on March 22, 2027). Covers leading and following in both roles and all basic patterns with no prior experience required. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 194 (12 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-mo-l2-erster": {
+      "beschreibung": "Six-week Level 2 progressive course (Topic: 8-Count Basics) at Der Tanzbogen in Vienna's 1st district. Consolidates foundational skills and expands your repertoire with initial 8-count patterns with partner rotation. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 99 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-mo-l3-en-erster": {
+      "beschreibung": "Six-week Level 3 topic block in English (Topic: New Connection Points) at Der Tanzbogen in Vienna's 1st district. Deepens connection, footwork, and rotations for anyone who has completed the beginner course. Public transit: U3 Volkstheater, U2 Rathaus, or tram line 2.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-mo-l3-fabrik": {
+      "beschreibung": "Six-week Level 3 themed block (Topic: New Connection Points) at Der Tanzbogen in Vienna. Builds upon the beginner course and deepens connection, connection points, and versatile patterns while rotating partners. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-mo-l4-fabrik": {
+      "beschreibung": "Six-week Level 4 themed block (Topic: Musicality Basics) at Der Tanzbogen in Vienna. Refines movement quality, more active following, musical ideas, and stylings based on all Level 3 topics. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-mo-l4p-fabrik": {
+      "beschreibung": "Ongoing Level 4+ Special Class at Der Tanzbogen in Vienna for dancers after completing Level 4. With a flexible 10-class pass, you will learn new combinations, variations, and styling with partner rotation. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "10-class pass (price on website)"
+    },
+    "at-kurs-wien-tanzbogen-sa-schnupper-20270123": {
+      "beschreibung": "Two-hour West Coast Swing taster workshop at Der Tanzbogen in Vienna with no prior experience or dance partner required. Covers initial core principles and patterns; the fee is credited toward a beginner course booking. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 25 (credited toward beginner course)"
+    },
+    "at-kurs-wien-tanzbogen-so-beg-fabrik": {
+      "beschreibung": "Twelve-week beginner course (Level 1 & 2) at Der Tanzbogen in Vienna (no class on 28.03.2027). Ideal for beginners without prior experience, featuring partner rotation and followed directly by the Sunday social. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 194 (12 weeks)"
+    },
+    "at-kurs-wien-tanzbogen-so-l4-fabrik": {
+      "beschreibung": "Six-week Level 4 topic block (topic: Musicality Basics) at Der Tanzbogen in Vienna, right before the Sunday social. Refines movement quality, active following, and musical variations after Level 3. Public transit: U4 Pilgramgasse or bus 59A.",
+      "preis": "€ 129 (6 weeks)"
+    },
     "be-kurs-bruxelles-bwcs-ma-cond": {
       "beschreibung": "Weekly conditioning class specifically for West Coast Swing in Brussels (Etterbeek, Brussels WCS) every Tuesday starting January 12, 2027. Open to all levels (basic knowledge required); indoor shoes or socks required.",
       "preis": "€235 / 18 classes (+€25 membership)"

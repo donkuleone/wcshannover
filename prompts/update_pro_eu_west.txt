@@ -14,7 +14,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
 2. **Quellen-Prüfung (live vom Server):**
    * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
    * **Verifizierte Anker-Quellen zuerst prüfen:**
-     * **GB/IE:** `https://jiveaddiction.com/event-type/west-coast-swing/`, `https://www.dancepulse.co.uk/`, `https://eastonswing.com/`
+     * **GB/IE:** `https://jiveaddiction.com/event-type/west-coast-swing/`, `https://www.dancepulse.co.uk/`, `https://eastonswing.com/west-coast-swing-events/`, `https://www.wcsni.com/workshops-parties` *(Belfast = `GB`, Dublin-Gäste = `IE`)*, Watch `https://www.trinityswing.com/` *(WSDC → `update_wsdc_pro.txt`)*
      * **FR:** `https://westieonthepromenade.com/`, `https://summerswingcamp.com/`, `https://bordeaux-millesime-swing.com/`, `https://westinnougat.com/`, `https://frenchywesty.com/`, `https://www.agendadanse.com/stages/west-coast-swing/`, `https://www.viensonswing.fr/fr/style/West-Coast`
      * **ES/PT:** `https://wcswingmadrid.com/en/events/`, `https://bailarwestcoastswing.com/calendario/`, `https://westcoastswingportugal.com/`
    * **Watchlist (Lineup/Qualifikation noch offen – beim nächsten Lauf prüfen):**

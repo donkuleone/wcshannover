@@ -16,7 +16,7 @@ node -e "console.log(Math.floor(Date.now() / 604800000) % 4)"
 | **`0`** | DACH & Benelux | `AT, CH, NL, BE, LU` | `prompts/update_pro_dach_benelux.txt` | `pro_dach_benelux` |
 | **`1`** | EU-West | `FR, GB, IE, ES, PT` | `prompts/update_pro_eu_west.txt` | `pro_eu_west` |
 | **`2`** | EU-Nord | `SE, NO, FI, DK, IS` | `prompts/update_pro_eu_nord.txt` | `pro_eu_nord` |
-| **`3`** | EU-Ost & Süd | `PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR` | `prompts/update_pro_eu_ost_sued.txt` | `pro_eu_ost_sued` |
+| **`3`** | EU-Ost & Süd | `PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR, BY, UA` | `prompts/update_pro_eu_ost_sued.txt` | `pro_eu_ost_sued` |
 
 ## 2. Gewählten Cluster-Prompt vollständig ausführen
 1. Lies verbindlich `prompts/sheet_rules.md` und **ausschließlich die zum Index passende Prompt-Datei** aus der Tabelle oben.

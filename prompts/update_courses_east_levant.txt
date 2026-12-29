@@ -12,7 +12,7 @@ Bewusst als **eine** gemeinsame Automation für alle 5 Länder. Berechne zu Begi
 
 ## Abgrenzung (wichtig!)
 * **Strukturierte WCS-Kurse (`kategorie = kurs`) in `UA`, `BY`, `MD`, `TR` und `IL`.**
-* Keine offenen Partys/Socials (`update_socials_east_levant.txt`) und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`, `update_wsdc_global.txt`, `update_pro_latam_other.txt`) anlegen. **Niemals `bailaspot.com` verwenden!**
+* Keine offenen Partys/Socials (`update_socials_east_levant.txt`) und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`, `update_pro_eu_ost_sued.txt` für `UA, BY`, `update_pro_latam_other.txt` für `IL, TR`). **Niemals `bailaspot.com` oder gekaperte Domains (z. B. `ravadostudio.com.ua`) verwenden!**
 * **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `UA`, `BY`, `MD`, `TR` und `IL` auf **Englisch (`source_lang = "en"`)** erfassen.
 * **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
 
@@ -23,10 +23,11 @@ Bewusst als **eine** gemeinsame Automation für alle 5 Länder. Berechne zu Begi
 * **Türkei (`TR`):**
   * Verzeichnisse & Watch: `https://danskurslari.com/rehber/stil/west-coast-swing`, `https://www.danceholiday.co.uk/jive-active-antalya`, Suche `"West Coast Swing" kursu (İstanbul OR Ankara OR İzmir OR Antalya)`.
 * **Belarus (`BY`):**
-  * Minsk: A-Class Dance Studio (`https://aclass.by/`, `https://tancuem.by/west-coast-swing/parnye-tantsy-dlya-vzroslykh-zapishis-na-probnyj-urok-novyj-nabor.html`, ул. Куйбышева 22, 3. OG), WCS Minsk (`http://wcsminsk.tilda.ws/`, ул. Куйбышева 22, 2. OG).
+  * Minsk: A-Class Dance Studio (`https://tancuem.by/shkola-tantsev/raspisanie-zanyatij.html`, `/shkola-tantsev/obuchenie-tantsam-stoimost-zanyatij.html`, `/west-coast-swing/parnye-tantsy-dlya-vzroslykh-zapishis-na-probnyj-urok-novyj-nabor.html`; `aclass.by` leitet dorthin um — Kursorte: `ul. Yanki Kupaly 21` & `ul. Very Khoruzhey 25`, getrennt von Hustle!). *(Hinweis: `wcsminsk.tilda.ws` seit ~2017 veraltet → `noinfo`.)*
 * **Ukraine (`UA`):**
-  * Odesa: Odessa sWing Dance Studio (`https://odswings.wixsite.com/dance/swing`).
-  * Kyiv / Lviv Watch: Suche `"West Coast Swing" OR "Вест Кост Свінг" (Київ OR Львів OR Одеса OR Дніпро) курси OR школа`.
+  * Kyiv: `https://t.me/openairskyiv/3967` & `https://t.me/s/openairskyiv` (*Ravado Studio* `vul. Yevhena Konovaltsia 36D` — **`ravadostudio.com.ua` niemals verlinken, Casino-Spam!**; Watch: „HURU“, „Diamant Elit“, October Palace, `@wcs.koval.rybkina`).
+  * Odesa: Odessa sWing Dance Studio (`https://odswings.wixsite.com/dance/swing` & `/order` — WCS nur gelegentliche Einführungskurse auf Anfrage, nicht wöchentlich!).
+  * Kyiv / Lviv Watch: Suche `"West Coast Swing" OR "Вест Кост Свінг" (Київ OR Львів OR Одеса OR Дніпро) курси OR школа` *(Vorkriegsevents wie *KIWI Fest*/*Ukrainian Open* nicht als aktiv anlegen!)*.
 * **Moldawien (`MD`):**
   * Chișinău Watch: Suche `"West Coast Swing" (Chișinău OR Chisinau OR Moldova)`.
 

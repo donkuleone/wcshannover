@@ -1,10 +1,10 @@
-# Auftrag: Europa Pro-Events – Cluster EU-Ost & Süd (PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR)
+# Auftrag: Europa Pro-Events – Cluster EU-Ost & Süd (PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR, BY, UA)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`pro = ja`) und bekannte Veranstalter im Cluster `PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR` in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, oder gezielt mit `?pro=ja&limit=500&offset=0` filtern). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`pro = ja`) und bekannte Veranstalter im Cluster `PL, CZ, HU, SK, IT, SI, HR, EE, LV, LT, RO, BG, GR, BY, UA` in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind, oder gezielt mit `?pro=ja&limit=500&offset=0` filtern). Vermeide Duplikate.
 
 ## Geografischer Zuständigkeitsbereich (`pro_eu_ost_sued`)
-* **Länder:** Polen (`PL`), Tschechien (`CZ`), Ungarn (`HU`), Slowakei (`SK`), Italien (`IT`), Slowenien (`SI`), Kroatien (`HR`), Estland (`EE`), Lettland (`LV`), Litauen (`LT`), Rumänien (`RO`), Bulgarien (`BG`), Griechenland (`GR`).
-* **Schwerpunkt-Städte / Regionen:** Warschau, Krakau, Danzig, Breslau, Posen, Prag, Brünn, Budapest, Bratislava, Mailand, Rom, Bologna, Turin, Florenz, Ljubljana, Zagreb, Split, Tallinn, Riga, Vilnius, Bukarest, Cluj, Sofia, Athen, Thessaloniki.
+* **Länder:** Polen (`PL`), Tschechien (`CZ`), Ungarn (`HU`), Slowakei (`SK`), Italien (`IT`), Slowenien (`SI`), Kroatien (`HR`), Estland (`EE`), Lettland (`LV`), Litauen (`LT`), Rumänien (`RO`), Bulgarien (`BG`), Griechenland (`GR`), Belarus (`BY`), Ukraine (`UA`).
+* **Schwerpunkt-Städte / Regionen:** Warschau, Krakau, Danzig, Breslau, Posen, Prag, Brünn, Budapest, Bratislava, Mailand, Rom, Bologna, Turin, Florenz, Ljubljana, Zagreb, Split, Tallinn, Riga, Vilnius, Bukarest, Cluj, Brașov, Sofia, Athen (`-Georgia -UGA`), Thessaloniki, Rhodos, Minsk, Kyiv, Odesa, Lviv. *(UA-Realität: nur live verifizierte aktive Angebote 2026/2027, keine seit Kriegsbeginn pausierten Vorkriegsevents!)*
 
 ## Fokus & Qualitätsschwelle (Europa – bewusst selektiv!)
 1. **Aufnahme-Kriterium (Non-WSDC Pro-Events, nächste 18–24 Monate):**
@@ -18,18 +18,25 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
      * **HU:** `https://www.freeswing.hu/`, `https://wcshirek.hu/tag/tabor/`
      * **IT:** `https://dancevibestudio.it/west-coast-swing-bootcamp/`, `https://www.westcoastswingmilan.com/`, `https://swingfever.it/festival-swing/`
      * **SI:** `https://wcs.kinesisrei.si/` (u. a. *Winter Westie Weekend*, `https://winterwestieweekend.dance/`)
+     * **SK:** `https://wcs.sk/`, `https://hapsy.co/sk/o/west-coast-swing-slovakia-100092672945367`, `https://danceevents.sk/wcs`
+     * **RO:** `https://napocaswingfestival.ro/` (Watch 10th Edition `17.–20.06.2027` — auf `pro = ja` hochstufen, sobald 2027-Lineup bestätigt!), `https://www.fitdance.ro/` (Brașov — richtete Nov. 2026 Workshop mit All-Star/Advanced aus). *(Hinweis: `westiejoy.com` Bukarest ist WSDC Trial Event → `update_wsdc_pro.txt`!)*
+     * **BG:** `https://wcs-sofia.com/feed/` & WCS-Sofia-Google-Calendar-ICS (Watch: `Save the date 02.–04.04.2027` prüfen!). *(`wcs-gps.com` ist WSDC → `update_wsdc_pro.txt`.)*
+     * **GR:** `https://jiveaddiction.com/event-type/dance-holiday/` (Watch auf 2027er *Dance Holiday Crete* nach 2026er All-Star-Ausgabe), `https://frankfurt-tanzt.de/events/` & `https://www.xn--taktgefhl-hg-jlb.de/event-details/west-coast-swing-tanzreise-nach-rhodos` (*Rhodos 2027* derzeit Non-Pro: 1× ADV + 0 pts). Bei Athen immer **`-Georgia -UGA`**!
+     * **BY:** `https://t.me/s/justimpro` (Watch für *Just IMPRO 4.0* Herbst 2027 in Minsk; 3.0 lief Nov. 2026 mit WSDC All-Stars Aleksey Vorotnikov & Ekaterina Goryanaya!).
+     * **UA:** `https://t.me/s/openairskyiv` (Watch — seit Kriegsbeginn pausierte WSDC-Events *KIWI Fest*/*Ukrainian Open* niemals als aktiv anlegen!).
    * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
    * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** (rotierend, damit nicht immer dieselben 2–3 Länder abgefragt werden!) gezielte Suchen mit **landesüblichen Begriffen** durch:
      * **PL:** `"West Coast Swing" (warsztaty OR obóz OR intensyw OR weekend OR festiwal) 2027 (Warszawa OR Kraków OR Gdańsk OR Wrocław OR Poznań)`
      * **CZ / SK:** `"West Coast Swing" (víkendovka OR workshop OR intenziv OR kemp OR festival) 2027 (Praha OR Brno OR Bratislava)`
      * **HU:** `"West Coast Swing" (tábor OR hétvége OR workshop OR intenzív) 2027 Budapest`
      * **IT:** `"West Coast Swing" (stage OR intensivo OR raduno OR settimana OR festival) 2027 (Milano OR Roma OR Bologna OR Torino OR Firenze)`
-     * **SI / HR / RO / BG / GR / Baltikum:** Kombination aus englischen und lokalen Begriffen (z. B. `delavnica`, `radionica`, `tabără`, `stovyklą`, `laager`, `seminārs`) mit den Hauptstädten (Ljubljana, Zagreb, Split, Bukarest, Sofia, Athen, Tallinn, Riga, Vilnius).
+     * **BY / UA:** `("West Coast Swing" OR "Вест Кост Свинг" OR "Вест Кост Свінг") (фестиваль OR интенсив OR інтенсив OR weekend OR workshop) 2027 (Минск OR Київ OR Львів OR Одеса)`
+     * **SI / HR / RO / BG / GR / Baltikum:** Kombination aus englischen und lokalen Begriffen (z. B. `delavnica`, `radionica`, `tabără`, `stovyklą`, `laager`, `seminārs`, `интензив`, `σεμινάριο -Georgia -UGA`) mit den Hauptstädten (Ljubljana, Zagreb, Split, Bukarest, Sofia, Athen, Tallinn, Riga, Vilnius).
      * Verifiziere jede Fundstelle live vom Server (mindestens 1× `All-Star`/`Champion` oder 2× `Advanced+`).
 3. **Eintrags-Qualität & Pflichtfelder:**
    * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern.
    * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.
-   * `land` (`S`): passender ISO-2-Code · `regionLabel` (`H`): reiner Ortsname ohne km-Angabe und ohne `(XX)`-Länderkürzel (Land steht in `land` / `countryCode`, Entfernungen kommen aus `lat`/`lng`).
+   * `land` (`S`): passender ISO-2-Code (`PL`, `CZ`, `HU`, `SK`, `IT`, `SI`, `HR`, `EE`, `LV`, `LT`, `RO`, `BG`, `GR`, `BY`, `UA`) · `regionLabel` (`H`): reiner Ortsname ohne km-Angabe und ohne `(XX)`-Länderkürzel (Land steht in `land` / `countryCode`, Entfernungen kommen aus `lat`/`lng`).
    * `id` (`N`): eindeutig & stabil, z. B. `<land>-pro-<stadt>-<kurzname>-<mmmjj>`.
    * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps).
    * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).

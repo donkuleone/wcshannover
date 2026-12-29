@@ -24,10 +24,10 @@ Bewusst als **eine** gemeinsame Automation (getrennt von `courses_pl`, das strik
   * ROZTANC (Brünn): `https://www.roztanc.cz/rezervace` (BODY ROCKERS, Zvonařka 541/8).
   * Westies of Brno / Studio Stolárna: `https://westcoastswing.webnode.page/kurzy/` & `https://www.studiostolarna.cz/bezici-kurzy`.
 * **Slowakei (`SK`):**
-  * West Coast Swing Slovakia (Bratislava, Apollo Club, Súkennícka 1388/4): `https://studiomaps.app/studio/west-coast-swing-slovakia` *(auf direkte Studio-Website/FB-Updates achten)*.
+  * West Coast Swing Slovakia (Bratislava, Apollo Klub, Súkennícka 4): `https://wcs.sk/` (primär! Google-Forms je Kurslauf prüfen), FB-Spiegel `https://hapsy.co/sk/o/west-coast-swing-slovakia-100092672945367`, `https://studiomaps.app/studio/west-coast-swing-slovakia` (Achtung: teils generische Zeiten/falsche Level-Zuordnung!), `https://danceapp.net/no-no/map/loc/cb235a3a-482f-11f1-ae82-def8c4e5b77f/`.
 * **Baltikum (`EE`, `LV`, `LT`):**
-  * Estland (`EE`) – Casa de Baile (Tallinn, Pärnu mnt 19): `https://tantsukeskus.ee/en/west-coast-swing-beginners-course/`.
-  * Litauen (`LT`) – West Coast Swing Vilnius (Outlet Park, Verkių g. 31C): `https://www.westcoastswing.lt/wcs-events` & `https://www.westcoastswing.lt/`.
+  * Estland (`EE`) – Casa de Baile (Tallinn, Pärnu mnt 19): `https://tantsukeskus.ee/registreerumine/west-coast-swing`, `/en/west-coast-swing-beginners-course/`, `/en/prices/` sowie Einzel-Kurs-URLs (`v/908` Beginners, `v/861` WCS II, `v/883` WCS III — E-Shop-Preise sind maßgeblich!).
+  * Litauen (`LT`) – West Coast Swing Vilnius & Šokių Mokykla (PC Outlet Park, Verkių g. 31C / Lakūnų g. 24): `https://www.sokiumokykla.eu/tvarkarastis/` & `/poriniai-west-coast-swing/` (HTTP 200!), `https://www.westcoastswing.lt/wcs-events` (JS-Challenge bei `curl`), `https://wcsfinder.com/dancing-in/vilnius`.
   * Lettland (`LV`) – WE Dance Deju Studija (Riga, Daugavpils iela 62): `https://www.affinityswing.com/classes/we-dance-studija` *(aktueller Wochenstundenplan bisher nicht frei abrufbar; bei künftigem Live-Check prüfen, Zeiten niemals raten!)*.
 
 ## Pflichtfelder bei jeder Kurs-Zeile

@@ -33,7 +33,7 @@ export const PRO_MONITORED_COUNTRIES: ReadonlySet<string> = new Set([
   'AT', 'CH', 'NL', 'BE', 'LU',
   'FR', 'GB', 'IE', 'ES', 'PT',
   'SE', 'NO', 'FI', 'DK', 'IS',
-  'PL', 'CZ', 'HU', 'SK', 'IT', 'SI', 'HR', 'EE', 'LV', 'LT', 'RO', 'BG', 'GR',
+  'PL', 'CZ', 'HU', 'SK', 'IT', 'SI', 'HR', 'EE', 'LV', 'LT', 'RO', 'BG', 'GR', 'BY', 'UA',
   // Global Rotation (prompts/update_pro_global_rotation.txt)
   'AU', 'NZ',
   'JP', 'KR', 'SG', 'TW', 'MY', 'TH', 'HK', 'ID', 'VN', 'PH',

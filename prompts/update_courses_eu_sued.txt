@@ -39,13 +39,14 @@ Bewusst als **eine** gemeinsame Automation für ganz Südeuropa & Südosteuropa.
   * Split: West Coast Swing Split `https://wcs-split.com/raspored.html` (Ulica Ante Starčevića 24c — *Početnički tečaj*, *Rekreativna grupa*, *Sportska grupa*; Anmeldung Einsteiger `https://forms.gle/Z2kDD8phzEGGsS7R7`; Achtung: `pocetnicki_tecaj.html` war Feb 2026, Datum/Jahr immer streng live prüfen).
   * Zagreb & Osijek (Watch): Bandoleros `https://bandoleros.hr/plesovi/west-coast-swing` & `https://bandoleros.hr/tecajevi` (2026/27-Wochenplan aktuell nur Salsa/Kizomba/Bachata; erst erfassen, wenn ein realer WCS-Wochentermin erscheint), *West Coast Swing Zagreb* auf `danceapp.net` (Savska 120, derzeit ohne Termine), ŠPU Feniks Osijek (`https://corazon.dance/en/organizations/spu-feniks-osijek-1635162622`, nur falls wieder ein echter WCS-Kurs startet).
 * **Rumänien (`RO`):**
-  * Bukarest: Bucharest Westies `https://westies.ro/` (Club Rio, Strada Bărăției 31).
-  * Cluj-Napoca: Napoca Westies / Caliente Dance Studio `https://calientedancestudio.ro/cursuri-de-dans-cluj/`.
+  * Bukarest: Bucharest Westies (`https://westies.ro/`, Club Rio, Strada Bărăției 31).
+  * Cluj-Napoca: Napoca Westies / Caliente Dance Studio (`https://calientedancestudio.ro/cursuri-de-dans-cluj/`, Str. Dacia 2) & Crystal Dance Studio (`https://www.crystaldance.ro/`, Str. Plopilor 65-66; `https://www.onevent.ro/evenimente/swing-dance-incepatori/`).
+  * Brașov (Watch): FitDance Brașov (`https://www.fitdance.ro/`, Str. Zizinului 119).
 * **Bulgarien (`BG`):**
-  * Sofia: Latin Force Dance Studio `https://latinforce.bg/en/styles/` (Tsarigradsko shose 101 & Osogovo 2) sowie SIMDA / WCS Bulgaria `https://simda.bg/%D1%81%D1%83%D0%B8%D0%BD%D0%B3/`.
+  * Sofia: WCS Sofia (`https://wcs-sofia.com/jan-2027/`, `/feed/`, Google-Calendar-ICS `https://calendar.google.com/calendar/ical/a5725baf601101347323b60bf3c49021e3b9f0a59bfb8987cc47509e2a4e3d58%40group.calendar.google.com/public/basic.ics`), Latin Force Dance Studio (`https://latinforce.bg/en/styles/`, Hall 2 Pliska `https://latinforce.bg/location/%d0%b7%d0%b0%d0%bb%d0%b0-2-%d0%bf%d0%bb%d0%b8%d1%81%d0%ba%d0%b0/`, Hall 5 Mall of Sofia `https://latinforce.bg/location/%d0%b3%d1%80%d0%b0%d1%84%d0%b8%d0%ba-%d0%b7%d0%b0%d0%bb%d0%b0-5-%d0%b4%d0%be-%d0%bc%d0%be%d0%bb-%d1%81%d0%be%d1%84%d0%b8%d1%8f/`), Watchlist Mushmula (`https://mushmula.bg/west-coast-swing-moderen-swing`, `/grafik-mushmula-mladost-1`) & SIMDA / WCS Bulgaria (`https://simda.bg/%D1%81%D1%83%D0%B8%D0%BD%D0%B3/`, `/%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D0%BA/` — Stand 12/2026 0 aktive Slots).
 * **Griechenland (`GR`):**
-  * Rhodos: Lotus Dance Studio `https://www.lotusdancestudio.gr/` (Lefkosias 40 — WCS im Angebot, bisher ohne fixen öffentlichen Wochenslot).
-  * Athen (Prüf-Anker bei künftigen Läufen): `Hoppers` / `SwingarooZ` (bisher nur über Aggregatoren gelistet; **niemals Zeiten erfinden**, sondern nur real verifizierte Wochenkurse ergänzen).
+  * Rhodos: Lotus Dance Studio (`https://www.lotusdancestudio.gr/tmimata`, `/epikoinonia`, Lefkosias 40, **851 00** Rhodes — WCS auf Anfrage ohne fixen öffentlichen Wochenslot).
+  * Athen (Watch, strikt `-Georgia -UGA`!): `SwingarooZ` & `Rhythm Hoppers` sind laut `swingingreece.com` reine Lindy-Hop-Teams (kein WCS!); **niemals Zeiten erfinden**.
 
 ## Pflichtfelder bei jeder Kurs-Zeile
 * `kategorie = "kurs"`, `countryCode = "IT"|"ES"|"PT"|"SI"|"HR"|"RO"|"BG"|"GR"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.

@@ -41,6 +41,105 @@
       "outcome": "seeded",
       "addedEvents": 3,
       "note": "5 Intensiv-Seed-Läufe für Kroatien: 3 laufende Wochenkurse bei West Coast Swing Split (Početnički tečaj, Rekreativna grupa, Sportska grupa @ Ulica Ante Starčevića 24c) in D1 ergänzt und HR in prompts/update_courses_eu_sued.txt (Slot 3 SI-HR) integriert. 0 kommende 2027-Socials/Workshops/Festivals/Pro-Events live verifiziert (Zagreb: Bandoleros 2026/27 ohne WCS-Slot, Buena Vista/ples.hr ohne 2027-WCS-Termin, DanceApp WCS Zagreb leer; Osijek: ŠPU Feniks 2026-Kurs beendet; Rijeka/Zadar/Pula/Dubrovnik ohne aktive WCS-Szene; WSDC/YourDanceBuddy/TheDanceAtlas/ABCDancer/wcs.si-ICS: 0 HR-Treffer)."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "DK",
+      "countryName": "Dänemark",
+      "actionIds": ["DK-SEED", "DK-ORGS", "DK-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 8,
+      "note": "5-Wellen-Intensiv-Seeding: +2 Pro-Events (Wayne & Aggi Powell Aarhus, Dansecamp på Ærø mit John Lindo), +2 Aalborg-Kurse (Nordkraft), +2 Esbjerg-Workshops, +1 Bootcamp CPH, +1 Free Intro Aarhus; 8 Bestands-Updates (members-only Prüfung)."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "BG",
+      "countryName": "Bulgarien",
+      "actionIds": ["BG-SEED", "BG-ORGS", "BG-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 5,
+      "note": "5-Wellen-Intensiv-Seeding via WCS-Sofia-ICS: +1 Neujahrs-Social, +4 Kurse (L1, L2+, L3, L5); 5 Updates (2× noinfo wg. veralteter Jan-2026/2018-Daten); Watch Apr-2027 Save the Date & Mushmula."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "RO",
+      "countryName": "Rumänien",
+      "actionIds": ["RO-SEED", "RO-ORGS", "RO-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 2,
+      "note": "5-Wellen-Intensiv-Seeding: +1 Non-WSDC-Festival (Napoca Swing Festival 2027 Cluj), +1 Kurs Cluj (Crystal Studio); 4 Updates; Watch WestieJoy Bucharest (WSDC Trial -> update_wsdc_pro.txt) & FitDance Brașov."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "BY",
+      "countryName": "Belarus",
+      "actionIds": ["BY-SEED", "BY-ORGS", "BY-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 4,
+      "note": "5-Wellen-Intensiv-Seeding: +1 Workshop (Margarita Perepelkina 09.01.2027), +3 A-Class-Kurse (tancuem.by); 3 Updates (Adresskorrektur + 2× wcsminsk noinfo); Just IMPRO 4.0 Herbst 2027 im Pro-Watch (neu in pro_eu_ost_sued)."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "EE",
+      "countryName": "Estland",
+      "actionIds": ["EE-SEED", "EE-ORGS", "EE-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 2,
+      "note": "5-Wellen-Intensiv-Seeding: +2 Casa-de-Baile-Kurse (WCS II & III Fr); 3 Updates (Live-E-Shop-Preise & aktuelle Tram/Bus-Linien). Tartu/Pärnu/Narva bestätigt ohne reguläres WCS."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "IS",
+      "countryName": "Island",
+      "actionIds": ["IS-SEED", "IS-ORGS", "IS-CLUSTER"],
+      "outcome": "cluster_updated",
+      "addedEvents": 0,
+      "note": "5-Wellen-Intensiv-Seeding: 3 Updates inkl. Fix einer 404-Quelle bei WCS 2 (Háskóladansinn /registration/). Zouk Life Iceland & Sekundärstädte ohne neue 2027-Termine."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "IE",
+      "countryName": "Irland",
+      "actionIds": ["IE-SEED", "IE-ORGS", "IE-CLUSTER"],
+      "outcome": "cluster_updated",
+      "addedEvents": 0,
+      "note": "5-Wellen-Intensiv-Seeding (84 URLs): 2 Updates (Dance Theatre of Ireland -> noinfo wg. Sept.-2018-Formular; Trinity Swing 2027 Buchungslink, Hotel-Ref 273489 & Zac Skinner korrigiert). WCS Dublin/DROP Studio im Watch."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "LT",
+      "countryName": "Litauen",
+      "actionIds": ["LT-SEED", "LT-ORGS", "LT-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 1,
+      "note": "5-Wellen-Intensiv-Seeding: +1 Kurs Vilnius (Šokių Mokykla Fr Basics & Choreography); 2 Updates (sokiumokykla.eu, Preise, Trainer, ÖPNV). Klaipėda/Kaunas im Watch."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "SK",
+      "countryName": "Slowakei",
+      "actionIds": ["SK-SEED", "SK-ORGS", "SK-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 5,
+      "note": "5-Wellen-Intensiv-Seeding via wcs.sk: +3 Kurse (SWANGO2, L2-2, Concepts), +2 sonstiges (Mo-Tančiareň, Mi-Practice); 2 Updates (falsche Mo/Mi-Level-Zuordnung aus studiomaps korrigiert). Außerhalb Bratislavas 0 WCS."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "GR",
+      "countryName": "Griechenland",
+      "actionIds": ["GR-SEED", "GR-ORGS", "GR-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 1,
+      "note": "5-Wellen-Intensiv-Seeding (-Georgia -UGA): +1 Non-WSDC-Festival (WCS Tanz- & Kulturreise Rhodos 2027); 1 Update (Lotus Dance PLZ 851 00, Auf Anfrage). Athen/Thessaloniki/Kreta ohne aktive 2027-Termine."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "UA",
+      "countryName": "Ukraine",
+      "actionIds": ["UA-SEED", "UA-ORGS", "UA-CLUSTER"],
+      "outcome": "seeded",
+      "addedEvents": 1,
+      "note": "5-Wellen-Intensiv-Seeding: +1 Kurs Kyiv (Ravado Studio via t.me/openairskyiv/3967, Casino-Spam-Domain ravadostudio.com.ua gemieden); 1 Update (Odesa auf schnupperkurs/Auf Anfrage korrigiert). UA neu in pro_eu_ost_sued."
     }
   ]
 }

@@ -12,7 +12,7 @@ Bewusst als **eine** gemeinsame Automation für alle 5 Länder. Berechne zu Begi
 
 ## Abgrenzung (wichtig!)
 * **Offene WCS-Socials/Partys (`kategorie = party`), substanzielle Non-Pro-Workshops (`kategorie = workshop`, ≥ 2–3 h, Bootcamps, *Beginners Days*) sowie Non-WSDC-Festivals & mehrtägige Community-Weekender (`kategorie = festival`, `wsdc = false`, `pro = false`, `datum` + `endDatum`) in `UA`, `BY`, `MD`, `TR` und `IL`.**
-* Keine wöchentlichen reinen Kursserien (`update_courses_east_levant.txt`), keine offiziellen WSDC-Festivals (`wsdc = true`, `update_wsdc_global.txt`) und keine reinen Pro-Weekender (`pro = true`, `update_pro_latam_other.txt`). **Niemals `bailaspot.com` als Quelle oder Website verwenden!**
+* Keine wöchentlichen reinen Kursserien (`update_courses_east_levant.txt`), keine offiziellen WSDC-Festivals (`wsdc = true`, `update_wsdc_global.txt` bzw. `update_wsdc_pro.txt` für Europa) und keine reinen Pro-Weekender (`pro = true`, `update_pro_eu_ost_sued.txt` für `UA, BY`, `update_pro_latam_other.txt` für `IL, TR`). **Niemals `bailaspot.com` oder gekaperte Domains (z. B. `ravadostudio.com.ua`) als Quelle oder Website verwenden!**
 * **Sprachregel (`v5.0.0`):** Alle neuen Einträge in `UA`, `BY`, `MD`, `TR` und `IL` auf **Englisch (`source_lang = "en"`)** erfassen.
 
 ## Verifizierte Ankerquellen & landessprachliche Pflicht-Suchen (max. ~15–20 URLs / Lauf)
@@ -24,9 +24,9 @@ Bewusst als **eine** gemeinsame Automation für alle 5 Länder. Berechne zu Begi
   * Antalya / Kemer: Jive Paradise Antalya (`https://www.danceholiday.co.uk/jive-active-antalya`, Sep 2027, 5* All Inclusive inkl. WCS-Track), `https://thedanceatlas.com/countries/turkey`.
   * Istanbul / Ankara / İzmir Watch: `"West Coast Swing" (İstanbul OR Ankara OR İzmir) (parti OR social OR workshop OR festival)`.
 * **Belarus (`BY`) — EN + Russisch (`Вест Кост Свинг`):**
-  * Minsk: WCS Minsk (`http://wcsminsk.tilda.ws/`, So 19:00 Seminar + 20:00–22:00 Open Practice/Social @ ул. Куйбышева 22, 2. OG), A-Class Dance Studio (`https://aclass.by/`, saisonale WCS/Hustle-Partys & Festivals).
+  * Minsk: `https://t.me/s/justimpro` (Workshops & *Just IMPRO 4.0* Herbst 2027), A-Class Dance Studio (`https://tancuem.by/novosti-kluba/vecherinki/`, `aclass.by` leitet dorthin um — saisonale WCS/Hustle-Partys). *(Hinweis: `wcsminsk.tilda.ws` seit ~2017 veraltet → `noinfo`.)*
 * **Ukraine (`UA`) — EN + Ukrainisch (`Вест Кост Свінг`):**
-  * Kyiv / Odesa / Lviv: `https://odswings.wixsite.com/dance/swing`, `https://caribbean.com.ua/`, Suche `"West Coast Swing" OR "Вест Кост Свінг" (Київ OR Львів OR Одеса OR Дніпро) 2027`.
+  * Kyiv / Odesa / Lviv: `https://t.me/s/openairskyiv` (Kyiv-Tanzdigest — verfolgt u. a. *Ravado Studio* WCS-Partys; Achtung: „Bliss Point“ ist Kizomba, kein WCS, und `ravadostudio.com.ua` ist Casino-Spam!), `https://odswings.wixsite.com/dance/swing`, `https://caribbean.com.ua/ua/` (Watch), Suche `"West Coast Swing" OR "Вест Кост Свінг" (Київ OR Львів OR Одеса OR Дніпро) 2027`.
 * **Moldawien (`MD`) — EN + Rumänisch + Russisch:**
   * Chișinău Watch: `"West Coast Swing" (Chișinău OR Chisinau OR Moldova OR Кишинев)`.
 

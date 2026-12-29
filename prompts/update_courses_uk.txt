@@ -42,7 +42,7 @@ Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
   * West Coast Swing NI (Belfast): `https://www.wcsni.com/wednesday-belfast`, `/free-january-classes`, `/weekly-classes`.
   * Edinburgh: `https://www.affinityswing.com/classes/west-coast-swing-edinburgh`.
 * **Irland (`IE`):**
-  * Dublin / Dún Laoghaire: Dance Theatre of Ireland `https://www.dancetheatreireland.com/pages/WestCoastSwingDance.htm`.
+  * Dublin / Dún Laoghaire (Watch): Dance Theatre of Ireland `https://www.dancetheatreireland.com/pages/classchedule.htm` *(alte `WestCoastSwingDance.htm` verweist auf Sept.-2018-Anmeldeformular → `noinfo`)*, `https://www.dropstudios.ie/timetable`, `https://www.mindthestep.ie/public-classes`, `https://wcsfinder.com/directory?region=ireland`.
 
 ## Pflichtfelder bei jeder Kurs-Zeile
 * `kategorie = "kurs"`, `countryCode = "GB"|"IE"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.

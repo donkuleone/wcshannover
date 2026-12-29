@@ -1,0 +1,90 @@
+{
+  "slug": "sugarpush-youtube-trailer",
+  "version": "v9",
+  "created_at": "2026-12-29",
+  "voice_id": "voice_r18fhqhrm44a",
+  "tts_model": "models/gemini-3.8-flash-tts",
+  "broadcast_target": {
+    "lufs": -16.0,
+    "tp": -1.5,
+    "lra": 7.0
+  },
+  "encoding": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "h264",
+    "profile": "High@3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "audio": "aac 128k 48kHz stereo"
+  },
+  "brand_logo": "public/brands/sugarpush/logo-512.png",
+  "drive_folder_id": "1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi",
+  "drive_folder_name": "videos",
+  "drive_tts_backup_zip_id": "1er1w1BEv0ry-bZB2Z4GvxuRQxcdkK_tA",
+  "previous_version": "manifest-v8.json",
+  "v9_improvements": [
+    "Fixed shifted teal highlight pill around ~0:48 in 04_timeline_tutorial: switched .sp-demo-halo from position: fixed to position: absolute (document-anchored coords), added clear_halos() on every smooth_scroll(), tightened Beat 3 halo hold_ms, and re-measured the Details button bounding box after click",
+    "Swapped Pro profile walkthrough 05b_pros (EN & DE) from Thibault Ramirez to Fernanda Dubiel (sugarpush.dance/pros/fernanda-dubiel/ & /de/pros/fernanda-dubiel/) after correcting her homeBase/bios to Rome, Italy (f7a0d18): shows Champion header, 14 upcoming events across 7 countries, teaching focus, 2-click YouTube highlights, sticky Travel Route, and Upcoming events (14)",
+    "Reused verified v8 TTS audio (0 EUR TTS cost), v8 cards, v8 thumbnails, and fresh v8 home/world-map screencasts; exported both YouTube (v9-en/de.mp4) and Option-B website (v9-en/de-web.mp4) editions"
+  ],
+  "chapters": {
+    "en": [
+      { "time": "0:00", "sec": 0.0, "id": "01_intro" },
+      { "time": "0:08", "sec": 8.06, "id": "02_home_walkthrough" },
+      { "time": "0:24", "sec": 24.27, "id": "03_world_map" },
+      { "time": "0:36", "sec": 36.75, "id": "04_timeline_tutorial" },
+      { "time": "0:53", "sec": 53.07, "id": "05_calendar_and_pros" },
+      { "time": "1:06", "sec": 66.55, "id": "06_holistic_payoff" },
+      { "time": "1:21", "sec": 81.77, "id": "07_outro" },
+      { "time": "1:35", "sec": 95.64, "id": "08_community_endscreen" }
+    ],
+    "de": [
+      { "time": "0:00", "sec": 0.0, "id": "01_intro" },
+      { "time": "0:09", "sec": 9.4, "id": "02_home_walkthrough" },
+      { "time": "0:26", "sec": 26.7, "id": "03_world_map" },
+      { "time": "0:38", "sec": 38.69, "id": "04_timeline_tutorial" },
+      { "time": "0:53", "sec": 53.69, "id": "05_calendar_and_pros" },
+      { "time": "1:08", "sec": 68.4, "id": "06_holistic_payoff" },
+      { "time": "1:25", "sec": 85.28, "id": "07_outro" },
+      { "time": "1:40", "sec": 100.06, "id": "08_community_endscreen" }
+    ]
+  },
+  "drive_outputs": {
+    "en": {
+      "mp4": "101zsVNXZ8WeW07lZIjP7GKhxOS_SeGox",
+      "web_mp4": "1DVQk0vyuMFpZjtYHO049UyuRFG-WbRS5",
+      "thumbnail_png": "1fVibcdZdbCNq3Ln2mLmvjVoQyfjR9dzo",
+      "poster": "1DNqRwrAJ4_GXlfIzHfEiLfGHsROjyjF0",
+      "vtt_en": "1snb0B3pEFftMblX0HkDxG-0ornyjbLf7",
+      "vtt_de": "1lKkyb_-Pj1PeBlOeB2JvIuuR-voycYHL",
+      "vtt_pl": "10WfwAEuGFUW0OKtwRnHqVPKq4yzR1Hkt",
+      "vtt_fr": "18xna2IjhtL-rOSYd9-vaBYPK3YQDJPc8",
+      "duration_sec": 101.14,
+      "size_mb": 9.24,
+      "lufs": -16.3,
+      "web_duration_sec": 96.63,
+      "web_size_mb": 8.95,
+      "web_lufs": -16.2,
+      "thumbnail_kb": 302.4
+    },
+    "de": {
+      "mp4": "12x_fZvKqHv09e5mnjZKOc_lYN9UT1JMM",
+      "web_mp4": "1S1ESnEYRUKNXUi9MsetuLqpnUjk-D4hP",
+      "thumbnail_png": "1IdG5OGH4J1ehyRlDJ2elwLGFEBufZVTQ",
+      "poster": "1hh5_fUSs3yxPNqbsmgt05hWTS5SBr9_p",
+      "vtt_de": "1IzY89AnVpAvKHmDO3vI06yCiaWwM7KJf",
+      "vtt_en": "1KjHK6taV8g_A92e4BIt2s0oxGUcsorKR",
+      "vtt_pl": "1Hntp_lSqK3yGmP0KvX3wUWxwhX6Qx0zl",
+      "vtt_fr": "1Zl_Y0C9wy483VsEpzPGbGpFbIUvf-1RO",
+      "duration_sec": 105.56,
+      "size_mb": 9.39,
+      "lufs": -16.4,
+      "web_duration_sec": 101.06,
+      "web_size_mb": 9.12,
+      "web_lufs": -16.3,
+      "thumbnail_kb": 331.3
+    }
+  }
+}

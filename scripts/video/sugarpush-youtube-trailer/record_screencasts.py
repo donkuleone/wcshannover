@@ -96,11 +96,11 @@ CURSOR_JS = r"""
       100% { opacity: 0;    transform: translate(-50%, -50%) scale(2.35); }
     }
     .sp-demo-halo {
-      position: fixed; border-radius: 12px;
+      position: absolute; border-radius: 12px;
       border: 2.5px solid #2dd4bf;
       box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.22);
       z-index: 2147483644; pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
     }
   `;
   document.head.appendChild(style);
@@ -152,21 +152,28 @@ def ripple_at(page, x, y):
     }}""")
 
 
+def clear_halos(page):
+    page.evaluate("() => { document.querySelectorAll('.sp-demo-halo').forEach(el => el.remove()); }")
+
+
 def halo_box(page, box, hold_ms=950):
     if not box:
         return
-    x, y, w, h = box["x"] - 4, box["y"] - 4, box["width"] + 8, box["height"] + 8
+    vx, vy, w, h = box["x"] - 4, box["y"] - 4, box["width"] + 8, box["height"] + 8
     page.evaluate(f"""() => {{
-      const h = document.createElement('div');
-      h.className = 'sp-demo-halo';
-      h.style.left = '{x:.1f}px'; h.style.top = '{y:.1f}px';
-      h.style.width = '{w:.1f}px'; h.style.height = '{h:.1f}px';
-      document.body.appendChild(h);
-      setTimeout(() => {{ h.style.opacity = '0'; setTimeout(() => h.remove(), 260); }}, {hold_ms});
+      document.querySelectorAll('.sp-demo-halo').forEach(el => el.remove());
+      const el = document.createElement('div');
+      el.className = 'sp-demo-halo';
+      el.style.left = '{vx:.1f}' * 1 + window.scrollX + 'px';
+      el.style.top = '{vy:.1f}' * 1 + window.scrollY + 'px';
+      el.style.width = '{w:.1f}px'; el.style.height = '{h:.1f}px';
+      document.body.appendChild(el);
+      setTimeout(() => {{ el.style.opacity = '0'; setTimeout(() => el.remove(), 240); }}, {hold_ms});
     }}""")
 
 
 def smooth_scroll(page, target_y, ms=1100):
+    clear_halos(page)
     page.evaluate(f"""() => new Promise(resolve => {{
       const start = window.scrollY;
       const delta = {target_y} - start;
@@ -420,7 +427,7 @@ def record_timeline(browser):
     pb = find_visible_badge_box(page, "CHF", max_w=280, max_h=44)
     if pb:
         move_cursor(page, pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] / 2, ms=550)
-        halo_box(page, pb, hold_ms=1300)
+        halo_box(page, pb, hold_ms=1100)
 
     # Beat 3: "overlapping weekends highlight gently" (~7.6s EN / ~6.6s DE)
     # Highlight the grouped '2 parallel' conflict box AND scroll gently so SOLO (3 Jan CHF 5) sits right next to
@@ -429,7 +436,7 @@ def record_timeline(browser):
     cb = find_visible_badge_box(page, "parallel", max_w=420, max_h=44)
     if cb:
         move_cursor(page, cb["x"] + min(140, cb["width"] / 2), cb["y"] + cb["height"] / 2, ms=500)
-        halo_box(page, cb, hold_ms=1100)
+        halo_box(page, cb, hold_ms=850)
     wait_until(t0, 8.7 if LANG == "en" else 7.6)
     cur_y = page.evaluate("window.scrollY")
     smooth_scroll(page, cur_y + 290, ms=1400)
@@ -442,7 +449,10 @@ def record_timeline(browser):
         move_cursor(page, db["x"] + db["width"] / 2, db["y"] + db["height"] / 2, ms=600)
         ripple_at(page, db["x"] + db["width"] / 2, db["y"] + db["height"] / 2)
         det_btn.click()
-        halo_box(page, db, hold_ms=900)
+        page.wait_for_timeout(120)
+        db_after = det_btn.bounding_box() if det_btn.count() else None
+        if db_after:
+            halo_box(page, db_after, hold_ms=700)
 
     # Beat 5: Smoothly glide down along the newly expanded cards (still showing solo + parallel contrast!)
     wait_until(t0, 12.5 if LANG == "en" else 11.2)
@@ -496,7 +506,7 @@ def record_calendar_and_pros(browser):
     # Part B: Pro Profile — starts strictly at the VERY TOP (y=0) showing header/avatar/badge,
     # scrolls smoothly past Teaching Focus + 2-click YouTube dance highlights + sticky TRAVEL ROUTE,
     # and lands clearly on Upcoming Events!
-    url_pro = "https://sugarpush.dance/pros/thibault-ramirez/" if LANG == "en" else "https://sugarpush.dance/de/pros/thibault-ramirez/"
+    url_pro = "https://sugarpush.dance/pros/fernanda-dubiel/" if LANG == "en" else "https://sugarpush.dance/de/pros/fernanda-dubiel/"
     ctx_b, page_b, t0_b, trim_b = open_recorded_page(browser, url_pro, pre_scroll_fn=None, wait_after_ms=1600)
 
     # Measure exact y-offset of the Upcoming Events heading so we always land squarely on it

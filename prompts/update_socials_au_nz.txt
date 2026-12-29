@@ -18,9 +18,11 @@ Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot).
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **NSW & ACT (`AU-NSW-ACT`):**
   * Sydney: `https://www.modernswingdance.com.au/classes` (3. Sa), `https://www.newcastlewcs.com.au/whatson` (WCSA 2. So @ Ashfield RSL, Shane & Kerry 1. Sa @ Five Dock).
-  * Newcastle: `https://www.dancevibe.com.au/west-coast-swing-classes-and-mixed-style-dance-party`.
+  * Newcastle: `https://www.dancevibe.com.au/west-coast-swing-classes-and-mixed-style-dance-party` *(Achtung: Mixed-Party-Seiten z. T. Stand 2023 — vor Seeding auf aktuelle 2026/2027-Termine prüfen)*.
+  * Canberra (`ACT`): `https://www.audacitydance.com.au/classes.htm` (Di während Schulterm, Social & Practice 20:00–20:30).
 * **VIC & TAS (`AU-VIC-TAS`):**
-  * Melbourne: `https://www.westcoastswingmelbourne.au/calendar`, `https://events.humanitix.com/host/west-coast-swing-melbourne`, `https://www.wcsmix.melbourne/` (inkl. `toniq.dance` Mi Wantirna).
+  * Melbourne: `https://www.westcoastswingmelbourne.au/calendar`, `https://events.humanitix.com/host/west-coast-swing-melbourne`, `https://www.wcsmix.melbourne/` (inkl. `toniq.dance` Mi Wantirna), `https://www.evedance.com.au/` (1. & 3. Sa Bundoora, Class + Social 16:15–17:00), `https://socialswingmelbourne.as.me` (Do *The Vic*, Yarraville, Social 20:30–21:30), `https://www.foreverdance.com.au/` (WCS „coming soon“ beobachten).
+  * Hobart (`TAS`): `https://allevents.in/north-hobart/` (Swing Dance Collective *Free Night / Come & Try*).
 * **QLD (`AU-QLD`):**
   * Brisbane: `https://precisionswing.com.au/events/search/?q=tag:social` (Mi & Fr 20:30–22:00), `https://latentrhythm.com/`.
   * Gold Coast: `https://www.lestepgoldcoast.com.au/west-coast-swing` (Mi 20:30–22:00).

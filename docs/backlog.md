@@ -727,18 +727,22 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Manuelles To-do (Rolf):** Diese **2** wöchentlich rotierenden Pilot-Automations (`isoWeek % 5`) in der UI anlegen:
     * `WCS Hannover – Kurs-Radar Australien & Neuseeland (wöchentlich)` → `prompts/update_courses_au_nz.txt` (`source = courses_au_nz`)
     * `WCS Hannover – Social-Radar Australien & Neuseeland (wöchentlich)` → `prompts/update_socials_au_nz.txt` (`source = socials_au_nz`)
-* **USA-Start (`US`): Partys & Socials *(Initial-Seed 4 Regionen + Lücken-Pass am 29.12.2026 abgeschlossen — 4 Automations offen)*:**
-  * Initial-Seed in Cloudflare D1: **67 verifizierte US-WCS-Socials** (`source_lang = en`) verteilt auf 4 regionale Cluster:
-    * **US-West (21 Socials):** Runs `60d72f60-…` & `22f679ac-…` (`source = socials_us_west`) — San Francisco, San Mateo, San Jose, Sacramento, Los Angeles/Santa Monica, Irvine (OC), San Diego, Seattle, Portland (OR), Denver/Aurora, Salt Lake City, Phoenix, Las Vegas, Albuquerque.
-    * **US-South (17 Socials):** Runs `26db0316-…` & `2584db47-…` (`source = socials_us_south`) — Austin, San Antonio, Dallas, Houston, Orlando, Tampa, Fort Lauderdale/Pompano Beach, Jacksonville, Atlanta, Charlotte, Raleigh/Durham, Nashville, Richmond (VA).
-    * **US-Northeast (13 Socials):** Runs `4c52679a-…` & `ad79bd4a-…` (`source = socials_us_northeast`) — New York City, Greater Boston (Somerville, Lexington, Wakefield), Worcester, Washington D.C. / Silver Spring (MD), Arlington (VA), Baltimore (MD), Philadelphia, Pittsburgh.
-    * **US-Midwest (16 Socials):** Runs `3cb86f7e-…` & `86dd0b95-…` (`source = socials_us_midwest`) — Chicago/Downers Grove, Madison, Milwaukee, Minneapolis/St. Paul, Metro Detroit, Columbus, Cincinnati/Newport, Cleveland/Akron, Indianapolis, St. Louis, Kansas City.
-  * Zusammen mit den **71 bestehenden WSDC-Festivals** ergibt das **138 aktive US-Einträge** in D1. `US` ist synchron in `SOCIAL_MONITORED_COUNTRIES` (`src/lib/coverageScope.ts`) und in `prompts/sheet_rules.md` §5 aufgenommen.
-  * **Manuelles To-do (Rolf):** Diese **4** wöchentlich rotierenden US-Social-Automations in der UI anlegen:
+* **USA-Start (`US`): Partys/Socials & Kurse/Workshops *(Initial-Seed 4 Regionen am 29.12.2026 abgeschlossen — 8 Automations offen; US-Pro-Weekender bereits über `update_pro_na.txt` / `update_pro_global_rotation.txt` abgedeckt)*:**
+  * Initial-Seed in Cloudflare D1 (`source_lang = en`): **67 verifizierte US-WCS-Socials (`party`)** + **61 verifizierte US-Kurse & lokale Workshops/Bootcamps (55 `kurs` + 6 `workshop`)** verteilt auf 4 regionale Cluster:
+    * **US-West:** **21 Socials** (Runs `60d72f60-…`, `22f679ac-…`, `socials_us_west`) + **19 Kurse/Workshops** (Run `64f8319b-…`, `courses_us_west`) — SF Bay (SF, Palo Alto, San Mateo, San Jose, Richmond), Sacramento, LA/Culver City/Pasadena/Santa Monica, Irvine (OC), San Diego/Oceanside, Seattle, Portland (OR), Denver, Salt Lake City, Phoenix, Las Vegas, Albuquerque.
+    * **US-South:** **17 Socials** (Runs `26db0316-…`, `2584db47-…`, `socials_us_south`) + **15 Kurse/Workshops** (Run `5168bc25-…`, `courses_us_south`) — Austin, San Antonio, Dallas/Addison, Houston, Orlando, Tampa/Clearwater/St. Petersburg, Fort Lauderdale/Pompano Beach, Jacksonville, Atlanta, Charlotte, Raleigh/Durham, Nashville, Richmond (VA).
+    * **US-Northeast:** **13 Socials** (Runs `4c52679a-…`, `ad79bd4a-…`, `socials_us_northeast`) + **14 Kurse/Workshops** (Run `646c7145-…`, `courses_us_northeast`) — NYC, Greater Boston (Somerville, Lexington, Wakefield), Worcester, Washington D.C. / Silver Spring (MD), Arlington (VA), Baltimore (MD), Philadelphia, Pittsburgh.
+    * **US-Midwest:** **16 Socials** (Runs `3cb86f7e-…`, `86dd0b95-…`, `socials_us_midwest`) + **13 Kurse** (Run `f2b0cc4f-…`, `courses_us_midwest`) — Chicago/Downers Grove, Madison, Milwaukee, Minneapolis/St. Paul, Metro Detroit, Columbus/Worthington, Cincinnati/Newport, Cleveland/Akron, Indianapolis, St. Louis, Kansas City.
+  * Zusammen mit den **70 WSDC-Festivals** + **1 US-Pro-Event** ergibt das **199 aktive US-Einträge** in D1. `US` ist synchron in `SOCIAL_MONITORED_COUNTRIES` (`src/lib/coverageScope.ts`) und in `prompts/sheet_rules.md` §5 aufgenommen.
+  * **Manuelles To-do (Rolf):** Diese **8** wöchentlich rotierenden US-Automations in der UI anlegen (4 Social-Radare + 4 Kurs-/Workshop-Radare):
     * `WCS Hannover – Social-Radar USA West (wöchentlich)` → `prompts/update_socials_us_west.txt` (`source = socials_us_west`)
     * `WCS Hannover – Social-Radar USA Süd (wöchentlich)` → `prompts/update_socials_us_south.txt` (`source = socials_us_south`)
     * `WCS Hannover – Social-Radar USA Nordost (wöchentlich)` → `prompts/update_socials_us_northeast.txt` (`source = socials_us_northeast`)
     * `WCS Hannover – Social-Radar USA Midwest (wöchentlich)` → `prompts/update_socials_us_midwest.txt` (`source = socials_us_midwest`)
+    * `WCS Hannover – Kurs-Radar USA West (wöchentlich)` → `prompts/update_courses_us_west.txt` (`source = courses_us_west`)
+    * `WCS Hannover – Kurs-Radar USA Süd (wöchentlich)` → `prompts/update_courses_us_south.txt` (`source = courses_us_south`)
+    * `WCS Hannover – Kurs-Radar USA Nordost (wöchentlich)` → `prompts/update_courses_us_northeast.txt` (`source = courses_us_northeast`)
+    * `WCS Hannover – Kurs-Radar USA Midwest (wöchentlich)` → `prompts/update_courses_us_midwest.txt` (`source = courses_us_midwest`)
 * **Aufräumen geteilter persönlicher Merklisten in D1 (`shared_watchlists`) *(aufgenommen am 21.12.2026, bewusst zurückgestellt)*:**
   * Seit Migration `010_shared_watchlists.sql` speichert `POST /api/watchlist` geteilte Merklisten dauerhaft in D1 (dedupliziert per `content_hash`, Kurzlink `/planer/?s=<code>`).
   * Zunächst bewusst **ohne** automatisches Cleanup, um die reale Nutzung zu beobachten. Später ggf. ungenutzte/abgelaufene Listen wegräumen (z. B. über `last_accessed_at`-TTL oder sobald alle enthaltenen Events vergangen/archiviert sind).

@@ -147,6 +147,7 @@ Informativer, gut lesbarer Text **ohne Markdown und ohne Aufz√§hlungszeichen** ‚
      | `update_courses_au_nz.txt` | `courses_au_nz` |
      | `update_socials_au_nz.txt` | `socials_au_nz` |
      | `update_socials_us_west.txt` / `_us_south` / `_us_northeast` / `_us_midwest` | `socials_us_west` / `socials_us_south` / `socials_us_northeast` / `socials_us_midwest` |
+     | `update_courses_us_west.txt` / `_us_south` / `_us_northeast` / `_us_midwest` | `courses_us_west` / `courses_us_south` / `courses_us_northeast` / `courses_us_midwest` |
      | `update_wsdc_pro.txt` | `wsdc_pro` |
      | `update_wsdc_global.txt` | `wsdc_global` |
      | `update_qa_enrichment.txt` | `qa_enrichment` |

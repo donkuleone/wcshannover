@@ -1,0 +1,48 @@
+# Auftrag: Wöchentlicher Kurs- & Workshop-Radar USA Midwest – US-Midwest (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Kurs-/Workshop-Regeln und §5) sowie die bestehenden US-Kurse & Workshops in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=US` und `&kategorie=workshop&country=US` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Sub-Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
+* **`0` → Cluster `US-MW-IL-WI`:** Chicago / Downers Grove (`IL`), Milwaukee, Madison (`WI`).
+* **`1` → Cluster `US-MW-MN-IA`:** Minneapolis / St. Paul (`Twin Cities`, `MN`), Des Moines (`IA`).
+* **`2` → Cluster `US-MW-MI-IN`:** Metro Detroit / Center Line / Ann Arbor / Grand Rapids (`MI`), Indianapolis (`IN`).
+* **`3` → Cluster `US-MW-OH-KY`:** Columbus / Worthington, Cleveland / Akron, Cincinnati / Newport (`OH`/`KY`), Louisville (`KY`).
+* **`4` → Cluster `US-MW-MO-KS-NE`:** St. Louis / Manchester, Kansas City (`MO`/`KS`), Omaha (`NE`).
+
+## Abgrenzung (wichtig!)
+* **Nur strukturierte WCS-Kurse (`kategorie = kurs`, wöchentliche Serien/Levels) sowie lokale Non-Pro-Workshops & Beginner-Bootcamps (`kategorie = workshop`, ≥ 2–3 h) im US-Midwest (`countryCode = "US"`).**
+* Keine reinen Partys/Socials (`update_socials_us_midwest.txt`), keine WSDC-Festivals (`update_wsdc_global.txt`) und keine überregionalen Pro-Weekender/Camps (`update_pro_na.txt`).
+* **Sprachregel (`v5.0.0`):** Alle neuen Kurse & Workshops in den USA auf **Englisch (`sourceLang = "en"`)** erfassen.
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **Illinois & Wisconsin (`US-MW-IL-WI`):**
+  * Chicago: `https://www.mayihavethisdance.com/adult-dance-classes-chicago` (`https://bookwhen.com/mayihavethisdance`, 40+ WCS-Klassen/Monat), `https://westcoastwednesdays.com/` (Mi Downers Grove).
+  * Madison: `https://mwcsc.org/register-for-event/` (Di L1 Beginner & Mi Skills/Drills + L2 8-Wochen-Serie).
+  * Milwaukee: `https://www.milwaukeerebels.com/` (So Level 1 Drop-in Lessons @ Delaware House).
+* **Minnesota & Iowa (`US-MW-MN-IA`):**
+  * Twin Cities: `https://www.swingesota.com/` (Mi L1/L2/L3 inkl. Free Beginner Months), `https://www.tcrebels.com/` (monatliche WCS-Kursserien).
+* **Michigan & Indiana (`US-MW-MI-IN`):**
+  * Metro Detroit: `https://www.dancefanatics.com/` (Mi Beg & Int @ The Dance Scene, Center Line), `https://www.miwcs.com/`.
+  * Indianapolis: `https://www.indysfinest.dance/` (Mi @ Estereo Nightclub).
+* **Ohio & Kentucky (`US-MW-OH-KY`):**
+  * Columbus: `https://www.crystalballroomcolumbus.com/schedule-general` (monatlich Fr Intro & Continuing).
+  * Cincinnati / Northern KY: `https://www.swingncincy.com/classes` (Di Newcomer/Novice/Int).
+  * Cleveland / Akron: `https://cashdanceclub.org/`.
+* **Missouri / Kansas / Nebraska (`US-MW-MO-KS-NE`):**
+  * St. Louis: `https://www.stl-wcs.com/lessons`, `https://www.stldestinationswing.com/`.
+  * Kansas City: Kindred Dance & Events (Mi Lessons).
+
+## Pflichtfelder bei jedem Kurs/Workshop
+* `kategorie = "kurs"` bzw. `"workshop"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
+* `id`: `us-kurs-<stadt>-<kurzname>` bzw. `us-ws-<stadt>-<kurzname>-<jjjjmmtt>`.
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Bundesstaatenkürzel.
+* `ort`: Pflichtfeld — Studio/Halle + Straße + Stadt + Bundesstaat + ZIP + USA.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Progression/Drop-in, Partnerregel, Preis).
+* `wiederholung` & `preis` wenn belegt setzen. `lat`/`lng` optional (werden per `sync-events.yml` via Nominatim geocodet). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_us_midwest`** (im Summary den bearbeiteten Cluster nennen).
+* Bei wiederverwendbaren Erkenntnissen: bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

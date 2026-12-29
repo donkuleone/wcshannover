@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-29T00:04:53.317Z",
-  "count": 528,
+  "generatedAt": "2026-12-29T00:34:24.645Z",
+  "count": 588,
   "translations": {
     "at-kurs-baden-salsaysol-level2": {
       "beschreibung": "Four to five-week intermediate West Coast Swing course (Level 2) at Salsa y Sol in Kolpinghaus Baden. Geared toward dancers with prior experience; singles and couples are welcome. Starts upon reaching sufficient pre-registrations.",
@@ -1243,6 +1243,14 @@
       "beschreibung": "Weekly intermediate West Coast Swing class at Come & Dance in Cabestany (Salle Crescendo, near Perpignan). 1-hour slot, end time to be confirmed.",
       "preis": "See Come & Dance pricing"
     },
+    "fr-kurs-cachan-olarock-je-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class offered by the association Ola Rock in Cachan (2026–2027 season), taught by Vania. Friendly community atmosphere open to new dancers looking to discover Modern Swing south of Paris.",
+      "preis": "See website"
+    },
+    "fr-kurs-cachan-olarock-je-int": {
+      "beschreibung": "Weekly intermediate West Coast Swing class hosted by Ola Rock in Cachan (2026–2027 season), taught by Vania. Strengthens connection, expands variations, and builds confidence on the social dance floor.",
+      "preis": "See website"
+    },
     "fr-kurs-cannes-rockswing06-je-adv": {
       "beschreibung": "Weekly advanced West Coast Swing class with RockSwing06 at Gymnase Thales in Cannes (allée des Mouettes). 2026–2027 season.",
       "preis": "See RockSwing06 pricing"
@@ -1386,6 +1394,82 @@
     "fr-kurs-lille-wil-me-inter": {
       "beschreibung": "Intermediate West Coast Swing class (from 1 year of regular classes) at the Mairie de quartier Bois Blancs in Lille (Bois Blancs metro). Work on more advanced techniques (rock’n go, hitch’n go), styling, and musical structure.",
       "preis": "140 € / year (reduced: 95 €)"
+    },
+    "fr-kurs-lyon-ladc-je-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class on Thursday evenings at Lyon Arts Dance Center (Lyon 7th arr., Jean Macé stop). Fundamentals of leading, following, and initial patterns in a welcoming atmosphere.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-ladc-je-intadv": {
+      "beschreibung": "Weekly intermediate/advanced West Coast Swing class at Lyon Arts Dance Center (Lyon 7th arr., Jean Macé stop). Explores advanced musical variations and refined connection.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-ladc-ma-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class at Lyon Arts Dance Center (LADC) in the 7th arrondissement of Lyon, just steps from the Jean Macé stop. Progressive learning of the fundamentals in a friendly atmosphere.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-ladc-ma-int": {
+      "beschreibung": "Weekly intermediate West Coast Swing class at Lyon Arts Dance Center (LADC), Lyon 7th arrondissement (metro/tram Jean Macé). Consolidates technical fundamentals and introduces fluid variations for social dancing.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-ladc-me-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class on Wednesday evenings at Lyon Arts Dance Center (Lyon 7th arr., Jean Macé stop). Open to new dancers wanting to discover West Coast Swing musicality.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-ladc-me-novice": {
+      "beschreibung": "Weekly competition-focused class (Novice) at Lyon Arts Dance Center (Lyon 7th arr., Jean Macé). Targeted technical work, musicality, and self-confidence for WSDC competitions and social dancing.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-lwcs-lu-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class hosted by Lyon West Coast Swing in the 5th arrondissement of Lyon. Progressive exploration of rhythm, the slot, and partner connection.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-lwcs-ve-int": {
+      "beschreibung": "Weekly intermediate West Coast Swing class offered by Lyon West Coast Swing in the 5th arrondissement of Lyon. Focuses on patterns, styling, and musicality for social dances.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-je-deb": {
+      "beschreibung": "Weekly Beginner West Coast Swing class on Thursday evenings at Studio Perga Danse in Villeurbanne. Perfect for learning essential slot fundamentals and initial patterns with partner rotation.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-je-int": {
+      "beschreibung": "Weekly intermediate West Coast Swing class on Thursday evenings at Studio Perga Danse in Villeurbanne (Lyon metropolitan area). Delves deeper into elastic connection and musicality across all styles of music.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-ma-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class at Studio Perga Danse (Grandclément district in Villeurbanne, Lyon metropolitan area). Learn the fundamentals, rhythm, and connection in a friendly setting.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-ma-int1": {
+      "beschreibung": "Weekly intermediate West Coast Swing class at Studio Perga Danse in Villeurbanne (Grandclément). Enhances technique, musicality, and fluid patterning in a social setting.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-ma-int2": {
+      "beschreibung": "Second weekly intermediate West Coast Swing slot on Tuesday evenings at Studio Perga Danse in Villeurbanne (Lyon metropolitan area). In-depth work on variations, musical listening, and partner connection.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-me-adv1": {
+      "beschreibung": "Weekly Advanced West Coast Swing class at Studio Perga Danse in Villeurbanne (Lyon metropolitan area). Detailed work on body mechanics, dynamics, and creative variations.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-me-adv2": {
+      "beschreibung": "Weekly Advanced West Coast Swing class on Wednesdays at 6:00 PM at Studio Perga Danse (Villeurbanne). Designed for experienced dancers looking to refine their style and musicality.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-me-allstar": {
+      "beschreibung": "Weekly high-level West Coast Swing training (Intermediate to All-Star divisions) at Studio Perga Danse in Villeurbanne. In-depth focus on technique, creativity, and social dance performance.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-me-deb": {
+      "beschreibung": "Weekly afternoon beginner West Coast Swing class at Studio Perga Danse (Grandclément, Villeurbanne). Ideal for learning basic steps and first patterns in a relaxed, friendly setting.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-me-intadv": {
+      "beschreibung": "Weekly intermediate/advanced West Coast Swing class at Studio Perga Danse in Villeurbanne (Lyon metropolitan area). Expands movement vocabulary, leverage and elasticity control, and rhythmic play.",
+      "preis": "See website"
+    },
+    "fr-kurs-lyon-perga-me-novice": {
+      "beschreibung": "Weekly competition preparation class (Novice division) in West Coast Swing at Studio Perga Danse in Villeurbanne. Focus on connection quality, musicality, and Jack & Jill expectations.",
+      "preis": "See website"
     },
     "fr-kurs-marseille-bbn1-je-deb": {
       "beschreibung": "Weekly beginner West Coast Swing class at BeBop N°1 (Plan de Campagne, Cabriès, between Marseille and Aix-en-Provence) with Marine. Technical basics: anchor, stretch, slot, and connection.",
@@ -1531,6 +1615,158 @@
       "beschreibung": "Weekly Beginner West Coast Swing class at Ramirez Danse in Ollioules (near Toulon, 1945 RN 8). 2026–2027 season.",
       "preis": "See Ramirez Danse pricing"
     },
+    "fr-kurs-paris-swingspirit-je-deb-2027": {
+      "beschreibung": "New weekly beginner West Coast Swing class from January to June 2027 (excluding school holidays) with Paris Swing Spirit at Centre de la Sourdière (Paris 1st arrondissement). Discounted rate of €190 before January 2027, then €220.",
+      "preis": "€190 (before Jan. 2027) / €220"
+    },
+    "fr-kurs-paris-swingspirit-me-deb": {
+      "beschreibung": "Weekly beginner West Coast Swing class with Paris Swing Spirit at Centre de la Sourdière in the 1st arrondissement of Paris. Friendly, technique-focused learning of the basics with partner rotation (currently full).",
+      "preis": "See website"
+    },
+    "fr-kurs-paris-templeduswing-di-s3-deb-dbl": {
+      "beschreibung": "WCS Beginner Dual Role – Sunday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Full-year dual-role class (Leader & Follower) followed by 15 min of social practice (18:00–18:15). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "320 € (30 classes)"
+    },
+    "fr-kurs-paris-templeduswing-di-s3-int-dbl": {
+      "beschreibung": "WCS Intermediate Dual Role – Sunday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Annual intermediate dual role class followed by 15 min of practice (19:15–19:30). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "340 € (30 classes)"
+    },
+    "fr-kurs-paris-templeduswing-di-s3-intadv-dbl": {
+      "beschreibung": "WCS Intermediate-Advanced Dual Role – Sunday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Annual intermediate-advanced dual role class to develop versatility and musicality. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "340 € (30 classes)"
+    },
+    "fr-kurs-paris-templeduswing-je-s1-deb": {
+      "beschreibung": "WCS Beginner – Thursday 22:00 (free after-party, S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Late beginner class including access to the Thursday after-party social. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "320 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s1-int18": {
+      "beschreibung": "WCS Intermediate – Thursday 18:00 (S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Intermediate class focused on connection, posture, and pattern fluidity. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s1-int19": {
+      "beschreibung": "Intermediate WCS – Thursday 7:00 PM (S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Second Thursday evening Intermediate slot with Rodolphe. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s1-intadv": {
+      "beschreibung": "WCS Intermediate-Advanced – Thursday (after-party included, S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Intermediate-advanced class including access to the weekly Thursday after-party. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "420 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s2-deb": {
+      "beschreibung": "WCS Beginner – Thursday 20:00 (S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Weekly beginner class right before the Thursday WCS after-party (21:00–23:55). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "320 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s3-adv": {
+      "beschreibung": "WCS Advanced – Thursday (Audition, S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Auditioned advanced class covering musicality and dynamics. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "340 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s3-conf": {
+      "beschreibung": "WCS Intermediate/Advanced – Thursday (after-party included, audition, S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Auditioned intermediate/advanced class including access to the Thursday after-party. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "430 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s3-int": {
+      "beschreibung": "Intermediate WCS – Thursday 8:00 PM (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Friendly Intermediate class taught by a team of three instructors. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-je-s3-intadv": {
+      "beschreibung": "WCS Intermediate-Advanced – Thursday (Audition, S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Audition-based intermediate-advanced class focused on technique and creativity. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-lu-s2-deb": {
+      "beschreibung": "WCS Beginner – Monday 21:15 (Montparnasse S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Full-year class accessible without prerequisites to discover the basics of West Coast Swing. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "320 € / season"
+    },
+    "fr-kurs-paris-templeduswing-lu-s2-int": {
+      "beschreibung": "Intermediate WCS – Monday (Montparnasse S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Annual class preceded by practice time (8:00 PM–8:15 PM). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-lu-s3-adv": {
+      "beschreibung": "WCS Advanced – Monday (Audition, S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Auditioned advanced class focusing on technique, musicality, and complex variations. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-lu-s3-deb": {
+      "beschreibung": "WCS Beginner – Monday 19:15 (Montparnasse S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Weekly class to start West Coast Swing in a dynamic atmosphere. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "320 € / season"
+    },
+    "fr-kurs-paris-templeduswing-lu-s3-solo": {
+      "beschreibung": "WCS Intermediate-Advanced Solo Styling – Monday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Solo styling, balance, and musical expression work applied to West Coast Swing. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s1-adv": {
+      "beschreibung": "WCS Advanced – Tuesday (Audition, S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Auditioned advanced class featuring in-depth technical work and creative variations. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "340 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s1-double": {
+      "beschreibung": "WCS Intermediate Dual Role – Tuesday (S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Class dedicated to mastering both roles (Leader and Follower) at an intermediate level. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s1-int": {
+      "beschreibung": "Intermediate WCS – Tuesday (Montparnasse S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Annual class to deepen connection, variations, and musicality. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s1-intadv": {
+      "beschreibung": "WCS Intermediate-Advanced – Tuesday (Audition, S1) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Audition-based intermediate-advanced class before the Tuesday after-party. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s1-steal": {
+      "beschreibung": "WCS Advanced Steal – Tuesday (4 classes, after-party included) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Series of 4 Steal classes on 23/02, 02/03, 27/04, and 18/05/2027, after-party included. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "€50 (4 classes)"
+    },
+    "fr-kurs-paris-templeduswing-ma-s2-adv": {
+      "beschreibung": "WCS Advanced – Tuesday (Audition, S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Auditioned advanced class right before the weekly Tuesday after-party. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "340 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s2-deb": {
+      "beschreibung": "WCS Beginner – Tuesday (Montparnasse S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Weekly class for beginners looking to master the fundamentals of WCS. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "320 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s2-intadv": {
+      "beschreibung": "WCS Intermediate-Advanced – Tuesday (Audition, S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Audition-based class focused on fluidity, active musical listening, and advanced patterns. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "330 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s2-midi": {
+      "beschreibung": "WCS Intermediate-Advanced – Tuesday Lunchtime (practice included) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Lunchtime slot followed by 30 min of guided practice (13:00–13:30). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "340 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s3-conf": {
+      "beschreibung": "WCS Advanced – Tuesday (Audition, S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). High-level class by audition to refine style and slot control. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "350 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s3-deb-oct": {
+      "beschreibung": "WCS Beginner (October session) – Tuesday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Beginner session starting in October 2026 to step progressively into social dancing. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "300 € / season"
+    },
+    "fr-kurs-paris-templeduswing-ma-s3-perf": {
+      "beschreibung": "Advanced WCS Skills – Tuesday (Audition, S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Audition-based training program (social or competition track). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "250 € (20 classes) / 450 € (40 classes)"
+    },
+    "fr-kurs-paris-templeduswing-me-s2-midi-deb": {
+      "beschreibung": "WCS Beginner – Wednesday lunch (S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Beginner class during the lunch break in Montparnasse. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "270 € / season"
+    },
+    "fr-kurs-paris-templeduswing-me-s2-midi-int": {
+      "beschreibung": "Intermediate WCS – Wednesday lunchtime (S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Lunchtime Intermediate class to progress each week. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "280 € / season"
+    },
+    "fr-kurs-paris-templeduswing-me-s3-adv-tech": {
+      "beschreibung": "WCS Advanced + Technique Focus – Wednesday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). 75-minute semester-based format focusing on advanced technique and precision. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "180 € (14 classes)"
+    },
+    "fr-kurs-paris-templeduswing-me-s3-choreo": {
+      "beschreibung": "WCS Intermediate/Advanced + Choreo – Wednesday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Weekly 75-minute intermediate/advanced class with choreography work. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "440 € / season"
+    },
+    "fr-kurs-paris-templeduswing-me-s3-deb-nov": {
+      "beschreibung": "WCS Beginner (November session) – Wednesday (S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). New beginner cohort starting in November 2026 to learn the basics. Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "270 € / season"
+    },
+    "fr-kurs-paris-templeduswing-sa-s2-deb-3h": {
+      "beschreibung": "WCS Beginner – Saturday 3h (monthly, S2) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Intensive 3-hour format one Saturday per month (upcoming dates: 16/01, 13/02, 20/03, 17/04, 01/05, 05/06, 19/06/2027). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "€300 (10 sessions)"
+    },
+    "fr-kurs-paris-templeduswing-sa-s3-int-3h": {
+      "beschreibung": "WCS Intermediate – Saturday 3h (monthly, S3) at Temple du Swing in Paris (2026–2027 season, 32 Boulevard de Vaugirard). Intensive 3-hour format one Saturday per month (upcoming dates: 16/01, 20/02, 06/03, 03/04, 01/05, 05/06, 19/06/2027). Metro: Montparnasse or Pasteur (Galerie Le Marché de Vaugirard).",
+      "preis": "€310 (10 sessions)"
+    },
     "fr-kurs-paris-westvibes-je-approf": {
       "beschreibung": "West Coast Swing in-depth session with Rémi & Charline (West Vibes) at Studio Diabolo (Le Kremlin-Bicêtre). Advanced musicality and improvisation work; registration subject to instructors' approval.",
       "preis": "See 2026–2027 season rates"
@@ -1582,6 +1818,10 @@
     "fr-kurs-perpignan-asendanse-me-tech5": {
       "beschreibung": "Weekly Advanced Technique 5 West Coast Swing class at Studio As en danse in Perpignan (main hall). End time to be confirmed with the school.",
       "preis": "See As en danse pricing"
+    },
+    "fr-kurs-pessac-danceinwest-je-deb-2027": {
+      "beschreibung": "New weekly beginner West Coast Swing class starting January 21, 2027, by Dance In West at Studios Brouss’Art Musiques in Pessac (Bordeaux metropolitan area, exit 14 with parking). Solo or couple registration with partner rotation.",
+      "preis": "€240 / year (discounted €200)"
     },
     "fr-kurs-rennes-bcs-je-entrainement": {
       "beschreibung": "Weekly two-hour West Coast Swing open practice session for Breizh Coast Swing members, held in Salle Smague (Association du Bourg l'Évêque, Rennes). Ideal for freely practicing technique or choreography.",

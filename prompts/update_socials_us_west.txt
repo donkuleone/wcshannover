@@ -1,0 +1,49 @@
+# Auftrag: Wöchentlicher Social-Radar USA West – US-West (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden US-Socials in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=party&country=US` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Sub-Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
+* **`0` → Cluster `US-W-NORCAL`:** San Francisco Bay Area (`SF`, `San Mateo`, `San Jose`, `Oakland`), Sacramento (`CA`).
+* **`1` → Cluster `US-W-SOCAL`:** Los Angeles / Santa Monica, Orange County (`Irvine`), San Diego (`CA`).
+* **`2` → Cluster `US-W-PNW`:** Seattle / Tacoma (`WA`), Portland (`OR`).
+* **`3` → Cluster `US-W-MTN`:** Denver / Aurora / Littleton (`CO`), Salt Lake City (`UT`), Boise (`ID`).
+* **`4` → Cluster `US-W-SW-HI`:** Phoenix / Tempe (`AZ`), Las Vegas (`NV`), Albuquerque (`NM`), Honolulu (`HI`).
+
+## Abgrenzung (wichtig!)
+* **Nur offene WCS-Socials/Partys (`kategorie = party`) sowie substanzielle Non-Pro-Workshops (`workshop`) im US-Westen (`countryCode = "US"`).**
+* Keine wöchentlichen reinen Kursserien ohne Social-Anteil und keine WSDC-/Pro-Festivals (`update_wsdc_global.txt`, `update_pro_global_rotation.txt`) anlegen.
+* **Sprachregel (`v5.0.0`):** Alle neuen Socials in den USA auf **Englisch (`sourceLang = "en"`)** erfassen.
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **NorCal (`US-W-NORCAL`):**
+  * SF Bay: `https://missioncityswing.com/` (Mi SF), `https://nextgenswingdance.com/calendar/`, `https://michelledance.com/` (2. & 4. Mi San Mateo), `https://www.groovytuesdayswcs.com/` (Di San Jose), `https://www.sharkyswing.com/` (monatlich San Jose).
+  * Sacramento: `https://www.916swing.com/` (Di), `https://www.ballroomofsac.com/` (1. Fr), `https://spotlightballroom.com/calendar`.
+* **SoCal (`US-W-SOCAL`):**
+  * LA / OC: `https://atomicballroom.com/west-coast-swing-program/` (Mo *B-Side Boogie*, Do *Swingin' The Blues* Irvine), `https://www.meetup.com/westside-westies/` (Di Santa Monica), `https://www.socalwesty.com/`.
+  * San Diego: `https://sdwestie.com/` (*Westie Groove* Mi), `https://westcoastswingsandiego.com/social-dancing/`, `https://www.sandiegoswingdance.com/`.
+* **Pacific NW (`US-W-PNW`):**
+  * Seattle: `https://seattleswingdanceclub.com/seattlewcscalendar`, `https://seattleswingdanceclub.com/ssdc-sundays` (1. & 3. So), `https://centuryballroom.com/events/west-coast-swing/` (Di).
+  * Portland (`OR`): `https://www.portlanddancing.com/` (Mi Norse Hall, Sa Dance With Joy Studios).
+* **Mountain (`US-W-MTN`):**
+  * Denver: `https://denverdancecal.com/dance/wcs` (Mo The Stampede, 2. & 4. Sa Colorado Dancesport).
+  * Salt Lake City: `https://www.dfdancestudio.com/swing-social` (*WestieHive* 1. & 3. Fr), `https://www.swinginutah.com/`.
+* **Southwest & HI (`US-W-SW-HI`):**
+  * Phoenix: `https://greaterphoenixswingdanceclub.com/` (Fr Fatcat Ballroom), `https://www.fatcatballroom.com/phoenix-dance-studio-adult-classes/west-coast-swing-fridays`.
+  * Las Vegas: `https://www.meetup.com/lasvegasdance/` (*Vegas Westie Fix* Di / *RS Fridays*).
+  * Albuquerque: `https://southwestiesabq.com/` (Do Lloyd Shaw Dance Center), `https://www.usadancenm.org/calendar-2/`.
+
+## Pflichtfelder bei jeder Social-Zeile
+* `kategorie = "party"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
+* `id`: `us-social-<stadt>-<kurzname>` (bei Einzelterminen `-<jjjjmmtt>`).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länder-/Bundesstaatenkürzel.
+* `ort`: Pflichtfeld — Studio/Halle + Straße + Stadt + Bundesstaat + ZIP + USA.
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Eintritt, Parken/Schuhe).
+* `wiederholung`: bei regelmäßigen Socials immer setzen (z. B. `woechentlich (Mi)`, `1. und 3. Freitag im Monat`).
+* `lat`/`lng` optional (werden im `sync-events.yml`-Workflow automatisch via Nominatim geocodet). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = socials_us_west`** (im Summary den bearbeiteten Cluster nennen).
+* Bei wiederverwendbaren Erkenntnissen (neue Städte, Venue-Umzüge, Bot-Checks): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

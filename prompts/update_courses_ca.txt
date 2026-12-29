@@ -27,7 +27,7 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
   * Québec City: `https://wcsquebec.ca/`, École de danse Port-O-Swing `https://www.portoswing.com/venez-apprendre`.
   * Sherbrooke: Swing Sherbrooke `https://swingsherbrooke.com/index.php/inscriptions/` *(evtl. leere HTML-Antwort für einfache Bots → bei Bedarf Live-Browser nutzen)*.
 * **Alberta & Prairies (`CA-Alberta`):**
-  * Calgary: WCS Calgary `https://www.wcscalgary.com/classes`, The Calgary Dance Club `https://thecalgarydanceclub.ca/2026-2027/`.
+  * Calgary: WCS Calgary `https://www.wcscalgary.com/classes`, The Calgary Dance Club `https://thecalgarydanceclub.ca/product-category/classes/` & `https://thecalgarydanceclub.ca/2026-2027/`.
   * Edmonton: West Coast Swing Addicts `https://westcoastswingedmonton.com/`.
   * Winnipeg (`MB`): Ted Motyka Dance Studio `https://www.teddancestudio.com/`.
   * Saskatoon (`SK`): Dance Addiction YXE `https://danceaddictionyxe.ca/`.

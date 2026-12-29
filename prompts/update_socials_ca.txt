@@ -29,7 +29,7 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
   * Calgary: `https://www.wcscalgary.com/calendar`
   * Edmonton: `https://westcoastswingedmonton.com/` (Aldergrove Community League, 8535 182 St NW)
   * Winnipeg (`MB`): `https://www.teddancestudio.com/` (460 Main St, Fri upstairs WCS social)
-  * Saskatoon (`SK`): `https://danceaddictionyxe.ca/` (Studio 301, 2nd Saturday social)
+  * Saskatoon (`SK`): `https://danceaddictionyxe.ca/` (Studio 301, 2nd Saturday social), Classic Dance Club `https://www.classicdanceclub.com/upcoming-dances` (1. Fr im Monat, Sep–Jun)
 * **BC & Atlantic (`CA-BC-Atlantic`):**
   * Halifax (`NS`): `https://halifaxwcs.ca/socialevents/` (King's College Dance Studio, 14-tägig freitags)
   * Moncton (`NB`): `https://www.marycaindance.com/events-parties/`

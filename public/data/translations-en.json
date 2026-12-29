@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-29T00:04:53.317Z",
+  "generatedAt": "2026-12-29T02:12:23.870Z",
   "count": 756,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
@@ -636,7 +636,8 @@
       "beschreibung": "Monthly Open Floor party for West Coast Swing at 1STEP.dance dance school in the Paulusviertel district in Halle (Saale), held on the second Friday of each month (including 08/01 and 12/02/2027). With around 120 m² of parquet dance floor, the evening offers an open meeting point for the Central German WCS scene. Public transit: Easily accessible by tram to the Willy-Lohmann-Straße stop."
     },
     "de-social-hannover-bootshaus84-20270130": {
-      "beschreibung": "Open West Coast Swing Social Night at Bootshaus 84 in Hannover-Linden in collaboration with the West Coast Swing Community Hannover. According to the announcement, tickets are available via Eventfrog; a direct organizer or ticket link is not yet available at this time. Public transit: Stadtbahn lines 9 and 17 (stop Schwarzer Bär) or lines 3/7/17 (Waterloo) with a short walk."
+      "beschreibung": "Open West Coast Swing Social Night at Bootshaus 84 in Hannover-Linden in collaboration with the West Coast Swing Community Hannover. According to the event listing (via unowli.app / eventfrog.de), admission is €8.21; a direct organizer or Eventfrog ticket link has not yet been published. Public transit: Stadtbahn lines 9 and 17 (stop Schwarzer Bär) or lines 3/7/17 (Waterloo) within a short walk.",
+      "preis": "€8.21 (Eventfrog)"
     },
     "de-social-karlsruhe-tanzloft-huckepack-20270220": {
       "beschreibung": "Open West Coast Swing Saturday party at Tanzloft Karlsruhe featuring a pre-party beginner workshop from 19:00 with Flo and Michelle. Starting at 20:00, dancing continues on two floors for West Coast Swing and Discofox – open to all levels. Accessible from Karlsruhe Hauptbahnhof by tram toward Grünwinkel/Rheinstetten; on-site parking available.",
@@ -1216,8 +1217,8 @@
       "preis": "€10 p.p."
     },
     "ev-hh-hda-lfs-feb27": {
-      "beschreibung": "Open Last Friday Swing party night on Friday evening in Hamburg-Harburg as part of the Drunken Sailor Hamburg West Coast Swing Festival. A relaxed start to the festival weekend with social dancing to modern music for festival attendees and dancers from the Hamburg region.",
-      "preis": "See organizer website"
+      "beschreibung": "Open Last Friday Swing dance night on Friday evening in Hamburg-Harburg as part of the Drunken Sailor Hamburg West Coast Swing Festival. A relaxed start to the festival weekend with social dancing to contemporary music for festival attendees and dancers from the Hamburg area. Public transit: Conveniently accessible via S-Bahn S3 to \"Heimfeld\" (approx. 350 m walk) or by bus right to the door; free parking available in the underground garage.",
+      "preis": "€10 per person"
     },
     "ev-hh-hda-lfs-jan27": {
       "beschreibung": "Monthly West Coast Swing dance night \"Last Friday Swing\" at the Hamburg Dance Academy studios in Hamburg-Harburg. Starting at 21:00, a current West Coast Swing music mix at 85 to 115 BPM in a dim club atmosphere with lighting system and cocktail bar sets the mood for social dancing (€10 admission). Public transit: Easily reachable via S-Bahn S3 to \"Heimfeld\" (approx. 350 m walk) or by bus directly to the front door; free parking is available in the underground garage.",
@@ -1277,8 +1278,8 @@
       "preis": "See organizer website"
     },
     "ev-ol-ttc-ws-jan27": {
-      "beschreibung": "2-hour West Coast Swing workshop with Herbert Janßen for beginners and the curious at Tanz-Turnier-Club Oldenburg e.V. In the auditorium on Gorch-Fock-Straße, participants gain a compact, hands-on introduction to basic patterns and musicality; registration directly via the club's event page.",
-      "preis": "10 € per couple (free for TTC members)"
+      "beschreibung": "2-hour West Coast Swing workshop with Herbert Janßen for beginners and newcomers at Tanz-Turnier-Club Oldenburg e.V. In the auditorium on Gorch-Fock-Straße, participants get a compact, practical introduction to basic steps and musicality; registration directly via the club's event page. Public transit: Bus stop \"Anton-Günther-Straße\" (line 304, approx. 3 min walk) or \"Bremer Straße\" (lines 280, 303, 304, 305, approx. 5 min walk).",
+      "preis": "€10 per couple (free for TTC members)"
     },
     "ev-paderborn-stuewe-party-jan27": {
       "beschreibung": "West Coast Swing practice party and social on Friday evening at ADTV Tanzschule Stüwe-Weissenberg in Paderborn. The social dance offers all dancers from Paderborn and the region the opportunity to put what they've learned onto the dance floor in a relaxed atmosphere and connect with the community. Pre-registration is not required; tickets are available directly at the door. Public transit: Neuhäuser Tor bus stop (including Bus 6 and 480 towards Hauptbahnhof) is located directly nearby.",
@@ -1293,7 +1294,7 @@
       "preis": "€15 workshop incl. party · €9 party only (from 20:00)"
     },
     "ev-wolfsburg-wehke-openday-jan27": {
-      "beschreibung": "Free Open House at ADTV Tanzschule Wehke in Schillerteich Center Wolfsburg featuring a West Coast Swing taster starting at 13:30. Visitors can watch casually, try out their first steps alongside partner dancing, line dance, senyoga, and Agilando, and get info on the beginner course starting on Jan 27.",
+      "beschreibung": "Free open house at ADTV Tanzschule Wehke in Schillerteich Center Wolfsburg with West Coast Swing taster sessions starting at 13:30. Visitors can drop by to watch, try out their first steps alongside partner dancing, linedance, Senyoga, and Agilando, and get info about the beginner class starting on Jan 27. Public transit: Nearby bus stops include \"Wolfsburg, Mühlenpfad\" (lines 170, 180, 202, 218, 230) and \"Wolfsburg, ZOB\" (including bus lines 170, 180, 218, 223, 224, 230; RE30/RE50 at the main station).",
       "preis": "Free admission"
     },
     "ev-wsdc-arousa-westie-fest-feb27": {
@@ -1857,8 +1858,8 @@
       "preis": "See organizer website"
     },
     "ev-wsdc-med-in-swing-may27": {
-      "beschreibung": "Mediterranean French WSDC Registry festival on the Côte d'Azur in La Londe-les-Maures (near Toulon/Hyères) featuring leveled workshops, official WSDC competitions, and relaxed spring parties by the Mediterranean Sea.\n\nDancing takes place in direct beach proximity around Boulevard Plage de l'Argentière in La Londe-les-Maures – ideal for pairing intensive workshop days with sun and sea. Accommodation options range from beachfront hotels and holiday residences directly in La Londe-les-Maures to hotels in Hyères and Toulon; travel is convenient via Toulon-Hyères, Marseille, or Nice airports, or by TGV to Toulon.",
-      "preis": "See organizer website"
+      "beschreibung": "Mediterranean French WSDC registry festival on the Côte d'Azur in La Londe-les-Maures (near Toulon/Hyères) featuring leveled workshops, official WSDC competitions, and relaxed spring parties by the Mediterranean.\n\nDancing takes place right by the beach along Boulevard Plage de l'Argentière in La Londe-les-Maures – ideal for pairing intensive workshop days with sun and sea. Accommodation options range from beachfront hotels and holiday residences directly in La Londe-les-Maures to hotels in Hyères and Toulon; travel is convenient via Toulon-Hyères, Marseille, or Nice airports, or by TGV to Toulon.",
+      "preis": "Full Pass €210 (until Mar 8, 2027; from Mar 9 €220 / from Apr 27 €230) · Event Pass €140 · Crazy Pass €265 · Junior -50% · Int. -15 €"
     },
     "ev-wsdc-midland-swing-open-sep27": {
       "beschreibung": "Long-standing British WSDC Registry festival in the London area (part of the NASDE & Rising Star Tour) featuring a strong international pro lineup, Zero to Hero track, intensives (including judge training), WSDC competitions, and long social nights.\n\nAs an all-in-one event, all workshops, competitions, parties, and accommodations are held under one roof at the event hotel, Thistle Hotel & Conference Centre London Heathrow Terminal 5 (Bath Road). Its close proximity to Heathrow Airport makes travel from Germany particularly straightforward; numerous other airport hotels along Bath Road provide alternatives if needed.",

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-29T00:34:24.645Z",
-  "count": 588,
+  "generatedAt": "2026-12-29T02:12:23.870Z",
+  "count": 598,
   "translations": {
     "at-kurs-baden-salsaysol-level2": {
       "beschreibung": "Four to five-week intermediate West Coast Swing course (Level 2) at Salsa y Sol in Kolpinghaus Baden. Geared toward dancers with prior experience; singles and couples are welcome. Starts upon reaching sufficient pre-registrations.",
@@ -485,6 +485,14 @@
       "beschreibung": "Highest regular West Coast Swing training level (Level 8) at Tanzschule Dresen in Düsseldorf – participation by personal invitation only. Tuesdays from 20:00 to 20:45, aimed at highly experienced dancers and invited guests.",
       "preis": "€9 / month (plus club membership fee); guests €20–35"
     },
+    "de-kurs-erlangen-ssm-level2-do": {
+      "beschreibung": "Thursday Level 2 improver class (Springclass Erlangen) by Super Secret Moves at Treffpunkt Röthelheimpark in Erlangen. 90 minutes of targeted WCS training with partner rotation and in-depth technique work. Good bus connections from Erlangen train station, parking available on site.",
+      "mitgliedschaft": "€28/month reduced (students/trainees up to age 25), €40/month regular; monthly flat rate for all classes; cancelable monthly at the end of the month; free trial class"
+    },
+    "de-kurs-erlangen-ssm-level3-mo": {
+      "beschreibung": "Monday Level 3 training (Winterclass Erlangen) with Super Secret Moves at Salsastudio Erlangen (Altstadtmarkt). Refinement of rhythm, musicality, and smooth partner connection. Only an 8-minute walk from Erlangen train station; parking available in the Kaufland parking garage.",
+      "mitgliedschaft": "€28/month reduced (students/trainees up to age 25), €40/month regular; monthly flat rate for all classes; cancelable monthly at the end of the month; free trial class"
+    },
     "de-kurs-essen-overrath-wcs1": {
       "beschreibung": "Two-part beginner workshop/course (2 × 90 minutes incl. break) for West Coast Swing at ADTV-Tanzschule Overrath in Essen. Covers the basic level and initial patterns to blues, pop, and contemporary music. Couple and solo registration possible.",
       "preis": "€45 / person (couples) / €60 solo (2 × 90 min.)"
@@ -697,6 +705,19 @@
       "beschreibung": "Advanced weekly West Coast Swing Club 2 by CIRCULO Dance School Munich at Tanzsportclub Savoy. The focus is on sophisticated technique, individual styling, musicality, more complex partnerwork, and pattern variations within a fixed group. Registration and participation strictly in couples.",
       "preis": "Monthly club fee (see website)"
     },
+    "de-kurs-muenchen-hepcat-socialclub-di": {
+      "beschreibung": "Ongoing club format for experienced Westies at the Munich studio of Hep Cat Club. Deepening social dance skills, musicality, connection, and current scene trends with flexible content. U-Bahn stations Goetheplatz and Poccistraße are just a few minutes' walk away."
+    },
+    "de-kurs-muenchen-hepcat-wcs1-do-jan27": {
+      "beschreibung": "Eight-week beginner course West Coast Swing 1 at Hep Cat Club at the Munich studio on Tumblingerstraße (Ludwigsvorstadt). Thomas and Vanessa Bachmann teach fundamentals and basic patterns with regular partner rotation. U-Bahn Poccistraße or Goetheplatz (U3/U6) within a few minutes' walk.",
+      "preis": "€149"
+    },
+    "de-kurs-muenchen-hepcat-wcs2-mi": {
+      "beschreibung": "Wednesday Level 2 improver class at Hep Cat Club Munich on Tumblingerstraße. Four themed monthly blocks cover variations of the basics, fluid partnerwork, and lead-follow concepts in depth. Centrally located in Ludwigsvorstadt, close to U-Bahn Poccistraße/Goetheplatz."
+    },
+    "de-kurs-muenchen-hepcat-wcs3-mi": {
+      "beschreibung": "Advanced Level 3 class at Hep Cat Club Munich (Tumblingerstraße). Complex patterns, musical accents, and refinement of technique and connection across rotating themed blocks. Fast public transit access via U-Bahn Goetheplatz / Poccistraße (U3/U6)."
+    },
     "de-kurs-neunkirchen-zentz-l1-jan27": {
       "beschreibung": "Level 1 beginner course at Tanzschule Zentz in Neunkirchen (Saar) with instructor Benny and guest pros. Covers all WCS basics, clean connection, and fluid dancing to modern pop, R&B, and acoustic music. Frequent partner rotation in class; sign-up is possible solo or as a couple. Public transit: Wiebelskirchen train station (RB 73/74) or a few bus minutes from Neunkirchen Hbf.",
       "preis": "59 € / month (cancelable monthly, free taster class)"
@@ -724,6 +745,18 @@
     "de-kurs-nuernberg-koepke-s3-sa": {
       "beschreibung": "Saturday session of West Coast Swing Level 3 (course wcs31, 6 × 75 minutes) at the main location of Tanzschule Köpke in Nürnberg. Featuring whip variations, rock'n'go, and extensions, the course expands the repertoire for experienced beginners and intermediate dancers. Solo or couple registration possible.",
       "preis": "€115 / person (student discount available)"
+    },
+    "de-kurs-nuernberg-ssm-level1-di": {
+      "beschreibung": "Weekly West Coast Swing beginner class (Level 1 / Autumnclass) by Super Secret Moves in the gym of Willstätter Gymnasium in Nuremberg. No fixed dance partner needed, with continuous rotation. U-Bahn Rathenauplatz (U2/U3) or Bus 36 to the Innerer Laufer Platz stop.",
+      "mitgliedschaft": "€28/month reduced (students/trainees up to age 25), €40/month regular; monthly flat rate for all classes; cancelable monthly at the end of the month; free trial class"
+    },
+    "de-kurs-nuernberg-ssm-level2-mi": {
+      "beschreibung": "Level 2 improver class (Summerclass I) with Super Secret Moves in the gym of Willstätter Gymnasium Nuremberg. For dancers with basic knowledge, focusing on clean leading and variations. Public transit: U2/U3 Rathenauplatz or Bus 36 to Innerer Laufer Platz.",
+      "mitgliedschaft": "€28/month reduced (students/trainees up to age 25), €40/month regular; monthly flat rate for all classes; cancelable monthly at the end of the month; free trial class"
+    },
+    "de-kurs-nuernberg-ssm-level3-mo": {
+      "beschreibung": "Advanced Level 3 class (Springclass I) by Super Secret Moves at Willstätter Gymnasium in Nuremberg. In-depth work on musicality, connection, and more complex patterns with continuous partner rotation. Accessible via U2/U3 Rathenauplatz or Bus 36 stop Innerer Laufer Platz.",
+      "mitgliedschaft": "€28/month reduced (students/trainees up to age 25), €40/month regular; monthly flat rate for all classes; cancelable monthly at the end of the month; free trial class"
     },
     "de-kurs-regensburg-danceimperial-aufbau": {
       "beschreibung": "Ongoing Improver Club (AufbauClub) at DANCEIMPERIAL Regensburg following the beginner course. In alternating blocks, new patterns and technique are taught across three weekly sessions (Mon 18:20, Thu 19:30, Sun 13:10). Taster class (€15) can be booked at any time.",
@@ -756,6 +789,9 @@
     "de-kurs-stuttgart-tanzloft-fund-mi": {
       "beschreibung": "Wednesday session of the four-month West Coast Swing FUNDAMENTALS program at Tanzloft Stuttgart (Hall 1). Building on the START basics, new patterns, combinations, and connection techniques are explored in rotating monthly blocks. Joining is possible every month; partners rotate regularly.",
       "preis": "From €10 (depending on duration, 50% discount for members)"
+    },
+    "de-kurs-stuttgart-tanzloft-nextlevel-mi": {
+      "beschreibung": "Advanced NEXT LEVEL class at Tanzloft Stuttgart directly preceding the subsequent practice time. Demanding patterns, technique focus areas, and rotating monthly topics with partner rotation. S-Bahn Feuersee (S1–S6) is right around the corner on Leuschnerstraße."
     },
     "de-kurs-stuttgart-tanzloft-practice-mi": {
       "beschreibung": "Open, free West Coast Swing Practice Time every Wednesday at Tanzloft Stuttgart for free practice, reinforcing class material, and social dancing. An ideal opportunity to try out new patterns, practice with various dance partners, and get to know the Stuttgart WCS community.",
@@ -1127,8 +1163,8 @@
       "preis": "€25/month (VfL Stade membership)"
     },
     "ev-wolfsburg-wehke-l1-jan27": {
-      "beschreibung": "New West Coast Swing beginner course at ADTV Tanzschule Wehke in Wolfsburg for beginners without prior experience. Advance registration is available by phone, email, or in person. The dance school is centrally located in the Schillerteich-Center (Am Mühlengraben 24) near downtown Wolfsburg.",
-      "mitgliedschaft": "Dance school contract / Adult rates: €59/month (12 mo.), €64/month (6 mo.), or €69/month (3 mo.) per person (specialty courses usually require a min. 3-month term; no regular classes during school holidays). Exact WCS rate tier according to registration & terms.",
+      "beschreibung": "New West Coast Swing beginner course at ADTV Tanzschule Wehke in Wolfsburg for beginners with no prior experience. Prior registration is possible by phone, email, or directly on site. The dance school is centrally located in the Schillerteich-Center (Am Mühlengraben 24) close to downtown Wolfsburg. Public transit: Nearby bus stops include \"Wolfsburg, Mühlenpfad\" (lines 170, 180, 202, 218, 230) and \"Wolfsburg, ZOB\" (including buses 170, 180, 218, 223, 224, 230; RE30/RE50 at the main station).",
+      "mitgliedschaft": "Dance school contract / adult rates: €59/month (12 months), €64/month (6 months), or €69/month (3 months) per person (special courses usually require a min. 3-month commitment; no regular classes during school holidays). Exact WCS pricing tier per registration form & terms.",
       "preis": "See organizer website (registration required)"
     },
     "fr-kurs-aix-rockcaliente-je-adv": {
@@ -1172,7 +1208,7 @@
       "preis": "First trial class free"
     },
     "fr-kurs-antibes-sd06-je-inter": {
-      "beschreibung": "Weekly intermediate West Coast Swing class at Studio Danse 06 in Antibes (700 Avenue Jules Grec). 2026–2027 season.",
+      "beschreibung": "Weekly intermediate West Coast Swing class at Studio Danse 06 in Antibes (700 Avenue Jules Grec). Open every weekday evening, the studio offers many partner dance styles including ballroom dancing, Rock, Lindy Hop, Salsa, Bachata, and WCS.",
       "preis": "See Studio Danse 06 pricing"
     },
     "fr-kurs-antibes-sd06-me-deb": {
@@ -1180,15 +1216,15 @@
       "preis": "See Studio Danse 06 pricing"
     },
     "fr-kurs-aubagne-instantdanse-lu-deb": {
-      "beschreibung": "Weekly West Coast Swing Beginner class at Instant Danse in Aubagne (510 Avenue de Jouques, near Marseille) with Marine.",
+      "beschreibung": "Weekly beginner West Coast Swing class taught by Marine at Studio Instant Danse (Pôle Performance bâtiment B, Aubagne, near Marseille). Instruction covers the basics of lead-follow and connection within a studio specialized in Latin and swing dances.",
       "preis": "See Instant Danse pricing"
     },
     "fr-kurs-aubagne-instantdanse-lu-inter": {
-      "beschreibung": "Weekly Intermediate West Coast Swing class at Instant Danse in Aubagne (near Marseille) with Marine.",
+      "beschreibung": "Weekly intermediate West Coast Swing class taught by Marine at Studio Instant Danse (Pôle Performance bâtiment B, Aubagne, near Marseille). This multidisciplinary studio also offers Salsa, Bachata, Kizomba, and Rock in a welcoming atmosphere.",
       "preis": "See Instant Danse pricing"
     },
     "fr-kurs-aubagne-instantdanse-lu-tech": {
-      "beschreibung": "Weekly West Coast Swing Technique & Musicality workshop at Studio Instant Danse in Aubagne (510 Avenue de Jouques) with Marine.",
+      "beschreibung": "Weekly workshop dedicated to West Coast Swing technique and musicality, taught by Marine at Studio Instant Danse (Pôle Performance bâtiment B, Aubagne). It complements the Monday evening beginner and intermediate classes at this partner dance studio near Marseille.",
       "preis": "See Instant Danse pricing"
     },
     "fr-kurs-avignon-amar-lu-adv": {
@@ -1196,7 +1232,7 @@
       "preis": "See Centre Amar pricing"
     },
     "fr-kurs-avignon-amar-lu-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class at Centre de Danse Amar in Avignon (studio 1, 1 Rue Alphonse Peillard). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class at Centre de Danse Richard et Sophie Amar (studio 1, Avignon). This well-known downtown studio also hosts the Avignon City Swing event, offering an ideal setting to discover the fundamentals of WCS within the local scene.",
       "preis": "See Centre Amar pricing"
     },
     "fr-kurs-avignon-amar-lu-inter": {
@@ -1252,11 +1288,11 @@
       "preis": "See website"
     },
     "fr-kurs-cannes-rockswing06-je-adv": {
-      "beschreibung": "Weekly advanced West Coast Swing class with RockSwing06 at Gymnase Thales in Cannes (allée des Mouettes). 2026–2027 season.",
+      "beschreibung": "Weekly Thursday advanced West Coast Swing class with RockSwing06 at Gymnase Thales (Ten-Dances) in Cannes. Held within the school founded by swing specialists Natasha Devyatkina and Olivier Harouard, this class is aimed at experienced dancers.",
       "preis": "See RockSwing06 pricing"
     },
     "fr-kurs-cannes-rockswing06-je-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class with RockSwing06 at Gymnase Thales in Cannes (allée des Mouettes). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class offered by RockSwing06 at Gymnase Thales (Ten-Dances) in Cannes. Founded by Natasha Devyatkina and Olivier Harouard, the school specializes in swing dances and guides new dancers right from the fundamentals.",
       "preis": "See RockSwing06 pricing"
     },
     "fr-kurs-cannes-rockswing06-je-inter": {
@@ -1292,7 +1328,7 @@
       "preis": "See Latina Way pricing"
     },
     "fr-kurs-fuveau-latinaway-ma-inter": {
-      "beschreibung": "Weekly Intermediate West Coast Swing class with Marion & Florian (Latina Way) in Fuveau (Roque Martine, Pays d’Aix).",
+      "beschreibung": "Weekly intermediate West Coast Swing class with Marion and Florian from the Latina Way dance school in Fuveau (Roque Martine, Pays d'Aix). Specializing in social dances and fitness in the Aix-en-Provence area, Latina Way offers a free trial class to discover the course.",
       "preis": "See Latina Way pricing"
     },
     "fr-kurs-gap-ricochet-lu-adv": {
@@ -1336,7 +1372,7 @@
       "preis": "See Studio Arabesque pricing"
     },
     "fr-kurs-laseyne-rsv-je-inter": {
-      "beschreibung": "Weekly intermediate West Coast Swing class with Rock and Swing Var at Espace Dance (La Seyne-sur-Mer). 2026–2027 season.",
+      "beschreibung": "Weekly Thursday intermediate West Coast Swing class with Rock and Swing Var (Carole and Bruno) at Espace Dance in La Seyne-sur-Mer. Focused on fluidity in social dancing, it is part of a school that also teaches Rock, Lindy Hop, and Line Dance.",
       "preis": "See Rock and Swing Var pricing"
     },
     "fr-kurs-laseyne-rsv-lu-deb": {
@@ -1344,7 +1380,7 @@
       "preis": "See Rock and Swing Var pricing"
     },
     "fr-kurs-laseyne-rsv-me-adv": {
-      "beschreibung": "Weekly Advanced West Coast Swing class with Rock and Swing Var at Espace Dance (La Seyne-sur-Mer). 2026–2027 season.",
+      "beschreibung": "Weekly advanced West Coast Swing class offered by Rock and Swing Var with Carole and Bruno at Espace Dance in La Seyne-sur-Mer. The association also teaches Rock, Lindy Hop, and Line Dance, offering a chance to refine swing precision and variations.",
       "preis": "See Rock and Swing Var pricing"
     },
     "fr-kurs-lesangles-danseattitud-ma-all": {
@@ -1488,8 +1524,8 @@
       "preis": "See Free Danse pricing"
     },
     "fr-kurs-martigues-freedanse-lu-wcs2": {
-      "beschreibung": "Weekly West Coast Swing Level 2 (Intermediate) class at Free Danse in Martigues (Salle Dal Canto) with Jérôme & Véronique.",
-      "preis": "See Free Danse pricing"
+      "beschreibung": "Weekly West Coast Swing Level 2 (Intermediate) class taught by Jérôme and Véronique for the Free Danse association at Salle Dal Canto in Martigues. Access is via an annual subscription or a 10-hour card, with social dances organized every month.",
+      "preis": "See Free Danse pricing options"
     },
     "fr-kurs-mions-mbdance-lu-inter": {
       "beschreibung": "Weekly Intermediate West Coast Swing class at MB Dance (Mions, Lyon metropolitan area, 136 Route d’Heyrieux). Official schedule for the 2026–2027 season.",
@@ -1508,7 +1544,7 @@
       "preis": "Free trial class"
     },
     "fr-kurs-morieres-balswing-ma-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class at École de Danse Balswing (studio 2, Morières-lès-Avignon). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class at École de Danse Balswing (room 2, Morières-lès-Avignon, directed by Christophe, Sylvie, and Julie Fuzier). Located in the Avignon area, the school offers a wide selection of partner and solo dances, including Salsa, Bachata, Kizomba, Balboa, and Rock.",
       "preis": "See Balswing pricing"
     },
     "fr-kurs-morieres-balswing-ma-inter": {
@@ -1604,15 +1640,15 @@
       "preis": "See Milonga del Angel pricing"
     },
     "fr-kurs-ollioules-ramirez-je-inter1": {
-      "beschreibung": "Weekly intermediate West Coast Swing class at Ramirez Danse in Ollioules (1945 Route Nationale 8). 2026–2027 season.",
+      "beschreibung": "First weekly Thursday intermediate West Coast Swing time slot at Ramirez Danse in Ollioules, the home studio of Thibault and Nicole Ramirez. Taught as a continuation of Sergio's classes, it directly prepares dancers for the school's monthly SBK, WCS, and Rock socials.",
       "preis": "See Ramirez Danse pricing"
     },
     "fr-kurs-ollioules-ramirez-je-inter2": {
-      "beschreibung": "Second weekly Thursday intermediate West Coast Swing time slot at Ramirez Danse in Ollioules (1945 RN 8). 2026–2027 season.",
+      "beschreibung": "Second weekly Thursday evening intermediate West Coast Swing time slot at Ramirez Danse in Ollioules, Thibault and Nicole Ramirez's school near Toulon. Ideal for reinforcing skills with the school's team before enjoying the monthly WCS, Rock, and SBK socials.",
       "preis": "See Ramirez Danse pricing"
     },
     "fr-kurs-ollioules-ramirez-lu-deb": {
-      "beschreibung": "Weekly Beginner West Coast Swing class at Ramirez Danse in Ollioules (near Toulon, 1945 RN 8). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class at Ramirez Danse in Ollioules (near Toulon), a studio founded by Thibault and Nicole Ramirez. Sergio teaches WCS and Rock Sauté; the school complements its classes with monthly SBK, WCS, and Rock social parties.",
       "preis": "See Ramirez Danse pricing"
     },
     "fr-kurs-paris-swingspirit-je-deb-2027": {
@@ -1868,7 +1904,7 @@
       "preis": "See Garau Dance Studio pricing"
     },
     "fr-kurs-saintcyr-dansons-ma-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class at Salle Bernard Revest (Saint-Cyr-sur-Mer, 63 Quai Victor Gélu). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class offered by the Dansons à Saint-Cyr association at Salle Bernard Revest (Saint-Cyr-sur-Mer). This welcoming association also teaches Argentine Tango, Kizomba, and Line Dance in a seaside setting.",
       "preis": "See Dansons à Saint-Cyr pricing"
     },
     "fr-kurs-saintcyr-dansons-ma-inter": {
@@ -1892,7 +1928,7 @@
       "preis": "See King Louis Club pricing"
     },
     "fr-kurs-sorgues-medialuna-lu-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class at la Media Luna in Sorgues (ZA Village ERO, near Avignon). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class at la Media Luna in Sorgues (ZA Village ERO, near Avignon). Opened in 2015, this school focuses primarily on Argentine Tango and West Coast Swing; trial classes are available upon request from the studio.",
       "preis": "See la Media Luna pricing"
     },
     "fr-kurs-sorgues-medialuna-lu-inter": {
@@ -1968,7 +2004,7 @@
       "preis": "See Culture Danse pricing"
     },
     "fr-kurs-valbonne-culturedanse-me-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class at Culture Danse in Valbonne (salle Île Verte, 2555 Route de Biot). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class at Culture Danse in Valbonne Sophia Antipolis (Île Verte room), a dance school with over 35 years of experience. Stéfan and Coco welcome teens from age 15 and adults, featuring partner rotation and a free trial class.",
       "preis": "See Culture Danse pricing"
     },
     "fr-kurs-villeneuveloubet-fitngym-ma-adv": {

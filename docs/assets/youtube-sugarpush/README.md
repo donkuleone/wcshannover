@@ -35,7 +35,7 @@ Sugar Push – West Coast Swing
 3. `@sugarpushwcs`
 
 **Links (YouTube Studio → Customization → Profile → Links):**
-* Title: `Sugar Push Calendar` → URL: `https://sugarpush.dance/`
+* Title: `Sugar Push` → URL: `https://sugarpush.dance/`
 * Optional later: `WSDC Events` → `https://sugarpush.dance/wsdc/`
 * Optional later: `Submit an Event` → `https://sugarpush.dance/submit/`
 

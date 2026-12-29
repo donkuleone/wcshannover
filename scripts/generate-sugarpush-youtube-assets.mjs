@@ -280,7 +280,7 @@ ${FONT_HEAD}
       <div class="text">
         <div class="kicker">INTERNATIONAL WEST COAST SWING</div>
         <h1>Sugar Push</h1>
-        <div class="claim">International Events, Classes &amp; Socials.</div>
+        <div class="claim">Events, Map, Pro Radar &amp; Community Hub.</div>
         <div class="pills">
           <span class="pill"><span class="dot sky"></span>Classes</span>
           <span class="pill"><span class="dot pink"></span>Socials</span>

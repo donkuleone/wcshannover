@@ -3839,6 +3839,12 @@
     "query": "Zum Nassenwald 1, 66583 Spiesen-Elversberg",
     "updatedAt": "2026-12-16"
   },
+  "split|ulica ante starčevića 24c, 21000 split, croatia": {
+    "lat": 43.511638,
+    "lng": 16.439966,
+    "query": "Split (HR)",
+    "updatedAt": "2026-12-29"
+  },
   "spokane|follow my lead dance studio, 221 e railroad ave, post falls, id 83854, usa": {
     "lat": 47.710038,
     "lng": -116.946125,
@@ -4073,10 +4079,22 @@
     "query": "Strada Johann Heinrich Pestalozzi 20, Timișoara, Timișoara (RO)",
     "updatedAt": "2026-12-18"
   },
+  "tokyo|central tokyo studio (shared with enrolled members)": {
+    "lat": 35.67686,
+    "lng": 139.763895,
+    "query": "Tokyo (JP)",
+    "updatedAt": "2026-12-29"
+  },
   "tokyo|espoir fuji studio (b1), 7-22-29 nishishinjuku, shinjuku-ku, tokyo 160-0023": {
     "lat": 35.697031,
     "lng": 139.69681,
     "query": "7-22-29 Nishishinjuku, Shinjuku-ku, Tokyo 160-0023 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|io hula studio (kanda), tokyo": {
+    "lat": 35.67686,
+    "lng": 139.763895,
+    "query": "Tokyo (JP)",
     "updatedAt": "2026-12-29"
   },
   "tokyo|io hula studio kanda (7f kanda north front), 3-3-1 kanda-kajicho, chiyoda-ku, tokyo 101-0045": {
@@ -4107,6 +4125,12 @@
     "lat": 35.681185,
     "lng": 139.731122,
     "query": "4-13-58 Yotsuya, Shinjuku-ku, Tokyo 160-0004 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|sun and moon (yotsuya-sanchome), shinjuku-ku, tokyo": {
+    "lat": 35.693763,
+    "lng": 139.703632,
+    "query": "Shinjuku-ku, Tokyo (JP)",
     "updatedAt": "2026-12-29"
   },
   "tokyo|th bldg rental studio (room e), 2-4-1 yoyogi, shibuya-ku, tokyo 151-0053": {

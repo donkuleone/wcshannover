@@ -46,7 +46,7 @@ describe('site configuration invariants (GEMINI.md)', () => {
       kurs: '#0ea5e9',
       workshop: '#f59e0b',
       festival: '#4f46e5',
-      sonstiges: '#10b981',
+      sonstiges: '#64748b',
       wsdc: '#7c3aed',
       proWorkshop: '#0d9488',
     });

@@ -785,7 +785,7 @@ export function AdminStats() {
                 { label: ta('Kurse'), value: stats.totals.kurse, sub: ta('regelmäßig / Block'), color: '#0ea5e9' },
                 { label: ta('Workshops'), value: stats.totals.workshops, sub: ta('Non-WSDC'), color: '#f59e0b' },
                 { label: ta('Festivals'), value: stats.totals.festivals, sub: ta('Non-WSDC'), color: '#4f46e5' },
-                { label: ta('Sonstiges'), value: stats.totals.sonstiges, sub: ta('Spezialformate'), color: '#10b981' },
+                { label: ta('Sonstiges'), value: stats.totals.sonstiges, sub: ta('Spezialformate'), color: '#64748b' },
               ].map((item) => {
                 const pct = stats.totals.total > 0 ? Math.round((item.value / stats.totals.total) * 100) : 0;
                 return (

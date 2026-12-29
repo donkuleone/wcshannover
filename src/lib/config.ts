@@ -50,9 +50,9 @@ export const CATEGORY_COLORS = {
   kurs: '#0ea5e9',
   workshop: '#f59e0b',
   festival: '#4f46e5',
-  sonstiges: '#10b981',
+  sonstiges: '#64748b',
   wsdc: '#7c3aed',
-  proWorkshop: ACTIVE_BRAND.id === 'sugarpush' ? '#d97706' : '#0d9488',
+  proWorkshop: '#0d9488',
 } as const;
 
 const ALL_NAV_ITEMS = [

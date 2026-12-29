@@ -383,13 +383,13 @@ const LANDING_CSS = `
 html[data-brand="sugarpush"] {
   --bg: #eff4f5; --card: #f7fafa; --card-soft: #eff4f5; --border: #c8dadf;
   --text: #132129; --text-strong: #0f1a20; --muted: #45626b;
-  --pink: #0d9488; --pink-hover: #0f766e; --pink-text: #0f766e; --pro: #d97706;
+  --pink: #0d9488; --pink-hover: #0f766e; --pink-text: #0f766e; --pro: #0d9488;
   --pink-soft: rgba(13, 148, 136, 0.11); --hero-tint: rgba(13, 148, 136, 0.09);
 }
 html[data-brand="sugarpush"].dark {
   --bg: #0f1a20; --card: #132129; --card-soft: #0f1a20; --border: #263b47;
   --text: #e2e8f0; --text-strong: #f7fafa; --muted: #94a3b8;
-  --pink: #14b8a6; --pink-hover: #0d9488; --pink-text: #2dd4bf; --pro: #f59e0b;
+  --pink: #14b8a6; --pink-hover: #0d9488; --pink-text: #2dd4bf; --pro: #14b8a6;
   --pink-soft: rgba(20, 184, 166, 0.16); --hero-tint: rgba(20, 184, 166, 0.13);
 }
 * { box-sizing: border-box; }

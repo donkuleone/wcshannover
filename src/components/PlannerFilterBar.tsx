@@ -52,8 +52,8 @@ const CATEGORY_BUTTONS: ReadonlyArray<{
   {
     key: 'party',
     labelKey: 'filter.cat.party',
-    activeClass: 'bg-wcsPink-500 text-white border-wcsPink-500 shadow-xs',
-    dotClass: 'bg-wcsPink-500',
+    activeClass: 'bg-cat-party text-white border-cat-party shadow-xs',
+    dotClass: 'bg-cat-party',
   },
   {
     key: 'kurs',
@@ -70,8 +70,8 @@ const CATEGORY_BUTTONS: ReadonlyArray<{
   {
     key: 'sonstiges',
     labelKey: 'filter.cat.sonstiges',
-    activeClass: 'bg-emerald-500 text-white border-emerald-500 shadow-xs',
-    dotClass: 'bg-emerald-500',
+    activeClass: 'bg-slate-500 text-white border-slate-500 shadow-xs',
+    dotClass: 'bg-slate-500',
   },
 ];
 

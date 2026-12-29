@@ -429,7 +429,7 @@ export function HannoverHeroNextUp({
                 class="group text-left rounded-2xl p-3 sm:p-3.5 bg-wcsNavy-50/95 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500 dark:hover:border-wcsPink-500 shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-2"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400 shrink-0">
+                  <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center bg-cat-party/12 text-cat-party shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm12-3a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z" />
                     </svg>
@@ -467,7 +467,7 @@ export function HannoverHeroNextUp({
                 class="group text-left rounded-2xl p-3 sm:p-3.5 bg-wcsNavy-50/95 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500 dark:hover:border-wcsPink-500 shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-2"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center bg-sky-500/12 text-sky-600 dark:text-sky-400 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
@@ -538,7 +538,7 @@ export function HannoverHeroNextUp({
                 class="group text-left rounded-2xl p-3 sm:p-3.5 bg-wcsNavy-50/95 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500 dark:hover:border-wcsPink-500 shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-2"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center bg-sky-500/12 text-sky-600 dark:text-sky-400 shrink-0">
+                  <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center bg-violet-500/12 text-violet-600 dark:text-violet-400 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <circle cx="12" cy="12" r="9" />
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />

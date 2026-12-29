@@ -364,8 +364,8 @@ html[data-brand="sugarpush"] {
   --pink: #0d9488;
   --pink-hover: #0f766e;
   --pink-text: #0f766e;
-  --pro: #d97706;
-  --pro-text: #b45309;
+  --pro: #0d9488;
+  --pro-text: #0f766e;
 }
 html[data-brand="sugarpush"].dark {
   --bg: #0f1a20;
@@ -379,8 +379,8 @@ html[data-brand="sugarpush"].dark {
   --pink: #14b8a6;
   --pink-hover: #0d9488;
   --pink-text: #2dd4bf;
-  --pro: #f59e0b;
-  --pro-text: #fbbf24;
+  --pro: #14b8a6;
+  --pro-text: #2dd4bf;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: clip; }

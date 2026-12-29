@@ -29,12 +29,41 @@ interface EventsFilterBarProps {
   hideOrganizersLink?: boolean;
 }
 
-const CATEGORY_TABS: ReadonlyArray<{ key: CategoryFilter; label: string }> = [
-  { key: 'all', label: 'Alle Kategorien' },
-  { key: 'party', label: 'Partys' },
-  { key: 'kurs', label: 'Kurse' },
-  { key: 'workshop', label: 'Workshops' },
-  { key: 'sonstiges', label: 'Sonstiges' },
+const CATEGORY_TABS: ReadonlyArray<{
+  key: CategoryFilter;
+  label: string;
+  activeClass: string;
+  dotClass?: string;
+}> = [
+  {
+    key: 'all',
+    label: 'Alle Kategorien',
+    activeClass: 'bg-wcsNavy-900 dark:bg-slate-100 text-white dark:text-wcsNavy-950 shadow-sm',
+  },
+  {
+    key: 'party',
+    label: 'Partys',
+    activeClass: 'bg-cat-party text-white shadow-sm',
+    dotClass: 'bg-cat-party',
+  },
+  {
+    key: 'kurs',
+    label: 'Kurse',
+    activeClass: 'bg-sky-500 text-white shadow-sm',
+    dotClass: 'bg-sky-500',
+  },
+  {
+    key: 'workshop',
+    label: 'Workshops',
+    activeClass: 'bg-amber-500 text-white shadow-sm',
+    dotClass: 'bg-amber-500',
+  },
+  {
+    key: 'sonstiges',
+    label: 'Sonstiges',
+    activeClass: 'bg-slate-500 text-white shadow-sm',
+    dotClass: 'bg-slate-500',
+  },
 ];
 
 const WSDC_MODES: ReadonlyArray<{ key: WsdcMode; label: string }> = [
@@ -317,13 +346,19 @@ export function EventsFilterBar({
                     trackUmamiEvent('Filter: Kategorie', { kategorie: tab.key });
                     onUpdateState({ category: tab.key });
                   }}
-                  class={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-wcsPink-500 text-white shadow-sm'
+                      ? tab.activeClass
                       : 'bg-wcsNavy-100 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500'
                   }`}
                 >
-                  {tab.label}
+                  {tab.dotClass && (
+                    <span
+                      class={`w-2 h-2 rounded-full shrink-0 ${active ? 'bg-white' : tab.dotClass}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{tab.label}</span>
                 </button>
               );
             })}

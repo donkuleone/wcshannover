@@ -33,12 +33,13 @@
   --color-wcsPink-800: #9d174d;
   --color-wcsPink-900: #831843;
 
-  /* Category & WSDC semantic colors */
+  /* Category & WSDC semantic colors (brand-independent, Proposal 1) */
   --color-cat-party: #E83E8C;
   --color-cat-kurs: #0ea5e9;
   --color-cat-workshop: #f59e0b;
   --color-cat-festival: #4f46e5;
-  --color-cat-sonstiges: #10b981;
+  --color-cat-sonstiges: #64748b;
+  --color-cat-pro: #0d9488;
   --color-cat-wsdc: #7c3aed;
 }
 

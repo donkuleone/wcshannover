@@ -6,6 +6,7 @@ import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatBoardCountChipText, type BoardEventCounts } from '../lib/board.ts';
 import { fetchBoardCountsOnce, getCachedBoardCounts } from '../lib/boardClient.ts';
+import { CATEGORY_COLORS } from '../lib/config.ts';
 import { loadCoursesWithTranslations, loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks, getTodayIso } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
@@ -40,19 +41,19 @@ type MapViewMode = 'clusters' | 'pins';
 const ALL_TYPES = ALL_WORLD_EVENT_TYPES;
 
 const TYPE_COLORS: Record<WorldEventType, string> = {
-  wsdc: '#0D9488', // Sugar Push teal
-  pro: '#F59E0B', // Amber
-  social: '#64748B', // Slate
-  workshop: '#7C3AED', // Violet
-  course: '#059669', // Emerald
+  wsdc: CATEGORY_COLORS.wsdc, // Violet (#7c3aed)
+  pro: CATEGORY_COLORS.proWorkshop, // Teal (#0d9488)
+  social: CATEGORY_COLORS.party, // Pink (#E83E8C)
+  workshop: CATEGORY_COLORS.workshop, // Amber (#f59e0b)
+  course: CATEGORY_COLORS.kurs, // Sky (#0ea5e9)
 };
 
 const TYPE_CLUSTER_BG: Record<WorldEventType, string> = {
-  wsdc: 'rgba(13, 148, 136, 0.88)',
-  pro: 'rgba(245, 158, 11, 0.88)',
-  social: 'rgba(100, 116, 139, 0.86)',
-  workshop: 'rgba(124, 58, 237, 0.86)',
-  course: 'rgba(5, 150, 105, 0.86)',
+  wsdc: 'rgba(124, 58, 237, 0.88)',
+  pro: 'rgba(13, 148, 136, 0.88)',
+  social: 'rgba(232, 62, 140, 0.86)',
+  workshop: 'rgba(245, 158, 11, 0.88)',
+  course: 'rgba(14, 165, 233, 0.86)',
 };
 
 function classifyWorldEventType(ev: WcsEvent): WorldEventType | null {

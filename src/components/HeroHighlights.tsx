@@ -93,10 +93,10 @@ function CategoryBadge({
       {regionalPartyLabel && (
         <span
           data-hero-regional-party-badge="true"
-          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border border-wcsPink-500/40 bg-wcsPink-500/12 text-wcsPink-700 dark:bg-wcsPink-500/20 dark:text-wcsPink-300"
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 border border-cat-party/40 bg-cat-party/12 text-cat-party dark:bg-cat-party/20 dark:text-pink-300"
         >
           <svg
-            class="w-3 h-3 shrink-0 text-wcsPink-500"
+            class="w-3 h-3 shrink-0 text-cat-party"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

@@ -93,11 +93,11 @@ interface YearTimelineProps {
 const MIN_GAP_DAYS_TO_SHOW = 7;
 
 const CATEGORY_META: Record<EventCategory, { badgeClass: string }> = {
-  party: { badgeClass: 'bg-wcsPink-500 text-white' },
+  party: { badgeClass: 'bg-cat-party text-white' },
   kurs: { badgeClass: 'bg-sky-500 text-white' },
   workshop: { badgeClass: 'bg-amber-500 text-white' },
   festival: { badgeClass: 'bg-indigo-600 text-white' },
-  sonstiges: { badgeClass: 'bg-emerald-500 text-white' },
+  sonstiges: { badgeClass: 'bg-slate-500 text-white' },
 };
 
 function parseIsoUtcMs(iso?: string): number | null {

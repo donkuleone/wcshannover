@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "de",
-  "generatedAt": "2026-12-27T19:59:38.492Z",
-  "count": 8,
+  "generatedAt": "2026-12-29T08:51:57.653Z",
+  "count": 12,
   "translations": {
     "ch-social-genf-beyou-20270122": {
       "beschreibung": "Große West Coast Swing Party im BeYou Dance Studio in Genf anlässlich des Besuchs der französischen Spitzen-Champions Maxence Martin und Virginie Grondin. Eintritt inkl. alkoholfreiem Getränk, Social Dance bis tief in die Nacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C bis zur Haltestelle Sous-Moulin, P+R vor Ort.",
@@ -35,6 +35,18 @@
     "ch-sonstiges-geneve-beyou-po-20270114": {
       "beschreibung": "Zweiter kostenloser West Coast Swing Schnupperabend im BeYou Dance Studio in Thônex (Genf) mit Cédric & Laurane. Format: 45 Minuten Anfänger-Schnupperkurs + 15 Minuten Austausch.",
       "preis": "Kostenlos"
+    },
+    "us-ws-omaha-jesse-ariel-20270220": {
+      "beschreibung": "Besonderer Pro-Gast-Workshoptag und abendliche West Coast Swing Party in Omaha, Nebraska, am Samstag, 20. Februar 2027, mit den All-Star / Champion Pros Jesse Lopez & Ariel Peck, veranstaltet von Omaha West Coast Swing Dance."
+    },
+    "us-ws-pensacola-ess-camp-florida-20270218": {
+      "beschreibung": "Viertägiges West Coast Swing Intensiv-Camp und Social-Wochenende an der Gulf Coast in Pensacola, Florida (18.–21. Februar 2027) mit Pro-Unterricht, niveaubasierten Trainingseinheiten und nächtlichem Social Dancing."
+    },
+    "us-ws-sarasota-john-lindo-20270108": {
+      "beschreibung": "Dreitägiges West Coast Swing Workshop-Wochenende (8.–10. Januar 2027) in Sarasota, Florida, mit dem international renommierten WCS Champion John Lindo im Sara Dance Center. Beinhaltet Workshops von Beginner bis Advanced sowie eine Social Party am Samstagabend."
+    },
+    "us-ws-woodlands-souk-keerigan-mia-20270508": {
+      "beschreibung": "Besondere West Coast Swing Workshops am Samstag mit anschließender Social Party in North Houston (The Woodlands) am 8. Mai 2027 mit den Champions Keerigan Rudd & Mia Primavera im Souk Dance Studio."
     }
   }
 }

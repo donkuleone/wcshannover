@@ -53,6 +53,12 @@
     "query": "Anthony Fokkerweg 3, Amsterdam",
     "updatedAt": "2026-12-18"
   },
+  "anchorage|anchorage social dance club, 549 w international airport rd, anchorage, ak 99518, usa": {
+    "lat": 61.584064,
+    "lng": -149.429337,
+    "query": "AK 99518, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "ashfield|polish club ashfield, ashfield, nsw (australien)": {
     "lat": -33.89054,
     "lng": 151.126903,
@@ -635,6 +641,12 @@
     "query": "Hyatt Regency SFO Burlingame, Burlingame, CA, Burlingame (US)",
     "updatedAt": "2026-12-17"
   },
+  "burlington|north star community hall, 2000 shelburne rd, burlington, vt 05401, usa": {
+    "lat": 44.47616,
+    "lng": -73.212906,
+    "query": "Burlington (US)",
+    "updatedAt": "2026-12-29"
+  },
   "burlington|simply ballroom burlington, 3323 mainway, burlington, on": {
     "lat": 43.366609,
     "lng": -79.802536,
@@ -941,6 +953,12 @@
     "query": "Sheraton Toronto Airport Hotel & Conference Centre, Etobicoke, Ontario, Etobicoke (CA)",
     "updatedAt": "2026-12-17"
   },
+  "eugene|1626 willamette st, eugene, or 97401, usa": {
+    "lat": 17.73331,
+    "lng": -64.718608,
+    "query": "OR 97401, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "fabregues|l'atelier danses, 20 avenue du général de gaulle, 34690 fabrègues": {
     "lat": 43.557763,
     "lng": 3.789703,
@@ -958,6 +976,12 @@
     "lng": 15.632306,
     "query": "Falun (SE)",
     "updatedAt": "2026-12-26"
+  },
+  "fortcollins|genesis health club (prospect & lemay), fort collins, co, usa": {
+    "lat": 59.333569,
+    "lng": 18.105811,
+    "query": "CO, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "frankfurt|tanzschule frankfurt tanzt, reuterweg 16, 60323 frankfurt am main": {
     "lat": 50.117517,
@@ -1060,6 +1084,12 @@
     "lng": 11.903317,
     "query": "Södra Sälöfjordsgatan 29, 418 73 Göteborg, Göteborg (SE)",
     "updatedAt": "2026-12-19"
+  },
+  "grandrapids|social dance studio, 925 4 mile rd nw, grand rapids, mi 49544, usa": {
+    "lat": 18.355984,
+    "lng": -64.725226,
+    "query": "MI 49544, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "greenwoodvillage|sheraton denver, greenwood village, co (usa)": {
     "lat": 39.589476,
@@ -1240,6 +1270,12 @@
     "lng": 9.737172,
     "query": "Lilienthalstraße 2, 30179 Hannover",
     "updatedAt": "2026-12-16"
+  },
+  "hartford|hartford cultural center, 50 chapman place, east hartford, ct 06108, usa": {
+    "lat": 43.069497,
+    "lng": -76.173954,
+    "query": "CT 06108, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "helsinki|avec dance club, sturenkatu 27, 00510 helsinki": {
     "lat": 60.193799,
@@ -2195,6 +2231,12 @@
     "query": "Turnhalle Willstätter-Gymnasium, Nürnberg",
     "updatedAt": "2026-12-18"
   },
+  "oakland|allegro ballroom, 12012 san pablo ave, richmond, ca 94805, usa": {
+    "lat": 34.194371,
+    "lng": -118.465913,
+    "query": "CA 94805, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "oegstgeest|cultuurhuis de paulus, warmonderweg 2, 2341 kv oegstgeest": {
     "lat": 52.175166,
     "lng": 4.47195,
@@ -2212,6 +2254,12 @@
     "lng": 8.195342,
     "query": "26127 Oldenburg",
     "updatedAt": "2026-12-15"
+  },
+  "omaha|candlelight bar & grill, omaha, ne, usa": {
+    "lat": 40.82735,
+    "lng": -101.147422,
+    "query": "NE, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "orebro|dansklubben rockrullarna (stora salen), vaktelvägen 2, haga centrum, 703 48 örebro": {
     "lat": 59.276643,
@@ -2399,6 +2447,12 @@
     "query": "DoubleTree by Hilton Hotel Pittsburgh - Green Tree, Pittsburgh, Pennsylvania, Pittsburgh (US)",
     "updatedAt": "2026-12-17"
   },
+  "pittsburgh|the eighty two collective, 82 center ave, emsworth, pittsburgh, pa 15202, usa": {
+    "lat": 18.341458,
+    "lng": -64.933517,
+    "query": "PA 15202, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "portland|embassy suites by hilton portland airport, portland, or (usa)": {
     "lat": null,
     "lng": null,
@@ -2457,6 +2511,12 @@
     "lat": -45.027645,
     "lng": 168.658731,
     "query": "20 Robins Road, Queenstown (NZ)",
+    "updatedAt": "2026-12-29"
+  },
+  "raleigh|carolina dance club, raleigh, nc, usa": {
+    "lat": 36.436465,
+    "lng": -78.960273,
+    "query": "NC, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "raleigh|hilton raleigh north hills, raleigh, north carolina (usa)": {
@@ -2566,6 +2626,12 @@
     "lng": 13.058246,
     "query": "Ziegeleistraße 18e, 5020 Salzburg",
     "updatedAt": "2026-12-18"
+  },
+  "sanantonio|sway dance studio, san antonio, tx, usa": {
+    "lat": 29.326825,
+    "lng": -98.598758,
+    "query": "San Antonio, TX, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "sanantonio|the westin san antonio north, san antonio, texas (usa)": {
     "lat": 29.535667,
@@ -2819,6 +2885,12 @@
     "query": "Songshan Dist., Taipei (TW)",
     "updatedAt": "2026-12-27"
   },
+  "tallahassee|229 lake ella dr, tallahassee, fl 32303, usa": {
+    "lat": 30.470779,
+    "lng": -84.360156,
+    "query": "Tallahassee, FL 32303, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "tallinn|casa de baile, pärnu mnt 19 (4. og), 10141 tallinn": {
     "lat": 59.437242,
     "lng": 24.757269,
@@ -3046,6 +3118,12 @@
     "lng": 7.133832,
     "query": "10 avenue de l'Église Saint-Christophe, 06270 Villeneuve-Loubet (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "virginiabeach|dancesportva, 5721 arrowhead dr, suite a, virginia beach, va 23462, usa": {
+    "lat": 36.764588,
+    "lng": -76.241289,
+    "query": "VA 23462, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "virychatillon|new dance generation, 9 rue de ris, 91170 viry-châtillon": {
     "lat": 48.674451,

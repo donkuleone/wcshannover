@@ -52,7 +52,7 @@ Danach die 3 erzeugten Prüfbilder unter `videos/sugarpush-youtube-trailer/clips
 python3 scripts/video/sugarpush-youtube-trailer/render_cards.py en
 python3 scripts/video/sugarpush-youtube-trailer/build_final_broadcast.py en
 ```
-Für eine neue Version (`v5`) einfach `OUT_PREFIX` in `build_final_broadcast.py` auf `sugarpush-youtube-trailer-v5-{LANG}` hochzählen.
+Für eine neue Version (`v6`) einfach `OUT_PREFIX` in `build_final_broadcast.py` auf `sugarpush-youtube-trailer-v6-{LANG}` hochzählen.
 
 ### 4. Vollständiger Neubau ab Null
 ```bash
@@ -68,4 +68,4 @@ python3 scripts/video/sugarpush-youtube-trailer/build_final_broadcast.py en
 * **Events-Timeline (`/events/?home=zuerich&reg=100&pro=country&wsdc=country` & `/de/events/...`):** Live-Klick auf `Jan 27`, kurze unbeschnittene `CHF`-Preis-Pills (`find_visible_badge_box(page, "CHF")`), ruhige Stone-Gray-Konflikt-Header (`find_visible_badge_box(page, "parallel")`) im direkten Kontrast zu Einzelterminen (`28 Dec`, `31 Dec`, `3 Jan`), Density-Toggle `Details`.
 * **Kalender-Abo & Pro-Profil:** `Subscribe to calendar` / `Kalender abonnieren` (Modal mit `Apple` & `Google Calendar`), `/pros/thibault-ramirez/` (`/de/pros/thibault-ramirez/`) ab `y=0` bis `Upcoming events` / `Kommende Termine` (dynamisch gemessen).
 
-Vollständiges Wort-für-Wort-Skript, Shot-List & Google-Drive-IDs: siehe [`docs/video-skripte.md`](../../../docs/video-skripte.md) (Skript #18).
+Vollständiges Wort-für-Wort-Skript, Shot-List & Google-Drive-IDs: siehe [`docs/video-skripte.md`](../../../docs/video-skripte.md) (Skript #18). Kanal-Fahrplan & Themenauswahl-Kompass: siehe [`docs/youtube-fahrplan.md`](../../../docs/youtube-fahrplan.md).

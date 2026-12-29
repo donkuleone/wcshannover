@@ -1,8 +1,9 @@
 """Assemble the Sugar Push YouTube Debut Trailer in Broadcast Mode (-16 LUFS EBU R128).
 
 Combines:
-- 3 subtle-motion editorial cards (01_intro, 06_holistic_payoff, 07_outro) using the official logo
+- 4 editorial cards (01_intro, 06_holistic_payoff, 07_outro, 08_community_endscreen) using the official logo
 - 4 silky live Playwright screencasts (02_home_walkthrough, 03_world_map, 04_timeline_tutorial, 05_calendar_and_pros)
+- Dedicated mobile-legible 1280x720 YouTube thumbnail PNG export (-thumbnail.png)
 - Soft fade-in/out on every speech clip (zero clicks or abrupt edges)
 - Broadcast voice mastering + ambient music bed + EBU R128 loudnorm (-16 LUFS)
 - Web & Apple/iOS encoding: 1280x720, 30fps, H.264 High@L3.1, yuv420p, -g 60, +faststart, AAC 48kHz Stereo

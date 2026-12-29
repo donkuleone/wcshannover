@@ -1,7 +1,7 @@
-"""Render crisp 1280x720 editorial title, holistic-payoff & outro cards for the YouTube Debut Trailer.
+"""Render crisp 1280x720 editorial cards (intro, holistic payoff, outro, 5.5s community feedback endscreen)
+plus the dedicated mobile-legible YouTube thumbnail PNG for the Sugar Push YouTube Debut Trailer.
 
 Strictly uses the official Sugar Push logo (public/brands/sugarpush/logo-512.png).
-Rendered at 1408x792 (1.10x oversample) so ffmpeg can apply a silky subtle zoompan motion.
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter

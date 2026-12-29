@@ -112,6 +112,12 @@ test.describe('Admin-UI: DE/EN', () => {
     await expect(page.locator('[data-coverage-filter="course"]')).toHaveText('Classes');
     await expect(page.locator('[data-coverage-filter="workshop"]')).toHaveText('Workshops');
     await expect(page.locator('[data-coverage-filter="other"]')).toHaveText('Other');
+    await expect(page.locator('[data-country-scope-filter="eu"]')).toHaveText('Europe');
+    await expect(page.locator('[data-country-scope-filter="na"]')).toHaveText('North America');
+    await expect(page.locator('[data-country-scope-filter="sa"]')).toHaveText('South America');
+    await expect(page.locator('[data-country-scope-filter="as"]')).toHaveText('Asia');
+    await expect(page.locator('[data-country-scope-filter="oc"]')).toHaveText('Oceania');
+    await expect(page.locator('[data-country-scope-filter="af"]')).toHaveText('Africa');
     await expect(page.getByText('Seeding-Radar Europa')).toHaveCount(0);
     await expect(page.getByText('Aktualitäts-Check:')).toHaveCount(0);
   });

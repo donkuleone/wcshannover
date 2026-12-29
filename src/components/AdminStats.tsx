@@ -20,7 +20,7 @@ import {
 } from '../lib/countryFreshness.ts';
 import { fetchD1Health, type D1HealthStatus } from '../lib/d1Client.ts';
 import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
-import { formatRadiusKm } from '../lib/geo.ts';
+import { formatRadiusKm, resolveContinentCode, type ContinentCode } from '../lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import { aggregatePros, type ProProfilesPayload } from '../lib/pros.ts';
 import type { OverdueEntry, SourceRanking } from '../lib/runAnalytics.ts';
@@ -44,7 +44,7 @@ import {
 } from '../lib/statsHistory.ts';
 import type { EventsPayload } from '../lib/types.ts';
 
-type ScopeFilter = 'all' | 'dach' | 'eu' | 'global' | 'seeding' | 'stale';
+type ScopeFilter = 'all' | 'dach' | ContinentCode | 'seeding' | 'stale';
 type SortField = 'total' | 'citiesCount' | 'socialsTotal' | 'kurse' | 'workshops' | 'proEvents' | 'wsdcEvents' | 'countryName' | 'freshness';
 
 function formatHoursAge(hours: number | null): string {
@@ -455,8 +455,17 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
 
     const filtered = stats.countries.filter((c) => {
       if (scopeFilter === 'dach' && c.scope !== 'dach') return false;
-      if (scopeFilter === 'eu' && c.scope === 'global') return false;
-      if (scopeFilter === 'global' && c.scope !== 'global') return false;
+      if (
+        (scopeFilter === 'eu' ||
+          scopeFilter === 'na' ||
+          scopeFilter === 'sa' ||
+          scopeFilter === 'as' ||
+          scopeFilter === 'oc' ||
+          scopeFilter === 'af') &&
+        resolveContinentCode(c.countryCode) !== scopeFilter
+      ) {
+        return false;
+      }
       if (scopeFilter === 'seeding' && c.seedingHint === 'well-covered') return false;
       if (scopeFilter === 'stale') {
         const level = freshnessData.byCountryAll[c.countryCode]?.level;
@@ -1497,7 +1506,11 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                     { id: 'all', label: ta('Alle') },
                     { id: 'dach', label: ta('DACH') },
                     { id: 'eu', label: ta('Europa') },
-                    { id: 'global', label: ta('Global') },
+                    { id: 'na', label: ta('Nordamerika') },
+                    { id: 'sa', label: ta('Südamerika') },
+                    { id: 'as', label: ta('Asien') },
+                    { id: 'oc', label: ta('Ozeanien') },
+                    { id: 'af', label: ta('Afrika') },
                     { id: 'seeding', label: ta('Seeding-Kandidaten') },
                     { id: 'stale', label: ta('Überfällig / Alt') },
                   ] as const
@@ -1507,6 +1520,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                     <button
                       key={tab.id}
                       type="button"
+                      data-country-scope-filter={tab.id}
                       onClick={() => setScopeFilter(tab.id)}
                       class={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                         active

@@ -1940,6 +1940,15 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.locator('[data-coverage-mode="coverage"]').click();
     await page.locator('[data-coverage-filter="all"]').click();
 
+    // Länder-Filterbar zeigt alle 6 Kontinente (statt „Global“) und filtert korrekt
+    for (const code of ['eu', 'na', 'sa', 'as', 'oc', 'af']) {
+      await expect(page.locator(`[data-country-scope-filter="${code}"]`)).toBeVisible();
+    }
+    await page.locator('[data-country-scope-filter="na"]').click();
+    await expect(page.locator('#stats-country-US')).toBeVisible();
+    await expect(page.locator('#stats-country-DE')).toHaveCount(0);
+    await page.locator('[data-country-scope-filter="all"]').click();
+
     // Filter „Seeding-Kandidaten“ -> ersten Kandidaten aufklappen -> Begründung & max. 3 Maßnahmen sichtbar
     await page.getByRole('button', { name: 'Seeding-Kandidaten' }).click();
     const firstCandidateRow = page.locator('#stats-countries-table tbody tr[id^="stats-country-"]').first();

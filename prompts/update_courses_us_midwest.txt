@@ -21,15 +21,15 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
   * Madison: `https://mwcsc.org/register-for-event/` (Di L1 Beginner & Mi Skills/Drills + L2 8-Wochen-Serie).
   * Milwaukee: `https://www.milwaukeerebels.com/` (So Level 1 Drop-in Lessons @ Delaware House).
 * **Minnesota & Iowa (`US-MW-MN-IA`):**
-  * Twin Cities: `https://www.swingesota.com/` (Mi L1/L2/L3 inkl. Free Beginner Months), `https://www.tcrebels.com/` (monatliche WCS-Kursserien).
+  * Twin Cities: `https://www.swingesota.com/` (Mi L1/L2/L3 inkl. Feb Free Beginner Month), `https://www.tcrebels.com/` (monatliche WCS-Kursserien).
   * Iowa City (`IA`): Public Space One (`https://www.publicspaceone.com/`, Mi Foundations).
 * **Michigan & Indiana (`US-MW-MI-IN`):**
   * Metro Detroit / Ann Arbor / Grand Rapids: `https://www.dancefanatics.com/` (Mi Beg & Int @ The Dance Scene, Center Line), `https://www.miwcs.com/` (2nd Sat Workshops Detroit/Ann Arbor), Ann Arbor Rec&Ed, Western Michigan Westies Grand Rapids (`https://www.westernmiwesties.com/`, Di).
-  * Indianapolis: `https://www.indysfinest.dance/` (Mi @ Estereo Nightclub).
+  * Indianapolis: `https://www.indysfinest.dance/` (Mi & Sa 16–20 Uhr Intensive).
 * **Ohio & Kentucky (`US-MW-OH-KY`):**
-  * Columbus: `https://www.crystalballroomcolumbus.com/schedule-general` (monatlich Fr Intro & Continuing).
-  * Cincinnati / Northern KY: `https://www.swingncincy.com/classes` (Di Newcomer/Novice/Int).
-  * Cleveland / Akron: `https://cashdanceclub.org/`.
+  * Columbus: `https://www.crystalballroomcolumbus.com/schedule-general` (Do Community Class & monatlich Fr), Columbus Northwest Dance Studio, *Jammin In July* (Juli Pro-Workshop-Weekend).
+  * Cincinnati / Louisville / Lexington (`KY`): `https://www.swingncincy.com/classes` (Di Newcomer/Novice/Int), `https://dancelouisville.com/west-coast-swing/` (Louisville), `https://ballroomeast.com/event/beginner-west-coast-swing-group-class/` (Do Louisville), `https://www.bluegrassballroom.com/` (Lexington).
+  * Cleveland / Akron: `https://www.vivadancestudio.com/` (L1 & L2 Monatszyklen), `https://cashdanceclub.org/`.
 * **Missouri / Kansas / Nebraska (`US-MW-MO-KS-NE`):**
   * St. Louis: `https://www.stl-wcs.com/lessons`, `https://www.stldestinationswing.com/`.
   * Kansas City & Wichita (`KS`): Kindred Dance & Events (Mi Lessons), A Step Ahead Dance Studio Wichita (Do).

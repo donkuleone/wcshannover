@@ -25,15 +25,14 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * **Florida (`US-S-FL`):**
   * Orlando: `https://westorlandowesties.com/calendar/` (WOW Di), `https://www.westcoastswingonline.com/west-coast-swing-orlando/` (OTown Swing Do).
   * Tampa Bay & Florida gesamt: `https://dancinglist.com/florida/`, `https://floridaswingdance.com/about`.
-  * South Florida: `https://allevents.in/pompano-beach/soflo-westie-weekly-dance-2027/200031359653759` (SoFlo Westie Do @ Star Ballroom).
+  * South Florida & Palm Beach: `https://www.westcoastswingflorida.com/events.html` (SoFlo Westie Do Pompano Beach, SwingGroove 2. Sa West Palm Beach, Goldcoast 3. Sa Coconut Creek, Starpoint 4. Sa Wellington), Swing Out South Florida (alle 2 Wochen Mi Fort Lauderdale).
   * North Florida: `https://getbailar.com/` (Jacksonville Mo WCS), Tallahassee (*Swing Fusion* Mo @ Lake Ella Dr).
 * **Georgia & Carolinas (`US-S-GA-CAROLINAS`):**
   * Atlanta: `https://www.atlantaswingdancers.com/more.html` (ASDC Sa), `https://www.zoukatlanta.com/swing-dancing-in-atlanta/` (Wicked Westie Mi).
-  * Charlotte: `https://www.meetup.com/charlotte-west-coast-swing/` (Charlotte Westies Di).
-  * Raleigh / Durham / Asheville: `https://www.carolinadanceclub.com/` (Mi Durham WCS & So Raleigh), `https://ashevillewcs.com/`.
+  * North & South Carolina: `https://www.meetup.com/charlotte-west-coast-swing/` (Charlotte Westies Di), `https://www.carolinadanceclub.com/` (Mi Durham WCS & So Raleigh), `https://ashevillewcs.com/`, Greenville Westies (`https://www.meetup.com/greenville-west-coast-swing-dance-club/`, Di Spare Time Greenville SC).
 * **TN / VA / Gulf (`US-S-TN-VA-GULF`):**
-  * Tennessee: `https://nashvilleswingdanceclub.com/` (Mo Brentwood), `https://dancemiddletn.com/dance/listing/ballroom-nashville-wcs-monday/`, Knoxville WCS (Oak Ridge Hwy).
-  * Virginia: `https://allevents.in/lakeside/` (RVA Friday WCS @ The Dance Space).
+  * Tennessee & Alabama: `https://nashvilleswingdanceclub.com/` (Mo Brentwood), `https://dancemiddletn.com/dance/listing/ballroom-nashville-wcs-monday/`, Knoxville WCS (Oak Ridge Hwy), Rocket Westies Huntsville (`https://choosehuntsville.com/blog/things-to-do-in-huntsville-february/`, Di Stovehouse).
+  * Virginia: `https://sites.google.com/view/thedancespace` (RVA First Friday WCS @ The Dance Space).
   * Gulf & Plains: `https://fleurdedance.com/classes-events/` (New Orleans Mi), `https://www.swingdanceokc.com/` (Oklahoma City).
 
 ## Pflichtfelder bei jeder Social-Zeile

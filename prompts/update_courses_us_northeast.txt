@@ -16,17 +16,17 @@ Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **NY & NJ (`US-NE-NY-NJ`):**
-  * NYC & Westchester: `https://www.danznik.com/studios/nyc/west-coast-swing/` (L1–L3 Mi/Do, WSDC Competitor Training Mo/Mi, Guided Practice Fr), `https://www.danznik.com/e/west-coast-swing-beginner-boot-camp/` (monatlich So Boot Camp), Danznik Westchester (`https://www.danznik.com/`, Mi Kurse & Boot Camp), `https://www.nycwcs.com/`, `https://www.youshouldbedancing.nyc/`, Dance With Me Soho.
+  * NYC, LIC & Long Island: `https://www.danznik.com/studios/nyc/west-coast-swing/` (L1–L3 Mi/Do, WSDC Competitor Training Mo/Mi, Guided Practice Fr), `https://www.danznik.com/e/west-coast-swing-beginner-boot-camp/` (monatlich So Boot Camp), `https://www.swingiversity.com/schedule/` (Di Modega LIC 101/201), Danznik Westchester (`https://www.danznik.com/`, Mi Kurse & Boot Camp), `https://donnadesimone.us/` (Mo Melville Long Island), `https://www.nycwcs.com/`, `https://www.youshouldbedancing.nyc/`.
   * New Jersey & Upstate NY: `https://jerseywesties.com/` (USA Ballroom Shrewsbury Mi & The Dance Loft Westie Wed), Salt City Westie Syracuse (`https://www.saltcitywestie.com/`, Mi).
 * **New England (`US-NE-NEWENGLAND`):**
   * Greater Boston: `https://wcs.boston/` (*Westie617* Mi Somerville, *Dance Boston* Di Lexington, *Waterside Westies* Do Wakefield, *Worcester Westies* Mi), `https://www.greaterbostonwcs.com/greater-boston-west-coast-swing`.
-  * Connecticut: WestCoastJamn East Hartford (`https://www.westcoastjamn.com/`, Di Kurse).
+  * Connecticut: WestCoastJamn East Hartford (`https://www.westcoastjamn.com/`, Di Kurse), Norwalk WCS (Do).
 * **DMV – DC / MD / Northern VA (`US-NE-DMV`):**
-  * Silver Spring / DC: `https://hollywoodballroomdc.com/calendar/` (Mo 10-Wochen-Serie Kevin Fitzhugh & Schroeder Noble), `https://dancejamproductions.com/fridays/` (Fr Monats-Einsteigerserie ab 1. Fr).
-  * Baltimore: `https://smooth-dancer.com/baltimore-westies/` (wöchentliche Kurse & So Workshops).
+  * Silver Spring / DC / Frederick: `https://hollywoodballroomdc.com/calendar/` (Mo 10-Wochen-Serie Kevin Fitzhugh & Schroeder Noble), `https://dancejamproductions.com/fridays/` (Fr Monats-Einsteigerserie ab 1. Fr), *Westie Weekend* (Mai Silver Spring), New Spire Arts Frederick (Di).
+  * Baltimore: `https://smooth-dancer.com/west-coast-swing-near-baltimore/`, `https://smooth-dancer.com/baltimore-westies/` (wöchentliche Kurse, So Workshops & Late Night WCS).
 * **PA & DE (`US-NE-PA-DE`):**
-  * Philadelphia: `https://www.phillywestiedance.com/` (*University City Swing* Mi), `https://swingadelphia.com/`.
-  * Pittsburgh: `https://pittsburghwestcoastswing.com/start-here` (Mo/Di wöchentliche Klassen & 4-Wochen-Einsteigerkurse).
+  * Philadelphia & Suburbs: `https://www.phillywestiedance.com/` (*University City Swing* Mi), `https://swingadelphia.com/events/` (monatliche Guest-Pro-Workshops @ Concierge Ballroom), `https://309westies.com/` (Di Hatfield PA Foundations).
+  * Pittsburgh: `https://pittsburghwestcoastswing.com/start-here` (Mo/Di wöchentliche Klassen & 4-Wochen-Einsteigerkurse), *Three Rivers Swing* (April Workshop-Weekend).
 
 ## Pflichtfelder bei jedem Kurs/Workshop
 * `kategorie = "kurs"` bzw. `"workshop"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.

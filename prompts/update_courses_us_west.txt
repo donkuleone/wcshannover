@@ -19,20 +19,21 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * **NorCal (`US-W-NORCAL`):**
   * SF Bay: `https://missioncityswing.com/`, `https://michelledance.com/group-classes/` (Di SF & Do Palo Alto 4-Wochen-Serien), Golden City Dance Collective (Do SF), `https://allegroballroom.com/dances/west-coast-swing/` (Mi Richmond), `https://www.groovytuesdayswcs.com/` (Di San Jose), `https://sundancesaloon.org/` (Last Sun WCS Workshop SF).
   * Santa Cruz: `https://www.santacruzswing.com/` (5-Week 3-Level Series & 2nd Sat Wharf Workshop).
-  * Sacramento: `https://spotlightballroom.com/west-coast-swing` (Do West Sacramento), `https://www.916swing.com/`.
+  * Sacramento & Tahoe: `https://spotlightballroom.com/west-coast-swing` (Do West Sacramento), `https://www.916swing.com/`, Forever Dance Lake Tahoe (WCS Intensive).
 * **SoCal (`US-W-SOCAL`):**
   * LA / OC: `https://byyoursidedancestudio.com/west-coast-swing-dance-class-series-la/` (Culver City), `https://www.letsdancesp.com/group-classes` (Mo Pasadena), `https://www.theflowdance.com/` (Sherman Oaks w/ Guigo Sortica), `https://atomicballroom.com/west-coast-swing-program/` (Mo & Do Irvine).
   * San Diego: `https://westcoastswingsandiego.com/` (Mo McCann Oceanside, Di/Do Dance HQ), `https://sdwestie.com/` (Mi Free Intro/Core/Elevate).
 * **Pacific NW & AK (`US-W-PNW`):**
-  * Seattle / Spokane: `https://nwdance.net/` (Workshops), `https://www.bailadistrict.com/events-v2`, `https://seattleswingdanceclub.com/`, `https://centuryballroom.com/events/west-coast-swing/`, Joy in Motion Spokane (`https://joyinmotiondance.com/`).
+  * Seattle / Spokane: `https://nwdance.net/` (Workshops), `https://www.bailadistrict.com/events-v2`, `https://seattleswingdanceclub.com/`, `https://centuryballroom.com/events/west-coast-swing/`, Choreo Camp Seattle, Joy in Motion Spokane (`https://joyinmotiondance.com/`).
   * Portland / Tigard (`OR`) & North ID: `https://www.vmacpdx.com/west-coast-swing.html`, `https://www.portlanddancing.com/`, Shawn Gardner Dancing Tigard (`https://shawngardnerdancing.com/`), Follow My Lead Post Falls (`https://followmyleaddance.com/`, 3rd Sun Workshop).
   * Anchorage (`AK`): Anchorage Swing Dance Club (`https://www.anchorageswing.org/`, Di Intro & Beyond Basics).
 * **Mountain (`US-W-MTN`):**
   * Salt Lake City: `https://www.dfdancestudio.com/wcs-bootcamp` (*Zero to WCS* Sa Bootcamp), `https://www.swinginutah.com/west-coast-swing-classes` (Di & Do).
-  * Colorado: `https://denverdancecal.com/dance/wcs`, Smooth Dance Fort Collins (Di), COS Westies Colorado Springs (`https://www.coswesties.com/`).
+  * Colorado: `https://denverdancecal.com/dance/wcs`, `https://www.denverturnverein.com/` (Beg/Bridge/Int), Smooth Dance Fort Collins (Di), COS Westies Colorado Springs (`https://www.coswesties.com/`).
 * **Southwest & HI (`US-W-SW-HI`):**
-  * Phoenix & Tucson (`AZ`): `https://www.fatcatballroom.com/phoenix-dance-studio-adult-classes/west-coast-swing-fridays`, `https://greaterphoenixswingdanceclub.com/`, Tucson Swing Dance Club (`https://tucsonswingdanceclub.org/`, Do), Invictus Dance Studio Tucson (Mi).
-  * Albuquerque: `https://southwestiesabq.com/`.
+  * Arizona: `https://www.fatcatballroom.com/phoenix-dance-studio-adult-classes/west-coast-swing-fridays`, `https://greaterphoenixswingdanceclub.com/`, Tucson Swing Dance Club (`https://tucsonswingdanceclub.org/`, Do), Invictus Dance Studio Tucson (Mi).
+  * Nevada: `https://www.westcoastswingvegas.com/lv/where-to-learn-wcs/` (Donnie & Regina Mi, Stephen & Anna Do, Alejandro Hernandez Do, Michael & Angela Sa Focus Group), `https://www.theballroomofreno.org/` (Reno Mo Free Beginner).
+  * New Mexico: `https://southwestiesabq.com/`, `https://2lfabq.com/` (2 Left Feet Mi 6 PM WCS).
 
 ## Pflichtfelder bei jedem Kurs/Workshop
 * `kategorie = "kurs"` bzw. `"workshop"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.

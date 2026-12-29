@@ -1874,6 +1874,15 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const timelineSection = page.locator('#stats-timeline-section');
     await expect(timelineSection).toBeVisible();
     await expect(timelineSection.locator('svg')).toBeVisible();
+    await timelineSection.locator('[data-timeline-tab="categories"]').click();
+    await expect(timelineSection).toContainText('Kurse');
+    await expect(timelineSection).toContainText('Workshops');
+    await expect(timelineSection).toContainText('WSDC');
+    await expect(timelineSection).toContainText('Pro-Events');
+    const kurseToggle = timelineSection.locator('[data-timeline-series="kurse"]');
+    await expect(kurseToggle).toHaveAttribute('aria-pressed', 'true');
+    await kurseToggle.click();
+    await expect(kurseToggle).toHaveAttribute('aria-pressed', 'false');
     await timelineSection.locator('[data-timeline-tab="coverage"]').click();
     await expect(timelineSection).toContainText('EU-Länder mit Socials');
     await timelineSection.locator('[data-timeline-tab="quality"]').click();

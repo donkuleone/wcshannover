@@ -8,7 +8,7 @@ import {
   type StatsTimelineRange,
 } from '../lib/statsHistory.ts';
 
-type ChartMetricTab = 'growth' | 'coverage' | 'quality';
+type ChartMetricTab = 'growth' | 'categories' | 'coverage' | 'quality';
 
 interface SeriesSpec {
   id: string;
@@ -36,6 +36,36 @@ const SERIES_BY_TAB: Record<ChartMetricTab, SeriesSpec[]> = {
       dotClass: 'bg-wcsPink-500 dark:bg-wcsPink-400',
       fillClass: 'text-wcsPink-500/10 dark:text-wcsPink-400/10',
       getValue: (s) => s.totals.socialsTotal,
+    },
+  ],
+  categories: [
+    {
+      id: 'kurse',
+      label: 'Kurse',
+      strokeClass: 'text-sky-600 dark:text-sky-400',
+      dotClass: 'bg-sky-600 dark:bg-sky-400',
+      getValue: (s) => s.totals.kurse,
+    },
+    {
+      id: 'workshops',
+      label: 'Workshops',
+      strokeClass: 'text-amber-600 dark:text-amber-400',
+      dotClass: 'bg-amber-600 dark:bg-amber-400',
+      getValue: (s) => s.totals.workshops,
+    },
+    {
+      id: 'wsdc',
+      label: 'WSDC',
+      strokeClass: 'text-violet-600 dark:text-violet-400',
+      dotClass: 'bg-violet-600 dark:bg-violet-400',
+      getValue: (s) => s.totals.wsdcEvents,
+    },
+    {
+      id: 'pro',
+      label: 'Pro-Events',
+      strokeClass: 'text-emerald-600 dark:text-emerald-400',
+      dotClass: 'bg-emerald-600 dark:bg-emerald-400',
+      getValue: (s) => s.totals.proEvents,
     },
   ],
   coverage: [
@@ -82,6 +112,7 @@ const SERIES_BY_TAB: Record<ChartMetricTab, SeriesSpec[]> = {
 
 const TAB_LABELS: { id: ChartMetricTab; label: string }[] = [
   { id: 'growth', label: 'Bestand & Socials' },
+  { id: 'categories', label: 'Kategorien' },
   { id: 'coverage', label: 'EU-Abdeckung' },
   { id: 'quality', label: 'Datenqualität' },
 ];
@@ -122,6 +153,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
   const [metricTab, setMetricTab] = useState<ChartMetricTab>('growth');
   const [range, setRange] = useState<StatsTimelineRange>('30d');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [hiddenSeriesIds, setHiddenSeriesIds] = useState<string[]>([]);
 
   const visibleSnapshots = useMemo(
     () => filterSnapshotsByRange(snapshots, range),
@@ -129,6 +161,21 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
   );
 
   const series = SERIES_BY_TAB[metricTab];
+  const activeSeries = useMemo(() => {
+    const visible = series.filter((s) => !hiddenSeriesIds.includes(s.id));
+    return visible.length > 0 ? visible : series;
+  }, [series, hiddenSeriesIds]);
+
+  const toggleSeries = (seriesId: string) => {
+    setHiddenSeriesIds((prev) => {
+      if (prev.includes(seriesId)) {
+        return prev.filter((id) => id !== seriesId);
+      }
+      const remaining = series.filter((s) => s.id !== seriesId && !prev.includes(s.id));
+      if (remaining.length === 0) return prev;
+      return [...prev, seriesId];
+    });
+  };
 
   const chartGeometry = useMemo(() => {
     const width = 680;
@@ -142,7 +189,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
 
     let rawMax = 0;
     for (const snap of visibleSnapshots) {
-      for (const s of series) {
+      for (const s of activeSeries) {
         const val = s.getValue(snap);
         if (val > rawMax) rawMax = val;
       }
@@ -192,7 +239,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
       yForValue,
       xLabelIndices,
     };
-  }, [visibleSnapshots, series]);
+  }, [visibleSnapshots, activeSeries]);
 
   if (visibleSnapshots.length === 0) {
     return null;
@@ -230,7 +277,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
           <div
             role="tablist"
             aria-label={ta('Verlaufs-Metrik wählen')}
-            class="inline-flex rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700 p-0.5"
+            class="grid grid-cols-2 sm:inline-flex rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700 p-0.5"
           >
             {TAB_LABELS.map((tab) => {
               const selected = metricTab === tab.id;
@@ -241,7 +288,10 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
                   role="tab"
                   aria-selected={selected}
                   data-timeline-tab={tab.id}
-                  onClick={() => setMetricTab(tab.id)}
+                  onClick={() => {
+                    setMetricTab(tab.id);
+                    setHiddenSeriesIds([]);
+                  }}
                   class={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                     selected
                       ? 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white shadow-xs'
@@ -296,12 +346,23 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
             </span>
           )}
         </div>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
           {series.map((s) => {
             const val = s.getValue(activeSnap);
             const spanDiff = hasSpan ? val - s.getValue(firstSnap) : null;
+            const isHidden = hiddenSeriesIds.includes(s.id);
             return (
-              <div key={s.id} class="inline-flex items-center gap-1.5">
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={!isHidden}
+                data-timeline-series={s.id}
+                title={ta('Serie ein-/ausblenden')}
+                onClick={() => toggleSeries(s.id)}
+                class={`inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 transition-opacity hover:bg-wcsNavy-200/60 dark:hover:bg-slate-800/80 ${
+                  isHidden ? 'opacity-45 line-through' : ''
+                }`}
+              >
                 <span class={`w-2.5 h-2.5 rounded-full shrink-0 ${s.dotClass}`} />
                 <span class="text-wcsNavy-600 dark:text-slate-400">{ta(s.label)}:</span>
                 <strong class="text-wcsNavy-900 dark:text-white tabular-nums">
@@ -312,7 +373,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
                     ({formatSignedDelta(spanDiff)})
                   </span>
                 )}
-              </div>
+              </button>
             );
           })}
         </div>
@@ -362,7 +423,7 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
           />
 
           {/* Flächen & Linien je Serie */}
-          {series.map((s) => {
+          {activeSeries.map((s) => {
             const points = visibleSnapshots.map((snap, idx) => ({
               x: chartGeometry.xForIndex(idx),
               y: chartGeometry.yForValue(s.getValue(snap)),

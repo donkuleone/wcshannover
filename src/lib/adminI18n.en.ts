@@ -713,6 +713,8 @@ export const ADMIN_EN: Record<string, string> = {
   'Die Zeitreihe wächst automatisch mit jedem täglichen Daten-Sync – schon nach wenigen Tagen werden Trends und Seeding-Effekte klar sichtbar.':
     'The timeline grows automatically with every daily data sync – after just a few days trends and seeding effects become clearly visible.',
   'Bestand & Socials': 'Inventory & socials',
+  'Kategorien': 'Categories',
+  'Serie ein-/ausblenden': 'Toggle series',
   'EU-Abdeckung': 'EU coverage',
   '14T': '14d',
   '30T': '30d',

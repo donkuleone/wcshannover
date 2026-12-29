@@ -28,7 +28,7 @@ Die folgende Übersicht ordnet die Funktionsbausteine von /stats/ den jeweiligen
 | :---- | :---- | :---- | :---- |
 | Kern-Aggregation & Seeding-Logik | src/lib/stats.ts | KPIs, Kategorie-Breakdown, Länder-/Städte-Drilldown, Seeding-Hints, deterministische Maßnahmen-IDs (\<CC\>-SEED/CLUSTER/ORGS/CHECK), Klartext-Report | Aktiv |
 | Zeitreihen- & Delta-Logik | src/lib/statsHistory.ts | Tages-Snapshot-Aufbau inkl. byCountry, Tages-Upsert mit Change-Detection, Zeitraum-Filter (14T/30T/90T/Alle), 7-Tage-Delta inkl. Fallback | Aktiv |
-| Inline-SVG-Timeline | src/components/StatsTimelineChart.tsx | Zero-Dependency-Liniendiagramm mit 3 Metrik-Tabs (Bestand & Socials, EU-Abdeckung, Datenqualität), Zeitraum-Toggle & interaktivem Tag-Hover | Aktiv |
+| Inline-SVG-Timeline | src/components/StatsTimelineChart.tsx | Zero-Dependency-Liniendiagramm mit 4 Metrik-Tabs (Bestand & Socials, Kategorien, EU-Abdeckung, Datenqualität), klickbaren Serien-Toggles (inkl. Y-Achsen-Skalierung), Zeitraum-Toggle & interaktivem Tag-Hover | Aktiv |
 | Dashboard-UI (`/admin/?tab=stats`) | `src/components/AdminStats.tsx` | Kopf-KPIs inkl. Delta-Badges, Timeline-Chart, Kategorie-Kacheln, EU-Seeding-Radar, Sammel-Auswahl-Leiste mit Antigravity-Deep-Links, Ländertabelle, Datenqualität (DE/EN via `ta()`, geschützt hinter Cloudflare Access; `/stats/` leitet per `301` weiter) | Aktiv |
 | Automatische Historisierung | scripts/sync-events.mjs & sync-events.yml | Schreibt bei jedem 4h-/Manuell-Sync den aktuellen Tages-Snapshot nach public/data/stats-history.json (max. 1 Eintrag pro Tag) | Aktiv |
 | Git-Historien-Backfill | scripts/backfill-stats-history.mjs | Idempotentes Einmal-/Nachpflege-Skript: rekonstruiert vergangene Tages-Snapshots aus git log von public/data/events.json | Aktiv |
@@ -56,7 +56,7 @@ Die visuelle Integration auf /stats/ ist bewusst ruhig und funktional gehalten, 
 
 * KPI-Delta-Badges: Jede der vier Kopf-KPI-Karten zeigt oben rechts eine kompakte Vergleichs-Pill (z. B. \+369 (4T), \+145 Städte, \+213 (4T), EU-Lücken −20). Solange noch weniger als 7 Tage Historie vorliegen, greift automatisch ein sauberer Fallback auf den ältesten verfügbaren Snapshot; ab 7+ Tagen wird der echte 7-Tage-Vergleich angezeigt.  
 * Farblogik mit Semantik: Wachstum bei Events, Städten und Socials wird in Emerald-Grün hervorgehoben; bei offenen EU-Seeding-Lücken ist dagegen ein Rückgang (negatives Delta) positiv und wird grün markiert.  
-* Drei fokussierte Chart-Ansichten: (1) Bestand & Socials (Aktive Angebote \+ Socials & Partys), (2) EU-Abdeckung (EU-Länder mit Socials vs. offene EU-Lücken) und (3) Datenqualität (Ohne Koordinaten, Ohne Beschreibung, Ohne Link).  
+* Vier fokussierte Chart-Ansichten: (1) Bestand & Socials (Aktive Angebote \+ Socials & Partys), (2) Kategorien (Kurse, Workshops, WSDC, Pro-Events), (3) EU-Abdeckung (EU-Länder mit Socials vs. offene EU-Lücken) und (4) Datenqualität (Ohne Koordinaten, Ohne Beschreibung, Ohne Link). Einzelne Serien lassen sich per Klick in der Legende ein-/ausblenden, wobei die Y-Achse automatisch neu skaliert.  
 * Interaktion ohne Popover-Flackern: Beim Hovern oder Tippen auf einen Tag im SVG-Chart aktualisiert sich eine feste Detailzeile über der Kurve mit exaktem Datum, allen Serienwerten und dem Zeitraum-Delta – zuverlässig auf Desktop und Mobile.
 
 ## 6\. Bewusste Abgrenzung & nächster Ausbaupfad

@@ -152,7 +152,7 @@ def card_06_holistic_payoff():
     pillars = (
         [
             ("Search & Near Me", "4 languages"),
-            ("World Map", "35 countries"),
+            ("World Map", "40+ countries"),
             ("Tourline", "Prices & overlaps"),
             ("Calendar Sync", "Apple & Google"),
             ("Pro Radar", "Route & events"),
@@ -160,7 +160,7 @@ def card_06_holistic_payoff():
         if LANG == "en"
         else [
             ("Suche & Nähe", "4 Sprachen"),
-            ("Weltkarte", "35 Länder"),
+            ("Weltkarte", "40+ Länder"),
             ("Tourline", "Preise & Konflikte"),
             ("Kalender-Abo", "Apple & Google"),
             ("Pro-Radar", "Route & Termine"),
@@ -195,12 +195,12 @@ def card_07_outro():
         draw_centered_accent_line(d, 208, "Every floor ", "matters", ".", f_out)
         draw_centered_accent_line(d, 278, "Welcome to ", "Sugar Push", ".", f_out)
         sub = "Whether down the street every week or traveling across the globe."
-        foot = "Free · Ad-free · No account required  ·  DE · EN · FR · PL"
+        foot = "Free · Ad-free · No account · No cookies  ·  DE · EN · FR · PL"
     else:
         draw_centered_accent_line(d, 208, "Jede Tanzfläche ", "zählt", ".", f_out)
         draw_centered_accent_line(d, 278, "Willkommen bei ", "Sugar Push", ".", f_out)
         sub = "Ob jede Woche vor deiner Haustür oder auf Reisen um die Welt."
-        foot = "Kostenlos · Werbefrei · Ohne Account  ·  DE · EN · FR · PL"
+        foot = "Kostenlos · Werbefrei · Ohne Account · Ohne Cookies  ·  DE · EN · FR · PL"
 
     sb = d.textbbox((0, 0), sub, font=F_SUB)
     d.text(((W - (sb[2] - sb[0])) // 2, 372), sub, font=F_SUB, fill=(203, 213, 225))

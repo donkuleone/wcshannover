@@ -340,11 +340,11 @@ def record_world_map(browser):
         pins_btn.click()
         halo_box(page, pb, hold_ms=850)
 
-    # Beat 3: Glide over to Central Europe / Poland (Warsaw–Krakow axis) and zoom smoothly in 4 gentle steps
-    # so clusters unfold visibly from continent -> countries -> individual Polish cities (~0:31 -> 0:36 in full video)!
-    wait_until(t0, 5.9 if LANG == "en" else 6.1)
+    # Beat 3: Hold full global world map ~0.5s longer so the 600+ pins outside Europe breathe,
+    # then glide to Central Europe / Poland (Warsaw–Krakow axis) and zoom smoothly in 4 gentle steps.
+    wait_until(t0, 6.4 if LANG == "en" else 6.3)
     move_cursor(page, 715, 342, ms=850)
-    zoom_starts = [7.1, 8.2, 9.3, 10.4] if LANG == "en" else [7.3, 8.4, 9.5, 10.6]
+    zoom_starts = [7.6, 8.6, 9.6, 10.6] if LANG == "en" else [7.4, 8.35, 9.3, 10.25]
     for zt in zoom_starts:
         wait_until(t0, zt)
         page.mouse.wheel(0, -60)
@@ -455,45 +455,47 @@ def record_timeline(browser):
 
 def record_calendar_and_pros(browser):
     total_win = DUR["05_calendar_and_pros"] + 0.70
-    # Split cleanly right at the spoken <short pause> verified via audio QA:
-    # EN pause @ 5.80s + 0.35s lead = 6.15s; DE pause @ 5.05s + 0.35s lead = 5.40s
-    dur_cal = 6.15 if LANG == "en" else 5.40
+    # Split cleanly right at the spoken <short pause> verified via RMS scan + audio QA:
+    # EN pause 4.35-5.25s (mid 4.80s) + 0.35s lead = 5.15s
+    # DE pause 4.25-5.25s (mid 4.75s) + 0.35s lead = 5.10s
+    dur_cal = 5.15 if LANG == "en" else 5.10
     dur_pro = total_win - dur_cal + 0.35  # +0.35s overlap for clean xfade
 
     # Part A: Subscribe to calendar modal
     url_ev = "https://sugarpush.dance/events/" if LANG == "en" else "https://sugarpush.dance/de/events/"
     ctx_a, page_a, t0_a, trim_a = open_recorded_page(browser, url_ev, wait_after_ms=1600)
     move_cursor(page_a, 820, 220, ms=250)
-    wait_until(t0_a, 0.5)
+    wait_until(t0_a, 0.45)
     sub_btn = page_a.get_by_role("button", name="Subscribe to calendar" if LANG == "en" else "Kalender abonnieren").first
     sb = sub_btn.bounding_box()
     if sb:
-        move_cursor(page_a, sb["x"] + sb["width"] / 2, sb["y"] + sb["height"] / 2, ms=600)
+        move_cursor(page_a, sb["x"] + sb["width"] / 2, sb["y"] + sb["height"] / 2, ms=550)
         ripple_at(page_a, sb["x"] + sb["width"] / 2, sb["y"] + sb["height"] / 2)
         sub_btn.click()
-    page_a.wait_for_timeout(550)
+    page_a.wait_for_timeout(500)
     # Find Apple / Google Calendar links inside opened modal and smoothly highlight them
     apple_el = page_a.locator("a, button").filter(has_text="Apple").first
     ab = apple_el.bounding_box() if apple_el.count() else None
     if ab:
         if ab["y"] > 560:
             page_a.evaluate("() => { const m = document.querySelector('[role=\"dialog\"], .overflow-y-auto'); if (m) m.scrollTop += 160; }")
-            page_a.wait_for_timeout(300)
+            page_a.wait_for_timeout(280)
             ab = apple_el.bounding_box()
         if ab:
-            move_cursor(page_a, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=700)
-            halo_box(page_a, ab, hold_ms=1000)
-    wait_until(t0_a, 3.6 if LANG == "en" else 3.2)
+            move_cursor(page_a, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=600)
+            halo_box(page_a, ab, hold_ms=850)
+    wait_until(t0_a, 3.1 if LANG == "en" else 3.0)
     gcal_el = page_a.locator("a, button").filter(has_text="Google Calendar").first
     gb = gcal_el.bounding_box() if gcal_el.count() else None
     if gb:
-        move_cursor(page_a, gb["x"] + gb["width"] / 2, gb["y"] + gb["height"] / 2, ms=650)
-        halo_box(page_a, gb, hold_ms=1200)
+        move_cursor(page_a, gb["x"] + gb["width"] / 2, gb["y"] + gb["height"] / 2, ms=600)
+        halo_box(page_a, gb, hold_ms=950)
     wait_until(t0_a, dur_cal + 0.4)
     clip_a = finalize_clip(ctx_a, page_a, "05a_calendar", trim_a, dur_cal)
 
     # Part B: Pro Profile — starts strictly at the VERY TOP (y=0) showing header/avatar/badge,
-    # scrolls smoothly past Teaching Focus + Travel Route, and lands clearly on Upcoming Events!
+    # scrolls smoothly past Teaching Focus + 2-click YouTube dance highlights + sticky TRAVEL ROUTE,
+    # and lands clearly on Upcoming Events!
     url_pro = "https://sugarpush.dance/pros/thibault-ramirez/" if LANG == "en" else "https://sugarpush.dance/de/pros/thibault-ramirez/"
     ctx_b, page_b, t0_b, trim_b = open_recorded_page(browser, url_pro, pre_scroll_fn=None, wait_after_ms=1600)
 
@@ -504,24 +506,26 @@ def record_calendar_and_pros(browser):
       return hit ? Math.max(950, Math.round(hit.getBoundingClientRect().top + window.scrollY - 95)) : 1140;
     }""")
 
-    # Beat 1 (0.0 -> 1.4s): Top of Pro detail page (y=0): avatar, name, Champion badge
-    move_cursor(page_b, 380, 215, ms=300)
-    wait_until(t0_b, 1.4 if LANG == "en" else 1.3)
+    # Beat 1 (0.0 -> 1.3s EN / 1.7s DE): Top of Pro detail page (y=0): avatar, name, Champion badge
+    move_cursor(page_b, 380, 215, ms=250)
+    wait_until(t0_b, 1.25 if LANG == "en" else 1.7)
 
-    # Beat 2: Smooth scroll down to Teaching Focus, 2-click YouTube & sticky TRAVEL ROUTE
-    smooth_scroll(page_b, 355, ms=1350)
-    move_cursor(page_b, 460, 250, ms=650)  # glide over Teaching Focus chips
+    # Beat 2: Smooth scroll to Teaching Focus & 2-click YouTube dance highlights ("teaching focus, dance highlights")
+    smooth_scroll(page_b, 410, ms=950 if LANG == "en" else 1300)
+    move_cursor(page_b, 430, 255, ms=450 if LANG == "en" else 600)  # glide over Teaching Focus chips
+    wait_until(t0_b, 2.85 if LANG == "en" else 3.7)
+    move_cursor(page_b, 430, 470, ms=420 if LANG == "en" else 550)  # glide gently over 2-click YouTube dance highlight cards
 
-    # Beat 3: Glide to sticky TRAVEL ROUTE on the right & scroll smoothly all the way down to Upcoming Events!
-    wait_until(t0_b, 3.8 if LANG == "en" else 3.4)
-    move_cursor(page_b, 920, 290, ms=600)
-    smooth_scroll(page_b, upcoming_y, ms=1900)
+    # Beat 3: Glide to sticky TRAVEL ROUTE on the right & scroll all the way down to Upcoming Events!
+    wait_until(t0_b, 3.6 if LANG == "en" else 4.9)
+    move_cursor(page_b, 920, 290, ms=420 if LANG == "en" else 550)
+    smooth_scroll(page_b, upcoming_y, ms=1500 if LANG == "en" else 1900)
 
     # Beat 4: Show Upcoming Events cards clearly on the left alongside sticky TRAVEL ROUTE on the right
-    wait_until(t0_b, min(6.4, dur_pro - 2.1))
-    move_cursor(page_b, 380, 315, ms=750)
-    wait_until(t0_b, min(7.6, dur_pro - 1.0))
-    move_cursor(page_b, 380, 500, ms=750)
+    wait_until(t0_b, 5.8 if LANG == "en" else min(6.6, dur_pro - 1.9))
+    move_cursor(page_b, 380, 315, ms=550)
+    wait_until(t0_b, 6.8 if LANG == "en" else min(7.6, dur_pro - 0.9))
+    move_cursor(page_b, 380, 500, ms=550)
 
     wait_until(t0_b, dur_pro + 0.4)
     clip_b = finalize_clip(ctx_b, page_b, "05b_pros", trim_b, dur_pro)

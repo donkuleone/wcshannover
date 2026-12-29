@@ -23,7 +23,7 @@ if not os.path.exists(MUSIC_SRC):
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
 assert LANG in ("de", "en")
 
-OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v7-{LANG}")
+OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v8-{LANG}")
 CARD_DIR = os.path.join(BASE, f"cards-{LANG}")
 CLIP_DIR = os.path.join(BASE, f"clips-{LANG}")
 meta = json.load(open(os.path.join(BASE, f"tts-{LANG}", "meta.json"), encoding="utf-8"))
@@ -72,6 +72,11 @@ for i, s in enumerate(segments):
 ENDSCREEN_START = cursor
 TOTAL_DUR = cursor + ENDSCREEN_DUR
 print(f"[{LANG}] Total trailer duration: {TOTAL_DUR:.2f}s ({TOTAL_DUR/60:.2f} min, endscreen {ENDSCREEN_START:.2f}-{TOTAL_DUR:.2f}s)", flush=True)
+for w in seg_windows:
+    mm, ss = divmod(int(w["win_start"]), 60)
+    print(f"[{LANG}] CHAPTER {mm}:{ss:02d} ({w['win_start']:6.2f}s) -> {w['id']} (speech {w['duration']:.2f}s, win {w['win_dur']:.2f}s)", flush=True)
+emm, ess = divmod(int(ENDSCREEN_START), 60)
+print(f"[{LANG}] CHAPTER {emm}:{ess:02d} ({ENDSCREEN_START:6.2f}s) -> 08_community_endscreen ({ENDSCREEN_DUR:.2f}s)", flush=True)
 
 SR = 48000
 N = int(math.ceil(TOTAL_DUR * SR))
@@ -280,3 +285,92 @@ subprocess.check_call([
 ])
 size_mb = os.path.getsize(final_mp4) / (1024 * 1024)
 print(f"[{LANG}] DONE -> {final_mp4} ({TOTAL_DUR:.2f}s / {TOTAL_DUR/60:.2f} min / {size_mb:.2f} MB)", flush=True)
+
+# Option-B website edition (segments 01-07 without YouTube 08_community_endscreen; ends cleanly on 07_outro + 1.0s tail)
+WEB_TAIL = 1.00
+WEB_DUR = ENDSCREEN_START + WEB_TAIL
+N_WEB = int(math.ceil(WEB_DUR * SR))
+
+
+def music_gain_web(t):
+    if t < 0.5:
+        return 0.20 * (t / 0.5)
+    if t < 2.2:
+        return 0.18
+    if t < 3.2:
+        u = (t - 2.2) / 1.0
+        return 0.18 + (0.055 - 0.18) * (0.5 - 0.5 * math.cos(math.pi * u))
+    if t < seg_windows[-1]["speech_end"]:
+        return 0.055
+    if t < seg_windows[-1]["speech_end"] + 0.7:
+        u = (t - seg_windows[-1]["speech_end"]) / 0.7
+        return 0.055 + (0.19 - 0.055) * (0.5 - 0.5 * math.cos(math.pi * u))
+    if t < WEB_DUR - 1.6:
+        return 0.19
+    u = max(0.0, min(1.0, (WEB_DUR - t) / 1.6))
+    return 0.19 * (0.5 - 0.5 * math.cos(math.pi * u))
+
+
+raw_mix_web = os.path.join(BASE, f"mix_raw_web_{LANG}.wav")
+with wave.open(raw_mix_web, "wb") as wf:
+    wf.setnchannels(2)
+    wf.setsampwidth(2)
+    wf.setframerate(SR)
+    buf = bytearray()
+    for i in range(N_WEB):
+        t = i / SR
+        mg = music_gain_web(t)
+        mi = i % m_len
+        v_l = voice_L[i] if i < N else 0.0
+        v_r = voice_R[i] if i < N else 0.0
+        l = max(-0.98, min(0.98, v_l + (m_L[mi] / 32768.0) * mg))
+        r = max(-0.98, min(0.98, v_r + (m_R[mi] / 32768.0) * mg))
+        buf.extend(struct.pack("<hh", int(l * 32767), int(r * 32767)))
+        if len(buf) >= 65536:
+            wf.writeframes(buf)
+            buf.clear()
+    if buf:
+        wf.writeframes(buf)
+
+final_mix_web = os.path.join(BASE, f"mix_broadcast_web_{LANG}.wav")
+subprocess.check_call([
+    "ffmpeg", "-y", "-v", "error", "-i", raw_mix_web,
+    "-af", "loudnorm=I=-16:TP=-1.5:LRA=7",
+    "-ar", str(SR), "-ac", "2", "-sample_fmt", "s16",
+    final_mix_web,
+])
+
+outro_web_dur = seg_windows[-1]["win_dur"] + WEB_TAIL
+outro_web_seg = os.path.join(seg_dir, "07_outro_web.mp4")
+subprocess.check_call([
+    "ffmpeg", "-y", "-v", "warning",
+    "-loop", "1", "-t", f"{outro_web_dur:.3f}", "-i", os.path.join(CARD_DIR, "07_outro.png"),
+    "-vf", f"scale=1280:720,fps=30,fade=t=in:st=0:d=0.30,fade=t=out:st={max(0.2, outro_web_dur - 0.85):.3f}:d=0.85,format=yuv420p",
+    "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-an",
+    outro_web_seg,
+])
+
+web_seg_files = seg_files[:len(seg_windows) - 1] + [outro_web_seg]
+concat_web_txt = os.path.join(seg_dir, "concat_web.txt")
+with open(concat_web_txt, "w", encoding="utf-8") as f:
+    for p in web_seg_files:
+        f.write(f"file '{os.path.abspath(p)}'\n")
+
+raw_video_web = os.path.join(BASE, f"video_only_web_{LANG}.mp4")
+subprocess.check_call([
+    "ffmpeg", "-y", "-v", "warning", "-f", "concat", "-safe", "0", "-i", concat_web_txt, "-c", "copy", raw_video_web,
+])
+
+web_mp4 = f"{OUT_PREFIX}-web.mp4"
+subprocess.check_call([
+    "ffmpeg", "-y", "-v", "warning",
+    "-i", raw_video_web, "-i", final_mix_web,
+    "-c:v", "libx264", "-profile:v", "high", "-level", "3.1",
+    "-pix_fmt", "yuv420p", "-crf", "22",
+    "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
+    "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+    "-movflags", "+faststart", "-shortest",
+    web_mp4,
+])
+web_size_mb = os.path.getsize(web_mp4) / (1024 * 1024)
+print(f"[{LANG}] DONE WEB -> {web_mp4} ({WEB_DUR:.2f}s / {WEB_DUR/60:.2f} min / {web_size_mb:.2f} MB)", flush=True)

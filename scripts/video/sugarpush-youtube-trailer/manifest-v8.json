@@ -1,0 +1,92 @@
+{
+  "slug": "sugarpush-youtube-trailer",
+  "version": "v8",
+  "created_at": "2026-12-29",
+  "voice_id": "voice_r18fhqhrm44a",
+  "tts_model": "models/gemini-3.8-flash-tts",
+  "broadcast_target": {
+    "lufs": -16.0,
+    "tp": -1.5,
+    "lra": 7.0
+  },
+  "encoding": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "h264",
+    "profile": "High@3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "audio": "aac 128k 48kHz stereo"
+  },
+  "brand_logo": "public/brands/sugarpush/logo-512.png",
+  "drive_folder_id": "1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi",
+  "drive_folder_name": "videos",
+  "drive_tts_backup_zip_id": "1er1w1BEv0ry-bZB2Z4GvxuRQxcdkK_tA",
+  "previous_version": "manifest-v7.json",
+  "v8_improvements": [
+    "Updated 03_world_map TTS & 4-language VTTs to evergreen 'over 2,000 active events and classes across more than 40 countries' (live map at capture: 2,110 events / 44 countries), held full global map ~0.5s longer before the 4-step Poland zoom, and updated Pillar #2 on 06_holistic_payoff to '40+ countries' / '40+ Länder'",
+    "Updated 05_calendar_and_pros TTS & 4-language VTTs to highlight '200+ pro profiles – with teaching focus, dance highlights, travel routes, and upcoming events' (replacing the cookie-banner phrase; RMS-verified xfade split EN 5.15s / DE 5.10s) and moved 'No cookies' / 'Ohne Cookies' cleanly into the 07_outro visual footer",
+    "Re-recorded EN/DE 02_home_walkthrough live on the newly deployed unified 2x2 Sugar Push hero cards with category reach & 3-step CTAs (7b8f63c / be43a2e), keeping 02 narration untouched and reusing verified v2 WAVs for 01, 02, 04, 06, 07 and today's fresh v7 Zurich 04_timeline_tutorial screencast",
+    "Added Option-B website MP4 exports (v8-en-web.mp4 & v8-de-web.mp4) ending cleanly on 07_outro without YouTube's 08_community_endscreen for Cloudflare R2 hero integration",
+    "Created fresh v8 TTS backup ZIP (6.25 MB, all 14 verified WAVs + meta.json) and uploaded all 17 assets to Google Drive folder 'videos' (1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi)"
+  ],
+  "chapters": {
+    "en": [
+      { "time": "0:00", "sec": 0.0, "id": "01_intro" },
+      { "time": "0:08", "sec": 8.06, "id": "02_home_walkthrough" },
+      { "time": "0:24", "sec": 24.27, "id": "03_world_map" },
+      { "time": "0:36", "sec": 36.75, "id": "04_timeline_tutorial" },
+      { "time": "0:53", "sec": 53.07, "id": "05_calendar_and_pros" },
+      { "time": "1:06", "sec": 66.55, "id": "06_holistic_payoff" },
+      { "time": "1:21", "sec": 81.77, "id": "07_outro" },
+      { "time": "1:35", "sec": 95.64, "id": "08_community_endscreen" }
+    ],
+    "de": [
+      { "time": "0:00", "sec": 0.0, "id": "01_intro" },
+      { "time": "0:09", "sec": 9.4, "id": "02_home_walkthrough" },
+      { "time": "0:26", "sec": 26.7, "id": "03_world_map" },
+      { "time": "0:38", "sec": 38.69, "id": "04_timeline_tutorial" },
+      { "time": "0:53", "sec": 53.69, "id": "05_calendar_and_pros" },
+      { "time": "1:08", "sec": 68.4, "id": "06_holistic_payoff" },
+      { "time": "1:25", "sec": 85.28, "id": "07_outro" },
+      { "time": "1:40", "sec": 100.06, "id": "08_community_endscreen" }
+    ]
+  },
+  "drive_outputs": {
+    "en": {
+      "mp4": "141GJxkire2_6mDRBpdDFkZVp9mP5E1qn",
+      "web_mp4": "1AdXi0uTUMABqrWZWTD7aPR2xo4Rz7x8Y",
+      "thumbnail_png": "1JXrXAQmqrTKz-4NFjbm8Gngwa-3_O5TO",
+      "poster": "1E2N2hxlokBorXCwhqoz9-AlDxrZSV2MH",
+      "vtt_en": "1lBOnzbwEmeKWdTrPeAZhsA7LqJ7T9WO9",
+      "vtt_de": "1u8WpolM83LsXbuJ3fpwzXZFiXPLij3JO",
+      "vtt_pl": "16mOwXuMiT90do96FOo9qlX4X-xZh-0Up",
+      "vtt_fr": "1EmwrZYrsFuMEnyq8b5Vh1wO2TwsPKT2M",
+      "duration_sec": 101.14,
+      "size_mb": 9.08,
+      "lufs": -16.3,
+      "web_duration_sec": 96.63,
+      "web_size_mb": 8.79,
+      "web_lufs": -16.2,
+      "thumbnail_kb": 302.4
+    },
+    "de": {
+      "mp4": "1xakorjRYmwGvNrKAuyHZod7PbgnIGJAE",
+      "web_mp4": "1I6pAcfjn04ctHCz5N9fFNAU4GkPfcFks",
+      "thumbnail_png": "1dXs4kcEcfoayt4_-nBGlTR494y_-sABH",
+      "poster": "1PoZd3cC5TxkC9zxWWcTGkP_zFexaJKMZ",
+      "vtt_de": "1qQVY29dpihivMSI_XchQSA_sNoTtTfLj",
+      "vtt_en": "1ND3DkM-lTIEBrncn4y_TD1i8Jro3jCVk",
+      "vtt_pl": "1G0kjqmOOdXBQyYoiLN60FE9pde2yU4ip",
+      "vtt_fr": "1Ck5q2-l2pkotn0Zl-b-M6_3w18luOUY3",
+      "duration_sec": 105.56,
+      "size_mb": 9.39,
+      "lufs": -16.4,
+      "web_duration_sec": 101.06,
+      "web_size_mb": 9.12,
+      "web_lufs": -16.3,
+      "thumbnail_kb": 331.3
+    }
+  }
+}

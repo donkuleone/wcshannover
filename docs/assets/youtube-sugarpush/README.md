@@ -100,11 +100,12 @@ Useful links:
 
 ---
 
-## Debut Channel Trailer Upload Kit (v7 EN · `1:43`)
+## Debut Channel Trailer Upload Kit (v8 EN · `1:41`)
 
 **Video & Thumbnail (YouTube Studio — Google Drive folder [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi)):**
-* Video MP4: `sugarpush-youtube-trailer-v7-en.mp4` (`102.84 s / 8.20 MB / -16.2 LUFS`, Drive ID: `1_kGE3Vm-JJ7InOqO49uzy4RZaEcybDQJ`) — freshly recorded on latest live `sugarpush.dance` (unified event category colors, muted grey `Off` chips, unified area split-picker, pulsing Sugar Push dot cursor, 5.5s Community & Feedback endscreen at `1:37–1:43` with clean right-hand space for YouTube Studio’s circular `@sugarpushdance` Subscribe endscreen element).
-* Custom Thumbnail PNG (`1280×720`, `302 KB`): `sugarpush-youtube-trailer-v7-en-thumbnail.png` (Drive ID: `1Mo94VpOCcdPXBcZdwmqooopE3u2nRrtM`) — mobile-legible high-contrast split (`2,000+ WCS Events on One Map` + live unified-color WCS World Map Pins preview, bottom-right clear for duration badge).
+* Video MP4: `sugarpush-youtube-trailer-v8-en.mp4` (`101.14 s / 9.08 MB / -16.3 LUFS`, Drive ID: `141GJxkire2_6mDRBpdDFkZVp9mP5E1qn`) — freshly recorded on latest live `sugarpush.dance` (unified 2×2 hero cards with category reach & 3-step CTAs, unified event category colors, evergreen `2,000+` events / `40+` countries with longer global map hold, `200+` pro profiles incl. 2-click dance highlights, `No cookies` outro footer, pulsing Sugar Push dot cursor, 5.5s Community & Feedback endscreen at `1:35–1:41` with clean right-hand space for YouTube Studio’s circular `@sugarpushdance` Subscribe endscreen element). *(Also available as Option-B website MP4 without endscreen: `sugarpush-youtube-trailer-v8-en-web.mp4`, Drive ID `1AdXi0uTUMABqrWZWTD7aPR2xo4Rz7x8Y`, `96.63 s / 8.79 MB`.)*
+* Custom Thumbnail PNG (`1280×720`, `302 KB`): `sugarpush-youtube-trailer-v8-en-thumbnail.png` (Drive ID: `1JXrXAQmqrTKz-4NFjbm8Gngwa-3_O5TO`) — mobile-legible high-contrast split (`2,000+ WCS Events on One Map` + live unified-color WCS World Map Pins preview, bottom-right clear for duration badge).
+* Subtitles (`.vtt`): `.en` `1lBOnzbwEmeKWdTrPeAZhsA7LqJ7T9WO9` · `.de` `1u8WpolM83LsXbuJ3fpwzXZFiXPLij3JO` · `.pl` `16mOwXuMiT90do96FOo9qlX4X-xZh-0Up` · `.fr` `1EmwrZYrsFuMEnyq8b5Vh1wO2TwsPKT2M`.
 
 **Title (56 chars — top search keywords first, never truncated on mobile):**
 ```text
@@ -113,20 +114,20 @@ West Coast Swing Events, Classes & WSDC Map – Sugar Push
 
 **Description (Copy & Paste — first 2 lines put keywords + clickable link above the “…more” fold):**
 ```text
-Find 2,000+ West Coast Swing classes, socials, Pro workshops & WSDC festivals in 44 countries — free & ad-free:
+Find 2,000+ West Coast Swing classes, socials, Pro workshops & WSDC festivals across 40+ countries — free & ad-free:
 👉 https://sugarpush.dance/
 
-Want to dance West Coast Swing tonight or plan a trip months ahead? Sugar Push isn’t just another WCS calendar — it’s a quiet Swiss Army knife built with high standards for speed and craft, zero ads, and zero noise. No account required.
+Want to dance West Coast Swing tonight or plan a trip months ahead? Explore 200+ pro profiles with teaching focus, dance highlights & travel routes, sync Apple or Google Calendar, and plan your season calmly. No account, no ads, no cookies.
 
 Chapters:
 0:00 Welcome to Sugar Push
-0:08 Search, Near Me & 4 Languages (EN / DE / FR / PL)
-0:24 Live WCS World Map (44 Countries)
+0:08 Search, Near Me, 2×2 Categories & 4 Languages (EN / DE / FR / PL)
+0:24 Live WCS World Map (2,000+ Events · 40+ Countries)
 0:36 Unified Filters, Tourline, Prices, Overlaps & Details Toggle
-0:53 Calendar Sync (Apple / Google) & Pro Travel Line
-1:08 Speed, Craft, and Zero Ads
-1:23 Every Floor Matters – Welcome to Sugar Push
-1:37 Missing an Event, Spotted a Bug, or Have an Idea?
+0:53 Calendar Sync (Apple / Google) & 200+ Pro Profiles
+1:06 Speed, Craft, and Zero Ads
+1:21 Every Floor Matters – Welcome to Sugar Push
+1:35 Missing an Event, Spotted a Bug, or Have an Idea?
 
 Useful links:
 • Events & Annual Tourline: https://sugarpush.dance/events/
@@ -155,5 +156,5 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v7-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v7-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:37–1:43`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v8-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v8-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:35–1:41`).
 - [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

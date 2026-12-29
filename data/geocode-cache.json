@@ -569,6 +569,12 @@
     "query": "Hyatt Regency SFO Burlingame, Burlingame, CA, Burlingame (US)",
     "updatedAt": "2026-12-17"
   },
+  "burnaby|bonsor recreation complex, 6550 bonsor ave, burnaby, bc v5h 3g4": {
+    "lat": 49.224213,
+    "lng": -122.996889,
+    "query": "6550 Bonsor Ave, Burnaby, BC V5H 3G4 (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "calgary|calgary, ab": {
     "lat": 51.045606,
     "lng": -114.057541,
@@ -1199,6 +1205,12 @@
     "query": "Damaschkestraße 10, 34121 Kassel",
     "updatedAt": "2026-12-15"
   },
+  "kelowna|the german club, 1696 cary rd, kelowna, bc": {
+    "lat": 49.892007,
+    "lng": -119.42269,
+    "query": "1696 Cary Rd, Kelowna, BC (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "kingofprussia|the alloy valley forge (a doubletree by hilton property), king of prussia, pa (usa)": {
     "lat": 40.091338,
     "lng": -75.369816,
@@ -1679,6 +1691,12 @@
     "query": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY (GB)",
     "updatedAt": "2026-12-23"
   },
+  "moncton|mary cain dance, 80 lockhart ave, moncton, nb": {
+    "lat": 46.0955,
+    "lng": -64.798273,
+    "query": "80 Lockhart Ave, Moncton, NB (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "monterey|monterey hyatt regency, monterey, ca (usa)": {
     "lat": 36.591749,
     "lng": -121.876986,
@@ -1961,6 +1979,12 @@
     "query": "Byvegen 30, 5200 Osøyro (NO)",
     "updatedAt": "2026-12-23"
   },
+  "ottawa|1574 walkley rd, ottawa, on": {
+    "lat": 45.37662,
+    "lng": -75.646916,
+    "query": "1574 Walkley Rd, Ottawa, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "ottawa|ottawa marriott hotel, ottawa, ontario (kanada)": {
     "lat": 45.419774,
     "lng": -75.70343,
@@ -2093,6 +2117,18 @@
     "query": "Štorchova 1555, 180 00 Praha 8, Prag (CZ)",
     "updatedAt": "2026-12-18"
   },
+  "quebeccity|école de danse port-o-swing basse-ville, 766 rue kirouac, québec, qc g1n 2j4": {
+    "lat": 46.805077,
+    "lng": -71.240753,
+    "query": "766 Rue Kirouac, Québec, QC G1N 2J4 (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "quebeccity|école de danse port-o-swing, 3314 chemin ste-foy / 766 rue kirouac, québec, qc": {
+    "lat": 46.813743,
+    "lng": -71.208406,
+    "query": "Québec, QC (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "raleigh|hilton raleigh north hills, raleigh, north carolina (usa)": {
     "lat": 35.830043,
     "lng": -78.620336,
@@ -2206,6 +2242,12 @@
     "lng": -8.835337,
     "query": "Sanxenxo",
     "updatedAt": "2026-12-14"
+  },
+  "saskatoon|studio 301, 301 1st ave n, saskatoon, sk": {
+    "lat": 52.132542,
+    "lng": -106.664345,
+    "query": "301 1st Ave N, Saskatoon, SK (CA)",
+    "updatedAt": "2026-12-29"
   },
   "schaffhausen|tanzzentrum im tonwerk, rheinweg 6, 8200 schaffhausen": {
     "lat": 47.691826,
@@ -2441,6 +2483,12 @@
     "query": "360 Windermere Ave, Toronto, ON (CA)",
     "updatedAt": "2026-12-29"
   },
+  "toronto|studio hub, 1377 the queensway, 3rd floor, etobicoke, toronto, on": {
+    "lat": 43.653482,
+    "lng": -79.383935,
+    "query": "Toronto, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "toronto|the west-way club, 291 evans ave, etobicoke, on": {
     "lat": 43.615449,
     "lng": -79.520053,
@@ -2591,6 +2639,12 @@
     "query": "ul. Nowowiejska 37B, 02 Warszawa, Warschau",
     "updatedAt": "2026-12-18"
   },
+  "waterloo|remix swing, 92 king st s, waterloo, on": {
+    "lat": 43.463102,
+    "lng": -80.521633,
+    "query": "92 King St S, Waterloo, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "wellington|swingvasion, wellington (neuseeland)": {
     "lat": null,
     "lng": null,
@@ -2620,6 +2674,12 @@
     "lng": null,
     "query": "Ramada Inn Windsor Locks, CT, Windsor Locks, Connecticut, Windsor Locks (US)",
     "updatedAt": "2026-12-17"
+  },
+  "winnipeg|ted motyka dance studio, 460 main street, winnipeg, mb": {
+    "lat": 49.897485,
+    "lng": -97.1393,
+    "query": "Ted Motyka Dance Studio, 460 Main Street, Winnipeg, MB (CA)",
+    "updatedAt": "2026-12-29"
   },
   "winssen|de arend, notaris stephanus roesstraat 28, 6645 aj winssen": {
     "lat": 51.883228,

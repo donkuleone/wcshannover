@@ -6,6 +6,9 @@ import {
   filterSnapshotsByRange,
   formatDeltaSummaryLine,
   formatSignedDelta,
+  getSnapshotActiveContinentCount,
+  getSnapshotContinentTotal,
+  getSnapshotCountriesWithSocials,
   upsertStatsHistorySnapshot,
   type StatsHistoryPayload,
   type StatsHistorySnapshot,
@@ -200,5 +203,24 @@ describe('statsHistory', () => {
       snapshots: [],
     };
     expect(computeStatsDelta(emptyPayload.snapshots, only, 7)).toBeNull();
+  });
+
+  it('aggregiert Kontinente, aktive Kontinente und Länder mit Socials aus byCountry', () => {
+    const snap = makeSnapshot('2026-12-29', 100);
+    snap.byCountry = {
+      DE: [50, 20],
+      FR: [15, 5],
+      US: [30, 10],
+      JP: [4, 2],
+      BR: [1, 0],
+    };
+    expect(getSnapshotContinentTotal(snap, 'eu')).toBe(65);
+    expect(getSnapshotContinentTotal(snap, 'na')).toBe(30);
+    expect(getSnapshotContinentTotal(snap, 'as')).toBe(4);
+    expect(getSnapshotContinentTotal(snap, 'sa')).toBe(1);
+    expect(getSnapshotContinentTotal(snap, 'oc')).toBe(0);
+    expect(getSnapshotContinentTotal(snap, 'af')).toBe(0);
+    expect(getSnapshotActiveContinentCount(snap)).toBe(4);
+    expect(getSnapshotCountriesWithSocials(snap)).toBe(4);
   });
 });

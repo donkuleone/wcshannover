@@ -105,7 +105,18 @@ test.describe('Admin-UI: DE/EN', () => {
     await expect(page.locator('#stats-kpi-grid')).toContainText('All continents');
     await expect(page.locator('#stats-continent-matrix')).toContainText('Continent × Category');
     await expect(page.locator('#stats-continent-matrix')).toContainText('Global total');
-    for (const german of ['Aktive Angebote', 'Kontinent × Kategorie', 'Alle Kontinente', 'Gesamt weltweit']) {
+    await expect(page.locator('#stats-timeline-section')).toContainText('Continents');
+    await expect(page.locator('#stats-timeline-section')).toContainText('Global reach');
+    await expect(page.locator('#stats-enrichment-coverage')).toContainText('Structured class fields');
+    await expect(page.locator('#stats-enrichment-coverage')).toContainText('Exact geocoordinates');
+    for (const german of [
+      'Aktive Angebote',
+      'Kontinent × Kategorie',
+      'Alle Kontinente',
+      'Gesamt weltweit',
+      'EU-Abdeckung',
+      'DE-Texte (Primärfeld)',
+    ]) {
       await expect(page.getByText(german)).toHaveCount(0);
     }
 

@@ -1,3 +1,4 @@
+import { resolveContinentCode, type ContinentCode } from './geo.ts';
 import type { DatasetStats } from './stats.ts';
 
 export const STATS_HISTORY_SCHEMA_VERSION = 1;
@@ -288,4 +289,38 @@ export function formatDeltaSummaryLine(delta: StatsDeltaSummary): string {
     parts.push(`EU-Lücken ${formatSignedDelta(delta.euGaps)}`);
   }
   return `Entwicklung seit ${delta.baselineDate} (${delta.daysSpan}T): ${parts.join(' · ')}`;
+}
+
+/** Summiert alle aktiven Angebote eines Kontinents direkt aus `snapshot.byCountry` (ohne Schema-Bruch). */
+export function getSnapshotContinentTotal(
+  snapshot: StatsHistorySnapshot,
+  continent: ContinentCode,
+): number {
+  let sum = 0;
+  for (const [cc, pair] of Object.entries(snapshot.byCountry || {})) {
+    if (resolveContinentCode(cc) === continent) {
+      sum += Number(pair?.[0] ?? 0);
+    }
+  }
+  return sum;
+}
+
+/** Zählt aktive Kontinente mit mindestens einem Angebot in `snapshot.byCountry`. */
+export function getSnapshotActiveContinentCount(snapshot: StatsHistorySnapshot): number {
+  const active = new Set<ContinentCode>();
+  for (const [cc, pair] of Object.entries(snapshot.byCountry || {})) {
+    if (Number(pair?.[0] ?? 0) <= 0) continue;
+    const code = resolveContinentCode(cc);
+    if (code) active.add(code);
+  }
+  return active.size;
+}
+
+/** Zählt Länder weltweit mit mindestens einem Social in `snapshot.byCountry`. */
+export function getSnapshotCountriesWithSocials(snapshot: StatsHistorySnapshot): number {
+  let count = 0;
+  for (const pair of Object.values(snapshot.byCountry || {})) {
+    if (Number(pair?.[1] ?? 0) > 0) count += 1;
+  }
+  return count;
 }

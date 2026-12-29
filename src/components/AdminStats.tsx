@@ -24,11 +24,14 @@ import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import { aggregatePros, type ProProfilesPayload } from '../lib/pros.ts';
 import type { OverdueEntry, SourceRanking } from '../lib/runAnalytics.ts';
 import { getCountryFlag, getCountryNameDe } from '../lib/timeline.ts';
-import type { TranslationsPayload } from '../lib/translations.ts';
+import type { TargetLocaleCode } from '../lib/localeScope.ts';
+import type { EventTranslationFields, TranslationsPayload } from '../lib/translations.ts';
 import {
+  TARGET_TRANSLATION_LOCALES,
   buildAntigravityDeepLink,
   buildBatchSeedingPrompt,
   computeDatasetStats,
+  computeEnrichmentSummary,
   formatSeedingActionIdsPrompt,
   formatStatsPlainTextReport,
   type CountryStats,
@@ -130,7 +133,9 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [historyPayload, setHistoryPayload] = useState<StatsHistoryPayload | null>(null);
   const [proProfilesPayload, setProProfilesPayload] = useState<ProProfilesPayload | null>(null);
-  const [translationsPayload, setTranslationsPayload] = useState<TranslationsPayload | null>(null);
+  const [translationsByLang, setTranslationsByLang] = useState<
+    Partial<Record<TargetLocaleCode, Record<string, EventTranslationFields>>>
+  >({});
   const [analyticsSlice, setAnalyticsSlice] = useState<AdminStatsAnalyticsSlice | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -195,34 +200,38 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
       : Promise.resolve(null);
 
     const translationsPromise = isInventory
-      ? Promise.all([
-          fetch('/data/translations-en.json')
-            .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
-            .catch(() => null),
-          fetch('/data/courses-translations-en.json')
-            .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
-            .catch(() => null),
-        ]).then(([evTr, courseTr]) => {
-          if (!evTr && !courseTr) return null;
-          const mergedTranslations = {
-            ...(evTr?.translations ?? {}),
-            ...(courseTr?.translations ?? {}),
-          };
-          return {
-            ...(evTr ?? courseTr!),
-            count: Object.keys(mergedTranslations).length,
-            translations: mergedTranslations,
-          };
+      ? Promise.all(
+          TARGET_TRANSLATION_LOCALES.map(async (lang) => {
+            const [evTr, courseTr] = await Promise.all([
+              fetch(`/data/translations-${lang}.json`)
+                .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
+                .catch(() => null),
+              fetch(`/data/courses-translations-${lang}.json`)
+                .then((res) => (res.ok ? (res.json() as Promise<TranslationsPayload>) : null))
+                .catch(() => null),
+            ]);
+            const merged: Record<string, EventTranslationFields> = {
+              ...(evTr?.translations ?? {}),
+              ...(courseTr?.translations ?? {}),
+            };
+            return [lang, merged] as const;
+          }),
+        ).then((entries) => {
+          const map: Partial<Record<TargetLocaleCode, Record<string, EventTranslationFields>>> = {};
+          for (const [lang, merged] of entries) {
+            map[lang] = merged;
+          }
+          return map;
         })
-      : Promise.resolve(null);
+      : Promise.resolve({});
 
     Promise.all([eventsPromise, historyPromise, proProfilesPromise, translationsPromise])
-      .then(([data, history, proProfiles, translations]) => {
+      .then(([data, history, proProfiles, trByLang]) => {
         if (!active) return;
         setPayload(data);
         setHistoryPayload(history);
         setProProfilesPayload(proProfiles);
-        setTranslationsPayload(translations);
+        setTranslationsByLang(trByLang);
         setLoading(false);
       })
       .catch((err: unknown) => {
@@ -1237,67 +1246,70 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
           {/* 2. Zeitverlauf */}
           <StatsTimelineChart snapshots={historySnapshots} />
 
-          {/* 4. Datenqualität & Anreicherung (vereint: Pro-Radar, DE/EN & Pflege-Hinweise) */}
+          {/* 4. Datenqualität & Anreicherung (global: 4 Sprachen, Anreicherung & Daten-Hygiene) */}
           {payload &&
             (() => {
-              const activeEvents = (payload.events || []).filter((ev) => {
-                const st = String(ev.status || '').toLowerCase();
-                return st === 'aktiv' || st === 'manuell';
-              });
-              const totalActive = activeEvents.length;
-              const withTrainer = activeEvents.filter(
-                (ev) => ev.trainer && String(ev.trainer).trim().length > 0,
-              ).length;
-              const wsdcEvents = activeEvents.filter((ev) => Boolean(ev.wsdc));
-              const wsdcWithTrainer = wsdcEvents.filter(
-                (ev) => ev.trainer && String(ev.trainer).trim().length > 0,
-              ).length;
-              const deWsdcEvents = wsdcEvents.filter(
-                (ev) => String(ev.countryCode || '').toUpperCase() === 'DE',
-              );
-              const deWsdcWithTrainer = deWsdcEvents.filter(
-                (ev) => ev.trainer && String(ev.trainer).trim().length > 0,
-              ).length;
+              const enrichment = computeEnrichmentSummary(payload.events || [], translationsByLang);
               const pros = aggregatePros(payload.events || [], { todayIso: payload.todayIso });
               const curatedMap = proProfilesPayload?.profiles || {};
               const curatedCount = pros.filter((p) => Boolean(curatedMap[p.slug])).length;
               const withDivisionCount = pros.filter((p) => Boolean(curatedMap[p.slug]?.wsdcDivision)).length;
-              const enMap = translationsPayload?.translations || {};
-              const translatedActiveCount = activeEvents.filter((ev) => {
-                const tr = enMap[ev.id];
-                return Boolean(tr && (tr.beschreibung || tr.highlight || tr.preis || tr.mitgliedschaft));
-              }).length;
-              const missingEnCount = Math.max(0, totalActive - translatedActiveCount);
-              const looksGerman = (raw?: string) => {
-                const text = String(raw || '').trim();
-                if (!text) return false;
-                return (
-                  /[äöüß]/i.test(text) ||
-                  /\b(und|der|die|das|mit|für|bei|von|ist|sind|einer|einem|über|auch|werden|gibt|Tage|Partys|Festivals|Anmeldung)\b/i.test(
-                    text,
-                  )
-                );
-              };
-              const deOkCount = activeEvents.filter((ev) => looksGerman(ev.beschreibung)).length;
-              const deMissingOrEnCount = Math.max(0, totalActive - deOkCount);
               const pct = (n: number, total: number) =>
                 total > 0 ? Math.round((n / total) * 100) : 0;
 
+              const langScopeLabels: Record<TargetLocaleCode, string> = {
+                en: ta('Global'),
+                de: ta('DACH + Global'),
+                fr: ta('FR/CH/BE + Global'),
+                pl: ta('PL + Global'),
+              };
+
               const qualityCounters = [
-                { label: ta('Ohne Koordinaten'), value: stats.quality.missingCoords, warn: stats.quality.missingCoords > 0 },
-                { label: ta('City-Fallback-Koords'), value: stats.quality.cityFallbackCoords, warn: false },
-                { label: ta('Ohne Beschreibung'), value: stats.quality.missingDescription, warn: stats.quality.missingDescription > 0 },
-                { label: ta('Ohne Link'), value: stats.quality.missingLinks, warn: stats.quality.missingLinks > 0 },
-                { label: ta('Status „manuell“'), value: stats.quality.manualStatus, warn: false },
+                {
+                  label: ta('Ohne Koordinaten'),
+                  value: stats.quality.missingCoords,
+                  warn: stats.quality.missingCoords > 0,
+                  sub: '',
+                },
+                {
+                  label: ta('City-Fallback-Koords'),
+                  value: stats.quality.cityFallbackCoords,
+                  warn: false,
+                  sub: '',
+                },
+                {
+                  label: ta('Ohne Beschreibung'),
+                  value: stats.quality.missingDescription,
+                  warn: stats.quality.missingDescription > 0,
+                  sub: '',
+                },
+                {
+                  label: ta('Ohne Link'),
+                  value: stats.quality.missingLinks,
+                  warn: stats.quality.missingLinks > 0,
+                  sub: '',
+                },
+                {
+                  label: ta('Verifiziert'),
+                  value: enrichment.verifiedCount,
+                  warn: false,
+                  sub: `${pct(enrichment.verifiedCount, enrichment.totalActive)} %`,
+                },
+                {
+                  label: ta('Status „manuell“'),
+                  value: stats.quality.manualStatus,
+                  warn: false,
+                  sub: '',
+                },
                 ...(analyticsSlice?.quality?.noinfo !== undefined
-                  ? [{ label: ta('Status „noinfo“'), value: analyticsSlice.quality.noinfo, warn: false }]
+                  ? [{ label: ta('Status „noinfo“'), value: analyticsSlice.quality.noinfo, warn: false, sub: '' }]
                   : []),
               ];
 
               return (
                 <div
                   id="stats-enrichment-coverage"
-                  class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4"
+                  class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-5"
                 >
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -1305,53 +1317,111 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                         {ta('Datenqualität & Anreicherung')}
                       </h3>
                       <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                        {ta('Pro-Radar, Übersetzungen (DE/EN) und Pflege-Hinweise an einem Ort')}
+                        {ta('Mehrsprachigkeit (DE · EN · FR · PL), Inhalts-Anreicherung und Daten-Hygiene weltweit')}
                       </p>
                     </div>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+
+                  {/* A: Sprachabdeckung nach Ziel-Scope */}
+                  <div class="space-y-2.5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400">
+                        {ta('Sprachabdeckung nach Ziel-Scope')}
+                      </h4>
+                      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-400 tabular-nums">
+                        <span class="font-semibold">{ta('Originalsprachen:')}</span>
+                        {TARGET_TRANSLATION_LOCALES.map((lang) => (
+                          <span key={lang}>
+                            <strong class="text-wcsNavy-900 dark:text-slate-200">{lang.toUpperCase()}</strong>{' '}
+                            {enrichment.sourceLangCounts[lang].toLocaleString(bcp47)}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {enrichment.languages.map((item) => {
+                        const coveragePct = pct(item.availableCount, item.scopeTotal);
+                        const isComplete = item.missingCount === 0;
+                        return (
+                          <div
+                            key={item.lang}
+                            data-lang-coverage={item.lang}
+                            class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2"
+                          >
+                            <div class="flex items-center justify-between gap-2">
+                              <div class="flex items-center gap-2 min-w-0">
+                                <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-extrabold text-wcsNavy-900 dark:text-slate-100 uppercase">
+                                  {item.lang}
+                                </span>
+                                <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-300 truncate">
+                                  {langScopeLabels[item.lang]}
+                                </span>
+                              </div>
+                              <span
+                                class={`text-xs font-bold tabular-nums shrink-0 ${
+                                  isComplete
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-amber-600 dark:text-amber-400'
+                                }`}
+                              >
+                                {coveragePct}%
+                              </span>
+                            </div>
+                            <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
+                              {item.availableCount.toLocaleString(bcp47)} / {item.scopeTotal.toLocaleString(bcp47)}
+                            </div>
+                            <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                              <div
+                                class={`h-full rounded-full transition-all ${
+                                  isComplete ? 'bg-emerald-500' : 'bg-amber-500'
+                                }`}
+                                style={{ width: `${coveragePct}%` }}
+                              />
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                              <span>
+                                {ta('{native} Original · {translated} übersetzt', {
+                                  native: item.nativeCount.toLocaleString(bcp47),
+                                  translated: item.translatedCount.toLocaleString(bcp47),
+                                })}
+                              </span>
+                              {item.missingCount > 0 && (
+                                <span class="font-bold text-amber-700 dark:text-amber-300">
+                                  {ta('{count} offen', { count: item.missingCount })}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* B: Inhalts- & Pro-Anreicherung (global) */}
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
                       <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('WSDC mit Trainer-Lineup')}</span>
+                        <span>{ta('WSDC Trainer-Lineups')}</span>
                         <span class="tabular-nums text-violet-600 dark:text-violet-400">
-                          {pct(wsdcWithTrainer, wsdcEvents.length)}%
+                          {pct(enrichment.wsdcWithTrainer, enrichment.wsdcTotal)}%
                         </span>
                       </div>
                       <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {wsdcWithTrainer} / {wsdcEvents.length}
+                        {enrichment.wsdcWithTrainer} / {enrichment.wsdcTotal}
                       </div>
                       <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
                         <div
                           class="h-full rounded-full bg-violet-500 transition-all"
-                          style={{ width: `${pct(wsdcWithTrainer, wsdcEvents.length)}%` }}
+                          style={{ width: `${pct(enrichment.wsdcWithTrainer, enrichment.wsdcTotal)}%` }}
                         />
                       </div>
                       <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                        {ta('DE: {deDone}/{deTotal}', {
-                          deDone: deWsdcWithTrainer,
-                          deTotal: deWsdcEvents.length,
+                        {ta('Pro-Events: {done}/{total} ({pct}%)', {
+                          done: enrichment.proWithTrainer,
+                          total: enrichment.proTotal,
+                          pct: pct(enrichment.proWithTrainer, enrichment.proTotal),
                         })}
-                      </p>
-                    </div>
-
-                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
-                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('Alle Events mit trainer')}</span>
-                        <span class="tabular-nums text-teal-600 dark:text-teal-400">
-                          {pct(withTrainer, totalActive)}%
-                        </span>
-                      </div>
-                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {withTrainer} / {totalActive}
-                      </div>
-                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
-                        <div
-                          class="h-full rounded-full bg-teal-500 transition-all"
-                          style={{ width: `${pct(withTrainer, totalActive)}%` }}
-                        />
-                      </div>
-                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                        {ta('Eindeutige Pros/Paare: {count}', { count: pros.length })}
                       </p>
                     </div>
 
@@ -1378,48 +1448,56 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
 
                     <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
                       <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('EN-Übersetzungen')}</span>
-                        <span class="tabular-nums text-emerald-600 dark:text-emerald-400">
-                          {pct(translatedActiveCount, totalActive)}%
+                        <span>{ta('Strukturierte Kursfelder')}</span>
+                        <span class="tabular-nums text-sky-600 dark:text-sky-400">
+                          {pct(enrichment.coursesWithStructuredFields, enrichment.coursesTotal)}%
                         </span>
                       </div>
                       <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {translatedActiveCount} / {totalActive}
+                        {enrichment.coursesWithStructuredFields.toLocaleString(bcp47)} /{' '}
+                        {enrichment.coursesTotal.toLocaleString(bcp47)}
                       </div>
                       <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
                         <div
-                          class="h-full rounded-full bg-emerald-500 transition-all"
-                          style={{ width: `${pct(translatedActiveCount, totalActive)}%` }}
+                          class="h-full rounded-full bg-sky-500 transition-all"
+                          style={{
+                            width: `${pct(enrichment.coursesWithStructuredFields, enrichment.coursesTotal)}%`,
+                          }}
                         />
                       </div>
-                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                        {ta('Offen: {count}', { count: missingEnCount })}
+                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                        {ta('Wochentag · Level · Format')}
                       </p>
                     </div>
 
                     <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
                       <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('DE-Texte (Primärfeld)')}</span>
-                        <span class="tabular-nums text-sky-600 dark:text-sky-400">
-                          {pct(deOkCount, totalActive)}%
+                        <span>{ta('Exakte Geokoordinaten')}</span>
+                        <span class="tabular-nums text-teal-600 dark:text-teal-400">
+                          {pct(enrichment.exactCoordsCount, enrichment.totalActive)}%
                         </span>
                       </div>
                       <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {deOkCount} / {totalActive}
+                        {enrichment.exactCoordsCount.toLocaleString(bcp47)} /{' '}
+                        {enrichment.totalActive.toLocaleString(bcp47)}
                       </div>
                       <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
                         <div
-                          class="h-full rounded-full bg-sky-500 transition-all"
-                          style={{ width: `${pct(deOkCount, totalActive)}%` }}
+                          class="h-full rounded-full bg-teal-500 transition-all"
+                          style={{ width: `${pct(enrichment.exactCoordsCount, enrichment.totalActive)}%` }}
                         />
                       </div>
                       <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                        {ta('Leer / evtl. EN: {count}', { count: deMissingOrEnCount })}
+                        {ta('City-Fallback: {fallback} · Ohne: {missing}', {
+                          fallback: enrichment.cityFallbackCoordsCount,
+                          missing: enrichment.missingCoordsCount,
+                        })}
                       </p>
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
+                  {/* C: Daten-Hygiene & Pflege-Indikatoren */}
+                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-1">
                     {qualityCounters.map((q) => (
                       <div
                         key={q.label}
@@ -1428,14 +1506,21 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                         <div class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-400">
                           {q.label}
                         </div>
-                        <div
-                          class={`text-xl font-extrabold mt-0.5 tabular-nums ${
-                            q.warn
-                              ? 'text-amber-700 dark:text-amber-300'
-                              : 'text-wcsNavy-900 dark:text-white'
-                          }`}
-                        >
-                          {q.value}
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                          <span
+                            class={`text-xl font-extrabold tabular-nums ${
+                              q.warn
+                                ? 'text-amber-700 dark:text-amber-300'
+                                : 'text-wcsNavy-900 dark:text-white'
+                            }`}
+                          >
+                            {q.value.toLocaleString(bcp47)}
+                          </span>
+                          {q.sub && (
+                            <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                              {q.sub}
+                            </span>
+                          )}
                         </div>
                       </div>
                     ))}

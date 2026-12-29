@@ -4,11 +4,14 @@ import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import {
   filterSnapshotsByRange,
   formatSignedDelta,
+  getSnapshotActiveContinentCount,
+  getSnapshotContinentTotal,
+  getSnapshotCountriesWithSocials,
   type StatsHistorySnapshot,
   type StatsTimelineRange,
 } from '../lib/statsHistory.ts';
 
-type ChartMetricTab = 'growth' | 'categories' | 'coverage' | 'quality';
+type ChartMetricTab = 'growth' | 'continents' | 'categories' | 'coverage' | 'quality';
 
 interface SeriesSpec {
   id: string;
@@ -36,6 +39,57 @@ const SERIES_BY_TAB: Record<ChartMetricTab, SeriesSpec[]> = {
       dotClass: 'bg-wcsPink-500 dark:bg-wcsPink-400',
       fillClass: 'text-wcsPink-500/10 dark:text-wcsPink-400/10',
       getValue: (s) => s.totals.socialsTotal,
+    },
+    {
+      id: 'cities',
+      label: 'Städte weltweit',
+      strokeClass: 'text-teal-600 dark:text-teal-400',
+      dotClass: 'bg-teal-600 dark:bg-teal-400',
+      getValue: (s) => s.coverage.cities,
+    },
+  ],
+  continents: [
+    {
+      id: 'eu',
+      label: 'Europa',
+      strokeClass: 'text-sky-600 dark:text-sky-400',
+      dotClass: 'bg-sky-600 dark:bg-sky-400',
+      getValue: (s) => getSnapshotContinentTotal(s, 'eu'),
+    },
+    {
+      id: 'na',
+      label: 'Nordamerika',
+      strokeClass: 'text-wcsPink-500 dark:text-wcsPink-400',
+      dotClass: 'bg-wcsPink-500 dark:bg-wcsPink-400',
+      getValue: (s) => getSnapshotContinentTotal(s, 'na'),
+    },
+    {
+      id: 'as',
+      label: 'Asien',
+      strokeClass: 'text-amber-600 dark:text-amber-400',
+      dotClass: 'bg-amber-600 dark:bg-amber-400',
+      getValue: (s) => getSnapshotContinentTotal(s, 'as'),
+    },
+    {
+      id: 'oc',
+      label: 'Ozeanien',
+      strokeClass: 'text-teal-600 dark:text-teal-400',
+      dotClass: 'bg-teal-600 dark:bg-teal-400',
+      getValue: (s) => getSnapshotContinentTotal(s, 'oc'),
+    },
+    {
+      id: 'sa',
+      label: 'Südamerika',
+      strokeClass: 'text-violet-600 dark:text-violet-400',
+      dotClass: 'bg-violet-600 dark:bg-violet-400',
+      getValue: (s) => getSnapshotContinentTotal(s, 'sa'),
+    },
+    {
+      id: 'af',
+      label: 'Afrika',
+      strokeClass: 'text-rose-600 dark:text-rose-400',
+      dotClass: 'bg-rose-600 dark:bg-rose-400',
+      getValue: (s) => getSnapshotContinentTotal(s, 'af'),
     },
   ],
   categories: [
@@ -70,22 +124,36 @@ const SERIES_BY_TAB: Record<ChartMetricTab, SeriesSpec[]> = {
   ],
   coverage: [
     {
-      id: 'eu-socials',
-      label: 'EU-Länder mit Socials',
+      id: 'countries',
+      label: 'Länder weltweit',
       strokeClass: 'text-emerald-600 dark:text-emerald-400',
       dotClass: 'bg-emerald-600 dark:bg-emerald-400',
       fillClass: 'text-emerald-500/10 dark:text-emerald-400/10',
-      getValue: (s) => s.coverage.euWithSocials,
+      getValue: (s) => s.coverage.countries,
     },
     {
-      id: 'eu-gaps',
-      label: 'Offene EU-Lücken (0 Socials / fehlend)',
-      strokeClass: 'text-rose-600 dark:text-rose-400',
-      dotClass: 'bg-rose-600 dark:bg-rose-400',
-      getValue: (s) => s.coverage.euNoSocials + s.coverage.euMissing,
+      id: 'countries-socials',
+      label: 'Länder mit Socials',
+      strokeClass: 'text-wcsPink-500 dark:text-wcsPink-400',
+      dotClass: 'bg-wcsPink-500 dark:bg-wcsPink-400',
+      getValue: (s) => getSnapshotCountriesWithSocials(s),
+    },
+    {
+      id: 'continents-active',
+      label: 'Aktive Kontinente',
+      strokeClass: 'text-violet-600 dark:text-violet-400',
+      dotClass: 'bg-violet-600 dark:bg-violet-400',
+      getValue: (s) => getSnapshotActiveContinentCount(s),
     },
   ],
   quality: [
+    {
+      id: 'city-fallback',
+      label: 'City-Fallback-Koords',
+      strokeClass: 'text-sky-600 dark:text-sky-400',
+      dotClass: 'bg-sky-600 dark:bg-sky-400',
+      getValue: (s) => s.quality.cityFallbackCoords,
+    },
     {
       id: 'missing-coords',
       label: 'Ohne Koordinaten',
@@ -112,8 +180,9 @@ const SERIES_BY_TAB: Record<ChartMetricTab, SeriesSpec[]> = {
 
 const TAB_LABELS: { id: ChartMetricTab; label: string }[] = [
   { id: 'growth', label: 'Bestand & Socials' },
+  { id: 'continents', label: 'Kontinente' },
   { id: 'categories', label: 'Kategorien' },
-  { id: 'coverage', label: 'EU-Abdeckung' },
+  { id: 'coverage', label: 'Globale Reichweite' },
   { id: 'quality', label: 'Datenqualität' },
 ];
 

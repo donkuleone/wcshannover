@@ -3,6 +3,7 @@ import {
   buildAntigravityDeepLink,
   buildBatchSeedingPrompt,
   computeDatasetStats,
+  computeEnrichmentSummary,
   findSeedingActionById,
   formatSeedingActionIdsPrompt,
   formatStatsOneLineSummary,
@@ -251,5 +252,73 @@ describe('computeDatasetStats', () => {
     expect(report).toContain('DE Deutschland');
     expect(report).toContain('[DE-SEED]');
     expect(report).toContain('Schnellstart im Antigravity-Chat');
+  });
+});
+
+describe('computeEnrichmentSummary', () => {
+  it('berechnet Sprachabdeckung nach Ziel-Scope, Kursfelder, Koordinaten und Trainer-Lineups', () => {
+    const events: WcsEvent[] = [
+      makeEvent({
+        id: 'wsdc-de',
+        wsdc: true,
+        sourceLang: 'de',
+        trainer: 'Max & Anna',
+        coordSource: 'nominatim',
+        lastVerifiedAt: '2026-12-20T00:00:00Z',
+      }),
+      makeEvent({
+        id: 'course-us',
+        kategorie: 'kurs',
+        countryCode: 'US',
+        sourceLang: 'en',
+        courseWeekday: 'Monday',
+        coordSource: 'city-fallback',
+      }),
+      makeEvent({
+        id: 'pro-fr',
+        kategorie: 'workshop',
+        pro: true,
+        countryCode: 'FR',
+        sourceLang: 'fr',
+        trainer: '',
+        lat: null,
+        lng: null,
+      }),
+    ];
+
+    const summary = computeEnrichmentSummary(events, {
+      en: {
+        'wsdc-de': { beschreibung: 'WSDC event in Germany' },
+        'pro-fr': { beschreibung: 'Pro workshop in France' },
+      },
+      de: {
+        'pro-fr': { beschreibung: 'Pro-Workshop in Frankreich' },
+      },
+      fr: {
+        'wsdc-de': { beschreibung: 'Événement WSDC en Allemagne' },
+      },
+      pl: {
+        'wsdc-de': { beschreibung: 'Wydarzenie WSDC w Niemczech' },
+      },
+    });
+
+    expect(summary.totalActive).toBe(3);
+    expect(summary.sourceLangCounts).toEqual({ en: 1, de: 1, fr: 1, pl: 0 });
+    expect(summary.wsdcTotal).toBe(1);
+    expect(summary.wsdcWithTrainer).toBe(1);
+    expect(summary.proTotal).toBe(1);
+    expect(summary.proWithTrainer).toBe(0);
+    expect(summary.coursesTotal).toBe(1);
+    expect(summary.coursesWithStructuredFields).toBe(1);
+    expect(summary.exactCoordsCount).toBe(1);
+    expect(summary.cityFallbackCoordsCount).toBe(1);
+    expect(summary.missingCoordsCount).toBe(1);
+    expect(summary.verifiedCount).toBe(1);
+
+    const en = summary.languages.find((l) => l.lang === 'en')!;
+    expect(en).toMatchObject({ nativeCount: 1, eligibleCount: 2, translatedCount: 2, missingCount: 0, availableCount: 3, scopeTotal: 3 });
+
+    const pl = summary.languages.find((l) => l.lang === 'pl')!;
+    expect(pl).toMatchObject({ nativeCount: 0, eligibleCount: 2, translatedCount: 1, missingCount: 1, availableCount: 1, scopeTotal: 2 });
   });
 });

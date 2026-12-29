@@ -16,6 +16,8 @@ import {
   formatSignedDelta,
   type StatsDeltaSummary,
 } from './statsHistory.ts';
+import { shouldTranslateEventToTargetLang, type TargetLocaleCode } from './localeScope.ts';
+import type { EventTranslationFields } from './translations.ts';
 import type { WcsEvent } from './types.ts';
 
 export type StatsRegionScope = 'dach' | 'eu' | 'global';
@@ -808,4 +810,174 @@ export function formatStatsPlainTextReport(
   );
 
   return lines.join('\n');
+}
+
+export const TARGET_TRANSLATION_LOCALES: readonly TargetLocaleCode[] = ['en', 'de', 'fr', 'pl'];
+
+export interface LanguageCoverageStats {
+  lang: TargetLocaleCode;
+  nativeCount: number;
+  eligibleCount: number;
+  translatedCount: number;
+  missingCount: number;
+  availableCount: number;
+  scopeTotal: number;
+}
+
+export interface EnrichmentSummary {
+  totalActive: number;
+  sourceLangCounts: Record<TargetLocaleCode, number>;
+  languages: LanguageCoverageStats[];
+  wsdcTotal: number;
+  wsdcWithTrainer: number;
+  proTotal: number;
+  proWithTrainer: number;
+  allWithTrainer: number;
+  coursesTotal: number;
+  coursesWithStructuredFields: number;
+  exactCoordsCount: number;
+  cityFallbackCoordsCount: number;
+  missingCoordsCount: number;
+  verifiedCount: number;
+}
+
+function normalizeSourceLang(raw?: string): TargetLocaleCode {
+  const code = String(raw || '').trim().toLowerCase();
+  if (code === 'en' || code === 'de' || code === 'fr' || code === 'pl') return code;
+  return 'de';
+}
+
+function hasAnySourceText(ev: WcsEvent): boolean {
+  return Boolean(
+    String(ev.beschreibung || '').trim() ||
+      String(ev.highlight || '').trim() ||
+      String(ev.mitgliedschaft || '').trim() ||
+      String(ev.preis || '').trim(),
+  );
+}
+
+function hasAnyTranslationEntry(tr?: EventTranslationFields): boolean {
+  if (!tr) return false;
+  return Boolean(tr.beschreibung || tr.highlight || tr.preis || tr.mitgliedschaft);
+}
+
+/**
+ * Berechnet globale Anreicherungs-, Koordinaten-, Kurs- und Sprachabdeckungs-Kennzahlen
+ * gemäß Ziel-Scope („Global × Alle Sprachen, Lokal × 2“).
+ */
+export function computeEnrichmentSummary(
+  events: readonly WcsEvent[],
+  translationsByLang: Partial<Record<TargetLocaleCode, Record<string, EventTranslationFields>>> = {},
+): EnrichmentSummary {
+  const activeEvents = events.filter((ev) => {
+    const st = String(ev.status || '').toLowerCase();
+    return st === 'aktiv' || st === 'manuell';
+  });
+
+  const sourceLangCounts: Record<TargetLocaleCode, number> = {
+    en: 0,
+    de: 0,
+    fr: 0,
+    pl: 0,
+  };
+
+  let wsdcTotal = 0;
+  let wsdcWithTrainer = 0;
+  let proTotal = 0;
+  let proWithTrainer = 0;
+  let allWithTrainer = 0;
+  let coursesTotal = 0;
+  let coursesWithStructuredFields = 0;
+  let exactCoordsCount = 0;
+  let cityFallbackCoordsCount = 0;
+  let missingCoordsCount = 0;
+  let verifiedCount = 0;
+
+  for (const ev of activeEvents) {
+    sourceLangCounts[normalizeSourceLang(ev.sourceLang)] += 1;
+
+    const hasTrainer = Boolean(ev.trainer && String(ev.trainer).trim().length > 0);
+    if (hasTrainer) allWithTrainer += 1;
+
+    if (ev.wsdc) {
+      wsdcTotal += 1;
+      if (hasTrainer) wsdcWithTrainer += 1;
+    } else if (isProEvent(ev)) {
+      proTotal += 1;
+      if (hasTrainer) proWithTrainer += 1;
+    }
+
+    if (ev.kategorie === 'kurs') {
+      coursesTotal += 1;
+      if (
+        String(ev.courseWeekday || '').trim() ||
+        String(ev.courseLevel || '').trim() ||
+        String(ev.courseFormat || '').trim() ||
+        String(ev.courseStartTime || '').trim() ||
+        String(ev.courseEntry || '').trim()
+      ) {
+        coursesWithStructuredFields += 1;
+      }
+    }
+
+    if (ev.lat === null || ev.lng === null || !Number.isFinite(ev.lat) || !Number.isFinite(ev.lng)) {
+      missingCoordsCount += 1;
+    } else if (ev.coordSource === 'city-fallback') {
+      cityFallbackCoordsCount += 1;
+    } else {
+      exactCoordsCount += 1;
+    }
+
+    if (String(ev.lastVerifiedAt || '').trim().length > 0) {
+      verifiedCount += 1;
+    }
+  }
+
+  const languages: LanguageCoverageStats[] = TARGET_TRANSLATION_LOCALES.map((lang) => {
+    const trMap = translationsByLang[lang] || {};
+    let nativeCount = 0;
+    let eligibleCount = 0;
+    let translatedCount = 0;
+
+    for (const ev of activeEvents) {
+      if (!hasAnySourceText(ev)) continue;
+      const src = normalizeSourceLang(ev.sourceLang);
+      if (src === lang) {
+        nativeCount += 1;
+        continue;
+      }
+      if (!shouldTranslateEventToTargetLang(ev, lang)) continue;
+      eligibleCount += 1;
+      if (hasAnyTranslationEntry(trMap[ev.id])) {
+        translatedCount += 1;
+      }
+    }
+
+    return {
+      lang,
+      nativeCount,
+      eligibleCount,
+      translatedCount,
+      missingCount: Math.max(0, eligibleCount - translatedCount),
+      availableCount: nativeCount + translatedCount,
+      scopeTotal: nativeCount + eligibleCount,
+    };
+  });
+
+  return {
+    totalActive: activeEvents.length,
+    sourceLangCounts,
+    languages,
+    wsdcTotal,
+    wsdcWithTrainer,
+    proTotal,
+    proWithTrainer,
+    allWithTrainer,
+    coursesTotal,
+    coursesWithStructuredFields,
+    exactCoordsCount,
+    cityFallbackCoordsCount,
+    missingCoordsCount,
+    verifiedCount,
+  };
 }

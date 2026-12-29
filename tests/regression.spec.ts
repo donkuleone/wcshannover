@@ -1920,11 +1920,23 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(kurseToggle).toHaveAttribute('aria-pressed', 'true');
     await kurseToggle.click();
     await expect(kurseToggle).toHaveAttribute('aria-pressed', 'false');
+    await timelineSection.locator('[data-timeline-tab="continents"]').click();
+    await expect(timelineSection).toContainText('Europa');
+    await expect(timelineSection).toContainText('Nordamerika');
     await timelineSection.locator('[data-timeline-tab="coverage"]').click();
-    await expect(timelineSection).toContainText('EU-Länder mit Socials');
+    await expect(timelineSection).toContainText('Länder weltweit');
+    await expect(timelineSection).toContainText('Länder mit Socials');
     await timelineSection.locator('[data-timeline-tab="quality"]').click();
+    await expect(timelineSection).toContainText('City-Fallback-Koords');
     await expect(timelineSection).toContainText('Ohne Koordinaten');
     await timelineSection.locator('[data-timeline-range="all"]').click();
+
+    // 4-Sprachen-Abdeckung & Strukturierte Kursfelder im Bereich Datenqualität & Anreicherung
+    const enrichmentSection = page.locator('#stats-enrichment-coverage');
+    for (const lang of ['en', 'de', 'fr', 'pl']) {
+      await expect(enrichmentSection.locator(`[data-lang-coverage="${lang}"]`)).toBeVisible();
+    }
+    await expect(enrichmentSection).toContainText('Strukturierte Kursfelder');
 
     // Wechsel in „Seeding & Karte“ (ohne Event-Planer-Knopf)
     await page.locator('[data-admin-nav=sidebar] [data-admin-tab=seeding]').click();

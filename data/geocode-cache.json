@@ -29,6 +29,18 @@
     "query": "Skovvangsvej 150, 8200 Aarhus N, Aarhus (DK)",
     "updatedAt": "2026-12-18"
   },
+  "adelaide|burnside ballroom, 401 greenhill road, tusmore, adelaide, sa": {
+    "lat": -34.93866,
+    "lng": 138.643638,
+    "query": "401 Greenhill Road, Tusmore, Adelaide, SA (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "adelaide|quicksteps dance club studio, 255 gouger street, adelaide, sa": {
+    "lat": -34.930567,
+    "lng": 138.591277,
+    "query": "255 Gouger Street, Adelaide, SA (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "ahrensburg|edvardsson die tanzschule, am alten markt 14, 22926 ahrensburg": {
     "lat": 53.676979,
     "lng": 10.239687,
@@ -76,6 +88,18 @@
     "lng": -71.25882,
     "query": "Boston Marriott Newton, Auburndale, Massachusetts, Auburndale (US)",
     "updatedAt": "2026-12-17"
+  },
+  "auckland|100 motions road, western springs, auckland": {
+    "lat": -36.861974,
+    "lng": 174.716459,
+    "query": "100 Motions Road, Western Springs, Auckland (NZ)",
+    "updatedAt": "2026-12-29"
+  },
+  "auckland|mt eden village centre, 449 mt eden road, mount eden, auckland": {
+    "lat": -36.882564,
+    "lng": 174.761563,
+    "query": "449 Mt Eden Road, Mount Eden, Auckland (NZ)",
+    "updatedAt": "2026-12-29"
   },
   "augsburg|hep cat club, viktoriastraße 3b, 86150 augsburg": {
     "lat": 48.366447,
@@ -419,6 +443,18 @@
     "query": "plac Hirszfelda 14, Wrocław, Breslau / Wrocław (PL)",
     "updatedAt": "2026-12-18"
   },
+  "brisbane|holland park sports club, 49 abbotsleigh street, holland park, brisbane, qld": {
+    "lat": -27.515237,
+    "lng": 153.059316,
+    "query": "Holland Park Sports Club, 49 Abbotsleigh Street, Holland Park, Brisbane, QLD (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "brisbane|precision swing, 30 wellington road, woolloongabba, brisbane, qld": {
+    "lat": -27.489956,
+    "lng": 153.039266,
+    "query": "30 Wellington Road, Woolloongabba, Brisbane, QLD (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "brno|body rockers, zvonařka 541/8, 617 00 brno": {
     "lat": 49.186751,
     "lng": 16.618173,
@@ -628,6 +664,12 @@
     "lng": 2.774446,
     "query": "16 rue des Quilles, 77700 Chessy (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "christchurch|the village presbyterian church & community centre, 460a papanui road, papanui, christchurch": {
+    "lat": -43.498261,
+    "lng": 172.60947,
+    "query": "460A Papanui Road, Papanui, Christchurch (NZ)",
+    "updatedAt": "2026-12-29"
   },
   "clujnapoca|caliente dance studio, cluj-napoca": {
     "lat": 46.769379,
@@ -917,6 +959,12 @@
     "query": "Bürgerstraße 15, 37073 Göttingen",
     "updatedAt": "2026-12-14"
   },
+  "goldcoast|gold coast dancesport, 36 upton street, bundall, qld": {
+    "lat": -28.008507,
+    "lng": 153.409632,
+    "query": "36 Upton Street, Bundall, QLD (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "gossau|bbc butterbarcafe, 9200 gossau sg": {
     "lat": 47.415266,
     "lng": 9.253676,
@@ -1073,6 +1121,12 @@
     "query": "Klütturm 1, 31787 Hameln",
     "updatedAt": "2026-12-15"
   },
+  "hamilton|hamilton city netball centre, minogue park, 6 moore street, forest lake, hamilton": {
+    "lat": -37.774468,
+    "lng": 175.254877,
+    "query": "Forest Lake, Hamilton (NZ)",
+    "updatedAt": "2026-12-29"
+  },
   "hannover|adtv tanzschule familie bothe – tanzhaus, podbielskistraße 299b, 30655 hannover": {
     "lat": 52.405503,
     "lng": 9.794793,
@@ -1151,11 +1205,23 @@
     "query": "Marie-Wagenknecht-Straße 16, 31134 Hildesheim",
     "updatedAt": "2026-12-15"
   },
+  "hobart|284–290 elizabeth street, north hobart, tas": {
+    "lat": -42.877802,
+    "lng": 147.319307,
+    "query": "284–290 Elizabeth Street, North Hobart, TAS (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "hobart|hobart town hall, hobart, tasmania (australien)": {
     "lat": -42.882586,
     "lng": 147.331016,
     "query": "Hobart Town Hall, Hobart, Tasmania, Hobart (AU)",
     "updatedAt": "2026-12-17"
+  },
+  "hobart|mt stuart memorial hall, 14 byard street, mount stuart, hobart, tas": {
+    "lat": -42.87313,
+    "lng": 147.304425,
+    "query": "14 Byard Street, Mount Stuart, Hobart, TAS (AU)",
+    "updatedAt": "2026-12-29"
   },
   "huntsville|huntsville marriott at the space & rocket center, 5 tranquility base, huntsville, al (usa)": {
     "lat": 34.681632,
@@ -1715,6 +1781,18 @@
     "query": "Jozef Verbertstraat 61, 2800 Mechelen, Mechelen (BE)",
     "updatedAt": "2026-12-18"
   },
+  "melbourne|fitzroy, melbourne, vic": {
+    "lat": -37.801038,
+    "lng": 144.979261,
+    "query": "Fitzroy, Melbourne, VIC (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "melbourne|russian house, 118 greeves street, fitzroy, vic": {
+    "lat": -37.800492,
+    "lng": 144.982327,
+    "query": "Russian House, 118 Greeves Street, Fitzroy, VIC, Melbourne (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "miltonkeynes|chrysalis theatre, japonica lane, milton keynes, mk15 9jy": {
     "lat": 52.057683,
     "lng": -0.730056,
@@ -1865,6 +1943,12 @@
     "query": "Vancouver Island Conference Centre, Nanaimo, BC, Nanaimo (CA)",
     "updatedAt": "2026-12-17"
   },
+  "napier|dance express, cnr austin street & taradale road, onekawa, napier": {
+    "lat": -39.506931,
+    "lng": 176.887188,
+    "query": "Onekawa, Napier (NZ)",
+    "updatedAt": "2026-12-29"
+  },
   "nashville|sheraton music city, nashville, tn (usa)": {
     "lat": 36.144467,
     "lng": -86.68301,
@@ -1888,6 +1972,12 @@
     "lng": -74.441038,
     "query": "HYATT REGENCY NEW BRUNSWICK, New Brunswick, New Jersey, New Brunswick (US)",
     "updatedAt": "2026-12-17"
+  },
+  "newcastle|dancevibe / club macquarie, kahibah / lake macquarie, newcastle, nsw": {
+    "lat": -32.919295,
+    "lng": 151.779535,
+    "query": "Newcastle, NSW (AU)",
+    "updatedAt": "2026-12-29"
   },
   "newton|boston marriott newton, newton, ma (usa)": {
     "lat": 42.346683,
@@ -2163,6 +2253,12 @@
     "lat": 46.813743,
     "lng": -71.208406,
     "query": "Québec, QC (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "queenstown|20 robins road, queenstown": {
+    "lat": -45.027645,
+    "lng": 168.658731,
+    "query": "20 Robins Road, Queenstown (NZ)",
     "updatedAt": "2026-12-29"
   },
   "raleigh|hilton raleigh north hills, raleigh, north carolina (usa)": {
@@ -2465,6 +2561,24 @@
     "query": "Mantra on View Surfers Paradise, Surfers Paradise, Queensland, Surfers Paradise (AU)",
     "updatedAt": "2026-12-17"
   },
+  "sydney|ashfield rsl, 374 liverpool road, ashfield, sydney, nsw": {
+    "lat": -33.888918,
+    "lng": 151.11853,
+    "query": "Ashfield RSL, 374 Liverpool Road, Ashfield, Sydney, NSW (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "sydney|elevate dance studio, 1/89 great north road, five dock, sydney, nsw": {
+    "lat": -33.869964,
+    "lng": 151.129331,
+    "query": "1/89 Great North Road, Five Dock, Sydney, NSW (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "sydney|willoughby park centre, 15 warrane road, willoughby east, nsw": {
+    "lat": -33.796203,
+    "lng": 151.205904,
+    "query": "15 Warrane Road, Willoughby East, NSW (AU)",
+    "updatedAt": "2026-12-29"
+  },
   "szczecin|szkoła tańca kimama (sala akwarium, ch nowy turzyn, 1. og), al. bohaterów warszawy 40, 70-342 szczecin": {
     "lat": 53.427446,
     "lng": 14.530323,
@@ -2494,6 +2608,12 @@
     "lng": -82.532736,
     "query": "Hotel Alba, Tampa, FL, Tampa (US)",
     "updatedAt": "2026-12-17"
+  },
+  "tauranga|tauranga, bay of plenty, new zealand": {
+    "lat": -37.670187,
+    "lng": 176.195419,
+    "query": "Tauranga, Bay of Plenty, New Zealand (NZ)",
+    "updatedAt": "2026-12-29"
   },
   "taverny|salle des fêtes de taverny, place charles de gaulle, 95150 taverny": {
     "lat": 49.026624,
@@ -2733,6 +2853,12 @@
     "lat": 43.463102,
     "lng": -80.521633,
     "query": "92 King St S, Waterloo, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "wellington|swing central, level 1/22 webb street, te aro, wellington": {
+    "lat": -41.292537,
+    "lng": 174.778918,
+    "query": "Te Aro, Wellington (NZ)",
     "updatedAt": "2026-12-29"
   },
   "wellington|swingvasion, wellington (neuseeland)": {

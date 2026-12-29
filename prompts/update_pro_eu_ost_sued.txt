@@ -4,7 +4,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
 
 ## Geografischer Zuständigkeitsbereich (`pro_eu_ost_sued`)
 * **Länder:** Polen (`PL`), Tschechien (`CZ`), Ungarn (`HU`), Slowakei (`SK`), Italien (`IT`), Slowenien (`SI`), Kroatien (`HR`), Estland (`EE`), Lettland (`LV`), Litauen (`LT`), Rumänien (`RO`), Bulgarien (`BG`), Griechenland (`GR`).
-* **Schwerpunkt-Städte / Regionen:** Warschau, Krakau, Danzig, Breslau, Posen, Prag, Brünn, Budapest, Bratislava, Mailand, Rom, Bologna, Turin, Florenz, Ljubljana, Zagreb, Tallinn, Riga, Vilnius, Bukarest, Cluj, Sofia, Athen, Thessaloniki.
+* **Schwerpunkt-Städte / Regionen:** Warschau, Krakau, Danzig, Breslau, Posen, Prag, Brünn, Budapest, Bratislava, Mailand, Rom, Bologna, Turin, Florenz, Ljubljana, Zagreb, Split, Tallinn, Riga, Vilnius, Bukarest, Cluj, Sofia, Athen, Thessaloniki.
 
 ## Fokus & Qualitätsschwelle (Europa – bewusst selektiv!)
 1. **Aufnahme-Kriterium (Non-WSDC Pro-Events, nächste 18–24 Monate):**
@@ -24,7 +24,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
      * **CZ / SK:** `"West Coast Swing" (víkendovka OR workshop OR intenziv OR kemp OR festival) 2027 (Praha OR Brno OR Bratislava)`
      * **HU:** `"West Coast Swing" (tábor OR hétvége OR workshop OR intenzív) 2027 Budapest`
      * **IT:** `"West Coast Swing" (stage OR intensivo OR raduno OR settimana OR festival) 2027 (Milano OR Roma OR Bologna OR Torino OR Firenze)`
-     * **SI / HR / RO / BG / GR / Baltikum:** Kombination aus englischen und lokalen Begriffen (z. B. `delavnica`, `radionica`, `tabără`, `stovyklą`, `laager`, `seminārs`) mit den Hauptstädten (Ljubljana, Zagreb, Bukarest, Sofia, Athen, Tallinn, Riga, Vilnius).
+     * **SI / HR / RO / BG / GR / Baltikum:** Kombination aus englischen und lokalen Begriffen (z. B. `delavnica`, `radionica`, `tabără`, `stovyklą`, `laager`, `seminārs`) mit den Hauptstädten (Ljubljana, Zagreb, Split, Bukarest, Sofia, Athen, Tallinn, Riga, Vilnius).
      * Verifiziere jede Fundstelle live vom Server (mindestens 1× `All-Star`/`Champion` oder 2× `Advanced+`).
 3. **Eintrags-Qualität & Pflichtfelder:**
    * `kategorie` (`F`): `workshop` bzw. `festival` bei großen mehrtägigen Non-WSDC-Weekendern.

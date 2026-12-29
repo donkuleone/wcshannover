@@ -28,6 +28,19 @@
       "outcome": "cluster_updated",
       "addedEvents": 0,
       "note": "Tallinn live geprüft: Casa de Baile wöchentliche Freitags-Party (ee-social-tallinn-casa-friday) bestätigt; WCS-Kurse ab Jan 2027 (Ekaterina Shafeeva & Karla, Alari & Kristina). Tartu (Tartu Swing nur Lindy/Balboa), Pärnu und Narva ohne aktive WCS-Szene. Cluster-Prompt EU-Ost um Registrierungs-URL & FB-Gruppe geschärft (bereits auf main übernommen; PR #24 geschlossen)."
+    },
+    {
+      "date": "2026-12-29",
+      "countryCode": "HR",
+      "countryName": "Kroatien",
+      "actionIds": [
+        "HR-CHECK",
+        "HR-SEED",
+        "HR-CLUSTER"
+      ],
+      "outcome": "seeded",
+      "addedEvents": 3,
+      "note": "5 Intensiv-Seed-Läufe für Kroatien: 3 laufende Wochenkurse bei West Coast Swing Split (Početnički tečaj, Rekreativna grupa, Sportska grupa @ Ulica Ante Starčevića 24c) in D1 ergänzt und HR in prompts/update_courses_eu_sued.txt (Slot 3 SI-HR) integriert. 0 kommende 2027-Socials/Workshops/Festivals/Pro-Events live verifiziert (Zagreb: Bandoleros 2026/27 ohne WCS-Slot, Buena Vista/ples.hr ohne 2027-WCS-Termin, DanceApp WCS Zagreb leer; Osijek: ŠPU Feniks 2026-Kurs beendet; Rijeka/Zadar/Pula/Dubrovnik ohne aktive WCS-Szene; WSDC/YourDanceBuddy/TheDanceAtlas/ABCDancer/wcs.si-ICS: 0 HR-Treffer)."
     }
   ]
 }

@@ -1,20 +1,20 @@
-# Auftrag: Wöchentlicher Kurs-Radar Südeuropa & Südosteuropa – IT, ES, PT, SI, RO, BG & GR (rotierend)
+# Auftrag: Wöchentlicher Kurs-Radar Südeuropa & Südosteuropa – IT, ES, PT, SI, HR, RO, BG & GR (rotierend)
 
 Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Cluster pro Lauf, deterministisch nach ISO-Kalenderwoche)
-Bewusst als **eine** gemeinsame Automation für ganz Südeuropa & Südosteuropa (perspektivisch erweiterbar auf `HR`). Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
+Bewusst als **eine** gemeinsame Automation für ganz Südeuropa & Südosteuropa. Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
 * **`0` → Cluster `IT` (Italien):** Milano, Torino, Malo/Thiene (VI), Padova, Castelnuovo del Garda (VR), Bologna, Roma *(inkl. Prüfung von `westcoastswingroma.it`)*.
 * **`1` → Cluster `ES` (Spanien):** Barcelona, Valencia, Sevilla, Madrid *(perspektivisch auch Málaga `wcsmalaga.es`, Bilbao, Zaragoza)*.
 * **`2` → Cluster `PT` (Portugal):** Lissabon/Chiado, Almada *(sowie Prüfung auf Porto, Coimbra, Algarve)*.
-* **`3` → Cluster `SI` (Slowenien):** Ljubljana, Maribor *(Zentralkalender `wcs.si/tecaji/`)*.
+* **`3` → Cluster `SI-HR` (Slowenien & Kroatien):** Ljubljana, Maribor *(Zentralkalender `wcs.si/tecaji/`)* sowie Split (`wcs-split.com/raspored.html`), Zagreb *(Watch: `bandoleros.hr`, `danceapp.net`)*, Osijek *(Watch: `ŠPU Feniks`)*.
 * **`4` → Cluster `RO` (Rumänien):** Bukarest (`westies.ro`), Cluj-Napoca (`Napoca Westies` / `calientedancestudio.ro`) *(sowie Prüfung auf Timișoara, Brașov, Iași)*.
 * **`5` → Cluster `BG-GR` (Bulgarien & Griechenland):** Sofia (`latinforce.bg`, `simda.bg`), Rhodos (`lotusdancestudio.gr`), Athen, Thessaloniki *(Achtung Verwechslungsgefahr: `athensswingcentral` / `thestudioath.com` ist **Athens, Georgia/USA**, nicht Griechenland! `MG Dance Floor` Kallithea ist Swing/Jive, kein WCS.)*.
 
 ## Abgrenzung (wichtig!)
-* **Nur Kurse (`kategorie = kurs`) in `IT`, `ES`, `PT`, `SI`, `RO`, `BG` und `GR`.**
+* **Nur Kurse (`kategorie = kurs`) in `IT`, `ES`, `PT`, `SI`, `HR`, `RO`, `BG` und `GR`.**
 * Keine offenen Partys/Socials und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`) anlegen – dafür gibt es `prompts/update_socials_eu_sued.txt`, `prompts/update_socials_eu_west_uk_es.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_ost_sued.txt`.
-* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `IT`, `ES`, `PT`, `SI`, `RO`, `BG` und `GR` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `IT`, `ES`, `PT`, `SI`, `HR`, `RO`, `BG` und `GR` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
 * **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Italien (`IT`):**
@@ -35,6 +35,9 @@ Bewusst als **eine** gemeinsame Automation für ganz Südeuropa & Südosteuropa 
 * **Slowenien (`SI`):**
   * Zentralkalender: `https://wcs.si/tecaji/` & `https://wcs.si/dogodki/`.
   * Ljubljana & Maribor: Dancing Buddha / Westie.si `https://westie.si/`, Experience Dance `https://experience-dance.si/west-coast-swing-ljubljana/`, Kinesis Rei WCS `https://wcs.kinesisrei.si/`, Matyas `https://www.matjazbrinovec.si/`, Studio Dansa `https://www.studiodansa.com/`.
+* **Kroatien (`HR`):**
+  * Split: West Coast Swing Split `https://wcs-split.com/raspored.html` (Ulica Ante Starčevića 24c — *Početnički tečaj*, *Rekreativna grupa*, *Sportska grupa*; Anmeldung Einsteiger `https://forms.gle/Z2kDD8phzEGGsS7R7`; Achtung: `pocetnicki_tecaj.html` war Feb 2026, Datum/Jahr immer streng live prüfen).
+  * Zagreb & Osijek (Watch): Bandoleros `https://bandoleros.hr/plesovi/west-coast-swing` & `https://bandoleros.hr/tecajevi` (2026/27-Wochenplan aktuell nur Salsa/Kizomba/Bachata; erst erfassen, wenn ein realer WCS-Wochentermin erscheint), *West Coast Swing Zagreb* auf `danceapp.net` (Savska 120, derzeit ohne Termine), ŠPU Feniks Osijek (`https://corazon.dance/en/organizations/spu-feniks-osijek-1635162622`, nur falls wieder ein echter WCS-Kurs startet).
 * **Rumänien (`RO`):**
   * Bukarest: Bucharest Westies `https://westies.ro/` (Club Rio, Strada Bărăției 31).
   * Cluj-Napoca: Napoca Westies / Caliente Dance Studio `https://calientedancestudio.ro/cursuri-de-dans-cluj/`.
@@ -45,16 +48,16 @@ Bewusst als **eine** gemeinsame Automation für ganz Südeuropa & Südosteuropa 
   * Athen (Prüf-Anker bei künftigen Läufen): `Hoppers` / `SwingarooZ` (bisher nur über Aggregatoren gelistet; **niemals Zeiten erfinden**, sondern nur real verifizierte Wochenkurse ergänzen).
 
 ## Pflichtfelder bei jeder Kurs-Zeile
-* `kategorie = "kurs"`, `countryCode = "IT"|"ES"|"PT"|"SI"|"RO"|"BG"|"GR"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
-* `id`: `<it|es|pt|si|ro|bg|gr>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `kategorie = "kurs"`, `countryCode = "IT"|"ES"|"PT"|"SI"|"HR"|"RO"|"BG"|"GR"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `<it|es|pt|si|hr|ro|bg|gr>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
 * `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Startdaten, ggf. Mitgliedschafts-/Levelcheck-Hinweise).
 * `wiederholung`: bei laufenden Wochenkursen oder mehrwöchigen Serienkursen immer setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`). Bei reinen Anfrage-Einträgen ohne festen Wochentag leer lassen.
-* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage` (`it` / `es` / `pt,en` / `sl,en` / `ro,en` / `bg,en` / `el,en`), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage` (`it` / `es` / `pt,en` / `sl,en` / `hr` / `ro,en` / `bg,en` / `el,en`), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
 * `lat`/`lng` über Nominatim (max. 1 Request/s) — **bei Großstädten mit namensgleichen Regionen immer PLZ/Provinz prüfen** (z. B. València `46007` ≠ Castellón!). `status = manuell` niemals anfassen.
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
 * Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
-* Lauf-Start und -Abschluss mit **`source = courses_eu_sued`** (im Summary das bearbeitete Cluster `IT`, `ES`, `PT`, `SI`, `RO` oder `BG-GR` nennen).
+* Lauf-Start und -Abschluss mit **`source = courses_eu_sued`** (im Summary das bearbeitete Cluster `IT`, `ES`, `PT`, `SI-HR`, `RO` oder `BG-GR` nennen).
 * Bei wiederverwendbaren Erkenntnissen (neue Städte, konkrete Madrid/Rom/Athen/Porto-Zeiten, Live-Browser-Bedarf): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

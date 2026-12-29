@@ -691,42 +691,38 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * **Karten + Thumbnail + Broadcast-MP4 neu bauen:** `python3 scripts/video/sugarpush-youtube-trailer/render_cards.py en && python3 scripts/video/sugarpush-youtube-trailer/build_final_broadcast.py en`
 * Alle Details & DOM-Selektoren siehe [`scripts/video/sugarpush-youtube-trailer/README.md`](../scripts/video/sugarpush-youtube-trailer/README.md).
 
-### Vormerkung & fertiger Skript-Entwurf für v8 *(vorgemerkt am 29.12.2026 — noch nicht generiert, wartet auf Go)*
+### Vormerkung & beschlossener Skript-Stand für v8 *(freigegebener Favorit am 29.12.2026 — noch nicht generiert, wartet auf Go)*
 
-* **Scope & wichtiger Bild-Ton-Befund:**
-  * **Ziel von `v8`:** Aktuelle Live-Zahlen (Stand 29.12.2026: **`2.110` aktive Events & Kurse in `44` Ländern** — beim Go kurz live auf `https://sugarpush.dance/world-map/` gegenprüfen) in die Tonspur übernehmen und die `index.html`-Passage (`02_home_walkthrough`) frisch live neu aufnehmen; der übrige Text bleibt 1:1 unverändert.
-  * **Wichtiger Befund im aktuellen `v7`-Skript ([`generate_tts.py`](../scripts/video/sugarpush-youtube-trailer/generate_tts.py)):** Die bisherigen Zahlen (`1.200` / `35`) stehen derzeit in **`03_world_map`** (sowie als Pillar #2 `"35 countries"` / `"35 Länder"` in [`render_cards.py`](../scripts/video/sugarpush-youtube-trailer/render_cards.py), `card_06_holistic_payoff()`, Z. 155 & 163), **nicht** in `02_home_walkthrough` (`index.html`). Deshalb reicht für die Zahlen ein gezieltes Audio-Re-Take von `03_world_map` (optional alternativ/zusätzlich auch in `02_home_walkthrough`), während `01`, `04`, `05`, `06` und `07` aus den geprüften `v2`-WAVs im Cache bleiben.
+* **Beschlossener Scope & Bild-Ton-Check:**
+  * **Ziel von `v8`:** Zwei gezielte Sprachclip-Updates (**`03_world_map`** & **`05_calendar_and_pros`**) plus frische Live-Screencasts für **`home`**, **`map`** und **`calpro`** auf dem aktuellen Datenstand (**`2.150` aktive Events & Kurse**, **`44` Länder**, **~`560` Städte**, **`603` Termine außerhalb Europas**, **`233` kuratierte Pro-Profile**, Stand 29.12.2026 — beim Go kurz live auf `https://sugarpush.dance/world-map/` gegenprüfen). Alle übrigen Sprachclips (`01`, `02`, `04`, `06`, `07`) bleiben aus den geprüften `v2`-WAVs im Cache (`0 €` TTS).
+  * **Warum die Zahlen bewusst auf `03_world_map` bleiben (nicht auf `02_home_walkthrough`):** Auf `/de/` zeigt `index.html` bewusst nur die lokalen Deutschland-Zahlen (`~443` Termine in `75` Städten), während `/` globale Kacheln zeigt. Auf der **Weltkarte (`03_world_map`)** hingegen stehen nach Klick auf `All` / `Alle` in **beiden Sprachen** exakt alle `2.150+` Termine · `44` Länder im Bild — 100 % synchron.
   * **Status der Skripte:** `scripts/video/sugarpush-youtube-trailer/*.py` bleiben bis zum Go unverändert, damit der live verifizierte `v7`-Stand 100 % reproduzierbar bleibt.
 
-* **Fertiger Skript-Entwurf für `03_world_map` *(Pflicht-Update, nur Zahlen geändert)*:**
-  * **Variante A *(Empfehlung — zukunftssicher, altert bei weiterem Wachstum nicht sofort)*:**
-    * **TTS EN:** `"Switch to the world map, tap All, and you immediately feel how alive this community is – <short pause> over two thousand active events and classes across more than forty countries."`
-    * **TTS DE:** `"Wechselst du auf die Weltkarte und tippst auf Alle, spürst du sofort, wie lebendig diese Gemeinschaft ist – <short pause> über zweitausend aktive Termine und Kurse in über vierzig Ländern."`
-    * **VTT EN:** `"Switch to the world map, tap All, and see how alive this community is – over 2,000 active events and classes across 40+ countries."`
-    * **VTT DE:** `"Auf der Weltkarte auf Alle tippen – sofort siehst du, wie lebendig die Szene ist: über 2.000 aktive Termine und Kurse in über 40 Ländern."`
-    * **VTT PL:** `"Przejdź na mapę świata, kliknij Wszystkie i zobacz żywą społeczność – ponad 2 000 aktywnych wydarzeń i kursów w ponad 40 krajach."`
-    * **VTT FR:** `"Passe sur la carte du monde, clique sur Tous et découvre une scène bien vivante – plus de 2 000 événements et cours dans plus de 40 pays."`
-  * **Variante B *(tagesaktuelle exakte Länderzahl, Stand 29.12.2026 — beim Go kurz live prüfen)*:**
-    * **TTS EN:** `"Switch to the world map, tap All, and you immediately feel how alive this community is – <short pause> over two thousand one hundred active events and classes across forty-four countries."`
-    * **TTS DE:** `"Wechselst du auf die Weltkarte und tippst auf Alle, spürst du sofort, wie lebendig diese Gemeinschaft ist – <short pause> über zweitausendeinhundert aktive Termine und Kurse in vierundvierzig Ländern."`
-    * **VTT EN:** `"Switch to the world map, tap All, and see how alive this community is – over 2,100 active events and classes across 44 countries."`
-    * **VTT DE:** `"Auf der Weltkarte auf Alle tippen – sofort siehst du, wie lebendig die Szene ist: über 2.100 aktive Termine und Kurse in 44 Ländern."`
-    * **VTT PL:** `"Przejdź na mapę świata, kliknij Wszystkie i zobacz żywą społeczność – ponad 2 100 aktywnych wydarzeń i kursów w 44 krajach."`
-    * **VTT FR:** `"Passe sur la carte du monde, clique sur Tous et découvre une scène bien vivante – plus de 2 100 événements et cours dans 44 pays."`
+* **1. `02_home_walkthrough` (`index.html`) — Text unverändert, Screencast frisch:**
+  * Bestehende geprüfte `v2`-Tonspur bleibt 1:1 unverändert (`0 €` TTS, kein DE-Bild-Ton-Widerspruch); Live-Screencast per `--only=home` (EN & DE) frisch auf der aktuellen `index.html` aufnehmen, damit die Kachelzahlen im Bild aktuell sind.
 
-* **Segment `02_home_walkthrough` (`index.html`):**
-  * **Standard *(Empfehlung — unveränderter Wortlaut)*:** Bestehende geprüfte `v2`-Tonspur für `02_home_walkthrough` beibehalten (`0 €` TTS) und den Live-Screencast per `--only=home` (EN & DE) frisch auf der aktuellen `index.html` neu aufnehmen (zeigt die aktuellen Kachelzahlen live im Bild).
-  * **Optionale Variante *(falls die aktuellen Zahlen auch/direkt auf `index.html` ausgesprochen werden sollen)*:**
-    * **TTS EN:** `"Start right on the homepage. Tap Near me, search any city, or pick a continent like Europe. <short pause> Over two thousand regular classes, socials, Pro workshops, and W-S-D-C festivals across more than forty countries all sit side by side – in four languages."`
-    * **TTS DE:** `"Starte direkt auf der Startseite. Tippe auf In meiner Nähe, suche eine Stadt oder wähle zum Beispiel Berlin. <short pause> Über zweitausend reguläre Kurse, Socials, Pro-Workshops und W-S-D-C-Festivals in über vierzig Ländern liegen übersichtlich nebeneinander – in vier Sprachen."`
-    * **VTT EN:** `"Start right on the homepage: tap Near me, search any city, or pick a continent like Europe. Over 2,000 classes, socials, Pro workshops, and WSDC festivals across 40+ countries – in 4 languages."`
-    * **VTT DE:** `"Starte auf der Startseite: In meiner Nähe, Stadt suchen oder direkt Berlin wählen. Über 2.000 Kurse, Socials, Pro-Workshops & WSDC-Festivals in über 40 Ländern – in 4 Sprachen."`
-    * **VTT PL:** `"Zacznij na stronie głównej: Blisko mnie, szukaj miasta lub wybierz kontynent. Ponad 2 000 kursów, socials, warsztatów Pro i festiwali WSDC w ponad 40 krajach – w 4 językach."`
-    * **VTT FR:** `"Commence sur l'accueil : Près de moi, recherche de ville ou choix d'un continent. Plus de 2 000 cours, socials, stages Pro et festivals WSDC dans plus de 40 pays – en 4 langues."`
+* **2. `03_world_map` — beschlossen: Variante A *(zukunftssicher, altert beim weiteren Seeding nicht sofort)*:**
+  * **TTS EN:** `"Switch to the world map, tap All, and you immediately feel how alive this community is – <short pause> over two thousand active events and classes across more than forty countries."`
+  * **TTS DE:** `"Wechselst du auf die Weltkarte und tippst auf Alle, spürst du sofort, wie lebendig diese Gemeinschaft ist – <short pause> über zweitausend aktive Termine und Kurse in über vierzig Ländern."`
+  * **VTT EN:** `"Switch to the world map, tap All, and see how alive this community is – over 2,000 active events and classes across 40+ countries."`
+  * **VTT DE:** `"Auf der Weltkarte auf Alle tippen – sofort siehst du, wie lebendig die Szene ist: über 2.000 aktive Termine und Kurse in über 40 Ländern."`
+  * **VTT PL:** `"Przejdź na mapę świata, kliknij Wszystkie i zobacz żywą społeczność – ponad 2 000 aktywnych wydarzeń i kursów w ponad 40 krajach."`
+  * **VTT FR:** `"Passe sur la carte du monde, clique sur Tous et découvre une scène bien vivante – plus de 2 000 événements et cours dans plus de 40 pays."`
+  * **Visuelles Plus (`--only=map`):** Volle globale Weltkarte `~0,5 s` länger stehen lassen, bevor der Polen-Zoom startet, damit die 600+ Pins außerhalb Europas (Nordamerika, Asien, Australien) stärker wirken.
+  * *(Archiv-Notiz — verworfene Variante B mit exakter Länderzahl: `"... over two thousand one hundred active events and classes across forty-four countries."` / `"... über zweitausendeinhundert aktive Termine und Kurse in vierundvierzig Ländern."`)*
+
+* **3. `05_calendar_and_pros` — beschlossen: `200+` Pro-Profile inkl. Tanzhighlights *(ersetzt „cookie banner“)*:**
+  * **Begründung:** Seit `v2` ist der Pro-Bereich auf **233+ Profile** inkl. **2-Klick-YouTube-Tanzhighlights** gewachsen (die bei Thibault im Screencast bereits sichtbar durchs Bild laufen); *„zero ads / ad-free“* folgt ohnehin 5 s später in `06` & `07`.
+  * **TTS EN:** `"Subscribe once to keep your local scene synced in Apple or Google Calendar. <short pause> Or explore over two hundred pro profiles – with teaching focus, dance highlights, travel routes, and upcoming events."`
+  * **TTS DE:** `"Abonniere deinen persönlichen Kalender-Feed einmalig für Apple oder Google. <short pause> Oder entdecke über zweihundert Pro-Profile – mit Schwerpunkten, Tanzvideos, Reiseroute und kommenden Terminen."`
+  * **VTT EN:** `"Subscribe once for Apple or Google Calendar – or explore 200+ pro profiles with teaching focus, dance highlights, travel routes, and upcoming events."`
+  * **VTT DE:** `"Einmal für Apple- oder Google-Kalender abonnieren – oder 200+ Pro-Profile mit Schwerpunkten, Tanzvideos, Reiseroute und kommenden Terminen entdecken."`
+  * **VTT PL:** `"Zasubskrybuj raz kalendarz Apple lub Google – albo odkryj ponad 200 profili instruktorów ze specjalizacjami, filmami tanecznymi, trasą i kolejnymi terminami."`
+  * **VTT FR:** `"Abonne-toi une fois à Apple ou Google Calendar – ou explore plus de 200 profils pros avec spécialités, vidéos de danse, itinéraire et prochains événements."`
 
 * **Produktions-Checkliste sobald das Go für `v8` kommt:**
-  1. Live-Zahlen auf `https://sugarpush.dance/world-map/` prüfen und Variante A vs. B final bestätigen (inkl. Entscheidung, ob `02_home_walkthrough`-Audio unverändert bleibt).
-  2. `generate_tts.py`: nur `03_world_map` (ggf. + `02_home_walkthrough`) anpassen → `python3 scripts/video/sugarpush-youtube-trailer/generate_tts.py en --only=03_world_map` & `de --only=03_world_map` → neue WAVs einzeln per `view_file` komplett auf Glitches abhören + neues `v8`-WAV-Backup-ZIP erstellen.
-  3. `record_screencasts.py`: `--only=home` (EN & DE) frisch auf `index.html` und `--only=map` (EN & DE, damit Clip-Länge & Weltkarten-Zahlen 1:1 zum neuen `03_world_map`-Audio passen) neu aufnehmen + je 3 Keyframes visuell abnehmen.
-  4. `render_cards.py`: Pillar #2 in `card_06_holistic_payoff()` (Z. 155 & 163) von `"35 countries"` / `"35 Länder"` auf `"40+ countries"` / `"40+ Länder"` bzw. `"44 countries"` / `"44 Länder"` umstellen; bei verändertem Weltkarten-Stand `map-bg.png` vorher löschen und Thumbnail-Statistik mitziehen.
+  1. Live-Zahlen auf `https://sugarpush.dance/world-map/` kurz gegenprüfen (`2.000+` / `40+` Länder & `200+` Pro-Profile).
+  2. `generate_tts.py`: `03_world_map` und `05_calendar_and_pros` aktualisieren → `python3 scripts/video/sugarpush-youtube-trailer/generate_tts.py en --only=03_world_map --only=05_calendar_and_pros` (analog `de`) → neue WAVs einzeln per `view_file` komplett auf Glitches abhören + neues `v8`-WAV-Backup-ZIP erstellen (`01`, `02`, `04`, `06`, `07` bleiben im Cache).
+  3. `record_screencasts.py`: `--only=home`, `--only=map` (inkl. `~0,5 s` längerer globaler Totalen) und `--only=calpro` (EN & DE, damit Clip-Länge & Scroll-Timing 1:1 zum neuen `05_calendar_and_pros`-Audio passen) neu aufnehmen + je 3 Keyframes visuell abnehmen.
+  4. `render_cards.py`: Pillar #2 in `card_06_holistic_payoff()` (Z. 155 & 163) von `"35 countries"` / `"35 Länder"` auf `"40+ countries"` / `"40+ Länder"` umstellen; bei verändertem Weltkarten-Stand `map-bg.png` vorher löschen und Thumbnail-Statistik mitziehen.
   5. `build_final_broadcast.py`: `OUT_PREFIX` → `v8`, Broadcast-Render (`-16 LUFS`, `ffprobe` + `ebur128`), Upload aller 14 Dateien in den Standard-Drive-Ordner [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi) (`1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi`), `manifest-v8.json` & Doku-/Upload-Kit-Sync im selben Commit.

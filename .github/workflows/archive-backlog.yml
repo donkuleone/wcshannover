@@ -1,0 +1,45 @@
+name: Auto-Archive Completed Backlog Items
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/backlog.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive-backlog
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Archive completed backlog entries
+        run: node scripts/archive-backlog.mjs --apply
+
+      - name: Commit & push archived backlog
+        run: |
+          if git diff --quiet docs/backlog.md docs/backlog-archiv.md; then
+            echo "Keine neuen erledigten Backlog-Einträge zu archivieren."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/backlog.md docs/backlog-archiv.md
+          git commit -m "chore(backlog): auto-archive completed backlog items"
+          git pull --rebase origin main
+          git push

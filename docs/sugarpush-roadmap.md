@@ -6,7 +6,7 @@
 > * Kommunikations- & Textvorlagen (Stufen 1–3, Pre-Flight-Check, Claims, Video-Skripte): [`docs/sugarpush-kommunikation.md`](./sugarpush-kommunikation.md)
 > * Video-Skripte & Produktionsregeln: [`docs/video-skripte.md`](./video-skripte.md)
 > * Strategische Vision & Entscheidungsprotokoll: [`docs/sugarpush-vision.md`](./sugarpush-vision.md)
-> * Technisches Repo-Backlog: [`docs/backlog.md`](./backlog.md) · Offene Mini-To-Dos: [`docs/todo.md`](./todo.md) · Community Heroes: [`docs/community-heroes.md`](./community-heroes.md)
+> * Technisches Repo-Backlog: [`docs/backlog.md`](./backlog.md) · Backlog-Archiv (Erledigt): [`docs/backlog-archiv.md`](./backlog-archiv.md) · Community Heroes: [`docs/community-heroes.md`](./community-heroes.md)
 
 ---
 

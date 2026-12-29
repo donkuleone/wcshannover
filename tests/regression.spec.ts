@@ -2271,7 +2271,10 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(afterImport).toEqual([firstId, otherEvent.id]);
 
     // 3. Statische Detailseite liest & schreibt denselben localStorage-Key
-    const detailLink = page.locator('a[href^="/events/"]').first();
+    await page.goto('/events/', { waitUntil: 'domcontentloaded' });
+    const detailLink = page
+      .locator('main a[href^="/events/"]:not([href="/events/"]):not([href^="/events/?"])')
+      .first();
     const detailHref = await detailLink.getAttribute('href');
     expect(detailHref).toBeTruthy();
     await page.goto(detailHref!, { waitUntil: 'domcontentloaded' });

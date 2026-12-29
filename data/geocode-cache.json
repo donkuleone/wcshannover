@@ -569,11 +569,23 @@
     "query": "Hyatt Regency SFO Burlingame, Burlingame, CA, Burlingame (US)",
     "updatedAt": "2026-12-17"
   },
+  "calgary|calgary, ab": {
+    "lat": 51.045606,
+    "lng": -114.057541,
+    "query": "Calgary, AB (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "calgary|hyatt regency calgary, calgary, ab (kanada)": {
     "lat": 51.046179,
     "lng": -114.062596,
     "query": "Hyatt Regency Calgary, Calgary, AB, Calgary (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "calgary|varsity community centre, 4303 varsity drive nw, calgary, ab t3a 0z7": {
+    "lat": 51.092006,
+    "lng": -114.149277,
+    "query": "Varsity Community Centre, 4303 Varsity Drive NW, Calgary, AB T3A 0Z7 (CA)",
+    "updatedAt": "2026-12-29"
   },
   "charlotte|hilton charlotte university place hotel, charlotte, north carolina (usa)": {
     "lat": 35.308915,
@@ -761,6 +773,12 @@
     "query": "Edinburgh",
     "updatedAt": "2026-12-14"
   },
+  "edmonton|aldergrove community league, 8535 182 st nw, edmonton, ab t5t 1x1": {
+    "lat": 53.518924,
+    "lng": -113.635647,
+    "query": "Aldergrove Community League, 8535 182 St NW, Edmonton, AB T5T 1X1 (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "eindhoven|apparatenfabriek (strijp-s), torenallee 30, 5617 bd eindhoven": {
     "lat": 51.446874,
     "lng": 5.457086,
@@ -916,6 +934,18 @@
     "lng": 8.381322,
     "query": "Kirchstraße 22, 33330 Gütersloh",
     "updatedAt": "2026-12-15"
+  },
+  "halifax|king's college dance studio, castine way, halifax, ns": {
+    "lat": 44.637393,
+    "lng": -63.592938,
+    "query": "Castine Way, Halifax, NS (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "halifax|st andrew's community centre, 3380 barnstead lane, halifax, ns": {
+    "lat": 44.654892,
+    "lng": -63.623079,
+    "query": "St Andrew's Community Centre, 3380 Barnstead Lane, Halifax, NS (CA)",
+    "updatedAt": "2026-12-29"
   },
   "halle|1step.dance, schleiermacherstraße 15, 06114 halle (saale)": {
     "lat": 51.493744,
@@ -1469,6 +1499,18 @@
     "query": "London (GB)",
     "updatedAt": "2026-12-24"
   },
+  "london|polish hall, london, on": {
+    "lat": 42.992565,
+    "lng": -81.258119,
+    "query": "Polish Hall, London, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "london|reimagine co., london, on": {
+    "lat": 42.994356,
+    "lng": -81.253758,
+    "query": "Reimagine Co., London, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "louisville|crown plaza hotel louisville, louisville, kentucky (usa)": {
     "lat": null,
     "lng": null,
@@ -1643,11 +1685,35 @@
     "query": "Monterey Hyatt Regency, Monterey, Ca, Monterey (US)",
     "updatedAt": "2026-12-17"
   },
+  "montreal|arts space, montreal, qc": {
+    "lat": 45.503182,
+    "lng": -73.569806,
+    "query": "Montreal, QC (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "montreal|doubletree by hilton montreal, 1255 rue jeanne mance, montreal, qc, kanada": {
     "lat": null,
     "lng": null,
     "query": "1255 rue Jeanne Mance, Montreal, QC, Kanada, Montreal (CA)",
     "updatedAt": "2026-12-18"
+  },
+  "montreal|espace 215, montreal, qc": {
+    "lat": 45.543575,
+    "lng": -73.582059,
+    "query": "Espace 215, Montreal, QC (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "montreal|evolution swing / espace 215, montreal, qc": {
+    "lat": 45.503182,
+    "lng": -73.569806,
+    "query": "Montreal, QC (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "montreal|studio tango montreal, montreal, qc": {
+    "lat": 45.537608,
+    "lng": -73.62632,
+    "query": "Studio Tango Montreal, Montreal, QC (CA)",
+    "updatedAt": "2026-12-29"
   },
   "moss|rundhuset, nesparken, 1530 moss": {
     "lat": 59.436063,
@@ -1732,6 +1798,12 @@
     "lng": 7.623149,
     "query": "Aegidiistraße 14, 48143 Münster",
     "updatedAt": "2026-12-15"
+  },
+  "nanaimo|nanaimo, bc": {
+    "lat": 49.163877,
+    "lng": -123.938122,
+    "query": "Nanaimo, BC (CA)",
+    "updatedAt": "2026-12-29"
   },
   "nanaimo|vancouver island conference centre, nanaimo, bc (kanada)": {
     "lat": 49.164587,
@@ -1894,6 +1966,12 @@
     "lng": -75.70343,
     "query": "Ottawa Marriott Hotel, Ottawa, Ontario, Ottawa (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "ottawa|ottawa, on": {
+    "lat": 45.420878,
+    "lng": -75.690111,
+    "query": "Ottawa, ON (CA)",
+    "updatedAt": "2026-12-29"
   },
   "oulu|tanssikoulu matleena, kapteenintie 20, 90520 oulu": {
     "lat": 65.036723,
@@ -2332,6 +2410,42 @@
     "lng": 21.247311,
     "query": "Strada Johann Heinrich Pestalozzi 20, Timișoara, Timișoara (RO)",
     "updatedAt": "2026-12-18"
+  },
+  "toronto|beverley halls, 206 beverley street, toronto, on m5t 1z3": {
+    "lat": 43.657076,
+    "lng": -79.395581,
+    "query": "206 Beverley Street, Toronto, ON M5T 1Z3 (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "toronto|dancelife x centre, 619 yonge st, toronto, on": {
+    "lat": 43.667086,
+    "lng": -79.385299,
+    "query": "619 Yonge St, Toronto, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "toronto|joy of dance centre, 95 danforth ave, 3rd floor, toronto, on": {
+    "lat": 43.653482,
+    "lng": -79.383935,
+    "query": "Toronto, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "toronto|prosserman jcc, 4588 bathurst st, north york, toronto, on": {
+    "lat": 43.762843,
+    "lng": -79.441563,
+    "query": "Prosserman JCC, 4588 Bathurst St, North York, Toronto, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "toronto|st. olave's church, 360 windermere ave, toronto, on": {
+    "lat": 43.649607,
+    "lng": -79.480742,
+    "query": "360 Windermere Ave, Toronto, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "toronto|the west-way club, 291 evans ave, etobicoke, on": {
+    "lat": 43.615449,
+    "lng": -79.520053,
+    "query": "291 Evans Ave, Etobicoke, ON (CA)",
+    "updatedAt": "2026-12-29"
   },
   "toulouse|trac l'école, 43 rue alfred duméril, 31400 toulouse": {
     "lat": 43.592659,

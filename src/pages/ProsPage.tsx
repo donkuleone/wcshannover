@@ -586,9 +586,20 @@ export function ProsPage() {
     return ids.size;
   }, [allPros]);
 
-  const navigateToPro = (slug: string | null) => {
+  const navigateToPro = (
+    slug: string | null,
+    quelle?: 'uebersicht' | 'partner' | 'lineup',
+  ) => {
     setActiveSlug(slug);
     setCopiedLink(false);
+    if (slug && slug !== activeSlug) {
+      const targetPro = allPros.find((p) => p.slug === slug);
+      trackUmamiEvent('Pro-Radar (Profil geöffnet)', {
+        pro: targetPro?.name || slug,
+        quelle: quelle ?? 'uebersicht',
+        sprache: pubLocale,
+      });
+    }
     if (typeof window !== 'undefined') {
       const target = getProRadarLocalPath(slug || undefined, pubLocale);
       window.history.pushState(null, '', target);
@@ -1355,7 +1366,7 @@ export function ProsPage() {
                                 href={getProRadarLocalPath(partner.slug, pubLocale)}
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  navigateToPro(partner.slug);
+                                  navigateToPro(partner.slug, 'partner');
                                 }}
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-wcsPink-500/10 border border-wcsPink-500/35 hover:border-wcsPink-500 text-xs font-semibold text-wcsNavy-900 dark:text-white transition-colors"
                               >
@@ -1408,7 +1419,7 @@ export function ProsPage() {
                                 href={getProRadarLocalPath(co.slug, pubLocale)}
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  navigateToPro(co.slug);
+                                  navigateToPro(co.slug, 'lineup');
                                 }}
                                 class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 transition-colors"
                               >
@@ -1857,7 +1868,7 @@ export function ProsPage() {
                   href={getProRadarLocalPath(pro.slug, pubLocale)}
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateToPro(pro.slug);
+                    navigateToPro(pro.slug, 'uebersicht');
                   }}
                   class="group rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 hover:border-wcsPink-500/60 p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors"
                 >

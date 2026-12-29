@@ -1925,8 +1925,20 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(page.locator('#stats-countries-table')).toContainText('Städte in Deutschland');
     await expect(page.locator('#stats-countries-table')).toContainText('Hannover');
 
-    // Seeding-Radar sichtbar
+    // Seeding-Radar sichtbar & Crawler-Abdeckungskarte enthält Kurse/Workshops/Sonstiges + Aktualität-Modus
+    await expect(page.locator('#stats-freshness-radar')).toBeVisible();
     await expect(page.locator('#stats-seeding-radar')).toBeVisible();
+    await expect(page.locator('[data-coverage-filter="course"]')).toBeVisible();
+    await expect(page.locator('[data-coverage-filter="workshop"]')).toBeVisible();
+    await expect(page.locator('[data-coverage-filter="other"]')).toBeVisible();
+    await page.locator('[data-coverage-filter="workshop"]').click();
+    await expect(page.locator('[data-coverage-filter="workshop"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-coverage-filter="other"]').click();
+    await expect(page.locator('[data-coverage-filter="other"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-coverage-mode="freshness"]').click();
+    await expect(page.locator('[data-coverage-mode="freshness"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-coverage-mode="coverage"]').click();
+    await page.locator('[data-coverage-filter="all"]').click();
 
     // Filter „Seeding-Kandidaten“ -> ersten Kandidaten aufklappen -> Begründung & max. 3 Maßnahmen sichtbar
     await page.getByRole('button', { name: 'Seeding-Kandidaten' }).click();
@@ -1964,6 +1976,122 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(sitemapRes.ok()).toBeTruthy();
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).not.toContain('/stats/');
+  });
+
+  test('Seeding-Radar zeigt Aktualitäts-Warnungen, Nur-Seed-Länder, Schedule-Check & Länder-Drilldown', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const nowIso = '2026-12-29T12:00:00Z';
+    const recentIso = '2026-12-29T04:00:00Z';
+    const lastRunBySource: Record<string, string> = {
+      regional: '2026-12-20T02:00:00Z', // überfällig
+      wsdc_pro: recentIso,
+      wsdc_global: recentIso,
+      courses_de: recentIso,
+      socials_nord_ost: recentIso,
+      socials_west: recentIso,
+      socials_sued: recentIso,
+      socials_at_ch: recentIso,
+      socials_nl: recentIso,
+      socials_eu_west_fr_be: recentIso,
+      socials_eu_west_uk_es: recentIso,
+      socials_eu_nord: recentIso,
+      socials_eu_ost: recentIso,
+      socials_eu_sued: recentIso,
+      pro_dach_benelux: recentIso,
+      pro_eu_west: recentIso,
+      pro_eu_nord: recentIso,
+      pro_eu_ost_sued: recentIso,
+      pro_oceania: recentIso,
+      pro_asia: recentIso,
+      pro_na: recentIso,
+      pro_latam_other: recentIso,
+    };
+
+    await page.route('**/api/admin/**', async (route) => {
+      const url = route.request().url();
+      let body: Record<string, unknown> = { ok: true };
+      if (url.includes('/api/admin/overview')) {
+        body = {
+          ok: true,
+          eventCount: 541,
+          pendingSubmissions: 0,
+          openWhatsappRequests: 0,
+          adminEmail: 'rolf@example.org',
+          authMethod: 'cloudflare-access',
+          meta: {},
+        };
+      } else if (url.includes('/api/admin/submissions')) {
+        body = { ok: true, count: 0, submissions: [] };
+      } else if (url.includes('/api/admin/whatsapp')) {
+        body = { ok: true, count: 0, requests: [] };
+      } else if (url.includes('/api/admin/analytics')) {
+        body = {
+          ok: true,
+          days: 90,
+          generatedAt: nowIso,
+          totals: { created: 5, updated: 2, enriched: 0, archived: 0, reactivated: 0, deleted: 0, runs: 10, failedRuns: 0 },
+          tokens: { runsWithTokens: 0, tokensIn: 0, tokensOut: 0, cost: 0 },
+          quality: { active: 541, noinfo: 0, noDescription: 0, noCoords: 0, noLink: 0 },
+          daily: [],
+          runs: [],
+          overdue: Object.entries(lastRunBySource).map(([source, lastRunAt]) => ({
+            source,
+            lastRunAt,
+            expectedHours: source === 'regional' ? 36 : 216,
+            hoursSince: source === 'regional' ? 226 : 8,
+            overdue: source === 'regional',
+          })),
+          ranking: [
+            {
+              source: 'socials_eu_nord',
+              runs: 5,
+              emptyRuns: 5,
+              emptyRate: 100,
+              avgChanges: 0,
+              totalCreated: 0,
+              totalChanges: 0,
+              failed: 0,
+              lastRunAt: recentIso,
+            },
+          ],
+          lastRunBySource,
+          countryActivity: {
+            DE: { lastChangeAt: recentIso, changesInWindow: 3, createdInWindow: 1, lastVerifiedAt: recentIso, lastEventUpdatedAt: recentIso },
+            NL: { lastChangeAt: '2026-10-01T10:00:00Z', changesInWindow: 0, createdInWindow: 0, lastVerifiedAt: null, lastEventUpdatedAt: null },
+          },
+          snapshots: [],
+        };
+      }
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    });
+
+    await page.goto('/admin/?tab=seeding&lang=de');
+    const freshnessRadar = page.locator('#stats-freshness-radar');
+    await expect(freshnessRadar).toBeVisible();
+    await expect(freshnessRadar.locator('[data-freshness-group="overdue"]')).toContainText('Deutschland');
+    await expect(freshnessRadar.locator('[data-freshness-group="overdue"]')).toContainText('regional');
+
+    // Nur-Seed-Gruppe enthält Pilot-Länder (z. B. USA)
+    const seedGroup = freshnessRadar.locator('[data-freshness-group="seed-only"]');
+    await seedGroup.locator('summary').click();
+    await expect(seedGroup).toContainText('USA');
+
+    // Schedule-Check zeigt Quelle mit hoher Leerlauf-Quote
+    const idleGroup = freshnessRadar.locator('[data-freshness-group="idle-sources"]');
+    await idleGroup.locator('summary').click();
+    await expect(idleGroup).toContainText('socials_eu_nord');
+    await expect(idleGroup).toContainText('100 %');
+
+    // Länder-Tabelle: Spalte Aktualität + Drilldown Crawler-Box + Filter „Überfällig / Alt“
+    await page.getByRole('button', { name: 'Überfällig / Alt' }).click();
+    const deRow = page.locator('#stats-country-DE');
+    await expect(deRow).toBeVisible();
+    await expect(deRow.locator('[data-country-freshness="overdue"]')).toBeVisible();
+    await deRow.click();
+    const crawlerBox = page.locator('[data-country-crawler-box="DE"]');
+    await expect(crawlerBox).toBeVisible();
+    await expect(crawlerBox).toContainText('regional');
+    await expect(crawlerBox).toContainText('wsdc_pro');
   });
 
   test('Hauptseite Timeline + Karte: Standort Amsterdam (50 km) zeigt Marker & Hover-Highlight', async ({

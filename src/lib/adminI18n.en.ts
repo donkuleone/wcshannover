@@ -846,6 +846,46 @@ export const ADMIN_EN: Record<string, string> = {
   'Überwacht & Events': 'Monitored & events',
   'Überwacht, 0 Treffer': 'Monitored, 0 results',
   'Nicht überwacht': 'Not monitored',
+  '{h} h': '{h} h',
+  '{d} T': '{d} d',
+  'Überfällig: noch nie gelaufen': 'Overdue: never run',
+  'Kein aktiver Cron (nur Seed)': 'No active cron (seed only)',
+  'vor {days} T': '{days} d ago',
+  'Zuletzt geprüft: {age} (Soll ≤ {expected})': 'Last checked: {age} (target ≤ {expected})',
+  'Zuletzt geprüft: keine Lauf-Daten': 'Last checked: no run data',
+  ' ({n} Änderungen)': ' ({n} changes)',
+  'Letztes Update: {age}': 'Last update: {age}',
+  'Kartenmodus': 'Map mode',
+  'Abdeckung': 'Coverage',
+  'Aktualität': 'Freshness',
+  'Im Takt': 'On schedule',
+  'Überfällig': 'Overdue',
+  'Lange ohne Update': 'Stale (no update)',
+  'Nur Seed (kein Cron)': 'Seed only (no cron)',
+  'Überfällig / Alt': 'Overdue / Stale',
+  'Aktualitäts-Check: Lauf-Daten nicht verfügbar': 'Freshness check: run data unavailable',
+  'Aktualitäts-Check: {n} Länder überfällig': 'Freshness check: {n} countries overdue',
+  'Aktualitäts-Check: {n} Länder lange ohne Update': 'Freshness check: {n} countries without recent update',
+  'Aktualitäts-Check: Alle aktiven im Takt ({seed} nur Seed)': 'Freshness check: all active on schedule ({seed} seed only)',
+  'Aktualitäts-Check: Alle {n} überwachten Länder im Takt': 'Freshness check: all {n} monitored countries on schedule',
+  '{ok} ok · {overdue} überfällig · {seed} nur Seed · {stale} älter': '{ok} ok · {overdue} overdue · {seed} seed only · {stale} stale',
+  'Lauf-Historie aus /api/admin/analytics nicht verfügbar – es werden nur Bestandsdaten angezeigt.':
+    'Run history from /api/admin/analytics unavailable – showing inventory data only.',
+  'Crawl-Job überfällig': 'Crawl job overdue',
+  'Lange ohne Daten-Update (Job läuft, aber keine Änderung)':
+    'Long time without data update (job runs, no changes)',
+  'Update {age}': 'Update {age}',
+  'Geprüft {age}': 'Checked {age}',
+  'Auf dem Radar, aber noch ohne laufenden Cron ({count})':
+    'On radar, but without active cron yet ({count})',
+  'Schedule-Check: {count} Quellen mit hoher Leerlauf-Quote':
+    'Schedule check: {count} sources with high idle rate',
+  '{rate} % ohne Änderungen bei {runs} Läufen · Soll ≤ {interval}':
+    '{rate}% without changes across {runs} runs · target ≤ {interval}',
+  'Älter': 'Stale',
+  'Nur Seed': 'Seed only',
+  'Crawler & Aktualität': 'Crawlers & Freshness',
+  '{rate} % leer': '{rate}% idle',
 };
 
 /** Zusätzliche (dynamische) Anzeigetexte: Feldbezeichnungen aus `editTokens.ts` und Status-Wörter. */

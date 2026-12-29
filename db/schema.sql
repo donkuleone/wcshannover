@@ -201,6 +201,7 @@ CREATE TABLE IF NOT EXISTS event_changes (
 CREATE INDEX IF NOT EXISTS idx_event_changes_run ON event_changes (run_id);
 CREATE INDEX IF NOT EXISTS idx_event_changes_at ON event_changes (at);
 CREATE INDEX IF NOT EXISTS idx_event_changes_event ON event_changes (event_id);
+CREATE INDEX IF NOT EXISTS idx_event_changes_country_at ON event_changes (UPPER(country), at);
 
 CREATE TABLE IF NOT EXISTS dataset_snapshots (
   week TEXT PRIMARY KEY,

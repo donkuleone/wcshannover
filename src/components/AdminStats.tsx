@@ -2,11 +2,29 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { StatsTimelineChart } from './StatsTimelineChart.tsx';
 import { AdminCoverageMap } from './AdminCoverageMap.tsx';
 import { ta } from '../lib/adminI18n.ts';
+import {
+  ALL_MONITORED_COUNTRIES,
+  computeCountryEventStats,
+  getCrawlerSourcesForCountry,
+  type CoverageRadarType,
+} from '../lib/coverageScope.ts';
+import {
+  buildEventsFallbackUpdateMap,
+  computeCountryFreshness,
+  computeIdleCrawlerHints,
+  extractLastRunBySource,
+  freshnessSortRank,
+  type CountryActivityRow,
+  type CountryFreshnessLevel,
+  type CountryFreshnessSummary,
+} from '../lib/countryFreshness.ts';
 import { fetchD1Health, type D1HealthStatus } from '../lib/d1Client.ts';
 import { REGIONAL_RADIUS_KM } from '../lib/filter.ts';
 import { formatRadiusKm } from '../lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import { aggregatePros, type ProProfilesPayload } from '../lib/pros.ts';
+import type { OverdueEntry, SourceRanking } from '../lib/runAnalytics.ts';
+import { getCountryFlag, getCountryNameDe } from '../lib/timeline.ts';
 import type { TranslationsPayload } from '../lib/translations.ts';
 import {
   buildAntigravityDeepLink,
@@ -26,8 +44,40 @@ import {
 } from '../lib/statsHistory.ts';
 import type { EventsPayload } from '../lib/types.ts';
 
-type ScopeFilter = 'all' | 'dach' | 'eu' | 'global' | 'seeding';
-type SortField = 'total' | 'citiesCount' | 'socialsTotal' | 'kurse' | 'workshops' | 'proEvents' | 'wsdcEvents' | 'countryName';
+type ScopeFilter = 'all' | 'dach' | 'eu' | 'global' | 'seeding' | 'stale';
+type SortField = 'total' | 'citiesCount' | 'socialsTotal' | 'kurse' | 'workshops' | 'proEvents' | 'wsdcEvents' | 'countryName' | 'freshness';
+
+function formatHoursAge(hours: number | null): string {
+  if (hours === null) return ta('noch nie');
+  if (hours < 24) return ta('heute');
+  return ta('vor {days} T', { days: Math.round(hours / 24) });
+}
+
+function formatDaysAge(days: number | null): string {
+  if (days === null) return '—';
+  if (days === 0) return ta('heute');
+  return ta('vor {days} T', { days });
+}
+
+function formatIntervalLabel(hours: number): string {
+  if (hours < 48) return ta('{h} h', { h: hours });
+  return ta('{d} T', { d: Math.round(hours / 24) });
+}
+
+function getFreshnessDotClass(level: CountryFreshnessLevel): string {
+  switch (level) {
+    case 'overdue':
+      return 'bg-rose-500';
+    case 'stale':
+      return 'bg-orange-500';
+    case 'seed-only':
+      return 'bg-amber-500';
+    case 'ok':
+      return 'bg-emerald-500';
+    case 'unmonitored':
+      return 'bg-slate-400';
+  }
+}
 
 function formatTimestamp(iso: string): string {
   if (!iso) return '—';
@@ -61,8 +111,14 @@ function getSeedingBadge(country: CountryStats): { label: string; cls: string } 
 type FetchJson = <T>(url: string, init?: RequestInit, timeoutMs?: number) => Promise<T>;
 
 interface AdminStatsAnalyticsSlice {
+  generatedAt?: string;
+  days?: number;
   quality?: { noinfo?: number };
   snapshots?: { data?: { byCountry?: Record<string, number> } }[];
+  overdue?: OverdueEntry[];
+  ranking?: SourceRanking[];
+  lastRunBySource?: Record<string, string>;
+  countryActivity?: Record<string, CountryActivityRow>;
 }
 
 export interface AdminStatsProps {
@@ -225,6 +281,128 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
     return deltas;
   }, [analyticsSlice]);
 
+  const freshnessData = useMemo(() => {
+    const { lastRunBySource, hasRunAnalytics } = extractLastRunBySource(analyticsSlice);
+    const rankingBySource = new Map<string, SourceRanking>();
+    for (const row of analyticsSlice?.ranking ?? []) {
+      rankingBySource.set(row.source, row);
+    }
+    const events = payload?.events ?? [];
+    const eventsFallbackByCountry = buildEventsFallbackUpdateMap(events);
+    const eventStatsByCountry = computeCountryEventStats(events);
+    const parsedNow = analyticsSlice?.generatedAt ? new Date(analyticsSlice.generatedAt) : new Date();
+    const now = Number.isNaN(parsedNow.getTime()) ? new Date() : parsedNow;
+    const countryActivity = analyticsSlice?.countryActivity ?? {};
+
+    const getCountryFreshness = (
+      iso: string,
+      radar: CoverageRadarType | 'all',
+      eventCountForRadar: number,
+    ): CountryFreshnessSummary => {
+      const code = String(iso || '').trim().toUpperCase();
+      const norm = code === 'UK' ? 'GB' : code;
+      return computeCountryFreshness({
+        isoCode: norm,
+        radar,
+        eventCountForRadar,
+        now,
+        hasRunAnalytics,
+        lastRunBySource,
+        rankingBySource,
+        countryActivity: countryActivity[norm] ?? null,
+        eventsFallbackDate: eventsFallbackByCountry.get(norm) ?? null,
+      });
+    };
+
+    const byCountryAll: Record<string, CountryFreshnessSummary> = {};
+    const evalCodes = new Set<string>();
+    for (const cc of ALL_MONITORED_COUNTRIES) evalCodes.add(cc);
+    for (const c of stats?.countries ?? []) evalCodes.add(c.countryCode);
+
+    const overdueCountries: Array<{ countryCode: string; countryName: string; flag: string; summary: CountryFreshnessSummary }> = [];
+    const staleCountries: Array<{ countryCode: string; countryName: string; flag: string; summary: CountryFreshnessSummary }> = [];
+    const seedOnlyCountries: Array<{ countryCode: string; countryName: string; flag: string; summary: CountryFreshnessSummary }> = [];
+    const okCountries: Array<{ countryCode: string; countryName: string; flag: string; summary: CountryFreshnessSummary }> = [];
+
+    for (const cc of evalCodes) {
+      const st = eventStatsByCountry.get(cc);
+      const count = st
+        ? st.wsdc + st.pro + st.social + st.workshop + (st.course ?? 0) + (st.other ?? 0)
+        : 0;
+      const summary = getCountryFreshness(cc, 'all', count);
+      byCountryAll[cc] = summary;
+      if (!ALL_MONITORED_COUNTRIES.has(cc)) continue;
+      const item = {
+        countryCode: cc,
+        countryName: getCountryNameDe(cc),
+        flag: getCountryFlag(cc),
+        summary,
+      };
+      if (summary.level === 'overdue') overdueCountries.push(item);
+      else if (summary.level === 'stale') staleCountries.push(item);
+      else if (summary.level === 'seed-only') seedOnlyCountries.push(item);
+      else if (summary.level === 'ok') okCountries.push(item);
+    }
+
+    overdueCountries.sort((a, b) => a.countryName.localeCompare(b.countryName, 'de'));
+    staleCountries.sort(
+      (a, b) =>
+        (b.summary.daysSinceDataUpdate ?? 0) - (a.summary.daysSinceDataUpdate ?? 0) ||
+        a.countryName.localeCompare(b.countryName, 'de'),
+    );
+    seedOnlyCountries.sort((a, b) => a.countryName.localeCompare(b.countryName, 'de'));
+    okCountries.sort((a, b) => a.countryName.localeCompare(b.countryName, 'de'));
+
+    const idleSources = computeIdleCrawlerHints(analyticsSlice?.ranking ?? []);
+
+    const getDrilldownSources = (cc: string) => {
+      const allSummary = byCountryAll[cc];
+      const base = allSummary ? [...allSummary.activeSources, ...allSummary.seedOnlySources] : [];
+      const wsdcSpecs = getCrawlerSourcesForCountry(cc, 'wsdc');
+      const seen = new Set(base.map((s) => `${s.source}:${s.radar}`));
+      const extra = wsdcSpecs
+        .filter((spec) => !seen.has(`${spec.source}:${spec.radar}`))
+        .map((spec) => {
+          const lastRunAt = lastRunBySource[spec.source] || null;
+          const runMs = lastRunAt ? Date.parse(lastRunAt) : NaN;
+          const hoursSinceRun = Number.isFinite(runMs)
+            ? Math.max(0, Math.round((now.getTime() - runMs) / 3_600_000))
+            : null;
+          const ranking = rankingBySource.get(spec.source) ?? null;
+          return {
+            source: spec.source,
+            radar: spec.radar,
+            promptFile: spec.promptFile,
+            scheduleStatus: spec.scheduleStatus,
+            expectedRunHours: spec.expectedRunHours,
+            effectiveCountryHours: spec.expectedRunHours * Math.max(1, spec.rotationSlots),
+            lastRunAt,
+            hoursSinceRun,
+            overdue:
+              spec.scheduleStatus === 'active' && hasRunAnalytics
+                ? hoursSinceRun === null || hoursSinceRun > spec.expectedRunHours
+                : false,
+            runs: ranking ? ranking.runs : null,
+            emptyRate: ranking ? ranking.emptyRate : null,
+            avgChanges: ranking ? ranking.avgChanges : null,
+          };
+        });
+      return [...base, ...extra];
+    };
+
+    return {
+      hasRunAnalytics,
+      getCountryFreshness,
+      byCountryAll,
+      overdueCountries,
+      staleCountries,
+      seedOnlyCountries,
+      okCountries,
+      idleSources,
+      getDrilldownSources,
+    };
+  }, [analyticsSlice, payload, stats]);
+
   const { historySnapshots, delta7d } = useMemo(() => {
     if (!stats || !isInventory) {
       return { historySnapshots: [], delta7d: null };
@@ -280,6 +458,10 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
       if (scopeFilter === 'eu' && c.scope === 'global') return false;
       if (scopeFilter === 'global' && c.scope !== 'global') return false;
       if (scopeFilter === 'seeding' && c.seedingHint === 'well-covered') return false;
+      if (scopeFilter === 'stale') {
+        const level = freshnessData.byCountryAll[c.countryCode]?.level;
+        if (level !== 'overdue' && level !== 'stale' && level !== 'seed-only') return false;
+      }
 
       if (!q) return true;
       if (c.countryName.toLowerCase().includes(q) || c.countryCode.toLowerCase().includes(q)) {
@@ -292,6 +474,10 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
       let cmp = 0;
       if (sortField === 'countryName') {
         cmp = a.countryName.localeCompare(b.countryName, 'de');
+      } else if (sortField === 'freshness') {
+        cmp =
+          freshnessSortRank(freshnessData.byCountryAll[a.countryCode]) -
+          freshnessSortRank(freshnessData.byCountryAll[b.countryCode]);
       } else {
         cmp = a[sortField] - b[sortField];
       }
@@ -301,7 +487,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
       }
       return sortDesc ? -cmp : cmp;
     });
-  }, [stats, scopeFilter, searchQuery, sortField, sortDesc]);
+  }, [stats, scopeFilter, searchQuery, sortField, sortDesc, freshnessData]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -903,10 +1089,233 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
 
       {stats && !isInventory && (
         <>
-          {/* 1. Crawler-Abdeckungskarte (Monitoring vs. Funde) */}
-          <AdminCoverageMap events={payload?.events ?? []} />
+          {/* 1. Crawler-Abdeckungskarte (Monitoring vs. Funde / Aktualität) */}
+          <AdminCoverageMap
+            events={payload?.events ?? []}
+            getCountryFreshness={freshnessData.getCountryFreshness}
+          />
 
-          {/* 2. Seeding-Radar Europa */}
+          {/* 2. Aktualitäts- & Schedule-Sicherungsnetz */}
+          <div
+            id="stats-freshness-radar"
+            class={`rounded-2xl border p-4 sm:p-5 space-y-3 ${
+              !freshnessData.hasRunAnalytics
+                ? 'bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border-wcsNavy-200 dark:border-slate-700/80'
+                : freshnessData.overdueCountries.length > 0
+                  ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/70'
+                  : freshnessData.staleCountries.length > 0
+                    ? 'bg-orange-50/60 dark:bg-orange-950/20 border-orange-200 dark:border-orange-800/70'
+                    : freshnessData.seedOnlyCountries.length > 0
+                      ? 'bg-amber-50/60 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/70'
+                      : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
+            }`}
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg
+                  class="w-4 h-4 text-wcsPink-500 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span
+                  class={`inline-block w-2.5 h-2.5 rounded-full shrink-0 ${
+                    !freshnessData.hasRunAnalytics
+                      ? 'bg-slate-400'
+                      : freshnessData.overdueCountries.length > 0
+                        ? 'bg-rose-500'
+                        : freshnessData.staleCountries.length > 0
+                          ? 'bg-orange-500'
+                          : freshnessData.seedOnlyCountries.length > 0
+                            ? 'bg-amber-500'
+                            : 'bg-emerald-500'
+                  }`}
+                  aria-hidden="true"
+                />
+                <h3 class="text-xs sm:text-sm font-extrabold text-wcsNavy-900 dark:text-white">
+                  {!freshnessData.hasRunAnalytics
+                    ? ta('Aktualitäts-Check: Lauf-Daten nicht verfügbar')
+                    : freshnessData.overdueCountries.length > 0
+                      ? ta('Aktualitäts-Check: {n} Länder überfällig', {
+                          n: freshnessData.overdueCountries.length,
+                        })
+                      : freshnessData.staleCountries.length > 0
+                        ? ta('Aktualitäts-Check: {n} Länder lange ohne Update', {
+                            n: freshnessData.staleCountries.length,
+                          })
+                        : freshnessData.seedOnlyCountries.length > 0
+                          ? ta('Aktualitäts-Check: Alle aktiven im Takt ({seed} nur Seed)', {
+                              seed: freshnessData.seedOnlyCountries.length,
+                            })
+                          : ta('Aktualitäts-Check: Alle {n} überwachten Länder im Takt', {
+                              n: freshnessData.okCountries.length,
+                            })}
+                </h3>
+              </div>
+
+              {freshnessData.hasRunAnalytics && (
+                <span class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-300 tabular-nums">
+                  {ta('{ok} ok · {overdue} überfällig · {seed} nur Seed · {stale} älter', {
+                    ok: freshnessData.okCountries.length,
+                    overdue: freshnessData.overdueCountries.length,
+                    seed: freshnessData.seedOnlyCountries.length,
+                    stale: freshnessData.staleCountries.length,
+                  })}
+                </span>
+              )}
+            </div>
+
+            {!freshnessData.hasRunAnalytics ? (
+              <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+                {ta('Lauf-Historie aus /api/admin/analytics nicht verfügbar – es werden nur Bestandsdaten angezeigt.')}
+              </p>
+            ) : (
+              <>
+                {freshnessData.overdueCountries.length > 0 && (
+                  <div class="space-y-1.5" data-freshness-group="overdue">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                      {ta('Crawl-Job überfällig')}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      {freshnessData.overdueCountries.map((item) => {
+                        const firstOverdue = item.summary.overdueSources[0];
+                        const inTable = stats.countries.some((c) => c.countryCode === item.countryCode);
+                        const isMissingEu = stats.missingEuCountries.some(
+                          (m) => m.countryCode === item.countryCode,
+                        );
+                        return (
+                          <button
+                            key={item.countryCode}
+                            type="button"
+                            onClick={() => {
+                              if (inTable) focusCountryFromRadar(item.countryCode);
+                              else if (isMissingEu) setSelectedMissingCountryCode(item.countryCode);
+                            }}
+                            class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-rose-200 dark:border-rose-800/70 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                          >
+                            <span>{item.flag} {item.countryName}</span>
+                            <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                              {firstOverdue ? formatHoursAge(firstOverdue.hoursSinceRun) : ta('noch nie')}
+                            </span>
+                            {firstOverdue && (
+                              <code class="px-1 py-0.5 rounded bg-rose-100/80 dark:bg-rose-900/40 text-[10px] font-mono text-rose-800 dark:text-rose-200">
+                                {firstOverdue.source}
+                              </code>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {freshnessData.staleCountries.length > 0 && (
+                  <div class="space-y-1.5" data-freshness-group="stale">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-700 dark:text-orange-300">
+                      {ta('Lange ohne Daten-Update (Job läuft, aber keine Änderung)')}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      {freshnessData.staleCountries.map((item) => (
+                        <button
+                          key={item.countryCode}
+                          type="button"
+                          onClick={() => {
+                            if (stats.countries.some((c) => c.countryCode === item.countryCode)) {
+                              focusCountryFromRadar(item.countryCode);
+                            }
+                          }}
+                          class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-wcsNavy-900 border border-orange-200 dark:border-orange-800/70 text-wcsNavy-900 dark:text-slate-100 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                        >
+                          <span>{item.flag} {item.countryName}</span>
+                          <span class="text-[11px] text-orange-700 dark:text-orange-300 tabular-nums">
+                            {ta('Update {age}', { age: formatDaysAge(item.summary.daysSinceDataUpdate) })} · {ta('Geprüft {age}', { age: formatHoursAge(item.summary.hoursSinceChecked) })}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {freshnessData.seedOnlyCountries.length > 0 && (
+              <details class="text-xs text-wcsNavy-700 dark:text-slate-300" data-freshness-group="seed-only">
+                <summary class="cursor-pointer select-none font-semibold text-amber-800 dark:text-amber-200">
+                  {ta('Auf dem Radar, aber noch ohne laufenden Cron ({count})', {
+                    count: freshnessData.seedOnlyCountries.length,
+                  })}
+                </summary>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  {freshnessData.seedOnlyCountries.map((item) => {
+                    const pendingNames = item.summary.seedOnlySources
+                      .filter((s) => s.radar === 'social')
+                      .map((s) => s.source);
+                    const displayed = (pendingNames.length > 0
+                      ? pendingNames
+                      : item.summary.seedOnlySources.map((s) => s.source)
+                    ).slice(0, 2);
+                    return (
+                      <button
+                        key={item.countryCode}
+                        type="button"
+                        onClick={() => {
+                          if (stats.countries.some((c) => c.countryCode === item.countryCode)) {
+                            focusCountryFromRadar(item.countryCode);
+                          }
+                        }}
+                        class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-wcsNavy-900 border border-amber-200 dark:border-amber-800/60 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                      >
+                        <span>{item.flag} {item.countryName}</span>
+                        {displayed.length > 0 && (
+                          <code class="px-1 py-0.5 rounded bg-amber-100/80 dark:bg-amber-900/40 text-[10px] font-mono text-amber-900 dark:text-amber-200">
+                            {displayed.join(', ')}
+                          </code>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
+
+            {freshnessData.idleSources.length > 0 && (
+              <details class="text-xs text-wcsNavy-700 dark:text-slate-300" data-freshness-group="idle-sources">
+                <summary class="cursor-pointer select-none font-semibold text-wcsNavy-700 dark:text-slate-200">
+                  {ta('Schedule-Check: {count} Quellen mit hoher Leerlauf-Quote', {
+                    count: freshnessData.idleSources.length,
+                  })}
+                </summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-2">
+                  {freshnessData.idleSources.map((hint) => (
+                    <div
+                      key={hint.source}
+                      class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 px-3 py-2 space-y-0.5"
+                    >
+                      <div class="font-bold text-wcsNavy-900 dark:text-white font-mono text-[11px]">
+                        {hint.source}
+                      </div>
+                      <div class="text-[11px] text-wcsNavy-600 dark:text-slate-400 tabular-nums">
+                        {ta('{rate} % ohne Änderungen bei {runs} Läufen · Soll ≤ {interval}', {
+                          rate: hint.emptyRate,
+                          runs: hint.runs,
+                          interval: formatIntervalLabel(hint.expectedRunHours),
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+
+          {/* 3. Seeding-Radar Europa */}
           <div
             id="stats-seeding-radar"
             class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-4"
@@ -1090,6 +1499,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                     { id: 'eu', label: ta('Europa') },
                     { id: 'global', label: ta('Global') },
                     { id: 'seeding', label: ta('Seeding-Kandidaten') },
+                    { id: 'stale', label: ta('Überfällig / Alt') },
                   ] as const
                 ).map((tab) => {
                   const active = scopeFilter === tab.id;
@@ -1159,6 +1569,11 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                         {ta('WSDC')}{renderSortIndicator('wsdcEvents')}
                       </button>
                     </th>
+                    <th class="py-2.5 px-2 text-right font-bold whitespace-nowrap">
+                      <button type="button" onClick={() => toggleSort('freshness')} class="hover:text-wcsNavy-900 dark:hover:text-white">
+                        {ta('Aktualität')}{renderSortIndicator('freshness')}
+                      </button>
+                    </th>
                     <th class="py-2.5 pl-2 text-right font-bold">
                       <button type="button" onClick={() => toggleSort('total')} class="hover:text-wcsNavy-900 dark:hover:text-white">
                         {ta('Gesamt')}{renderSortIndicator('total')}
@@ -1169,7 +1584,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                 <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-800">
                   {filteredCountries.length === 0 ? (
                     <tr>
-                      <td colSpan={8} class="py-6 text-center text-xs text-wcsNavy-500 dark:text-slate-400">
+                      <td colSpan={9} class="py-6 text-center text-xs text-wcsNavy-500 dark:text-slate-400">
                         {ta('Keine passenden Länder für diesen Filter gefunden.')}
                       </td>
                     </tr>
@@ -1177,6 +1592,35 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                     filteredCountries.map((country) => {
                       const isExpanded = Boolean(expandedCountries[country.countryCode]);
                       const badge = getSeedingBadge(country);
+                      const freshness = freshnessData.byCountryAll[country.countryCode];
+                      const drilldownSources = isExpanded
+                        ? freshnessData.getDrilldownSources(country.countryCode)
+                        : [];
+                      const freshnessTooltip = freshness
+                        ? freshness.level === 'unmonitored'
+                          ? ta('Nicht überwacht')
+                          : freshness.activeSources.length === 0 && freshness.seedOnlySources.length > 0
+                            ? ta('Kein aktiver Cron (nur Seed)')
+                            : freshness.lastCheckedAt && freshness.expectedCheckHours !== null
+                              ? ta('Zuletzt geprüft: {age} (Soll ≤ {expected})', {
+                                  age: formatHoursAge(freshness.hoursSinceChecked),
+                                  expected: formatIntervalLabel(freshness.expectedCheckHours),
+                                })
+                              : ta('Zuletzt geprüft: keine Lauf-Daten')
+                        : undefined;
+                      const freshnessSub = freshness
+                        ? freshness.level === 'overdue'
+                          ? ta('Überfällig')
+                          : freshness.level === 'stale'
+                            ? ta('Älter')
+                            : freshness.level === 'seed-only'
+                              ? ta('Nur Seed')
+                              : freshness.level === 'unmonitored'
+                                ? ta('Nicht überwacht')
+                                : freshness.lastCheckedAt
+                                  ? ta('Geprüft {age}', { age: formatHoursAge(freshness.hoursSinceChecked) })
+                                  : ''
+                        : '';
                       return (
                         <>
                           <tr
@@ -1233,6 +1677,40 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                             <td class="py-2.5 px-2 text-right text-violet-700 dark:text-violet-300 font-semibold">
                               {country.wsdcEvents}
                             </td>
+                            <td
+                              class="py-2.5 px-2 text-right whitespace-nowrap"
+                              title={freshnessTooltip}
+                              data-country-freshness={freshness?.level ?? 'unmonitored'}
+                            >
+                              {freshness ? (
+                                <div class="inline-flex flex-col items-end leading-tight">
+                                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-wcsNavy-800 dark:text-slate-200 tabular-nums">
+                                    <span
+                                      class={`w-2 h-2 rounded-full shrink-0 ${getFreshnessDotClass(freshness.level)}`}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{formatDaysAge(freshness.daysSinceDataUpdate)}</span>
+                                  </span>
+                                  {freshnessSub && (
+                                    <span
+                                      class={`text-[10px] font-semibold ${
+                                        freshness.level === 'overdue'
+                                          ? 'text-rose-600 dark:text-rose-400'
+                                          : freshness.level === 'stale'
+                                            ? 'text-orange-600 dark:text-orange-400'
+                                            : freshness.level === 'seed-only'
+                                              ? 'text-amber-700 dark:text-amber-300'
+                                              : 'text-wcsNavy-500 dark:text-slate-400'
+                                      }`}
+                                    >
+                                      {freshnessSub}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
                             <td class="py-2.5 pl-2 text-right font-extrabold text-wcsNavy-900 dark:text-white whitespace-nowrap tabular-nums">
                               {country.total}
                               {countryDeltaByCode[country.countryCode] ? (
@@ -1252,8 +1730,66 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
 
                           {isExpanded && (
                             <tr key={`${country.countryCode}-cities`} class="bg-wcsNavy-100/60 dark:bg-wcsNavy-900/50">
-                              <td colSpan={8} class="px-4 py-3.5">
+                              <td colSpan={9} class="px-4 py-3.5">
                                 <div class="space-y-3">
+                                  {freshness && drilldownSources.length > 0 && (
+                                    <div
+                                      data-country-crawler-box={country.countryCode}
+                                      class="rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2"
+                                    >
+                                      <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-300">
+                                          {ta('Crawler & Aktualität')}
+                                        </span>
+                                        <span class="text-[11px] text-wcsNavy-600 dark:text-slate-400 tabular-nums">
+                                          {ta('Letztes Update: {age}', { age: formatDaysAge(freshness.daysSinceDataUpdate) })}
+                                          {freshness.changesInWindow > 0
+                                            ? ta(' ({n} Änderungen)', { n: freshness.changesInWindow })
+                                            : ''}
+                                          {' · '}
+                                          {ta('Geprüft {age}', { age: formatHoursAge(freshness.hoursSinceChecked) })}
+                                        </span>
+                                      </div>
+                                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                        {drilldownSources.map((src) => (
+                                          <div
+                                            key={`${src.source}:${src.radar}`}
+                                            class="rounded-lg bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200/70 dark:border-slate-700/70 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]"
+                                          >
+                                            <div class="min-w-0 flex items-center gap-1.5">
+                                              <code class="font-mono font-bold text-wcsNavy-900 dark:text-slate-100 truncate">
+                                                {src.source}
+                                              </code>
+                                              <span class="px-1 py-0.5 rounded bg-wcsNavy-100 dark:bg-slate-800 text-[10px] font-semibold uppercase text-wcsNavy-600 dark:text-slate-400 shrink-0">
+                                                {src.radar}
+                                              </span>
+                                            </div>
+                                            <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                                              {src.emptyRate !== null && src.runs !== null && src.runs > 0 && (
+                                                <span class="text-wcsNavy-500 dark:text-slate-400">
+                                                  {ta('{rate} % leer', { rate: src.emptyRate })}
+                                                </span>
+                                              )}
+                                              {src.scheduleStatus === 'seed-only' ? (
+                                                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 text-[10px] font-bold">
+                                                  {ta('Nur Seed')}
+                                                </span>
+                                              ) : src.overdue ? (
+                                                <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200 text-[10px] font-bold">
+                                                  {ta('Überfällig')} ({formatHoursAge(src.hoursSinceRun)})
+                                                </span>
+                                              ) : (
+                                                <span class="text-emerald-700 dark:text-emerald-300 font-semibold">
+                                                  {formatHoursAge(src.hoursSinceRun)} / ≤ {formatIntervalLabel(src.expectedRunHours)}
+                                                </span>
+                                              )}
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
                                   {country.seedingRecommendation && (
                                     <div
                                       data-seeding-recommendation={country.countryCode}

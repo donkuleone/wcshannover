@@ -87,4 +87,12 @@ Stufe 1 ist vollständig abwärtskompatibel, erfordert keine Änderungen am Goog
 2. Sammel-Auswahl: Sollen Checkboxen auf /stats/ eingebaut werden, um mehrere Maßnahmen-IDs gleichzeitig anzuhaken und als einen Sammel-Auftrag zu kopieren?  
 3. Stufe 2 (Weekly Seeding Worker): Soll nach erfolgreicher Einführung von Stufe 1 auch eine wöchentliche Auto-Seeding-Automation (Top-1-Land/Woche mit Cooldown) eingerichtet werden, oder bevorzugst du die bewusste Steuerung über die IDs?
 
+## 8\. Zweites Sicherungsnetz: Aktualität & Schedule-Check (umgesetzt 29.12.2026)
+
+Im Admin-Tab `/admin/?tab=seeding` ergänzt das Modul `src/lib/countryFreshness.ts` (gespeist aus `CRAWLER_SOURCES` in `src/lib/coverageScope.ts` sowie `lastRunBySource` & `countryActivity` aus `GET /api/admin/analytics`, Migration `032_event_changes_country_index.sql`) die reine Bestands-Sicht um zwei getrennte Signale:
+
+* **Zuletzt geprüft (Crawl-Frische, harte Ampel):** Rot (`overdue`), wenn ein aktiver Job über seinem Soll-Intervall liegt; Bernstein (`seed-only`), wenn das Land bereits auf dem Radar steht, aber noch ohne wiederkehrenden Cron läuft.
+* **Letztes Daten-Update (Bewegung im Bestand, weicher Hinweis):** Orange (`stale`), wenn der Job zwar im Takt läuft, aber bei ≥ 3 Events länger als `max(30 T, 2 × effektives Rotations-Intervall)` keine Änderung bzw. Verifizierung stattfand.
+* **Schedule-Check & UI:** Das Banner `#stats-freshness-radar` bündelt überfällige/veraltete Länder, einklappbare *Nur Seed*-Länder sowie aktive Quellen mit `≥ 3` Läufen und `≥ 80 %` Leerlauf-Quote (`emptyRate`). Die `AdminCoverageMap` ergänzt die Filter `Kurse`, `Workshops` und `Sonstiges` sowie einen Modus-Toggle `Abdeckung` | `Aktualität` inkl. Tooltip-Zeilen; die Ländertabelle ergänzt Filter *Überfällig / Alt*, die sortierbare Spalte *Aktualität* und die Drilldown-Box *Crawler & Aktualität*.
+
 *WCS Hannover & Region • Internes Design Doc (Actionable Seeding-Workflow)*  

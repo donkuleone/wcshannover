@@ -2,6 +2,8 @@
  * GET /api/admin/analytics?days=30
  * Aggregierte Kennzahlen für das Admin-Analytics-Dashboard (nur Lesezugriff + lazy Housekeeping).
  */
+import { normalizeCoverageCountryCode } from '../../../src/lib/coverageScope.ts';
+import { pickNewerIso, type CountryActivityRow } from '../../../src/lib/countryFreshness.ts';
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
 import {
   clampDays,
@@ -45,7 +47,17 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
     await markStaleRuns(db, now);
     await ensureWeeklySnapshot(db, now);
 
-    const [runsRes, dailyRes, actionRes, lastRunRes, snapshotRes, qualityRes, totalsRes] = await Promise.all([
+    const [
+      runsRes,
+      dailyRes,
+      actionRes,
+      lastRunRes,
+      snapshotRes,
+      qualityRes,
+      totalsRes,
+      countryChangesRes,
+      countryEventsRes,
+    ] = await Promise.all([
       db
         .prepare('SELECT * FROM sync_runs WHERE started_at >= ? ORDER BY started_at DESC LIMIT 1000;')
         .bind(since)
@@ -90,6 +102,37 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         )
         .bind(since)
         .first<Record<string, number>>(),
+      db
+        .prepare(
+          `SELECT UPPER(country) AS country,
+                  MAX(at) AS last_change_at,
+                  SUM(CASE WHEN at >= ? THEN 1 ELSE 0 END) AS changes_in_window,
+                  SUM(CASE WHEN at >= ? AND action = 'create' THEN 1 ELSE 0 END) AS created_in_window
+           FROM event_changes
+           WHERE country <> ''
+           GROUP BY UPPER(country);`,
+        )
+        .bind(since, since)
+        .all<{
+          country: string;
+          last_change_at: string | null;
+          changes_in_window: number;
+          created_in_window: number;
+        }>(),
+      db
+        .prepare(
+          `SELECT UPPER(country_code) AS country,
+                  MAX(NULLIF(last_verified_at, '')) AS last_verified_at,
+                  MAX(updated_at) AS last_event_updated_at
+           FROM events
+           WHERE lower(status) IN ('aktiv', 'manuell') AND country_code <> ''
+           GROUP BY UPPER(country_code);`,
+        )
+        .all<{
+          country: string;
+          last_verified_at: string | null;
+          last_event_updated_at: string | null;
+        }>(),
     ]);
 
     const runs = runsRes.results || [];
@@ -106,6 +149,39 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
 
     const lastRunBySource: Record<string, string> = {};
     for (const r of lastRunRes.results || []) lastRunBySource[r.source] = r.last_at;
+
+    const countryActivity: Record<string, CountryActivityRow> = {};
+    const ensureCountry = (rawCode: string): CountryActivityRow | null => {
+      const code = normalizeCoverageCountryCode(rawCode);
+      if (!code) return null;
+      let entry = countryActivity[code];
+      if (!entry) {
+        entry = {
+          lastChangeAt: null,
+          changesInWindow: 0,
+          createdInWindow: 0,
+          lastVerifiedAt: null,
+          lastEventUpdatedAt: null,
+        };
+        countryActivity[code] = entry;
+      }
+      return entry;
+    };
+
+    for (const row of countryChangesRes.results || []) {
+      const entry = ensureCountry(row.country);
+      if (!entry) continue;
+      entry.lastChangeAt = pickNewerIso(entry.lastChangeAt, row.last_change_at);
+      entry.changesInWindow += Number(row.changes_in_window ?? 0);
+      entry.createdInWindow += Number(row.created_in_window ?? 0);
+    }
+
+    for (const row of countryEventsRes.results || []) {
+      const entry = ensureCountry(row.country);
+      if (!entry) continue;
+      entry.lastVerifiedAt = pickNewerIso(entry.lastVerifiedAt, row.last_verified_at);
+      entry.lastEventUpdatedAt = pickNewerIso(entry.lastEventUpdatedAt, row.last_event_updated_at);
+    }
 
     const snapshots = (snapshotRes.results || []).map((s) => {
       let data: unknown = {};
@@ -141,6 +217,8 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
         runs,
         ranking: rankSources(runs),
         overdue: computeOverdue(lastRunBySource, now),
+        lastRunBySource,
+        countryActivity,
         snapshots,
       },
       200,

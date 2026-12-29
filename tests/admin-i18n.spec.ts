@@ -106,7 +106,13 @@ test.describe('Admin-UI: DE/EN', () => {
     await page.getByRole('button', { name: 'Seeding & Map' }).click();
     await expect(page).toHaveURL(/tab=seeding/);
     await expect(page.getByRole('heading', { name: 'Seeding & Geographic Coverage' })).toBeVisible();
+    await expect(page.locator('#stats-freshness-radar')).toBeVisible();
     await expect(page.locator('#stats-seeding-radar')).toBeVisible();
+    await expect(page.locator('[data-coverage-mode="freshness"]')).toHaveText('Freshness');
+    await expect(page.locator('[data-coverage-filter="course"]')).toHaveText('Classes');
+    await expect(page.locator('[data-coverage-filter="workshop"]')).toHaveText('Workshops');
+    await expect(page.locator('[data-coverage-filter="other"]')).toHaveText('Other');
     await expect(page.getByText('Seeding-Radar Europa')).toHaveCount(0);
+    await expect(page.getByText('Aktualitäts-Check:')).toHaveCount(0);
   });
 });

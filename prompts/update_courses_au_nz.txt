@@ -21,7 +21,7 @@ Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot).
   * Newcastle / Lake Macquarie: danceVibe `https://www.dancevibe.com.au/west-coast-swing-classes-and-mixed-style-dance-party`.
   * Canberra: Audacity Dance / Belco Arts `https://www.belcoarts.com.au/swing/` (Di 19:00–21:30).
 * **VIC & TAS (`AU-VIC-TAS`):**
-  * Melbourne: WCS Melbourne `https://www.westcoastswingmelbourne.au/classes` & `https://events.humanitix.com/host/west-coast-swing-melbourne` (Fitzroy / Russian House, Mo & Di), `https://www.wcsmix.melbourne/`, `https://iamdance.com.au/west-coast-swing-classes-melbourne/`.
+  * Melbourne: WCS Melbourne `https://www.westcoastswingmelbourne.au/classes` & `https://events.humanitix.com/host/west-coast-swing-melbourne` (Fitzroy / Russian House, Mo & Di), WCS Melbourne Mix Directory `https://www.wcsmix.melbourne/` (`toniq.dance`, `socialswingmelbourne.as.me`, `motiv8dance.com.au`, `evedance.com.au`), `https://iamdance.com.au/west-coast-swing-classes-melbourne/`.
   * Hobart (`TAS`): Swing Dance Collective (`Mt Stuart Memorial Hall` & `284–290 Elizabeth St, North Hobart`).
 * **QLD (`AU-QLD`):**
   * Brisbane: Precision Swing `https://precisionswing.com.au/brisbane-dance-classes/` (Woolloongabba, Mi/Fr/So), Latent Rhythm `https://latentrhythm.com/` (Holland Park Sports Club, Di).

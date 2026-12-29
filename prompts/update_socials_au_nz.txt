@@ -20,12 +20,12 @@ Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot).
   * Sydney: `https://www.modernswingdance.com.au/classes` (3. Sa), `https://www.newcastlewcs.com.au/whatson` (WCSA 2. So @ Ashfield RSL, Shane & Kerry 1. Sa @ Five Dock).
   * Newcastle: `https://www.dancevibe.com.au/west-coast-swing-classes-and-mixed-style-dance-party`.
 * **VIC & TAS (`AU-VIC-TAS`):**
-  * Melbourne: `https://www.westcoastswingmelbourne.au/calendar`, `https://events.humanitix.com/host/west-coast-swing-melbourne`, `https://www.wcsmix.melbourne/`.
+  * Melbourne: `https://www.westcoastswingmelbourne.au/calendar`, `https://events.humanitix.com/host/west-coast-swing-melbourne`, `https://www.wcsmix.melbourne/` (inkl. `toniq.dance` Mi Wantirna).
 * **QLD (`AU-QLD`):**
   * Brisbane: `https://precisionswing.com.au/events/search/?q=tag:social` (Mi & Fr 20:30–22:00), `https://latentrhythm.com/`.
   * Gold Coast: `https://www.lestepgoldcoast.com.au/west-coast-swing` (Mi 20:30–22:00).
 * **WA & SA (`AU-WA-SA`):**
-  * Perth (`WA`): `https://danceamanda.com/social-dancing/`, `https://www.jrda.com.au/events`.
+  * Perth (`WA`): `https://danceamanda.com/social-dancing/` (Humphreys Dance Studio, saisonale Sa & Term-End So), `https://www.jrda.com.au/events` (2. Sa WCS Party).
   * Adelaide (`SA`): `https://www.happensdance.com.au/` (Do 21:15), `https://www.quicksteps.com.au/events/` (*Westy Jamz* Mo 21:15 + Specials).
 * **Neuseeland (`NZ`):**
   * `https://code03swing.com/nz_wcs` (Christchurch: Do Social + 1. So *Sunday Sesh*), `https://www.streetswing.co.nz/`, `https://swingcentral.nz/`, `https://andfourdance.nz/learn-to-dance-in-nz/`.

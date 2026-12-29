@@ -389,3 +389,9 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
   * **EN Global (`/`):** `Off | [Area ▾] | World` ohne vorab geratene Stadt; nach Stadtwahl schalten `Region`, Land & Kontinent automatisch frei.
 * **i18n & Isolation:** `getContinentLabel()` / `getContinentShortLabel()` (`src/lib/geo.ts`) sowie `getCountryName()` (`src/lib/i18n.ts`) decken jetzt alle vier Sprachen (`de`, `en`, `fr`, `pl`) ab; auf `sugarpush.dance` ist `localStorage` pro Sprache isoliert (`wcs-home-city-v1:<locale>`). `filter.pro.all` / `filter.wsdc.all` lauten jetzt `Welt` / `World` / `Monde` / `Świat`.
 
+## 14. Offener UX-Punkt: Länderkennung bei sprachübergreifenden Events (29.12.2026)
+
+* **Beobachtung:** Wer z. B. auf **Französisch (`/fr/`)** arbeitet und deutsche (oder andere ausländische) Events in der Ansicht hat, sieht aktuell nicht auf den ersten Blick, aus welchem Land das Event stammt.
+* **Ursachen im Bestand:** [`src/components/EventCard.tsx`](../src/components/EventCard.tsx) zeigt nur den bereinigten Stadtnamen (`cleanRegionLabel`) ohne Länderkennung; [`src/components/YearTimeline.tsx`](../src/components/YearTimeline.tsx) schaltet `showCountryFlags` derzeit hart über `countryCode !== 'DE'` ein.
+* **Weiteres Vorgehen:** Als offenes Item in [`docs/backlog.md`](./backlog.md) aufgenommen; einheitliche Darstellung (`countryCode` / lokalisierter Landesname) über Liste, Timeline, Kalender und Karte für alle 4 Sprachen (`DE / EN / FR / PL`) gemeinsam festlegen.
+

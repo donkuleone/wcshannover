@@ -23,7 +23,7 @@ if not os.path.exists(MUSIC_SRC):
 LANG = sys.argv[1] if len(sys.argv) > 1 else "en"
 assert LANG in ("de", "en")
 
-OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v6-{LANG}")
+OUT_PREFIX = os.path.join(BASE, f"sugarpush-youtube-trailer-v7-{LANG}")
 CARD_DIR = os.path.join(BASE, f"cards-{LANG}")
 CLIP_DIR = os.path.join(BASE, f"clips-{LANG}")
 meta = json.load(open(os.path.join(BASE, f"tts-{LANG}", "meta.json"), encoding="utf-8"))

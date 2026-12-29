@@ -408,16 +408,16 @@ def card_youtube_thumbnail():
     f_huge_num = fnt("InterDisplay-ExtraBold.otf", 104)
     f_huge_txt = fnt("InterDisplay-ExtraBold.otf", 72 if LANG == "en" else 64)
     if LANG == "en":
-        d.text((62, 194), "1,200+", font=f_huge_num, fill=TEAL)
+        d.text((62, 194), "2,000+", font=f_huge_num, fill=TEAL)
         d.text((64, 314), "WCS Events", font=f_huge_txt, fill=TEXT_MAIN)
         d.text((64, 396), "on One Map", font=f_huge_txt, fill=TEXT_MAIN)
-        pill_text = "35 COUNTRIES · FREE · AD-FREE"
+        pill_text = "44 COUNTRIES · FREE · AD-FREE"
         sub_text = "Classes · Socials · Pro · WSDC"
     else:
-        d.text((62, 194), "1.200+", font=f_huge_num, fill=TEAL)
+        d.text((62, 194), "2.000+", font=f_huge_num, fill=TEAL)
         d.text((64, 316), "WCS-Termine", font=f_huge_txt, fill=TEXT_MAIN)
         d.text((64, 394), "auf einer Karte", font=f_huge_txt, fill=TEXT_MAIN)
-        pill_text = "35 LÄNDER · KOSTENLOS"
+        pill_text = "44 LÄNDER · KOSTENLOS"
         sub_text = "Kurse · Socials · Pro · WSDC"
 
     # High-contrast pill + concise sub-strip (kept strictly in left column away from YT duration badge!)

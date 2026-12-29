@@ -1,0 +1,126 @@
+{
+  "slug": "sugarpush-youtube-trailer",
+  "version": "v7",
+  "created_at": "2026-12-29",
+  "voice_id": "voice_r18fhqhrm44a",
+  "tts_model": "models/gemini-3.8-flash-tts",
+  "broadcast_target": {
+    "lufs": -16.0,
+    "tp": -1.5,
+    "lra": 7.0
+  },
+  "encoding": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "h264",
+    "profile": "High@3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "audio": "aac 128k 48kHz stereo"
+  },
+  "brand_logo": "public/brands/sugarpush/logo-512.png",
+  "drive_folder_id": "1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi",
+  "drive_folder_name": "videos",
+  "drive_tts_backup_zip_id": "1FwOtYJkkDke05La53svOaFRS4s8AHSpc",
+  "previous_version": "manifest-v6.json",
+  "v7_improvements": [
+    "Re-recorded all 8 live EN/DE screencasts on latest sugarpush.dance deploy (unified event category colors 9767800, neutral dark active Regional controls 41010ee, muted grey Off/Aus chips bcca698, unified area split-picker a3b268b, and 2,110 active events across 44 countries)",
+    "04_timeline_tutorial now opens briefly over the new unified Zurich filter bar (y=240: Timeline|Calendar|Map, neutral dark 100 km, Teal Pro CH split-picker, Violet WSDC CH split-picker, category dots, first 31 Dec card) before smoothly gliding down to the Tourline rail with unclipped CHF price pills & solo-vs-conflict contrast",
+    "Re-captured fresh EN/DE World Map thumbnails showing unified category colors and updated stats to 2,000+ / 44 countries (EN 302.4 KB, DE 331.3 KB)",
+    "Uploaded all 14 v7 assets to the new binding Google Drive folder 'videos' (1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi); preserves 100% of verified v2 TTS audio tracks untouched (0 EUR)"
+  ],
+  "drive_outputs": {
+    "en": {
+      "mp4": "1_kGE3Vm-JJ7InOqO49uzy4RZaEcybDQJ",
+      "thumbnail_png": "1Mo94VpOCcdPXBcZdwmqooopE3u2nRrtM",
+      "vtt_en": "1XQkzK62O9w4Bn5ksi2cEI8QbhVs-kmBY",
+      "vtt_de": "1QMiLDC_Q04-zcWGLi8lP4TCu4M9iPNFt",
+      "vtt_pl": "19MNrjeGxXWtJyuOYPxSJ3CBFTpYGarET",
+      "vtt_fr": "1D4Z8yJ5zC2AK6b2ZaOHHlWTrJXmnjfLJ",
+      "poster": "1IoqaWpoYEOMcWBbwPVrE20CFeC4Hmtow",
+      "duration_sec": 102.84,
+      "size_mb": 8.2,
+      "lufs": -16.2,
+      "lra": 2.8
+    },
+    "de": {
+      "mp4": "1ViTY3qQWP5B1OoiiiHxOgSr_6xA6UMhg",
+      "thumbnail_png": "1un6oCbFVgvc-ZRcxjy7aSd5Pq9hGHvbi",
+      "vtt_de": "1S06LeNCvKMyYAfFlwwta7TfiOPq0X3M_",
+      "vtt_en": "13lVAykb97EcTQDXLiWcJLvGesoN5Pww2",
+      "vtt_pl": "1yW2gWW9qgFjTXX3CELiJJSAd8lE3k0Wi",
+      "vtt_fr": "1rGsatkgq2ndkJNfLaOSZdZBVNiUgV4nD",
+      "poster": "1IRCnTVnRfTUq07yW3nwj_qJhrhPm7cTr",
+      "duration_sec": 105.67,
+      "size_mb": 9.26,
+      "lufs": -16.4,
+      "lra": 2.8
+    }
+  },
+  "endscreen": {
+    "card": "08_community_endscreen.png",
+    "duration_sec": 5.5,
+    "en_window_sec": [97.34, 102.84],
+    "de_window_sec": [100.17, 105.67],
+    "cta_url_en": "sugarpush.dance/submit",
+    "cta_url_de": "sugarpush.dance/de/melden"
+  },
+  "cursor_standard": {
+    "type": "brand_dot_pulsing",
+    "size_px": 26,
+    "sugarpush_colors": ["#0d9488", "#14b8a6", "#2dd4bf", "#ffffff"],
+    "hannover_colors": ["#be185d", "#ec4899", "#f472b6", "#ffffff"],
+    "click_pulse": "elastic scale 1 -> 0.72 -> 1.18 -> 1 + dual staggered ripples (0ms, 130ms)"
+  },
+  "word_sync_cues_en": {
+    "02_home_walkthrough": {
+      "near_me": 1.5,
+      "search": 3.1,
+      "europe": 4.9,
+      "cards_scroll_y265": 6.7,
+      "four_languages_click": 13.2
+    },
+    "03_world_map": {
+      "tap_all": 1.2,
+      "tap_pins": 4.1,
+      "move_poland": 5.9,
+      "zoom_steps_poland": [7.1, 8.2, 9.3, 10.4]
+    },
+    "04_timeline_tutorial": {
+      "filter_bar_opening_y240": 0.0,
+      "smooth_scroll_to_tourline": 1.3,
+      "click_jan27_chf_prices": 4.6,
+      "parallel_halo_and_contrast_scroll": 7.5,
+      "click_details": 10.9,
+      "scroll_expanded": 12.5
+    },
+    "05_calendar_and_pros": {
+      "click_subscribe": 0.5,
+      "apple_google_focus": 3.6,
+      "xfade_to_pro_y0": 5.8,
+      "scroll_teaching_focus": 7.2,
+      "scroll_upcoming_events": 9.6
+    }
+  },
+  "segments": {
+    "en": [
+      {"id": "01_intro", "duration": 7.06, "qa": {"dur": 7.06, "tail_rms": 0.0075, "head_rms": 0.0491, "cps": 14.87, "ok": true}},
+      {"id": "02_home_walkthrough", "duration": 15.51, "qa": {"dur": 15.51, "tail_rms": 0.0094, "head_rms": 0.0314, "cps": 12.7, "ok": true}},
+      {"id": "03_world_map", "duration": 11.49, "qa": {"dur": 11.49, "tail_rms": 0.0012, "head_rms": 0.0205, "cps": 14.36, "ok": true}},
+      {"id": "04_timeline_tutorial", "duration": 15.62, "qa": {"dur": 15.62, "tail_rms": 0.0071, "head_rms": 0.0018, "cps": 13.57, "ok": true}},
+      {"id": "05_calendar_and_pros", "duration": 14.77, "qa": {"dur": 14.77, "tail_rms": 0.0091, "head_rms": 0.0179, "cps": 13.74, "ok": true}},
+      {"id": "06_holistic_payoff", "duration": 14.52, "qa": {"dur": 14.52, "tail_rms": 0.0155, "head_rms": 0.0408, "cps": 13.15, "ok": true}},
+      {"id": "07_outro", "duration": 11.92, "qa": {"dur": 11.92, "tail_rms": 0.0218, "head_rms": 0.0046, "cps": 13.26, "ok": true}}
+    ],
+    "de": [
+      {"id": "01_intro", "duration": 8.4, "qa": {"dur": 8.4, "tail_rms": 0.0243, "head_rms": 0.1334, "cps": 15.6, "ok": false}},
+      {"id": "02_home_walkthrough", "duration": 16.6, "qa": {"dur": 16.6, "tail_rms": 0.0143, "head_rms": 0.0588, "cps": 13.55, "ok": false}},
+      {"id": "03_world_map", "duration": 11.92, "qa": {"dur": 11.92, "tail_rms": 0.005, "head_rms": 0.0373, "cps": 15.69, "ok": true}},
+      {"id": "04_timeline_tutorial", "duration": 14.3, "qa": {"dur": 14.3, "tail_rms": 0.0036, "head_rms": 0.0619, "cps": 16.57, "ok": false}},
+      {"id": "05_calendar_and_pros", "duration": 13.49, "qa": {"dur": 13.49, "tail_rms": 0.0059, "head_rms": 0.0429, "cps": 14.75, "ok": true}},
+      {"id": "06_holistic_payoff", "duration": 16.18, "qa": {"dur": 16.18, "tail_rms": 0.0048, "head_rms": 0.0411, "cps": 14.89, "ok": true}},
+      {"id": "07_outro", "duration": 12.83, "qa": {"dur": 12.83, "tail_rms": 0.0179, "head_rms": 0.0126, "cps": 13.64, "ok": true}}
+    ]
+  }
+}

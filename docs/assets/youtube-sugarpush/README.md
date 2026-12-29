@@ -100,11 +100,11 @@ Useful links:
 
 ---
 
-## Debut Channel Trailer Upload Kit (v6 EN · `1:43`)
+## Debut Channel Trailer Upload Kit (v7 EN · `1:43`)
 
-**Video & Thumbnail (YouTube Studio):**
-* Video MP4: `sugarpush-youtube-trailer-v6-en.mp4` (`102.84 s / 9.34 MB / -16.2 LUFS`, Drive ID: `1euOhm8kr4gKKGO9-IG-VLyzMfJL752nI`) — features the new pulsing Sugar Push brand dot cursor across all live screencasts plus the calm 5.5s Community & Feedback endscreen (`1:37–1:43`) with clean right-hand space for YouTube Studio’s circular `@sugarpushdance` Subscribe endscreen element.
-* Custom Thumbnail PNG (`1280×720`, `280 KB`): `sugarpush-youtube-trailer-v6-en-thumbnail.png` (Drive ID: `1ceEJIlJF-cxIKnsQs_KPi1wwM9jyy62Z`) — mobile-legible high-contrast split (`1,200+ WCS Events on One Map` + real live WCS World Map Pins preview, bottom-right clear for duration badge).
+**Video & Thumbnail (YouTube Studio — Google Drive folder [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi)):**
+* Video MP4: `sugarpush-youtube-trailer-v7-en.mp4` (`102.84 s / 8.20 MB / -16.2 LUFS`, Drive ID: `1_kGE3Vm-JJ7InOqO49uzy4RZaEcybDQJ`) — freshly recorded on latest live `sugarpush.dance` (unified event category colors, muted grey `Off` chips, unified area split-picker, pulsing Sugar Push dot cursor, 5.5s Community & Feedback endscreen at `1:37–1:43` with clean right-hand space for YouTube Studio’s circular `@sugarpushdance` Subscribe endscreen element).
+* Custom Thumbnail PNG (`1280×720`, `302 KB`): `sugarpush-youtube-trailer-v7-en-thumbnail.png` (Drive ID: `1Mo94VpOCcdPXBcZdwmqooopE3u2nRrtM`) — mobile-legible high-contrast split (`2,000+ WCS Events on One Map` + live unified-color WCS World Map Pins preview, bottom-right clear for duration badge).
 
 **Title (56 chars — top search keywords first, never truncated on mobile):**
 ```text
@@ -113,7 +113,7 @@ West Coast Swing Events, Classes & WSDC Map – Sugar Push
 
 **Description (Copy & Paste — first 2 lines put keywords + clickable link above the “…more” fold):**
 ```text
-Find 1,200+ West Coast Swing classes, socials, Pro workshops & WSDC festivals in 35 countries — free & ad-free:
+Find 2,000+ West Coast Swing classes, socials, Pro workshops & WSDC festivals in 44 countries — free & ad-free:
 👉 https://sugarpush.dance/
 
 Want to dance West Coast Swing tonight or plan a trip months ahead? Sugar Push isn’t just another WCS calendar — it’s a quiet Swiss Army knife built with high standards for speed and craft, zero ads, and zero noise. No account required.
@@ -121,8 +121,8 @@ Want to dance West Coast Swing tonight or plan a trip months ahead? Sugar Push i
 Chapters:
 0:00 Welcome to Sugar Push
 0:08 Search, Near Me & 4 Languages (EN / DE / FR / PL)
-0:24 Live WCS World Map (35 Countries)
-0:36 Tourline Timeline, Prices, Overlaps & Details Toggle
+0:24 Live WCS World Map (44 Countries)
+0:36 Unified Filters, Tourline, Prices, Overlaps & Details Toggle
 0:53 Calendar Sync (Apple / Google) & Pro Travel Line
 1:08 Speed, Craft, and Zero Ads
 1:23 Every Floor Matters – Welcome to Sugar Push
@@ -155,5 +155,5 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [x] Upload `sugarpush-youtube-banner-2560x1440.png` as banner (verify safe-area preview).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v6-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v6-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:37–1:43`).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v7-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v7-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:37–1:43`).
 - [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).

@@ -389,18 +389,23 @@ def record_timeline(browser):
     )
     target_dur = DUR["04_timeline_tutorial"] + 0.70
 
+    timeline_y_holder = {"y": 573}
+
     def scroll_to_timeline(page):
         det = page.get_by_role("button", name="Details", exact=True).first
         box = det.bounding_box()
-        y = max(480, int(box["y"] - 115)) if box else 560
-        page.evaluate(f"window.scrollTo(0, {y})")
+        timeline_y_holder["y"] = max(480, int(box["y"] - 115)) if box else 573
+        page.evaluate("window.scrollTo(0, 240)")
 
     ctx, page, t0, trim = open_recorded_page(browser, url, pre_scroll_fn=scroll_to_timeline, wait_after_ms=1800)
 
-    # Beat 1: Glide smoothly down the left Tourline rail past 2 SOLO cards (28 Dec, 31 Dec) into 2 Jan parallel
-    move_cursor(page, 128, 310, ms=250)
-    wait_until(t0, 1.3)
-    move_cursor(page, 128, 635, ms=1800)
+    # Beat 1: Brief opening over the new unified filter bar (Zürich 100 km + Pro/WSDC CH split-pickers),
+    # then smoothly glide down into the Tourline rail past solo 31 Dec into 2 Jan (2 parallel)
+    move_cursor(page, 420, 275, ms=250)
+    wait_until(t0, 1.3 if LANG == "en" else 1.2)
+    smooth_scroll(page, timeline_y_holder["y"], ms=1050)
+    move_cursor(page, 128, 310, ms=300)
+    move_cursor(page, 128, 610, ms=1200)
 
     # Beat 2: "Prices are visible right away" (~4.8s EN / ~4.4s DE)
     # Click 'Jan 27' so 3 crisp unclipped price pills (CHF 10, CHF 20, CHF 5) + grouped-vs-solo contrast pop into view!

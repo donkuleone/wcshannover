@@ -113,6 +113,12 @@
     "query": "Viktoriastraße 3b, 86150 Augsburg (DE)",
     "updatedAt": "2026-12-24"
   },
+  "austin|austin uptown dance, 8868 research blvd #706, austin, tx 78758, usa": {
+    "lat": 31.892595,
+    "lng": -102.338246,
+    "query": "TX 78758, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "austin|go dance studio, 12112 anderson mill rd, bldg 16, austin, tx 78750, usa": {
     "lat": 31.892595,
     "lng": -102.338246,
@@ -749,6 +755,12 @@
     "query": "KY 41071, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "cleveland|viva dance studio, 1541 e 38th st, cleveland, oh 44114, usa": {
+    "lat": 41.414935,
+    "lng": -81.532338,
+    "query": "OH 44114, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "clujnapoca|caliente dance studio, cluj-napoca": {
     "lat": 46.769379,
     "lng": 23.589954,
@@ -766,6 +778,12 @@
     "lng": 1.332277,
     "query": "7 place des Fêtes, 31770 Colomiers (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "columbus|columbus northwest dance studio, 1089 bethel rd, columbus, oh 43220, usa": {
+    "lat": 39.559264,
+    "lng": -82.96799,
+    "query": "OH 43220, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "copenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
     "lat": 55.692564,
@@ -1007,6 +1025,12 @@
     "query": "Falun (SE)",
     "updatedAt": "2026-12-26"
   },
+  "fanwood|le pari dance fitness, 34 south ave, fanwood, nj 07023, usa": {
+    "lat": 40.603041,
+    "lng": -74.687447,
+    "query": "NJ 07023, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "fortcollins|genesis health club (prospect & lemay), fort collins, co, usa": {
     "lat": 59.333569,
     "lng": 18.105811,
@@ -1024,6 +1048,12 @@
     "lng": 8.670041,
     "query": "Kaiserstraße 42, 60329 Frankfurt am Main",
     "updatedAt": "2026-12-18"
+  },
+  "frederick|new spire arts, 15 w patrick st, frederick, md 21701, usa": {
+    "lat": 39.212703,
+    "lng": -78.279166,
+    "query": "Frederick (US)",
+    "updatedAt": "2026-12-29"
   },
   "freiburg|ballhaus freiburg, leo-wohleb-str. 1, 79098 freiburg im breisgau": {
     "lat": 47.989859,
@@ -1307,6 +1337,12 @@
     "query": "CT 06108, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "hatfield|309 westies, 1713 bethlehem pike, hatfield, pa 19440, usa": {
+    "lat": 18.341458,
+    "lng": -64.933517,
+    "query": "PA 19440, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "helsinki|avec dance club, sturenkatu 27, 00510 helsinki": {
     "lat": 60.193799,
     "lng": 24.95598,
@@ -1365,6 +1401,18 @@
     "lat": 30.690117,
     "lng": -88.035634,
     "query": "HI 96815, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "houston|d'amico dance, houston, tx 77057, usa": {
+    "lat": 31.892595,
+    "lng": -102.338246,
+    "query": "TX 77057, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "houston|river oaks school of dancing, 3115 allen pkwy, 2nd floor, houston, tx 77019, usa": {
+    "lat": 31.890656,
+    "lng": -102.347037,
+    "query": "TX 77019, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "huntsville|huntsville marriott at the space & rocket center, 5 tranquility base, huntsville, al (usa)": {
@@ -1432,6 +1480,12 @@
     "lng": 16.341584,
     "query": "Verkstadsgatan 6B, 392 39 Kalmar (SE)",
     "updatedAt": "2026-12-26"
+  },
+  "kansascity|el torreon, 3101 gillham plaza, kansas city, mo 64109, usa": {
+    "lat": 18.331031,
+    "lng": -64.792966,
+    "query": "MO 64109, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "karlskoga|bygdens danshöla, linnebäck 416, 691 93 karlskoga": {
     "lat": 59.325177,
@@ -1781,6 +1835,12 @@
     "query": "Reimagine Co., London, ON (CA)",
     "updatedAt": "2026-12-29"
   },
+  "longislandcity|modega, 11-05 44th ave, long island city, ny 11101, usa": {
+    "lat": 41.346532,
+    "lng": -74.644315,
+    "query": "NY 11101, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "losangeles|by your side dance studio, 12613 washington blvd, los angeles, ca 90066, usa": {
     "lat": 34.194371,
     "lng": -118.465913,
@@ -1798,6 +1858,12 @@
     "lng": null,
     "query": "Crown Plaza Hotel Louisville, Louisville, Kentucky, Louisville (US)",
     "updatedAt": "2026-12-17"
+  },
+  "louisville|dance louisville, 8023 catherine ln, louisville, ky 40222, usa": {
+    "lat": 18.346498,
+    "lng": -64.710233,
+    "query": "KY 40222, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "lueneburg|tanzkult – die tanzschule, august-horch-straße 17, 21337 lüneburg": {
     "lat": 53.236795,
@@ -2219,6 +2285,12 @@
     "query": "Newcastle, NSW (AU)",
     "updatedAt": "2026-12-29"
   },
+  "newmarket|rockingham ballroom, 22 ash swamp rd, newmarket, nh 03857, usa": {
+    "lat": 43.027499,
+    "lng": -70.893544,
+    "query": "NH 03857, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "newton|boston marriott newton, newton, ma (usa)": {
     "lat": 42.346683,
     "lng": -71.25882,
@@ -2392,6 +2464,12 @@
     "lng": 25.445857,
     "query": "Kapteenintie 20, 90520 Oulu",
     "updatedAt": "2026-12-18"
+  },
+  "overlandpark|c.a.s.t. kc, 9050 metcalf ave, overland park, ks 66212, usa": {
+    "lat": 37.209138,
+    "lng": -101.631588,
+    "query": "KS 66212, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "overlandpark|double tree by hilton, overland park, kansas (usa)": {
     "lat": null,

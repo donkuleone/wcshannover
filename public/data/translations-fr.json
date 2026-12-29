@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "fr",
-  "generatedAt": "2026-12-29T09:23:52.075Z",
-  "count": 317,
+  "generatedAt": "2026-12-29T09:31:22.181Z",
+  "count": 326,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Week-end de West Coast Swing non-WSDC de trois jours dans les Alpes tyroliennes, organisé par DER TANZBOGEN (Vienne) avec les Alpine Westies. Cinq All-Stars WSDC – Chris Piffel & Stella Noldin, Joscha Brick ainsi qu'Attila Kobori & Rahel Greiner – encadrent six niveaux de cours avec un choix d'orientation entre Camp Entraînement (préparation à la compétition) et Camp Social (musicalité, créativité & styling), accompagnés de trois soirées et de deux shows.\n\nL'événement a lieu dans la grande salle (Großer Saal) du Kulturhaus VIER UND EINZIG (Hallerstraße 41), accessible directement depuis la gare centrale d'Innsbruck par les lignes de bus 502/504 jusqu'à l'arrêt « Ferdinand-Weyrer-Straße / VIER UND EINZIG ». Pour l'hébergement, l'organisateur recommande le Hotel Dollinger, le Austria Trend Hotel Congress, le Basic Hotel Innsbruck ou l'ibis Innsbruck am Hauptbahnhof.",
@@ -1321,14 +1321,37 @@
       "highlight": "11e édition anniversaire sous forme de croisière WCS de 5 jours au départ de Miami, avec 3 couples de Champions et des salles de groupe exclusives (limité à 150 participants).",
       "preis": "À partir de 948 USD par pers. (cabine double, taxes portuaires incluses)"
     },
+    "us-ws-ashland-or-soswing-20270513": {
+      "beschreibung": "Week-end de quatre jours de West Coast Swing dans le sud de l'Oregon à Ashland (13–16 mai 2027), comprenant des stages de WCS par niveaux avec des pros invités, des compétitions et des soirées dansantes chaque soir."
+    },
+    "us-ws-atlanta-peach-state-20270318": {
+      "beschreibung": "37e édition annuelle du Peach State Dance Festival à Atlanta, Géorgie (18–21 mars 2027) comprenant plus de 27 heures de stages de West Coast Swing, Country et Line Dance, ainsi que des soirées dansantes, des démonstrations et des compétitions."
+    },
+    "us-ws-bend-or-mchenry-weekend-20270312": {
+      "beschreibung": "Week-end de trois jours de stages pro de West Coast Swing à Bend, Oregon (12–14 mars 2027) avec les Champions WCS de renommée mondiale Ben & Cameo McHenry à The Space. Comprend plusieurs workshops et des soirées dansantes pour 110 $ (99 $ pour les membres).",
+      "preis": "110 $ (99 $ pour les membres)"
+    },
     "us-ws-columbus-jammin-in-july-20270715": {
       "beschreibung": "Week-end West Coast Swing 100 % social de quatre jours à Columbus, Ohio (15–18 juillet 2027, limité à 400 pass). Comprend des workshops animés par des pros, un meet & greet le jeudi, des buffets dînatoires le vendredi et le samedi, des démonstrations et plus de 35 heures de social dancing réparties sur deux pistes."
+    },
+    "us-ws-downersgrove-wcw-kickoff-20270106": {
+      "beschreibung": "Soirée spéciale et stage de rentrée Kickoff 2027 sur la piste de WCS hebdomadaire la plus animée de la région de Chicago, à Downers Grove (6 janvier 2027), avec l'instructeur All-Star Dylan Bushe et la DJ Beth Bellamy du Hall of Fame. Au programme : 19h00 Débutant / Bases, 19h45 Intermédiaire + session d'entraînement débutant gratuite (Practice Lab), et soirée dansante jusqu'à 23h00.",
+      "preis": "10 $ Beginner Passport / 15 $ tarif normal"
+    },
+    "us-ws-fortwayne-dance-for-all": {
+      "beschreibung": "L'une des conventions de stages de danse multi-styles les plus anciennes du Midwest à Fort Wayne, Indiana, proposant plus de 100 stages de West Coast Swing, Hustle, Two-Step, Lindy, Ballroom et Line Dance avec des instructeurs nationaux, ainsi que des soirées dansantes chaque soir."
     },
     "us-ws-greenville-guestpro-20270105": {
       "beschreibung": "Stage spécial de West Coast Swing avec pro invité et soirée dansante en compagnie de l'instructeur invité Ryan Pflumm, organisés par Greenville Westies au Spare Time Greenville (suivi de Robin Smith le 12 janvier). Comprend un échauffement « Advanced Basics » à 18h15, le cours avec le pro invité à 19h00 et une soirée social dancing."
     },
+    "us-ws-hartford-swingin-into-spring-20270429": {
+      "beschreibung": "Événement printanier de West Coast Swing sur quatre jours en Nouvelle-Angleterre à Hartford, Connecticut (29 avril – 2 mai 2027), proposant des stages par niveaux avec des pros invités, des soirées dansantes et des compétitions amicales."
+    },
     "us-ws-omaha-jesse-ariel-20270220": {
       "beschreibung": "Journée spéciale de stages avec des pros invités et soirée West Coast Swing à Omaha, dans le Nebraska, le samedi 20 février 2027, avec les pros All-Star / Champion Jesse Lopez & Ariel Peck, organisée par Omaha West Coast Swing Dance."
+    },
+    "us-ws-orlando-swingover-20270422": {
+      "beschreibung": "Week-end de quatre jours de West Coast Swing en Floride à Orlando (22–25 avril 2027), proposant des stages par niveaux animés par des pros renommés du WCS, des soirées dansantes jusque tard dans la nuit et des activités conviviales."
     },
     "us-ws-pensacola-ess-camp-florida-20270218": {
       "beschreibung": "Camp intensif et week-end social de West Coast Swing sur quatre jours sur la Gulf Coast à Pensacola, en Floride (18–21 février 2027), comprenant des cours avec des pros, des sessions d'entraînement par niveau et des soirées dansantes chaque soir."
@@ -1345,6 +1368,12 @@
     },
     "us-ws-pittsburgh-three-rivers-swing-20270401": {
       "beschreibung": "Week-end régional de workshops de West Coast Swing sur quatre jours à Pittsburgh, Pennsylvanie (1er–4 avril 2027), proposant des ateliers de WCS par niveau, de débutant à avancé, ainsi que des soirées de social dancing rassemblant des danseurs de tout le Mid-Atlantic et du Midwest."
+    },
+    "us-ws-providence-northeast-swing-classic": {
+      "beschreibung": "Week-end de danse annuel en Nouvelle-Angleterre, dans le Rhode Island, en partenariat avec First on the Floor, proposant des stages par niveaux de West Coast Swing et Country Swing, des compétitions, des démonstrations et des soirées dansantes jusque tard dans la nuit."
+    },
+    "us-ws-sacramento-calidancefest-swingday": {
+      "beschreibung": "Pass journée de stages Swing Day au California Dance Festival à Sacramento, donnant accès à 40 cours, des shows en soirée avec des danseurs champions du monde, et des soirées dansantes réparties sur quatre genres, dont une salle dédiée au West Coast Swing."
     },
     "us-ws-sarasota-john-lindo-20270108": {
       "beschreibung": "Week-end de stages de West Coast Swing sur trois jours (8–10 janvier 2027) à Sarasota, en Floride, avec le Champion de WCS de renommée internationale John Lindo au Sara Dance Center. Comprend des ateliers du niveau débutant à avancé ainsi qu'une soirée dansante le samedi soir."

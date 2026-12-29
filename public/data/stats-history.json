@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T17:19:51.862Z",
+  "updatedAt": "2026-12-29T17:37:19.994Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2381,31 +2381,31 @@
     {
       "date": "2026-12-29",
       "totals": {
-        "total": 2126,
+        "total": 2150,
         "socials": 698,
-        "openWorkshopParties": 20,
-        "socialsTotal": 718,
-        "kurse": 1090,
-        "workshops": 117,
-        "festivals": 38,
-        "sonstiges": 14,
-        "proEvents": 87,
+        "openWorkshopParties": 21,
+        "socialsTotal": 719,
+        "kurse": 1103,
+        "workshops": 122,
+        "festivals": 41,
+        "sonstiges": 17,
+        "proEvents": 89,
         "wsdcEvents": 169,
-        "recurring": 1354
+        "recurring": 1370
       },
       "scopes": {
         "regionalHannover": 158,
         "overregionalDe": 267,
         "dach": 605,
-        "europe": 1519,
+        "europe": 1543,
         "globalNonEurope": 607
       },
       "coverage": {
         "countries": 44,
-        "cities": 545,
-        "euWithSocials": 25,
-        "euNoSocials": 5,
-        "euLowSocials": 7,
+        "cities": 548,
+        "euWithSocials": 24,
+        "euNoSocials": 6,
+        "euLowSocials": 5,
         "euMissing": 1
       },
       "quality": {
@@ -2429,16 +2429,16 @@
           20
         ],
         "BG": [
-          6,
-          2
+          9,
+          3
         ],
         "BR": [
           1,
           0
         ],
         "BY": [
-          3,
-          1
+          5,
+          0
         ],
         "CA": [
           90,
@@ -2457,11 +2457,11 @@
           146
         ],
         "DK": [
-          9,
-          1
+          17,
+          2
         ],
         "EE": [
-          3,
+          5,
           1
         ],
         "ES": [
@@ -2481,7 +2481,7 @@
           39
         ],
         "GR": [
-          1,
+          2,
           0
         ],
         "HR": [
@@ -2493,7 +2493,7 @@
           7
         ],
         "IE": [
-          2,
+          1,
           1
         ],
         "IL": [
@@ -2517,7 +2517,7 @@
           3
         ],
         "LT": [
-          2,
+          3,
           0
         ],
         "LU": [
@@ -2549,7 +2549,7 @@
           4
         ],
         "RO": [
-          6,
+          8,
           2
         ],
         "RU": [
@@ -2569,7 +2569,7 @@
           3
         ],
         "SK": [
-          2,
+          7,
           0
         ],
         "TR": [
@@ -2581,7 +2581,7 @@
           6
         ],
         "UA": [
-          1,
+          2,
           0
         ],
         "US": [

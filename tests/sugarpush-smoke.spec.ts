@@ -383,11 +383,11 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
       timeout: 10_000,
     });
-    // Pink (Party), Amber (Pro Sugar Push), Violet (WSDC)
-    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+    // Pink (Party), Teal (Pro, unified across both brands), Violet (WSDC)
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
 
     await page.locator('[data-planner-wsdc="all"]').click();
-    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
 
     await page.goto('/events/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-planner-regional="region"]').click();
@@ -397,15 +397,15 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
       timeout: 10_000,
     });
-    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
 
     await page.locator('[data-planner-wsdc="all"]').click();
-    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
 
     // Option B: Parties category must keep active Pro & WSDC (e.g. WSDC = continent) bubbles visible
     await page.locator('[data-planner-wsdc="continent"]').click();
     await page.locator('[data-planner-category="party"]').click();
-    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(217, 119, 6)', 'rgb(124, 58, 237)']);
+    await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
   });
 
   test('keeps localized links and UI copy after Preact hydration on FR and PL routes', async ({

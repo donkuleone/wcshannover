@@ -3017,6 +3017,12 @@
     "query": "Chuo-ku, Osaka 542-0081 (JP)",
     "updatedAt": "2026-12-29"
   },
+  "osaka|osaka (venue tba – check westie tokyo calendar)": {
+    "lat": 34.693757,
+    "lng": 135.501454,
+    "query": "Osaka (JP)",
+    "updatedAt": "2026-12-29"
+  },
   "oslo|bygdelagssamskipnaden (bls), nordahl bruns gate 22, 0165 oslo (norwegen)": {
     "lat": 59.91333,
     "lng": 10.73897,
@@ -3977,6 +3983,18 @@
     "query": "Songshan Dist., Taipei (TW)",
     "updatedAt": "2026-12-27"
   },
+  "taipei|skyco nanjing fuxing 6f, no. 287, sec. 3, nanjing e. rd., songshan dist., taipei": {
+    "lat": 25.049885,
+    "lng": 121.577272,
+    "query": "Songshan Dist., Taipei (TW)",
+    "updatedAt": "2026-12-29"
+  },
+  "taipei|skyco nanjing fuxing 9f, no. 287, sec. 3, nanjing e. rd., songshan dist., taipei": {
+    "lat": 25.049885,
+    "lng": 121.577272,
+    "query": "Songshan Dist., Taipei (TW)",
+    "updatedAt": "2026-12-29"
+  },
   "taipei|skyco zhongxiao yanji 7f, no. 270, sec. 4, zhongxiao e. rd., da'an dist., taipei": {
     "lat": 25.026515,
     "lng": 121.534395,
@@ -4055,10 +4073,46 @@
     "query": "Strada Johann Heinrich Pestalozzi 20, Timișoara, Timișoara (RO)",
     "updatedAt": "2026-12-18"
   },
+  "tokyo|espoir fuji studio (b1), 7-22-29 nishishinjuku, shinjuku-ku, tokyo 160-0023": {
+    "lat": 35.697031,
+    "lng": 139.69681,
+    "query": "7-22-29 Nishishinjuku, Shinjuku-ku, Tokyo 160-0023 (JP)",
+    "updatedAt": "2026-12-29"
+  },
   "tokyo|io hula studio kanda (7f kanda north front), 3-3-1 kanda-kajicho, chiyoda-ku, tokyo 101-0045": {
     "lat": 35.69372,
     "lng": 139.770704,
     "query": "3-3-1 Kanda-Kajicho, Chiyoda-ku, Tokyo 101-0045 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|jsdc shibuya private studio, yamate mansion 705, 19-5 udagawacho, shibuya-ku, tokyo 150-0042": {
+    "lat": 35.663711,
+    "lng": 139.697694,
+    "query": "Shibuya-ku, Tokyo 150-0042 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|kashiwagi mura studio, 7-22-31 nishishinjuku, shinjuku-ku, tokyo 160-0023": {
+    "lat": 35.696957,
+    "lng": 139.696688,
+    "query": "7-22-31 Nishishinjuku, Shinjuku-ku, Tokyo 160-0023 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|kitazawa town hall (12f sky salon), 2-8-18 kitazawa, setagaya-ku, tokyo 155-0031": {
+    "lat": 35.662013,
+    "lng": 139.668297,
+    "query": "2-8-18 Kitazawa, Setagaya-ku, Tokyo 155-0031 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|studio sun and moon, 4-13-58 yotsuya, shinjuku-ku, tokyo 160-0004": {
+    "lat": 35.681185,
+    "lng": 139.731122,
+    "query": "4-13-58 Yotsuya, Shinjuku-ku, Tokyo 160-0004 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|th bldg rental studio (room e), 2-4-1 yoyogi, shibuya-ku, tokyo 151-0053": {
+    "lat": 35.682304,
+    "lng": 139.691736,
+    "query": "2-4-1 Yoyogi, Shibuya-ku, Tokyo 151-0053 (JP)",
     "updatedAt": "2026-12-29"
   },
   "tokyo|tos studio, takadanobaba, shinjuku-ku, tokyo (exact room via swinghustle@gmail.com)": {

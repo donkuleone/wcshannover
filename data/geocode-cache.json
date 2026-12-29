@@ -713,12 +713,6 @@
     "query": "Nándorfejérvári út 40/A, 1116 Budapest",
     "updatedAt": "2026-12-18"
   },
-  "budapest|hotel bara, hegyalja út 34-36, 1118 budapest": {
-    "lat": 47.487857,
-    "lng": 19.029776,
-    "query": "Hegyalja út 34, 1118 Budapest",
-    "updatedAt": "2026-12-18"
-  },
   "budapest|hölgyválasz stúdió táncoktatás, paulay ede u. 41, 1061 budapest": {
     "lat": 47.501932,
     "lng": 19.060038,
@@ -729,6 +723,12 @@
     "lat": 47.501931,
     "lng": 19.060038,
     "query": "Paulay Ede u. 41, 1061 Budapest",
+    "updatedAt": "2026-12-18"
+  },
+  "budapest|hotel bara, hegyalja út 34-36, 1118 budapest": {
+    "lat": 47.487857,
+    "lng": 19.029776,
+    "query": "Hegyalja út 34, 1118 Budapest",
     "updatedAt": "2026-12-18"
   },
   "budapest|mta irodaház (goldance), etele út 59-61, 1119 budapest": {
@@ -1847,16 +1847,16 @@
     "query": "Hilton Irvine/Orange County Airport, Irvine, CA, Irvine (US)",
     "updatedAt": "2026-12-17"
   },
-  "jacksonville|monarch ballroom & dance studio, 9850-9 san jose blvd, jacksonville, fl 32257, usa": {
-    "lat": 30.364652,
-    "lng": -81.704091,
-    "query": "FL 32257, USA (US)",
-    "updatedAt": "2026-12-29"
-  },
   "jacksonville|monarch ballroom / jacksonville wcs venue, jacksonville, fl, usa": {
     "lat": 30.364652,
     "lng": -81.704091,
     "query": "Jacksonville, FL, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "jacksonville|monarch ballroom & dance studio, 9850-9 san jose blvd, jacksonville, fl 32257, usa": {
+    "lat": 30.364652,
+    "lng": -81.704091,
+    "query": "FL 32257, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "joure|party- en zalencentrum 't haske, vegelinsweg 20, 8501 ba joure": {
@@ -2003,17 +2003,17 @@
     "query": "Venloer Str. 1031, 50829 Köln",
     "updatedAt": "2026-12-16"
   },
-  "kopenhagen|svanemøllehallen (dansesalen), østerbrogade 240, 2100 københavn ø": {
-    "lat": 55.714227,
-    "lng": 12.578719,
-    "query": "Østerbrogade 240, 2100 København Ø, Kopenhagen (DK)",
-    "updatedAt": "2026-12-18"
-  },
   "kopenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
     "lat": 55.692564,
     "lng": 12.577568,
     "query": "Øster Farimagsgade 40, 2100 København Ø, Kopenhagen (DK)",
     "updatedAt": "2026-12-19"
+  },
+  "kopenhagen|svanemøllehallen (dansesalen), østerbrogade 240, 2100 københavn ø": {
+    "lat": 55.714227,
+    "lng": 12.578719,
+    "query": "Østerbrogade 240, 2100 København Ø, Kopenhagen (DK)",
+    "updatedAt": "2026-12-18"
   },
   "krakow|skalski dance school (sala duża), ul. tatarska 5, 30-103 kraków": {
     "lat": null,
@@ -2597,12 +2597,6 @@
     "query": "2499 S Delaware Ave, Milwaukee, WI 53207, USA",
     "updatedAt": "2026-12-29"
   },
-  "minneapolisstpaul|triune masonic temple, 1898 iglehart ave, st. paul, mn 55104, usa": {
-    "lat": 44.949368,
-    "lng": -93.18058,
-    "query": "1898 Iglehart Ave, St. Paul, MN 55104, USA",
-    "updatedAt": "2026-12-29"
-  },
   "minneapolis|cinema ballroom, 1560 st clair ave, st. paul, mn 55105, usa": {
     "lat": 44.934171,
     "lng": -93.166853,
@@ -2610,6 +2604,12 @@
     "updatedAt": "2026-12-29"
   },
   "minneapolis|triune masonic temple, 1898 iglehart ave, st. paul, mn 55104, usa": {
+    "lat": 44.949368,
+    "lng": -93.18058,
+    "query": "1898 Iglehart Ave, St. Paul, MN 55104, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "minneapolisstpaul|triune masonic temple, 1898 iglehart ave, st. paul, mn 55104, usa": {
     "lat": 44.949368,
     "lng": -93.18058,
     "query": "1898 Iglehart Ave, St. Paul, MN 55104, USA",
@@ -3011,6 +3011,12 @@
     "query": "FL 32810, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "osaka|concordia dance works, 3f dai-ni ashiike bldg, 3-6-28 minamisenba, chuo-ku, osaka 542-0081": {
+    "lat": 34.679846,
+    "lng": 135.510316,
+    "query": "Chuo-ku, Osaka 542-0081 (JP)",
+    "updatedAt": "2026-12-29"
+  },
   "oslo|bygdelagssamskipnaden (bls), nordahl bruns gate 22, 0165 oslo (norwegen)": {
     "lat": 59.91333,
     "lng": 10.73897,
@@ -3131,6 +3137,12 @@
     "query": "Route de Lambesc, 13330 Pélissanne (FR)",
     "updatedAt": "2026-12-25"
   },
+  "penang|west coast swing penang, 7 jalan mas, island park, jelutong, pulau pinang": {
+    "lat": 5.406501,
+    "lng": 100.255908,
+    "query": "Penang (MY)",
+    "updatedAt": "2026-12-29"
+  },
   "pensacola|pensacola swing dance society, pensacola, fl 32501, usa": {
     "lat": 30.470779,
     "lng": -84.360156,
@@ -3167,6 +3179,12 @@
     "query": "302 Churchill Avenue, Subiaco, Perth, WA (AU)",
     "updatedAt": "2026-12-29"
   },
+  "petalingjaya|swango dance studio, 22a-3 level 2, jalan pju 8/5c, damansara perdana, 47820 petaling jaya, selangor": {
+    "lat": 3.165245,
+    "lng": 101.614279,
+    "query": "47820 Petaling Jaya, Selangor (MY)",
+    "updatedAt": "2026-12-29"
+  },
   "peterhof|new peterhof hotel, peterhof, st. petersburg (russland)": {
     "lat": 59.879304,
     "lng": 29.910353,
@@ -3191,12 +3209,6 @@
     "query": "Philadelphia, Pennsylvania, USA",
     "updatedAt": "2026-12-29"
   },
-  "phoenixaz|hilton phoenix tapatio cliffs, phoenix, az, arizona (usa)": {
-    "lat": null,
-    "lng": null,
-    "query": "Hilton Phoenix Tapatio Cliffs, Phoenix, AZ, Arizona, Phoenix, AZ (US)",
-    "updatedAt": "2026-12-17"
-  },
   "phoenix|az grand resort and spa, phoenix, az (usa)": {
     "lat": null,
     "lng": null,
@@ -3208,6 +3220,12 @@
     "lng": -112.074141,
     "query": "Phoenix, Arizona, USA",
     "updatedAt": "2026-12-29"
+  },
+  "phoenixaz|hilton phoenix tapatio cliffs, phoenix, az, arizona (usa)": {
+    "lat": null,
+    "lng": null,
+    "query": "Hilton Phoenix Tapatio Cliffs, Phoenix, AZ, Arizona, Phoenix, AZ (US)",
+    "updatedAt": "2026-12-17"
   },
   "pittsburgh|doubletree by hilton hotel pittsburgh - green tree, pittsburgh, pennsylvania (usa)": {
     "lat": 40.418726,
@@ -3225,12 +3243,6 @@
     "lat": 40.440697,
     "lng": -80.002567,
     "query": "Pittsburgh, Pennsylvania, USA",
-    "updatedAt": "2026-12-29"
-  },
-  "portlandme|the gold room, 512 warren ave, portland, me 04103, usa": {
-    "lat": 43.687141,
-    "lng": -70.315245,
-    "query": "512 Warren Ave, Portland, ME 04103, USA",
     "updatedAt": "2026-12-29"
   },
   "portland|dance with joy studios, 8051 se 16th ave, portland, or 97202, usa": {
@@ -3261,6 +3273,12 @@
     "lat": 45.515559,
     "lng": -122.664493,
     "query": "116 SE Yamhill St, Portland, OR 97214, USA",
+    "updatedAt": "2026-12-29"
+  },
+  "portlandme|the gold room, 512 warren ave, portland, me 04103, usa": {
+    "lat": 43.687141,
+    "lng": -70.315245,
+    "query": "512 Warren Ave, Portland, ME 04103, USA",
     "updatedAt": "2026-12-29"
   },
   "posen|chicago dance studio, ul. unii lubelskiej 3 (bud. 3), 61-249 poznań": {
@@ -3701,6 +3719,18 @@
     "query": "3003 NW 66th St, Seattle, WA 98117, USA",
     "updatedAt": "2026-12-29"
   },
+  "seoul|seoul (exact venue unlisted – check westie korea official channels)": {
+    "lat": 37.566679,
+    "lng": 126.978291,
+    "query": "Seoul (KR)",
+    "updatedAt": "2026-12-29"
+  },
+  "seoul|westies, 43 teheran-ro 10-gil, yeoksam 1(il)-dong, gangnam-gu, seoul 06239": {
+    "lat": 37.496822,
+    "lng": 127.03316,
+    "query": "43 Teheran-ro 10-gil, Yeoksam 1(il)-dong, Gangnam-gu, Seoul 06239 (KR)",
+    "updatedAt": "2026-12-29"
+  },
   "sherbrooke|188 rue wellington nord, sherbrooke, qc": {
     "lat": 45.404326,
     "lng": -71.892194,
@@ -3725,11 +3755,29 @@
     "query": "One Farrer Hotel, Singapore, Singapore (SG)",
     "updatedAt": "2026-12-17"
   },
+  "singapore|rhythm room (the warehouses block b, #02-03), 3b river valley road, singapore 179021": {
+    "lat": 1.290894,
+    "lng": 103.845364,
+    "query": "3B River Valley Road, Singapore 179021 (SG)",
+    "updatedAt": "2026-12-29"
+  },
+  "singapore|rhythm room main hall (resound + reverb), 3b river valley road, #02-03, singapore 179021": {
+    "lat": 1.289918,
+    "lng": 103.851907,
+    "query": "#02-03, Singapore 179021 (SG)",
+    "updatedAt": "2026-12-29"
+  },
   "singapore|rhythm room, singapore (singapur)": {
     "lat": null,
     "lng": null,
     "query": "Rhythm Room, Singapore, Singapore (SG)",
     "updatedAt": "2026-12-17"
+  },
+  "singapore|ziggyfeet dance studio @ rhythm room, 3b river valley road, #02-03, singapore 179021": {
+    "lat": 1.289918,
+    "lng": 103.851907,
+    "query": "#02-03, Singapore 179021 (SG)",
+    "updatedAt": "2026-12-29"
   },
   "sofia|abayomi dance studio, aleksandar stamboliyski blvd 51, 1000 sofia": {
     "lat": 42.697211,
@@ -3929,6 +3977,18 @@
     "query": "Songshan Dist., Taipei (TW)",
     "updatedAt": "2026-12-27"
   },
+  "taipei|skyco zhongxiao yanji 7f, no. 270, sec. 4, zhongxiao e. rd., da'an dist., taipei": {
+    "lat": 25.026515,
+    "lng": 121.534395,
+    "query": "Da'an Dist., Taipei (TW)",
+    "updatedAt": "2026-12-29"
+  },
+  "taipei|taipei (venue tba – check west coast swing taiwan)": {
+    "lat": 25.03752,
+    "lng": 121.56368,
+    "query": "Taipei (TW)",
+    "updatedAt": "2026-12-29"
+  },
   "tallahassee|229 lake ella dr, tallahassee, fl 32303, usa": {
     "lat": 30.470779,
     "lng": -84.360156,
@@ -3994,6 +4054,24 @@
     "lng": 21.247311,
     "query": "Strada Johann Heinrich Pestalozzi 20, Timișoara, Timișoara (RO)",
     "updatedAt": "2026-12-18"
+  },
+  "tokyo|io hula studio kanda (7f kanda north front), 3-3-1 kanda-kajicho, chiyoda-ku, tokyo 101-0045": {
+    "lat": 35.69372,
+    "lng": 139.770704,
+    "query": "3-3-1 Kanda-Kajicho, Chiyoda-ku, Tokyo 101-0045 (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|tos studio, takadanobaba, shinjuku-ku, tokyo (exact room via swinghustle@gmail.com)": {
+    "lat": 35.67686,
+    "lng": 139.763895,
+    "query": "Tokyo (JP)",
+    "updatedAt": "2026-12-29"
+  },
+  "tokyo|yotsuya health center, 10-16 yotsuyasaneicho, shinjuku-ku, tokyo 160-0008": {
+    "lat": 35.693763,
+    "lng": 139.703632,
+    "query": "Shinjuku-ku, Tokyo 160-0008 (JP)",
+    "updatedAt": "2026-12-29"
   },
   "toronto|beverley halls, 206 beverley street, toronto, on m5t 1z3": {
     "lat": 43.657076,
@@ -4420,6 +4498,12 @@
     "lng": 7.141063,
     "query": "ADTV Tanzschule Schäfer-Koch, Laurentiusstraße 27, 42103 Wuppertal (DE)",
     "updatedAt": "2026-12-27"
+  },
+  "yokohama|near jr kannai station, naka-ku, yokohama (exact venue via swinghustle@gmail.com)": {
+    "lat": 35.450338,
+    "lng": 139.63438,
+    "query": "Yokohama (JP)",
+    "updatedAt": "2026-12-29"
   },
   "yorktown|ocean breeze dance studios, 7201 george washington memorial hwy, yorktown, va 23692, usa": {
     "lat": 38.943972,

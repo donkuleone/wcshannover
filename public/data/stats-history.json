@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T10:11:37.382Z",
+  "updatedAt": "2026-12-29T16:51:22.371Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2381,35 +2381,35 @@
     {
       "date": "2026-12-29",
       "totals": {
-        "total": 2066,
-        "socials": 676,
+        "total": 2112,
+        "socials": 696,
         "openWorkshopParties": 20,
-        "socialsTotal": 696,
-        "kurse": 1057,
-        "workshops": 114,
-        "festivals": 36,
+        "socialsTotal": 716,
+        "kurse": 1079,
+        "workshops": 116,
+        "festivals": 38,
         "sonstiges": 14,
-        "proEvents": 85,
+        "proEvents": 87,
         "wsdcEvents": 169,
-        "recurring": 1308
+        "recurring": 1341
       },
       "scopes": {
         "regionalHannover": 158,
         "overregionalDe": 267,
         "dach": 605,
         "europe": 1516,
-        "globalNonEurope": 550
+        "globalNonEurope": 596
       },
       "coverage": {
-        "countries": 42,
-        "cities": 538,
+        "countries": 43,
+        "cities": 544,
         "euWithSocials": 25,
         "euNoSocials": 4,
         "euLowSocials": 7,
         "euMissing": 2
       },
       "quality": {
-        "missingCoords": 0,
+        "missingCoords": 6,
         "cityFallbackCoords": 156,
         "missingDescription": 0,
         "missingLinks": 0,
@@ -2504,9 +2504,13 @@
           25,
           9
         ],
+        "JP": [
+          16,
+          5
+        ],
         "KR": [
-          1,
-          0
+          4,
+          3
         ],
         "LT": [
           2,
@@ -2517,8 +2521,8 @@
           6
         ],
         "MY": [
-          1,
-          0
+          16,
+          5
         ],
         "NL": [
           36,
@@ -2553,8 +2557,8 @@
           31
         ],
         "SG": [
-          2,
-          0
+          8,
+          3
         ],
         "SI": [
           17,
@@ -2569,8 +2573,8 @@
           0
         ],
         "TW": [
-          1,
-          1
+          7,
+          5
         ],
         "UA": [
           1,

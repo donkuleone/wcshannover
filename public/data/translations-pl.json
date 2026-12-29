@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "pl",
-  "generatedAt": "2026-12-29T09:31:22.181Z",
-  "count": 270,
+  "generatedAt": "2026-12-29T16:51:20.360Z",
+  "count": 272,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Trzydniowy weekend West Coast Swing (poza WSDC) w Alpach Tyrolskich, organizowany przez DER TANZBOGEN (Wiedeń) we współpracy z Alpine Westies. Pięcioro tancerzy WSDC All-Star – Chris Piffel & Stella Noldin, Joscha Brick oraz Attila Kobori & Rahel Greiner – poprowadzi zajęcia na sześciu poziomach zaawansowania z możliwością wyboru profilu: Trainings-Camp (przygotowanie turniejowe) lub Social-Camp (muzykalność, kreatywność i styling), uzupełnione o trzy sociale i dwa pokazy.\n\nMiejscem wydarzenia jest Duża Sala w centrum kultury Kulturhaus VIER UND EINZIG (Hallerstraße 41), dostępna bezpośrednio z dworca głównego w Innsbrucku liniami autobusowymi 502/504 do przystanku „Ferdinand-Weyrer-Straße / VIER UND EINZIG”. Wśród pobliskich hoteli organizator poleca Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck oraz ibis Innsbruck przy dworcu głównym.",
@@ -1019,9 +1019,19 @@
       "highlight": "Kompaktowy bootcamp w Wenecji Euganejskiej z udziałem All-Stara Lucio Ughiego i otwartą imprezą Westie Reunion Night w sobotni wieczór.",
       "preis": "69 € Day Pass / 89–99 € Full Pass (Early Bird do 31.12.2026) / 10 € impreza"
     },
+    "jp-pro-tokyo-zee-dalena-weekender-jan27": {
+      "beschreibung": "Trzydniowy weekender West Coast Swing w Tokio obejmujący łącznie sześć godzin warsztatów i dziewięć godzin social dancingu, organizowany przez Hajime Dance School. Gośćmi specjalnymi są Wee Tze Yi (Zee) i Dalena Lee z Singapuru: Wee Tze Yi to Champion WSDC, założyciel ZiggyFeet Academy, znany ze swojego osadzonego, precyzyjnego muzycznie stylu nauczania; Dalena Lee wyróżnia się na arenie międzynarodowej czystą techniką obrotów, wyrazistymi liniami i kreatywnym stylingiem. W programie zaplanowano cztery 90-minutowe bloki warsztatowe w sobotę i niedzielę oraz trzy wieczorne sociale od piątku do niedzieli.\n\nWarsztaty oraz piątkowe i sobotnie sociale odbywają się w Yotsuya Health Center (5. piętro, sale D/E lub sala wielofunkcyjna) w pobliżu stacji Yotsuya-sanchome i Akebonobashi; niedzielny social odbędzie się w DL Studio (1-45-4 Yoyogi, Shibuya, poziom -2) bezpośrednio przy stacji Yoyogi. Dla przyjezdnych gości hotele w okolicach Yotsuya, Shinjuku i Yoyogi są dogodnie skomunikowane z liniami JR Yamanote Line i Tokyo Metro Marunouchi Line. Wejściówki drop-in na pojedyncze warsztaty i sociale można opłacić na miejscu bez wcześniejszej rejestracji.",
+      "highlight": "Akcja noworoczna: w piątek weekend rozpoczyna się bezpłatną 45-minutową lekcją próbną (19:00–19:45), a początkujący w WCS płacą we wszystkie trzy dni jedynie ¥500 za wstęp na social.",
+      "preis": "Full Pass ¥32,000; Pass sob./niedz. po ¥15,000; pojedynczy warsztat ¥6,000; social ¥4,000 (początkujący w WCS ¥500)"
+    },
     "lu-pro-luxemburg-laszlo-judith-feb27": {
       "beschreibung": "Intensywny weekend warsztatowy West Coast Swing Luxembourg z László Tárkányim i Judith Buschfeld. László tańczy w dywizji WSDC All-Star (m.in. 3. miejsce na AWS 2024 i 4. miejsce na German Open 2024) i jest znany jako międzynarodowy instruktor oraz sędzia z jasnego, pełnego humoru i praktycznego podejścia do nauczania. W programie znajduje się 9 godzin intensywnych warsztatów na 3 poziomach (po 3 godziny, w tym ścieżki dla początkujących i tematyczne) oraz dwa wieczory socialowe.\n\nMiejscem wydarzenia jest zlokalizowane w centrum Centre Culturel Altrimenti w śródmieściu Luksemburga (Ville Haute), zaledwie kilka minut od dworca kolejowego i kilku przystanków tramwajowych – transport publiczny w Luksemburgu jest bezpłatny w całym kraju. Na nocleg doskonale nadają się hotele w pobliżu dworca, w Ville Haute lub Kirchberg z bezpośrednim dojazdem.",
       "preis": "Full Pass 140 €"
+    },
+    "my-pro-petaling-jaya-dance-camp-jordan-tatiana-mar27": {
+      "beschreibung": "Ekskluzywny kameralny weekend zorganizowany przez West Coast Swing Malaysia z Jordanem Frisbee i Tatianą Mollmann – jedną z najbardziej wpływowych par Championów w historii WCS i wielokrotnymi triumfatorami US Open. W sobotę w godzinach 12:30–18:00 odbędą się zróżnicowane warsztaty (od pojedynczych bloków po całodniowy pass z socialem) oraz wieczorna impreza od 20:30 z pokazem Pro-Demo o 22:30. Niedziela jest zarezerwowana na 4,5-godzinny intensive (14:00–18:30) z limitem do 30 Leaderów i 30 Followerów oraz końcowym socialem do północy.\n\nMiejscem wydarzenia jest Swango Dance Studio w Damansara Perdana na obszarze metropolitalnym Kuala Lumpur (Petaling Jaya). Uczestnicy przyjezdni mogą skorzystać z pobliskich hoteli w Damansara Perdana, Mutiara Damansara (dojazd przez stację MRT Mutiara Damansara oraz przejazdy na aplikację Grab) lub w sąsiedniej dzielnicy TTDI. Wszystkie ceny zawierają malezyjski 8% podatek SST; ze względu na ścisły limit miejsc zalecana jest wcześniejsza rejestracja.",
+      "highlight": "Kameralny camp ze ściśle ograniczoną liczbą miejsc do zaledwie 30 Leaderów i 30 Followerów, wzbogacony o sobotni wieczorny pokaz Pro-Demo Jordana i Tatiany o 22:30.",
+      "preis": "Sobotnie warsztaty RM 291.60–550.80; niedzielny intensive RM 1,188.00 (zawiera 8% SST)"
     },
     "nl-pro-den-haag-anniversary-weekender-apr27": {
       "beschreibung": "Trzydniowy jubileuszowy weekender społeczności West Coast Swing – Den Haag z 5 instruktorami na poziomie All-Star / Champion, warsztatami na 3 poziomach i 3 dużymi imprezami WCS od piątkowego do niedzielnego wieczoru. Format skierowany jest zarówno do doświadczonych tancerzy WCS, jak i do ambitnych osób rozwijających swoje umiejętności.\n\nHaga jest łatwo dostępna pociągiem z Niemiec (przez Utrecht/Amsterdam lub Rotterdam) i doskonale łączy weekender z wypadem na plażę oraz zwiedzaniem miasta. Dla gości przyjezdnych w centrum miasta oraz w okolicy Den Haag Centraal dostępnych jest wiele hoteli w różnych przedziałach cenowych; zgodnie z zapowiedzią serwowane będą ciasta i napoje bezalkoholowe.",

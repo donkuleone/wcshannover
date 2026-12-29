@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-29T03:18:06.817Z",
-  "count": 764,
+  "generatedAt": "2026-12-29T16:51:20.360Z",
+  "count": 766,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2635,6 +2635,11 @@
       "beschreibung": "Weekly free 100% West Coast Swing social by Turin Cats APS at Spazio Fare (2nd floor) of Mercato Centrale Torino, running parallel to the Lindy Hop floor on the 1st floor. Accessible without registration or membership; please note entry is between 21:30 and 22:30. Public transit: Lines 3, 4, 11, 16, 18, and 27 to Porta Palazzo (Line 4 directly from Porta Nuova train station).",
       "preis": "Free admission"
     },
+    "jp-pro-tokyo-zee-dalena-weekender-jan27": {
+      "beschreibung": "Three-day West Coast Swing weekender in Tokyo featuring a total of six hours of workshops and nine hours of social dancing, organized by Hajime Dance School. Guest instructors are Wee Tze Yi (Zee) and Dalena Lee from Singapore: Wee Tze Yi is a WSDC Champion, founder of ZiggyFeet Academy, and known for his grounded, musically precise teaching; Dalena Lee impresses internationally with clean spin technique, distinct lines, and playful styling. The schedule includes four 90-minute workshop blocks on Saturday and Sunday, along with three evening socials from Friday to Sunday.\n\nWorkshops and the socials on Friday and Saturday take place at Yotsuya Health Center (5th floor, Rooms D/E and multipurpose hall) near Yotsuya-sanchome and Akebonobashi stations; the Sunday social is held at DL Studio (1-45-4 Yoyogi, Shibuya, B2) right by Yoyogi Station. For out-of-town guests, hotels around Yotsuya, Shinjuku, and Yoyogi are conveniently located along the JR Yamanote Line and Tokyo Metro Marunouchi Line. Drop-in passes for individual workshops and socials can be paid at the door without advance registration.",
+      "highlight": "New Year Special: The weekend kicks off on Friday with a free 45-minute taster class (19:00–19:45), and complete WCS beginners pay just ¥500 admission for the social on all three days.",
+      "preis": "Full Pass ¥32,000; Sat/Sun Pass ¥15,000 each; Single workshop ¥6,000; Social ¥4,000 (WCS beginners ¥500)"
+    },
     "kurs-bi-westiefeld-weekly-social": {
       "beschreibung": "Weekly West Coast Swing social on Thursdays following the classes at Haus Wellensiek – guests are warmly welcome. Public transit: Directly accessible from Bielefeld Hauptbahnhof via StadtBahn line 4 (direction Lohmannshof) to the \"Wellensiek\" stop.",
       "preis": "€5 per person (Westiefeld members free)"
@@ -2672,6 +2677,11 @@
     },
     "lu-social-luxemburg-wcslux-social-20270625": {
       "beschreibung": "Kick-off evening for the WCSLux June weekend at Centre Culturel Altrimenti featuring an open all-level workshop by the local teaching team, followed by a social dance for guests from the SaarLorLux Greater Region. Public transit: Bus and tram are free throughout Luxembourg, Parking Monterey approx. 100 m."
+    },
+    "my-pro-petaling-jaya-dance-camp-jordan-tatiana-mar27": {
+      "beschreibung": "Exclusive boutique weekend by West Coast Swing Malaysia featuring Jordan Frisbee and Tatiana Mollmann – one of the most defining Champion couples in international WCS history and multiple-time US Open winners. Saturday features tiered workshops from 12:30 to 18:00 (ranging from single blocks to a day pass incl. social), followed by an evening party starting at 20:30 with a pro demo at 22:30. Sunday is dedicated to a 4.5-hour intensive (14:00–18:30) limited to 30 Leaders and 30 Followers, followed by a closing social until midnight.\n\nThe venue is Swango Dance Studio in Damansara Perdana, Greater Kuala Lumpur (Petaling Jaya). Traveling guests can find nearby hotels in Damansara Perdana, Mutiara Damansara (connected via MRT Mutiara Damansara and ride-hailing via Grab), or the nearby TTDI neighborhood. All prices include the Malaysian 8% SST; early booking is recommended due to strict capacity limits.",
+      "highlight": "Intimate boutique camp with a strictly capped ratio of just 30 Leaders and 30 Followers, including a Saturday evening pro demo by Jordan & Tatiana at 22:30.",
+      "preis": "Sat workshops RM 291.60–550.80; Sun intensive RM 1,188.00 (incl. 8% SST)"
     },
     "nl-pro-den-haag-anniversary-weekender-apr27": {
       "beschreibung": "Three-day anniversary weekender by the West Coast Swing – Den Haag community featuring 5 All-Star/Champion-level instructors, workshops across 3 levels, and 3 major WCS parties from Friday evening to Sunday evening. The event is explicitly designed for both experienced Westies and motivated up-and-coming dancers.\n\nThe Hague is easily accessible from Germany by train (via Utrecht/Amsterdam or Rotterdam), making the weekender easy to combine with a beach and city trip. For overnight guests, numerous hotels across all price ranges are available around the city center and Den Haag Centraal; cake and non-alcoholic drinks will be provided according to the announcement.",

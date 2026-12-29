@@ -569,6 +569,12 @@
     "query": "Hyatt Regency SFO Burlingame, Burlingame, CA, Burlingame (US)",
     "updatedAt": "2026-12-17"
   },
+  "burlington|simply ballroom burlington, 3323 mainway, burlington, on": {
+    "lat": 43.366609,
+    "lng": -79.802536,
+    "query": "3323 Mainway, Burlington, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "burnaby|bonsor recreation complex, 6550 bonsor ave, burnaby, bc v5h 3g4": {
     "lat": 49.224213,
     "lng": -122.996889,
@@ -934,6 +940,12 @@
     "lng": -104.880005,
     "query": "Sheraton Denver, Greenwood Village, CO, Greenwood Village (US)",
     "updatedAt": "2026-12-17"
+  },
+  "guelph|42 carden st, guelph, on": {
+    "lat": 43.544133,
+    "lng": -80.248637,
+    "query": "42 Carden St, Guelph, ON (CA)",
+    "updatedAt": "2026-12-29"
   },
   "guetersloh|adtv tanzschule stüwe-weissenberg, kirchstraße 22, 33330 gütersloh": {
     "lat": 51.904795,
@@ -2273,6 +2285,12 @@
     "query": "Hilton Seatac Hotel & Conference Center, Seatac, WA, Seatac (US)",
     "updatedAt": "2026-12-17"
   },
+  "sherbrooke|188 rue wellington nord, sherbrooke, qc": {
+    "lat": 45.404326,
+    "lng": -71.892194,
+    "query": "188 rue Wellington Nord, Sherbrooke, QC (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "sherbrooke|delta sherbrooke, sherbrooke, quebec (kanada)": {
     "lat": 45.399733,
     "lng": -71.939182,
@@ -2477,6 +2495,12 @@
     "query": "Prosserman JCC, 4588 Bathurst St, North York, Toronto, ON (CA)",
     "updatedAt": "2026-12-29"
   },
+  "toronto|society clubhouse – back room, 967 college street, toronto, on": {
+    "lat": 43.65323,
+    "lng": -79.42714,
+    "query": "967 College Street, Toronto, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "toronto|st. olave's church, 360 windermere ave, toronto, on": {
     "lat": 43.649607,
     "lng": -79.480742,
@@ -2487,6 +2511,12 @@
     "lat": 43.653482,
     "lng": -79.383935,
     "query": "Toronto, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "toronto|tempo dance collective, 1610a bloor st w, toronto, on": {
+    "lat": 43.655861,
+    "lng": -79.455408,
+    "query": "1610A Bloor St W, Toronto, ON (CA)",
     "updatedAt": "2026-12-29"
   },
   "toronto|the west-way club, 291 evans ave, etobicoke, on": {
@@ -2590,6 +2620,12 @@
     "lng": 5.835948,
     "query": "Oosterweg 1, Valkenburg (NL)",
     "updatedAt": "2026-12-23"
+  },
+  "vancouver|dance vancouver studio, 1627 w. broadway, 2nd floor, vancouver, bc": {
+    "lat": 49.260872,
+    "lng": -123.113952,
+    "query": "Vancouver, BC (CA)",
+    "updatedAt": "2026-12-29"
   },
   "vaxjo|arabygatan 27, 352 46 växjö": {
     "lat": 56.887819,

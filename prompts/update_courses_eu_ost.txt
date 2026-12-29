@@ -11,9 +11,9 @@ Bewusst als **eine** gemeinsame Automation (getrennt von `courses_pl`, das strik
 
 ## Abgrenzung (wichtig!)
 * **Nur Kurse (`kategorie = kurs`) in `HU`, `CZ`, `SK`, `EE`, `LV` und `LT`.**
-* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_ost.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_ost_sued.txt`.
+* Keine offenen Partys/Socials und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`) anlegen – dafür gibt es `prompts/update_socials_eu_ost.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_ost_sued.txt`.
 * **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `HU`, `CZ`, `SK`, `EE`, `LV` und `LT` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
-
+* **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Ungarn (`HU`):**
   * Zentrale Sammelkalender: `https://wcshirek.hu/kezdo-tanfolyamok/` & `https://wcshirek.hu/halado-tanfolyamok/` *(Partys/Abgleich: `https://wcshirek.hu/bulik/`)*

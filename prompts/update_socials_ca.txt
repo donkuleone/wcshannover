@@ -1,6 +1,6 @@
 # Auftrag: Wöchentlicher Social-Radar Kanada – CA (Pilot, rotierend)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=party&country=CA` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=CA` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
 Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
@@ -11,8 +11,8 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
 * **`4` → Cluster `CA-BC-Atlantic`:** Vancouver/Lower Mainland, Nanaimo, Victoria (`BC`), Halifax (`NS`), Winnipeg (`MB`).
 
 ## Abgrenzung (wichtig!)
-* **Nur offene WCS-Socials/Partys (`kategorie = party`) sowie substanzielle Non-Pro-Workshops (`workshop`) in Kanada (`CA`).**
-* Keine wöchentlichen Kurse (`update_courses_ca.txt`) und keine WSDC-/Pro-Festivals (`update_wsdc_global.txt`, `update_pro_na.txt`) anlegen.
+* **Offene WCS-Socials/Partys (`kategorie = party`), substanzielle Non-Pro-Workshops (`kategorie = workshop`, ≥ 2–3 h, Bootcamps, Beginners Days) sowie Non-WSDC-Festivals & mehrtägige Community-Weekender (`kategorie = festival`, `wsdc = false`, `pro = false`) in Kanada (`CA`).**
+* Keine wöchentlichen Kurse (`update_courses_ca.txt`) und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`, `update_wsdc_global.txt`, `update_pro_na.txt`) anlegen — regionale/Community-Festivals ohne WSDC-Status hingegen aktiv mit `kategorie = festival`, `wsdc = false`, `pro = false` erfassen!
 * **Sprachregel (`v5.0.0`):** Alle neuen Socials in Kanada auf **Englisch (`source_lang = "en"`)** erfassen.
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
@@ -36,8 +36,8 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
   * Vancouver / Lower Mainland / Sea-to-Sky / Island (`BC`): Rx Vancouver `https://www.rxvancouver.ca/schedule/` (Fr 20–23 Uhr, UOC Auditorium 154 E 10th Ave), Langley `https://www.dancingfordessert.ca/events-workshops` (1. & 2. Sa), Squamish GNR Dance `https://www.dancelessonssquamish.com/group-dance-classes`, Victoria WoW (`https://localdances.com/in/victoria`, Sa 19–22:15 Uhr, Dance Victoria), `https://bcswingdance.ca/`, `https://www.kelownawcs.ca/`, `https://wcsnanaimo.com/`
 
 ## Pflichtfelder bei jeder Social-Zeile
-* `kategorie = "party"`, `countryCode = "CA"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
-* `id`: `ca-social-<stadt>-<kurzname>` (bei Einzelterminen `-<jjjjmmtt>`; bei London immer `londonon`!).
+* `kategorie = "party"` (bzw. `"workshop"` bei Non-Pro-Workshops ≥ 2–3 h, `"festival"` bei mehrtägigen Non-WSDC-Festivals/Weekendern mit `datum` + `endDatum` und leerer `wiederholung`), `countryCode = "CA"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `ca-social-<stadt>-<kurzname>` (bzw. `ca-workshop-<stadt>-<kurzname>-<jjjjmmtt>` / `ca-festival-<stadt>-<kurzname>-<jjjjmmtt>`) (bei Einzelterminen `-<jjjjmmtt>`; bei London immer `londonon`!).
 * `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel/Provinz.
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Mitgliedschaft, Schuhe/Etikette).
 * `wiederholung`: bei regelmäßigen Socials immer setzen (z. B. `Dienstags`, `Mittwochs`, `Freitags`, `Freitags (14-tägig)`, `Jeden 1. Samstag im Monat`).

@@ -16,9 +16,9 @@ Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
 ## Abgrenzung (wichtig!)
 * **Nur Kurse (`kategorie = kurs`) in Großbritannien (`GB`) und Irland (`IE`).**
 * **Verwechslungsgefahr:** `westcoastswinglondon.ca` gehört zu **London, Ontario (Kanada)** – niemals als `GB` anlegen!
-* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_west_uk_es.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_west.txt`.
+* Keine offenen Partys/Socials und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`) anlegen – dafür gibt es `prompts/update_socials_eu_west_uk_es.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_west.txt`.
 * **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `GB` und `IE` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
-
+* **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Aggregatoren & Hub-Seiten:** `https://wcsfinder.com/` (UK-weiter Kurs- & Eventkalender), `https://www.affinityswing.com/classes`.
 * **London (`GB-London`):**

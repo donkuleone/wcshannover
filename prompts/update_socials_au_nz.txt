@@ -1,6 +1,6 @@
 # Auftrag: Wöchentlicher Social-Radar Australien & Neuseeland – AU/NZ (Pilot, rotierend)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=party&country=AU` und `&country=NZ` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=AU` und `&country=NZ` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
 Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot). Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
@@ -11,8 +11,8 @@ Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot).
 * **`4` → Cluster `NZ`:** Auckland, Wellington, Christchurch, Hamilton, Napier, Tauranga, Queenstown.
 
 ## Abgrenzung (wichtig!)
-* **Nur offene WCS-Socials/Partys (`kategorie = party`) sowie substanzielle Non-Pro-Workshops (`workshop`) in Australien (`AU`) und Neuseeland (`NZ`).**
-* Keine wöchentlichen Kurse (`update_courses_au_nz.txt`) und keine WSDC-/Pro-Festivals (`update_wsdc_global.txt`, `update_pro_oceania.txt`) anlegen.
+* **Offene WCS-Socials/Partys (`kategorie = party`), substanzielle Non-Pro-Workshops (`kategorie = workshop`, ≥ 2–3 h, Bootcamps, Beginners Days) sowie Non-WSDC-Festivals & mehrtägige Community-Weekender (`kategorie = festival`, `wsdc = false`, `pro = false`) in Australien (`AU`) und Neuseeland (`NZ`).**
+* Keine wöchentlichen Kurse (`update_courses_au_nz.txt`) und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`, `update_wsdc_global.txt`, `update_pro_oceania.txt`) anlegen — regionale/Community-Festivals ohne WSDC-Status hingegen aktiv mit `kategorie = festival`, `wsdc = false`, `pro = false` erfassen!
 * **Sprachregel (`v5.0.0`):** Alle neuen Socials in AU/NZ auf **Englisch (`source_lang = "en"`)** erfassen.
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
@@ -33,8 +33,8 @@ Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot).
   * `https://code03swing.com/nz_wcs` (Christchurch: Do Social + 1. So *Sunday Sesh*), `https://www.streetswing.co.nz/`, `https://swingcentral.nz/`, `https://andfourdance.nz/learn-to-dance-in-nz/`.
 
 ## Pflichtfelder bei jeder Social-Zeile
-* `kategorie = "party"`, `countryCode = "AU"` bzw. `"NZ"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
-* `id`: `<au|nz>-social-<stadt>-<kurzname>` (bei Einzelterminen `-<jjjjmmtt>`).
+* `kategorie = "party"` (bzw. `"workshop"` bei Non-Pro-Workshops ≥ 2–3 h, `"festival"` bei mehrtägigen Non-WSDC-Festivals/Weekendern mit `datum` + `endDatum` und leerer `wiederholung`), `countryCode = "AU"` bzw. `"NZ"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
+* `id`: `<au|nz>-social-<stadt>-<kurzname>` (bzw. `<au|nz>-workshop-<stadt>-<kurzname>-<jjjjmmtt>` / `<au|nz>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) (bei Einzelterminen `-<jjjjmmtt>`).
 * `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länder-/Bundesstaatenkürzel.
 * `ort`: Pflichtfeld — Studio/Halle + Straße + Stadt.
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Eintritt, Schuhe/Etikette).

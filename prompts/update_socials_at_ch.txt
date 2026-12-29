@@ -7,10 +7,10 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
 * **Schwerpunkt-Städte Österreich:** Wien, Graz, Linz, Salzburg, Innsbruck, Klagenfurt, St. Pölten, Bregenz/Vorarlberg.
 * **Schwerpunkt-Städte Schweiz:** Zürich, Basel, Bern, Genf, Lausanne, Luzern, St. Gallen, Winterthur, Zug, Biel/Bienne, Lugano.
 
-## Fokus dieses Laufs (offene WCS-Partys, Socials, Practice-Abende & substanzielle Non-Pro-Workshops)
+## Fokus dieses Laufs (offene WCS-Partys, Socials, Practice-Abende, Non-Pro-Workshops & Non-WSDC-Festivals)
 1. **Bekannte Veranstalter aus `Events` live prüfen (Priorität 1):**
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen in `AT`/`CH` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
-   * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
+   * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** sowie **substanzielle Non-Pro-Workshops** (`kategorie = workshop`, ≥ 2–3 h) und **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = festival`, `wsdc = false`, `pro = false`) (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
    * **Landessprachliche Suche (Pflicht):** Führe je Lauf **pro Sprachraum** mindestens eine eigene Suche mit landesüblichen Begriffen durch:
      * **AT / CH (DE):** `West Coast Swing (Social OR Party OR Tanzabend OR Practice OR Übungsparty) Wien Graz Linz Salzburg Innsbruck Zürich Basel Bern Luzern`
@@ -30,8 +30,8 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
    * Abgesagte oder nicht mehr auffindbare Einzel-Socials im Cluster auf `noinfo` setzen (`status = manuell` niemals anfassen!).
 
 ## Bewusst NICHT Teil dieses Laufs
-* **Keine** regulären Wochenkurse, Kursstarts oder kurzen Vor-Party-Taster (< 2 h → gehören als Info in die Party-Beschreibung). **Ausnahmen (erwünscht als Beifang auf denselben live geprüften Veranstalterseiten):** (1) substanzielle offene **Non-Pro-Workshops** (`kategorie = workshop`, `wsdc = false`, `pro = false`, ID `<land>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`, **≥ 2–3 h** Tages-/Themen-Workshop, Bootcamp, Crashkurs, *Beginners Day* oder Community-Weekender) sowie (2) einmalige **Teaser-/Schnupperveranstaltungen** (`kategorie = sonstiges`, `wsdc = false`, `pro = false`, ID `<land>-sonstiges-<stadt>-<kurzname>-<jjjjmmtt>`, z. B. *Open House*, *Tag der offenen Tür*, Eröffnungsfeier mit WCS-Schnupperangebot).
-* **Keine** WSDC-Festivals (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_pro.txt`.
+* **Keine** regulären Wochenkurse, Kursstarts oder kurzen Vor-Party-Taster (< 2 h → gehören als Info in die Party-Beschreibung). **Ausdrücklich erwünscht & aktiv mitzusuchen:** (1) substanzielle offene **Non-Pro-Workshops** (`kategorie = workshop`, `wsdc = false`, `pro = false`, ID `<land>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`, **≥ 2–3 h** Tages-/Themen-Workshop, Bootcamp, Crashkurs, *Beginners Day*), (2) **Non-WSDC-Festivals & mehrtägige Community-Weekender** (`kategorie = festival`, `wsdc = false`, `pro = false`, ID `<land>-festival-<stadt>-<kurzname>-<jjjjmmtt>`, `datum` + `endDatum`, `wiederholung` leer — regionale/überregionale Mehrtages-Events ohne WSDC-Punktestatus) sowie (3) einmalige **Teaser-/Schnupperveranstaltungen** (`kategorie = sonstiges`, `wsdc = false`, `pro = false`, ID `<land>-sonstiges-<stadt>-<kurzname>-<jjjjmmtt>`, z. B. *Open House*, *Tag der offenen Tür*, Eröffnungsfeier mit WCS-Schnupperangebot).
+* **Keine** offiziellen WSDC-Festivals (`wsdc = ja`) — dafür gibt es `prompts/update_wsdc_pro.txt` (Non-WSDC-Festivals & Community-Weekender ohne WSDC-Status hingegen aktiv mit `kategorie = festival`, `wsdc = false` erfassen!).
 * **Keine** Socials anderer Cluster (`DE`, `NL`, `EU-West-FR-BE`, `EU-West-UK-ES`, `EU-Nord`, `EU-Ost`, `EU-Sued`) — dafür gibt es die jeweiligen `prompts/update_socials_*.txt` und `prompts/update_regional.txt`.
 
 ## Abschluss

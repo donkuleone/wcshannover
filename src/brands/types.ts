@@ -22,6 +22,7 @@ export interface BrandSeoConfig {
   homeOgTitleEn: string;
   homeOgDescriptionDe: string;
   homeOgDescriptionEn: string;
+  sameAs?: readonly string[];
 }
 
 export interface TeaserVideoConfig {

@@ -157,4 +157,4 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
 - [x] Add English channel description, keywords, upload default template, and link to `https://sugarpush.dance/`.
 - [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v8-en.mp4` + custom thumbnail `sugarpush-youtube-trailer-v8-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:35–1:41`).
-- [ ] Once live: add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push structured data (`JSON-LD`).
+- [x] Add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push `Organization` structured data (`JSON-LD`, 29.12.2026).

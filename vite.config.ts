@@ -866,6 +866,9 @@ function applyBrandHtmlTransform(): Plugin {
                 logo: 'https://sugarpush.dance/logo-512.png',
                 image: ACTIVE_BRAND.seo.defaultOgImage,
                 description: desc,
+                ...(ACTIVE_BRAND.seo.sameAs?.length
+                  ? { sameAs: [...ACTIVE_BRAND.seo.sameAs] }
+                  : {}),
               },
             ],
           },

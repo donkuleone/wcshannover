@@ -46,5 +46,6 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
       'Entdecke kuratierte internationale West Coast Swing Socials, Pro-Workshops und WSDC-Festivals – mit Jahres-Planer, Karte und Kalender-Export.',
     homeOgDescriptionEn:
       'Discover curated international West Coast Swing socials, Pro workshops, and WSDC festivals – with annual planner, map, and calendar export.',
+    sameAs: ['https://www.youtube.com/@sugarpushdance'],
   },
 };

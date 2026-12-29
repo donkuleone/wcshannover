@@ -102,13 +102,30 @@ async function checkHtmlPage(brand, url, expectedLang, options = {}) {
     }
   }
   if (options.forbidHomeSameAs) {
+    const allowedHomeSameAs = new Set(['https://www.youtube.com/@sugarpushdance']);
     const orgBlocks = [
       ...html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi),
     ].map((m) => m[1]);
     for (const raw of orgBlocks) {
-      if (/sameAs/i.test(raw)) fail(brand, `Unexpected sameAs in homepage JSON-LD: ${url}`);
       if (/wcs-hannover\.de/i.test(raw)) {
         fail(brand, `Cross-brand wcs-hannover.de leak in homepage JSON-LD: ${url}`);
+      }
+      if (/sameAs/i.test(raw)) {
+        try {
+          const parsed = JSON.parse(raw);
+          const nodes = Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [parsed];
+          for (const node of nodes) {
+            if (node && node.sameAs !== undefined) {
+              const vals = Array.isArray(node.sameAs) ? node.sameAs : [node.sameAs];
+              const isOrg = node['@type'] === 'Organization';
+              if (!isOrg || vals.some((v) => !allowedHomeSameAs.has(v))) {
+                fail(brand, `Unexpected sameAs in homepage JSON-LD on ${url}: ${JSON.stringify(node.sameAs)}`);
+              }
+            }
+          }
+        } catch (err) {
+          fail(brand, `Invalid JSON-LD while validating sameAs on ${url}: ${err.message}`);
+        }
       }
     }
   }

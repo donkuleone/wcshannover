@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T17:37:19.994Z",
+  "updatedAt": "2026-12-29T21:34:55.753Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2381,10 +2381,10 @@
     {
       "date": "2026-12-29",
       "totals": {
-        "total": 2150,
-        "socials": 698,
+        "total": 2151,
+        "socials": 699,
         "openWorkshopParties": 21,
-        "socialsTotal": 719,
+        "socialsTotal": 720,
         "kurse": 1103,
         "workshops": 122,
         "festivals": 41,
@@ -2397,7 +2397,7 @@
         "regionalHannover": 158,
         "overregionalDe": 267,
         "dach": 605,
-        "europe": 1543,
+        "europe": 1544,
         "globalNonEurope": 607
       },
       "coverage": {
@@ -2405,7 +2405,7 @@
         "cities": 548,
         "euWithSocials": 24,
         "euNoSocials": 6,
-        "euLowSocials": 5,
+        "euLowSocials": 4,
         "euMissing": 1
       },
       "quality": {
@@ -2457,8 +2457,8 @@
           146
         ],
         "DK": [
-          17,
-          2
+          18,
+          3
         ],
         "EE": [
           5,

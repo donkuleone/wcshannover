@@ -17,6 +17,12 @@
     "query": "Tanzforum Aachen, Liebigstraße 9, 52070 Aachen (DE)",
     "updatedAt": "2026-12-27"
   },
+  "aalborg|aalborg street food, skudehavnsvej 35-37, 9000 aalborg": {
+    "lat": 57.056701,
+    "lng": 9.906106,
+    "query": "Skudehavnsvej 35-37, 9000 Aalborg (DK)",
+    "updatedAt": "2026-12-29"
+  },
   "aarhus|skovvangskolen, aarhus n": {
     "lat": 56.223769,
     "lng": 10.123814,

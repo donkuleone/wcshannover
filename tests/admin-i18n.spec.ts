@@ -105,12 +105,18 @@ test.describe('Admin-UI: DE/EN', () => {
     await expect(page.locator('#stats-kpi-grid')).toContainText('All continents');
     await expect(page.locator('#stats-continent-matrix')).toContainText('Continent × Category');
     await expect(page.locator('#stats-continent-matrix')).toContainText('Global total');
-    await expect(page.locator('#stats-timeline-section')).toContainText('Continents');
+    await expect(page.locator('#stats-timeline-section')).toContainText('Growth & momentum');
+    await expect(page.locator('#stats-timeline-section')).toContainText('Category mix');
+    await expect(page.locator('#stats-timeline-section')).toContainText('Globalization');
     await expect(page.locator('#stats-timeline-section')).toContainText('Global reach');
     await expect(page.locator('#stats-enrichment-coverage')).toContainText('Structured class fields');
     await expect(page.locator('#stats-enrichment-coverage')).toContainText('Exact geocoordinates');
+    await expect(page.locator('#stats-enrichment-coverage')).toContainText('Quality by continent');
     for (const german of [
-      'Aktive Angebote',
+      'Wachstum & Dynamik',
+      'Kategorie-Mix',
+      'Ohne Europa',
+      'Qualität nach Kontinent',
       'Kontinent × Kategorie',
       'Alle Kontinente',
       'Gesamt weltweit',

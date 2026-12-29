@@ -1906,16 +1906,18 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await page.locator('[data-inventory-continent-pill="all"]').click();
     await expect(page.locator('[data-stat="total-events"]')).toHaveText(totalEventsText || '');
 
-    // KPI-Delta-Badges & Zeitverlaufs-Chart aus stats-history.json
+    // KPI-Delta-Badges & Greenfield Zeitverlaufs-Chart (Wachstum & Dynamik) aus stats-history.json
     await expect(page.locator('[data-stat-delta="total"]')).toBeVisible();
     const timelineSection = page.locator('#stats-timeline-section');
     await expect(timelineSection).toBeVisible();
-    await expect(timelineSection.locator('svg')).toBeVisible();
-    await timelineSection.locator('[data-timeline-tab="categories"]').click();
+    await expect(timelineSection.locator('#stats-momentum-kpis')).toBeVisible();
+    await expect(timelineSection.locator('svg[role="img"]')).toBeVisible();
+    await timelineSection.locator('[data-timeline-tab="mix"]').click();
     await expect(timelineSection).toContainText('Kurse');
-    await expect(timelineSection).toContainText('Workshops');
+    await expect(timelineSection).toContainText('Partys / Socials');
     await expect(timelineSection).toContainText('WSDC');
-    await expect(timelineSection).toContainText('Pro-Events');
+    await timelineSection.locator('[data-timeline-scale="pct"]').click();
+    await expect(timelineSection.locator('[data-timeline-scale="pct"]')).toHaveAttribute('aria-pressed', 'true');
     const kurseToggle = timelineSection.locator('[data-timeline-series="kurse"]');
     await expect(kurseToggle).toHaveAttribute('aria-pressed', 'true');
     await kurseToggle.click();
@@ -1923,20 +1925,25 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await timelineSection.locator('[data-timeline-tab="continents"]').click();
     await expect(timelineSection).toContainText('Europa');
     await expect(timelineSection).toContainText('Nordamerika');
-    await timelineSection.locator('[data-timeline-tab="coverage"]').click();
-    await expect(timelineSection).toContainText('Länder weltweit');
+    const excludeEuBtn = timelineSection.locator('[data-timeline-exclude-eu="true"]');
+    await expect(excludeEuBtn).toHaveAttribute('aria-pressed', 'false');
+    await excludeEuBtn.click();
+    await expect(excludeEuBtn).toHaveAttribute('aria-pressed', 'true');
+    await timelineSection.locator('[data-timeline-tab="reach"]').click();
+    await expect(timelineSection).toContainText('Städte');
     await expect(timelineSection).toContainText('Länder mit Socials');
-    await timelineSection.locator('[data-timeline-tab="quality"]').click();
-    await expect(timelineSection).toContainText('City-Fallback-Koords');
-    await expect(timelineSection).toContainText('Ohne Koordinaten');
+    await timelineSection.locator('[data-timeline-range="7d"]').click();
     await timelineSection.locator('[data-timeline-range="all"]').click();
 
-    // 4-Sprachen-Abdeckung & Strukturierte Kursfelder im Bereich Datenqualität & Anreicherung
+    // 4-Sprachen-Ampel, priorisierte Hebel & Qualitäts-Reifegrad nach Kontinent
     const enrichmentSection = page.locator('#stats-enrichment-coverage');
     for (const lang of ['en', 'de', 'fr', 'pl']) {
       await expect(enrichmentSection.locator(`[data-lang-coverage="${lang}"]`)).toBeVisible();
     }
+    await expect(enrichmentSection.locator('#stats-enrichment-levers')).toBeVisible();
+    await expect(enrichmentSection).toContainText('WSDC Trainer-Lineups');
     await expect(enrichmentSection).toContainText('Strukturierte Kursfelder');
+    await expect(enrichmentSection.locator('#stats-quality-continent-matrix')).toBeVisible();
 
     // Wechsel in „Seeding & Karte“ (ohne Event-Planer-Knopf)
     await page.locator('[data-admin-nav=sidebar] [data-admin-tab=seeding]').click();

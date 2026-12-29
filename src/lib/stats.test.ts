@@ -313,7 +313,38 @@ describe('computeEnrichmentSummary', () => {
     expect(summary.exactCoordsCount).toBe(1);
     expect(summary.cityFallbackCoordsCount).toBe(1);
     expect(summary.missingCoordsCount).toBe(1);
+    expect(summary.missingDescriptionCount).toBe(0);
+    expect(summary.missingLinksCount).toBe(0);
+    expect(summary.hygieneClean).toBe(false);
     expect(summary.verifiedCount).toBe(1);
+
+    expect(summary.byContinent).toHaveLength(6);
+    expect(summary.byContinent[0]).toMatchObject({
+      continentCode: 'eu',
+      total: 2,
+      exactCoordsCount: 1,
+      cityFallbackCoordsCount: 0,
+      missingCoordsCount: 1,
+      coursesTotal: 0,
+      wsdcTotal: 1,
+      wsdcWithTrainer: 1,
+      proTotal: 1,
+      proWithTrainer: 0,
+      verifiedCount: 1,
+    });
+    expect(summary.byContinent[1]).toMatchObject({
+      continentCode: 'na',
+      total: 1,
+      exactCoordsCount: 0,
+      cityFallbackCoordsCount: 1,
+      missingCoordsCount: 0,
+      coursesTotal: 1,
+      coursesWithStructuredFields: 1,
+      wsdcTotal: 0,
+      proTotal: 0,
+      verifiedCount: 0,
+    });
+    expect(summary.byContinent.slice(2).every((c) => c.total === 0)).toBe(true);
 
     const en = summary.languages.find((l) => l.lang === 'en')!;
     expect(en).toMatchObject({ nativeCount: 1, eligibleCount: 2, translatedCount: 2, missingCount: 0, availableCount: 3, scopeTotal: 3 });

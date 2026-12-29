@@ -3,6 +3,7 @@ import { computeDatasetStats } from './stats.ts';
 import {
   buildStatsHistorySnapshot,
   computeStatsDelta,
+  computeTimelineMomentumSummary,
   filterSnapshotsByRange,
   formatDeltaSummaryLine,
   formatSignedDelta,
@@ -223,4 +224,43 @@ describe('statsHistory', () => {
     expect(getSnapshotActiveContinentCount(snap)).toBe(4);
     expect(getSnapshotCountriesWithSocials(snap)).toBe(4);
   });
+
+  it('filtert 7d korrekt und berechnet Momentum-Kennzahlen inkl. Treiber & Peak-Tag', () => {
+    const s1 = makeSnapshot('2026-12-20', 100, 20);
+    s1.totals.kurse = 10;
+    s1.coverage.countries = 10;
+    s1.coverage.cities = 40;
+    s1.byCountry = { DE: [60, 15], US: [40, 5] };
+
+    const s2 = makeSnapshot('2026-12-25', 140, 30);
+    s2.totals.kurse = 35;
+    s2.coverage.countries = 12;
+    s2.coverage.cities = 52;
+    s2.byCountry = { DE: [70, 20], US: [65, 8], JP: [5, 2] };
+
+    const s3 = makeSnapshot('2026-12-27', 200, 45);
+    s3.totals.kurse = 70;
+    s3.coverage.countries = 14;
+    s3.coverage.cities = 68;
+    s3.byCountry = { DE: [80, 25], US: [110, 15], JP: [10, 5] };
+
+    const sevenDays = filterSnapshotsByRange([s1, s2, s3], '7d');
+    expect(sevenDays.map((s) => s.date)).toEqual(['2026-12-25', '2026-12-27']);
+
+    expect(computeTimelineMomentumSummary([s3])).toBeNull();
+    const summary = computeTimelineMomentumSummary([s1, s2, s3]);
+    expect(summary).not.toBeNull();
+    expect(summary?.daysSpan).toBe(7);
+    expect(summary?.netTotal).toBe(100);
+    expect(summary?.pctTotal).toBe(100);
+    expect(summary?.avgPerDay).toBe(14);
+    expect(summary?.peakDay).toEqual({ date: '2026-12-27', delta: 60 });
+    expect(summary?.countriesDelta).toBe(4);
+    expect(summary?.citiesDelta).toBe(28);
+    expect(summary?.countriesWithSocialsDelta).toBe(1);
+    expect(summary?.topCategoryDriver).toEqual({ id: 'kurse', label: 'Kurse', delta: 60 });
+    expect(summary?.topContinentDriver).toEqual({ continentCode: 'na', delta: 70 });
+    expect(summary?.dailyDeltas.map((d) => d.delta)).toEqual([0, 40, 60]);
+  });
 });
+

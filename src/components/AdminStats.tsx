@@ -425,6 +425,22 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
     };
   }, [stats, historyPayload, isInventory]);
 
+  const inventoryQualityData = useMemo(() => {
+    if (!isInventory || !payload) return null;
+    const events = payload.events || [];
+    const enrichment = computeEnrichmentSummary(events, translationsByLang);
+    const pros = aggregatePros(events, { todayIso: payload.todayIso });
+    const curatedMap = proProfilesPayload?.profiles || {};
+    const curatedCount = pros.filter((p) => Boolean(curatedMap[p.slug])).length;
+    const withDivisionCount = pros.filter((p) => Boolean(curatedMap[p.slug]?.wsdcDivision)).length;
+    return {
+      enrichment,
+      prosTotal: pros.length,
+      curatedCount,
+      withDivisionCount,
+    };
+  }, [isInventory, payload, translationsByLang, proProfilesPayload]);
+
   const actionsById = useMemo(() => {
     const map = new Map<string, SeedingAction>();
     if (!stats) return map;
@@ -1246,14 +1262,10 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
           {/* 2. Zeitverlauf */}
           <StatsTimelineChart snapshots={historySnapshots} />
 
-          {/* 4. Datenqualität & Anreicherung (global: 4 Sprachen, Anreicherung & Daten-Hygiene) */}
-          {payload &&
+          {/* 3. Qualitäts- & Anreicherungs-Cockpit (Hygiene, 4 Sprachen, priorisierte Hebel, Reifegrad je Kontinent) */}
+          {inventoryQualityData &&
             (() => {
-              const enrichment = computeEnrichmentSummary(payload.events || [], translationsByLang);
-              const pros = aggregatePros(payload.events || [], { todayIso: payload.todayIso });
-              const curatedMap = proProfilesPayload?.profiles || {};
-              const curatedCount = pros.filter((p) => Boolean(curatedMap[p.slug])).length;
-              const withDivisionCount = pros.filter((p) => Boolean(curatedMap[p.slug]?.wsdcDivision)).length;
+              const { enrichment, prosTotal, curatedCount, withDivisionCount } = inventoryQualityData;
               const pct = (n: number, total: number) =>
                 total > 0 ? Math.round((n / total) * 100) : 0;
 
@@ -1264,66 +1276,234 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                 pl: ta('PL + Global'),
               };
 
-              const qualityCounters = [
+              type ContinentHotspot = { code: ContinentCode; missing: number };
+              const buildHotspots = (
+                selector: (c: (typeof enrichment.byContinent)[number]) => number,
+              ): ContinentHotspot[] =>
+                enrichment.byContinent
+                  .map((c) => ({ code: c.continentCode, missing: selector(c) }))
+                  .filter((h) => h.missing > 0)
+                  .sort((a, b) => b.missing - a.missing)
+                  .slice(0, 3);
+
+              const semBarClass = (ratioPct: number) => {
+                if (ratioPct >= 95) return 'bg-emerald-500';
+                if (ratioPct >= 75) return 'bg-sky-500';
+                if (ratioPct >= 40) return 'bg-amber-500';
+                return 'bg-rose-500';
+              };
+
+              const semTextClass = (ratioPct: number) => {
+                if (ratioPct >= 95) return 'text-emerald-700 dark:text-emerald-300';
+                if (ratioPct >= 75) return 'text-sky-700 dark:text-sky-300';
+                if (ratioPct >= 40) return 'text-amber-700 dark:text-amber-300';
+                return 'text-rose-700 dark:text-rose-300';
+              };
+
+              const cellHeatStyle = (ratioPct: number | null) => {
+                if (ratioPct === null) return undefined;
+                if (ratioPct >= 90) return { backgroundColor: 'rgba(16, 185, 129, 0.16)' };
+                if (ratioPct >= 60) return { backgroundColor: 'rgba(14, 165, 233, 0.14)' };
+                if (ratioPct >= 30) return { backgroundColor: 'rgba(245, 158, 11, 0.18)' };
+                return { backgroundColor: 'rgba(244, 63, 94, 0.18)' };
+              };
+
+              const levers = [
                 {
-                  label: ta('Ohne Koordinaten'),
-                  value: stats.quality.missingCoords,
-                  warn: stats.quality.missingCoords > 0,
-                  sub: '',
+                  id: 'wsdc-lineups',
+                  label: ta('WSDC Trainer-Lineups'),
+                  done: enrichment.wsdcWithTrainer,
+                  total: enrichment.wsdcTotal,
+                  dotColor: '#7c3aed',
+                  hotspots: buildHotspots((c) => c.wsdcTotal - c.wsdcWithTrainer),
+                  note: '',
                 },
                 {
-                  label: ta('City-Fallback-Koords'),
-                  value: stats.quality.cityFallbackCoords,
-                  warn: false,
-                  sub: '',
+                  id: 'verified',
+                  label: ta('Verifizierung (last_verified)'),
+                  done: enrichment.verifiedCount,
+                  total: enrichment.totalActive,
+                  dotColor: '#10b981',
+                  hotspots: buildHotspots((c) => c.total - c.verifiedCount),
+                  note: '',
                 },
                 {
-                  label: ta('Ohne Beschreibung'),
-                  value: stats.quality.missingDescription,
-                  warn: stats.quality.missingDescription > 0,
-                  sub: '',
+                  id: 'pro-profiles',
+                  label: ta('Kuratierte Pro-Profile'),
+                  done: curatedCount,
+                  total: prosTotal,
+                  dotColor: '#E83E8C',
+                  hotspots: [] as ContinentHotspot[],
+                  note: ta('Mit WSDC-Division: {count}', { count: withDivisionCount }),
                 },
                 {
-                  label: ta('Ohne Link'),
-                  value: stats.quality.missingLinks,
-                  warn: stats.quality.missingLinks > 0,
-                  sub: '',
+                  id: 'pro-lineups',
+                  label: ta('Pro-Event Lineups'),
+                  done: enrichment.proWithTrainer,
+                  total: enrichment.proTotal,
+                  dotColor: '#0d9488',
+                  hotspots: buildHotspots((c) => c.proTotal - c.proWithTrainer),
+                  note: '',
                 },
                 {
-                  label: ta('Verifiziert'),
-                  value: enrichment.verifiedCount,
-                  warn: false,
-                  sub: `${pct(enrichment.verifiedCount, enrichment.totalActive)} %`,
+                  id: 'course-fields',
+                  label: ta('Strukturierte Kursfelder'),
+                  done: enrichment.coursesWithStructuredFields,
+                  total: enrichment.coursesTotal,
+                  dotColor: '#0ea5e9',
+                  hotspots: buildHotspots((c) => c.coursesTotal - c.coursesWithStructuredFields),
+                  note: ta('Wochentag · Level · Format'),
                 },
                 {
-                  label: ta('Status „manuell“'),
-                  value: stats.quality.manualStatus,
-                  warn: false,
-                  sub: '',
+                  id: 'exact-coords',
+                  label: ta('Exakte Geokoordinaten'),
+                  done: enrichment.exactCoordsCount,
+                  total: enrichment.totalActive,
+                  dotColor: '#14b8a6',
+                  hotspots: buildHotspots((c) => c.cityFallbackCoordsCount + c.missingCoordsCount),
+                  note: ta('City-Fallback: {fallback} · Ohne: {missing}', {
+                    fallback: enrichment.cityFallbackCoordsCount,
+                    missing: enrichment.missingCoordsCount,
+                  }),
                 },
-                ...(analyticsSlice?.quality?.noinfo !== undefined
-                  ? [{ label: ta('Status „noinfo“'), value: analyticsSlice.quality.noinfo, warn: false, sub: '' }]
-                  : []),
-              ];
+              ]
+                .map((item) => ({
+                  ...item,
+                  missing: Math.max(0, item.total - item.done),
+                  ratioPct: pct(item.done, item.total),
+                }))
+                .sort((a, b) => a.ratioPct - b.ratioPct || b.missing - a.missing);
+
+              const hygieneIssues = [
+                { label: ta('Ohne Koordinaten'), count: enrichment.missingCoordsCount },
+                { label: ta('Ohne Beschreibung'), count: enrichment.missingDescriptionCount },
+                { label: ta('Ohne Link'), count: enrichment.missingLinksCount },
+              ].filter((i) => i.count > 0);
+
+              const renderMaturityCell = (done: number, total: number) => {
+                if (total <= 0) {
+                  return (
+                    <td class="py-2.5 px-3 text-right text-wcsNavy-400 dark:text-slate-600">—</td>
+                  );
+                }
+                const ratio = pct(done, total);
+                return (
+                  <td
+                    class="py-2.5 px-3 text-right tabular-nums"
+                    style={cellHeatStyle(ratio)}
+                  >
+                    <div class={`font-extrabold ${semTextClass(ratio)}`}>{ratio} %</div>
+                    <div class="text-[10px] text-wcsNavy-600 dark:text-slate-400">
+                      {done.toLocaleString(bcp47)}/{total.toLocaleString(bcp47)}
+                    </div>
+                  </td>
+                );
+              };
 
               return (
                 <div
                   id="stats-enrichment-coverage"
                   class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 space-y-5"
                 >
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 class="text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                  {/* Header */}
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="space-y-0.5">
+                      <h3 class="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
+                        <svg
+                          class="w-4 h-4 text-wcsPink-500 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <path d="M9 12l2 2 4-4" />
+                        </svg>
                         {ta('Datenqualität & Anreicherung')}
                       </h3>
                       <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-                        {ta('Mehrsprachigkeit (DE · EN · FR · PL), Inhalts-Anreicherung und Daten-Hygiene weltweit')}
+                        {ta('Basis-Hygiene, 4-Sprachen-Status, priorisierte Ausbau-Hebel & Reifegrad nach Kontinent')}
                       </p>
                     </div>
                   </div>
 
-                  {/* A: Sprachabdeckung nach Ziel-Scope */}
-                  <div class="space-y-2.5">
+                  {/* Zone 1a: Kompakter Basis-Hygiene-Streifen */}
+                  <div
+                    class={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                      enrichment.hygieneClean
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/25 border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200'
+                        : 'bg-amber-50/80 dark:bg-amber-950/25 border-amber-200 dark:border-amber-800/60 text-amber-900 dark:text-amber-200'
+                    }`}
+                  >
+                    <div class="flex flex-wrap items-center gap-2">
+                      {enrichment.hygieneClean ? (
+                        <svg
+                          class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                          <path d="M22 4 12 14.01l-3-3" />
+                        </svg>
+                      ) : (
+                        <svg
+                          class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2.4"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                          <line x1="12" y1="9" x2="12" y2="13" />
+                          <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                      )}
+                      {enrichment.hygieneClean ? (
+                        <span class="font-bold">
+                          {ta('Basis-Hygiene 100 % sauber · 0 ohne Koordinaten, Beschreibung oder Link')}
+                        </span>
+                      ) : (
+                        <span class="flex flex-wrap items-center gap-1.5 font-bold">
+                          <span>{ta('Offene Hygiene-Fehler:')}</span>
+                          {hygieneIssues.map((issue) => (
+                            <span
+                              key={issue.label}
+                              class="px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100 tabular-nums"
+                            >
+                              {issue.count} {issue.label}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold tabular-nums">
+                      {stats.quality.manualStatus > 0 && (
+                        <span class="px-2 py-0.5 rounded-full bg-white/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/70 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300">
+                          {ta('Status „manuell“')}: {stats.quality.manualStatus}
+                        </span>
+                      )}
+                      {analyticsSlice?.quality?.noinfo !== undefined && analyticsSlice.quality.noinfo > 0 && (
+                        <span class="px-2 py-0.5 rounded-full bg-white/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/70 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300">
+                          {ta('Status „noinfo“')}: {analyticsSlice.quality.noinfo}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Zone 1b: Kompakte 4-Sprachen-Ampel */}
+                  <div class="space-y-2">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
                       <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400">
                         {ta('Sprachabdeckung nach Ziel-Scope')}
@@ -1339,7 +1519,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                       </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                       {enrichment.languages.map((item) => {
                         const coveragePct = pct(item.availableCount, item.scopeTotal);
                         const isComplete = item.missingCount === 0;
@@ -1347,10 +1527,10 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                           <div
                             key={item.lang}
                             data-lang-coverage={item.lang}
-                            class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2"
+                            class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3 space-y-1.5"
                           >
                             <div class="flex items-center justify-between gap-2">
-                              <div class="flex items-center gap-2 min-w-0">
+                              <div class="flex items-center gap-1.5 min-w-0">
                                 <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-extrabold text-wcsNavy-900 dark:text-slate-100 uppercase">
                                   {item.lang}
                                 </span>
@@ -1359,7 +1539,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                                 </span>
                               </div>
                               <span
-                                class={`text-xs font-bold tabular-nums shrink-0 ${
+                                class={`text-xs font-extrabold tabular-nums shrink-0 ${
                                   isComplete
                                     ? 'text-emerald-600 dark:text-emerald-400'
                                     : 'text-amber-600 dark:text-amber-400'
@@ -1367,9 +1547,6 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                               >
                                 {coveragePct}%
                               </span>
-                            </div>
-                            <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                              {item.availableCount.toLocaleString(bcp47)} / {item.scopeTotal.toLocaleString(bcp47)}
                             </div>
                             <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
                               <div
@@ -1381,14 +1558,18 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
                               <span>
-                                {ta('{native} Original · {translated} übersetzt', {
-                                  native: item.nativeCount.toLocaleString(bcp47),
-                                  translated: item.translatedCount.toLocaleString(bcp47),
-                                })}
+                                {item.availableCount.toLocaleString(bcp47)} / {item.scopeTotal.toLocaleString(bcp47)}
                               </span>
-                              {item.missingCount > 0 && (
+                              {item.missingCount > 0 ? (
                                 <span class="font-bold text-amber-700 dark:text-amber-300">
                                   {ta('{count} offen', { count: item.missingCount })}
+                                </span>
+                              ) : (
+                                <span class="truncate">
+                                  {ta('{native} Original · {translated} übersetzt', {
+                                    native: item.nativeCount.toLocaleString(bcp47),
+                                    translated: item.translatedCount.toLocaleString(bcp47),
+                                  })}
                                 </span>
                               )}
                             </div>
@@ -1398,132 +1579,165 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                     </div>
                   </div>
 
-                  {/* B: Inhalts- & Pro-Anreicherung (global) */}
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
-                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('WSDC Trainer-Lineups')}</span>
-                        <span class="tabular-nums text-violet-600 dark:text-violet-400">
-                          {pct(enrichment.wsdcWithTrainer, enrichment.wsdcTotal)}%
-                        </span>
-                      </div>
-                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {enrichment.wsdcWithTrainer} / {enrichment.wsdcTotal}
-                      </div>
-                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
-                        <div
-                          class="h-full rounded-full bg-violet-500 transition-all"
-                          style={{ width: `${pct(enrichment.wsdcWithTrainer, enrichment.wsdcTotal)}%` }}
-                        />
-                      </div>
-                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                        {ta('Pro-Events: {done}/{total} ({pct}%)', {
-                          done: enrichment.proWithTrainer,
-                          total: enrichment.proTotal,
-                          pct: pct(enrichment.proWithTrainer, enrichment.proTotal),
-                        })}
-                      </p>
+                  {/* Zone 2: Priorisierte Anreicherungs-Hebel (aufsteigend nach Quote sortiert) */}
+                  <div id="stats-enrichment-levers" class="space-y-2.5">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400">
+                        {ta('Priorisierte Anreicherungs-Hebel')}
+                      </h4>
+                      <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                        {ta('Sortiert nach größtem offenen Potenzial')}
+                      </span>
                     </div>
 
-                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
-                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('Kuratierte Pro-Profile')}</span>
-                        <span class="tabular-nums text-wcsPink-600 dark:text-wcsPink-400">
-                          {pct(curatedCount, pros.length)}%
-                        </span>
-                      </div>
-                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {curatedCount} / {pros.length}
-                      </div>
-                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 divide-y divide-wcsNavy-200/70 dark:divide-slate-700/60">
+                      {levers.map((lever) => (
                         <div
-                          class="h-full rounded-full bg-wcsPink-500 transition-all"
-                          style={{ width: `${pct(curatedCount, pros.length)}%` }}
-                        />
-                      </div>
-                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                        {ta('Mit WSDC-Division: {count}', { count: withDivisionCount })}
-                      </p>
-                    </div>
+                          key={lever.id}
+                          data-enrichment-lever={lever.id}
+                          class="p-3 sm:px-4 space-y-2"
+                        >
+                          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                              <span
+                                class="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: lever.dotColor }}
+                                aria-hidden="true"
+                              />
+                              <span class="font-bold text-wcsNavy-900 dark:text-white">
+                                {lever.label}
+                              </span>
+                              {lever.missing > 0 ? (
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 tabular-nums">
+                                  {ta('{count} offen', { count: lever.missing.toLocaleString(bcp47) })}
+                                </span>
+                              ) : (
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+                                  {ta('Komplett')}
+                                </span>
+                              )}
+                            </div>
+                            <div class="flex items-center gap-2 tabular-nums shrink-0">
+                              <span class="text-wcsNavy-500 dark:text-slate-400">
+                                {lever.done.toLocaleString(bcp47)} / {lever.total.toLocaleString(bcp47)}
+                              </span>
+                              <span class={`font-extrabold text-sm ${semTextClass(lever.ratioPct)}`}>
+                                {lever.ratioPct} %
+                              </span>
+                            </div>
+                          </div>
 
-                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
-                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('Strukturierte Kursfelder')}</span>
-                        <span class="tabular-nums text-sky-600 dark:text-sky-400">
-                          {pct(enrichment.coursesWithStructuredFields, enrichment.coursesTotal)}%
-                        </span>
-                      </div>
-                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {enrichment.coursesWithStructuredFields.toLocaleString(bcp47)} /{' '}
-                        {enrichment.coursesTotal.toLocaleString(bcp47)}
-                      </div>
-                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
-                        <div
-                          class="h-full rounded-full bg-sky-500 transition-all"
-                          style={{
-                            width: `${pct(enrichment.coursesWithStructuredFields, enrichment.coursesTotal)}%`,
-                          }}
-                        />
-                      </div>
-                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-                        {ta('Wochentag · Level · Format')}
-                      </p>
-                    </div>
+                          <div class="h-2 w-full rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                            <div
+                              class={`h-full rounded-full transition-all ${semBarClass(lever.ratioPct)}`}
+                              style={{ width: `${lever.ratioPct}%` }}
+                            />
+                          </div>
 
-                    <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3.5 space-y-2">
-                      <div class="flex items-center justify-between text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
-                        <span>{ta('Exakte Geokoordinaten')}</span>
-                        <span class="tabular-nums text-teal-600 dark:text-teal-400">
-                          {pct(enrichment.exactCoordsCount, enrichment.totalActive)}%
-                        </span>
-                      </div>
-                      <div class="text-xl font-extrabold text-wcsNavy-900 dark:text-white tabular-nums">
-                        {enrichment.exactCoordsCount.toLocaleString(bcp47)} /{' '}
-                        {enrichment.totalActive.toLocaleString(bcp47)}
-                      </div>
-                      <div class="h-1.5 rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
-                        <div
-                          class="h-full rounded-full bg-teal-500 transition-all"
-                          style={{ width: `${pct(enrichment.exactCoordsCount, enrichment.totalActive)}%` }}
-                        />
-                      </div>
-                      <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                        {ta('City-Fallback: {fallback} · Ohne: {missing}', {
-                          fallback: enrichment.cityFallbackCoordsCount,
-                          missing: enrichment.missingCoordsCount,
-                        })}
-                      </p>
+                          {(lever.hotspots.length > 0 || lever.note) && (
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-wcsNavy-600 dark:text-slate-400">
+                              {lever.hotspots.length > 0 && (
+                                <>
+                                  <span class="font-semibold">{ta('Schwerpunkt:')}</span>
+                                  {lever.hotspots.map((h) => (
+                                    <button
+                                      key={h.code}
+                                      type="button"
+                                      onClick={() => setInventoryContinent(h.code)}
+                                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200/80 dark:border-slate-700 font-bold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer tabular-nums"
+                                    >
+                                      <span class="uppercase">{h.code}</span>
+                                      <span>·</span>
+                                      <span>{h.missing.toLocaleString(bcp47)}</span>
+                                    </button>
+                                  ))}
+                                </>
+                              )}
+                              {lever.note && (
+                                <span class={lever.hotspots.length > 0 ? 'ml-1 text-wcsNavy-500 dark:text-slate-400' : ''}>
+                                  {lever.note}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
 
-                  {/* C: Daten-Hygiene & Pflege-Indikatoren */}
-                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-1">
-                    {qualityCounters.map((q) => (
-                      <div
-                        key={q.label}
-                        class="rounded-xl bg-wcsNavy-100/70 dark:bg-wcsNavy-900/60 border border-wcsNavy-200/80 dark:border-slate-700/70 p-3"
-                      >
-                        <div class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-400">
-                          {q.label}
-                        </div>
-                        <div class="flex items-baseline gap-1.5 mt-0.5">
-                          <span
-                            class={`text-xl font-extrabold tabular-nums ${
-                              q.warn
-                                ? 'text-amber-700 dark:text-amber-300'
-                                : 'text-wcsNavy-900 dark:text-white'
-                            }`}
-                          >
-                            {q.value.toLocaleString(bcp47)}
-                          </span>
-                          {q.sub && (
-                            <span class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                              {q.sub}
-                            </span>
-                          )}
-                        </div>
+                  {/* Zone 3: Qualitäts-Reifegrad nach Kontinent */}
+                  <div
+                    id="stats-quality-continent-matrix"
+                    class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 overflow-hidden"
+                  >
+                    <div class="px-4 py-3 border-b border-wcsNavy-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-700 dark:text-slate-300">
+                          {ta('Qualität nach Kontinent')}
+                        </h4>
+                        <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                          {ta('Zeigt sofort, in welcher Weltregion die Datenreife hinterherhinkt')}
+                        </p>
                       </div>
-                    ))}
+                    </div>
+
+                    <div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse min-w-[640px]">
+                        <thead>
+                          <tr class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 border-b border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-100/70 dark:bg-wcsNavy-900/50">
+                            <th class="py-2 px-4">{ta('Kontinent')}</th>
+                            <th class="py-2 px-3 text-right">{ta('Bestand')}</th>
+                            <th class="py-2 px-3 text-right">{ta('Exakte Koords')}</th>
+                            <th class="py-2 px-3 text-right">{ta('Kursfelder')}</th>
+                            <th class="py-2 px-3 text-right">{ta('WSDC-Lineups')}</th>
+                            <th class="py-2 px-3 text-right">{ta('Pro-Lineups')}</th>
+                            <th class="py-2 px-3 text-right">{ta('Verifiziert')}</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-700/60 text-xs tabular-nums">
+                          {enrichment.byContinent.map((c) => {
+                            const isSelected = inventoryContinent === c.continentCode;
+                            return (
+                              <tr
+                                key={c.continentCode}
+                                data-quality-continent={c.continentCode}
+                                onClick={() =>
+                                  setInventoryContinent((prev) =>
+                                    prev === c.continentCode ? 'all' : c.continentCode,
+                                  )
+                                }
+                                class={`cursor-pointer transition-colors ${
+                                  isSelected
+                                    ? 'bg-wcsPink-500/10 dark:bg-wcsPink-500/15'
+                                    : 'hover:bg-wcsNavy-100/60 dark:hover:bg-wcsNavy-900/40'
+                                }`}
+                              >
+                                <td class="py-2.5 px-4 font-bold whitespace-nowrap text-wcsNavy-900 dark:text-white">
+                                  <span class="inline-flex items-center gap-2">
+                                    <span class="inline-flex items-center justify-center w-8 h-5 rounded-md bg-wcsNavy-50 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-[11px] font-extrabold uppercase">
+                                      {c.continentCode}
+                                    </span>
+                                    <span>{ta(getContinentLabel(c.continentCode, 'de'))}</span>
+                                  </span>
+                                </td>
+                                <td class="py-2.5 px-3 text-right font-extrabold text-wcsNavy-900 dark:text-white">
+                                  {c.total.toLocaleString(bcp47)}
+                                </td>
+                                {renderMaturityCell(c.exactCoordsCount, c.total)}
+                                {renderMaturityCell(c.coursesWithStructuredFields, c.coursesTotal)}
+                                {renderMaturityCell(c.wsdcWithTrainer, c.wsdcTotal)}
+                                {renderMaturityCell(c.proWithTrainer, c.proTotal)}
+                                {renderMaturityCell(c.verifiedCount, c.total)}
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="px-4 py-2 border-t border-wcsNavy-200/70 dark:border-slate-700/60 text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                      {ta('— = keine Einträge dieser Kategorie auf dem Kontinent · Klick auf eine Zeile filtert den Bestands-Explorer oben.')}
+                    </div>
                   </div>
                 </div>
               );

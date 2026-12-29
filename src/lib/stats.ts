@@ -824,6 +824,21 @@ export interface LanguageCoverageStats {
   scopeTotal: number;
 }
 
+export interface ContinentQualityStats {
+  continentCode: ContinentCode;
+  total: number;
+  exactCoordsCount: number;
+  cityFallbackCoordsCount: number;
+  missingCoordsCount: number;
+  coursesTotal: number;
+  coursesWithStructuredFields: number;
+  wsdcTotal: number;
+  wsdcWithTrainer: number;
+  proTotal: number;
+  proWithTrainer: number;
+  verifiedCount: number;
+}
+
 export interface EnrichmentSummary {
   totalActive: number;
   sourceLangCounts: Record<TargetLocaleCode, number>;
@@ -838,7 +853,11 @@ export interface EnrichmentSummary {
   exactCoordsCount: number;
   cityFallbackCoordsCount: number;
   missingCoordsCount: number;
+  missingDescriptionCount: number;
+  missingLinksCount: number;
+  hygieneClean: boolean;
   verifiedCount: number;
+  byContinent: ContinentQualityStats[];
 }
 
 function normalizeSourceLang(raw?: string): TargetLocaleCode {
@@ -891,10 +910,37 @@ export function computeEnrichmentSummary(
   let exactCoordsCount = 0;
   let cityFallbackCoordsCount = 0;
   let missingCoordsCount = 0;
+  let missingDescriptionCount = 0;
+  let missingLinksCount = 0;
   let verifiedCount = 0;
+
+  const continentQualityMap = new Map<ContinentCode, ContinentQualityStats>();
+  for (const code of ALL_CONTINENT_CODES) {
+    continentQualityMap.set(code, {
+      continentCode: code,
+      total: 0,
+      exactCoordsCount: 0,
+      cityFallbackCoordsCount: 0,
+      missingCoordsCount: 0,
+      coursesTotal: 0,
+      coursesWithStructuredFields: 0,
+      wsdcTotal: 0,
+      wsdcWithTrainer: 0,
+      proTotal: 0,
+      proWithTrainer: 0,
+      verifiedCount: 0,
+    });
+  }
 
   for (const ev of activeEvents) {
     sourceLangCounts[normalizeSourceLang(ev.sourceLang)] += 1;
+
+    const countryCode = normalizeStatsCountryCode(resolveEventCountryCode(ev));
+    const continentCode = resolveContinentCode(countryCode);
+    const contBucket = continentCode ? continentQualityMap.get(continentCode) ?? null : null;
+    if (contBucket) {
+      contBucket.total += 1;
+    }
 
     const hasTrainer = Boolean(ev.trainer && String(ev.trainer).trim().length > 0);
     if (hasTrainer) allWithTrainer += 1;
@@ -902,36 +948,67 @@ export function computeEnrichmentSummary(
     if (ev.wsdc) {
       wsdcTotal += 1;
       if (hasTrainer) wsdcWithTrainer += 1;
+      if (contBucket) {
+        contBucket.wsdcTotal += 1;
+        if (hasTrainer) contBucket.wsdcWithTrainer += 1;
+      }
     } else if (isProEvent(ev)) {
       proTotal += 1;
       if (hasTrainer) proWithTrainer += 1;
+      if (contBucket) {
+        contBucket.proTotal += 1;
+        if (hasTrainer) contBucket.proWithTrainer += 1;
+      }
     }
 
     if (ev.kategorie === 'kurs') {
       coursesTotal += 1;
-      if (
+      const hasStructured = Boolean(
         String(ev.courseWeekday || '').trim() ||
-        String(ev.courseLevel || '').trim() ||
-        String(ev.courseFormat || '').trim() ||
-        String(ev.courseStartTime || '').trim() ||
-        String(ev.courseEntry || '').trim()
-      ) {
+          String(ev.courseLevel || '').trim() ||
+          String(ev.courseFormat || '').trim() ||
+          String(ev.courseStartTime || '').trim() ||
+          String(ev.courseEntry || '').trim(),
+      );
+      if (hasStructured) {
         coursesWithStructuredFields += 1;
+      }
+      if (contBucket) {
+        contBucket.coursesTotal += 1;
+        if (hasStructured) contBucket.coursesWithStructuredFields += 1;
       }
     }
 
     if (ev.lat === null || ev.lng === null || !Number.isFinite(ev.lat) || !Number.isFinite(ev.lng)) {
       missingCoordsCount += 1;
+      if (contBucket) contBucket.missingCoordsCount += 1;
     } else if (ev.coordSource === 'city-fallback') {
       cityFallbackCoordsCount += 1;
+      if (contBucket) contBucket.cityFallbackCoordsCount += 1;
     } else {
       exactCoordsCount += 1;
+      if (contBucket) contBucket.exactCoordsCount += 1;
+    }
+
+    if (!String(ev.beschreibung || '').trim()) {
+      missingDescriptionCount += 1;
+    }
+    const links = getEventLinks(ev);
+    if (!links.website && !links.anmeldung && !links.quelle) {
+      missingLinksCount += 1;
     }
 
     if (String(ev.lastVerifiedAt || '').trim().length > 0) {
       verifiedCount += 1;
+      if (contBucket) contBucket.verifiedCount += 1;
     }
   }
+
+  const byContinent = Array.from(continentQualityMap.values()).sort(
+    (a, b) =>
+      b.total - a.total ||
+      ALL_CONTINENT_CODES.indexOf(a.continentCode) - ALL_CONTINENT_CODES.indexOf(b.continentCode),
+  );
 
   const languages: LanguageCoverageStats[] = TARGET_TRANSLATION_LOCALES.map((lang) => {
     const trMap = translationsByLang[lang] || {};
@@ -978,6 +1055,11 @@ export function computeEnrichmentSummary(
     exactCoordsCount,
     cityFallbackCoordsCount,
     missingCoordsCount,
+    missingDescriptionCount,
+    missingLinksCount,
+    hygieneClean:
+      missingCoordsCount === 0 && missingDescriptionCount === 0 && missingLinksCount === 0,
     verifiedCount,
+    byContinent,
   };
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T08:51:59.330Z",
+  "updatedAt": "2026-12-29T09:23:53.776Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2381,35 +2381,35 @@
     {
       "date": "2026-12-29",
       "totals": {
-        "total": 1930,
-        "socials": 628,
+        "total": 2012,
+        "socials": 659,
         "openWorkshopParties": 20,
-        "socialsTotal": 648,
-        "kurse": 1003,
-        "workshops": 82,
+        "socialsTotal": 679,
+        "kurse": 1035,
+        "workshops": 101,
         "festivals": 34,
         "sonstiges": 14,
-        "proEvents": 68,
+        "proEvents": 78,
         "wsdcEvents": 169,
-        "recurring": 1202
+        "recurring": 1268
       },
       "scopes": {
         "regionalHannover": 158,
         "overregionalDe": 267,
         "dach": 605,
         "europe": 1509,
-        "globalNonEurope": 421
+        "globalNonEurope": 503
       },
       "coverage": {
         "countries": 38,
-        "cities": 482,
+        "cities": 517,
         "euWithSocials": 24,
         "euNoSocials": 3,
         "euLowSocials": 6,
         "euMissing": 2
       },
       "quality": {
-        "missingCoords": 115,
+        "missingCoords": 183,
         "cityFallbackCoords": 156,
         "missingDescription": 0,
         "missingLinks": 0,
@@ -2561,8 +2561,8 @@
           1
         ],
         "US": [
-          256,
-          92
+          338,
+          123
         ],
         "ZA": [
           1,

@@ -293,6 +293,12 @@
     "query": "Universitätsstraße 25, 33615 Bielefeld",
     "updatedAt": "2026-12-15"
   },
+  "billings|craft local, 2501 montana ave, billings, mt 59101, usa": {
+    "lat": 17.750239,
+    "lng": -64.670678,
+    "query": "MT 59101, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "binningen|tanzbar binningen, hauptstrasse 129, 4102 binningen": {
     "lat": 47.537649,
     "lng": 7.571763,
@@ -725,6 +731,12 @@
     "query": "IL 60646, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "chico|chico women's club, 592 e 3rd st, chico, ca 95928, usa": {
+    "lat": 34.194371,
+    "lng": -118.465913,
+    "query": "CA 95928, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "christchurch|the village presbyterian church & community centre, 460a papanui road, papanui, christchurch": {
     "lat": -43.498261,
     "lng": 172.60947,
@@ -741,6 +753,12 @@
     "lat": 46.769379,
     "lng": 23.589954,
     "query": "Cluj-Napoca (RO)",
+    "updatedAt": "2026-12-29"
+  },
+  "colmar|2737 trewigtown rd, colmar, pa 18915, usa": {
+    "lat": 18.341458,
+    "lng": -64.933517,
+    "query": "PA 18915, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "colomiers|centre associatif lucien blazy, 7 place des fêtes, 31770 colomiers": {
@@ -797,6 +815,12 @@
     "query": "64289 Darmstadt (DE)",
     "updatedAt": "2026-12-26"
   },
+  "dayton|dayton ballroom dance club, 2150 arbor blvd, dayton, oh 45439, usa": {
+    "lat": 39.559264,
+    "lng": -82.96799,
+    "query": "OH 45439, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "debrecen|turn termek – turn 2, déli sor 29, 4031 debrecen": {
     "lat": null,
     "lng": null,
@@ -820,6 +844,12 @@
     "lng": -104.90431,
     "query": "DoubleTree by Hilton Hotel Denver, Denver, CO, Denver (US)",
     "updatedAt": "2026-12-17"
+  },
+  "denver|the denver turnverein, 1570 clarkson st, denver, co 80218, usa": {
+    "lat": 35.45022,
+    "lng": 127.94242,
+    "query": "CO 80218, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "denver|the stampede, 2430 s havana st, aurora, co 80014, usa": {
     "lat": 18.342387,
@@ -1329,6 +1359,12 @@
     "lat": -42.87313,
     "lng": 147.304425,
     "query": "14 Byard Street, Mount Stuart, Hobart, TAS (AU)",
+    "updatedAt": "2026-12-29"
+  },
+  "honolulu|ala wai palladium ballroom, 404 kapahulu ave, 2nd floor, honolulu, hi 96815, usa": {
+    "lat": 30.690117,
+    "lng": -88.035634,
+    "query": "HI 96815, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "huntsville|huntsville marriott at the space & rocket center, 5 tranquility base, huntsville, al (usa)": {
@@ -1961,6 +1997,12 @@
     "query": "VIC 3013, Australia (AU)",
     "updatedAt": "2026-12-29"
   },
+  "melville|the dancxchange, 290 broad hollow rd, ste ll150e, melville, ny 11747, usa": {
+    "lat": 41.346532,
+    "lng": -74.644315,
+    "query": "NY 11747, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "miltonkeynes|chrysalis theatre, japonica lane, milton keynes, mk15 9jy": {
     "lat": 52.057683,
     "lng": -0.730056,
@@ -2399,6 +2441,12 @@
     "query": "Route de Lambesc, 13330 Pélissanne (FR)",
     "updatedAt": "2026-12-25"
   },
+  "pensacola|pensacola swing dance society, pensacola, fl 32501, usa": {
+    "lat": 30.470779,
+    "lng": -84.360156,
+    "query": "FL 32501, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "perth|dance amanda, 18/443 albany highway, victoria park, perth, wa": {
     "lat": -31.955897,
     "lng": 115.860578,
@@ -2458,6 +2506,12 @@
     "lng": null,
     "query": "Embassy Suites by Hilton Portland Airport, Portland, OR, Portland (US)",
     "updatedAt": "2026-12-17"
+  },
+  "portlandme|the gold room, 512 warren ave, portland, me 04103, usa": {
+    "lat": 18.33937,
+    "lng": -64.890393,
+    "query": "ME 04103, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "posen|chicago dance studio, ul. unii lubelskiej 3 (bud. 3), 61-249 poznań": {
     "lat": 52.400663,
@@ -2555,6 +2609,12 @@
     "query": "Bergstraße 8, 21465 Reinbek",
     "updatedAt": "2026-12-15"
   },
+  "reno|the ballroom of reno, 2540 sutro st #4, reno, nv 89512, usa": {
+    "lat": 39.553942,
+    "lng": -119.489758,
+    "query": "NV 89512, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "reston|hyatt regency reston, reston, va (usa)": {
     "lat": 38.958277,
     "lng": -77.355924,
@@ -2613,6 +2673,12 @@
     "lat": 34.194371,
     "lng": -118.465913,
     "query": "CA 95827, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "saltlakecity|df dance studio, 2978 s state st, salt lake city, ut 84115, usa": {
+    "lat": 39.637476,
+    "lng": -110.939908,
+    "query": "UT 84115, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "saltlakecity|df dance studio, 2978 s state st, south salt lake, ut 84115, usa": {
@@ -2692,6 +2758,12 @@
     "lng": null,
     "query": "Hilton Seatac Hotel & Conference Center, Seatac, WA, Seatac (US)",
     "updatedAt": "2026-12-17"
+  },
+  "seattle|alki masonic center, 4736 40th ave sw, seattle, wa 98116, usa": {
+    "lat": -3.371401,
+    "lng": 36.85822,
+    "query": "WA 98116, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "seattle|seattle swing dance club (see calendar for hall), seattle, wa, usa": {
     "lat": 38.900745,
@@ -3004,6 +3076,12 @@
     "lng": 9.058233,
     "query": "Europaplatz 5, 72072 Tübingen (DE)",
     "updatedAt": "2026-12-23"
+  },
+  "tulsa|918 dance hub and events, 2735 s memorial dr, tulsa, ok 74129, usa": {
+    "lat": 36.706095,
+    "lng": -95.635474,
+    "query": "OK 74129, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "tulsa|doubletree warren place tulsa, tulsa, ok (usa)": {
     "lat": null,

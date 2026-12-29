@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "fr",
-  "generatedAt": "2026-12-29T08:51:57.653Z",
-  "count": 309,
+  "generatedAt": "2026-12-29T09:23:52.075Z",
+  "count": 317,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Week-end de West Coast Swing non-WSDC de trois jours dans les Alpes tyroliennes, organisé par DER TANZBOGEN (Vienne) avec les Alpine Westies. Cinq All-Stars WSDC – Chris Piffel & Stella Noldin, Joscha Brick ainsi qu'Attila Kobori & Rahel Greiner – encadrent six niveaux de cours avec un choix d'orientation entre Camp Entraînement (préparation à la compétition) et Camp Social (musicalité, créativité & styling), accompagnés de trois soirées et de deux shows.\n\nL'événement a lieu dans la grande salle (Großer Saal) du Kulturhaus VIER UND EINZIG (Hallerstraße 41), accessible directement depuis la gare centrale d'Innsbruck par les lignes de bus 502/504 jusqu'à l'arrêt « Ferdinand-Weyrer-Straße / VIER UND EINZIG ». Pour l'hébergement, l'organisateur recommande le Hotel Dollinger, le Austria Trend Hotel Congress, le Basic Hotel Innsbruck ou l'ibis Innsbruck am Hauptbahnhof.",
@@ -1321,14 +1321,39 @@
       "highlight": "11e édition anniversaire sous forme de croisière WCS de 5 jours au départ de Miami, avec 3 couples de Champions et des salles de groupe exclusives (limité à 150 participants).",
       "preis": "À partir de 948 USD par pers. (cabine double, taxes portuaires incluses)"
     },
+    "us-ws-columbus-jammin-in-july-20270715": {
+      "beschreibung": "Week-end West Coast Swing 100 % social de quatre jours à Columbus, Ohio (15–18 juillet 2027, limité à 400 pass). Comprend des workshops animés par des pros, un meet & greet le jeudi, des buffets dînatoires le vendredi et le samedi, des démonstrations et plus de 35 heures de social dancing réparties sur deux pistes."
+    },
+    "us-ws-greenville-guestpro-20270105": {
+      "beschreibung": "Stage spécial de West Coast Swing avec pro invité et soirée dansante en compagnie de l'instructeur invité Ryan Pflumm, organisés par Greenville Westies au Spare Time Greenville (suivi de Robin Smith le 12 janvier). Comprend un échauffement « Advanced Basics » à 18h15, le cours avec le pro invité à 19h00 et une soirée social dancing."
+    },
     "us-ws-omaha-jesse-ariel-20270220": {
       "beschreibung": "Journée spéciale de stages avec des pros invités et soirée West Coast Swing à Omaha, dans le Nebraska, le samedi 20 février 2027, avec les pros All-Star / Champion Jesse Lopez & Ariel Peck, organisée par Omaha West Coast Swing Dance."
     },
     "us-ws-pensacola-ess-camp-florida-20270218": {
       "beschreibung": "Camp intensif et week-end social de West Coast Swing sur quatre jours sur la Gulf Coast à Pensacola, en Floride (18–21 février 2027), comprenant des cours avec des pros, des sessions d'entraînement par niveau et des soirées dansantes chaque soir."
     },
+    "us-ws-philadelphia-swingadelphia-erica-20270227": {
+      "beschreibung": "Soirée West Coast Swing avec pro invitée au Concierge Ballroom à Philadelphie (27 février 2027), mettant en vedette la WSDC Champion Erica Smith. Deux workshops consécutifs de 19h00 à 21h00, suivis d'une soirée de social dancing jusqu'à minuit et de la deuxième manche du Jack & Jill Jawn en division Open."
+    },
+    "us-ws-philadelphia-swingadelphia-waskos-20270130": {
+      "beschreibung": "Soirée mensuelle Swingadelphia de West Coast Swing avec cours et soirée au Concierge Ballroom à Center City, Philadelphie (30 janvier 2027), avec les WSDC All-Stars Renee Wasko & Chris Wasko aux côtés d'Aaron Jones. Une célébration des racines du WCS avec des cours par niveau et du social dancing tard dans la nuit."
+    },
+    "us-ws-philadelphia-swingadelphia-wilder-20270327": {
+      "beschreibung": "Soirée mensuelle d'ateliers Swingadelphia avec pro invité au Concierge Ballroom à Philadelphie (27 mars 2027), en présence du WSDC All-Star Steve Wilder. Deux workshops consécutifs de WCS (19h00–21h00) suivis d'une soirée de social dancing jusqu'à minuit. 50 $ pour les deux cours + soirée (40 $ sur présentation d'une carte étudiante) ou 40 $ pour un cours + soirée.",
+      "preis": "50 $ (2 cours + soirée) / 40 $ tarif étudiant"
+    },
+    "us-ws-pittsburgh-three-rivers-swing-20270401": {
+      "beschreibung": "Week-end régional de workshops de West Coast Swing sur quatre jours à Pittsburgh, Pennsylvanie (1er–4 avril 2027), proposant des ateliers de WCS par niveau, de débutant à avancé, ainsi que des soirées de social dancing rassemblant des danseurs de tout le Mid-Atlantic et du Midwest."
+    },
     "us-ws-sarasota-john-lindo-20270108": {
       "beschreibung": "Week-end de stages de West Coast Swing sur trois jours (8–10 janvier 2027) à Sarasota, en Floride, avec le Champion de WCS de renommée internationale John Lindo au Sara Dance Center. Comprend des ateliers du niveau débutant à avancé ainsi qu'une soirée dansante le samedi soir."
+    },
+    "us-ws-seattle-choreo-camp-20270128": {
+      "beschreibung": "Camp intensif de quatre jours de chorégraphie et d'entraînement de West Coast Swing à Seattle, Washington (28 janvier – 1er février 2027). Réunit des pros du WCS invités et des danseurs pour des sessions intensives axées sur la chorégraphie, des ateliers techniques et des soirées de social dancing."
+    },
+    "us-ws-silverspring-westie-weekend-20270507": {
+      "beschreibung": "Week-end régional de West Coast Swing sur trois jours à Silver Spring, Maryland (7–9 mai 2027), comprenant des workshops par niveau avec des pros invités, des soirées dansantes, des démonstrations et des compétitions de Jack & Jill pour la communauté WCS de la région DMV et du Mid-Atlantic."
     },
     "us-ws-woodlands-souk-keerigan-mia-20270508": {
       "beschreibung": "Stages de West Coast Swing et soirée dansante le samedi au nord de Houston (The Woodlands) le 8 mai 2027, avec les Champions Keerigan Rudd & Mia Primavera au Souk Dance Studio."

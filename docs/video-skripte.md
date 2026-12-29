@@ -695,3 +695,13 @@ Lebendes Dokument für **alle Video-Skripte, Besprechungen, Motivationen, Sprech
 * **Karten + Thumbnail + YouTube- & Web-MP4 neu bauen:** `python3 scripts/video/sugarpush-youtube-trailer/render_cards.py en && python3 scripts/video/sugarpush-youtube-trailer/build_final_broadcast.py en`
 * Alle Details & DOM-Selektoren siehe [`scripts/video/sugarpush-youtube-trailer/README.md`](../scripts/video/sugarpush-youtube-trailer/README.md).
 
+### Sammel-Notizen für `v9` *(noch nicht generieren — erst sammeln)*
+
+1. **Verrutschte Teal-Highlight-Pill bei `~0:48 Min.` (`04_timeline_tutorial`, notiert am 29.12.2026):**
+   * **Beobachtung (Rolf):** Bei etwa `0:48` in `v8 EN` (`04_timeline_tutorial` läuft `0:36.75` → `0:53.07`, also `~11,2 s` im Clip) verrutscht die grüne/teal Highlight-Pill sichtbar vom eigentlichen Fokus-Element.
+   * **Wahrscheinliche Ursache ([`record_screencasts.py`](../scripts/video/sugarpush-youtube-trailer/record_screencasts.py#L155-L166) & [`record_timeline()`](../scripts/video/sugarpush-youtube-trailer/record_screencasts.py#L437-L451)):**
+     * `halo_box()` zeichnet ein `position: fixed`-Overlay mit den **vor** dem Klick gemessenen Koordinaten `db`.
+     * Beim Klick auf `Details` (`det_btn.click()`) bzw. beim anschließenden `smooth_scroll()` verschieben sich Button/Layout — die feste Highlight-Box bleibt stehen und wirkt dadurch verrutscht *(analog bei Beat 3 kurz davor, `cb`-Halo → `smooth_scroll(cur_y + 290)`)*.
+   * **Geplanter Fix für `v9`:** Halo entweder **vor** dem Layout-Shift/Scroll ausblenden oder die Bounding-Box **nach** dem Klick frisch messen (und beim Scroll-Start aktive `.sp-demo-halo`-Elemente sofort sanft entfernen), danach `record_screencasts.py {en,de} --only=timeline` neu aufnehmen & Frame-für-Frame prüfen (`0 €` TTS).
+
+

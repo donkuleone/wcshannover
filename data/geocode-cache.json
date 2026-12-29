@@ -17,6 +17,12 @@
     "query": "Tanzforum Aachen, Liebigstraße 9, 52070 Aachen (DE)",
     "updatedAt": "2026-12-27"
   },
+  "aarhus|skovvangskolen, aarhus n": {
+    "lat": 56.223769,
+    "lng": 10.123814,
+    "query": "Aarhus N (DK)",
+    "updatedAt": "2026-12-29"
+  },
   "aarhus|skovvangskolen, skovvangsvej 150, 8200 aarhus n": {
     "lat": 56.175534,
     "lng": 10.208733,
@@ -455,6 +461,12 @@
     "query": "1000 Bruxelles, Brüssel (BE)",
     "updatedAt": "2026-12-15"
   },
+  "bucharest|club rio, strada bărăției 31, bucharest": {
+    "lat": 44.43066,
+    "lng": 26.104428,
+    "query": "Strada Bărăției 31, Bucharest (RO)",
+    "updatedAt": "2026-12-29"
+  },
   "budapest|európa hajó – rendezvényhajó (anleger jégverem utca), 1011 budapest": {
     "lat": 47.50295,
     "lng": 19.039536,
@@ -581,11 +593,23 @@
     "query": "16 rue des Quilles, 77700 Chessy (FR)",
     "updatedAt": "2026-12-25"
   },
+  "clujnapoca|caliente dance studio, cluj-napoca": {
+    "lat": 46.769379,
+    "lng": 23.589954,
+    "query": "Cluj-Napoca (RO)",
+    "updatedAt": "2026-12-29"
+  },
   "colomiers|centre associatif lucien blazy, 7 place des fêtes, 31770 colomiers": {
     "lat": 43.609476,
     "lng": 1.332277,
     "query": "7 place des Fêtes, 31770 Colomiers (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "copenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
+    "lat": 55.692564,
+    "lng": 12.577568,
+    "query": "Øster Farimagsgade 40, 2100 København Ø (DK)",
+    "updatedAt": "2026-12-29"
   },
   "coralsprings|marriott coral springs/fort lauderdale convention center hotel, coral springs, fl (usa)": {
     "lat": null,
@@ -682,6 +706,12 @@
     "lng": 13.700502,
     "query": "Am Eiswurmlager 1, 01189 Dresden",
     "updatedAt": "2026-12-18"
+  },
+  "dublin|dance theatre of ireland, dún laoghaire, co. dublin": {
+    "lat": 53.292279,
+    "lng": -6.136008,
+    "query": "Dún Laoghaire, Co. Dublin (IE)",
+    "updatedAt": "2026-12-29"
   },
   "duesseldorf|boston-club e.v. düsseldorf, vennhauser allee 135, 40627 düsseldorf": {
     "lat": 51.205301,
@@ -1349,6 +1379,12 @@
     "query": "Galvanistraße 4, 4040 Linz, Linz (AT)",
     "updatedAt": "2026-12-18"
   },
+  "lisbon|rua serpa pinto 19, chiado, lisbon": {
+    "lat": 38.709886,
+    "lng": -9.141518,
+    "query": "Rua Serpa Pinto 19, Chiado, Lisbon (PT)",
+    "updatedAt": "2026-12-29"
+  },
   "lissabon|jazzy dance studios santos, av. brasília 254, 1200-109 lissabon": {
     "lat": 38.705976,
     "lng": -9.152525,
@@ -1367,6 +1403,18 @@
     "query": "Av. 24 de Julho 49, Lissabon, Lissabon (PT)",
     "updatedAt": "2026-12-18"
   },
+  "ljubljana|cesta na poljane 6, ljubljana": {
+    "lat": 46.091523,
+    "lng": 14.47698,
+    "query": "Cesta na Poljane 6, Ljubljana (SI)",
+    "updatedAt": "2026-12-29"
+  },
+  "ljubljana|dancing buddha, stožice 30, 1000 ljubljana": {
+    "lat": 46.089021,
+    "lng": 14.521203,
+    "query": "Stožice 30, 1000 Ljubljana (SI)",
+    "updatedAt": "2026-12-29"
+  },
   "ljubljana|dancing buddha, stožice 30, ljubljana": {
     "lat": 46.089021,
     "lng": 14.521203,
@@ -1384,6 +1432,12 @@
     "lng": 14.508052,
     "query": "Vilharjeva cesta 3, 1000 Ljubljana",
     "updatedAt": "2026-12-18"
+  },
+  "ljubljana|studio dansa, vilharjeva cesta 3, ljubljana": {
+    "lat": 46.059867,
+    "lng": 14.508052,
+    "query": "Vilharjeva cesta 3, Ljubljana (SI)",
+    "updatedAt": "2026-12-29"
   },
   "ljubljana|vybes studio, ob železnici 22, ljubljana": {
     "lat": 46.05953,
@@ -1558,6 +1612,12 @@
     "lng": -71.250776,
     "query": "Envision, Mansfield, Massachusetts, Mansfield (US)",
     "updatedAt": "2026-12-17"
+  },
+  "maribor|plesna dimenzija, popovičeva ulica 10, maribor": {
+    "lat": 46.54722,
+    "lng": 15.634672,
+    "query": "Popovičeva ulica 10, Maribor (SI)",
+    "updatedAt": "2026-12-29"
   },
   "martfu|martfű termál spa, ifjúsági út 2, 5435 martfű (ungarn)": {
     "lat": 47.018615,
@@ -2003,6 +2063,12 @@
     "query": "Lækjargata 2, 101 Reykjavík (IS)",
     "updatedAt": "2026-12-23"
   },
+  "reykjavik|university of iceland / háskóladansinn, reykjavík": {
+    "lat": 64.145981,
+    "lng": -21.942237,
+    "query": "Reykjavík (IS)",
+    "updatedAt": "2026-12-29"
+  },
   "romulus|sheraton detroit metro airport hotel, romulus, michigan (usa)": {
     "lat": 42.246445,
     "lng": -83.349012,
@@ -2116,6 +2182,24 @@
     "lng": 23.316257,
     "query": "Aleksandar Stamboliyski Blvd 51, 1000 Sofia",
     "updatedAt": "2026-12-18"
+  },
+  "sofia|active business center, tsarigradsko shose 101, fl. 6, sofia": {
+    "lat": 42.697703,
+    "lng": 23.321736,
+    "query": "fl. 6, Sofia (BG)",
+    "updatedAt": "2026-12-29"
+  },
+  "sofia|latin force, ul. osogovo 2 (near mall of sofia), sofia": {
+    "lat": 42.697703,
+    "lng": 23.321736,
+    "query": "Sofia (BG)",
+    "updatedAt": "2026-12-29"
+  },
+  "sofia|sofia international music and dance academy, sofia": {
+    "lat": 42.697703,
+    "lng": 23.321736,
+    "query": "Sofia (BG)",
+    "updatedAt": "2026-12-29"
   },
   "sopaulo|casa de portugal, são paulo (brasilien)": {
     "lat": -23.55807,

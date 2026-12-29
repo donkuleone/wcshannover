@@ -56,6 +56,7 @@ Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`S
 | **Archiv / Alternative** | **#17 *One Floor at a Time*** (EN `1:47` / DE `1:44`) | Drive-Archiv | Im Drive (`1iNKD0hotvQsk7z-uQXau-9y4V7hbkQy3`) | Durch den Live-Screencast-Debüt-Trailer `#18` als Kanal-Trailer abgelöst |
 
 * **★ Offizieller Mantra-Clip & Inspirations-Herzstück (`#14 Swiss Army Knife`, festgelegt 28.12.2026):** Video **#14** bringt das Motto und die Haltung von **`sugarpush.dance`** wie auch **`wcs-hannover.de`** auf den Punkt und dient als zentraler Kreativ-Kompass für alle künftigen Videos (insb. das emotionale **Signature-Outro + Tonspur** *„Whether down the street, every week, or traveling across the globe — Every floor matters. Welcome to Sugar Push.“* sowie das ruhige **Craft-Statement** *„High standards for speed and craft, with zero ads and zero noise.“*).
+* **`v8` vorgemerkt *(29.12.2026 — noch nicht generiert, wartet auf Go)*:** Aktuelle Live-Zahlen (`2.000+` Events & Kurse / `40+` bzw. `44` Länder) in `03_world_map` neu einsprechen (plus Pillar #2 in `06_holistic_payoff` auf `render_cards.py`) sowie `02_home_walkthrough` (`index.html`) und `03_world_map` frisch live aufnehmen; fertiger Skript-Entwurf (EN/DE/PL/FR) & Produktions-Checkliste liegen bereit in [`docs/video-skripte.md`](./video-skripte.md).
 
 ---
 

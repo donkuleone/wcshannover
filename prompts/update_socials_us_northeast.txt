@@ -17,14 +17,16 @@ Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **NY & NJ (`US-NE-NY-NJ`):**
   * NYC: `https://www.nycwcs.com/` (Gesamtkalender), `https://www.danznik.com/e/house-of-west/` (*House of West* Mi), `https://www.danznik.com/e/soul-sunday/` (*Soul Sunday* monatlich), `https://www.nycswings.net/`.
+  * New Jersey & Upstate NY: `https://jerseywesties.com/` (Le Pari Fanwood, USA Ballroom Shrewsbury), `https://saltcitywestie.com/upcoming-events` (Syracuse Mi), `https://fingerlakeswcs.com/events.html` (Rochester/Ithaca).
 * **New England (`US-NE-NEWENGLAND`):**
   * Greater Boston: `https://wcs.boston/` (*Dance Boston* Di Lexington, *Westie617* Mi Somerville Dilboy VFW, *Waterside Westies* Do Wakefield, *Worcester Westies* Mi), `https://www.greaterbostonwcs.com/greater-boston-west-coast-swing`.
+  * CT & VT: `https://westcoastjamn.com/` (East Hartford Di), Burlington VT (North Star Community Hall monatlich Sa).
 * **DMV – DC / MD / Northern VA (`US-NE-DMV`):**
   * Washington DC / Silver Spring: `https://dancejamproductions.com/fridays/` (Fr @ Hollywood Ballroom — weltgrößte wöchentliche WCS-Party), `https://hollywoodballroomdc.com/calendar/`.
   * Northern Virginia: `https://rjdcwestcoastswing.com/beltway-monthly-dance/` (Arlington VA monatlich So).
   * Baltimore: `https://smooth-dancer.com/baltimore-westies/`, `https://www.mddancesport.com/` (The Promenade Late Night WCS).
 * **PA & DE (`US-NE-PA-DE`):**
-  * Philadelphia: `https://swingadelphia.com/` (monatlich Sa Center City), `https://www.phillywestiedance.com/` (Community-Kalender inkl. *University City Swing* Mi).
+  * Philadelphia & Lehigh Valley: `https://swingadelphia.com/` (monatlich Sa Center City), `https://www.phillywestiedance.com/` (*University City Swing* Mi), `https://www.allentownswingdance.org/lesson-schedule` (Allentown Di).
   * Pittsburgh: `https://pittsburghwestcoastswing.com/` (Di wöchentlich + Sa monatlich @ 82 Center Ave).
 
 ## Pflichtfelder bei jeder Social-Zeile

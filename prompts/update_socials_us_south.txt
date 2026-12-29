@@ -26,15 +26,15 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
   * Orlando: `https://westorlandowesties.com/calendar/` (WOW Di), `https://www.westcoastswingonline.com/west-coast-swing-orlando/` (OTown Swing Do).
   * Tampa Bay & Florida gesamt: `https://dancinglist.com/florida/`, `https://floridaswingdance.com/about`.
   * South Florida: `https://allevents.in/pompano-beach/soflo-westie-weekly-dance-2027/200031359653759` (SoFlo Westie Do @ Star Ballroom).
-  * Jacksonville: `https://getbailar.com/` (Mo WCS Social).
+  * North Florida: `https://getbailar.com/` (Jacksonville Mo WCS), Tallahassee (*Swing Fusion* Mo @ Lake Ella Dr).
 * **Georgia & Carolinas (`US-S-GA-CAROLINAS`):**
   * Atlanta: `https://www.atlantaswingdancers.com/more.html` (ASDC Sa), `https://www.zoukatlanta.com/swing-dancing-in-atlanta/` (Wicked Westie Mi).
   * Charlotte: `https://www.meetup.com/charlotte-west-coast-swing/` (Charlotte Westies Di).
-  * Raleigh / Durham: `https://www.carolinadanceclub.com/` (Mi Durham WCS & So Raleigh).
+  * Raleigh / Durham / Asheville: `https://www.carolinadanceclub.com/` (Mi Durham WCS & So Raleigh), `https://ashevillewcs.com/`.
 * **TN / VA / Gulf (`US-S-TN-VA-GULF`):**
-  * Nashville: `https://nashvilleswingdanceclub.com/` (Mo Brentwood), `https://dancemiddletn.com/dance/listing/ballroom-nashville-wcs-monday/` (Mo Ballroom of Nashville).
-  * Richmond (`VA`): `https://allevents.in/lakeside/` (RVA Friday WCS @ The Dance Space).
-  * New Orleans: `https://fleurdedance.com/dancing/`.
+  * Tennessee: `https://nashvilleswingdanceclub.com/` (Mo Brentwood), `https://dancemiddletn.com/dance/listing/ballroom-nashville-wcs-monday/`, Knoxville WCS (Oak Ridge Hwy).
+  * Virginia: `https://allevents.in/lakeside/` (RVA Friday WCS @ The Dance Space).
+  * Gulf & Plains: `https://fleurdedance.com/classes-events/` (New Orleans Mi), `https://www.swingdanceokc.com/` (Oklahoma City).
 
 ## Pflichtfelder bei jeder Social-Zeile
 * `kategorie = "party"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.

@@ -4,11 +4,11 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachre
 
 ## Cluster-Rotation (1 Sub-Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
 Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
-* **`0` → Cluster `US-W-NORCAL`:** San Francisco Bay Area (`SF`, `Palo Alto`, `San Jose`, `Oakland`/`Richmond`), Sacramento (`CA`).
-* **`1` → Cluster `US-W-SOCAL`:** Los Angeles (`Culver City`, `Pasadena`, `Santa Monica`), Orange County (`Irvine`), San Diego / Oceanside (`CA`).
-* **`2` → Cluster `US-W-PNW`:** Seattle / Tacoma (`WA`), Portland (`OR`).
-* **`3` → Cluster `US-W-MTN`:** Denver / Aurora / Littleton (`CO`), Salt Lake City (`UT`), Boise (`ID`).
-* **`4` → Cluster `US-W-SW-HI`:** Phoenix / Tempe (`AZ`), Las Vegas (`NV`), Albuquerque (`NM`), Honolulu (`HI`).
+* **`0` → Cluster `US-W-NORCAL`:** San Francisco Bay Area (`SF`, `Palo Alto`, `San Jose`, `Oakland`/`Richmond`), Santa Cruz, Sacramento (`CA`).
+* **`1` → Cluster `US-W-SOCAL`:** Los Angeles (`Culver City`, `Pasadena`, `Santa Monica`, `Sherman Oaks`, `Burbank`), Ventura, Orange County (`Irvine`), San Diego / Oceanside (`CA`).
+* **`2` → Cluster `US-W-PNW`:** Seattle / Tacoma, Spokane (`WA`), Portland / Tigard (`OR`), Post Falls / Coeur d'Alene (`ID`), Anchorage (`AK`).
+* **`3` → Cluster `US-W-MTN`:** Denver / Aurora / Littleton, Boulder, Fort Collins, Colorado Springs (`CO`), Salt Lake City (`UT`), Boise (`ID`).
+* **`4` → Cluster `US-W-SW-HI`:** Phoenix / Tempe, Tucson (`AZ`), Las Vegas (`NV`), Albuquerque (`NM`), Honolulu (`HI`).
 
 ## Abgrenzung (wichtig!)
 * **Nur strukturierte WCS-Kurse (`kategorie = kurs`, wöchentliche Serien/Levels) sowie lokale Non-Pro-Workshops & Beginner-Bootcamps (`kategorie = workshop`, ≥ 2–3 h) im US-Westen (`countryCode = "US"`).**
@@ -17,19 +17,21 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **NorCal (`US-W-NORCAL`):**
-  * SF Bay: `https://missioncityswing.com/`, `https://michelledance.com/group-classes/` (Di SF & Do Palo Alto 4-Wochen-Serien), Golden City Dance Collective (Do SF), `https://allegroballroom.com/dances/west-coast-swing/` (Mi Richmond), `https://www.groovytuesdayswcs.com/` (Di San Jose).
+  * SF Bay: `https://missioncityswing.com/`, `https://michelledance.com/group-classes/` (Di SF & Do Palo Alto 4-Wochen-Serien), Golden City Dance Collective (Do SF), `https://allegroballroom.com/dances/west-coast-swing/` (Mi Richmond), `https://www.groovytuesdayswcs.com/` (Di San Jose), `https://sundancesaloon.org/` (Last Sun WCS Workshop SF).
+  * Santa Cruz: `https://www.santacruzswing.com/` (5-Week 3-Level Series & 2nd Sat Wharf Workshop).
   * Sacramento: `https://spotlightballroom.com/west-coast-swing` (Do West Sacramento), `https://www.916swing.com/`.
 * **SoCal (`US-W-SOCAL`):**
-  * LA / OC: `https://byyoursidedancestudio.com/west-coast-swing-dance-class-series-la/` (Culver City), `https://www.letsdancesp.com/group-classes` (Mo Pasadena), `https://atomicballroom.com/west-coast-swing-program/` (Mo & Do Irvine).
+  * LA / OC: `https://byyoursidedancestudio.com/west-coast-swing-dance-class-series-la/` (Culver City), `https://www.letsdancesp.com/group-classes` (Mo Pasadena), `https://www.theflowdance.com/` (Sherman Oaks w/ Guigo Sortica), `https://atomicballroom.com/west-coast-swing-program/` (Mo & Do Irvine).
   * San Diego: `https://westcoastswingsandiego.com/` (Mo McCann Oceanside, Di/Do Dance HQ), `https://sdwestie.com/` (Mi Free Intro/Core/Elevate).
-* **Pacific NW (`US-W-PNW`):**
-  * Seattle: `https://nwdance.net/` (Workshops), `https://www.bailadistrict.com/events-v2`, `https://seattleswingdanceclub.com/`, `https://centuryballroom.com/events/west-coast-swing/`.
-  * Portland (`OR`): `https://www.vmacpdx.com/west-coast-swing.html`, `https://www.portlanddancing.com/`.
+* **Pacific NW & AK (`US-W-PNW`):**
+  * Seattle / Spokane: `https://nwdance.net/` (Workshops), `https://www.bailadistrict.com/events-v2`, `https://seattleswingdanceclub.com/`, `https://centuryballroom.com/events/west-coast-swing/`, Joy in Motion Spokane (`https://joyinmotiondance.com/`).
+  * Portland / Tigard (`OR`) & North ID: `https://www.vmacpdx.com/west-coast-swing.html`, `https://www.portlanddancing.com/`, Shawn Gardner Dancing Tigard (`https://shawngardnerdancing.com/`), Follow My Lead Post Falls (`https://followmyleaddance.com/`, 3rd Sun Workshop).
+  * Anchorage (`AK`): Anchorage Swing Dance Club (`https://www.anchorageswing.org/`, Di Intro & Beyond Basics).
 * **Mountain (`US-W-MTN`):**
   * Salt Lake City: `https://www.dfdancestudio.com/wcs-bootcamp` (*Zero to WCS* Sa Bootcamp), `https://www.swinginutah.com/west-coast-swing-classes` (Di & Do).
-  * Denver: `https://denverdancecal.com/dance/wcs`.
+  * Colorado: `https://denverdancecal.com/dance/wcs`, Smooth Dance Fort Collins (Di), COS Westies Colorado Springs (`https://www.coswesties.com/`).
 * **Southwest & HI (`US-W-SW-HI`):**
-  * Phoenix: `https://www.fatcatballroom.com/phoenix-dance-studio-adult-classes/west-coast-swing-fridays`, `https://greaterphoenixswingdanceclub.com/`.
+  * Phoenix & Tucson (`AZ`): `https://www.fatcatballroom.com/phoenix-dance-studio-adult-classes/west-coast-swing-fridays`, `https://greaterphoenixswingdanceclub.com/`, Tucson Swing Dance Club (`https://tucsonswingdanceclub.org/`, Do), Invictus Dance Studio Tucson (Mi).
   * Albuquerque: `https://southwestiesabq.com/`.
 
 ## Pflichtfelder bei jedem Kurs/Workshop

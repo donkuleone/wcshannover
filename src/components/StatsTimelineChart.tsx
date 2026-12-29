@@ -292,9 +292,9 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
                     setMetricTab(tab.id);
                     setHiddenSeriesIds([]);
                   }}
-                  class={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                  class={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     selected
-                      ? 'bg-wcsNavy-50 dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white shadow-xs'
+                      ? 'bg-wcsPink-500 text-white shadow-xs'
                       : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-slate-200'
                   }`}
                 >
@@ -322,9 +322,9 @@ export function StatsTimelineChart({ snapshots }: StatsTimelineChartProps) {
                     setRange(opt.id);
                     setHoveredIdx(null);
                   }}
-                  class={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                  class={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                     selected
-                      ? 'bg-wcsPink-500 text-white'
+                      ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900 shadow-xs'
                       : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-slate-200'
                   }`}
                 >

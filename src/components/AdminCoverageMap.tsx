@@ -257,8 +257,8 @@ export function AdminCoverageMap({ events }: AdminCoverageMapProps) {
                 aria-pressed={radarFilter === btn.key}
                 class={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   radarFilter === btn.key
-                    ? 'bg-white dark:bg-wcsNavy-900 text-wcsNavy-900 dark:text-white shadow-sm'
-                    : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsPink-500'
+                    ? 'bg-wcsPink-500 text-white shadow-xs'
+                    : 'text-wcsNavy-600 dark:text-slate-400 hover:text-wcsNavy-900 dark:hover:text-slate-200'
                 }`}
               >
                 {btn.label}

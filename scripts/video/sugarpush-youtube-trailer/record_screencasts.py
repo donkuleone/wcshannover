@@ -2,7 +2,8 @@
 
 Every clip:
 - Blocks all analytics/Umami endpoints (never pollutes production stats)
-- Injects a crisp custom pointer cursor + subtle teal click ripple & focus halo
+- Injects the binding Sugar Push product-demo dot cursor (round teal/white dot that
+  elastically presses & emits a dual teal pulse ripple on every click) + focus halo
 - Uses dynamic DOM bounding boxes (never blind pixel coordinates)
 - Uses 60fps cubic ease-in-out cursor motion and smooth scrolling
 - Records exact ready timestamp so ffmpeg trims away 100% of page-load frames
@@ -28,36 +29,84 @@ CURSOR_JS = r"""
   style.textContent = `
     #sp-demo-cursor {
       position: fixed; left: 640px; top: 360px; width: 26px; height: 26px;
+      border-radius: 9999px;
       z-index: 2147483647; pointer-events: none;
-      transform: translate(-3px, -2px);
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
-      transition: transform 0.08s ease;
+      transform: translate(-50%, -50%) scale(1);
+      background: rgba(45, 212, 191, 0.24);
+      border: 2.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow:
+        0 0 0 2px rgba(13, 148, 136, 0.58),
+        0 4px 14px rgba(15, 23, 42, 0.34);
+      display: flex; align-items: center; justify-content: center;
+      will-change: transform, left, top;
+    }
+    #sp-demo-cursor .sp-dot-core {
+      width: 10px; height: 10px; border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #5eead4 0%, #14b8a6 55%, #0d9488 100%);
+      box-shadow: 0 0 8px rgba(45, 212, 191, 0.72);
+      transition: transform 0.14s ease;
+    }
+    #sp-demo-cursor.sp-clicking {
+      animation: spDotPulse 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes spDotPulse {
+      0%   {
+        transform: translate(-50%, -50%) scale(1);
+        background: rgba(45, 212, 191, 0.24);
+        box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.58), 0 4px 14px rgba(15, 23, 42, 0.34);
+      }
+      28%  {
+        transform: translate(-50%, -50%) scale(0.72);
+        background: rgba(45, 212, 191, 0.52);
+        box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.72), 0 2px 10px rgba(13, 148, 136, 0.55);
+      }
+      64%  {
+        transform: translate(-50%, -50%) scale(1.18);
+        background: rgba(45, 212, 191, 0.34);
+        box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.45), 0 4px 16px rgba(13, 148, 136, 0.40);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        background: rgba(45, 212, 191, 0.24);
+        box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.58), 0 4px 14px rgba(15, 23, 42, 0.34);
+      }
     }
     .sp-demo-ripple {
-      position: fixed; width: 18px; height: 18px; border-radius: 9999px;
-      border: 3px solid #2dd4bf; background: rgba(45, 212, 191, 0.25);
+      position: fixed; width: 26px; height: 26px; border-radius: 9999px;
+      border: 3px solid #14b8a6; background: rgba(45, 212, 191, 0.26);
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.45);
       z-index: 2147483646; pointer-events: none;
-      transform: translate(-50%, -50%) scale(0.5);
-      animation: spRipple 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform: translate(-50%, -50%) scale(0.85);
+      animation: spRipple 0.70s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .sp-demo-ripple-2 {
+      position: fixed; width: 26px; height: 26px; border-radius: 9999px;
+      border: 2px solid #2dd4bf; background: rgba(45, 212, 191, 0.10);
+      z-index: 2147483645; pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.85);
+      animation: spRipple2 0.64s cubic-bezier(0.16, 1, 0.3, 1) 0.13s forwards;
+      opacity: 0;
     }
     @keyframes spRipple {
-      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.5); }
-      100% { opacity: 0;    transform: translate(-50%, -50%) scale(3.2); }
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.85); }
+      100% { opacity: 0;    transform: translate(-50%, -50%) scale(2.85); }
+    }
+    @keyframes spRipple2 {
+      0%   { opacity: 0.78; transform: translate(-50%, -50%) scale(0.85); }
+      100% { opacity: 0;    transform: translate(-50%, -50%) scale(2.35); }
     }
     .sp-demo-halo {
       position: fixed; border-radius: 12px;
       border: 2.5px solid #2dd4bf;
       box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.22);
-      z-index: 2147483645; pointer-events: none;
+      z-index: 2147483644; pointer-events: none;
       transition: opacity 0.25s ease;
     }
   `;
   document.head.appendChild(style);
   const cur = document.createElement('div');
   cur.id = 'sp-demo-cursor';
-  cur.innerHTML = `<svg viewBox="0 0 28 28" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M5 3L22 14.5L14.2 16.2L10.8 23.5L5 3Z" fill="#0f172a" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
-  </svg>`;
+  cur.innerHTML = `<span class="sp-dot-core"></span>`;
   document.body.appendChild(cur);
   window.__spCur = { x: 640, y: 360 };
 }
@@ -84,11 +133,22 @@ def move_cursor(page, tx, ty, ms=650):
 
 def ripple_at(page, x, y):
     page.evaluate(f"""() => {{
-      const r = document.createElement('div');
-      r.className = 'sp-demo-ripple';
-      r.style.left = '{x:.1f}px'; r.style.top = '{y:.1f}px';
-      document.body.appendChild(r);
-      setTimeout(() => r.remove(), 750);
+      const c = document.getElementById('sp-demo-cursor');
+      if (c) {{
+        c.classList.remove('sp-clicking');
+        void c.offsetWidth;
+        c.classList.add('sp-clicking');
+        setTimeout(() => c.classList.remove('sp-clicking'), 460);
+      }}
+      const r1 = document.createElement('div');
+      r1.className = 'sp-demo-ripple';
+      r1.style.left = '{x:.1f}px'; r1.style.top = '{y:.1f}px';
+      document.body.appendChild(r1);
+      const r2 = document.createElement('div');
+      r2.className = 'sp-demo-ripple-2';
+      r2.style.left = '{x:.1f}px'; r2.style.top = '{y:.1f}px';
+      document.body.appendChild(r2);
+      setTimeout(() => {{ r1.remove(); r2.remove(); }}, 850);
     }}""")
 
 

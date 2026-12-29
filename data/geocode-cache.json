@@ -1715,6 +1715,12 @@
     "query": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY (GB)",
     "updatedAt": "2026-12-23"
   },
+  "mississauga|blueheel dance studio, 34 lakeshore road east, suite 205, mississauga, on": {
+    "lat": 43.588473,
+    "lng": -79.643658,
+    "query": "Mississauga, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "moncton|mary cain dance, 80 lockhart ave, moncton, nb": {
     "lat": 46.0955,
     "lng": -64.798273,
@@ -2375,6 +2381,18 @@
     "query": "Marriott at Springwoods Village, Spring, Texas, Spring (US)",
     "updatedAt": "2026-12-17"
   },
+  "squamish|squamish dance centre, bay 4, 38924 queens way, squamish, bc": {
+    "lat": 49.698074,
+    "lng": -123.155861,
+    "query": "Squamish, BC (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "squamish|the yoga studio squamish, 37760 2nd ave, squamish, bc": {
+    "lat": 49.698074,
+    "lng": -123.155861,
+    "query": "Squamish, BC (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "stade|bbs i stade (jobelmann-schule, bewegungsraum), glückstädter straße 15, 21682 stade": {
     "lat": 53.606597,
     "lng": 9.466534,
@@ -2662,6 +2680,12 @@
     "lng": 2.143069,
     "query": "7 bis rue Pierre Lescot, 78000 Versailles (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "victoria|dance victoria, 2750 quadra st, victoria, bc": {
+    "lat": 48.440711,
+    "lng": -123.360065,
+    "query": "2750 Quadra St, Victoria, BC (CA)",
+    "updatedAt": "2026-12-29"
   },
   "villeneuveloubet|fit'n gym danse club, 10 avenue de l'église saint-christophe, 06270 villeneuve-loubet": {
     "lat": 43.636033,

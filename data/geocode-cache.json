@@ -263,6 +263,12 @@
     "query": "Phönix Bochum, Bochum (DE)",
     "updatedAt": "2026-12-26"
   },
+  "bochum|tango la boca, castroper straße 195, 44791 bochum": {
+    "lat": 51.491305,
+    "lng": 7.242001,
+    "query": "Castroper Straße 195, 44791 Bochum (DE)",
+    "updatedAt": "2026-12-29"
+  },
   "bochum|tanzlocation phönix, hattinger straße 821 (eingang & parkplatz: am poter), 44879 bochum-linden": {
     "lat": 51.427007,
     "lng": 7.162517,
@@ -1954,6 +1960,12 @@
     "lng": -78.620336,
     "query": "Hilton Raleigh North Hills, Raleigh, North Carolina, Raleigh (US)",
     "updatedAt": "2026-12-17"
+  },
+  "ratingen|tanzschule am wall, wallstraße 42, 40878 ratingen": {
+    "lat": 51.296032,
+    "lng": 6.849525,
+    "query": "Wallstraße 42, 40878 Ratingen (DE)",
+    "updatedAt": "2026-12-29"
   },
   "regensburg|danceimperial gmbh, dr.-gessler-straße 41, 93051 regensburg": {
     "lat": 49.006497,

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-29T02:12:23.870Z",
-  "count": 756,
+  "generatedAt": "2026-12-29T03:18:06.817Z",
+  "count": 764,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -542,6 +542,10 @@
       "beschreibung": "Extended March special edition of the \"36 GRAD – West Coast Swing Party\" in the erst.werk hall at Tanzschule weRK36 in Berlin-Schöneberg with DJ Amelie until midnight. Guests at this special party include US Champion Larisa Tingle and her partner Za Thomaier as part of their Easter workshop weekend; music will feature a versatile mix of WCS classics, modern charts, and requests. Public transit: S-Bahnhof Schöneberg (S1, S41, S42, S46) right next door, ICE station Berlin Südkreuz within walking distance.",
       "preis": "€10 (€8 for members)"
     },
+    "de-social-bochum-ruhrgebiet-pottswing-20270227": {
+      "beschreibung": "Monthly PottSwing edition by West Coast Swing Ruhrgebiet at Tango La Boca in Bochum featuring an open practice night for all levels from 8:30 PM. Prior to the party, guest instructors Ken and Laura teach two workshops on musicality and partnerwork starting at 6:15 PM; drop-ins are welcome for the social dance without pre-registration at the door. Public transit: Bochum Stahlwerke stop in close proximity, plus free parking along Castroper Straße.",
+      "preis": "Practice night €8 advance / €10 at the door; 1 workshop incl. party €33 / €38; Full pass €54 / €59 (10% off for members)"
+    },
     "de-social-bochum-ruhrgebiet-training-20270122": {
       "beschreibung": "Open West Coast Swing practice session by West Coast Swing Ruhrgebiet in the Bochum district of Laer for self-guided practice of patterns, technique, and social dancing. Instructors and experienced dancers are on hand to answer questions; solo, in pairs, or in small groups. Public transit & parking: Located directly at the “Laer Mitte” stop; parking spaces on the main street (not in the backyard)."
     },
@@ -625,8 +629,8 @@
       "preis": "€9 in advance / €14 at the door (guests; free for customers)"
     },
     "de-social-frankfurt-tanzt-party": {
-      "beschreibung": "Monthly West Coast Swing party in a central downtown Frankfurt location near the Alte Oper, held on the 1st Thursday of the month with a preceding basic and all-level workshop. Open to singles and couples of all experience levels; confirmed upcoming dates include Feb 4 and Mar 4, 2027. Public transit: approx. 5–10 minutes on foot from U-Bahn Alte Oper (U6, U7, and bus 64).",
-      "preis": "Members free (guests according to online booking)"
+      "beschreibung": "Monthly West Coast Swing party centrally located in downtown Frankfurt near the Alte Oper, taking place on the 1st Thursday of every month preceded by a basic and all-level workshop. Open to singles and couples of all experience levels; confirmed upcoming dates include Feb 4 and Mar 4, 2027. Public transit: approx. 5–10 minutes walk from U-Bahn Alte Oper (U6, U7, and Bus 64).",
+      "preis": "€19 basic workshop incl. party (free for members)"
     },
     "de-social-freiburg-gutmann-kingsqueens-20270227": {
       "beschreibung": "Large 4-floor dance party at Ballhaus Freiburg featuring a dedicated West Coast Swing floor alongside Ballroom/Latin, Line Dance, and Silent Disco. The music focuses on cult hits from the 70s, 80s, and early 90s – matching the optional dress code theme \"Time to Shine\". Accessible via Freiburg Tram 1 to stop Brauerei Ganter; Schwabentorgarage is a two-minute walk away.",
@@ -757,6 +761,22 @@
     "de-social-potsdam-freiland-swing-tresen": {
       "beschreibung": "Monthly open Swing Tresen at hausZwei on the freiLand Potsdam sociocultural grounds every 1st Wednesday of the month. In a relaxed atmosphere with mellow music, social dancing takes center stage—predominantly West Coast Swing, open to all dancers and guests without registration and with free admission. Public transit: tram 99 to Friedhöfe stop or approx. 10 minutes' walk from Potsdam Hauptbahnhof.",
       "preis": "Free admission"
+    },
+    "de-social-ratingen-amwall-20270116": {
+      "beschreibung": "Saturday edition of the West Coast Swing party at ADTV Tanzschule am Wall in Ratingen featuring three hours of social dancing starting at 8:30 PM with no pre-registration required. Ahead of and alongside the party are an advanced workshop (7:00 PM, at least six months of experience, couple registration required) and a beginner workshop (8:30 PM) including party admission. Public transit: approx. 5 minutes walk from Ratingen Mitte bus station (U72 towards Düsseldorf as well as numerous bus lines).",
+      "preis": "€8 party / €16 workshop incl. party"
+    },
+    "de-social-ratingen-amwall-20270227": {
+      "beschreibung": "February Saturday party for West Coast Swing at Ratingen's Tanzschule am Wall with open social dancing from 8:30 PM for guests and members. Anyone wishing to refresh technique and patterns or start from scratch can book the advanced workshop from 7:00 PM or the beginner workshop from 8:30 PM (party admission included in both). Public transit: approx. 5 minutes walk from Ratingen Mitte station (Stadtbahn U72 and bus lines).",
+      "preis": "€8 party / €16 workshop incl. party"
+    },
+    "de-social-ratingen-amwall-20270605": {
+      "beschreibung": "June edition of the Saturday West Coast Swing party at Tanzschule am Wall in Ratingen for dancers of all levels from the Düsseldorf and Rhine-Ruhr area. From 8:30 PM to 11:30 PM, enjoy danceable WCS music throughout in a sociable atmosphere; spontaneous drop-ins are welcome with no pre-registration required. Public transit: approx. 5 minutes walk from Ratingen Mitte bus station with connections to Stadtbahn U72 towards Düsseldorf.",
+      "preis": "€8 per person"
+    },
+    "de-social-ratingen-amwall-3-sonntag": {
+      "beschreibung": "Monthly Sunday evening West Coast Swing party at ADTV Tanzschule am Wall in Ratingen, held every third Sunday of the month from 7:00 PM to 9:00 PM (on hiatus in May). A colorful mix of current and well-known WCS music invites relaxed social dancing; the following general dance party starting at 8:30 PM is included in admission and open without pre-registration. Public transit: approx. 5 minutes walk from Ratingen Mitte bus station (U72 towards Düsseldorf as well as various bus lines).",
+      "preis": "€8 per person (free for class students)"
     },
     "de-social-regensburg-danceimperial-20270116": {
       "beschreibung": "Open West Coast Swing Saturday party (January Edition I) in Hall 4 of Tanzschule DANCEIMPERIAL in Regensburg for dancers of all levels. Until midnight, enjoy a versatile WCS music mix of pop, blues, and R&B for open social dancing and connecting with the Upper Palatinate scene. The dance studio in southern Regensburg (Kumpfmühl) is easily accessible by city bus from Regensburg Hauptbahnhof as well as by car.",
@@ -898,6 +918,18 @@
     "de-workshop-chemnitz-tanzfabrik-basic-20270424": {
       "beschreibung": "Spring dance weekend BASIC (4 hours across Saturday and Sunday) at TanzFabrik Chemnitz for anyone looking to learn West Coast Swing from scratch in a compact format. Focus is on basic footwork, understanding the slot, and initial fundamental patterns to directly prepare for socials and follow-up courses. Public transit: Bus line 23 (Richard-Wagner-Straße) and tram line 1 (Kappler Drehe); free parking on site.",
       "preis": "€30"
+    },
+    "de-workshop-koeln-csc-first-steps-20270103": {
+      "beschreibung": "Two-hour beginner workshop by Cologne Swing Connection at Tor 28 to get familiar with rhythm, timing, and first West Coast Swing basics. No prior experience or fixed dance partner needed, as Leader and Follower roles are freely chosen and rotated regularly; followed directly at 12:00 PM by the Cologne Westie Brunch for further practice. Public transit: approx. 5 minutes walk from Köln Hauptbahnhof (U-Bahn 5, 16, 18 as well as S6, S11, S12, S19).",
+      "preis": "€24 per person"
+    },
+    "de-workshop-koeln-csc-first-steps-20270206": {
+      "beschreibung": "February edition of the two-hour 'First Steps' taster workshop on Saturday morning at Tor 28 in Cologne, no prior experience needed. In an open group atmosphere with regular partner rotations and free choice of roles, you'll learn the first basic patterns before the optional monthly Westie Brunch with social dancing starts at 12:00 PM. Public transit: around 5 minutes walk from Köln Hauptbahnhof (U-Bahn 5, 16, 18 as well as S-Bahn S6, S11, S12, S19).",
+      "preis": "€24 per person"
+    },
+    "de-workshop-koeln-csc-first-steps-20270321": {
+      "beschreibung": "Afternoon session of the two-hour 'First Steps' beginner workshop by Cologne Swing Connection at Tor 28 for curious dancers without prior experience. With free choice between Leader and Follower and regular partner rotations, the focus is on basic timing and foundational patterns; followed directly at 5:00 PM by the late Cologne Westie Brunch. Public transit: approx. 5 minutes walk from Köln Hauptbahnhof (U-Bahn 5, 16, 18 as well as S6, S11, S12, S19).",
+      "preis": "€24 per person"
     },
     "de-workshop-leipzig-herlitzius-20270116": {
       "beschreibung": "Three-part afternoon workshop day with Jan Herlitzius at West Coast Swing Leipzig in Tanzschule Traumtänzer. The three independently bookable sessions (13:00, 14:15, and 16:00) require solid WCS basics (Sugar Push, Left Side Pass, Sugar Tuck, Under Arm Pass, Basic Whip); party admission is included. Public transit: S-Bahn station Bayerischer Bahnhof (S1–S6) as well as tram lines 2, 9, and 16.",

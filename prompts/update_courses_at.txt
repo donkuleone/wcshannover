@@ -18,7 +18,7 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
 1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**
    * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`- und `party`-Zeilen mit `countryCode = "AT"` in D1).
    * **Verifizierte Ankerquellen (`AT-Ost`):**
-     * Wien: Der Tanzbogen (`https://www.dertanzbogen.at/stundenplan`, `/angebot` — **JS/Supabase-SPA, Live-Browser nötig!**), USI Wien (`https://musi.usi.at/local/musi/sparten.php` — JS-Buchung), Tanzschule Schwebach (`https://schwebach.at/kursangebot/wien/paare/west-coast-swing-grundstufe/`).
+     * Wien: Der Tanzbogen (`https://www.dertanzbogen.at/stundenplan`, `/angebot` — **JS/Supabase-SPA, Live-Browser nötig!**), USI Wien (`https://musi.usi.at/local/musi/sparten.php` — JS-Buchung), Tanzschule Schwebach (`https://schwebach.at/kursangebot/wien/paare/west-coast-swing-grundstufe/` — **JS-Widget, Live-Browser nötig**).
      * Niederösterreich: einfach tanzen / Susanne Paschinger (`https://www.einfachtanzen.com/west-coast-swing`, `/preis`), Salsa y Sol Baden (`https://salsaysol.life/west-coast-swing-classes/`), Tanzschule Weninger / New Town Swing (`https://www.tanzschule-weninger.at/kurse/west-coast-swing/`), Dance & Connect Wr. Neustadt (`https://tanzschule-dc.at/west-coast-swing/`).
      * Steiermark: Tanzschule Eichler Graz (`https://tanzschule-eichler.at/kurse/`), Tanzschule Conny & Dado Graz (`https://www.connydado.at/kurse/west-coast-swing/` — **Nimbuscloud-Widget, Live-Browser nötig!**).
    * **Verifizierte Ankerquellen (`AT-West-Süd`):**

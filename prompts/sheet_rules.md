@@ -134,6 +134,7 @@ Informativer, gut lesbarer Text **ohne Markdown und ohne Aufz√§hlungszeichen** ‚
      |---|---|
      | `update_regional.txt` | `regional` |
      | `update_courses_de.txt` | `courses_de` |
+     | `update_courses_at.txt` | `courses_at` |
      | `update_courses_pl.txt` | `courses_pl` |
      | `update_courses_fr.txt` | `courses_fr` |
      | `update_wsdc_pro.txt` | `wsdc_pro` |

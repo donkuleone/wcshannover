@@ -1,0 +1,56 @@
+# Auftrag: Wöchentlicher Kurs-Radar Österreich (rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=AT` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Cluster pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
+* **`0` → Cluster `AT-Ost`:** Wien, Niederösterreich (St. Pölten, Ober-Grafendorf, Baden, Wiener Neustadt), Burgenland (Eisenstadt), Steiermark (Graz, Leoben).
+* **`1` → Cluster `AT-West-Süd`:** Oberösterreich (Linz, Wels, Regau, Steyr), Salzburg, Kärnten (Klagenfurt, Villach), Tirol (Innsbruck, Imst, Kufstein), Vorarlberg (Dornbirn, Bregenz, Feldkirch).
+
+*(Bei einem expliziten Initial-Seed darf ein Cluster gezielt übersteuert werden.)*
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in Österreich (`countryCode = "AT"`).**
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_at_ch.txt` und `prompts/update_wsdc_pro.txt` / `prompts/update_pro_dach_benelux.txt`.
+* **Optionaler Beifang:** Substanzielle offene Non-Pro-Workshops (`kategorie = workshop`, `≥ 2–3 h`) oder einmalige Schnupper-/Teaser-Termine (`kategorie = sonstiges`), die auf derselben live geprüften Kursseite stehen.
+
+## Aufgaben pro Lauf (Sweet Spot: Qualität & Token-Sparsamkeit)
+1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**
+   * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`- und `party`-Zeilen mit `countryCode = "AT"` in D1).
+   * **Verifizierte Ankerquellen (`AT-Ost`):**
+     * Wien: Der Tanzbogen (`https://www.dertanzbogen.at/stundenplan`, `/angebot` — **JS/Supabase-SPA, Live-Browser nötig!**), USI Wien (`https://musi.usi.at/local/musi/sparten.php` — JS-Buchung), Tanzschule Schwebach (`https://schwebach.at/kursangebot/wien/paare/west-coast-swing-grundstufe/`).
+     * Niederösterreich: einfach tanzen / Susanne Paschinger (`https://www.einfachtanzen.com/west-coast-swing`, `/preis`), Salsa y Sol Baden (`https://salsaysol.life/west-coast-swing-classes/`), Tanzschule Weninger / New Town Swing (`https://www.tanzschule-weninger.at/kurse/west-coast-swing/`), Dance & Connect Wr. Neustadt (`https://tanzschule-dc.at/west-coast-swing/`).
+     * Steiermark: Tanzschule Eichler Graz (`https://tanzschule-eichler.at/kurse/`), Tanzschule Conny & Dado Graz (`https://www.connydado.at/kurse/west-coast-swing/` — **Nimbuscloud-Widget, Live-Browser nötig!**).
+   * **Verifizierte Ankerquellen (`AT-West-Süd`):**
+     * Oberösterreich: Tanzschule Hippmann Wels & Regau (`https://www.tanzschule.at/west-coast-swing/`), Dancing World Linz (`https://www.dancingworld.at/west-coast-swing/`), WestWind Linz (`https://westwind.dance/`).
+     * Salzburg: West Coast Swing Salzburg / Dance Base (`https://www.wcs-salzburg.at/kurse`).
+     * Kärnten: Tanzschule Rabl Klagenfurt (`https://tanzschule-rabl.at/westcoastswing`), Salsa Dance Club Villach (`https://www.salsadance.at/tanzkurse/neustarts-in-villach/`), West Coast Swing Carinthia (`https://www.wcsc.at/`).
+     * Tirol: USI Innsbruck (`https://usi.uibk.ac.at/usi/page?id=563` & `id=584`), Tanzcafé & Tanzstudio Krassnitzer (`https://www.tanzstudio-krassnitzer.at/produkt-kategorie/kurse/west-coast-swing/`), Tanzschule Polai (`https://www.polai.at/`).
+     * Vorarlberg: Tanzzentrum Bodensee Dornbirn (`https://www.tanzzentrum-bodensee.com/west-coast-swing`), Tanzschule Hieble Dornbirn (`https://www.hieble.at/tanzkurs/szene-und-modetaenze/`).
+     * Übersicht: `https://wcs.einfach-besser-tanzen.net/at/`.
+   * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
+   * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan hinter einem Buchungs-Widget (Nimbuscloud, Eversports, Fitogram) oder rein auf Social Media liegt und nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.
+2. **Pflichtfelder bei jeder Kurs-Zeile (vollständig nach `prompts/sheet_rules.md`):**
+   * `kategorie = "kurs"`, `countryCode = "AT"`, `wsdc = false`, `pro = false`, `source_lang = "de"`.
+   * `id` nach Schema `at-kurs-<stadt>-<anbieter>-<kurzname>` (ohne Umlaute, kleingeschrieben; bei Einzelterminen optional `-<jjjjmmtt>`).
+   * `regionLabel` = reiner Ortsname **ohne** `· ~… km` und ohne `(AT)`.
+   * `beschreibung`: ≥ 180 Zeichen (Richtwert 180–350 Zeichen, Lead-First, inklusive Level-Fokus, Ablauf/Partnerwechsel und verifiziertem ÖPNV-/Standort-Hinweis, wenn belegt – niemals raten!).
+   * **`wiederholung` (WICHTIG für Timeline-Ausrollung!):** Bei allen laufenden wöchentlichen Kursen **und befristeten Mehrfach-Kursen** (`course_format = laufend` oder mehrwöchige `kursreihe` mit festem Wochentag) **immer** setzen (z. B. `Montags`, `Dienstags`, …). Bei einmaligen Schnupperterminen oder einzelnen Wochenend-Workshops (z. B. `Sa/So` mit `endDatum`) **leer** lassen.
+   * **Alle strukturierten Kursfelder (§2b):**
+     * `course_weekday` (`mon`..`sun`, kommagetrennt bei Mehrfachangaben)
+     * `course_start_time` / `course_end_time` (`HH:MM`)
+     * `course_level` (`beginner`, `improver`, `intermediate`, `advanced`, `all_levels`, `practice`, kommagetrennt bei Kombi-Kursen)
+     * `course_format` (`laufend`, `kursreihe`, `schnupperkurs`, `probestunde`)
+     * `course_entry` (`jederzeit`, `fester_start`, `probestunde`, `auf_anfrage`)
+     * `course_partner` (`rotation`, `egal`, `fester_partner`, `unbekannt`)
+     * `course_language` (`de`, ggf. `en` für englischsprachige Kurse z. B. bei Der Tanzbogen)
+     * `last_verified_at` = heutiges Datum (`YYYY-MM-DD`)
+     * `verify_status` = `"ok"`
+   * **`lat` / `lng`:** über Nominatim (max. 1 Request/s) aus dem verifizierten `ort` ergänzen, damit Umkreissuche und Karte sofort funktionieren.
+   * **Bestandsschutz:** `status = manuell` niemals auf `noinfo` setzen. Eindeutig bestätigte bestehende Kurse mit `last_verified_at` + `verify_status = "ok"` auffrischen.
+
+## Abschluss
+* Alle Änderungen über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen (exportiert D1 → `courses.json` + `courses-translations-en.json` und übersetzt neue Kurse automatisch `DE → EN`).
+* Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1, §5) mit **`source = courses_at`** ausführen (im Summary das bearbeitete Cluster `AT-Ost` / `AT-West-Süd` nennen!).
+* **Run-Feedback (`prompts/sheet_rules.md` §5):** Bis zu 3 wiederverwendbare Hinweise (z. B. Widget-Anbieter, gute Sammelkalender, tote URLs) per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id`.

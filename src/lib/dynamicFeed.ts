@@ -1,6 +1,8 @@
 import { getContinentLabel, type ContinentCode } from './geo.ts';
 import { getCountryName, type Locale } from './i18n.ts';
 import {
+  getAreaScopeFullLabel,
+  isAreaScope,
   isNoKursCategories,
   parseContinentFilterKey,
   readPlannerFilterFromSearch,
@@ -115,11 +117,16 @@ export function parseDynamicFeedFilter(
   searchParams: URLSearchParams,
   brandId: 'hannover' | 'sugarpush',
 ): PlannerFilterState {
+  const hasExplicitArea =
+    ['reg', 'pro', 'wsdc'].some((k) => {
+      const v = searchParams.get(k);
+      return Boolean(v && isAreaScope(v));
+    }) || searchParams.get('home') === 'none';
   const fallback: Partial<PlannerFilterState> = {
-    homeCity: brandId === 'sugarpush' ? 'berlin' : 'hannover',
-    regionalScope: 'local',
-    proScope: 'region',
-    wsdcScope: 'region',
+    homeCity: brandId === 'sugarpush' ? (hasExplicitArea ? '' : 'berlin') : 'hannover',
+    regionalScope: brandId === 'sugarpush' && hasExplicitArea ? 'off' : 'local',
+    proScope: brandId === 'sugarpush' && hasExplicitArea ? 'all' : 'region',
+    wsdcScope: brandId === 'sugarpush' && hasExplicitArea ? 'all' : 'region',
     selectedDate: null,
   };
   const parsed = readPlannerFilterFromSearch(searchParams.toString(), fallback);
@@ -163,6 +170,8 @@ export function describeDynamicFeed(
   }
   if (state.city && state.city !== 'all') {
     parts.push(labels?.cityLabel || formatCityLabel(state.city));
+  } else if (isAreaScope(state.regionalScope)) {
+    parts.push(`Socials (${getAreaScopeFullLabel(state.regionalScope, locale)})`);
   } else if (state.regionalScope === 'country') {
     parts.push(locale === 'en' ? 'Socials (country)' : 'Socials (Land)');
   } else if (state.regionalScope !== 'off' && state.regionalScope !== 'all') {
@@ -179,29 +188,31 @@ export function describeDynamicFeed(
   }
 
   if (state.wsdcScope !== 'off') {
-    const wsdcMap: Record<Exclude<typeof state.wsdcScope, 'off'>, string> = {
-      region: locale === 'en' ? 'WSDC nearby' : 'WSDC Region',
-      country: locale === 'en' ? 'WSDC country' : 'WSDC Land',
-      de: 'WSDC DE',
-      dach: 'WSDC DACH',
-      continent: locale === 'en' ? 'WSDC continent' : 'WSDC Kontinent',
-      eu: locale === 'en' ? 'WSDC Europe' : 'WSDC Europa',
-      all: locale === 'en' ? 'WSDC Worldwide' : 'WSDC weltweit',
-    };
-    parts.push(wsdcMap[state.wsdcScope]);
+    if (isAreaScope(state.wsdcScope)) {
+      parts.push(`WSDC ${getAreaScopeFullLabel(state.wsdcScope, locale)}`);
+    } else if (state.wsdcScope === 'region') {
+      parts.push(locale === 'en' ? 'WSDC nearby' : 'WSDC Region');
+    } else if (state.wsdcScope === 'country') {
+      parts.push(locale === 'en' ? 'WSDC country' : 'WSDC Land');
+    } else if (state.wsdcScope === 'continent') {
+      parts.push(locale === 'en' ? 'WSDC continent' : 'WSDC Kontinent');
+    } else {
+      parts.push(locale === 'en' ? 'WSDC Worldwide' : 'WSDC weltweit');
+    }
   }
 
   if (state.proScope !== 'off') {
-    const proMap: Record<Exclude<typeof state.proScope, 'off'>, string> = {
-      region: locale === 'en' ? 'Pro nearby' : 'Pro Region',
-      country: locale === 'en' ? 'Pro country' : 'Pro Land',
-      de: locale === 'en' ? 'Pro events (DE)' : 'Pro-Events (DE)',
-      dach: 'Pro DACH',
-      continent: locale === 'en' ? 'Pro continent' : 'Pro Kontinent',
-      eu: locale === 'en' ? 'Pro Europe' : 'Pro Europa',
-      all: locale === 'en' ? 'Pro Worldwide' : 'Pro weltweit',
-    };
-    parts.push(proMap[state.proScope]);
+    if (isAreaScope(state.proScope)) {
+      parts.push(`Pro ${getAreaScopeFullLabel(state.proScope, locale)}`);
+    } else if (state.proScope === 'region') {
+      parts.push(locale === 'en' ? 'Pro nearby' : 'Pro Region');
+    } else if (state.proScope === 'country') {
+      parts.push(locale === 'en' ? 'Pro country' : 'Pro Land');
+    } else if (state.proScope === 'continent') {
+      parts.push(locale === 'en' ? 'Pro continent' : 'Pro Kontinent');
+    } else {
+      parts.push(locale === 'en' ? 'Pro Worldwide' : 'Pro weltweit');
+    }
   }
 
   if (state.categories.length > 0 && !isNoKursCategories(state.categories)) {

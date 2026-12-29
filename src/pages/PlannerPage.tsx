@@ -17,6 +17,7 @@ import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { WatchlistToolbar } from '../components/WatchlistToolbar.tsx';
 import { WeekendDigestModal } from '../components/WeekendDigestModal.tsx';
 import { YearTimeline } from '../components/YearTimeline.tsx';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatDateDe } from '../lib/events.ts';
 import {
@@ -31,10 +32,11 @@ import {
 } from '../lib/d1Client.ts';
 import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, t, type Locale } from '../lib/i18n.ts';
 import {
-  DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
   clearStoredHomeCity,
   filterPlannerEvents,
+  getDefaultPlannerFilterForBrand,
+  getHomeCityStorageKey,
   getPlannerCityOptions,
   getPlannerClubOptions,
   readPlannerFilterWithStoredHome,
@@ -92,18 +94,24 @@ function readInitialPlannerView(fallback: PlannerViewMode): PlannerViewMode {
   return fallback;
 }
 
-function readInitialPlannerFilter(defaultFilter?: Partial<PlannerFilterState>): PlannerFilterState {
-  const base: PlannerFilterState = { ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) };
+function readInitialPlannerFilter(
+  base: PlannerFilterState,
+  storageKey: string,
+): PlannerFilterState {
   if (typeof window === 'undefined') return base;
-  return readPlannerFilterWithStoredHome(window.location.search, base);
+  return readPlannerFilterWithStoredHome(window.location.search, base, undefined, storageKey);
 }
 
 export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   const locale = getCurrentLocale();
   const pubLocale = getCurrentPublicLocale();
   const defaultPlannerState = useMemo<PlannerFilterState>(
-    () => ({ ...DEFAULT_PLANNER_FILTER, ...(defaultFilter ?? {}) }),
-    [defaultFilter],
+    () => ({ ...getDefaultPlannerFilterForBrand(ACTIVE_BRAND.id, pubLocale), ...(defaultFilter ?? {}) }),
+    [pubLocale, defaultFilter],
+  );
+  const homeStorageKey = useMemo(
+    () => getHomeCityStorageKey(ACTIVE_BRAND.id, pubLocale),
+    [pubLocale],
   );
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [payload, setPayload] = useState<EventsPayload | null>(null);
@@ -132,7 +140,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     readInitialPlannerView(initialView),
   );
   const [filterState, setFilterState] = useState<PlannerFilterState>(() =>
-    readInitialPlannerFilter(defaultFilter),
+    readInitialPlannerFilter(defaultPlannerState, homeStorageKey),
   );
   const [calendarMenu, setCalendarMenu] = useState<ActiveCalendarMenu | null>(null);
   const [hoveredEventId, setHoveredEventId] = useState<string | null>(null);
@@ -308,7 +316,7 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
   const effectiveFilterState = useMemo<PlannerFilterState>(
     () =>
       watchlistMode !== 'off'
-        ? { ...filterState, regionalScope: 'all', proScope: 'de', wsdcScope: 'eu' }
+        ? { ...filterState, regionalScope: 'all', proScope: 'all', wsdcScope: 'all', country: 'all' }
         : filterState,
     [watchlistMode, filterState],
   );
@@ -372,21 +380,24 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
     }
   }, [loading, effectiveBaseEvents, effectiveFilterState, filterState.city, filterState.club]);
 
-  const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
-    if (patch.homeCity !== undefined) {
-      writeStoredHomeCity(patch.homeCity);
-    }
-    setFilterState((prev) => ({ ...prev, ...patch }));
-  }, []);
+  const updateFilterState = useCallback(
+    (patch: Partial<PlannerFilterState>) => {
+      if (patch.homeCity !== undefined) {
+        writeStoredHomeCity(patch.homeCity, undefined, homeStorageKey);
+      }
+      setFilterState((prev) => ({ ...prev, ...patch }));
+    },
+    [homeStorageKey],
+  );
 
   const resetFilters = useCallback(() => {
-    clearStoredHomeCity();
+    clearStoredHomeCity(undefined, homeStorageKey);
     setFilterState({ ...defaultPlannerState });
     setWatchlistMode('off');
     setSharedWatchlistIds([]);
     setSharedWatchlistCode(null);
     setSharedWatchlistError(null);
-  }, [defaultPlannerState]);
+  }, [defaultPlannerState, homeStorageKey]);
 
   const handleToggleWatchlistMode = useCallback(() => {
     setWatchlistMode((prev) => {

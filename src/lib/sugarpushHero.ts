@@ -9,8 +9,7 @@ import {
 import { isProEvent } from './filter.ts';
 import type { PublicLocale } from './i18n.ts';
 import {
-  DEFAULT_PLANNER_FILTER,
-  NO_KURS_CATEGORIES,
+  getDefaultPlannerFilterForBrand,
   type PlannerFilterState,
 } from './plannerFilter.ts';
 import type { WcsEvent } from './types.ts';
@@ -58,40 +57,10 @@ export function getSugarPushScopeCountryForLocale(locale: PublicLocale): string 
 
 /**
  * Raum-/sprachbezogener Startfilter für `sugarpush.dance`, solange weder URL-Parameter
- * noch ein gespeicherter `localStorage`-Standort vorliegen (behebt den früheren Berlin-Default).
+ * noch ein gespeicherter `localStorage`-Standort vorliegen (ohne vorab geratene Stadt).
  */
 export function getSugarPushDefaultFilterForLocale(locale: PublicLocale): PlannerFilterState {
-  const scopeCountry = getSugarPushScopeCountryForLocale(locale);
-  if (scopeCountry) {
-    return {
-      ...DEFAULT_PLANNER_FILTER,
-      categories: [...NO_KURS_CATEGORIES],
-      homeCity: scopeCountry === 'PL' ? 'warschau' : scopeCountry === 'FR' ? 'paris' : 'berlin',
-      regionalScope: 'country',
-      proScope: 'country',
-      wsdcScope: 'country',
-      country: 'all',
-      city: 'all',
-      maxRadius: null,
-      club: 'all',
-      search: '',
-      selectedDate: null,
-    };
-  }
-  return {
-    ...DEFAULT_PLANNER_FILTER,
-    categories: [...NO_KURS_CATEGORIES],
-    homeCity: 'london',
-    regionalScope: 'off',
-    proScope: 'all',
-    wsdcScope: 'all',
-    country: 'all',
-    city: 'all',
-    maxRadius: null,
-    club: 'all',
-    search: '',
-    selectedDate: null,
-  };
+  return getDefaultPlannerFilterForBrand('sugarpush', locale);
 }
 
 function getNormalizedCountry(ev: Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort'>): string {
@@ -208,15 +177,14 @@ export function computeSugarPushHeroStats(
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([cc]) => cc);
 
-  const labelLocale = locale === 'de' ? 'de' : 'en';
   const activeContinents: SugarPushHeroContinentOption[] = [...continentCounts.entries()]
     .map(([code, count]) => ({
       code,
       filterKey: `continent:${code}`,
-      label: getContinentLabel(code, labelLocale),
+      label: getContinentLabel(code, locale),
       count,
     }))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, labelLocale));
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, locale));
 
   const cityScore = (entry: { eventScore: number; courseOrgs: Set<string>; hasUnnamedCourse: boolean }) =>
     entry.eventScore + Math.min(3, entry.courseOrgs.size + (entry.hasUnnamedCourse ? 1 : 0));

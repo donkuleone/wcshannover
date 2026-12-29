@@ -46,27 +46,34 @@ describe('sugarpushHero', () => {
     expect(getSugarPushScopeCountryForLocale('de')).toBe('DE');
   });
 
-  it('builds locale-aware default filters without hardcoded Berlin lock on EN/FR/PL', () => {
+  it('builds locale-aware default filters without hardcoded city lock on EN/FR/PL/DE', () => {
     const en = getSugarPushDefaultFilterForLocale('en');
     expect(en.country).toBe('all');
     expect(en.regionalScope).toBe('off');
     expect(en.proScope).toBe('all');
     expect(en.wsdcScope).toBe('all');
-    expect(en.homeCity).not.toBe('berlin');
+    expect(en.homeCity).toBe('');
+
+    const de = getSugarPushDefaultFilterForLocale('de');
+    expect(de.country).toBe('all');
+    expect(de.regionalScope).toBe('de');
+    expect(de.proScope).toBe('de');
+    expect(de.wsdcScope).toBe('de');
+    expect(de.homeCity).toBe('');
 
     const pl = getSugarPushDefaultFilterForLocale('pl');
     expect(pl.country).toBe('all');
-    expect(pl.regionalScope).toBe('country');
-    expect(pl.proScope).toBe('country');
-    expect(pl.wsdcScope).toBe('country');
-    expect(pl.homeCity).toBe('warschau');
+    expect(pl.regionalScope).toBe('country:PL');
+    expect(pl.proScope).toBe('country:PL');
+    expect(pl.wsdcScope).toBe('country:PL');
+    expect(pl.homeCity).toBe('');
 
     const fr = getSugarPushDefaultFilterForLocale('fr');
     expect(fr.country).toBe('all');
-    expect(fr.regionalScope).toBe('country');
-    expect(fr.proScope).toBe('country');
-    expect(fr.wsdcScope).toBe('country');
-    expect(fr.homeCity).toBe('paris');
+    expect(fr.regionalScope).toBe('country:FR');
+    expect(fr.proScope).toBe('country:FR');
+    expect(fr.wsdcScope).toBe('country:FR');
+    expect(fr.homeCity).toBe('');
   });
 
   it('computes global and scoped stats and deduplicates city casing/accents', () => {

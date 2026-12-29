@@ -698,6 +698,27 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const euEventCount = await page.locator('[data-timeline-event-id]').count();
     expect(euEventCount).toBeGreaterThan(dachEventCount);
 
+    // Split-Pill Mittel-Picker: Popover öffnen, Nordamerika wählen, URL + Label prüfen
+    await page.locator('#planner-wsdc-control [data-planner-scope-picker="wsdc"]').click();
+    await expect(page.locator('[data-planner-scope-menu="wsdc"]')).toBeVisible();
+    await page
+      .locator('[data-planner-scope-menu="wsdc"] [data-planner-picker-option="dach"]')
+      .waitFor({ state: 'visible' });
+    await page
+      .locator('[data-planner-scope-menu="wsdc"] [data-planner-picker-option="continent:na"]')
+      .click();
+    await expect(page).toHaveURL(/wsdc=continent%3Ana/);
+    await expect(
+      page.locator('#planner-wsdc-control [data-planner-wsdc="continent:na"]'),
+    ).toHaveAttribute('aria-pressed', 'true');
+    const pickerOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(pickerOverflow.scrollWidth).toBeLessThanOrEqual(pickerOverflow.innerWidth);
+    // Zurück auf Europa für die folgenden Monats-Filter-Checks
+    await page.locator('#planner-wsdc-control [data-planner-wsdc="eu"]').click();
+
     // Monats-Filter: Klick auf Monats-Pill filtert auf genau diesen Monat, erneuter Klick zeigt wieder alle
     const totalTimelineMonths = await page.locator('[data-timeline-month]').count();
     expect(totalTimelineMonths).toBeGreaterThan(1);

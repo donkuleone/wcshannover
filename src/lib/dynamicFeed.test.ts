@@ -73,5 +73,20 @@ describe('dynamicFeed helpers', () => {
     );
     expect(de.calendarName).toContain('WCS Hannover – ');
     expect(de.summaryLabel).toContain('WSDC weltweit');
+
+    const areaEn = describeDynamicFeed(
+      {
+        ...baseState,
+        homeCity: '',
+        regionalScope: 'fr-zone',
+        proScope: 'country:FR',
+        wsdcScope: 'continent:na',
+      },
+      'en',
+      'Sugar Push',
+    );
+    expect(areaEn.summaryLabel).toContain('FR Zone (FR·CH·BE)');
+    expect(areaEn.summaryLabel).toContain('Pro France (FR)');
+    expect(areaEn.summaryLabel).toContain('WSDC North America');
   });
 });

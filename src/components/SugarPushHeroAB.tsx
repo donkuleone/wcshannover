@@ -18,6 +18,8 @@ import {
 import { normalizeKey } from '../lib/geo.ts';
 import {
   NO_KURS_CATEGORIES,
+  canonicalizeAreaScope,
+  getHomeCityStorageKey,
   readStoredHomeCity,
   type PlannerFilterState,
 } from '../lib/plannerFilter.ts';
@@ -280,12 +282,21 @@ export function SugarPushHeroAB({
     );
   };
 
+  const scopeArea = useMemo(
+    () => (stats.scopeCountry ? canonicalizeAreaScope(`country:${stats.scopeCountry}`) : null),
+    [stats.scopeCountry],
+  );
+  const homeStorageKey = useMemo(
+    () => getHomeCityStorageKey('sugarpush', publicLocale),
+    [publicLocale],
+  );
+
   const handleAllCourses = () => {
     trackUmamiEvent('Hero-Karte: Alle Kurse', { sprache: publicLocale });
     applyAndScroll({
       country: 'all',
       city: 'all',
-      regionalScope: stats.scopeCountry ? 'country' : 'all',
+      regionalScope: scopeArea ?? 'all',
       proScope: 'off',
       wsdcScope: 'off',
       categories: ['kurs'],
@@ -302,7 +313,7 @@ export function SugarPushHeroAB({
     applyAndScroll({
       country: 'all',
       city: 'all',
-      regionalScope: stats.scopeCountry ? 'country' : 'all',
+      regionalScope: scopeArea ?? 'all',
       proScope: 'off',
       wsdcScope: 'off',
       categories: ['party'],
@@ -327,7 +338,7 @@ export function SugarPushHeroAB({
       selectedDate: null,
     });
 
-    const storedHomeCity = readStoredHomeCity();
+    const storedHomeCity = readStoredHomeCity(undefined, homeStorageKey);
     if (storedHomeCity) {
       trackUmamiEvent(trackingEvent, { quelle: 'saved-city', stadt: storedHomeCity });
       applyAndScroll(buildPatch(storedHomeCity));
@@ -419,13 +430,15 @@ export function SugarPushHeroAB({
 
   const applyWsdcScope = (wsdcScope: 'country' | 'continent' | 'all') => {
     trackUmamiEvent('Hero-Karte: WSDC', { scope: wsdcScope, sprache: publicLocale });
+    const mappedScope =
+      wsdcScope === 'country' ? (scopeArea ?? 'all') : wsdcScope === 'continent' ? 'eu' : 'all';
     applyAndScroll(
       {
         country: 'all',
         city: 'all',
         regionalScope: 'off',
         proScope: 'off',
-        wsdcScope,
+        wsdcScope: mappedScope,
         categories: [...NO_KURS_CATEGORIES],
         maxRadius: null,
         selectedDate: null,
@@ -436,12 +449,14 @@ export function SugarPushHeroAB({
 
   const applyProScope = (proScope: 'country' | 'continent' | 'all') => {
     trackUmamiEvent('Hero-Karte: Pro', { scope: proScope, sprache: publicLocale });
+    const mappedScope =
+      proScope === 'country' ? (scopeArea ?? 'all') : proScope === 'continent' ? 'eu' : 'all';
     applyAndScroll(
       {
         country: 'all',
         city: 'all',
         regionalScope: 'off',
-        proScope,
+        proScope: mappedScope,
         wsdcScope: 'off',
         categories: [...NO_KURS_CATEGORIES],
         maxRadius: null,
@@ -493,8 +508,8 @@ export function SugarPushHeroAB({
               country: 'all',
               city: 'all',
               regionalScope: 'off',
-              proScope: 'country',
-              wsdcScope: 'country',
+              proScope: scopeArea ?? 'all',
+              wsdcScope: scopeArea ?? 'all',
               categories: [...NO_KURS_CATEGORIES],
               maxRadius: null,
               selectedDate: null,
@@ -551,8 +566,8 @@ export function SugarPushHeroAB({
             applyAndScroll({
               country: 'all',
               city: 'all',
-              regionalScope: 'country',
-              proScope: 'country',
+              regionalScope: scopeArea ?? 'all',
+              proScope: scopeArea ?? 'all',
               wsdcScope: 'off',
               categories: ['workshop'],
               maxRadius: null,

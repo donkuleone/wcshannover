@@ -199,6 +199,7 @@ export const CITY_COORDS: Record<string, readonly [number, number]> = {
   newcastle: [54.9783, -1.6178],
   krakow: [50.0647, 19.945],
   warsaw: [52.2297, 21.0122],
+  warschau: [52.2297, 21.0122],
   gdansk: [54.352, 18.6466],
   prague: [50.0755, 14.4378],
   brno: [49.1951, 16.6068],
@@ -323,9 +324,16 @@ const EUROPEAN_COUNTRY_CODES = new Set([
   'MD', 'LI', 'MC', 'AD', 'SM', 'VA', 'EU',
 ]);
 
+const PL_NEIGHBOR_COUNTRY_CODES = new Set(['PL', 'DE', 'CZ', 'SK', 'HU', 'LT']);
+
 export function isDachCountryCode(countryCode: string): boolean {
   const cc = String(countryCode || '').trim().toUpperCase();
   return cc === 'DE' || cc === 'AT' || cc === 'CH';
+}
+
+export function isPlNeighborCountryCode(countryCode: string): boolean {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  return PL_NEIGHBOR_COUNTRY_CODES.has(cc);
 }
 
 export function isEuropeanCountryCode(countryCode: string): boolean {
@@ -368,17 +376,32 @@ export function resolveContinentCode(countryCode: string | null | undefined): Co
   return null;
 }
 
-const CONTINENT_LABELS: Record<ContinentCode, { de: string; en: string }> = {
-  eu: { de: 'Europa', en: 'Europe' },
-  na: { de: 'Nordamerika', en: 'North America' },
-  sa: { de: 'Südamerika', en: 'South America' },
-  oc: { de: 'Ozeanien', en: 'Oceania' },
-  as: { de: 'Asien', en: 'Asia' },
-  af: { de: 'Afrika', en: 'Africa' },
+type ContinentLocale = 'de' | 'en' | 'fr' | 'pl';
+
+const CONTINENT_LABELS: Record<ContinentCode, Record<ContinentLocale, string>> = {
+  eu: { de: 'Europa', en: 'Europe', fr: 'Europe', pl: 'Europa' },
+  na: { de: 'Nordamerika', en: 'North America', fr: 'Amérique du Nord', pl: 'Ameryka Północna' },
+  sa: { de: 'Südamerika', en: 'South America', fr: 'Amérique du Sud', pl: 'Ameryka Południowa' },
+  oc: { de: 'Ozeanien', en: 'Oceania', fr: 'Océanie', pl: 'Oceania' },
+  as: { de: 'Asien', en: 'Asia', fr: 'Asie', pl: 'Azja' },
+  af: { de: 'Afrika', en: 'Africa', fr: 'Afrique', pl: 'Afryka' },
 };
 
-export function getContinentLabel(continent: ContinentCode, locale: 'de' | 'en' = 'de'): string {
+const CONTINENT_SHORT_LABELS: Record<ContinentCode, Record<ContinentLocale, string>> = {
+  eu: CONTINENT_LABELS.eu,
+  na: { de: 'Nordamerika', en: 'N. America', fr: 'Amér. du Nord', pl: 'Am. Półn.' },
+  sa: { de: 'Südamerika', en: 'S. America', fr: 'Amér. du Sud', pl: 'Am. Płd.' },
+  oc: CONTINENT_LABELS.oc,
+  as: CONTINENT_LABELS.as,
+  af: CONTINENT_LABELS.af,
+};
+
+export function getContinentLabel(continent: ContinentCode, locale: ContinentLocale = 'de'): string {
   return CONTINENT_LABELS[continent][locale];
+}
+
+export function getContinentShortLabel(continent: ContinentCode, locale: ContinentLocale = 'de'): string {
+  return CONTINENT_SHORT_LABELS[continent][locale];
 }
 
 export function detectEventCountryCode(

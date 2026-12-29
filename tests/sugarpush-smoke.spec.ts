@@ -363,17 +363,25 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       await page.setViewportSize({ width: 1280, height: 800 });
     }
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    // Honest EN Global defaults: no guessed city, no DE/GB leak, neutral Area split-pill, World active
+    await expect(page.locator('#planner-home-city')).toHaveAttribute('data-value', '');
     await expect(page.locator('[data-planner-pro="de"]')).toHaveCount(0);
     await expect(page.locator('[data-planner-pro="dach"]')).toHaveCount(0);
     await expect(page.locator('[data-planner-wsdc="de"]')).toHaveCount(0);
     await expect(page.locator('[data-planner-wsdc="dach"]')).toHaveCount(0);
-    await expect(page.locator('[data-planner-pro="country"]')).toBeVisible();
-    await expect(page.locator('[data-planner-pro="continent"]')).toBeVisible();
-    await expect(page.locator('[data-planner-wsdc="country"]')).toBeVisible();
-    await expect(page.locator('[data-planner-wsdc="continent"]')).toBeVisible();
-    await page.locator('[data-planner-regional="region"]').click();
-    await page.locator('[data-planner-pro="continent"]').click();
-    await page.locator('[data-planner-wsdc="continent"]').click();
+    await expect(page.locator('[data-planner-regional="off"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-planner-pro="area"]')).toBeVisible();
+    await expect(page.locator('[data-planner-wsdc="area"]')).toBeVisible();
+    await expect(page.locator('[data-planner-pro="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-planner-wsdc="all"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-planner-regional="region"]')).toBeDisabled();
+
+    // Open split-pill pickers to select Europe, then enable Regional = All so all 3 pin colors appear
+    await page.locator('[data-planner-scope-picker="pro"]').click();
+    await page.locator('[data-planner-scope-menu="pro"] [data-planner-picker-option="eu"]').click();
+    await page.locator('[data-planner-scope-picker="wsdc"]').click();
+    await page.locator('[data-planner-scope-menu="wsdc"] [data-planner-picker-option="eu"]').click();
+    await page.locator('[data-planner-regional="all"]').click();
 
     if (isMobile) {
       await page.locator('#mobile-tab-map').click();
@@ -390,9 +398,11 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
 
     await page.goto('/events/', { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-planner-regional="region"]').click();
-    await page.locator('[data-planner-pro="continent"]').click();
-    await page.locator('[data-planner-wsdc="continent"]').click();
+    await page.locator('[data-planner-regional="all"]').click();
+    await page.locator('[data-planner-scope-picker="pro"]').click();
+    await page.locator('[data-planner-scope-menu="pro"] [data-planner-picker-option="eu"]').click();
+    await page.locator('[data-planner-scope-picker="wsdc"]').click();
+    await page.locator('[data-planner-scope-menu="wsdc"] [data-planner-picker-option="eu"]').click();
     await page.locator('#planner-tab-map').click();
     await expect(page.locator('#events-map-container .wcs-map-pin').first()).toBeVisible({
       timeout: 10_000,
@@ -402,10 +412,41 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await page.locator('[data-planner-wsdc="all"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
 
-    // Option B: Parties category must keep active Pro & WSDC (e.g. WSDC = continent) bubbles visible
-    await page.locator('[data-planner-wsdc="continent"]').click();
+    // Option B: Parties category must keep active Pro & WSDC (e.g. WSDC = Europe) bubbles visible
+    await page.locator('[data-planner-wsdc="eu"]').click();
     await page.locator('[data-planner-category="party"]').click();
     await assertAllPinsInsideMap(['rgb(232, 62, 140)', 'rgb(13, 148, 136)', 'rgb(124, 58, 237)']);
+
+    // Verify locale-tailored defaults & localStorage isolation across /de/, /fr/, /pl/, /
+    await page.goto('/de/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#planner-pro-control [data-planner-pro="de"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#planner-wsdc-control [data-planner-wsdc="de"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-planner-scope-picker="wsdc"]').click();
+    await expect(page.locator('[data-planner-scope-menu="wsdc"] [data-planner-picker-option="dach"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // Picking a city on /de/ must NOT pollute /fr/, /pl/, or / EN
+    await page.locator('#planner-home-city').click();
+    await page.locator('#planner-home-city-search').fill('Berlin');
+    await page.locator('#planner-home-city-listbox [data-option-value="berlin"]').click();
+    await expect(page.locator('#planner-home-city')).toHaveAttribute('data-value', 'berlin');
+
+    await page.goto('/fr/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#planner-home-city')).toHaveAttribute('data-value', '');
+    await expect(page.locator('#planner-pro-control [data-planner-pro="country:FR"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#planner-wsdc-control [data-planner-wsdc="country:FR"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-planner-scope-picker="wsdc"]').click();
+    await expect(page.locator('[data-planner-scope-menu="wsdc"] [data-planner-picker-option="fr-zone"]')).toBeVisible();
+
+    await page.goto('/pl/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#planner-home-city')).toHaveAttribute('data-value', '');
+    await expect(page.locator('#planner-pro-control [data-planner-pro="country:PL"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#planner-wsdc-control [data-planner-wsdc="country:PL"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-planner-scope-picker="wsdc"]').click();
+    await expect(page.locator('[data-planner-scope-menu="wsdc"] [data-planner-picker-option="pl-neighbors"]')).toBeVisible();
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#planner-home-city')).toHaveAttribute('data-value', '');
   });
 
   test('keeps localized links and UI copy after Preact hydration on FR and PL routes', async ({

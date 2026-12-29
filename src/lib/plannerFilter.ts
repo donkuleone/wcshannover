@@ -1,4 +1,4 @@
-import { ACTIVE_BRAND } from '../brands/index.ts';
+import { ACTIVE_BRAND, type BrandId } from '../brands/index.ts';
 import {
   REGIONAL_RADIUS_KM,
   eventMatchesWsdcRegion,
@@ -14,11 +14,16 @@ import {
   cleanRegionLabel,
   formatCityDisplayName,
   getContinentLabel,
+  getContinentShortLabel,
+  isDachCountryCode,
+  isPlNeighborCountryCode,
   normalizeKey,
   resolveContinentCode,
   resolveEventCountryCode,
+  type ContinentCode,
 } from './geo.ts';
-import { getCountryName, type Locale } from './i18n.ts';
+import { getCountryName, type PublicLocale } from './i18n.ts';
+import { isFrenchSpeakingLocalEvent } from './localeScope.ts';
 import type { WcsEvent } from './types.ts';
 
 export type PlannerCategory = 'party' | 'kurs' | 'workshop' | 'sonstiges';
@@ -54,6 +59,15 @@ export const REGIONAL_RADIUS_MIN_KM = 15;
 export const REGIONAL_RADIUS_MAX_KM = 300;
 export const REGIONAL_RADIUS_STEP_KM = 5;
 
+export type AreaScopeKey =
+  | 'de'
+  | 'dach'
+  | 'fr-zone'
+  | 'pl-neighbors'
+  | 'eu'
+  | `country:${string}`
+  | `continent:${ContinentCode}`;
+
 export type PlannerRegionalScope =
   | 'off'
   | 'local'
@@ -63,20 +77,21 @@ export type PlannerRegionalScope =
   | '300'
   | 'country'
   | 'all'
+  | AreaScopeKey
   | `${number}`;
-export type PlannerProScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
-export type PlannerWsdcScope = 'off' | 'region' | 'country' | 'de' | 'dach' | 'continent' | 'eu' | 'all';
+export type PlannerProScope = 'off' | 'region' | 'country' | 'continent' | AreaScopeKey | 'all';
+export type PlannerWsdcScope = 'off' | 'region' | 'country' | 'continent' | AreaScopeKey | 'all';
 
 export interface PlannerFilterState {
   /** Leer = Alle Kategorien; NO_KURS_CATEGORIES = Keine Kurse (Default); sonst Mehrfachauswahl. */
   categories: PlannerCategory[];
-  /** Bezugs-Standort für Regional-Umkreis (Lokal +15 km / 50 / 100 km / Region 175 km / 300 km / Land). */
+  /** Bezugs-Standort für Regional-Umkreis (leer '' = kein Standort gewählt, z. B. Sugar Push Start). */
   homeCity: string;
-  /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km), 300 km, Land des Standorts oder Alle (unbegrenzt). */
+  /** Reguläre Events & Socials (nicht-Pro/nicht-WSDC): Aus, Lokal (+15 km), 50/100 km, Region (≤ 175 km), 300 km, AreaScopeKey/Land oder Alle. */
   regionalScope: PlannerRegionalScope;
-  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort), Land des Standorts / DE, DACH, Kontinent / Europa oder Alle (weltweit). */
+  /** Pro-Events (Spalte W pro = ja): Aus, Region (≤ 175 km ab Standort), AreaScopeKey (DE/DACH/Zone FR/PL+/Land/Kontinent) oder Alle (weltweit). */
   proScope: PlannerProScope;
-  /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), Land des Standorts / DE, DACH, Kontinent / Europa oder Alle (weltweit). */
+  /** WSDC-Festivals: Aus, Region (≤ 175 km ab Standort), AreaScopeKey (DE/DACH/Zone FR/PL+/Land/Kontinent) oder Alle (weltweit). */
   wsdcScope: PlannerWsdcScope;
   /** Einheitlicher Länderfilter ('all' oder ISO-2 Code wie 'DE', 'FR', 'US'). */
   country: string;
@@ -102,10 +117,10 @@ export interface PlannerFilterState {
 
 export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   categories: [...NO_KURS_CATEGORIES],
-  homeCity: ACTIVE_BRAND.id === 'sugarpush' ? 'berlin' : 'hannover',
-  regionalScope: 'local',
-  proScope: 'region',
-  wsdcScope: 'region',
+  homeCity: ACTIVE_BRAND.id === 'sugarpush' ? '' : 'hannover',
+  regionalScope: ACTIVE_BRAND.id === 'sugarpush' ? 'off' : 'local',
+  proScope: ACTIVE_BRAND.id === 'sugarpush' ? 'all' : 'region',
+  wsdcScope: ACTIVE_BRAND.id === 'sugarpush' ? 'all' : 'region',
   country: 'all',
   city: 'all',
   maxRadius: null,
@@ -114,14 +129,128 @@ export const DEFAULT_PLANNER_FILTER: PlannerFilterState = {
   selectedDate: null,
 };
 
+/**
+ * Liefert den verbindlichen Startfilter pro Brand und öffentlicher Sprache.
+ * Hannover bleibt fest auf `hannover` (auch auf `/en/`). Sugar Push startet ehrlich
+ * ohne vorab geratene Stadt (`homeCity: ''`).
+ */
+export function getDefaultPlannerFilterForBrand(
+  brandId: BrandId,
+  publicLocale: PublicLocale,
+): PlannerFilterState {
+  if (brandId === 'hannover') {
+    return {
+      categories: [...NO_KURS_CATEGORIES],
+      homeCity: 'hannover',
+      regionalScope: 'local',
+      proScope: 'region',
+      wsdcScope: 'region',
+      country: 'all',
+      city: 'all',
+      maxRadius: null,
+      club: 'all',
+      search: '',
+      selectedDate: null,
+    };
+  }
+  if (publicLocale === 'de') {
+    return {
+      categories: [...NO_KURS_CATEGORIES],
+      homeCity: '',
+      regionalScope: 'de',
+      proScope: 'de',
+      wsdcScope: 'de',
+      country: 'all',
+      city: 'all',
+      maxRadius: null,
+      club: 'all',
+      search: '',
+      selectedDate: null,
+    };
+  }
+  if (publicLocale === 'fr') {
+    return {
+      categories: [...NO_KURS_CATEGORIES],
+      homeCity: '',
+      regionalScope: 'country:FR',
+      proScope: 'country:FR',
+      wsdcScope: 'country:FR',
+      country: 'all',
+      city: 'all',
+      maxRadius: null,
+      club: 'all',
+      search: '',
+      selectedDate: null,
+    };
+  }
+  if (publicLocale === 'pl') {
+    return {
+      categories: [...NO_KURS_CATEGORIES],
+      homeCity: '',
+      regionalScope: 'country:PL',
+      proScope: 'country:PL',
+      wsdcScope: 'country:PL',
+      country: 'all',
+      city: 'all',
+      maxRadius: null,
+      club: 'all',
+      search: '',
+      selectedDate: null,
+    };
+  }
+  return {
+    categories: [...NO_KURS_CATEGORIES],
+    homeCity: '',
+    regionalScope: 'off',
+    proScope: 'all',
+    wsdcScope: 'all',
+    country: 'all',
+    city: 'all',
+    maxRadius: null,
+    club: 'all',
+    search: '',
+    selectedDate: null,
+  };
+}
+
+/** Standard-WSDC-Scope für `/wsdc/` pro Brand & Sprache. */
+export function getWsdcDefaultScopeForBrand(
+  brandId: BrandId,
+  publicLocale: PublicLocale,
+): PlannerWsdcScope {
+  if (brandId === 'hannover' || publicLocale === 'de') return 'dach';
+  if (publicLocale === 'fr') return 'country:FR';
+  if (publicLocale === 'pl') return 'country:PL';
+  return 'all';
+}
+
 /** localStorage-Key für den zuletzt aktiv gewählten Bezugs-Standort im Filter (pro Origin/Brand). */
 export const HOME_CITY_STORAGE_KEY = 'wcs-home-city-v1';
 
-export function readStoredHomeCity(storage?: Pick<Storage, 'getItem'>): string | null {
+/**
+ * Liefert den lokalisierten localStorage-Key:
+ * - `wcs-hannover.de`: ein gemeinsamer Key (`wcs-home-city-v1`).
+ * - `sugarpush.dance`: sprachspezifischer Key (`wcs-home-city-v1:<locale>`), damit eine
+ *   Stadtwahl auf `/de/` weder `/fr/` noch `/pl/` oder `/` EN überschreibt.
+ */
+export function getHomeCityStorageKey(
+  brandId: BrandId = ACTIVE_BRAND.id,
+  publicLocale?: PublicLocale,
+): string {
+  if (brandId === 'sugarpush' && publicLocale) {
+    return `${HOME_CITY_STORAGE_KEY}:${publicLocale}`;
+  }
+  return HOME_CITY_STORAGE_KEY;
+}
+
+export function readStoredHomeCity(
+  storage?: Pick<Storage, 'getItem'>,
+  storageKey: string = HOME_CITY_STORAGE_KEY,
+): string | null {
   try {
     const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
     if (!store) return null;
-    const raw = store.getItem(HOME_CITY_STORAGE_KEY);
+    const raw = store.getItem(storageKey);
     const normalized = raw ? normalizeKey(raw) : '';
     return normalized || null;
   } catch {
@@ -132,26 +261,30 @@ export function readStoredHomeCity(storage?: Pick<Storage, 'getItem'>): string |
 export function writeStoredHomeCity(
   homeCity: string,
   storage?: Pick<Storage, 'setItem' | 'removeItem'>,
+  storageKey: string = HOME_CITY_STORAGE_KEY,
 ): void {
   try {
     const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
     if (!store) return;
     const normalized = normalizeKey(homeCity || '');
     if (normalized) {
-      store.setItem(HOME_CITY_STORAGE_KEY, normalized);
+      store.setItem(storageKey, normalized);
     } else {
-      store.removeItem(HOME_CITY_STORAGE_KEY);
+      store.removeItem(storageKey);
     }
   } catch {
     // Ignore storage quota / privacy errors gracefully.
   }
 }
 
-export function clearStoredHomeCity(storage?: Pick<Storage, 'removeItem'>): void {
+export function clearStoredHomeCity(
+  storage?: Pick<Storage, 'removeItem'>,
+  storageKey: string = HOME_CITY_STORAGE_KEY,
+): void {
   try {
     const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
     if (!store) return;
-    store.removeItem(HOME_CITY_STORAGE_KEY);
+    store.removeItem(storageKey);
   } catch {
     // Ignore storage errors gracefully.
   }
@@ -326,7 +459,8 @@ export function getEventDistanceFromHomeKm(
   homeCoords: readonly [number, number],
   normalizedHomeOverride?: string,
 ): number | null {
-  const normalizedHome = normalizedHomeOverride ?? normalizeKey(homeCity || 'hannover');
+  const normalizedHome = normalizedHomeOverride ?? normalizeKey(homeCity || '');
+  if (!normalizedHome) return null;
   const cacheKey = `${normalizedHome}:${homeCoords[0]},${homeCoords[1]}`;
   const meta = getOrCreateEventMeta(ev);
   if (meta.lastDistCacheKey === cacheKey) {
@@ -362,7 +496,14 @@ export function withHomeCityDistances(
   homeCity: string,
   homeCoords: readonly [number, number],
 ): WcsEvent[] {
-  const normalizedHome = normalizeKey(homeCity || 'hannover');
+  const normalizedHome = normalizeKey(homeCity || '');
+  if (!normalizedHome) {
+    return events.map((ev) => ({
+      ...ev,
+      distanceKm: null,
+      regionLabel: cleanRegionLabel(ev.regionLabel) || formatCityDisplayName(ev.region, ev.regionLabel),
+    }));
+  }
   if (normalizedHome === 'hannover') return [...events];
   return events.map((ev) => ({
     ...ev,
@@ -371,9 +512,261 @@ export function withHomeCityDistances(
   }));
 }
 
+const VALID_CONTINENT_CODES = new Set<ContinentCode>(['eu', 'na', 'sa', 'oc', 'as', 'af']);
+
+/**
+ * Normalisiert einen Bereichs-Schlüssel auf seine kanonische `AreaScopeKey`-Form
+ * (`'de'`, `'dach'`, `'fr-zone'`, `'pl-neighbors'`, `'eu'`, `'country:FR'`, `'continent:na'`, ...).
+ */
+export function canonicalizeAreaScope(raw: string | null | undefined): AreaScopeKey | null {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return null;
+  const lower = trimmed.toLowerCase();
+  if (lower === 'de' || lower === 'country:de') return 'de';
+  if (lower === 'dach') return 'dach';
+  if (lower === 'fr-zone') return 'fr-zone';
+  if (lower === 'pl-neighbors') return 'pl-neighbors';
+  if (lower === 'eu' || lower === 'continent:eu') return 'eu';
+  if (lower.startsWith('continent:')) {
+    const code = lower.slice('continent:'.length) as ContinentCode;
+    return VALID_CONTINENT_CODES.has(code) ? `continent:${code}` : null;
+  }
+  if (lower.startsWith('country:')) {
+    const isoRaw = lower.slice('country:'.length).toUpperCase();
+    const iso = isoRaw === 'UK' ? 'GB' : isoRaw;
+    if (!/^[A-Z]{2}$/.test(iso) || iso === 'EU') return null;
+    if (iso === 'DE') return 'de';
+    return `country:${iso}`;
+  }
+  return null;
+}
+
+export function isAreaScope(scope: string): scope is AreaScopeKey {
+  return canonicalizeAreaScope(scope) !== null;
+}
+
+export function eventMatchesAreaScope(
+  ev: Partial<
+    Pick<WcsEvent, 'countryCode' | 'region' | 'regionLabel' | 'ort' | 'sourceLang' | 'wsdc' | 'pro'>
+  >,
+  scope: AreaScopeKey,
+): boolean {
+  const canonical = canonicalizeAreaScope(scope);
+  if (!canonical) return false;
+  if (canonical === 'fr-zone') return isFrenchSpeakingLocalEvent(ev);
+  const cc = normalizeIso2(resolveEventCountryCode(ev)) ?? '';
+  if (canonical === 'de') return cc === 'DE';
+  if (canonical === 'dach') return isDachCountryCode(cc);
+  if (canonical === 'pl-neighbors') return isPlNeighborCountryCode(cc);
+  if (canonical === 'eu') return resolveContinentCode(cc) === 'eu';
+  if (canonical.startsWith('continent:')) {
+    const targetCont = canonical.slice('continent:'.length) as ContinentCode;
+    return resolveContinentCode(cc) === targetCont;
+  }
+  if (canonical.startsWith('country:')) {
+    return cc === canonical.slice('country:'.length);
+  }
+  return false;
+}
+
+export function getAreaScopeShortLabel(scope: AreaScopeKey, locale: PublicLocale = 'de'): string {
+  const canonical = canonicalizeAreaScope(scope) ?? scope;
+  if (canonical === 'de') return 'DE';
+  if (canonical === 'dach') return 'DACH';
+  if (canonical === 'fr-zone') return locale === 'pl' ? 'Strefa FR' : 'Zone FR';
+  if (canonical === 'pl-neighbors') return 'PL+';
+  if (canonical === 'eu') return getContinentShortLabel('eu', locale);
+  if (canonical.startsWith('continent:')) {
+    const code = canonical.slice('continent:'.length) as ContinentCode;
+    return getContinentShortLabel(code, locale);
+  }
+  if (canonical.startsWith('country:')) {
+    return canonical.slice('country:'.length);
+  }
+  return String(scope);
+}
+
+export function getAreaScopeFullLabel(scope: AreaScopeKey, locale: PublicLocale = 'de'): string {
+  const canonical = canonicalizeAreaScope(scope) ?? scope;
+  if (canonical === 'de') return `${getCountryName('DE', locale)} (DE)`;
+  if (canonical === 'dach') return 'DACH (DE·AT·CH)';
+  if (canonical === 'fr-zone') {
+    return locale === 'pl'
+      ? 'Strefa FR (FR·CH·BE)'
+      : locale === 'en'
+        ? 'FR Zone (FR·CH·BE)'
+        : 'Zone FR (FR·CH·BE)';
+  }
+  if (canonical === 'pl-neighbors') {
+    if (locale === 'pl') return 'PL + sąsiedzi';
+    if (locale === 'fr') return 'PL + voisins';
+    if (locale === 'en') return 'PL + neighbors';
+    return 'PL + Nachbarn';
+  }
+  if (canonical === 'eu') return getContinentLabel('eu', locale);
+  if (canonical.startsWith('continent:')) {
+    const code = canonical.slice('continent:'.length) as ContinentCode;
+    return getContinentLabel(code, locale);
+  }
+  if (canonical.startsWith('country:')) {
+    const cc = canonical.slice('country:'.length);
+    return `${getCountryName(cc, locale)} (${cc})`;
+  }
+  return String(scope);
+}
+
+export interface AreaPickerOption {
+  value: AreaScopeKey;
+  label: string;
+  shortLabel: string;
+  count: number;
+}
+
+export interface AreaPickerGroups {
+  quick: AreaPickerOption[];
+  continents: AreaPickerOption[];
+  countries: AreaPickerOption[];
+}
+
+/**
+ * Gruppiert verfügbare Bereiche (Schnellwahl / Kontinente / Länder) mit Live-Zählern
+ * in einem einzelnen O(N)-Durchlauf für das Split-Pill-Popover (Vorschlag 2).
+ */
+export function getPlannerAreaPickerGroups(
+  events: readonly WcsEvent[],
+  kind: 'regional' | 'pro' | 'wsdc',
+  options: {
+    pubLocale: PublicLocale;
+    homeCountryCode: string | null;
+    brandId: BrandId;
+    activeScope?: AreaScopeKey | null;
+  },
+): AreaPickerGroups {
+  const { pubLocale, homeCountryCode, brandId, activeScope } = options;
+  const normalizedActive = activeScope ? canonicalizeAreaScope(activeScope) : null;
+
+  const countryCounts = new Map<string, number>();
+  const continentCounts = new Map<ContinentCode, number>();
+  let dachCount = 0;
+  let frZoneCount = 0;
+  let plNeighborsCount = 0;
+
+  for (const ev of events) {
+    if (kind === 'wsdc' && !ev.wsdc) continue;
+    if (kind === 'pro' && !isProEvent(ev)) continue;
+    if (kind === 'regional' && (ev.wsdc || isProEvent(ev))) continue;
+
+    const cc = getEventCountryKey(ev);
+    if (cc) {
+      countryCounts.set(cc, (countryCounts.get(cc) ?? 0) + 1);
+      const cont = resolveContinentCode(cc);
+      if (cont) {
+        continentCounts.set(cont, (continentCounts.get(cont) ?? 0) + 1);
+      }
+      if (isDachCountryCode(cc)) dachCount += 1;
+      if (isPlNeighborCountryCode(cc)) plNeighborsCount += 1;
+    }
+    if (isFrenchSpeakingLocalEvent(ev)) frZoneCount += 1;
+  }
+
+  const getCountForScope = (scope: AreaScopeKey): number => {
+    if (scope === 'de') return countryCounts.get('DE') ?? 0;
+    if (scope === 'dach') return dachCount;
+    if (scope === 'fr-zone') return frZoneCount;
+    if (scope === 'pl-neighbors') return plNeighborsCount;
+    if (scope === 'eu') return continentCounts.get('eu') ?? 0;
+    if (scope.startsWith('continent:')) {
+      return continentCounts.get(scope.slice('continent:'.length) as ContinentCode) ?? 0;
+    }
+    if (scope.startsWith('country:')) {
+      return countryCounts.get(scope.slice('country:'.length)) ?? 0;
+    }
+    return 0;
+  };
+
+  const quickKeys: AreaScopeKey[] = [];
+  const pushQuick = (k: AreaScopeKey | null) => {
+    if (k && !quickKeys.includes(k)) quickKeys.push(k);
+  };
+
+  if (homeCountryCode) {
+    pushQuick(canonicalizeAreaScope(`country:${homeCountryCode}`));
+  }
+  if (brandId === 'hannover' || pubLocale === 'de') {
+    pushQuick('de');
+    pushQuick('dach');
+    pushQuick('country:AT');
+    pushQuick('country:CH');
+  } else if (pubLocale === 'fr') {
+    pushQuick('country:FR');
+    pushQuick('fr-zone');
+    pushQuick('country:CH');
+    pushQuick('country:BE');
+  } else if (pubLocale === 'pl') {
+    pushQuick('country:PL');
+    pushQuick('pl-neighbors');
+    pushQuick('de');
+  }
+
+  const quick: AreaPickerOption[] = quickKeys.map((value) => ({
+    value,
+    label: getAreaScopeFullLabel(value, pubLocale),
+    shortLabel: getAreaScopeShortLabel(value, pubLocale),
+    count: getCountForScope(value),
+  }));
+
+  const quickCountryCodes = new Set<string>();
+  for (const k of quickKeys) {
+    if (k === 'de') quickCountryCodes.add('DE');
+    else if (k.startsWith('country:')) quickCountryCodes.add(k.slice('country:'.length));
+  }
+
+  const allContinents: readonly AreaScopeKey[] = [
+    'eu',
+    'continent:na',
+    'continent:as',
+    'continent:oc',
+    'continent:sa',
+    'continent:af',
+  ];
+  const continents: AreaPickerOption[] = allContinents
+    .map((value) => ({
+      value,
+      label: getAreaScopeFullLabel(value, pubLocale),
+      shortLabel: getAreaScopeShortLabel(value, pubLocale),
+      count: getCountForScope(value),
+    }))
+    .filter((item) => item.count > 0 || item.value === normalizedActive)
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, pubLocale));
+
+  const countryKeys = new Set<string>(countryCounts.keys());
+  if (normalizedActive && normalizedActive.startsWith('country:')) {
+    countryKeys.add(normalizedActive.slice('country:'.length));
+  }
+  if (normalizedActive === 'de') {
+    countryKeys.add('DE');
+  }
+
+  const countries: AreaPickerOption[] = [];
+  for (const cc of countryKeys) {
+    if (quickCountryCodes.has(cc)) continue;
+    const value = canonicalizeAreaScope(`country:${cc}`);
+    if (!value) continue;
+    countries.push({
+      value,
+      label: getAreaScopeFullLabel(value, pubLocale),
+      shortLabel: getAreaScopeShortLabel(value, pubLocale),
+      count: getCountForScope(value),
+    });
+  }
+  countries.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, pubLocale));
+
+  return { quick, continents, countries };
+}
+
 function eventMatchesRegionalScope(
   ev: Pick<WcsEvent, 'wsdc' | 'distanceKm'> &
-    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort' | 'countryCode'>>,
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort' | 'countryCode' | 'sourceLang' | 'pro'>>,
   scope: PlannerRegionalScope,
   homeCity: string,
   homeCoords: readonly [number, number],
@@ -383,6 +776,9 @@ function eventMatchesRegionalScope(
   if (scope === 'off') return false;
   if (ev.wsdc) return false;
   if (scope === 'all') return true;
+  if (isAreaScope(scope)) {
+    return eventMatchesAreaScope(ev, scope);
+  }
   if (scope === 'country') {
     const resolvedHomeCountry =
       homeCountryCodeOverride !== undefined
@@ -392,7 +788,8 @@ function eventMatchesRegionalScope(
     return normalizeIso2(resolveEventCountryCode(ev)) === resolvedHomeCountry;
   }
 
-  const normalizedHome = normalizedHomeOverride ?? normalizeKey(homeCity || 'hannover');
+  const normalizedHome = normalizedHomeOverride ?? normalizeKey(homeCity || '');
+  if (!normalizedHome) return false;
   const distKm = getEventDistanceFromHomeKm(ev, homeCity, homeCoords, normalizedHome);
 
   if (scope === 'region') {
@@ -434,11 +831,17 @@ const FALLBACK_CITY_COUNTRY: Readonly<Record<string, string>> = {
   basel: 'CH',
   bern: 'CH',
   genf: 'CH',
+  geneve: 'CH',
   paris: 'FR',
   lyon: 'FR',
+  toulouse: 'FR',
+  bordeaux: 'FR',
+  nantes: 'FR',
+  lille: 'FR',
   london: 'GB',
   amsterdam: 'NL',
   bruessel: 'BE',
+  bruxelles: 'BE',
   stockholm: 'SE',
   oslo: 'NO',
   helsinki: 'FI',
@@ -447,6 +850,11 @@ const FALLBACK_CITY_COUNTRY: Readonly<Record<string, string>> = {
   rom: 'IT',
   mailand: 'IT',
   warschau: 'PL',
+  warsaw: 'PL',
+  krakow: 'PL',
+  poznan: 'PL',
+  wroclaw: 'PL',
+  gdansk: 'PL',
   budapest: 'HU',
   sydney: 'AU',
   melbourne: 'AU',
@@ -491,7 +899,7 @@ export function resolveHomeCityCountryCode(
 
 function eventMatchesProOrWsdcScope(
   ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'distanceKm' | 'countryCode'> &
-    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort'>>,
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort' | 'sourceLang'>>,
   scope: PlannerProScope | PlannerWsdcScope,
   homeCity: string,
   resolvedCoords: readonly [number, number],
@@ -499,7 +907,12 @@ function eventMatchesProOrWsdcScope(
   homeCountryCode: string | null,
 ): boolean {
   if (scope === 'off') return false;
+  if (scope === 'all') return true;
+  if (isAreaScope(scope)) {
+    return eventMatchesAreaScope(ev, scope);
+  }
   if (scope === 'region') {
+    if (!normalizedHome) return false;
     const distKm = getEventDistanceFromHomeKm(ev, homeCity, resolvedCoords, normalizedHome);
     return distKm !== null && distKm <= REGIONAL_RADIUS_KM;
   }
@@ -517,14 +930,14 @@ function eventMatchesProOrWsdcScope(
 
 export function eventMatchesPlannerSources(
   ev: Pick<WcsEvent, 'wsdc' | 'pro' | 'distanceKm' | 'countryCode'> &
-    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort'>>,
+    Partial<Pick<WcsEvent, 'lat' | 'lng' | 'region' | 'regionLabel' | 'ort' | 'sourceLang'>>,
   state: Pick<PlannerFilterState, 'homeCity' | 'regionalScope' | 'proScope' | 'wsdcScope'>,
   homeCoords?: readonly [number, number],
   normalizedHomeOverride?: string,
   homeCountryCodeOverride?: string | null,
 ): boolean {
-  const resolvedCoords = homeCoords ?? resolveHomeCityCoords(state.homeCity);
-  const normalizedHome = normalizedHomeOverride ?? normalizeKey(state.homeCity || 'hannover');
+  const normalizedHome = normalizedHomeOverride ?? normalizeKey(state.homeCity || '');
+  const resolvedCoords = homeCoords ?? (normalizedHome ? resolveHomeCityCoords(state.homeCity) : HANNOVER_COORDS);
   const resolvedHomeCountry =
     homeCountryCodeOverride !== undefined
       ? homeCountryCodeOverride
@@ -658,7 +1071,7 @@ export function filterPlannerEvents(
 ): WcsEvent[] {
   const ignoreDate = options?.ignoreDate ?? false;
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
-  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedHome = normalizeKey(state.homeCity || '');
   const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   return events.filter((ev) => {
@@ -683,10 +1096,10 @@ export function filterPlannerEvents(
 export function getPlannerRegionOptions(
   events: readonly WcsEvent[],
   state: PlannerFilterState,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): PlannerCityOption[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
-  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedHome = normalizeKey(state.homeCity || '');
   const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   const map = new Map<string, PlannerCityOption>();
@@ -723,10 +1136,10 @@ export function getPlannerRegionOptions(
 export function getPlannerCountryOptions(
   events: readonly WcsEvent[],
   state: PlannerFilterState,
-  locale: Locale = 'de',
+  locale: PublicLocale = 'de',
 ): PlannerCityOption[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
-  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedHome = normalizeKey(state.homeCity || '');
   const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   const map = new Map<string, PlannerCityOption>();
@@ -743,7 +1156,7 @@ export function getPlannerCountryOptions(
     if (existing) {
       existing.count += 1;
     } else {
-      const label = cc === 'GB' ? (locale === 'en' ? 'United Kingdom' : 'Großbritannien') : getCountryName(cc, locale) || cc;
+      const label = getCountryName(cc, locale) || cc;
       map.set(cc, { key: cc, label, count: 1 });
     }
   }
@@ -761,7 +1174,7 @@ export function getPlannerCityOptions(
   state: PlannerFilterState,
 ): PlannerCityOption[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
-  const homeKey = normalizeKey(state.homeCity || 'hannover');
+  const homeKey = normalizeKey(state.homeCity || '');
   const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   const map = new Map<string, PlannerCityOption>();
@@ -788,8 +1201,8 @@ export function getPlannerCityOptions(
   }
 
   return Array.from(map.values()).sort((a, b) => {
-    if (a.key === homeKey) return -1;
-    if (b.key === homeKey) return 1;
+    if (homeKey && a.key === homeKey) return -1;
+    if (homeKey && b.key === homeKey) return 1;
     return a.label.localeCompare(b.label, 'de');
   });
 }
@@ -802,7 +1215,7 @@ export function getPlannerClubOptions(
   state: PlannerFilterState,
 ): string[] {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
-  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedHome = normalizeKey(state.homeCity || '');
   const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   const set = new Set<string>();
@@ -828,7 +1241,7 @@ export function getPlannerCategoryCounts(
   state: PlannerFilterState,
 ): PlannerCategoryCounts {
   const homeCoords = resolveHomeCityCoords(state.homeCity, events);
-  const normalizedHome = normalizeKey(state.homeCity || 'hannover');
+  const normalizedHome = normalizeKey(state.homeCity || '');
   const homeCountryCode = resolveHomeCityCountryCode(state.homeCity, events);
   const normalizedQuery = state.search.trim().toLowerCase();
   let all = 0;
@@ -943,11 +1356,11 @@ export function toLegacyMapFilterState(state: PlannerFilterState): FilterState {
         ? 'only'
         : 'include';
   const wsdcRegion: FilterState['wsdcRegion'] =
-    state.wsdcScope === 'dach' || state.wsdcScope === 'eu' || state.wsdcScope === 'all'
+    state.wsdcScope === 'de' || state.wsdcScope === 'dach' || state.wsdcScope === 'eu' || state.wsdcScope === 'all'
       ? state.wsdcScope
-      : state.wsdcScope === 'country' || state.wsdcScope === 'continent'
-        ? 'all'
-        : 'de';
+      : state.wsdcScope === 'off' || state.wsdcScope === 'region'
+        ? 'de'
+        : 'all';
   const regionalRadius = getRegionalScopeMaxKm(state.regionalScope);
   const maxRadius = state.maxRadius !== null ? state.maxRadius : regionalRadius;
 
@@ -1002,82 +1415,90 @@ export function readPlannerFilterFromSearch(
           : [...base.categories];
   }
 
-  const rawHome = (params.get('home') || '').trim();
-  const homeCity = rawHome ? normalizeKey(rawHome) : base.homeCity;
+  const rawHome = params.has('home') ? (params.get('home') || '').trim() : null;
+  const homeCity =
+    rawHome !== null
+      ? rawHome === '' || rawHome.toLowerCase() === 'none'
+        ? ''
+        : normalizeKey(rawHome)
+      : base.homeCity;
 
   let regionalScope: PlannerRegionalScope = base.regionalScope;
   let proScope: PlannerProScope = base.proScope;
   let wsdcScope: PlannerWsdcScope = base.wsdcScope;
 
-  const rawReg = (params.get('reg') || '').toLowerCase();
-  if (rawReg === 'off' || rawReg === '0' || rawReg === 'false') {
+  const rawReg = (params.get('reg') || '').trim();
+  const rawRegLower = rawReg.toLowerCase();
+  const parsedRegArea = canonicalizeAreaScope(rawReg);
+  if (rawRegLower === 'off' || rawRegLower === '0' || rawRegLower === 'false') {
     regionalScope = 'off';
+  } else if (parsedRegArea) {
+    regionalScope = parsedRegArea;
   } else if (
-    rawReg === 'local' ||
-    rawReg === '50' ||
-    rawReg === '100' ||
-    rawReg === 'region' ||
-    rawReg === '300' ||
-    rawReg === 'country' ||
-    rawReg === 'all'
+    rawRegLower === 'local' ||
+    rawRegLower === '50' ||
+    rawRegLower === '100' ||
+    rawRegLower === 'region' ||
+    rawRegLower === '300' ||
+    rawRegLower === 'country' ||
+    rawRegLower === 'all'
   ) {
-    regionalScope = rawReg;
-  } else if (rawReg === '20') {
+    regionalScope = rawRegLower;
+  } else if (rawRegLower === '20') {
     regionalScope = 'local';
-  } else if (rawReg === '1' || rawReg === 'true') {
+  } else if (rawRegLower === '1' || rawRegLower === 'true') {
     regionalScope = 'all';
-  } else if (/^\d+$/.test(rawReg)) {
-    const parsedKm = Number(rawReg);
+  } else if (/^\d+$/.test(rawRegLower)) {
+    const parsedKm = Number(rawRegLower);
     if (parsedKm >= REGIONAL_RADIUS_MIN_KM && parsedKm <= REGIONAL_RADIUS_MAX_KM) {
       regionalScope = normalizeRegionalScopeFromKm(parsedKm);
     }
   }
 
-  const rawPro = (params.get('pro') || '').toLowerCase();
-  if (rawPro === 'off' || rawPro === '0' || rawPro === 'false') {
+  const rawPro = (params.get('pro') || '').trim();
+  const rawProLower = rawPro.toLowerCase();
+  const parsedProArea = canonicalizeAreaScope(rawPro);
+  if (rawProLower === 'off' || rawProLower === '0' || rawProLower === 'false') {
     proScope = 'off';
+  } else if (parsedProArea) {
+    proScope = parsedProArea;
   } else if (
-    rawPro === 'region' ||
-    rawPro === 'country' ||
-    rawPro === 'de' ||
-    rawPro === 'dach' ||
-    rawPro === 'continent' ||
-    rawPro === 'eu' ||
-    rawPro === 'all'
+    rawProLower === 'region' ||
+    rawProLower === 'country' ||
+    rawProLower === 'continent' ||
+    rawProLower === 'all'
   ) {
-    proScope = rawPro;
-  } else if (rawPro === '1' || rawPro === 'true' || rawPro === 'include') {
+    proScope = rawProLower;
+  } else if (rawProLower === '1' || rawProLower === 'true' || rawProLower === 'include') {
     proScope = 'de';
-  } else if (rawPro === 'only') {
+  } else if (rawProLower === 'only') {
     proScope = 'de';
     if (!rawReg) regionalScope = 'off';
     if (params.get('wsdc') === null) wsdcScope = 'off';
   }
 
-  const rawWsdc = (params.get('wsdc') || '').toLowerCase();
-  const rawWsdcRegion = (params.get('wsdcRegion') || params.get('region') || '').toLowerCase();
-  if (
-    rawWsdc === 'off' ||
-    rawWsdc === 'region' ||
-    rawWsdc === 'country' ||
-    rawWsdc === 'de' ||
-    rawWsdc === 'dach' ||
-    rawWsdc === 'continent' ||
-    rawWsdc === 'eu' ||
-    rawWsdc === 'all'
-  ) {
-    wsdcScope = rawWsdc;
-  } else if (rawWsdc === '0') {
+  const rawWsdc = (params.get('wsdc') || '').trim();
+  const rawWsdcLower = rawWsdc.toLowerCase();
+  const rawWsdcRegion = (params.get('wsdcRegion') || params.get('region') || '').trim();
+  const parsedWsdcArea = canonicalizeAreaScope(rawWsdc);
+  if (rawWsdcLower === 'off' || rawWsdcLower === '0') {
     wsdcScope = 'off';
-  } else if (rawWsdc === 'only' || rawWsdc === 'include') {
+  } else if (parsedWsdcArea) {
+    wsdcScope = parsedWsdcArea;
+  } else if (
+    rawWsdcLower === 'region' ||
+    rawWsdcLower === 'country' ||
+    rawWsdcLower === 'continent' ||
+    rawWsdcLower === 'all'
+  ) {
+    wsdcScope = rawWsdcLower;
+  } else if (rawWsdcLower === 'only' || rawWsdcLower === 'include') {
+    const parsedLegacyRegion = canonicalizeAreaScope(rawWsdcRegion);
     wsdcScope =
-      rawWsdcRegion === 'de' ||
-      rawWsdcRegion === 'dach' ||
-      rawWsdcRegion === 'eu' ||
-      rawWsdcRegion === 'all'
-        ? rawWsdcRegion
-        : 'de';
-    if (rawWsdc === 'only') {
+      rawWsdcRegion.toLowerCase() === 'all'
+        ? 'all'
+        : parsedLegacyRegion ?? 'de';
+    if (rawWsdcLower === 'only') {
       if (!rawReg) regionalScope = 'off';
       if (params.get('pro') === null) proScope = 'off';
     }
@@ -1095,7 +1516,7 @@ export function readPlannerFilterFromSearch(
 
   const rawCity = (params.get('city') || '').trim();
   const city = rawCity ? normalizeKey(rawCity) : base.city;
-  if (rawCity && city && city !== 'all' && city !== (homeCity || 'hannover') && !rawReg) {
+  if (rawCity && city && city !== 'all' && city !== homeCity && !rawReg) {
     regionalScope = 'all';
   }
 
@@ -1112,7 +1533,7 @@ export function readPlannerFilterFromSearch(
 
   return {
     categories,
-    homeCity: homeCity || 'hannover',
+    homeCity,
     regionalScope,
     proScope,
     wsdcScope,
@@ -1133,13 +1554,14 @@ export function readPlannerFilterWithStoredHome(
   search: string,
   fallback: Partial<PlannerFilterState> = {},
   storage?: Pick<Storage, 'getItem'>,
+  storageKey: string = HOME_CITY_STORAGE_KEY,
 ): PlannerFilterState {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  const hasExplicitHome = Boolean((params.get('home') || '').trim());
+  const hasExplicitHome = params.has('home');
   if (hasExplicitHome) {
     return readPlannerFilterFromSearch(search, fallback);
   }
-  const storedHome = readStoredHomeCity(storage);
+  const storedHome = readStoredHomeCity(storage, storageKey);
   if (!storedHome) {
     return readPlannerFilterFromSearch(search, fallback);
   }
@@ -1164,7 +1586,7 @@ export function buildPlannerFilterSearch(
     }
   }
   if (state.homeCity !== defaults.homeCity) {
-    params.set('home', state.homeCity);
+    params.set('home', state.homeCity || 'none');
   }
   if (state.regionalScope !== defaults.regionalScope) {
     params.set('reg', state.regionalScope);

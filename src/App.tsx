@@ -35,7 +35,7 @@ import {
   isOverregionalProEvent,
   isProEvent,
 } from './lib/filter.ts';
-import { normalizeKey } from './lib/geo.ts';
+import { normalizeKey, resolveEventCountryCode } from './lib/geo.ts';
 import {
   getBcp47Locale,
   getCurrentLocale,
@@ -45,15 +45,16 @@ import {
   t,
 } from './lib/i18n.ts';
 import {
-  DEFAULT_PLANNER_FILTER,
   buildPlannerFilterSearch,
+  canonicalizeAreaScope,
   clearStoredHomeCity,
   filterPlannerEvents,
+  getDefaultPlannerFilterForBrand,
+  getHomeCityStorageKey,
   getPlannerCityOptions,
   getPlannerClubOptions,
   getPlannerHomeCityOptions,
   readPlannerFilterWithStoredHome,
-  readStoredHomeCity,
   resolveHomeCityCoords,
   toLegacyMapFilterState,
   withHomeCityDistances,
@@ -61,7 +62,6 @@ import {
   type PlannerFilterState,
 } from './lib/plannerFilter.ts';
 import { getWsdcRegionForEvent } from './lib/share.ts';
-import { getSugarPushDefaultFilterForLocale } from './lib/sugarpushHero.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme.ts';
 import type { EventsPayload, WcsEvent } from './lib/types.ts';
 import { readFocusedEventIdFromHash } from './lib/urlState.ts';
@@ -94,23 +94,22 @@ export function App() {
 
   const publicLocale = getCurrentPublicLocale();
   const defaultFilter = useMemo(
-    () =>
-      ACTIVE_BRAND.id === 'sugarpush'
-        ? getSugarPushDefaultFilterForLocale(publicLocale)
-        : DEFAULT_PLANNER_FILTER,
+    () => getDefaultPlannerFilterForBrand(ACTIVE_BRAND.id, publicLocale),
+    [publicLocale],
+  );
+  const homeStorageKey = useMemo(
+    () => getHomeCityStorageKey(ACTIVE_BRAND.id, publicLocale),
     [publicLocale],
   );
 
   const [filterState, setFilterState] = useState<PlannerFilterState>(() => {
     if (typeof window === 'undefined') return defaultFilter;
-    if (ACTIVE_BRAND.id === 'sugarpush') {
-      const hasQuery = window.location.search.replace(/^\?/, '').trim().length > 0;
-      const hasStoredHome = Boolean(readStoredHomeCity());
-      if (!hasQuery && !hasStoredHome) {
-        return defaultFilter;
-      }
-    }
-    return readPlannerFilterWithStoredHome(window.location.search);
+    return readPlannerFilterWithStoredHome(
+      window.location.search,
+      defaultFilter,
+      undefined,
+      homeStorageKey,
+    );
   });
   const [noticeExpanded, setNoticeExpanded] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -269,7 +268,7 @@ export function App() {
   const effectiveFilterState = useMemo<PlannerFilterState>(
     () =>
       watchlistMode !== 'off'
-        ? { ...filterState, regionalScope: 'all', proScope: 'de', wsdcScope: 'eu' }
+        ? { ...filterState, regionalScope: 'all', proScope: 'all', wsdcScope: 'all', country: 'all' }
         : filterState,
     [watchlistMode, filterState],
   );
@@ -351,11 +350,13 @@ export function App() {
         selectedDate: null,
       }));
     } else if (isOverregionalProEvent(target)) {
+      const targetProScope =
+        canonicalizeAreaScope(`country:${resolveEventCountryCode(target)}`) ?? 'all';
       setFilterState((prev) => ({
         ...prev,
         categories: [],
         regionalScope: 'off',
-        proScope: 'de',
+        proScope: targetProScope,
         wsdcScope: 'off',
         city: 'all',
         maxRadius: null,
@@ -409,20 +410,23 @@ export function App() {
     });
   }, [loading, focusedEventId]);
 
-  const updateFilterState = useCallback((patch: Partial<PlannerFilterState>) => {
-    if (patch.homeCity !== undefined) {
-      writeStoredHomeCity(patch.homeCity);
-    }
-    setFilterState((prev) => ({ ...prev, ...patch }));
-  }, []);
+  const updateFilterState = useCallback(
+    (patch: Partial<PlannerFilterState>) => {
+      if (patch.homeCity !== undefined) {
+        writeStoredHomeCity(patch.homeCity, undefined, homeStorageKey);
+      }
+      setFilterState((prev) => ({ ...prev, ...patch }));
+    },
+    [homeStorageKey],
+  );
 
   const resetFilters = useCallback(() => {
-    clearStoredHomeCity();
+    clearStoredHomeCity(undefined, homeStorageKey);
     setFilterState({ ...defaultFilter });
     setFocusedEventId(null);
     setWatchlistMode('off');
     setSharedWatchlistIds([]);
-  }, [defaultFilter]);
+  }, [defaultFilter, homeStorageKey]);
 
   const handleToggleWatchlistMode = useCallback(() => {
     setWatchlistMode((prev) => {
@@ -876,7 +880,7 @@ export function App() {
           <PlannerFilterBar
             events={effectiveBaseEvents}
             state={effectiveFilterState}
-            defaultState={DEFAULT_PLANNER_FILTER}
+            defaultState={defaultFilter}
             loading={loading}
             coursesLoaded={coursesState === 'loaded'}
             onUpdateState={updateFilterState}

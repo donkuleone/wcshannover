@@ -2,16 +2,27 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { LOCATION_PIN_INNER_PATH, LOCATION_PIN_OUTER_PATH } from '../lib/brandIcons.ts';
-import { calculateHaversineKm, getContinentLabel, resolveContinentCode } from '../lib/geo.ts';
-import { getCountryName, getCurrentLocale, getCurrentPublicLocale, pickPublic, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
+import {
+  calculateHaversineKm,
+  getContinentLabel,
+  getContinentShortLabel,
+  resolveContinentCode,
+} from '../lib/geo.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic, t, type Locale, type TranslationKey } from '../lib/i18n.ts';
 import {
   arePlannerCategoriesEqual,
+  canonicalizeAreaScope,
+  getAreaScopeFullLabel,
+  getAreaScopeShortLabel,
+  getDefaultPlannerFilterForBrand,
+  getPlannerAreaPickerGroups,
   getPlannerCategoryCounts,
   getPlannerClubOptions,
   getPlannerCountryOptions,
   getPlannerHomeCityOptions,
   getPlannerRegionOptions,
   getRegionalScopeMaxKm,
+  isAreaScope,
   isNoKursCategories,
   normalizeRegionalScopeFromKm,
   REGIONAL_RADIUS_MAX_KM,
@@ -19,6 +30,7 @@ import {
   REGIONAL_RADIUS_STEP_KM,
   resolveHomeCityCountryCode,
   togglePlannerCategory,
+  type AreaScopeKey,
   type PlannerCategory,
   type PlannerFilterState,
   type PlannerProScope,
@@ -27,6 +39,7 @@ import {
 } from '../lib/plannerFilter.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import type { WatchlistViewMode } from '../lib/watchlist.ts';
+import { AreaScopeSplitPill, type ScopePickerKind } from './AreaScopeSplitPill.tsx';
 import { SearchableCityCombobox, type ComboboxOption } from './SearchableCityCombobox.tsx';
 
 interface PlannerFilterBarProps {
@@ -75,54 +88,18 @@ const CATEGORY_BUTTONS: ReadonlyArray<{
   },
 ];
 
-const REGIONAL_SCOPES: ReadonlyArray<{
+const REGIONAL_DISTANCE_SCOPES: ReadonlyArray<{
   value: PlannerRegionalScope;
   labelKey: TranslationKey;
   titleKey: TranslationKey;
 }> = [
-  { value: 'off', labelKey: 'filter.regional.off', titleKey: 'filter.regional.offTitle' },
   { value: 'local', labelKey: 'filter.regional.local', titleKey: 'filter.regional.localTitle' },
   { value: '50', labelKey: 'filter.regional.50', titleKey: 'filter.regional.50Title' },
   { value: '75', labelKey: 'filter.regional.75', titleKey: 'filter.regional.75Title' },
   { value: '100', labelKey: 'filter.regional.100', titleKey: 'filter.regional.100Title' },
   { value: 'region', labelKey: 'filter.regional.region', titleKey: 'filter.regional.regionTitle' },
   { value: '300', labelKey: 'filter.regional.300', titleKey: 'filter.regional.300Title' },
-  { value: 'all', labelKey: 'filter.regional.all', titleKey: 'filter.regional.allTitle' },
 ];
-
-const PRO_SCOPES: ReadonlyArray<{ value: PlannerProScope; labelKey: TranslationKey }> =
-  ACTIVE_BRAND.id === 'sugarpush'
-    ? [
-        { value: 'off', labelKey: 'filter.pro.off' },
-        { value: 'region', labelKey: 'filter.pro.region' },
-        { value: 'eu', labelKey: 'filter.pro.eu' },
-        { value: 'all', labelKey: 'filter.pro.all' },
-      ]
-    : [
-        { value: 'off', labelKey: 'filter.pro.off' },
-        { value: 'region', labelKey: 'filter.pro.region' },
-        { value: 'de', labelKey: 'filter.pro.de' },
-        { value: 'dach', labelKey: 'filter.pro.dach' },
-        { value: 'eu', labelKey: 'filter.pro.eu' },
-        { value: 'all', labelKey: 'filter.pro.all' },
-      ];
-
-const WSDC_SCOPES: ReadonlyArray<{ value: PlannerWsdcScope; labelKey: TranslationKey }> =
-  ACTIVE_BRAND.id === 'sugarpush'
-    ? [
-        { value: 'off', labelKey: 'filter.wsdc.off' },
-        { value: 'region', labelKey: 'filter.wsdc.region' },
-        { value: 'eu', labelKey: 'filter.wsdc.eu' },
-        { value: 'all', labelKey: 'filter.wsdc.all' },
-      ]
-    : [
-        { value: 'off', labelKey: 'filter.wsdc.off' },
-        { value: 'region', labelKey: 'filter.wsdc.region' },
-        { value: 'de', labelKey: 'filter.wsdc.de' },
-        { value: 'dach', labelKey: 'filter.wsdc.dach' },
-        { value: 'eu', labelKey: 'filter.wsdc.eu' },
-        { value: 'all', labelKey: 'filter.wsdc.all' },
-      ];
 
 const HOME_QUICK_PICKS: readonly string[] =
   ACTIVE_BRAND.id === 'sugarpush'
@@ -145,6 +122,10 @@ export function PlannerFilterBar({
   const pubLocale = getCurrentPublicLocale();
   const [locating, setLocating] = useState(false);
   const [searchDraft, setSearchDraft] = useState(state.search);
+  const [openPicker, setOpenPicker] = useState<ScopePickerKind | null>(null);
+  const [lastPickedMid, setLastPickedMid] = useState<
+    Partial<Record<ScopePickerKind, AreaScopeKey>>
+  >({});
   const searchTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -164,140 +145,146 @@ export function PlannerFilterBar({
     };
   }, []);
 
+  const hasHomeCity = Boolean(state.homeCity && state.homeCity.trim());
+  const localeDefaults = useMemo(
+    () => getDefaultPlannerFilterForBrand(ACTIVE_BRAND.id, pubLocale),
+    [pubLocale],
+  );
+  const localeDefaultArea = useMemo<AreaScopeKey | null>(() => {
+    if (ACTIVE_BRAND.id === 'hannover') return 'de';
+    return isAreaScope(localeDefaults.proScope) ? localeDefaults.proScope : null;
+  }, [localeDefaults.proScope]);
+
   const categoryCounts = useMemo(
     () => getPlannerCategoryCounts(events, state),
     [events, state],
   );
   const homeCityOptions = useMemo(() => getPlannerHomeCityOptions(events), [events]);
   const homeCountryCode = useMemo(
-    () => resolveHomeCityCountryCode(state.homeCity, events),
-    [state.homeCity, events],
+    () => (hasHomeCity ? resolveHomeCityCountryCode(state.homeCity, events) : null),
+    [hasHomeCity, state.homeCity, events],
+  );
+  const homeCountryArea = useMemo<AreaScopeKey | null>(
+    () => (homeCountryCode ? canonicalizeAreaScope(`country:${homeCountryCode}`) : null),
+    [homeCountryCode],
   );
   const homeContinent = useMemo(
     () => resolveContinentCode(homeCountryCode),
     [homeCountryCode],
   );
-  const buildDynamicScopeOptions = <T extends PlannerProScope | PlannerWsdcScope>(
-    kind: 'pro' | 'wsdc',
-  ): ReadonlyArray<{ value: T; label: string; title?: string }> => {
-    const items: Array<{ value: T; label: string; title?: string }> = [
-      { value: 'off' as T, label: t(`filter.${kind}.off`, locale) },
-      { value: 'region' as T, label: t(`filter.${kind}.region`, locale) },
-    ];
-    if (homeCountryCode) {
-      const countryLabel =
-        homeCountryCode === 'GB'
-          ? pickPublic(
-              {
-                de: 'Großbritannien',
-                en: 'United Kingdom',
-                fr: 'Royaume-Uni',
-                pl: 'Wielka Brytania',
-              },
-              pubLocale,
-            )
-          : getCountryName(homeCountryCode, locale) || homeCountryCode;
-      items.push({
-        value: 'country' as T,
-        label: homeCountryCode,
-        title: pickPublic(
-          {
-            de: `Nur Events in ${countryLabel}`,
-            en: `Only events in ${countryLabel}`,
-            fr: `Uniquement les événements en ${countryLabel}`,
-            pl: `Tylko wydarzenia w: ${countryLabel}`,
-          },
-          pubLocale,
-        ),
-      });
-    }
-    if (homeContinent) {
-      const contLabel = getContinentLabel(homeContinent, locale);
-      items.push({
-        value: 'continent' as T,
-        label: contLabel,
-        title: pickPublic(
-          {
-            de: `Events in ${contLabel}`,
-            en: `Events in ${contLabel}`,
-            fr: `Événements en ${contLabel}`,
-            pl: `Wydarzenia: ${contLabel}`,
-          },
-          pubLocale,
-        ),
-      });
-    }
-    items.push({ value: 'all' as T, label: t(`filter.${kind}.all`, locale) });
-    return items;
+
+  // Continent shortcut button scope (e.g. 'eu' for DE/FR/PL/Hannover, or homeCity's continent when set)
+  const shortcutContinentScope = useMemo<AreaScopeKey | null>(() => {
+    if (homeContinent) return canonicalizeAreaScope(`continent:${homeContinent}`);
+    if (ACTIVE_BRAND.id === 'hannover' || pubLocale !== 'en') return 'eu';
+    return null;
+  }, [homeContinent, pubLocale]);
+
+  const areaPlaceholderLabel = pickPublic(
+    {
+      de: 'Gebiet',
+      en: 'Area',
+      fr: 'Zone',
+      pl: 'Obszar',
+    },
+    pubLocale,
+  );
+
+  const resolveMidPill = (
+    kind: ScopePickerKind,
+    currentScope: PlannerRegionalScope | PlannerProScope | PlannerWsdcScope,
+    allowContinentShortcut: boolean,
+  ): {
+    value: AreaScopeKey | null;
+    label: string;
+    active: boolean;
+    title?: string;
+    showContinentShortcut: boolean;
+    continentShortcutActive: boolean;
+  } => {
+    const activeArea = isAreaScope(currentScope) ? canonicalizeAreaScope(currentScope) : null;
+    const isLegacyCountry = currentScope === 'country';
+    const isLegacyContinent = currentScope === 'continent';
+
+    const matchesShortcutContinent = Boolean(
+      allowContinentShortcut && shortcutContinentScope && activeArea === shortcutContinentScope,
+    );
+
+    const isMidActive =
+      isLegacyCountry ||
+      (activeArea !== null && !matchesShortcutContinent);
+
+    const baseDefault: AreaScopeKey | null =
+      lastPickedMid[kind] ?? homeCountryArea ?? localeDefaultArea;
+
+    const pillValue: AreaScopeKey | null = isMidActive
+      ? activeArea ?? homeCountryArea ?? localeDefaultArea
+      : baseDefault;
+
+    const showContinentShortcut = Boolean(
+      allowContinentShortcut &&
+        shortcutContinentScope &&
+        (!isMidActive || pillValue !== shortcutContinentScope),
+    );
+
+    return {
+      value: pillValue,
+      label: pillValue ? getAreaScopeShortLabel(pillValue, pubLocale) : areaPlaceholderLabel,
+      active: isMidActive,
+      title: pillValue ? getAreaScopeFullLabel(pillValue, pubLocale) : undefined,
+      showContinentShortcut,
+      continentShortcutActive: matchesShortcutContinent || isLegacyContinent,
+    };
   };
-  const regionalScopeOptions = useMemo<
-    ReadonlyArray<{ value: PlannerRegionalScope; label: string; title: string }>
-  >(() => {
-    const items: Array<{ value: PlannerRegionalScope; label: string; title: string }> =
-      REGIONAL_SCOPES.filter((opt) => opt.value !== 'all').map((opt) => ({
-        value: opt.value,
-        label: t(opt.labelKey, locale),
-        title: t(opt.titleKey, locale),
-      }));
-    if (homeCountryCode) {
-      const countryLabel =
-        homeCountryCode === 'GB'
-          ? pickPublic(
-              {
-                de: 'Großbritannien',
-                en: 'United Kingdom',
-                fr: 'Royaume-Uni',
-                pl: 'Wielka Brytania',
-              },
-              pubLocale,
-            )
-          : getCountryName(homeCountryCode, locale) || homeCountryCode;
-      items.push({
-        value: 'country',
-        label: homeCountryCode,
-        title: pickPublic(
-          {
-            de: `Alle regulären Events & Socials in ${countryLabel}`,
-            en: `All regular events & socials in ${countryLabel}`,
-            fr: `Tous les événements réguliers et soirées en ${countryLabel}`,
-            pl: `Wszystkie regularne wydarzenia i imprezy w: ${countryLabel}`,
-          },
-          pubLocale,
-        ),
-      });
-    }
-    items.push({
-      value: 'all',
-      label: t('filter.regional.all', locale),
-      title: t('filter.regional.allTitle', locale),
-    });
-    return items;
-  }, [homeCountryCode, locale, pubLocale]);
-  const proScopeOptions = useMemo<
-    ReadonlyArray<{ value: PlannerProScope; label: string; title?: string }>
-  >(
+
+  const regionalMid = resolveMidPill('regional', state.regionalScope, false);
+  const proMid = resolveMidPill('pro', state.proScope, true);
+  const wsdcMid = resolveMidPill('wsdc', state.wsdcScope, true);
+
+  const regionalPickerGroups = useMemo(
     () =>
-      ACTIVE_BRAND.id === 'sugarpush'
-        ? buildDynamicScopeOptions<PlannerProScope>('pro')
-        : PRO_SCOPES.map((opt) => ({ value: opt.value, label: t(opt.labelKey, locale) })),
-    [homeCountryCode, homeContinent, locale, pubLocale],
+      openPicker === 'regional'
+        ? getPlannerAreaPickerGroups(events, 'regional', {
+            pubLocale,
+            homeCountryCode,
+            brandId: ACTIVE_BRAND.id,
+            activeScope: regionalMid.value,
+          })
+        : { quick: [], continents: [], countries: [] },
+    [openPicker, events, pubLocale, homeCountryCode, regionalMid.value],
   );
-  const wsdcScopeOptions = useMemo<
-    ReadonlyArray<{ value: PlannerWsdcScope; label: string; title?: string }>
-  >(
+  const proPickerGroups = useMemo(
     () =>
-      ACTIVE_BRAND.id === 'sugarpush'
-        ? buildDynamicScopeOptions<PlannerWsdcScope>('wsdc')
-        : WSDC_SCOPES.map((opt) => ({ value: opt.value, label: t(opt.labelKey, locale) })),
-    [homeCountryCode, homeContinent, locale, pubLocale],
+      openPicker === 'pro'
+        ? getPlannerAreaPickerGroups(events, 'pro', {
+            pubLocale,
+            homeCountryCode,
+            brandId: ACTIVE_BRAND.id,
+            activeScope: proMid.value,
+          })
+        : { quick: [], continents: [], countries: [] },
+    [openPicker, events, pubLocale, homeCountryCode, proMid.value],
   );
+  const wsdcPickerGroups = useMemo(
+    () =>
+      openPicker === 'wsdc'
+        ? getPlannerAreaPickerGroups(events, 'wsdc', {
+            pubLocale,
+            homeCountryCode,
+            brandId: ACTIVE_BRAND.id,
+            activeScope: wsdcMid.value,
+          })
+        : { quick: [], continents: [], countries: [] },
+    [openPicker, events, pubLocale, homeCountryCode, wsdcMid.value],
+  );
+
   const regionOptions = useMemo(
-    () => getPlannerRegionOptions(events, state, locale),
-    [events, state, locale],
+    () => getPlannerRegionOptions(events, state, pubLocale),
+    [events, state, pubLocale],
   );
   const countryOptions = useMemo(
-    () => getPlannerCountryOptions(events, state, locale),
-    [events, state, locale],
+    () => getPlannerCountryOptions(events, state, pubLocale),
+    [events, state, pubLocale],
   );
   const countryAndRegionOptions = useMemo<ComboboxOption[]>(() => {
     if (regionOptions.length === 0) return countryOptions;
@@ -326,6 +313,34 @@ export function PlannerFilterBar({
     [clubOptions],
   );
 
+  const handleCityChange = (nextHome: string) => {
+    if (!nextHome) {
+      // Gracefully migrate distance scopes when clearing homeCity so users never hit 0 results
+      const patch: Partial<PlannerFilterState> = { homeCity: '' };
+      if (getRegionalScopeMaxKm(state.regionalScope) !== null) {
+        patch.regionalScope = localeDefaultArea ?? 'off';
+      }
+      if (state.proScope === 'region') {
+        patch.proScope = localeDefaultArea ?? 'all';
+      }
+      if (state.wsdcScope === 'region') {
+        patch.wsdcScope = localeDefaultArea ?? 'all';
+      }
+      setLastPickedMid({});
+      onUpdateState(patch);
+      trackUmamiEvent('Planer: Standort', { ort: 'none' });
+      return;
+    }
+
+    const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
+    if (state.regionalScope === 'off') {
+      patch.regionalScope = 'local';
+    }
+    setLastPickedMid({});
+    onUpdateState(patch);
+    trackUmamiEvent('Planer: Standort', { ort: nextHome });
+  };
+
   const handleLocateMe = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation || homeCityOptions.length === 0) {
       return;
@@ -350,6 +365,7 @@ export function PlannerFilterBar({
         if (state.regionalScope === 'off') {
           patch.regionalScope = 'local';
         }
+        setLastPickedMid({});
         onUpdateState(patch);
         trackUmamiEvent('Planer: Standort', { ort: best.key, methode: 'geolocation' });
         setLocating(false);
@@ -598,6 +614,29 @@ export function PlannerFilterBar({
               )}
               value={state.homeCity}
               options={homeCityOptions}
+              allOption={{
+                key: '',
+                label:
+                  ACTIVE_BRAND.id === 'sugarpush'
+                    ? pickPublic(
+                        {
+                          de: 'Stadt wählen …',
+                          en: 'Pick city …',
+                          fr: 'Choisir une ville …',
+                          pl: 'Wybierz miasto …',
+                        },
+                        pubLocale,
+                      )
+                    : pickPublic(
+                        {
+                          de: 'Ohne Standort',
+                          en: 'No location',
+                          fr: 'Sans ville',
+                          pl: 'Bez miasta',
+                        },
+                        pubLocale,
+                      ),
+              }}
               quickPickKeys={HOME_QUICK_PICKS}
               searchPlaceholder={pickPublic(
                 {
@@ -608,61 +647,165 @@ export function PlannerFilterBar({
                 },
                 pubLocale,
               )}
-              dimmed={state.regionalScope === 'off'}
-              onChange={(nextHome) => {
-                const patch: Partial<PlannerFilterState> = { homeCity: nextHome };
-                if (state.regionalScope === 'off') {
-                  patch.regionalScope = 'local';
-                }
-                onUpdateState(patch);
-                trackUmamiEvent('Planer: Standort', { ort: nextHome });
-              }}
+              dimmed={state.regionalScope === 'off' || !hasHomeCity}
+              onChange={handleCityChange}
             />
+            {ACTIVE_BRAND.id === 'sugarpush' && hasHomeCity && (
+              <button
+                type="button"
+                id="planner-home-city-clear"
+                onClick={() => handleCityChange('')}
+                aria-label={pickPublic(
+                  {
+                    de: 'Standort entfernen',
+                    en: 'Clear city',
+                    fr: 'Effacer la ville',
+                    pl: 'Usuń miasto',
+                  },
+                  pubLocale,
+                )}
+                title={pickPublic(
+                  {
+                    de: 'Standort entfernen',
+                    en: 'Clear city',
+                    fr: 'Effacer la ville',
+                    pl: 'Usuń miasto',
+                  },
+                  pubLocale,
+                )}
+                class="inline-flex items-center justify-center p-1.5 rounded-lg text-wcsNavy-500 dark:text-slate-400 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800 hover:text-wcsNavy-900 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <svg
+                  class="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  aria-hidden="true"
+                >
+                  <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            )}
           </span>
           <div
             id="planner-regional-control"
             role="group"
             aria-label={pickPublic(
               {
-                de: 'Regionale Events nach Umkreis wählen',
-                en: 'Filter regional events by distance',
-                fr: 'Filtrer les événements régionaux par distance',
-                pl: 'Filtruj lokalne wydarzenia według odległości',
+                de: 'Regionale Events nach Umkreis oder Gebiet wählen',
+                en: 'Filter regional events by distance or area',
+                fr: 'Filtrer les événements régionaux par distance ou zone',
+                pl: 'Filtruj lokalne wydarzenia według odległości lub obszaru',
               },
               pubLocale,
             )}
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            {regionalScopeOptions.map((opt) => {
-              const active = state.regionalScope === opt.value;
+            <button
+              type="button"
+              data-planner-regional="off"
+              title={t('filter.regional.offTitle', locale)}
+              aria-pressed={state.regionalScope === 'off'}
+              onClick={() => {
+                setOpenPicker(null);
+                onUpdateState({ regionalScope: 'off' });
+                trackUmamiEvent('Planer: Regional', { bereich: 'off' });
+              }}
+              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                state.regionalScope === 'off'
+                  ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
+                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
+              {t('filter.regional.off', locale)}
+            </button>
+            {REGIONAL_DISTANCE_SCOPES.map((opt) => {
+              const active = hasHomeCity && state.regionalScope === opt.value;
+              const disabledTitle = pickPublic(
+                {
+                  de: 'Wähle zuerst einen Standort für den km-Umkreis',
+                  en: 'Pick a city first to use distance radius',
+                  fr: 'Choisissez d’abord une ville pour le rayon km',
+                  pl: 'Najpierw wybierz miasto, aby użyć promienia km',
+                },
+                pubLocale,
+              );
               return (
                 <button
                   key={opt.value}
                   type="button"
                   data-planner-regional={opt.value}
-                  title={opt.title}
+                  disabled={!hasHomeCity}
+                  title={hasHomeCity ? t(opt.titleKey, locale) : disabledTitle}
                   aria-pressed={active}
                   onClick={() => {
+                    setOpenPicker(null);
                     onUpdateState({ regionalScope: opt.value });
                     trackUmamiEvent('Planer: Regional', { bereich: opt.value });
                   }}
-                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                    active
-                      ? opt.value === 'off'
-                        ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
-                        : 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950 shadow-xs'
-                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                    !hasHomeCity
+                      ? 'text-wcsNavy-500 dark:text-slate-500 opacity-45 cursor-not-allowed'
+                      : active
+                        ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950 shadow-xs cursor-pointer'
+                        : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800 cursor-pointer'
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.labelKey, locale)}
                 </button>
               );
             })}
+            <AreaScopeSplitPill
+              kind="regional"
+              value={regionalMid.value}
+              label={regionalMid.label}
+              active={regionalMid.active}
+              activeClass="bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950 shadow-xs"
+              groups={regionalPickerGroups}
+              pubLocale={pubLocale}
+              isOpen={openPicker === 'regional'}
+              title={regionalMid.title}
+              onToggleOpen={() =>
+                setOpenPicker((prev) => (prev === 'regional' ? null : 'regional'))
+              }
+              onClose={() => setOpenPicker((prev) => (prev === 'regional' ? null : prev))}
+              onActivate={(scope) => {
+                onUpdateState({ regionalScope: scope });
+                trackUmamiEvent('Planer: Regional', { bereich: scope });
+              }}
+              onSelect={(scope) => {
+                setLastPickedMid((prev) => ({ ...prev, regional: scope }));
+                onUpdateState({ regionalScope: scope });
+                trackUmamiEvent('Planer: Regional', { bereich: scope });
+              }}
+            />
+            <button
+              type="button"
+              data-planner-regional="all"
+              title={t('filter.regional.allTitle', locale)}
+              aria-pressed={state.regionalScope === 'all'}
+              onClick={() => {
+                setOpenPicker(null);
+                onUpdateState({ regionalScope: 'all' });
+                trackUmamiEvent('Planer: Regional', { bereich: 'all' });
+              }}
+              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                state.regionalScope === 'all'
+                  ? 'bg-wcsNavy-800 dark:bg-slate-200 text-white dark:text-wcsNavy-950 shadow-xs'
+                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
+              {t('filter.regional.all', locale)}
+            </button>
           </div>
           {(() => {
+            if (!hasHomeCity) return null;
             const activeKm = getRegionalScopeMaxKm(state.regionalScope);
             if (activeKm === null) return null;
-            const isCustomKm = !regionalScopeOptions.some((opt) => opt.value === state.regionalScope);
+            const isCustomKm = !REGIONAL_DISTANCE_SCOPES.some(
+              (opt) => opt.value === state.regionalScope,
+            );
             return (
               <div
                 id="planner-regional-radius-control"
@@ -715,7 +858,7 @@ export function PlannerFilterBar({
           })()}
         </div>
 
-        {/* Pro-Events Aus / Region / DE */}
+        {/* Pro-Events: Aus / (Region) / [Gebiet ▾] / (Kontinent) / Welt */}
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-teal-700 dark:text-teal-300">
             ★ {t('filter.proLabel', locale)}
@@ -734,35 +877,111 @@ export function PlannerFilterBar({
             )}
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            {proScopeOptions.map((opt) => {
-              const active = state.proScope === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  data-planner-pro={opt.value}
-                  aria-pressed={active}
-                  title={opt.title}
-                  onClick={() => {
-                    onUpdateState({ proScope: opt.value });
-                    trackUmamiEvent('Planer: Pro-Events', { bereich: opt.value });
-                  }}
-                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                    active
-                      ? opt.value === 'off'
-                        ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
-                        : 'bg-teal-600 text-white shadow-xs'
-                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              data-planner-pro="off"
+              aria-pressed={state.proScope === 'off'}
+              onClick={() => {
+                setOpenPicker(null);
+                onUpdateState({ proScope: 'off' });
+                trackUmamiEvent('Planer: Pro-Events', { bereich: 'off' });
+              }}
+              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                state.proScope === 'off'
+                  ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
+                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
+              {t('filter.pro.off', locale)}
+            </button>
+            {hasHomeCity && (
+              <button
+                type="button"
+                data-planner-pro="region"
+                aria-pressed={state.proScope === 'region'}
+                onClick={() => {
+                  setOpenPicker(null);
+                  onUpdateState({ proScope: 'region' });
+                  trackUmamiEvent('Planer: Pro-Events', { bereich: 'region' });
+                }}
+                class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  state.proScope === 'region'
+                    ? 'bg-teal-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                }`}
+              >
+                {t('filter.pro.region', locale)}
+              </button>
+            )}
+            <AreaScopeSplitPill
+              kind="pro"
+              value={proMid.value}
+              label={proMid.label}
+              active={proMid.active}
+              activeClass="bg-teal-600 text-white shadow-xs"
+              groups={proPickerGroups}
+              pubLocale={pubLocale}
+              isOpen={openPicker === 'pro'}
+              title={proMid.title}
+              onToggleOpen={() => setOpenPicker((prev) => (prev === 'pro' ? null : 'pro'))}
+              onClose={() => setOpenPicker((prev) => (prev === 'pro' ? null : prev))}
+              onActivate={(scope) => {
+                onUpdateState({ proScope: scope });
+                trackUmamiEvent('Planer: Pro-Events', { bereich: scope });
+              }}
+              onSelect={(scope) => {
+                setLastPickedMid((prev) => ({ ...prev, pro: scope }));
+                onUpdateState({ proScope: scope });
+                trackUmamiEvent('Planer: Pro-Events', { bereich: scope });
+              }}
+            />
+            {proMid.showContinentShortcut && shortcutContinentScope && (
+              <button
+                type="button"
+                data-planner-pro={shortcutContinentScope}
+                aria-pressed={proMid.continentShortcutActive}
+                title={
+                  shortcutContinentScope === 'eu'
+                    ? getContinentLabel('eu', pubLocale)
+                    : getAreaScopeFullLabel(shortcutContinentScope, pubLocale)
+                }
+                onClick={() => {
+                  setOpenPicker(null);
+                  onUpdateState({ proScope: shortcutContinentScope });
+                  trackUmamiEvent('Planer: Pro-Events', { bereich: shortcutContinentScope });
+                }}
+                class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  proMid.continentShortcutActive
+                    ? 'bg-teal-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                }`}
+              >
+                {shortcutContinentScope === 'eu'
+                  ? getContinentShortLabel('eu', pubLocale)
+                  : getAreaScopeShortLabel(shortcutContinentScope, pubLocale)}
+              </button>
+            )}
+            <button
+              type="button"
+              data-planner-pro="all"
+              aria-pressed={state.proScope === 'all'}
+              onClick={() => {
+                setOpenPicker(null);
+                onUpdateState({ proScope: 'all' });
+                trackUmamiEvent('Planer: Pro-Events', { bereich: 'all' });
+              }}
+              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                state.proScope === 'all'
+                  ? 'bg-teal-600 text-white shadow-xs'
+                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
+              {t('filter.pro.all', locale)}
+            </button>
           </div>
         </div>
 
-        {/* WSDC Aus / Region / Land+Kontinent (Sugar Push) bzw. DE/DACH/Europa (Hannover) / Alle */}
+        {/* WSDC: Aus / (Region) / [Gebiet ▾] / (Kontinent) / Welt */}
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs font-bold text-violet-700 dark:text-violet-300">
             ★ {t('filter.wsdcLabel', locale)}
@@ -781,31 +1000,107 @@ export function PlannerFilterBar({
             )}
             class="inline-flex flex-wrap items-center rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 p-0.5 gap-0.5"
           >
-            {wsdcScopeOptions.map((opt) => {
-              const active = state.wsdcScope === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  data-planner-wsdc={opt.value}
-                  aria-pressed={active}
-                  title={opt.title}
-                  onClick={() => {
-                    onUpdateState({ wsdcScope: opt.value });
-                    trackUmamiEvent('Planer: WSDC', { bereich: opt.value });
-                  }}
-                  class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
-                    active
-                      ? opt.value === 'off'
-                        ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
-                        : 'bg-violet-600 text-white shadow-xs'
-                      : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              data-planner-wsdc="off"
+              aria-pressed={state.wsdcScope === 'off'}
+              onClick={() => {
+                setOpenPicker(null);
+                onUpdateState({ wsdcScope: 'off' });
+                trackUmamiEvent('Planer: WSDC', { bereich: 'off' });
+              }}
+              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                state.wsdcScope === 'off'
+                  ? 'bg-wcsNavy-200 dark:bg-slate-700 text-wcsNavy-700 dark:text-slate-200'
+                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
+              {t('filter.wsdc.off', locale)}
+            </button>
+            {hasHomeCity && (
+              <button
+                type="button"
+                data-planner-wsdc="region"
+                aria-pressed={state.wsdcScope === 'region'}
+                onClick={() => {
+                  setOpenPicker(null);
+                  onUpdateState({ wsdcScope: 'region' });
+                  trackUmamiEvent('Planer: WSDC', { bereich: 'region' });
+                }}
+                class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  state.wsdcScope === 'region'
+                    ? 'bg-violet-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                }`}
+              >
+                {t('filter.wsdc.region', locale)}
+              </button>
+            )}
+            <AreaScopeSplitPill
+              kind="wsdc"
+              value={wsdcMid.value}
+              label={wsdcMid.label}
+              active={wsdcMid.active}
+              activeClass="bg-violet-600 text-white shadow-xs"
+              groups={wsdcPickerGroups}
+              pubLocale={pubLocale}
+              isOpen={openPicker === 'wsdc'}
+              title={wsdcMid.title}
+              onToggleOpen={() => setOpenPicker((prev) => (prev === 'wsdc' ? null : 'wsdc'))}
+              onClose={() => setOpenPicker((prev) => (prev === 'wsdc' ? null : prev))}
+              onActivate={(scope) => {
+                onUpdateState({ wsdcScope: scope });
+                trackUmamiEvent('Planer: WSDC', { bereich: scope });
+              }}
+              onSelect={(scope) => {
+                setLastPickedMid((prev) => ({ ...prev, wsdc: scope }));
+                onUpdateState({ wsdcScope: scope });
+                trackUmamiEvent('Planer: WSDC', { bereich: scope });
+              }}
+            />
+            {wsdcMid.showContinentShortcut && shortcutContinentScope && (
+              <button
+                type="button"
+                data-planner-wsdc={shortcutContinentScope}
+                aria-pressed={wsdcMid.continentShortcutActive}
+                title={
+                  shortcutContinentScope === 'eu'
+                    ? getContinentLabel('eu', pubLocale)
+                    : getAreaScopeFullLabel(shortcutContinentScope, pubLocale)
+                }
+                onClick={() => {
+                  setOpenPicker(null);
+                  onUpdateState({ wsdcScope: shortcutContinentScope });
+                  trackUmamiEvent('Planer: WSDC', { bereich: shortcutContinentScope });
+                }}
+                class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                  wsdcMid.continentShortcutActive
+                    ? 'bg-violet-600 text-white shadow-xs'
+                    : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+                }`}
+              >
+                {shortcutContinentScope === 'eu'
+                  ? getContinentShortLabel('eu', pubLocale)
+                  : getAreaScopeShortLabel(shortcutContinentScope, pubLocale)}
+              </button>
+            )}
+            <button
+              type="button"
+              data-planner-wsdc="all"
+              aria-pressed={state.wsdcScope === 'all'}
+              onClick={() => {
+                setOpenPicker(null);
+                onUpdateState({ wsdcScope: 'all' });
+                trackUmamiEvent('Planer: WSDC', { bereich: 'all' });
+              }}
+              class={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                state.wsdcScope === 'all'
+                  ? 'bg-violet-600 text-white shadow-xs'
+                  : 'text-wcsNavy-700 dark:text-slate-300 hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
+              {t('filter.wsdc.all', locale)}
+            </button>
           </div>
         </div>
       </div>

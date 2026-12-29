@@ -377,3 +377,15 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
    * **Playwright-Zero-English-Smoke-Test** (`tests/sugarpush-smoke.spec.ts`: prüft gerenderte `/<lang>/`-Seiten nach Preact-Hydration auf durchgerutschte EN-/DE-Strings, Timeline-Monate, Fullscreen-Stacking, `EmbedBuilder` und verifiziert, dass `#lang-switcher`-Links auf Event-Detailseiten keine 404s liefern).
    * **Sprach-Link-Stabilität:** Aus `/<lang>/` heraus führen Event-, Pro-, Pro-Radar- und BPM-Links stabil wieder in `/<lang>/` (sofern dort vorhanden).
    * Bewusst **nicht** übersetzen: `Built in Hannover` im Footer (Markensignatur), Admin-UI (`DE`/`EN` only).
+
+## 13. Einheitlicher Split-Pill Mittel-Picker & FR/PL-Geolabels (29.12.2026)
+
+* **Problem:** Auf `sugarpush.dance` zeigten `Pro-Events` und `WSDC` zwischen `Region` und `Welt` weiterhin oft `DE` oder `GB` (durch fehlende `defaultFilter`-Weitergabe in `App.tsx`, Berlin-Fallback in `PlannerPage.tsx`, `wsdcScope: 'dach'` in `wsdc-main.tsx` sowie verstecktes `homeCity: 'london'` auf EN Global).
+* **Umsetzung (Vorschlag 2, einheitlich für beide Brands):**
+  * Neue gemeinsame Komponente [`src/components/AreaScopeSplitPill.tsx`](../src/components/AreaScopeSplitPill.tsx) in `PlannerFilterBar.tsx` mit kanonischen `AreaScopeKey`-Werten (`de`, `dach`, `fr-zone`, `pl-neighbors`, `eu`, `country:<ISO2>`, `continent:<code>`).
+  * **DE (`/de/` & `wcs-hannover.de`):** `Aus | (Region) | [DE ▾] | Europa | Welt` (`DACH`, `AT`, `CH` direkt oben im Popover).
+  * **FR (`/fr/`):** `Off | (Région) | [FR ▾] | Europe | Monde` (`Zone FR`, `CH`, `BE` direkt oben im Popover).
+  * **PL (`/pl/`):** `Wył. | (Region) | [PL ▾] | Europa | Świat` (`PL+`, `DE` direkt oben im Popover).
+  * **EN Global (`/`):** `Off | [Area ▾] | World` ohne vorab geratene Stadt; nach Stadtwahl schalten `Region`, Land & Kontinent automatisch frei.
+* **i18n & Isolation:** `getContinentLabel()` / `getContinentShortLabel()` (`src/lib/geo.ts`) sowie `getCountryName()` (`src/lib/i18n.ts`) decken jetzt alle vier Sprachen (`de`, `en`, `fr`, `pl`) ab; auf `sugarpush.dance` ist `localStorage` pro Sprache isoliert (`wcs-home-city-v1:<locale>`). `filter.pro.all` / `filter.wsdc.all` lauten jetzt `Welt` / `World` / `Monde` / `Świat`.
+

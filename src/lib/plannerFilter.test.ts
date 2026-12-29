@@ -4,13 +4,20 @@ import {
   HOME_CITY_STORAGE_KEY,
   NO_KURS_CATEGORIES,
   buildPlannerFilterSearch,
+  canonicalizeAreaScope,
   clearStoredHomeCity,
+  eventMatchesAreaScope,
   filterPlannerEvents,
+  getAreaScopeShortLabel,
+  getDefaultPlannerFilterForBrand,
+  getHomeCityStorageKey,
+  getPlannerAreaPickerGroups,
   getPlannerCategoryCounts,
   getPlannerCityOptions,
   getPlannerHomeCityOptions,
   getPlannerRegionOptions,
   getRegionalScopeMaxKm,
+  getWsdcDefaultScopeForBrand,
   isNoKursCategories,
   normalizeRegionalScopeFromKm,
   readPlannerFilterFromSearch,
@@ -972,4 +979,156 @@ describe('custom regional radius (slider)', () => {
     expect(readPlannerFilterFromSearch('?reg=5').regionalScope).toBe(DEFAULT_PLANNER_FILTER.regionalScope);
   });
 });
+
+describe('unified area scopes (Proposal 2) & locale-safe defaults', () => {
+  it('canonicalizes area scope keys and generates localized short labels', () => {
+    expect(canonicalizeAreaScope('DE')).toBe('de');
+    expect(canonicalizeAreaScope('country:de')).toBe('de');
+    expect(canonicalizeAreaScope('country:uk')).toBe('country:GB');
+    expect(canonicalizeAreaScope('continent:eu')).toBe('eu');
+    expect(canonicalizeAreaScope('continent:na')).toBe('continent:na');
+    expect(canonicalizeAreaScope('fr-zone')).toBe('fr-zone');
+    expect(canonicalizeAreaScope('pl-neighbors')).toBe('pl-neighbors');
+    expect(canonicalizeAreaScope('invalid')).toBeNull();
+
+    expect(getAreaScopeShortLabel('de', 'de')).toBe('DE');
+    expect(getAreaScopeShortLabel('dach', 'de')).toBe('DACH');
+    expect(getAreaScopeShortLabel('fr-zone', 'fr')).toBe('Zone FR');
+    expect(getAreaScopeShortLabel('fr-zone', 'pl')).toBe('Strefa FR');
+    expect(getAreaScopeShortLabel('pl-neighbors', 'pl')).toBe('PL+');
+    expect(getAreaScopeShortLabel('continent:na', 'en')).toBe('N. America');
+    expect(getAreaScopeShortLabel('country:FR', 'fr')).toBe('FR');
+  });
+
+  it('matches events accurately against country, sprachraum, and continent scopes', () => {
+    const de = makeEvent({ id: 'de', countryCode: 'DE', region: 'berlin' });
+    const chFr = makeEvent({ id: 'ch-fr', countryCode: 'CH', region: 'geneve', regionLabel: 'Genève' });
+    const chDe = makeEvent({ id: 'ch-de', countryCode: 'CH', region: 'zuerich', regionLabel: 'Zürich' });
+    const fr = makeEvent({ id: 'fr', countryCode: 'FR', region: 'paris' });
+    const beFr = makeEvent({ id: 'be-fr', countryCode: 'BE', region: 'bruxelles', regionLabel: 'Bruxelles' });
+    const pl = makeEvent({ id: 'pl', countryCode: 'PL', region: 'warsaw' });
+    const cz = makeEvent({ id: 'cz', countryCode: 'CZ', region: 'prague' });
+    const us = makeEvent({ id: 'us', countryCode: 'US', region: 'austin' });
+    const au = makeEvent({ id: 'au', countryCode: 'AU', region: 'sydney' });
+
+    expect(eventMatchesAreaScope(de, 'de')).toBe(true);
+    expect(eventMatchesAreaScope(fr, 'de')).toBe(false);
+    expect(eventMatchesAreaScope(chDe, 'dach')).toBe(true);
+    expect(eventMatchesAreaScope(fr, 'fr-zone')).toBe(true);
+    expect(eventMatchesAreaScope(chFr, 'fr-zone')).toBe(true);
+    expect(eventMatchesAreaScope(beFr, 'fr-zone')).toBe(true);
+    expect(eventMatchesAreaScope(chDe, 'fr-zone')).toBe(false);
+    expect(eventMatchesAreaScope(pl, 'pl-neighbors')).toBe(true);
+    expect(eventMatchesAreaScope(cz, 'pl-neighbors')).toBe(true);
+    expect(eventMatchesAreaScope(de, 'pl-neighbors')).toBe(true);
+    expect(eventMatchesAreaScope(fr, 'pl-neighbors')).toBe(false);
+    expect(eventMatchesAreaScope(us, 'continent:na')).toBe(true);
+    expect(eventMatchesAreaScope(au, 'continent:oc')).toBe(true);
+    expect(eventMatchesAreaScope(fr, 'eu')).toBe(true);
+    expect(eventMatchesAreaScope(us, 'eu')).toBe(false);
+  });
+
+  it('builds grouped picker options with counts per brand and locale', () => {
+    const events = [
+      makeEvent({ id: 'w-de', wsdc: true, countryCode: 'DE', region: 'berlin' }),
+      makeEvent({ id: 'w-at', wsdc: true, countryCode: 'AT', region: 'wels' }),
+      makeEvent({ id: 'w-fr', wsdc: true, countryCode: 'FR', region: 'paris' }),
+      makeEvent({ id: 'w-us', wsdc: true, countryCode: 'US', region: 'austin' }),
+    ];
+
+    const hannoverGroups = getPlannerAreaPickerGroups(events, 'wsdc', {
+      pubLocale: 'de',
+      homeCountryCode: 'DE',
+      brandId: 'hannover',
+    });
+    expect(hannoverGroups.quick.map((o) => o.value)).toEqual([
+      'de',
+      'dach',
+      'country:AT',
+      'country:CH',
+    ]);
+    expect(hannoverGroups.quick.find((o) => o.value === 'dach')?.count).toBe(2);
+    expect(hannoverGroups.continents.map((o) => o.value)).toEqual(['eu', 'continent:na']);
+    expect(hannoverGroups.countries.map((o) => o.value)).toEqual(['country:FR', 'country:US']);
+
+    const enGlobalGroups = getPlannerAreaPickerGroups(events, 'wsdc', {
+      pubLocale: 'en',
+      homeCountryCode: null,
+      brandId: 'sugarpush',
+    });
+    expect(enGlobalGroups.quick).toEqual([]);
+    expect(enGlobalGroups.continents.map((o) => o.value)).toEqual(['eu', 'continent:na']);
+  });
+
+  it('keeps Hannover locked on Hannover and Sugar Push city-free by default with isolated storage keys', () => {
+    expect(getDefaultPlannerFilterForBrand('hannover', 'de').homeCity).toBe('hannover');
+    expect(getDefaultPlannerFilterForBrand('hannover', 'en').homeCity).toBe('hannover');
+    expect(getDefaultPlannerFilterForBrand('sugarpush', 'en')).toMatchObject({
+      homeCity: '',
+      regionalScope: 'off',
+      proScope: 'all',
+      wsdcScope: 'all',
+    });
+    expect(getDefaultPlannerFilterForBrand('sugarpush', 'fr')).toMatchObject({
+      homeCity: '',
+      regionalScope: 'country:FR',
+      proScope: 'country:FR',
+      wsdcScope: 'country:FR',
+    });
+    expect(getDefaultPlannerFilterForBrand('sugarpush', 'pl')).toMatchObject({
+      homeCity: '',
+      regionalScope: 'country:PL',
+      proScope: 'country:PL',
+      wsdcScope: 'country:PL',
+    });
+    expect(getWsdcDefaultScopeForBrand('hannover', 'de')).toBe('dach');
+    expect(getWsdcDefaultScopeForBrand('sugarpush', 'en')).toBe('all');
+    expect(getWsdcDefaultScopeForBrand('sugarpush', 'fr')).toBe('country:FR');
+    expect(getWsdcDefaultScopeForBrand('sugarpush', 'pl')).toBe('country:PL');
+
+    expect(getHomeCityStorageKey('hannover', 'de')).toBe('wcs-home-city-v1');
+    expect(getHomeCityStorageKey('hannover', 'en')).toBe('wcs-home-city-v1');
+    expect(getHomeCityStorageKey('sugarpush', 'de')).toBe('wcs-home-city-v1:de');
+    expect(getHomeCityStorageKey('sugarpush', 'fr')).toBe('wcs-home-city-v1:fr');
+    expect(getHomeCityStorageKey('sugarpush', 'pl')).toBe('wcs-home-city-v1:pl');
+    expect(getHomeCityStorageKey('sugarpush', 'en')).toBe('wcs-home-city-v1:en');
+  });
+
+  it('guards distance scopes and clears distances when homeCity is empty, and round-trips ?home=none', () => {
+    const evDe = makeEvent({ id: 'ev-de', countryCode: 'DE', region: 'hannover', distanceKm: 0 });
+    const evFr = makeEvent({ id: 'ev-fr', countryCode: 'FR', region: 'paris', distanceKm: 650 });
+
+    const distFree = withHomeCityDistances([evDe, evFr], '', [52.3759, 9.732]);
+    expect(distFree.every((e) => e.distanceKm === null)).toBe(true);
+
+    // Without homeCity, distance scopes return empty instead of silently using Hannover
+    expect(
+      filterPlannerEvents([evDe, evFr], {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: '',
+        regionalScope: 'local',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }),
+    ).toEqual([]);
+
+    // Area scopes work seamlessly without homeCity
+    expect(
+      filterPlannerEvents([evDe, evFr], {
+        ...DEFAULT_PLANNER_FILTER,
+        homeCity: '',
+        regionalScope: 'country:FR',
+        proScope: 'off',
+        wsdcScope: 'off',
+      }).map((e) => e.id),
+    ).toEqual(['ev-fr']);
+
+    const parsed = readPlannerFilterFromSearch('?home=none&pro=country:FR&wsdc=continent:na');
+    expect(parsed.homeCity).toBe('');
+    expect(parsed.proScope).toBe('country:FR');
+    expect(parsed.wsdcScope).toBe('continent:na');
+    expect(buildPlannerFilterSearch(parsed)).toBe('?home=none&pro=country%3AFR&wsdc=continent%3Ana');
+  });
+});
+
 

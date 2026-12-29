@@ -60,6 +60,8 @@ export const SOCIAL_MONITORED_COUNTRIES: ReadonlySet<string> = new Set([
   'IT', 'SI', 'HR', 'RO', 'BG', 'GR',
   // Kanada-Pilot (prompts/update_socials_ca.txt)
   'CA',
+  // Australien & Neuseeland Pilot (prompts/update_socials_au_nz.txt)
+  'AU', 'NZ',
 ]);
 
 export function getCountryMonitoringScope(isoCode: string): CountryMonitoringScope {

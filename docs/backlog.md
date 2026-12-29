@@ -720,6 +720,13 @@ Zusammengeführt aus den Google-Docs *„Sechs Killer- & Viral-Features für Sug
   * **Manuelles To-do (Rolf):** Diese **2** wöchentlich rotierenden Pilot-Automations (`isoWeek % 5`) in der UI anlegen:
     * `WCS Hannover – Kurs-Radar Kanada (wöchentlich)` → `prompts/update_courses_ca.txt` (`source = courses_ca`)
     * `WCS Hannover – Social-Radar Kanada (wöchentlich)` → `prompts/update_socials_ca.txt` (`source = socials_ca`)
+* **Australien- & Neuseeland-Pilot (`AU`/`NZ`): Socials & Kurse *(Initial-Seed Runde 1–4 am 29.12.2026 abgeschlossen — 2 Automations offen)*:**
+  * Initial-Seed in Cloudflare D1: **32 Kurse** (`source = courses_au_nz`, Runs `bf9cc529-…`, `3266d7a3-…`, `9aaa3a39-…` & `13094af3-…`: **23 AU** + **9 NZ**) & **11 Socials** (`source = socials_au_nz`, Runs `5095ccb2-…`, `4dfae6c7-…` & `16c6686f-…`: **9 AU** + **2 NZ**) — zusammen mit den 5 bestehenden WSDC-Festivals (**4 AU** + **1 NZ**) **48 aktive AU/NZ-Einträge** (`source_lang = en`).
+  * Abdeckung: **alle 7 australischen Bundesstaaten/Territorien** (`NSW`: Sydney, Newcastle; `VIC`: Melbourne; `QLD`: Brisbane, Gold Coast; `WA`: Perth; `SA`: Adelaide; `ACT`: Canberra; `TAS`: Hobart) sowie **alle 7 aktiven NZ-Szenen** (Auckland, Wellington, Christchurch, Hamilton, Napier/Hawkes Bay, Tauranga, Queenstown).
+  * `AU` und `NZ` sind synchron in `SOCIAL_MONITORED_COUNTRIES` (`src/lib/coverageScope.ts`) und in `prompts/sheet_rules.md` §5 aufgenommen.
+  * **Manuelles To-do (Rolf):** Diese **2** wöchentlich rotierenden Pilot-Automations (`isoWeek % 5`) in der UI anlegen:
+    * `WCS Hannover – Kurs-Radar Australien & Neuseeland (wöchentlich)` → `prompts/update_courses_au_nz.txt` (`source = courses_au_nz`)
+    * `WCS Hannover – Social-Radar Australien & Neuseeland (wöchentlich)` → `prompts/update_socials_au_nz.txt` (`source = socials_au_nz`)
 * **Aufräumen geteilter persönlicher Merklisten in D1 (`shared_watchlists`) *(aufgenommen am 21.12.2026, bewusst zurückgestellt)*:**
   * Seit Migration `010_shared_watchlists.sql` speichert `POST /api/watchlist` geteilte Merklisten dauerhaft in D1 (dedupliziert per `content_hash`, Kurzlink `/planer/?s=<code>`).
   * Zunächst bewusst **ohne** automatisches Cleanup, um die reale Nutzung zu beobachten. Später ggf. ungenutzte/abgelaufene Listen wegräumen (z. B. über `last_accessed_at`-TTL oder sobald alle enthaltenen Events vergangen/archiviert sind).

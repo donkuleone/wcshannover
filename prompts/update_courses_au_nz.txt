@@ -1,0 +1,50 @@
+# Auftrag: Wöchentlicher Kurs-Radar Australien & Neuseeland – AU/NZ (Pilot, rotierend)
+
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=AU` und `&country=NZ` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+
+## Cluster-Rotation (1 Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
+Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot). Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
+* **`0` → Cluster `AU-NSW-ACT`:** Sydney (`NSW`), Newcastle / Lake Macquarie (`NSW`), Canberra (`ACT`).
+* **`1` → Cluster `AU-VIC-TAS`:** Melbourne (`VIC`), Hobart (`TAS`) *(sowie Prüfung auf Geelong/Launceston bei Treffern)*.
+* **`2` → Cluster `AU-QLD`:** Brisbane (`QLD`), Gold Coast (`QLD`) *(sowie Prüfung auf Sunshine Coast/Cairns bei Treffern)*.
+* **`3` → Cluster `AU-WA-SA`:** Perth (`WA`), Adelaide (`SA`).
+* **`4` → Cluster `NZ`:** Auckland, Wellington, Christchurch, Hamilton, Napier / Hawkes Bay, Tauranga, Queenstown.
+
+## Abgrenzung (wichtig!)
+* **Nur Kurse (`kategorie = kurs`) in Australien (`AU`) und Neuseeland (`NZ`).**
+* Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_au_nz.txt`, `prompts/update_wsdc_global.txt` und `prompts/update_pro_oceania.txt`.
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in AU/NZ auf **Englisch (`source_lang = "en"`, `courseLanguage = "en"`)** erfassen.
+
+## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
+* **NSW & ACT (`AU-NSW-ACT`):**
+  * Sydney: Modern Swing Dance `https://www.modernswingdance.com.au/classes` (Willoughby Park Centre, Mo), West Coast Swing Australia `https://www.dancewcsa.com.au/` (Ashfield RSL, Di), `https://www.newcastlewcs.com.au/whatson`.
+  * Newcastle / Lake Macquarie: danceVibe `https://www.dancevibe.com.au/west-coast-swing-classes-and-mixed-style-dance-party`.
+  * Canberra: Audacity Dance / Belco Arts `https://www.belcoarts.com.au/swing/` (Di 19:00–21:30).
+* **VIC & TAS (`AU-VIC-TAS`):**
+  * Melbourne: WCS Melbourne `https://www.westcoastswingmelbourne.au/classes` & `https://events.humanitix.com/host/west-coast-swing-melbourne` (Fitzroy / Russian House, Mo & Di), `https://www.wcsmix.melbourne/`, `https://iamdance.com.au/west-coast-swing-classes-melbourne/`.
+  * Hobart (`TAS`): Swing Dance Collective (`Mt Stuart Memorial Hall` & `284–290 Elizabeth St, North Hobart`).
+* **QLD (`AU-QLD`):**
+  * Brisbane: Precision Swing `https://precisionswing.com.au/brisbane-dance-classes/` (Woolloongabba, Mi/Fr/So), Latent Rhythm `https://latentrhythm.com/` (Holland Park Sports Club, Di).
+  * Gold Coast: Le Step on the Coast `https://www.lestepgoldcoast.com.au/west-coast-swing` (Bundall, Mi).
+* **WA & SA (`AU-WA-SA`):**
+  * Perth (`WA`): Dance Amanda `https://danceamanda.com/west-coast-swing/` (Victoria Park, So), Juan Rando Dance Academy `https://www.jrda.com.au/`.
+  * Adelaide (`SA`): HappensDance `https://www.happensdance.com.au/` (Burnside Ballroom, Do), QuickSteps `https://www.quicksteps.com.au/`.
+* **Neuseeland (`NZ`):**
+  * Zentrale Verzeichnisse: `https://code03swing.com/nz_wcs`, `https://www.nzwcs.com/`, `https://andfourdance.nz/learn-to-dance-in-nz/`, `https://urbanswing.co.nz/pages/wcs-around-nz.html`.
+  * Direktquellen: Auckland `https://www.streetswing.co.nz/` (Di Mt Eden, Do Western Springs), Wellington `https://swingcentral.nz/` (Di Te Aro), Napier `https://urbanswing.co.nz/` (Do Onekawa), Christchurch `Code 03 Swing` (Do Papanui), Hamilton `Hamilton Westies` (Do Minogue Park), Tauranga `Embrace Dancing` (Mo), Queenstown `QT Swing` (Mi, `20 Robins Rd`).
+
+## Pflichtfelder bei jeder Kurs-Zeile
+* `kategorie = "kurs"`, `countryCode = "AU"` bzw. `"NZ"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
+* `id`: `<au|nz>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länder-/Bundesstaatenkürzel (z. B. `Sydney`, `Melbourne`, `Brisbane`, `Perth`, `Adelaide`, `Canberra`, `Hobart`, `Auckland`, `Wellington`, `Christchurch`).
+* `ort`: Pflichtfeld — Studio/Halle + Straße + Stadt (+ Staat/Region).
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Start-/Enddaten, Preis, Partnerwechsel).
+* `wiederholung`: bei laufenden oder mehrwöchigen Serienkursen immer setzen (`Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`).
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage = "en"`, `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
+* `lat`/`lng` optional (werden sonst im `sync-events.yml`-Workflow automatisch via Nominatim geocodet). `status = manuell` niemals anfassen.
+
+## Abschluss
+* Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
+* Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+* Lauf-Start und -Abschluss mit **`source = courses_au_nz`** (im Summary den bearbeiteten Cluster nennen).
+* Bei wiederverwendbaren Erkenntnissen (neue Städte, Venue-Umzüge, Bot-Checks): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

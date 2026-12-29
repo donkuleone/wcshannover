@@ -47,6 +47,12 @@
     "query": "Am alten Markt 14, 22926 Ahrensburg",
     "updatedAt": "2026-12-15"
   },
+  "allentown|allentown area swing dance society venue, allentown, pa 18103, usa": {
+    "lat": 18.341458,
+    "lng": -64.933517,
+    "query": "PA 18103, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "amsterdam|baila bel air, anthony fokkerweg 3, amsterdam": {
     "lat": 52.344829,
     "lng": 4.842582,
@@ -57,6 +63,12 @@
     "lat": 61.584064,
     "lng": -149.429337,
     "query": "AK 99518, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "anchorage|fred astaire dance studios, 1300 e 68th ave suite 202, anchorage, ak 99507, usa": {
+    "lat": 61.584064,
+    "lng": -149.429337,
+    "query": "AK 99507, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "ashfield|polish club ashfield, ashfield, nsw (australien)": {
@@ -274,6 +286,12 @@
     "lng": 6.007848,
     "query": "19 rue Xavier Marmier, 25000 Besançon (Frankreich) (FR)",
     "updatedAt": "2026-12-24"
+  },
+  "bethesda|woman's club of bethesda, 5500 sonoma rd, bethesda, md 20817, usa": {
+    "lat": 38.981273,
+    "lng": -77.123359,
+    "query": "Bethesda (US)",
+    "updatedAt": "2026-12-29"
   },
   "bielefeld|adtv tanzschule weissenberg, breite straße 47, 33602 bielefeld": {
     "lat": 52.016633,
@@ -1013,6 +1031,12 @@
     "query": "20 avenue du Général de Gaulle, 34690 Fabrègues (FR)",
     "updatedAt": "2026-12-25"
   },
+  "fairbanks|pioneer park dance hall, 2300 airport way, fairbanks, ak 99701, usa": {
+    "lat": 61.584066,
+    "lng": -149.427691,
+    "query": "AK 99701, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "falun|dala dansstudio, stallgränd 9, 791 40 falun": {
     "lat": 60.605886,
     "lng": 15.653918,
@@ -1149,6 +1173,12 @@
     "lat": 18.355984,
     "lng": -64.725226,
     "query": "MI 49544, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "greenville|spare time greenville, 822 congaree rd, greenville, sc 29607, usa": {
+    "lat": 35.060445,
+    "lng": -80.911069,
+    "query": "SC 29607, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "greenwoodvillage|sheraton denver, greenwood village, co (usa)": {
@@ -1421,6 +1451,12 @@
     "query": "Huntsville, AL (USA) (US)",
     "updatedAt": "2026-12-27"
   },
+  "huntsville|the electric belle at stovehouse, 3414 governors dr sw, ste 310, huntsville, al 35805, usa": {
+    "lat": 18.341322,
+    "lng": -64.931799,
+    "query": "AL 35805, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "huskvarna|ikhp stugan, norra klevaliden 11, 561 42 huskvarna": {
     "lat": 57.79187,
     "lng": 14.273926,
@@ -1468,6 +1504,12 @@
     "lng": 5.797141,
     "query": "Vegelinsweg 20, 8501 BA Joure (NL)",
     "updatedAt": "2026-12-23"
+  },
+  "juneau|filcom community center 2nd floor, 251 s franklin st, juneau, ak 99801, usa": {
+    "lat": 61.584066,
+    "lng": -149.427691,
+    "query": "AK 99801, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "jyvaskyla|rock'n'swing dance club break ry, polttolinja 1, 40520 jyväskylä": {
     "lat": 62.228668,
@@ -2699,6 +2741,12 @@
     "query": "Hyatt Regency Reston, Reston, VA, Reston (US)",
     "updatedAt": "2026-12-17"
   },
+  "reykjavik|háskóladansinn / university of iceland, sæmundargata 2, 102 reykjavík, iceland": {
+    "lat": 64.157142,
+    "lng": -21.93988,
+    "query": "102 Reykjavík, Iceland (IS)",
+    "updatedAt": "2026-12-29"
+  },
   "reykjavik|tunglið veislusalur (4. og), lækjargata 2, 101 reykjavík": {
     "lat": 64.147107,
     "lng": -21.936998,
@@ -2765,6 +2813,12 @@
     "query": "UT 84115, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "saltlakecity|salt lake city, ut 84115, usa": {
+    "lat": 39.637476,
+    "lng": -110.939908,
+    "query": "UT 84115, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "salzburg|dance base / art base, ziegeleistraße 18e, 5020 salzburg": {
     "lat": 47.824971,
     "lng": 13.058246,
@@ -2789,11 +2843,23 @@
     "query": "CA 92054, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "sandiego|san diego dance headquarters, 5035 shawline st, san diego, ca 92111, usa": {
+    "lat": 32.541959,
+    "lng": -117.036133,
+    "query": "CA 92111, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "sandiego|wyndham san diego bayside, san diego, ca (usa)": {
     "lat": 32.718819,
     "lng": -117.172375,
     "query": "Wyndham San Diego Bayside, San Diego, CA, San Diego (US)",
     "updatedAt": "2026-12-17"
+  },
+  "sanjose|the starlite ballroom, 5178 moorpark ave #60, san jose, ca 95129, usa": {
+    "lat": 34.194371,
+    "lng": -118.465913,
+    "query": "CA 95129, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "sanxenxo|sanxenxo (galicien, spanien)": {
     "lat": 42.422077,
@@ -3317,6 +3383,12 @@
     "query": "92 King St S, Waterloo, ON (CA)",
     "updatedAt": "2026-12-29"
   },
+  "wellington|starpoint dance studio, 11120 s crown way, wellington, fl 33414, usa": {
+    "lat": 25.97675,
+    "lng": -80.278644,
+    "query": "FL 33414, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "wellington|swing central, level 1/22 webb street, te aro, wellington": {
     "lat": -41.292537,
     "lng": 174.778918,
@@ -3424,6 +3496,12 @@
     "lng": 7.141063,
     "query": "ADTV Tanzschule Schäfer-Koch, Laurentiusstraße 27, 42103 Wuppertal (DE)",
     "updatedAt": "2026-12-27"
+  },
+  "yorktown|ocean breeze dance studios, 7201 george washington memorial hwy, yorktown, va 23692, usa": {
+    "lat": 38.943972,
+    "lng": -77.330516,
+    "query": "VA 23692, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "zuerich|club silbando, förrlibuckstrasse 62, 8005 zürich": {
     "lat": 47.392403,

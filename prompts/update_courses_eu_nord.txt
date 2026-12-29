@@ -1,19 +1,21 @@
-# Auftrag: Wöchentlicher Kurs-Radar Nordeuropa – SE, NO & FI (rotierend)
+# Auftrag: Wöchentlicher Kurs-Radar Nordeuropa – SE, NO, FI, DK & IS (rotierend)
 
 Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
-Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
+Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * **`0` → Cluster `SE` (Schweden):** Stockholm, Uppsala, Göteborg, Linköping, Borås, Malmö, Lund, Örebro, Jönköping/Huskvarna, Falun, Kalmar.
 * **`1` → Cluster `NO` (Norwegen):** Oslo, Ås, Bergen, Stavanger, Trondheim, Kristiansand, Moss, Hamar.
 * **`2` → Cluster `FI` (Finnland):** Helsinki, Espoo, Vantaa, Tampere, Turku, Jyväskylä, Oulu, Pori, Seinäjoki.
+* **`3` → Cluster `DK` (Dänemark):** Kopenhagen (`humanconnection.dk`, `dancetogether.dk`), Aarhus (`wcsaarhus.dk`) *(sowie Prüfung auf Odense/Aalborg)*.
+* **`4` → Cluster `IS` (Island):** Reykjavík (`haskoladansinn.is/pardansarnir/` in Kooperation mit *Iceland West Coast Swing*).
 
-*(Erweiterbar auf `DK` & `IS` bei späterem Ausbau – bleibt bewusst **eine** gemeinsame Automation, um die Anzahl der Automations minimal zu halten.)*
+*(Bleibt bewusst **eine** gemeinsame Automation für ganz Nordeuropa, um die Anzahl der Automations minimal zu halten.)*
 
 ## Abgrenzung (wichtig!)
-* **Nur Kurse (`kategorie = kurs`) in Schweden (`SE`), Norwegen (`NO`) und Finnland (`FI`).**
+* **Nur Kurse (`kategorie = kurs`) in Schweden (`SE`), Norwegen (`NO`), Finnland (`FI`), Dänemark (`DK`) und Island (`IS`).**
 * Keine offenen Partys/Socials oder WSDC-/Pro-Festivals anlegen – dafür gibt es `prompts/update_socials_eu_nord.txt`, `prompts/update_wsdc_pro.txt` und `prompts/update_pro_eu_nord.txt`.
-* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `SE`, `NO` und `FI` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `SE`, `NO`, `FI`, `DK` und `IS` auf **Englisch (`source_lang = "en"`)** erfassen (keine Übersetzung ins Deutsche nötig).
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Schweden (`SE`):**
@@ -28,18 +30,23 @@ Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
   * Jyväskylä: Rock'n'Swing Dance Club Break ry (`https://www.break.fi/tanssikurssit/`).
   * Tampere: Ekarolas / Rakelandia (`https://ekarolas.com/` & `/hinnasto/`).
   * Oulu: Tanssikoulu Matleena (`https://www.paritanssikoulu.fi/`).
+* **Dänemark (`DK`):**
+  * Kopenhagen: Human Connection Forening (`https://humanconnection.dk/`, `/west-coast-swing-beginners-level-1-2/`, `/west-coast-swing-beginners-level-2/`, `/west-coast-swing-improver-course/`, `/west-coast-swing-absolute-beginner-bootcamp/`) & `https://dancetogether.dk/west-coast-swing/`.
+  * Aarhus: West Coast Swing Aarhus (`https://www.wcsaarhus.dk/classes`).
+* **Island (`IS`):**
+  * Reykjavík: Háskóladansinn / University of Iceland Dance Club (`https://haskoladansinn.is/pardansarnir/` & `https://haskoladansinn.is/`).
 
 ## Pflichtfelder bei jeder Kurs-Zeile
-* `kategorie = "kurs"`, `countryCode = "SE"|"NO"|"FI"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
-* `id`: `<se|no|fi>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
+* `kategorie = "kurs"`, `countryCode = "SE"|"NO"|"FI"|"DK"|"IS"`, `wsdc = false`, `pro = false`, `source_lang = "en"`.
+* `id`: `<se|no|fi|dk|is>-kurs-<stadt>-<anbieter>-<kurzname>` (kleingeschrieben, ohne Sonderzeichen).
 * `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
-* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Praxis-/Social-Anschluss).
+* `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Ablauf, Partnerwechsel, Praxis-/Social-Anschluss, Vereinsmitgliedschaft).
 * `wiederholung`: bei laufenden oder mehrwöchigen Serienkursen immer setzen (z. B. `Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Samstags`). Bei einmaligen Schnupperterminen/Intensives leer lassen.
-* **Strukturierte Kursfelder (§2b):** `course_weekday`, `course_start_time`, `course_end_time`, `course_level`, `course_format`, `course_entry`, `course_partner`, `course_language` (z. B. `sv,en` / `nb,en` / `fi,en`), `last_verified_at` (`YYYY-MM-DD`), `verify_status = "ok"`.
+* **Strukturierte Kursfelder (§2b):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage` (z. B. `sv,en` / `nb,en` / `fi,en` / `da,en` / `en,is`), `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
 * `lat`/`lng` über Nominatim (max. 1 Request/s). `status = manuell` niemals anfassen.
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).
 * Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
-* Lauf-Start und -Abschluss mit **`source = courses_eu_nord`** (im Summary das bearbeitete Land `SE`, `NO` oder `FI` nennen).
+* Lauf-Start und -Abschluss mit **`source = courses_eu_nord`** (im Summary das bearbeitete Land `SE`, `NO`, `FI`, `DK` oder `IS` nennen).
 * Bei wiederverwendbaren Erkenntnissen (Widgets, Rate-Limits, neue Quellen): bis zu 3 Hinweise an `POST https://sugarpush.dance/api/admin/feedback` (`X-Run-Id`).

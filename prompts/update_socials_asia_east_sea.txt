@@ -16,25 +16,26 @@ Bewusst als **eine** gemeinsame Automation für alle 6 Länder. Berechne zu Begi
 * Keine wöchentlichen reinen Kursserien (`update_courses_asia_east_sea.txt`), keine offiziellen WSDC-Festivals (`wsdc = true`, `update_wsdc_global.txt`) und keine reinen Pro-Weekender (`pro = true`, `update_pro_asia.txt`). **Niemals `bailaspot.com` als Quelle oder Website verwenden!**
 * **Sprachregel (`v5.0.0`):** Alle neuen lokalen Einträge in `JP`, `SG`, `KR`, `TW`, `HK` und `MY` auf **Englisch (`sourceLang = "en"`)** erfassen. `wiederholung` immer mit **deutschen** Wochentagen (`Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`) pflegen.
 * **Tanzstil-Check & Such-Fallen:**
-  * Japan (`JP`): bei `ウエストコーストスイング` immer **`-ゴルフ -PGA`** ergänzen (sonst Golf-Treffer).
+  * Japan (`JP`): immer **beide** Katakana-Schreibweisen `ウエストコーストスウィング` **und** `ウエストコーストスイング` prüfen und jeweils **`-ゴルフ -PGA`** ergänzen (sonst Golf-Treffer).
   * Taiwan/HK (`TW`/`HK`): `WCS Taiwan` filtert auch *World Cosplay Summit*; `West Coast Swing` in HK auch PGA/Eishockey/Rohöl.
   * Hongkong (`HK`): `swingstudiohk.simplybook.asia` ist ein Pole-Dance-Studio, `dancetrinity.com` ist Lindy Hop, `Hong Kong Fusion Dance Group` (`fusiondance.2indance.com`) ist SoulZouk/Fusion — **nur echte WCS-Socials/Workshops anlegen!**
   * Korea (`KR`): `웨코` trifft Füller (*Kaweco*) & Anime — immer `웨스트코스트스윙` oder `"West Coast Swing"` nutzen.
 
 ## Verifizierte Ankerquellen & landessprachliche Pflicht-Suchen (max. ~15–20 URLs / Lauf)
-* **Japan (`JP`) — EN + Japanisch (`ウエストコーストスイング -ゴルフ -PGA`):**
+* **Japan (`JP`) — EN + Japanisch (`("ウエストコーストスウィング" OR "ウエストコーストスイング") -ゴルフ -PGA`):**
   * Westie Tokyo: `https://www.westcoastswing-tokyo.com/en` (bilingual, öffentliche Google-Calendar-ICS für *Westiemate*, *Moonlight Swing*, *WESTIE TOKYO in OSAKA*, *Summer Camp* Chiba — bei 429 auf Wix auf ICS/Folgeabruf ausweichen).
-  * Hajime Dance School: `https://www.hajimedancejapan.com/event-list` & öffentlicher ICS `https://calendar.google.com/calendar/ical/admin%40hajimedancejapan.com/public/basic.ics` (monatliche/unregelmäßige Freitags-Socials, 5h-Bootcamps, Gast-Weekender).
+  * Hajime Dance School: `https://www.hajimedancejapan.com/event-list`, Meetup `https://www.meetup.com/west-coast-swing-hajime/` & öffentlicher ICS `https://calendar.google.com/calendar/ical/admin%40hajimedancejapan.com/public/basic.ics` (wöchentliches Freitags-Social 21:00–23:00 @ Kashiwagi MURA Studio Nishishinjuku, 5h-Bootcamps, Gast-Weekender).
+  * JSDC Tokyo (Shibuya / Setagaya): `https://jsdctokyo.jimdoweb.com/event/` (*American Pair Dance Festival* & Multi-Style-Socials mit WCS-Workshop/Free Dance; stets prüfen, ob WCS explizit im Programm steht).
   * Westie Japan (Tokyo & Yokohama): `https://www.westiejapan.com/saturday-night.html`, `https://www.westiejapan.com/English-Wj-Page.html`.
-  * Watch: `http://adc.caoco.net/` (prüfen, ob wieder aktuelle 2027-Termine erscheinen — Stand 12/2026 teils veraltete 2025/2026-Daten!), `https://ukiuki.info/WCS.html` (Osaka-Gruppen), Suche `"West Coast Swing" OR "ウエストコーストスイング" (大阪 OR 京都 OR 神戸 OR 名古屋 OR 福岡 OR 札幌) -ゴルフ -PGA 2027`.
+  * Watch: `http://adc.caoco.net/` (prüfen, ob wieder aktuelle 2027-Termine erscheinen — Stand 12/2026 teils veraltete 2025/2026-Daten!), `https://ukiuki.info/WCS.html` (Osaka-Gruppen), Suche `("West Coast Swing" OR "ウエストコーストスウィング" OR "ウエストコーストスイング") (大阪 OR 京都 OR 神戸 OR 名古屋 OR 福岡 OR 札幌) -ゴルフ -PGA 2027`.
 * **Singapur (`SG`) — EN:**
   * Rhythm Room × ZiggyFeet: `https://rhythmroom.sg/events/west-coast-swing-tuesdays-thursdays-saturdays/`, `https://rhythmroom.sg/events/wcs-sunday-practicas/`, `https://ziggyfeet.com/dance-with-us/west-coast-swing/`.
   * Watch: Suche `"Singapore" "West Coast Swing" (social OR practica OR workshop OR weekender) 2027 -ZiggyFeet`.
 * **Südkorea (`KR`) — EN + Koreanisch (`웨스트코스트스윙`):**
   * Westie Korea @ WESTIES (Gangnam): `https://www.weneed.dance/en/brands/westie-korea`, `https://www.weneed.dance/en/venues/4`, `https://www.weneed.dance/en/socials/seoul-westie-korea-social-2`, `https://www.weneed.dance/en/socials/1`, `https://www.weneed.dance/en/socials/3`.
-  * Watch *(oft hinter Naver-Cafe-Login)*: *Allstar WCS* (`cafe.naver.com/allstarwcs`), *Swing Playground*, *Sky WCS*, *WCS Square*, *Korea Westival 2027*, Busan-Suche `부산 웨스트코스트스윙`.
+  * Community-Verzeichnis & Watch *(oft hinter Naver-Cafe-/Kakao-Login)*: `https://swingdance365.com/ko/c/allstarwcs` (*Allstar WCS*, Mapo-gu/Hongdae), `https://swingdance365.com/ko/c/westiekorea`, *SwingUniverse : Daejeon* (`https://linktr.ee/SwingUniverse` — aktive **Daejeon**-Community; erst anlegen, sobald öffentlicher Wochentag/Raum/Uhrzeit ohne 403/Login verifizierbar ist!), *Swing Playground*, *Sky WCS*, *WCS Square*, *Korea Westival 2027*, Busan-/Daejeon-Suche `(부산 OR 대전) 웨스트코스트스윙`.
 * **Taiwan (`TW`) — EN + Traditionelles Chinesisch (`西岸搖擺`):**
-  * West Coast Swing Taiwan: `https://www.socialdancetaiwan.com/en/party-list/` (Monats-Socials im SKYCO Nanjing Fuxing 9F & Gast-Workshops/Partys, IG `@wcs.taiwan`).
+  * West Coast Swing Taiwan: `https://www.socialdancetaiwan.com/en/party-list/` sowie direkt über die Sitemaps `https://www.socialdancetaiwan.com/mec-events-sitemap1.xml` bis `mec-events-sitemap4.xml` (schneller & vollständiger als JS-Pagination; wöchentliches Montags-Social im SKYCO Nanjing Fuxing 6F, Monats-Socials im SKYCO Nanjing Fuxing 9F & Gast-Workshops/Partys, IG `@wcs.taiwan`).
   * Watch: Suche `("西岸搖擺" OR "West Coast Swing") (台中 OR 高雄 OR 台北) (舞會 OR 工作坊 OR 活動) 2027`.
 * **Hongkong (`HK`) — EN + Chinesisch (`西岸搖擺 香港`):**
   * Watch: `("西岸搖擺" OR "West Coast Swing") ("Hong Kong" OR "香港") (social OR workshop OR class OR party) 2027 -PGA -hockey`.

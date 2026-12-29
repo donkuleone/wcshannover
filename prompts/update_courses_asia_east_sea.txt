@@ -20,18 +20,19 @@ Bewusst als **eine** gemeinsame Automation für alle 6 Länder. Berechne zu Begi
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)
 * **Japan (`JP`):**
   * Westie Tokyo: `https://www.westcoastswing-tokyo.com/en` (3-Monats-Kurse A0/A1/A2/B1/B2/C, *Movement Clinic*, Trial Classes, *Westie Tokyo in Osaka*).
-  * Hajime Dance School: `https://www.hajimedancejapan.com/west-coast-swing-class` & öffentlicher ICS `https://calendar.google.com/calendar/ical/admin%40hajimedancejapan.com/public/basic.ics` (Level 1/2/3-Kohorten & 5h-Bootcamps — bei 429 auf Wix direkt den ICS auswerten).
+  * Hajime Dance School: `https://www.hajimedancejapan.com/west-coast-swing-class`, Meetup `https://www.meetup.com/west-coast-swing-hajime/` & öffentlicher ICS `https://calendar.google.com/calendar/ical/admin%40hajimedancejapan.com/public/basic.ics` (wöchentliche Level 1 Fr Nishishinjuku, Level 2 So Nishishinjuku, Level 3 Mo Yoyogi & 5h-Bootcamps — bei 429 auf Wix direkt den ICS auswerten).
+  * JSDC Tokyo (Shibuya): `https://jsdctokyo.jimdoweb.com/%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0-%E6%96%99%E9%87%91/%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97%E3%83%AC%E3%83%83%E3%82%B9%E3%83%B3/%E3%82%A6%E3%82%A7%E3%82%B9%E3%83%88%E3%82%B3%E3%83%BC%E3%82%B9%E3%83%88%E3%82%B9%E3%82%A6%E3%82%A3%E3%83%B3%E3%82%B0/` (Mi 19:00 Beginner & Mi 20:00 Improver/Intermediate im Shibuya Private Studio, Jose & Aya; auch `https://jsdctokyo.jimdoweb.com/event/` auf WCS-Workshops/Festivals prüfen).
   * Westie Japan: `https://www.westiejapan.com/yokohama.html` (Di JR Kannai), `https://www.westiejapan.com/saturday-night.html` (Sa TOS Studio Takadanobaba).
   * Osaka: Concordia Dance Works (`https://www.danceus.org/event/1788382880608193/west-coast-swing-class-concordia-dance-works-osaka-shi-japan/` bzw. `concordiadanceworks.com` falls ohne 403 erreichbar).
-  * Watch: `http://adc.caoco.net/` (nur frische 2027-Termine übernehmen!), `"ウエストコーストスイング" (レッスン OR 教室 OR 体験) -ゴルフ -PGA`.
+  * Watch & Ausschlüsse: `http://adc.caoco.net/` (nur frische 2027-Termine übernehmen!), immer **beide** Katakana-Schreibweisen `("ウエストコーストスウィング" OR "ウエストコーストスイング") (レッスン OR 教室 OR 体験) -ゴルフ -PGA` suchen. *Sudo Dance Creation* (Shibuya) & *KS Dance* (Osaka) nur anlegen, falls live auf der offiziellen Studioseite echte WCS-Gruppenkurse (keine reinen Privatstunden/Ballroom-Rotationen) veröffentlicht werden.
 * **Singapur (`SG`):**
   * ZiggyFeet Academy: `https://ziggyfeet.com/dance-with-us/west-coast-swing/`, `https://ziggyfeet.com/dance-with-us/social-trial-classes/`, `https://www.tickettailor.com/events/ziggyfeetdancestudio` *(oClass ist JS-SPA — keine versteckten Uhrzeiten raten!)*.
 * **Südkorea (`KR`):**
   * Westie Korea @ WESTIES: `https://www.weneed.dance/en/venues/4`, `https://www.weneed.dance/en/brands/westie-korea`, `https://www.affinityswing.com/classes/westie-korea`.
-  * Watch *(Naver Cafe/Login)*: `cafe.naver.com/allstarwcs`, `"웨스트코스트스윙" (수업 OR 강습 OR 클래스 OR 입문) 2027`.
+  * Community-Verzeichnis & Watch *(Naver Cafe/Login/Linktree)*: `https://swingdance365.com/ko/c/allstarwcs` (*Allstar WCS*, Hongdae), `https://swingdance365.com/ko/c/westiekorea`, *SwingUniverse : Daejeon* (`https://linktr.ee/SwingUniverse` — aktive **Daejeon**-Kurse Lv1/Lv3; erst anlegen, sobald öffentliche Studioadresse/Wochentag/Uhrzeit verifizierbar sind!), `"웨스트코스트스윙" (수업 OR 강습 OR 클래스 OR 입문) 2027`.
 * **Taiwan (`TW`):**
-  * West Coast Swing Taiwan: `https://www.socialdancetaiwan.com/en/events/` / `https://www.socialdancetaiwan.com/en/party-list/` (SKYCO Zhongxiao Yanji 7F & Nanjing Fuxing 9F; IG `@wcs.taiwan`).
-  * Watch: *Arthur Murray Taiwan* (`arthurmurraytwsocial.com`) nur aufnehmen, wenn echte buchbare WCS-Kurstermine veröffentlicht sind (keine reinen Blog-Artikel).
+  * West Coast Swing Taiwan: `https://www.socialdancetaiwan.com/en/events/`, `https://www.socialdancetaiwan.com/en/party-list/` sowie direkt die Sitemaps `https://www.socialdancetaiwan.com/mec-events-sitemap1.xml` bis `mec-events-sitemap4.xml` (SKYCO Zhongxiao Yanji 7F & Nanjing Fuxing 6F/9F; IG `@wcs.taiwan`).
+  * Watch: *Arthur Murray Taiwan* (`arthurmurraytwsocial.com`) nur aufnehmen, wenn echte buchbare öffentliche WCS-Gruppentermine veröffentlicht sind (keine reinen Blog-Artikel oder allgemeinen Ballroom-Pläne).
 * **Hongkong (`HK`):**
   * Watch: `("西岸搖擺" OR "West Coast Swing") ("Hong Kong" OR "香港") (class OR course OR 課程 OR 班) 2027 -PGA -pole`.
 * **Malaysia (`MY`):**

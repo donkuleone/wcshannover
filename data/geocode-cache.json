@@ -131,6 +131,12 @@
     "query": "Swing Maniacs, C/ Roger de Flor 293, Gràcia, Barcelona (ES)",
     "updatedAt": "2026-12-23"
   },
+  "barrie|uptempo dance studio – the venue barrie, 40 mills road, unit k, barrie, on": {
+    "lat": 44.389321,
+    "lng": -79.69013,
+    "query": "Barrie, ON (CA)",
+    "updatedAt": "2026-12-29"
+  },
   "basingstoke|creative emporium, festival place, basingstoke, rg21 7be": {
     "lat": 51.265284,
     "lng": -1.0861,
@@ -1348,6 +1354,12 @@
     "lng": -118.13624,
     "query": "Lancaster, Lancaster, CA, Lancaster (US)",
     "updatedAt": "2026-12-17"
+  },
+  "langley|dancing for dessert ballroom & latin dance studio, #3 - 20279 97 ave, langley, bc": {
+    "lat": 49.103929,
+    "lng": -122.657047,
+    "query": "Langley, BC (CA)",
+    "updatedAt": "2026-12-29"
   },
   "latham|holiday inn express & suites: latham, latham, ny (usa)": {
     "lat": 42.761165,
@@ -2625,6 +2637,12 @@
     "lat": 49.260872,
     "lng": -123.113952,
     "query": "Vancouver, BC (CA)",
+    "updatedAt": "2026-12-29"
+  },
+  "vancouver|uoc auditorium, 154 e 10th ave, vancouver, bc": {
+    "lat": 49.261757,
+    "lng": -123.10218,
+    "query": "154 E 10th Ave, Vancouver, BC (CA)",
     "updatedAt": "2026-12-29"
   },
   "vaxjo|arabygatan 27, 352 46 växjö": {

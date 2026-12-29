@@ -250,7 +250,7 @@ const EU_COUNTRY_HUBS: Record<string, string> = {
   LU: 'Luxemburg-Stadt',
   SK: 'Bratislava',
   DK: 'Kopenhagen & Aarhus',
-  HR: 'Zagreb',
+  HR: 'Zagreb & Split',
   RO: 'Bukarest & Cluj-Napoca',
   EE: 'Tallinn',
   LV: 'Riga',

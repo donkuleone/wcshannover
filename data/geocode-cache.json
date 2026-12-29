@@ -365,6 +365,12 @@
     "query": "MA, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "boston|lexington elks lodge, 959 waltham st, lexington, ma 02421, usa": {
+    "lat": 18.341458,
+    "lng": -64.933517,
+    "query": "MA 02421, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "bourglesvalence|centre de danse olivier terisse, 25 quai thannaron, 26500 bourg-lès-valence": {
     "lat": 44.937849,
     "lng": 4.890339,
@@ -683,6 +689,12 @@
     "query": "Hilton Charlotte University Place Hotel, Charlotte, North Carolina, Charlotte (US)",
     "updatedAt": "2026-12-17"
   },
+  "charlotte|levine senior center, 1050 devore ln, matthews, nc 28105, usa": {
+    "lat": 35.25033,
+    "lng": -79.978659,
+    "query": "NC 28105, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "chemnitz|die tanzfabrik chemnitz (raum 2), neefestraße 58, 09119 chemnitz": {
     "lat": 50.821229,
     "lng": 12.897129,
@@ -705,6 +717,12 @@
     "lat": -43.498261,
     "lng": 172.60947,
     "query": "460A Papanui Road, Papanui, Christchurch (NZ)",
+    "updatedAt": "2026-12-29"
+  },
+  "cincinnati|swing n' cincy, 629 york st, newport, ky 41071, usa": {
+    "lat": 18.346498,
+    "lng": -64.710233,
+    "query": "KY 41071, USA (US)",
     "updatedAt": "2026-12-29"
   },
   "clujnapoca|caliente dance studio, cluj-napoca": {
@@ -742,6 +760,12 @@
     "lng": -96.804273,
     "query": "OMNI Dallas, Dallas, TX, Dallas (US)",
     "updatedAt": "2026-12-17"
+  },
+  "dallas|you can dance dallas, 14833 inwood rd #600, addison, tx 75001, usa": {
+    "lat": 31.891317,
+    "lng": -102.344039,
+    "query": "TX 75001, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "darmstadt|tu darmstadt usz (s1|03 raum 116), 64289 darmstadt": {
     "lat": 49.897662,
@@ -1313,6 +1337,12 @@
     "query": "Jacksonville, FL, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "jacksonville|monarch ballroom & dance studio, 9850-9 san jose blvd, jacksonville, fl 32257, usa": {
+    "lat": 30.364652,
+    "lng": -81.704091,
+    "query": "FL 32257, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "joure|party- en zalencentrum 't haske, vegelinsweg 20, 8501 ba joure": {
     "lat": 52.974786,
     "lng": 5.797141,
@@ -1679,6 +1709,18 @@
     "query": "Reimagine Co., London, ON (CA)",
     "updatedAt": "2026-12-29"
   },
+  "losangeles|by your side dance studio, 12613 washington blvd, los angeles, ca 90066, usa": {
+    "lat": 34.194371,
+    "lng": -118.465913,
+    "query": "CA 90066, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
+  "losangeles|throop unitarian universalist church, 300 s los robles ave, pasadena, ca 91101, usa": {
+    "lat": 34.194371,
+    "lng": -118.465913,
+    "query": "CA 91101, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "louisville|crown plaza hotel louisville, louisville, kentucky (usa)": {
     "lat": null,
     "lng": null,
@@ -1726,6 +1768,12 @@
     "lng": 4.842945,
     "query": "22 passage Faugier, 69007 Lyon (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "madison|dancesport of madison, madison, wi, usa": {
+    "lat": 18.319988,
+    "lng": -64.957227,
+    "query": "WI, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "madrid|círculo de baile, plaza del conde del valle de súchil 3, 28015 madrid (spanien)": {
     "lat": 40.416782,
@@ -1882,6 +1930,12 @@
     "lng": -0.730056,
     "query": "Chrysalis Theatre, Japonica Lane, Milton Keynes, MK15 9JY (GB)",
     "updatedAt": "2026-12-23"
+  },
+  "milwaukee|delaware house, 2499 s delaware ave, milwaukee, wi 53207, usa": {
+    "lat": 18.319988,
+    "lng": -64.957227,
+    "query": "WI 53207, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "minneapolis|triune masonic temple, 1898 iglehart ave, st. paul, mn 55104, usa": {
     "lat": 12.129413,
@@ -2057,6 +2111,12 @@
     "query": "TN 37211, USA (US)",
     "updatedAt": "2026-12-29"
   },
+  "nashville|trevecca nazarene university campus, bldg #70 hart st (gps: 333 murfreesboro pike), nashville, tn 37210, usa": {
+    "lat": 35.851875,
+    "lng": -86.43296,
+    "query": "TN 37210, USA (US)",
+    "updatedAt": "2026-12-29"
+  },
   "neunkirchen|tanzschule zentz, bexbacher str. 8-12, 66540 neunkirchen": {
     "lat": 49.369297,
     "lng": 7.189115,
@@ -2086,6 +2146,12 @@
     "lng": -71.25882,
     "query": "Boston Marriott Newton, Newton, MA, Newton (US)",
     "updatedAt": "2026-12-17"
+  },
+  "newyork|danznik studios nyc, 240 w 37th st, 2nd floor, new york, ny 10018, usa": {
+    "lat": 41.346532,
+    "lng": -74.644315,
+    "query": "NY 10018, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "newyork|danznik studios, new york, ny (usa)": {
     "lat": null,
@@ -2170,6 +2236,12 @@
     "lng": -81.281388,
     "query": "The Florida Hotel, Orlando, Florida, Orlando (US)",
     "updatedAt": "2026-12-17"
+  },
+  "orlando|wepa dance studio, 4300 clarcona ocoee rd, suite 401, orlando, fl 32810, usa": {
+    "lat": 29.344695,
+    "lng": -81.135463,
+    "query": "FL 32810, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "oslo|bygdelagssamskipnaden (bls), nordahl bruns gate 22, 0165 oslo (norwegen)": {
     "lat": 59.91333,
@@ -2500,6 +2572,12 @@
     "lng": -98.564008,
     "query": "The Westin San Antonio North, San Antonio, Texas, San Antonio (US)",
     "updatedAt": "2026-12-17"
+  },
+  "sandiego|mccann dance, 1906 oceanside blvd, suite t, oceanside, ca 92054, usa": {
+    "lat": 33.127822,
+    "lng": -117.311411,
+    "query": "CA 92054, USA (US)",
+    "updatedAt": "2026-12-29"
   },
   "sandiego|wyndham san diego bayside, san diego, ca (usa)": {
     "lat": 32.718819,

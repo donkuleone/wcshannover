@@ -129,6 +129,24 @@ describe('src/lib/pros', () => {
     ]);
     // Unresolved first-name-only pair without surname must NOT create junk single-name profiles
     expect(parseProEntries('Veronika & Yuliy')).toEqual(['Veronika & Yuliy']);
+    expect(parseProEntries('Chris & Alexis')).toEqual(['Christopher Dumond', 'Alexis Garrish']);
+  });
+
+  it('normalizes known aliases and maiden/nickname variants to canonical slugs', () => {
+    const groups = parseProGroups(
+      'Madeleine Platts, Zachary Skinner, Tschen & Luisa Wang, Ardena Gojani, Agnieszka Powell, Aggi Powell, Stella Noldin, Stella Maria Noldin, Chris Dumond',
+    );
+    const slugs = groups.flatMap((g) => g.members.map((m) => m.slug));
+    expect(slugs).toEqual([
+      'maddy-skinner',
+      'zac-skinner',
+      'tschen-fung-wang',
+      'luisa-wang',
+      'ardena-neumayr',
+      'aggie-powell',
+      'stella-schletterer',
+      'christopher-dumond',
+    ]);
   });
 
   it('aggregates upcoming visible events and computes co-teachers', () => {
@@ -228,6 +246,31 @@ describe('src/lib/pros', () => {
     expect(merged[0].name).toBe('Lea Hörner');
     expect(merged[0].eventCount).toBe(0);
     expect(merged[0].hasDach).toBe(true);
+  });
+
+  it('applies curated display name to active pros while keeping old name searchable', () => {
+    const activePros = aggregatePros(
+      [
+        makeEvent({
+          id: 'ev-stella',
+          datum: '2027-05-14',
+          trainer: 'Stella Schletterer',
+          countryCode: 'AT',
+        }),
+      ],
+      { todayIso: '2026-12-30' },
+    );
+    const merged = mergeCuratedPros(activePros, {
+      'stella-schletterer': {
+        name: 'Stella Maria Noldin (Schletterer)',
+        homeBase: 'Österreich',
+      },
+    });
+    const stella = findProBySlug(merged, 'stella-schletterer');
+    expect(stella?.name).toBe('Stella Maria Noldin (Schletterer)');
+    expect(stella?.initials).toBe('SN');
+    expect(stella?.searchText).toContain('noldin');
+    expect(stella?.searchText).toContain('schletterer');
   });
 
   it('extracts YouTube video IDs safely for 2-click embeds', () => {

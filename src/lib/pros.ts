@@ -86,8 +86,17 @@ const PRO_ALIAS_DISPLAY_NAMES: Record<string, string> = {
   'stella-maria-schletterer': 'Stella Schletterer',
   'alyssa-glanville': 'Alyssa McKeever',
   'maddy-platts': 'Maddy Skinner',
+  'madeleine-platts': 'Maddy Skinner',
   'zack-skinner': 'Zac Skinner',
   'zac-skinner': 'Zac Skinner',
+  'zachary-skinner': 'Zac Skinner',
+  'tschen-wang': 'Tschen Fung Wang',
+  'ardena-gojani': 'Ardena Neumayr',
+  'agnieszka-powell': 'Aggie Powell',
+  'aggi-powell': 'Aggie Powell',
+  'stella-noldin': 'Stella Schletterer',
+  'stella-maria-noldin': 'Stella Schletterer',
+  'chris-dumond': 'Christopher Dumond',
   'kyle-fitzgerald': 'Kyle FitzGerald',
 };
 
@@ -126,6 +135,7 @@ const PRO_PAIR_SPLIT_OVERRIDES: Record<string, readonly string[]> = {
   'arnaud-and-marina': ['Arnaud Perga', 'Marina Motronenko'],
   'guillaume-and-barbara': ['Guillaume Perez', 'Barbara Oliva Lanza'],
   'olivier-and-natasha': ['Olivier Harouard', 'Natasha Devyatkina'],
+  'chris-and-alexis': ['Christopher Dumond', 'Alexis Garrish'],
 };
 
 export interface ProMember {
@@ -555,7 +565,20 @@ export function mergeCuratedPros(
   curatedProfiles: Record<string, ProCuratedProfile>,
 ): ProSummary[] {
   const bySlug = new Set(pros.map((p) => p.slug));
-  const merged = [...pros];
+  const merged = pros.map((pro) => {
+    const curatedName = curatedProfiles?.[pro.slug]?.name?.trim();
+    if (!curatedName || curatedName === pro.name) return pro;
+    const normalizedCurated = normalizeProSearchText(curatedName);
+    const searchText = pro.searchText.includes(normalizedCurated)
+      ? pro.searchText
+      : `${pro.searchText} ${normalizedCurated}`.trim();
+    return {
+      ...pro,
+      name: curatedName,
+      initials: getProInitials(curatedName),
+      searchText,
+    };
+  });
 
   for (const [slug, profile] of Object.entries(curatedProfiles || {})) {
     if (!slug || bySlug.has(slug)) continue;

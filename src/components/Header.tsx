@@ -301,7 +301,7 @@ export function Header({
               trackUmamiEvent('Veranstaltung melden öffnen', { position: 'Header' });
               onOpenSubmitModal?.();
             }}
-            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-all cursor-pointer"
+            class="hidden sm:inline-flex items-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-xl text-xs sm:text-sm font-semibold bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-all cursor-pointer"
           >
             <svg
               class="w-4 h-4"
@@ -326,7 +326,7 @@ export function Header({
               trackUmamiEvent('BPM-Zähler öffnen', { position: 'Header' });
               onOpenBpmModal?.('Header');
             }}
-            class={`${useMultilangDropdown ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-wcsNavy-200 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer`}
+            class={`${useMultilangDropdown ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-wcsNavy-200 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer`}
           >
             <svg
               class="w-4 h-4 text-wcsPink-500 shrink-0"
@@ -355,10 +355,10 @@ export function Header({
                 aria-expanded={langMenuOpen}
                 aria-label={t('nav.langSwitchAria', locale)}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
-                class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-xs sm:text-[11px] leading-5 sm:leading-normal font-extrabold text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-400 transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-xs font-extrabold text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-400 transition-colors cursor-pointer"
               >
                 <svg
-                  class="w-3.5 h-3.5 text-wcsPink-500"
+                  class="w-4 h-4 text-wcsPink-500 shrink-0"
                   fill="none"
                   stroke="currentColor"
                   stroke-width="2"
@@ -462,7 +462,7 @@ export function Header({
               id="lang-switcher"
               role="group"
               aria-label={t('nav.langSwitchAria', locale)}
-              class="hidden sm:inline-flex items-center p-0.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-[11px] font-extrabold"
+              class="hidden sm:inline-flex items-center h-9 sm:h-10 p-0.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-[11px] font-extrabold"
             >
               {locale === 'de' ? (
                 <span
@@ -525,7 +525,7 @@ export function Header({
               theme === 'dark' ? t('nav.themeToLight', locale) : t('nav.themeToDark', locale)
             }
             onClick={onToggleTheme}
-            class="p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+            class="inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
           >
             {theme === 'dark' ? (
               <svg
@@ -569,7 +569,7 @@ export function Header({
             aria-label={t('nav.menuOpen', locale)}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((open) => !open)}
-            class="xl:hidden p-2 sm:p-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
+            class="xl:hidden inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-200 border border-wcsNavy-200 dark:border-transparent hover:bg-wcsNavy-150 dark:hover:bg-wcsNavy-700 transition-colors cursor-pointer"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path

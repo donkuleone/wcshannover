@@ -254,9 +254,8 @@ export function WsdcProgressionPage() {
                 <span>Data Story #1 · WSDC Points Registry</span>
                 {insights?.generatedAt && (
                   <>
-                    <span class="opacity-55" aria-hidden="true">·</span>
+                    <span aria-hidden="true">·</span>
                     <span
-                      class="text-wcsNavy-900 dark:text-white font-extrabold"
                       title={pickPublic(
                         {
                           de: 'Wird wöchentlich automatisch aus der WSDC Points Registry aktualisiert.',

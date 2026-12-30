@@ -1966,22 +1966,9 @@ export function ProsPage() {
                           <div class="space-y-1 pt-1" data-pro-card-wsdc="true">
                             <div class="flex flex-wrap items-center gap-1.5 text-xs">
                               <span
-                                class={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${getWsdcDivisionBadgeClasses(wsdc.primary.highestDivision || wsdc.primary.required)}`}
+                                class={`px-2 py-0.5 rounded-full text-[11px] font-bold ${getWsdcDivisionBadgeClasses(wsdc.primary.highestDivision || wsdc.primary.required)}`}
                               >
-                                <svg
-                                  aria-hidden="true"
-                                  class="w-3 h-3 shrink-0"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  stroke-width="2"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                >
-                                  <circle cx="12" cy="8" r="5" />
-                                  <path d="M8.5 13L7 21l5-2.5L17 21l-1.5-8" />
-                                </svg>
-                                <span>{primDivLabel}</span>
+                                {primDivLabel}
                               </span>
                               <span class="text-xs font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
                                 {formatWsdcPts(wsdc.primary.highestPoints)}

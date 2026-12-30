@@ -36,8 +36,9 @@ Sugar Push – West Coast Swing
 
 **Links (YouTube Studio → Customization → Profile → Links):**
 * Title: `Sugar Push` → URL: `https://sugarpush.dance/`
-* Optional later: `WSDC Events` → `https://sugarpush.dance/wsdc/`
-* Optional later: `Submit an Event` → `https://sugarpush.dance/submit/`
+* Title: `WSDC Events` → URL: `https://sugarpush.dance/wsdc/`
+* Title: `BPM Counter` → URL: `https://sugarpush.dance/bpm/`
+* Title: `Submit an Event` → URL: `https://sugarpush.dance/submit/`
 
 ---
 

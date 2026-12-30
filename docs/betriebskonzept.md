@@ -1,6 +1,6 @@
 # WCS Hannover & Sugar Push – Betriebskonzept: Variablen, Secrets & Dienste
 
-Stand: 19\. Dezember 2026 · Gilt für **wcs-hannover.de** (`VITE_BRAND=hannover`) und **sugarpush.dance** (`VITE_BRAND=sugarpush`).
+Stand: 19\. Dezember 2026 *(zuletzt ergänzt: 30.12.2026)* · Gilt für **wcs-hannover.de** (`VITE_BRAND=hannover`) und **sugarpush.dance** (`VITE_BRAND=sugarpush`).
 
 Dieses Dokument ist die zentrale Betriebs-Referenz für alle benötigten Umgebungsvariablen, Secrets, API-Keys, Bindings und externen Dienste.
 
@@ -52,6 +52,7 @@ Dieses Dokument ist die zentrale Betriebs-Referenz für alle benötigten Umgebun
 | `CLOUDFLARE_ACCOUNT_ID` | Ja | Cloudflare-Account-ID (`deploy.yml`, `sync-events.yml`) |
 | `CLOUDFLARE_D1_DATABASE_ID` | Ja | Ziel-Datenbank-ID für D1-Synchronisation (`sync-events.yml`) |
 | `SYNC_REPORT_SECRET` | Ja | Shared Secret für `sync_report` an Google Apps Script; **muss identisch** zur Script Property in `Code.gs` sein (`sync-events.yml`, `weekly-stats-report.yml`) |
+| `YOUTUBE_API_KEY` | Optional (geplant) | YouTube Data API v3 (`X-Goog-Api-Key`-Header) für serverseitige Anreicherung & Qualitäts-Audit der Pro-Video-Highlights (`scripts/fetch-pro-youtube-highlights.mjs`, geplant: `sync-pro-videos.yml`; Design Doc: [`docs/pro-youtube-highlights-konzept.md`](./pro-youtube-highlights-konzept.md)). **Nicht** in Cloudflare Pages eintragen — Frontend bleibt API-Key-frei. |
 | `GITHUB_TOKEN` | Automatisch | Von GitHub Actions automatisch bereitgestellt (`sync-events.yml`) |
 
 ### 3.2 Variables (nicht geheim)
@@ -83,6 +84,7 @@ Dieses Dokument ist die zentrale Betriebs-Referenz für alle benötigten Umgebun
 | Dienst | Zweck | Verwaltung / Link |
 | :---- | :---- | :---- |
 | **Google AI Studio** | Erstellen & Verwalten von `GEMINI_API_KEY` | [API-Keys in Google AI Studio](https://aistudio.google.com/apikey) |
+| **Google Cloud Console (YouTube Data API v3)** | Optionales `YOUTUBE_API_KEY` für Pro-Video-Highlights (Free Tier: 10.000 Quota-Units/Tag, 0 €). **Zwingend** unter *API restrictions* ausschließlich auf *YouTube Data API v3* beschränken (*Application restrictions*: `None`); in Antigravity als `raw_secret` (Header `X-Goog-Api-Key`, analog `GEMINI_TTS_RAW_KEY`). | [Credentials in Google Cloud Console](https://console.cloud.google.com/apis/credentials) |
 | **Resend** | Transaktionaler E-Mail-Versand (Free Tier: 3.000/Mo) · Domain sugarpush.dance aktiv & Verified (Absender: Sugar Push \<noreply@sugarpush.dance\>, DNS via Cloudflare) | [Resend Dashboard](https://resend.com/api-keys) |
 | **Cloudflare Dashboard** | Pages, D1, Access, DNS, Redirect-Rules | [Cloudflare Dashboard](https://dash.cloudflare.com/) |
 | **Umami Cloud** | Cookie-freies Analytics (öffentliche Website-IDs pro Brand) | [Umami Cloud](https://cloud.umami.is/) |

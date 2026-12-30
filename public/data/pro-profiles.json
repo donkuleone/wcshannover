@@ -1169,7 +1169,32 @@
         "https://wcshirek.hu/tanarok/",
         "https://wcshirek.hu/eredmenyek-fo-es-ho-2026/"
       ],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 19747,
+        "registryName": "Anna Banki",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "INT",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 30,
+          "totalPoints": 30,
+          "totalComps": 2,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 30,
+              "comps": 2
+            }
+          ]
+        },
+        "recentYear": "2024",
+        "syncedAt": "2026-12-30T16:56:55.828Z"
+      }
     },
     "anna-gruszczynska": {
       "name": "Anna Gruszczyńska",
@@ -2200,7 +2225,56 @@
       "sources": [
         "https://dancevibestudio.it/west-coast-swing-bootcamp/"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-27",
+      "wsdcSummary": {
+        "wsdcId": 25568,
+        "registryName": "Fighera Benedetta",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "INT",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 8,
+          "totalPoints": 29,
+          "totalComps": 3,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 8,
+              "comps": 1
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 21,
+              "comps": 2
+            }
+          ]
+        },
+        "secondary": {
+          "role": "leader",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "NEW",
+          "highestDivisionName": "Newcomer",
+          "highestPoints": 8,
+          "totalPoints": 8,
+          "totalComps": 1,
+          "divisions": [
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 8,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:54.829Z"
+      }
     },
     "benji-schwimmer": {
       "name": "Benji Schwimmer",
@@ -2661,7 +2735,44 @@
         "https://wcs-budafest.com/2023-competition-results/",
         "https://scoring.dance/deDE/events/148/results/2207.html"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-27",
+      "wsdcSummary": {
+        "wsdcId": 14116,
+        "registryName": "Brigitta Keller",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "ADV",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 31,
+          "totalPoints": 79,
+          "totalComps": 26,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 31,
+              "comps": 14
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 29,
+              "comps": 3
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 19,
+              "comps": 9
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:53.726Z"
+      }
     },
     "browly-adjavon": {
       "name": "Browly Adjavon",
@@ -3643,7 +3754,56 @@
         "https://go-wcs.com/staff",
         "https://go-wcs.com/impressum"
       ],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 6774,
+        "registryName": "Christian Spengler",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "INT",
+          "allowed": "ADV",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 38,
+          "totalPoints": 80,
+          "totalComps": 18,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 38,
+              "comps": 10
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 24,
+              "comps": 3
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 6,
+              "comps": 1
+            },
+            {
+              "code": "MSTR",
+              "name": "Masters",
+              "points": 6,
+              "comps": 1
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 6,
+              "comps": 3
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:09.139Z"
+      }
     },
     "christina-landowski": {
       "homeBase": "Deutschland",
@@ -4198,7 +4358,62 @@
       "teachingFocus": [],
       "communityVoices": [],
       "sources": [],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 23459,
+        "registryName": "Connie Yndal",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "NOV",
+          "allowed": "NOV",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 2,
+          "totalPoints": 19,
+          "totalComps": 4,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 2,
+              "comps": 1
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 6,
+              "comps": 1
+            },
+            {
+              "code": "MSTR",
+              "name": "Masters",
+              "points": 11,
+              "comps": 2
+            }
+          ]
+        },
+        "secondary": {
+          "role": "leader",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "NEW",
+          "highestDivisionName": "Newcomer",
+          "highestPoints": 10,
+          "totalPoints": 10,
+          "totalComps": 1,
+          "divisions": [
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 10,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:52.636Z"
+      }
     },
     "conny-ibrakovic": {
       "name": "Conny Leban-Ibrakovic",
@@ -5517,7 +5732,38 @@
       "teachingFocus": [],
       "communityVoices": [],
       "sources": [],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 10901,
+        "registryName": "Eva Vesterli",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "NOV",
+          "allowed": "INT",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 17,
+          "totalPoints": 23,
+          "totalComps": 5,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 17,
+              "comps": 3
+            },
+            {
+              "code": "MSTR",
+              "name": "Masters",
+              "points": 6,
+              "comps": 2
+            }
+          ]
+        },
+        "recentYear": "2016",
+        "syncedAt": "2026-12-30T16:56:51.429Z"
+      }
     },
     "evelina-lundberg": {
       "name": "Evelina Lundberg",
@@ -6498,7 +6744,68 @@
       "teachingFocus": [],
       "communityVoices": [],
       "sources": [],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 20758,
+        "registryName": "Frode Nordfjellmark",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "INT",
+          "allowed": "INT",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 7,
+          "totalPoints": 69,
+          "totalComps": 19,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 7,
+              "comps": 4
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 18,
+              "comps": 4
+            },
+            {
+              "code": "MSTR",
+              "name": "Masters",
+              "points": 39,
+              "comps": 8
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 5,
+              "comps": 3
+            }
+          ]
+        },
+        "secondary": {
+          "role": "follower",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 1,
+          "totalPoints": 1,
+          "totalComps": 1,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 1,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:50.078Z"
+      }
     },
     "gary-mcintyre": {
       "name": "Gary McIntyre",
@@ -9314,7 +9621,50 @@
         "https://www.augsburgwestiestation.com/artists",
         "https://www.brusselswcs.be/en/masterclasses"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-27",
+      "wsdcSummary": {
+        "wsdcId": 17443,
+        "registryName": "Judith Buschfeld",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "ADV",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 30,
+          "totalPoints": 110,
+          "totalComps": 29,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 30,
+              "comps": 6
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 17,
+              "comps": 5
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 2,
+              "comps": 1
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 61,
+              "comps": 17
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:24.827Z"
+      }
     },
     "jula-palenga": {
       "name": "Jula Palenga",
@@ -11106,7 +11456,44 @@
       "teachingFocus": [],
       "communityVoices": [],
       "sources": [],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 21728,
+        "registryName": "Lena Sofie Rakvaag",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "INT",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 1,
+          "totalPoints": 25,
+          "totalComps": 4,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 1,
+              "comps": 1
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 23,
+              "comps": 2
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 1,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:48.411Z"
+      }
     },
     "leo-lorenzo": {
       "name": "Léo Lorenzo",
@@ -13796,7 +14183,32 @@
         "https://www.dancewithalice.ch/index.php/west-coast-swing/",
         "https://wcsslovenia.com/how-2-learn/workshops/"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-27",
+      "wsdcSummary": {
+        "wsdcId": 4684,
+        "registryName": "Melanie Stocker Bucher",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "NOV",
+          "allowed": "NOV",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 2,
+          "totalPoints": 2,
+          "totalComps": 1,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 2,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2005",
+        "syncedAt": "2026-12-30T16:56:29.287Z"
+      }
     },
     "melina-voglhuber": {
       "name": "Melina Voglhuber",
@@ -14253,7 +14665,62 @@
       "teachingFocus": [],
       "communityVoices": [],
       "sources": [],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 21867,
+        "registryName": "Michelle Welter",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "INT",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 11,
+          "totalPoints": 34,
+          "totalComps": 11,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 11,
+              "comps": 6
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 23,
+              "comps": 5
+            }
+          ]
+        },
+        "secondary": {
+          "role": "leader",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 38,
+          "totalPoints": 39,
+          "totalComps": 8,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 38,
+              "comps": 7
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 1,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:42.379Z"
+      }
     },
     "miguel-ortega": {
       "name": "Miguel Ortega",
@@ -15089,7 +15556,32 @@
         "https://www.freeswing.hu/rolunk",
         "https://wsdc.mechstack.dev/event-competitors/111991"
       ],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 12941,
+        "registryName": "Orsi Zotter",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "NOV",
+          "allowed": "INT",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 21,
+          "totalPoints": 21,
+          "totalComps": 5,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 21,
+              "comps": 5
+            }
+          ]
+        },
+        "recentYear": "2018",
+        "syncedAt": "2026-12-30T16:56:31.772Z"
+      }
     },
     "paul-warden": {
       "name": "Paul Warden",
@@ -16329,7 +16821,44 @@
         "https://www.sarahlatton.de/",
         "https://www.hamburg-dance-academy.de/"
       ],
-      "updatedAt": "2026-12-28"
+      "updatedAt": "2026-12-28",
+      "wsdcSummary": {
+        "wsdcId": 22819,
+        "registryName": "Sarah Latton",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "ADV",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 30,
+          "totalPoints": 82,
+          "totalComps": 28,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 30,
+              "comps": 10
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 21,
+              "comps": 6
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 31,
+              "comps": 12
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:33.784Z"
+      }
     },
     "sascha-wolf": {
       "name": "Sascha Wolf",
@@ -16552,7 +17081,62 @@
         "https://augsburgwestiestation.com/"
       ],
       "updatedAt": "2026-12-21",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 5421,
+        "registryName": "Sean Mckeever",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 249,
+          "totalPoints": 525,
+          "totalComps": 159,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 249,
+              "comps": 93
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 45,
+              "comps": 10
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 146,
+              "comps": 35
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 37,
+              "comps": 10
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 23,
+              "comps": 6
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 25,
+              "comps": 5
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:36.140Z"
+      }
     },
     "sean-mckeever": {
       "name": "Sean McKeever",
@@ -17290,7 +17874,32 @@
         "https://www.dancepulse.co.uk/dance-news/sway-and-sync-warmwell-dance-weekender-2026",
         "https://scoring.dance/arIL/events/382/results/5384.html"
       ],
-      "updatedAt": "2026-12-30"
+      "updatedAt": "2026-12-30",
+      "wsdcSummary": {
+        "wsdcId": 18149,
+        "registryName": "Tash Oduro",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "NOV",
+          "allowed": "NOV",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 11,
+          "totalPoints": 11,
+          "totalComps": 6,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 11,
+              "comps": 6
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:37.513Z"
+      }
     },
     "tashina-beckmann-king": {
       "name": "Tashina Beckmann-King",
@@ -17940,7 +18549,74 @@
       "sources": [
         "https://allevents.in/gothenburg/wcs-l%C3%96rdag-med-tina-and-filippa/200031137896158"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-27",
+      "wsdcSummary": {
+        "wsdcId": 14691,
+        "registryName": "Tina Kronberg",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "INT",
+          "allowed": "ADV",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 31,
+          "totalPoints": 63,
+          "totalComps": 10,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 31,
+              "comps": 5
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 24,
+              "comps": 4
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 8,
+              "comps": 1
+            }
+          ]
+        },
+        "secondary": {
+          "role": "leader",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "INT",
+          "highestDivisionName": "Intermediate",
+          "highestPoints": 6,
+          "totalPoints": 55,
+          "totalComps": 7,
+          "divisions": [
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 6,
+              "comps": 1
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 43,
+              "comps": 5
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 6,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:38.868Z"
+      }
     },
     "tobias-heinlein": {
       "name": "Tobias Heinlein",
@@ -19000,7 +19676,50 @@
         "https://baroqueswing.com/staff",
         "https://tanzloft-stuttgart.de/west-coast-swing/"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-27",
+      "wsdcSummary": {
+        "wsdcId": 16953,
+        "registryName": "Wiltrud Schneider",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "NOV",
+          "allowed": "INT",
+          "highestDivision": "NOV",
+          "highestDivisionName": "Novice",
+          "highestPoints": 25,
+          "totalPoints": 49,
+          "totalComps": 17,
+          "divisions": [
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 25,
+              "comps": 7
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 2,
+              "comps": 2
+            },
+            {
+              "code": "MSTR",
+              "name": "Masters",
+              "points": 21,
+              "comps": 7
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 1,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:56:40.361Z"
+      }
     },
     "za-thomaier": {
       "name": "Za Thomaier",

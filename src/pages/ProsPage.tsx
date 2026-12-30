@@ -1545,7 +1545,7 @@ export function ProsPage() {
                             class="space-y-2.5 pt-2 border-t border-wcsNavy-100 dark:border-slate-700/60"
                             data-pro-video-highlights="true"
                           >
-                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                            <h3 class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
                               {pickPublic(
                                 {
                                   de: 'YouTube-Highlights',

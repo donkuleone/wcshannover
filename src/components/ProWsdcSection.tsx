@@ -203,6 +203,22 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
   const [history, setHistory] = useState<WsdcHistoryPayload | null>(null);
   const [chartRole, setChartRole] = useState<'all' | 'L' | 'F'>('all');
   const [showAllRows, setShowAllRows] = useState(false);
+  const [copiedWsdcId, setCopiedWsdcId] = useState(false);
+
+  const handleCopyWsdcId = () => {
+    const idStr = String(summary.wsdcId);
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(idStr).then(
+        () => {
+          setCopiedWsdcId(true);
+          window.setTimeout(() => setCopiedWsdcId(false), 1800);
+        },
+        () => {
+          // Clipboard API blocked or unavailable — ignore silently
+        },
+      );
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -294,15 +310,29 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
           </span>
         </h2>
 
-        <a
-          href={`https://points.worldsdc.com/`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-900 text-xs font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:border-wcsPink-500/60 transition-colors"
+        <button
+          type="button"
+          onClick={handleCopyWsdcId}
+          title={pickPublic(
+            {
+              de: 'WSDC-ID kopieren',
+              en: 'Copy WSDC ID',
+              fr: 'Copier l’ID WSDC',
+              pl: 'Skopiuj ID WSDC',
+            },
+            pubLocale,
+          )}
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-wcsNavy-200 dark:border-slate-700 bg-wcsNavy-50 dark:bg-wcsNavy-900 text-xs font-bold tabular-nums text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500/60 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
         >
-          <span>WSDC #{summary.wsdcId}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+          <span>
+            {copiedWsdcId
+              ? pickPublic(
+                  { de: 'Kopiert ✓', en: 'Copied ✓', fr: 'Copié ✓', pl: 'Skopiowano ✓' },
+                  pubLocale,
+                )
+              : `WSDC #${summary.wsdcId}`}
+          </span>
+        </button>
       </div>
 
       {/* Primary Role (immer sichtbar) + Secondary Role (nur bei echten Punkten, WSDC-E6) */}
@@ -549,15 +579,60 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
       )}
 
       <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
-        {pickPublic(
-          {
-            de: `Quelle: Offizielle WSDC Points Registry (nur punktende Jack-&-Jill-Ergebnisse)${syncDate ? ` · Stand: ${syncDate}` : ''}.`,
-            en: `Source: Official WSDC Points Registry (scoring Jack & Jill results only)${syncDate ? ` · Updated: ${syncDate}` : ''}.`,
-            fr: `Source : WSDC Points Registry officielle (résultats Jack & Jill avec points uniquement)${syncDate ? ` · Mise à jour : ${syncDate}` : ''}.`,
-            pl: `Źródło: Oficjalny rejestr WSDC Points Registry (wyłącznie punktowane wyniki Jack & Jill)${syncDate ? ` · Stan: ${syncDate}` : ''}.`,
-          },
-          pubLocale,
-        )}
+        {(() => {
+          const registryUrl = `https://points.worldsdc.com/lookup2020?q=${encodeURIComponent(String(summary.wsdcId))}`;
+          const registryLink = (
+            <a
+              href={registryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline underline-offset-2 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+            >
+              WSDC Points Registry <span aria-hidden="true">↗</span>
+            </a>
+          );
+          const syncSuffix = syncDate
+            ? pickPublic(
+                {
+                  de: ` · Stand: ${syncDate}`,
+                  en: ` · Updated: ${syncDate}`,
+                  fr: ` · Mise à jour : ${syncDate}`,
+                  pl: ` · Stan: ${syncDate}`,
+                },
+                pubLocale,
+              )
+            : '';
+          if (pubLocale === 'de') {
+            return (
+              <>
+                Quelle: Offizielle {registryLink} (nur punktende Jack-&amp;-Jill-Ergebnisse)
+                {syncSuffix}.
+              </>
+            );
+          }
+          if (pubLocale === 'fr') {
+            return (
+              <>
+                Source : {registryLink} officielle (résultats Jack &amp; Jill avec points uniquement)
+                {syncSuffix}.
+              </>
+            );
+          }
+          if (pubLocale === 'pl') {
+            return (
+              <>
+                Źródło: Oficjalny rejestr {registryLink} (wyłącznie punktowane wyniki Jack &amp; Jill)
+                {syncSuffix}.
+              </>
+            );
+          }
+          return (
+            <>
+              Source: Official {registryLink} (scoring Jack &amp; Jill results only)
+              {syncSuffix}.
+            </>
+          );
+        })()}
       </p>
     </section>
   );

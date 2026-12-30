@@ -156,7 +156,7 @@ Gemeinsame Helfer + Unit-Tests (Fixtures aus echten API-Antworten):
 ### Pro-Detailseite (`src/pages/ProsPage.tsx`)
 Neuer Abschnitt **„WSDC-Punkte & Turnierhistorie“** (alle 4 Sprachen `de`/`en`/`fr`/`pl`, Markenfarb-Inline-SVGs aus `src/lib/brandIcons.ts`, keine System-Emojis):
 1. **Punkte-Überblick nach Rolle & Division** (sofort aus `wsdcSummary` sichtbar):
-   * Verlinktes Badge `WSDC #<id> ↗` zur offiziellen Registry + Stand-Datum.
+   * Kompakte Pill `WSDC #<id>` mit Ein-Klick-Kopieren der ID; offizieller Quellenlink `WSDC Points Registry ↗` (`points.worldsdc.com/lookup2020?q=<id>`, ID im Suchfeld vorausgefüllt) in der Fußzeile + Stand-Datum.
    * Getrennte Ansicht für **Leader** und **Follower** (**Primary Role** immer sichtbar; **Secondary Role** ausschließlich, wenn tatsächlich eigene Punkte (`competitions.length > 0`) vorliegen — keine Anzeige automatischer Einstiegsrechte ohne Turnierpunkte).
    * Kompakte Division-Karten (`Champions`, `All-Stars`, `Advanced`, `Intermediate`, `Novice`, `Newcomer`; Zusatz-Pills für `Invitational`, `Sophisticated`, `Masters`, `Juniors`, `Professional`).
    * Dezente Fortschrittsbalken für Divisions unterhalb All-Star (`NOV 16/30`, `INT 30/45`, `ADV 60/90`).

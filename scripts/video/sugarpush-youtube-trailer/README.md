@@ -1,6 +1,6 @@
 # Sugar Push – YouTube-Debüt-Trailer (`@sugarpushdance`)
 
-Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*Walkthrough, Craft, holistischer Ansatz, neue einheitliche Kategoriefarben & Area-Split-Picker, pulsierender Sugar-Push-Dot-Cursor & ruhige 5,5-s-Community-Endkarte*, **v7:** EN `1:43` / DE `1:46`, Broadcast `-16 LUFS`, Web-/iOS-Encoding, 4 Untertitelspuren, dediziertes YouTube-Thumbnail PNG).
+Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*Walkthrough, Craft, holistischer Ansatz, neue einheitliche Kategoriefarben & Area-Split-Picker, Fernanda Dubiel inkl. WSDC Points & Chart, pulsierender Sugar-Push-Dot-Cursor & ruhige 5,5-s-Community-Endkarte*, **v10:** EN `1:46` / DE `1:48`, Broadcast `-16 LUFS`, Web-/iOS-Encoding, 4 Untertitelspuren, dediziertes YouTube-Thumbnail PNG).
 
 ## Voraussetzungen
 * Python 3.12 + `Pillow` + `playwright` (`chromium`)
@@ -13,19 +13,19 @@ Vollständig reproduzierbare Produktions-Pipeline für **Skript #18** (*Walkthro
 
 | Datei | Aufgabe |
 | :--- | :--- |
-| `generate_tts.py` | Sprechertexte (EN/DE), TTS-`style`-Regieanweisung (Rolfs Stimme `voice_r18fhqhrm44a`), 4 Untertitelspuren (`.en`/`.de`/`.pl`/`.fr`) & automatischer Akustik-QA-Check (`tail_rms`, `head_rms`, Sprechtempo `cps`). |
-| `record_screencasts.py` | Echte `1280×720`-Playwright-Live-Screencasts (`record_video_dir`) mit blockiertem Umami/Analytics, passendem `locale` (`en-US`/`de-DE`), **verbindlichem rundem Sugar-Push-Dot-Cursor („Böppel“, `#0d9488`/`#2dd4bf` + weißer Kontrastring, elastischer Klick-Impuls & Doppel-Puls-Wellen statt Desktop-Pfeil)**, Fokus-Halos, 4-Stufen-Polen-Zoom auf der Weltkarte, **kurzem Einstieg über der neuen einheitlichen Zürich-Filterleiste (`y=240`) + Zürich-Timeline** mit unbeschnittenen `CHF`-Preisen & Einzel-/Konflikt-Kontrast, elementbasiertem Smooth-Scrolling & 3 Prüfbildern pro Clip (`keyframes/`). |
-| `render_cards.py` | Editorial-Karten (`01_intro`, `06_holistic_payoff` mit Craft-Statement *„Speed, craft, and zero ads.“*, `07_outro` mit Mantra-Clip-Outro *„Every floor matters. Welcome to Sugar Push.“*, **`08_community_endscreen`** mit ruhiger 5,5-s-Feedback-/Mitmach-Einladung & freier rechter Zone für YouTubes Abo-Button) **plus dediziertes mobil-lesbares YouTube-Thumbnail (`youtube_thumbnail.png`, `1280×720` PNG `< 2 MB` mit Live-Weltkarte `2,000+` / `44 COUNTRIES` & offiziellem Logo `public/brands/sugarpush/logo-512.png`)**. |
-| `build_final_broadcast.py` | Broadcast-Mastering (`-16 LUFS` EBU R128, Mikro-Fade-In/Out gegen Klicks, geducktes Ambient-Musikbett mit `1,60 s` Outro-Nachhall + `5,50 s` Community-Endscreen), Zusammenbau der Live-Clips & Karten, 4 `.vtt`-Dateien, Poster-WebP, **automatischer Export von `{OUT_PREFIX}-thumbnail.png`** und Web-/iOS-H.264-Export (`High@L3.1`, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo). |
-| `manifest-v7.json` | Maschinenlesbares Snapshot-Manifest der aktuellen `v7`-Fassung (`manifest-v1.json`..`v6.json` bleiben als Historie erhalten): exakte Segment-Dauern, Endscreen-Fenster, Cursor-Standard, Akustik-QA-Werte, sekundengenaue Wort-Sync-Cues sowie alle Google-Drive-IDs im neuen Ordner `videos` (`1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi`) inkl. YouTube-Thumbnails & WAV-Backup-Archiv. |
+| `generate_tts.py` | Sprechertexte (EN/DE, inkl. `W-S-D-C points history` / `W-S-D-C-Punktehistorie` in Segment `05`), TTS-`style`-Regieanweisung (Rolfs Stimme `voice_r18fhqhrm44a`), 4 Untertitelspuren (`.en`/`.de`/`.pl`/`.fr`) & automatischer Akustik-QA-Check (`tail_rms`, `head_rms`, Sprechtempo `cps`). |
+| `record_screencasts.py` | Echte `1280×720`-Playwright-Live-Screencasts (`record_video_dir`) mit blockiertem Umami/Analytics, passendem `locale` (`en-US`/`de-DE`), **verbindlichem rundem Sugar-Push-Dot-Cursor („Böppel“, `#0d9488`/`#2dd4bf` + weißer Kontrastring, elastischer Klick-Impuls & Doppel-Puls-Wellen statt Desktop-Pfeil)**, dokumentverankerten Fokus-Halos, `behavior: 'instant'` im rAF-`smooth_scroll()`, 4-Stufen-Polen-Zoom auf der Weltkarte, **Zürich-Timeline**, **5-Beat-Fernanda-Dubiel-Walkthrough** (`Rome, Italy` + YouTube-Highlights + `#pro-wsdc` RoleCard & 6-Farben-Chart + Sticky `Travel route` + `Upcoming events (14)`) & Prüfbildern pro Clip (`keyframes/`). |
+| `render_cards.py` | Editorial-Karten (`01_intro`, `06_holistic_payoff` mit Pillar 5 `WSDC & routes`/`WSDC & Route`, `07_outro`, **`08_community_endscreen`** mit ruhiger 5,5-s-Feedback-/Mitmach-Einladung & freier rechter Zone für YouTubes Abo-Button) **plus dediziertes mobil-lesbares YouTube-Thumbnail (`youtube_thumbnail.png`, `1280×720` PNG `< 2 MB` mit Live-Weltkarte `2,000+` / `40+ COUNTRIES` & offiziellem Logo `public/brands/sugarpush/logo-512.png`)**. |
+| `build_final_broadcast.py` | Broadcast-Mastering (`-16 LUFS` EBU R128, Mikro-Fade-In/Out gegen Klicks, geducktes Ambient-Musikbett mit `1,60 s` Outro-Nachhall + `5,50 s` Community-Endscreen), Zusammenbau der Live-Clips & Karten, 4 `.vtt`-Dateien, Poster-WebP, **automatischer Export von `{OUT_PREFIX}-thumbnail.png`**, Option-B-Website-MP4 (`-web.mp4`) und Web-/iOS-H.264-Export (`High@L3.1`, `yuv420p`, `-g 60`, `+faststart`, AAC 48 kHz Stereo). |
+| `manifest-v10.json` | Maschinenlesbares Snapshot-Manifest der aktuellen `v10`-Fassung (`manifest-v1.json`..`v9.json` bleiben als Historie erhalten): exakte Segment-Dauern, Endscreen-Fenster, WSDC-Scroll-Offsets, Akustik-QA-Werte sowie alle 17 Google-Drive-IDs im Standardordner `videos` (`1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi`) inkl. YouTube-Thumbnails, Option-B-Web-MP4s & `v10`-WAV-Backup-Archiv. |
 
-## Geprüfte `v2`–`v7`-Sprachclips auf einer frischen VM wiederherstellen
-Damit beim späteren Nachbearbeiten einzelner Sätze nicht alle 14 bereits glitchfrei abgenommenen `.wav`-Takes neu generiert werden müssen, liegt das komplette WAV-Archiv (`6,34 MB`, unverändert für `v2`–`v7`) in Google Drive (Alt-Ablage `Google Voice Model`, ID `1FwOtYJkkDke05La53svOaFRS4s8AHSpc`; neue Video-Uploads ab `v7` liegen im Standardordner **`videos`**, ID `1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi`; `v1`-Archiv: `14o-ByT4s534AcduBa97d7iVQbGnTP9Vp`):
+## Geprüfte `v10`-Sprachclips auf einer frischen VM wiederherstellen
+Damit beim späteren Nachbearbeiten einzelner Sätze nicht alle 14 bereits glitchfrei abgenommenen `.wav`-Takes neu generiert werden müssen, liegt das komplette `v10`-WAV-Archiv (`6,6 MB`, ID `19zMtJB8TM_IUUzh3p_xXVjQzg5GH3iQ0`) im Google-Drive-Standardordner **`videos`** (`1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi`):
 
 ```bash
 mkdir -p videos/sugarpush-youtube-trailer
-gdrive readonly download 1FwOtYJkkDke05La53svOaFRS4s8AHSpc --out /tmp/trailer-v2-tts.zip
-unzip -o /tmp/trailer-v2-tts.zip -d videos/sugarpush-youtube-trailer/
+gdrive readonly download 19zMtJB8TM_IUUzh3p_xXVjQzg5GH3iQ0 --out /tmp/trailer-v10-tts.zip
+unzip -o /tmp/trailer-v10-tts.zip -d videos/sugarpush-youtube-trailer/
 ```
 Danach reicht `--only=<segment_id>`, um gezielt nur geänderte Segmente neu einzusprechen.
 

@@ -70,12 +70,12 @@ SEGMENTS = [
     },
     {
         "id": "05_calendar_and_pros",
-        "tts_en": "Subscribe once to keep your local scene synced in Apple or Google Calendar. <short pause> Or explore over two hundred pro profiles – with teaching focus, dance highlights, travel routes, and upcoming events.",
-        "tts_de": "Abonniere deinen persönlichen Kalender-Feed einmalig für Apple oder Google. <short pause> Oder entdecke über zweihundert Pro-Profile – mit Schwerpunkten, Tanzvideos, Reiseroute und kommenden Terminen.",
-        "en": "Subscribe once for Apple or Google Calendar – or explore 200+ pro profiles with teaching focus, dance highlights, travel routes, and upcoming events.",
-        "de": "Einmal für Apple- oder Google-Kalender abonnieren – oder 200+ Pro-Profile mit Schwerpunkten, Tanzvideos, Reiseroute und kommenden Terminen entdecken.",
-        "pl": "Zasubskrybuj raz kalendarz Apple lub Google – albo odkryj ponad 200 profili instruktorów ze specjalizacjami, filmami tanecznymi, trasą i kolejnymi terminami.",
-        "fr": "Abonne-toi une fois à Apple ou Google Calendar – ou explore plus de 200 profils pros avec spécialités, vidéos de danse, itinéraire et prochains événements.",
+        "tts_en": "Subscribe once to keep your local scene synced in Apple or Google Calendar. <short pause> Or explore over two hundred pro profiles – with teaching focus, dance highlights, W-S-D-C points history, travel routes, and upcoming events.",
+        "tts_de": "Abonniere deinen persönlichen Kalender-Feed einmalig für Apple oder Google. <short pause> Oder entdecke über zweihundert Pro-Profile – mit Schwerpunkten, Tanzvideos, W-S-D-C-Punktehistorie, Reiseroute und kommenden Terminen.",
+        "en": "Subscribe once for Apple or Google Calendar – or explore 200+ pro profiles with teaching focus, dance highlights, WSDC points history, travel routes, and upcoming events.",
+        "de": "Einmal für Apple- oder Google-Kalender abonnieren – oder 200+ Pro-Profile mit Schwerpunkten, Tanzvideos, WSDC-Punktehistorie, Reiseroute und kommenden Terminen entdecken.",
+        "pl": "Zasubskrybuj raz kalendarz Apple lub Google – albo odkryj ponad 200 profili instruktorów ze specjalizacjami, filmami tanecznymi, historią punktów WSDC, trasą i kolejnymi terminami.",
+        "fr": "Abonne-toi une fois à Apple ou Google Calendar – ou explore plus de 200 profils pros avec spécialités, vidéos de danse, historique de points WSDC, itinéraire et prochains événements.",
     },
     {
         "id": "06_holistic_payoff",

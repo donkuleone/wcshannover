@@ -155,7 +155,7 @@ def card_06_holistic_payoff():
             ("World Map", "40+ countries"),
             ("Tourline", "Prices & overlaps"),
             ("Calendar Sync", "Apple & Google"),
-            ("Pro Radar", "Route & events"),
+            ("Pro Radar", "WSDC & routes"),
         ]
         if LANG == "en"
         else [
@@ -163,7 +163,7 @@ def card_06_holistic_payoff():
             ("Weltkarte", "40+ Länder"),
             ("Tourline", "Preise & Konflikte"),
             ("Kalender-Abo", "Apple & Google"),
-            ("Pro-Radar", "Route & Termine"),
+            ("Pro-Radar", "WSDC & Route"),
         ]
     )
     px = 84
@@ -411,13 +411,13 @@ def card_youtube_thumbnail():
         d.text((62, 194), "2,000+", font=f_huge_num, fill=TEAL)
         d.text((64, 314), "WCS Events", font=f_huge_txt, fill=TEXT_MAIN)
         d.text((64, 396), "on One Map", font=f_huge_txt, fill=TEXT_MAIN)
-        pill_text = "44 COUNTRIES · FREE · AD-FREE"
+        pill_text = "40+ COUNTRIES · FREE · AD-FREE"
         sub_text = "Classes · Socials · Pro · WSDC"
     else:
         d.text((62, 194), "2.000+", font=f_huge_num, fill=TEAL)
         d.text((64, 316), "WCS-Termine", font=f_huge_txt, fill=TEXT_MAIN)
         d.text((64, 394), "auf einer Karte", font=f_huge_txt, fill=TEXT_MAIN)
-        pill_text = "44 LÄNDER · KOSTENLOS"
+        pill_text = "40+ LÄNDER · KOSTENLOS"
         sub_text = "Kurse · Socials · Pro · WSDC"
 
     # High-contrast pill + concise sub-strip (kept strictly in left column away from YT duration badge!)

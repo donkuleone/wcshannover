@@ -1,0 +1,141 @@
+{
+  "slug": "sugarpush-youtube-trailer",
+  "version": "v10",
+  "created_at": "2026-12-30",
+  "voice_id": "voice_r18fhqhrm44a",
+  "tts_model": "models/gemini-3.8-flash-tts",
+  "broadcast_target": {
+    "lufs": -16.0,
+    "tp": -1.5,
+    "lra": 7.0
+  },
+  "encoding": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "codec": "h264",
+    "profile": "High@3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "audio": "aac 128k 48kHz stereo",
+    "faststart": true
+  },
+  "brand_logo": "public/brands/sugarpush/logo-512.png",
+  "drive_folder_id": "1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi",
+  "drive_folder_name": "videos",
+  "drive_tts_backup_zip_id": "19zMtJB8TM_IUUzh3p_xXVjQzg5GH3iQ0",
+  "previous_version": "manifest-v9.json",
+  "v10_improvements": [
+    "Re-recorded 05_calendar_and_pros (EN & DE) on the new Editorial Flow Pro detail page for Fernanda Dubiel (live-verified Rome, Italy after D1 + pro-profiles.json fix f80c6a8) featuring Teaching Focus, 2-click YouTube dance highlights, #pro-wsdc RoleCard (WSDC #12089, Follower 303 Pts / 75 finals), complete 6-color Cumulative Points Over Time chart with all 5 milestone pills, sticky Travel route, and Upcoming events (14)",
+    "Regenerated only segment 05_calendar_and_pros TTS in EN (17.34s) and DE (16.55s) adding W-S-D-C points history / W-S-D-C-Punktehistorie (100% listened & verified via view_file); reused all 12 other verified WAVs from v8 TTS backup zip; packed new v10 TTS backup zip (14 WAVs + meta.json)",
+    "Fixed smooth_scroll() in record_screencasts.py to pass behavior: 'instant' inside rAF so CSS scroll-behavior: smooth never fights cubic-ease timing, ensuring all 5 beats of 05b_pros land on exact pixel offsets (wsdc_y=1235, chart_y=1554, upcoming_y=2019)",
+    "Updated card_06_holistic_payoff Pillar 5 to 'WSDC & routes' / 'WSDC & Route' and YouTube thumbnail pill to evergreen '40+ COUNTRIES · FREE · AD-FREE' / '40+ LÄNDER · KOSTENLOS' over fresh live map (2,149 events · 44 countries)",
+    "Synced all 3 Google Docs (Upload Guide v10, Channel Copy International with WSDC points history & WSDC points keyword, Fernanda Dubiel Outreach v10) and exported both YouTube and Option-B website MP4 editions"
+  ],
+  "wsdc_scroll_offsets": {
+    "pro_slug": "fernanda-dubiel",
+    "wsdc_id": 12089,
+    "wsdc_y": 1235,
+    "chart_y": 1554,
+    "upcoming_y": 2019
+  },
+  "chapters": {
+    "en": [
+      { "time": "0:00", "sec": 0.0, "id": "01_intro" },
+      { "time": "0:08", "sec": 8.06, "id": "02_home_walkthrough" },
+      { "time": "0:24", "sec": 24.27, "id": "03_world_map" },
+      { "time": "0:36", "sec": 36.75, "id": "04_timeline_tutorial" },
+      { "time": "0:53", "sec": 53.07, "id": "05_calendar_and_pros" },
+      { "time": "1:11", "sec": 71.11, "id": "06_holistic_payoff" },
+      { "time": "1:26", "sec": 86.33, "id": "07_outro" },
+      { "time": "1:40", "sec": 100.2, "id": "08_community_endscreen" }
+    ],
+    "de": [
+      { "time": "0:00", "sec": 0.0, "id": "01_intro" },
+      { "time": "0:09", "sec": 9.4, "id": "02_home_walkthrough" },
+      { "time": "0:26", "sec": 26.7, "id": "03_world_map" },
+      { "time": "0:38", "sec": 38.69, "id": "04_timeline_tutorial" },
+      { "time": "0:53", "sec": 53.69, "id": "05_calendar_and_pros" },
+      { "time": "1:10", "sec": 70.94, "id": "06_holistic_payoff" },
+      { "time": "1:27", "sec": 87.82, "id": "07_outro" },
+      { "time": "1:42", "sec": 102.6, "id": "08_community_endscreen" }
+    ]
+  },
+  "endscreen": {
+    "card": "08_community_endscreen.png",
+    "duration_sec": 5.5,
+    "en_window_sec": [100.2, 105.7],
+    "de_window_sec": [102.6, 108.1],
+    "cta_url_en": "sugarpush.dance/submit",
+    "cta_url_de": "sugarpush.dance/de/melden"
+  },
+  "drive_outputs": {
+    "en": {
+      "mp4": "1Kmjlh4NHmPnRnJuyHeb--5pnZOAJQkW-",
+      "web_mp4": "1paMUvbsriuuTPrF4zDtCESPAPxHa5nBL",
+      "thumbnail_png": "19ReMfR3iI5Dkb-DHsJeIfR52CsowX-7W",
+      "poster": "1GIxsSK2u0S44VqvCUesABQfvbjBExna3",
+      "vtt_en": "12k4Up0zZwZlMV_Z6nhDCJDaekMCnNzDY",
+      "vtt_de": "1GDDkJZjeIYkvsKvn2tm7ZCB82h3ByWZC",
+      "vtt_pl": "1AiP0TriAY_qNc-3DIigQybNK3WdcHY81",
+      "vtt_fr": "1EjfIFnuSBJjCpw2R3ZFRvbyBBJJSuQFX",
+      "duration_sec": 105.7,
+      "size_bytes": 10304441,
+      "size_mb": 9.83,
+      "lufs": -16.3,
+      "lra": 2.7,
+      "peak_dbfs": -1.3,
+      "web_duration_sec": 101.2,
+      "web_size_bytes": 10016845,
+      "web_size_mb": 9.55,
+      "web_lufs": -16.2,
+      "web_lra": 2.3,
+      "web_peak_dbfs": -1.3,
+      "thumbnail_kb": 301.7
+    },
+    "de": {
+      "mp4": "17olVlnGPn05P0z4olvp4Fpnbfq2DhxT_",
+      "web_mp4": "1ryqij-CH1Ww9HyiYyuoql9sNfIBgE1yo",
+      "thumbnail_png": "1osVMuNNBwFhQLUd2lH0TSA4d1x-errrx",
+      "poster": "1kGwWOztRZ9oeKYGjSoWMIyuPtlC_HUap",
+      "vtt_de": "1o1JyVMuPaWuED10qV5aN8n9aJhgrh8KN",
+      "vtt_en": "1nRSNmAsTfTkXUtasnceM57XBVCfOM3Ws",
+      "vtt_pl": "1TeW4DdPe-U2AamPaHf6nMbcH90t8JHzC",
+      "vtt_fr": "1ffpiCkSx7oZ7XADUSZVbZ8Y0edYnaZST",
+      "duration_sec": 108.1,
+      "size_bytes": 10113928,
+      "size_mb": 9.65,
+      "lufs": -16.4,
+      "lra": 2.8,
+      "peak_dbfs": -1.4,
+      "web_duration_sec": 103.6,
+      "web_size_bytes": 9801580,
+      "web_size_mb": 9.35,
+      "web_lufs": -16.3,
+      "web_lra": 2.6,
+      "web_peak_dbfs": -1.4,
+      "thumbnail_kb": 331.6
+    },
+    "tts_backup_zip": "19zMtJB8TM_IUUzh3p_xXVjQzg5GH3iQ0"
+  },
+  "segments": {
+    "en": [
+      { "id": "01_intro", "duration": 7.06, "qa": { "dur": 7.06, "tail_rms": 0.0075, "head_rms": 0.0491, "cps": 14.87, "ok": true } },
+      { "id": "02_home_walkthrough", "duration": 15.51, "qa": { "dur": 15.51, "tail_rms": 0.0094, "head_rms": 0.0314, "cps": 12.7, "ok": true } },
+      { "id": "03_world_map", "duration": 11.78, "qa": { "dur": 11.78, "tail_rms": 0.0156, "head_rms": 0.0159, "cps": 14.18, "ok": true } },
+      { "id": "04_timeline_tutorial", "duration": 15.62, "qa": { "dur": 15.62, "tail_rms": 0.0071, "head_rms": 0.0018, "cps": 13.57, "ok": true } },
+      { "id": "05_calendar_and_pros", "duration": 17.34, "qa": { "dur": 17.34, "tail_rms": 0.0215, "head_rms": 0.0244, "cps": 12.57, "ok": true } },
+      { "id": "06_holistic_payoff", "duration": 14.52, "qa": { "dur": 14.52, "tail_rms": 0.0155, "head_rms": 0.0408, "cps": 13.15, "ok": true } },
+      { "id": "07_outro", "duration": 11.92, "qa": { "dur": 11.92, "tail_rms": 0.0218, "head_rms": 0.0046, "cps": 13.26, "ok": true } }
+    ],
+    "de": [
+      { "id": "01_intro", "duration": 8.4, "qa": { "dur": 8.4, "tail_rms": 0.0243, "head_rms": 0.1334, "cps": 15.6, "ok": false } },
+      { "id": "02_home_walkthrough", "duration": 16.6, "qa": { "dur": 16.6, "tail_rms": 0.0143, "head_rms": 0.0588, "cps": 13.55, "ok": false } },
+      { "id": "03_world_map", "duration": 11.29, "qa": { "dur": 11.29, "tail_rms": 0.0074, "head_rms": 0.0212, "cps": 15.5, "ok": true } },
+      { "id": "04_timeline_tutorial", "duration": 14.3, "qa": { "dur": 14.3, "tail_rms": 0.0036, "head_rms": 0.0619, "cps": 16.57, "ok": false } },
+      { "id": "05_calendar_and_pros", "duration": 16.55, "qa": { "dur": 16.55, "tail_rms": 0.0138, "head_rms": 0.1329, "cps": 12.75, "ok": false } },
+      { "id": "06_holistic_payoff", "duration": 16.18, "qa": { "dur": 16.18, "tail_rms": 0.0048, "head_rms": 0.0411, "cps": 14.89, "ok": true } },
+      { "id": "07_outro", "duration": 12.83, "qa": { "dur": 12.83, "tail_rms": 0.0179, "head_rms": 0.0126, "cps": 13.64, "ok": true } }
+    ]
+  }
+}

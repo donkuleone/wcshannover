@@ -182,7 +182,7 @@ def smooth_scroll(page, target_y, ms=1100):
       function step(now) {{
         const u = Math.min(1, (now - t0) / dur);
         const e = u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2;
-        window.scrollTo(0, start + delta * e);
+        window.scrollTo({{ top: start + delta * e, left: 0, behavior: 'instant' }});
         if (u < 1) requestAnimationFrame(step);
         else resolve();
       }}
@@ -465,10 +465,10 @@ def record_timeline(browser):
 
 def record_calendar_and_pros(browser):
     total_win = DUR["05_calendar_and_pros"] + 0.70
-    # Split cleanly right at the spoken <short pause> verified via RMS scan + audio QA:
-    # EN pause 4.35-5.25s (mid 4.80s) + 0.35s lead = 5.15s
-    # DE pause 4.25-5.25s (mid 4.75s) + 0.35s lead = 5.10s
-    dur_cal = 5.15 if LANG == "en" else 5.10
+    # Split cleanly right at the spoken <short pause> verified via RMS scan + audio QA (v10):
+    # EN pause 5.05-5.65s (mid 5.35s) + 0.35s lead = 5.70s
+    # DE pause 4.50-5.05s (mid 4.78s) + 0.35s lead = 5.13s
+    dur_cal = 5.70 if LANG == "en" else 5.13
     dur_pro = total_win - dur_cal + 0.35  # +0.35s overlap for clean xfade
 
     # Part A: Subscribe to calendar modal
@@ -493,52 +493,85 @@ def record_calendar_and_pros(browser):
             ab = apple_el.bounding_box()
         if ab:
             move_cursor(page_a, ab["x"] + ab["width"] / 2, ab["y"] + ab["height"] / 2, ms=600)
-            halo_box(page_a, ab, hold_ms=850)
-    wait_until(t0_a, 3.1 if LANG == "en" else 3.0)
+            halo_box(page_a, ab, hold_ms=900)
+    wait_until(t0_a, 3.2 if LANG == "en" else 3.0)
     gcal_el = page_a.locator("a, button").filter(has_text="Google Calendar").first
     gb = gcal_el.bounding_box() if gcal_el.count() else None
     if gb:
         move_cursor(page_a, gb["x"] + gb["width"] / 2, gb["y"] + gb["height"] / 2, ms=600)
-        halo_box(page_a, gb, hold_ms=950)
+        halo_box(page_a, gb, hold_ms=1050)
     wait_until(t0_a, dur_cal + 0.4)
     clip_a = finalize_clip(ctx_a, page_a, "05a_calendar", trim_a, dur_cal)
 
-    # Part B: Pro Profile — starts strictly at the VERY TOP (y=0) showing header/avatar/badge,
-    # scrolls smoothly past Teaching Focus + 2-click YouTube dance highlights + sticky TRAVEL ROUTE,
-    # and lands clearly on Upcoming Events!
+    # Part B: Pro Profile (Fernanda Dubiel, Rome, Italy) — 5-beat Editorial Flow synced to v10 TTS:
+    # 1) y=0 header + Champion + Rome, Italy + Jump-Bar
+    # 2) Teaching Focus & 2-click YouTube dance highlights
+    # 3) #pro-wsdc RoleCard (WSDC #12089, Follower 303 Pts) -> 6-color Cumulative Points chart
+    # 4) Sticky Travel route on right while scrolling into Upcoming events
+    # 5) Upcoming events (14) cards + sticky Travel route
     url_pro = "https://sugarpush.dance/pros/fernanda-dubiel/" if LANG == "en" else "https://sugarpush.dance/de/pros/fernanda-dubiel/"
-    ctx_b, page_b, t0_b, trim_b = open_recorded_page(browser, url_pro, pre_scroll_fn=None, wait_after_ms=1600)
+    ctx_b, page_b, t0_b, trim_b = open_recorded_page(browser, url_pro, pre_scroll_fn=None, wait_after_ms=1800)
 
-    # Measure exact y-offset of the Upcoming Events heading so we always land squarely on it
-    upcoming_y = page_b.evaluate("""() => {
-      const hs = Array.from(document.querySelectorAll('h2, h3'));
-      const hit = hs.find(h => /upcoming events|kommende termine/i.test(h.textContent || ''));
-      return hit ? Math.max(950, Math.round(hit.getBoundingClientRect().top + window.scrollY - 95)) : 1140;
+    offsets = page_b.evaluate("""() => {
+      const wsdcEl = document.querySelector('#pro-wsdc');
+      const chartH3 = wsdcEl ? wsdcEl.querySelector('h3') : null;
+      const eventsEl = document.querySelector('#pro-events') || Array.from(document.querySelectorAll('h2, h3')).find(h => /upcoming events|kommende termine/i.test(h.textContent || ''));
+      const wsdc_y = wsdcEl ? Math.max(1150, Math.round(wsdcEl.getBoundingClientRect().top + window.scrollY - 76)) : 1235;
+      const wsdc_chart_y = chartH3 ? Math.max(wsdc_y + 260, Math.round(chartH3.getBoundingClientRect().top + window.scrollY - 125)) : 1554;
+      const upcoming_y = eventsEl ? Math.max(1950, Math.round(eventsEl.getBoundingClientRect().top + window.scrollY - 120)) : 2019;
+      return { wsdc_y, wsdc_chart_y, upcoming_y };
     }""")
+    wsdc_y = offsets["wsdc_y"]
+    wsdc_chart_y = offsets["wsdc_chart_y"]
+    upcoming_y = offsets["upcoming_y"]
 
-    # Beat 1 (0.0 -> 1.3s EN / 1.7s DE): Top of Pro detail page (y=0): avatar, name, Champion badge
+    # Beat 1 (y=0): Header (Fernanda Dubiel, Champion, Rome/Rom, Jump-Bar)
     move_cursor(page_b, 380, 215, ms=250)
-    wait_until(t0_b, 1.25 if LANG == "en" else 1.7)
+    wait_until(t0_b, 2.55 if LANG == "en" else 2.65)
 
-    # Beat 2: Smooth scroll to Teaching Focus & 2-click YouTube dance highlights ("teaching focus, dance highlights")
-    smooth_scroll(page_b, 410, ms=950 if LANG == "en" else 1300)
-    move_cursor(page_b, 430, 255, ms=450 if LANG == "en" else 600)  # glide over Teaching Focus chips
-    wait_until(t0_b, 2.85 if LANG == "en" else 3.7)
-    move_cursor(page_b, 430, 470, ms=420 if LANG == "en" else 550)  # glide gently over 2-click YouTube dance highlight cards
+    # Beat 2 ("teaching focus, dance highlights" / "Schwerpunkten, Tanzvideos")
+    smooth_scroll(page_b, 460, ms=800)
+    wait_until(t0_b, 3.60 if LANG == "en" else 3.70)
+    move_cursor(page_b, 430, 215, ms=400)  # Teaching Focus chips
+    wait_until(t0_b, 5.00 if LANG == "en" else 5.05)
+    move_cursor(page_b, 430, 440, ms=450)  # 2-click YouTube highlight cards
 
-    # Beat 3: Glide to sticky TRAVEL ROUTE on the right & scroll all the way down to Upcoming Events!
-    wait_until(t0_b, 3.6 if LANG == "en" else 4.9)
-    move_cursor(page_b, 920, 290, ms=420 if LANG == "en" else 550)
-    smooth_scroll(page_b, upcoming_y, ms=1500 if LANG == "en" else 1900)
+    # Beat 3 ("W-S-D-C points history" / "W-S-D-C-Punktehistorie")
+    wait_until(t0_b, 6.15 if LANG == "en" else 6.15)
+    smooth_scroll(page_b, wsdc_y, ms=850)
+    move_cursor(page_b, 360, 255, ms=380)  # Follower · 303 Pts RoleCard + WSDC #12089
+    wait_until(t0_b, 7.60 if LANG == "en" else 7.55)
+    smooth_scroll(page_b, wsdc_chart_y, ms=650)
+    move_cursor(page_b, 490, 340, ms=600)  # Glide calmly along 6-color Cumulative Points curve
 
-    # Beat 4: Show Upcoming Events cards clearly on the left alongside sticky TRAVEL ROUTE on the right
-    wait_until(t0_b, 5.8 if LANG == "en" else min(6.6, dur_pro - 1.9))
-    move_cursor(page_b, 380, 315, ms=550)
-    wait_until(t0_b, 6.8 if LANG == "en" else min(7.6, dur_pro - 0.9))
-    move_cursor(page_b, 380, 500, ms=550)
+    # Beat 4 ("travel routes" / "Reiseroute")
+    wait_until(t0_b, 9.25 if LANG == "en" else 9.05)
+    move_cursor(page_b, 920, 285, ms=380)  # Sticky Travel route on right
+    smooth_scroll(page_b, upcoming_y, ms=900)
+
+    # Beat 5 ("upcoming events" / "kommenden Terminen")
+    wait_until(t0_b, 10.65 if LANG == "en" else 10.45)
+    move_cursor(page_b, 420, 300, ms=400)
+    wait_until(t0_b, min(dur_pro - 0.50, 11.45 if LANG == "en" else 11.20))
+    move_cursor(page_b, 420, 480, ms=420)
 
     wait_until(t0_b, dur_pro + 0.4)
     clip_b = finalize_clip(ctx_b, page_b, "05b_pros", trim_b, dur_pro)
+
+    # Extract extra beat verification keyframes from 05b_pros (highlights, wsdc_card, wsdc_chart, upcoming)
+    kf_dir = os.path.join(CLIP_DIR, "keyframes")
+    extra_kfs = [
+        ("highlights", 5.65 if LANG == "en" else 5.60),
+        ("wsdc_card", 7.35 if LANG == "en" else 7.30),
+        ("wsdc_chart", 8.95 if LANG == "en" else 8.80),
+        ("upcoming", max(1.0, dur_pro - 0.65)),
+    ]
+    for tag, ts in extra_kfs:
+        subprocess.check_call([
+            "ffmpeg", "-y", "-v", "error",
+            "-ss", f"{min(ts, dur_pro - 0.1):.2f}", "-i", clip_b, "-vframes", "1",
+            os.path.join(kf_dir, f"05b_pros_{tag}.png"),
+        ])
 
     # Combine 05a + 05b with a smooth 0.35s crossfade right at the spoken pause!
     out_05 = os.path.join(CLIP_DIR, "05_calendar_and_pros.mp4")
@@ -551,7 +584,7 @@ def record_calendar_and_pros(browser):
         "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-an",
         out_05,
     ])
-    print(f"[{LANG}] COMBINED 05 -> {out_05} ({total_win:.2f}s, xfade @ {offset:.2f}s, upcoming_y={upcoming_y})", flush=True)
+    print(f"[{LANG}] COMBINED 05 -> {out_05} ({total_win:.2f}s, xfade @ {offset:.2f}s, wsdc_y={wsdc_y}, chart_y={wsdc_chart_y}, upcoming_y={upcoming_y})", flush=True)
     return out_05
 
 

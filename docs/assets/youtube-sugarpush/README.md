@@ -55,7 +55,7 @@ Sugar Push is a free, ad-free international Swiss Army knife for West Coast Swin
 On this channel you’ll find short teasers, feature walkthroughs, and tips on how to get the most out of Sugar Push:
 • 2,000+ active events & classes across 40+ countries
 • WSDC Registry festivals worldwide
-• 200+ curated Pro & teacher profiles with dance highlights & travel routes
+• 200+ curated Pro & teacher profiles with WSDC points history, dance highlights & travel routes
 • Local West Coast Swing classes, socials & Pro workshops
 • Interactive world map, radius search, Tourline timeline & weekend overlap checks
 • Community Swap Board (tickets, passes & partners) + BPM Counter
@@ -75,7 +75,7 @@ Free, ad-free, no account, no cookies. Built for the global WCS community (initi
 ## Channel Keywords (YouTube Studio → Settings → Channel)
 
 ```text
-West Coast Swing, WCS, Sugar Push, WSDC, International West Coast Swing, West Coast Swing worldwide, West Coast Swing events, WCS classes, WCS calendar, WCS socials, WCS festivals, Pro workshops, WCS Pro Radar, West Coast Swing community, BPM counter
+West Coast Swing, WCS, Sugar Push, WSDC, International West Coast Swing, West Coast Swing worldwide, West Coast Swing events, WCS classes, WCS calendar, WCS socials, WCS festivals, Pro workshops, WCS Pro Radar, WSDC points, West Coast Swing community, BPM counter
 ```
 
 ---
@@ -102,12 +102,13 @@ Useful links:
 
 ---
 
-## Debut Channel Trailer Upload Kit (v9 EN · `1:41`)
+## Debut Channel Trailer Upload Kit (v10 EN · `1:46`)
 
 **Video & Thumbnail (YouTube Studio — Google Drive folder [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi)):**
-* Video MP4: `sugarpush-youtube-trailer-v9-en.mp4` (`101.14 s / 9.24 MB / -16.3 LUFS`, Drive ID: `101zsVNXZ8WeW07lZIjP7GKhxOS_SeGox`) — freshly recorded with the `~0:48` halo-pill fix (`position: absolute` + `clear_halos()` + post-click measurement) and **Fernanda Dubiel** (`Rome, Italy` · `14` upcoming events) in `05b_pros`, unified 2×2 hero cards, evergreen `2,000+` events / `40+` countries, `No cookies` outro footer, pulsing Sugar Push dot cursor, and 5.5s Community & Feedback endscreen at `1:35–1:41`. *(Also available as Option-B website MP4 without endscreen: `sugarpush-youtube-trailer-v9-en-web.mp4`, Drive ID `1DVQk0vyuMFpZjtYHO049UyuRFG-WbRS5`, `96.63 s / 8.95 MB`.)*
-* Custom Thumbnail PNG (`1280×720`, `302 KB`): `sugarpush-youtube-trailer-v9-en-thumbnail.png` (Drive ID: `1fVibcdZdbCNq3Ln2mLmvjVoQyfjR9dzo`) — mobile-legible high-contrast split (`2,000+ WCS Events on One Map` + live unified-color WCS World Map Pins preview, bottom-right clear for duration badge).
-* Subtitles (`.vtt`): `.en` `1snb0B3pEFftMblX0HkDxG-0ornyjbLf7` · `.de` `1lKkyb_-Pj1PeBlOeB2JvIuuR-voycYHL` · `.pl` `10WfwAEuGFUW0OKtwRnHqVPKq4yzR1Hkt` · `.fr` `18xna2IjhtL-rOSYd9-vaBYPK3YQDJPc8`.
+* Video MP4: `sugarpush-youtube-trailer-v10-en.mp4` (`105.70 s / 9.83 MB / -16.3 LUFS`, Drive ID: `1Kmjlh4NHmPnRnJuyHeb--5pnZOAJQkW-`) — freshly recorded with **Fernanda Dubiel** (`Rome, Italy`, live-verified) including Editorial Flow, YouTube highlights, **`#pro-wsdc` RoleCard (`WSDC #12089 · 303 Pts / 75 finals`) & 6-color Cumulative Points chart**, sticky `Travel route`, `Upcoming events (14)`, updated `05_calendar_and_pros` TTS (`W-S-D-C points history`), unified 2×2 hero cards, evergreen `2,000+` events / `40+` countries, `No cookies` outro footer, pulsing Sugar Push dot cursor, and 5.5s Community & Feedback endscreen at `1:40–1:46`. *(Also available as Option-B website MP4 without endscreen: `sugarpush-youtube-trailer-v10-en-web.mp4`, Drive ID `1paMUvbsriuuTPrF4zDtCESPAPxHa5nBL`, `101.20 s / 9.55 MB / -16.2 LUFS`.)*
+* Custom Thumbnail PNG (`1280×720`, `301.7 KB`): `sugarpush-youtube-trailer-v10-en-thumbnail.png` (Drive ID: `19ReMfR3iI5Dkb-DHsJeIfR52CsowX-7W`) — mobile-legible high-contrast split (`2,000+ WCS Events on One Map`, `40+ COUNTRIES · FREE · AD-FREE` + live WCS World Map Pins preview, `2,149 events · 44 countries`, bottom-right clear for duration badge).
+* Subtitles (`.vtt`): `.en` `12k4Up0zZwZlMV_Z6nhDCJDaekMCnNzDY` · `.de` `1GDDkJZjeIYkvsKvn2tm7ZCB82h3ByWZC` · `.pl` `1AiP0TriAY_qNc-3DIigQybNK3WdcHY81` · `.fr` `1EjfIFnuSBJjCpw2R3ZFRvbyBBJJSuQFX`.
+* TTS Backup ZIP (`v10`, all 14 verified WAVs + `meta.json`): `sugarpush-youtube-trailer-v10-tts-backup.zip` (`19zMtJB8TM_IUUzh3p_xXVjQzg5GH3iQ0`).
 
 **Title (56 chars — top search keywords first, never truncated on mobile):**
 ```text
@@ -119,7 +120,7 @@ West Coast Swing Events, Classes & WSDC Map – Sugar Push
 Find 2,000+ West Coast Swing classes, socials, Pro workshops & WSDC festivals across 40+ countries — free & ad-free:
 👉 https://sugarpush.dance/
 
-Want to dance West Coast Swing tonight or plan a trip months ahead? Explore 200+ pro profiles with teaching focus, dance highlights & travel routes, sync Apple or Google Calendar, and plan your season calmly. No account, no ads, no cookies.
+Want to dance West Coast Swing tonight or plan a trip months ahead? Explore 200+ pro profiles with teaching focus, dance highlights, WSDC points history & travel routes, sync Apple or Google Calendar, and plan your season calmly. No account, no ads, no cookies.
 
 Chapters:
 0:00 Welcome to Sugar Push
@@ -127,9 +128,9 @@ Chapters:
 0:24 Live WCS World Map (2,000+ Events · 40+ Countries)
 0:36 Unified Filters, Tourline, Prices, Overlaps & Details Toggle
 0:53 Calendar Sync (Apple / Google) & 200+ Pro Profiles
-1:06 Speed, Craft, and Zero Ads
-1:21 Every Floor Matters – Welcome to Sugar Push
-1:35 Missing an Event, Spotted a Bug, or Have an Idea?
+1:11 Speed, Craft, and Zero Ads
+1:26 Every Floor Matters – Welcome to Sugar Push
+1:40 Missing an Event, Spotted a Bug, or Have an Idea?
 
 Useful links:
 • Events & Annual Tourline: https://sugarpush.dance/events/
@@ -158,8 +159,8 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [x] Upload `sugarpush-youtube-logo-800x800.png` as profile picture.
 - [ ] Replace channel banner with updated international **`sugarpush-youtube-banner-2560x1440.png`** (in Drive folder [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
-- [ ] Update English channel description, keywords, and upload default template from **`europe & beyond`** to **international / 40+ countries** (copy-ready Google Doc in [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)).
-- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v9-en.mp4`, Drive ID `101zsVNXZ8WeW07lZIjP7GKhxOS_SeGox` + custom thumbnail `sugarpush-youtube-trailer-v9-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:35–1:41` once a second video is live).
+- [ ] Update English channel description, keywords, and upload default template from **`europe & beyond`** to **international / 40+ countries + WSDC points** (copy-ready Google Doc in [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)).
+- [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v10-en.mp4`, Drive ID `1Kmjlh4NHmPnRnJuyHeb--5pnZOAJQkW-` + custom thumbnail `sugarpush-youtube-trailer-v10-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:40–1:46` once a second video is live).
 - [x] Add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push `Organization` structured data (`JSON-LD`, 29.12.2026).
 
-> **Pro Preview Outreach (`v9`):** The short, copy-ready outreach email to **Fernanda Dubiel** (`management@igorandfernanda.com`, fallback: `https://fernanda.dance/contact/`) for the unlisted `v9 EN` YouTube preview is saved in Google Drive folder [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi) as [`Sugar Push – Outreach Fernanda Dubiel (v9 Trailer)`](https://docs.google.com/document/d/1hWYFJb1NF-lKRlm8IemKN8Ia3Zbp8gEZ0r_vmPlTTRM/edit).
+> **Pro Preview Outreach (`v10`):** The short, copy-ready outreach email to **Fernanda Dubiel** (`management@igorandfernanda.com`, fallback: `https://fernanda.dance/contact/`) for the unlisted `v10 EN` YouTube preview (`~0:58–1:11`, incl. WSDC points & competition history) is saved in Google Drive folder [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi) as [`Sugar Push – Outreach Fernanda Dubiel (v10 Trailer)`](https://docs.google.com/document/d/1hWYFJb1NF-lKRlm8IemKN8Ia3Zbp8gEZ0r_vmPlTTRM/edit).

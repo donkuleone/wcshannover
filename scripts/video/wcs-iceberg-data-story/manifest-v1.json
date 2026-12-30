@@ -1,0 +1,137 @@
+{
+  "script_number": 22,
+  "slug": "wcs-iceberg-data-story",
+  "version": "v1",
+  "date": "2026-12-30",
+  "brand": "sugarpush.dance",
+  "source_page": {
+    "en": "https://sugarpush.dance/world-map/",
+    "de": "https://sugarpush.dance/de/weltkarte/"
+  },
+  "drive_folder_id": "1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi",
+  "voice": {
+    "voice_id": "voice_r18fhqhrm44a",
+    "model": "models/gemini-3.8-flash-tts",
+    "tone": "calm, soothing, genuinely enthusiastic, inspiring, curious, zero exaggeration",
+    "music_bed": "sugarpush-ambient-bed.wav"
+  },
+  "encoding": {
+    "resolution": "1280x720",
+    "fps": 30,
+    "video_codec": "h264",
+    "profile": "High",
+    "level": "3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "faststart": true,
+    "audio_codec": "aac",
+    "audio_rate_hz": 48000,
+    "audio_channels": 2,
+    "loudness_target_lufs": -16.0
+  },
+  "metrics_verified_live": {
+    "active_listings": 2198,
+    "countries": 44,
+    "cities_normalized": 556,
+    "cities_with_wsdc": 130,
+    "cities_without_wsdc": 426,
+    "cities_without_wsdc_pct": 76.6,
+    "wsdc_festivals": 169,
+    "wsdc_pct": 7.7,
+    "grassroots_listings": 2029,
+    "grassroots_pct": 92.3,
+    "weekly_classes": 1112,
+    "weekly_classes_pct": 50.6,
+    "local_socials": 721,
+    "local_socials_pct": 32.8,
+    "free_or_donation_socials": 172,
+    "community_workshops": 102,
+    "community_workshops_pct": 4.6,
+    "regional_pro_weekends": 94,
+    "regional_pro_weekends_pct": 4.3,
+    "unique_organizers": 708,
+    "organizers_1_to_2_listings": 518,
+    "organizers_1_to_2_pct": 73.2,
+    "weekday_class_slots_total": 1165,
+    "weekday_class_slots_mon_thu": 945,
+    "weekday_class_slots_mon_thu_pct": 81.1,
+    "weekday_peak_day": "Wednesday",
+    "weekday_counts": { "Mon": 218, "Tue": 252, "Wed": 277, "Thu": 198, "Fri": 69, "Sat": 54, "Sun": 97 },
+    "educator_profiles": 255,
+    "all_stars_and_champions": 189,
+    "local_and_rising_teachers": 66,
+    "example_city_tokyo": { "wsdc": 0, "classes": 15, "socials": 6, "total_local": 21 }
+  },
+  "en": {
+    "duration_sec": 176.51,
+    "size_bytes": 12933088,
+    "size_mb": 12.33,
+    "integrated_lufs": -16.3,
+    "lra_lu": 3.0,
+    "true_peak_dbfs": -1.3,
+    "endscreen_window": "2:51-2:57",
+    "youtube": {
+      "title": "West Coast Swing Beyond WSDC: 92% Is Local | Data Story",
+      "title_chars": 55,
+      "description_hook": "Explore all 2,198 active West Coast Swing listings live at https://sugarpush.dance/world-map/ — across 44 countries and 556 cities, 92.3% happen away from WSDC festivals.",
+      "chapters": [
+        { "time": "0:00", "label": "Hi from Rolf – Where does WCS actually happen?" },
+        { "time": "0:23", "label": "Live World Map: 169 WSDC Festivals vs. 2,198 Listings" },
+        { "time": "0:53", "label": "The Full Iceberg & 708 Local Organizers" },
+        { "time": "1:29", "label": "81% Mon–Thu Classes & Everyone Behind the Floor" },
+        { "time": "2:02", "label": "Local Socials, Classes & Cities Like Tokyo (21 Floors, 0 WSDC)" },
+        { "time": "2:26", "label": "Every Floor Matters" },
+        { "time": "2:51", "label": "Where Is Your Local WCS Floor?" }
+      ],
+      "pinned_comment": "Where is your local WCS floor — and which weekly class or social keeps your scene alive? Drop your city below, or explore all 2,198 active listings live and ad-free here: https://sugarpush.dance/world-map/"
+    },
+    "drive": {
+      "mp4": { "file": "sugarpush-wcs-iceberg-v1-en.mp4", "id": "1-X8SR3uup8MNe9aqWnGOxkD7q8JDh_I7" },
+      "thumbnail": { "file": "sugarpush-wcs-iceberg-v1-en-thumbnail.png", "id": "15rcqAkboXpDisi-TR4pajTjz_OgaDwtZ" },
+      "poster": { "file": "sugarpush-wcs-iceberg-v1-en-poster.webp", "id": "1POfrrQX9fGxc0cPg3YRsWGmAHwb2bd85" },
+      "vtt_en": { "file": "sugarpush-wcs-iceberg-v1-en.en.vtt", "id": "1WumesAWIMBFpyd2FK3lW9fkll7vzYbWz" },
+      "vtt_de": { "file": "sugarpush-wcs-iceberg-v1-en.de.vtt", "id": "1QRk0IeFbPhIVT-cCR__-6b7cDObiAaN3" },
+      "vtt_pl": { "file": "sugarpush-wcs-iceberg-v1-en.pl.vtt", "id": "1JGjs5Cl6HQXd7tF3RjTT5Z-bY1uMOo8K" },
+      "vtt_fr": { "file": "sugarpush-wcs-iceberg-v1-en.fr.vtt", "id": "1dguoXTA1Lp7iFRg_duVrpMQ1Xm3xgbzd" }
+    }
+  },
+  "de": {
+    "duration_sec": 183.02,
+    "size_bytes": 13994297,
+    "size_mb": 13.35,
+    "integrated_lufs": -16.3,
+    "lra_lu": 2.8,
+    "true_peak_dbfs": -1.2,
+    "endscreen_window": "2:57-3:03",
+    "youtube": {
+      "title": "West Coast Swing abseits von WSDC: 92 % lokal | Data Story",
+      "title_chars": 58,
+      "description_hook": "Entdecke alle 2.198 aktiven West-Coast-Swing-Einträge live auf https://sugarpush.dance/de/weltkarte/ — in 44 Ländern und 556 Städten passieren 92,3 % abseits von WSDC-Festivals.",
+      "chapters": [
+        { "time": "0:00", "label": "Hi von Rolf – Wo findet WCS wirklich statt?" },
+        { "time": "0:22", "label": "Live-Weltkarte: 169 WSDC-Festivals vs. 2.198 Einträge" },
+        { "time": "0:51", "label": "Der ganze Eisberg & 708 Veranstalter" },
+        { "time": "1:29", "label": "81 % Mo–Do-Kurse & alle hinter der Tanzfläche" },
+        { "time": "2:05", "label": "Lokale Socials, Kurse & Städte wie Tokyo (21 Orte, 0 WSDC)" },
+        { "time": "2:30", "label": "Jede Tanzfläche zählt" },
+        { "time": "2:57", "label": "Wo ist deine lokale WCS-Tanzfläche?" }
+      ],
+      "pinned_comment": "Wo ist deine lokale WCS-Tanzfläche — und welcher Kurs oder welches Social hält eure Szene am Laufen? Schreib deine Stadt gern unten rein oder entdecke alle 2.198 Einträge kostenlos & werbefrei hier: https://sugarpush.dance/de/weltkarte/"
+    },
+    "drive": {
+      "mp4": { "file": "sugarpush-wcs-iceberg-v1-de.mp4", "id": "1uXlvAmsj1ax030jFSAKjEFz6uQeVBfPE" },
+      "thumbnail": { "file": "sugarpush-wcs-iceberg-v1-de-thumbnail.png", "id": "1YrKZDF1l-kVNU9lPLTwMXXO8wQh1l2k7" },
+      "poster": { "file": "sugarpush-wcs-iceberg-v1-de-poster.webp", "id": "1W4GLyCm4z4jf1lamUkCIU9uj9rxsiVF5" },
+      "vtt_de": { "file": "sugarpush-wcs-iceberg-v1-de.de.vtt", "id": "1yH3rynhDVt5dIUdhT5sgRmOfwYMktFc9" },
+      "vtt_en": { "file": "sugarpush-wcs-iceberg-v1-de.en.vtt", "id": "1AFbiMVJTYMCgQT3PJrDudF3JblUI_dqi" },
+      "vtt_pl": { "file": "sugarpush-wcs-iceberg-v1-de.pl.vtt", "id": "1ErmDFOCMpPxurVdKcqPlhuyaIxMakew_" },
+      "vtt_fr": { "file": "sugarpush-wcs-iceberg-v1-de.fr.vtt", "id": "1L9dbT_4CEUiGGM6q7K1tTYng67va6qUM" }
+    }
+  },
+  "tts_backup_zip": {
+    "file": "sugarpush-wcs-iceberg-v1-tts-backup.zip",
+    "id": "17MT4qdjNjEm6MrEjNd6nDJeNQmkKyyp-",
+    "size_bytes": 23200255,
+    "files": 14
+  }
+}

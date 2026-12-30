@@ -174,6 +174,7 @@ All per-video upload instructions (6-file table, title, complete description wit
 
 * **Central Google Doc (Drive folder [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)):** [`Sugar Push – YouTube Upload-Cockpit (alle Videos)`](https://docs.google.com/document/d/1j7x9am88FdkZQAhWabSfcvTXVl5-N0DhlvDdNndwylI/edit) *(newest video always on top)*
 * **Per-video Markdown guides in Git (1-click copy blocks on GitHub):**
+  * **WCS Data Story #2 (`v1`):** [`scripts/video/wcs-iceberg-data-story/youtube-upload.md`](../../../scripts/video/wcs-iceberg-data-story/youtube-upload.md)
   * **WCS Data Story #1 (`v1`):** [`scripts/video/wsdc-progression-data-story/youtube-upload.md`](../../../scripts/video/wsdc-progression-data-story/youtube-upload.md)
   * **Debut Channel Trailer (`v10`):** [`scripts/video/sugarpush-youtube-trailer/youtube-upload.md`](../../../scripts/video/sugarpush-youtube-trailer/youtube-upload.md)
   * **Making of Sugar Push #4 (`v1`):** [`scripts/video/making-of-sugarpush-ep4/youtube-upload.md`](../../../scripts/video/making-of-sugarpush-ep4/youtube-upload.md)

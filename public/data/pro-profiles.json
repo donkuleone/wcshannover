@@ -10668,6 +10668,57 @@
         "syncedAt": "2026-12-30T08:41:31.512Z"
       }
     },
+    "lamarr-williford": {
+      "name": "Lamarr Williford",
+      "teachingFocus": [],
+      "communityVoices": [],
+      "sources": [],
+      "updatedAt": "2026-12-30",
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 9437,
+        "registryName": "Lamarr Williford",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 31,
+          "totalPoints": 131,
+          "totalComps": 43,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 31,
+              "comps": 15
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 50,
+              "comps": 15
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 35,
+              "comps": 9
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 15,
+              "comps": 4
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T16:58:42.337Z"
+      }
+    },
     "larisa-tingle": {
       "name": "Larisa Tingle",
       "homeBase": "USA",

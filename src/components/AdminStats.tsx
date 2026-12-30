@@ -19,6 +19,7 @@ import {
   type CountryFreshnessSummary,
 } from '../lib/countryFreshness.ts';
 import { fetchD1Health, type D1HealthStatus } from '../lib/d1Client.ts';
+import type { EventMissingFilter } from '../lib/d1.ts';
 import { formatRadiusKm, getContinentLabel, resolveContinentCode, type ContinentCode } from '../lib/geo.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import { aggregatePros, type ProProfilesPayload } from '../lib/pros.ts';
@@ -26,15 +27,18 @@ import type { OverdueEntry, SourceRanking } from '../lib/runAnalytics.ts';
 import { getCountryFlag, getCountryNameDe } from '../lib/timeline.ts';
 import type { TargetLocaleCode } from '../lib/localeScope.ts';
 import type { EventTranslationFields, TranslationsPayload } from '../lib/translations.ts';
+import type { AdminTab } from './AdminNav.tsx';
 import {
   TARGET_TRANSLATION_LOCALES,
   buildAntigravityDeepLink,
   buildBatchSeedingPrompt,
+  buildEnrichmentLeverPrompt,
   computeDatasetStats,
   computeEnrichmentSummary,
   formatSeedingActionIdsPrompt,
   formatStatsPlainTextReport,
   type CountryStats,
+  type EnrichmentLeverId,
   type SeedingAction,
 } from '../lib/stats.ts';
 import {
@@ -123,12 +127,28 @@ interface AdminStatsAnalyticsSlice {
   countryActivity?: Record<string, CountryActivityRow>;
 }
 
+export interface AdminEventsFilter {
+  missing?: EventMissingFilter;
+  wsdc?: boolean;
+  pro?: boolean;
+  kategorie?: string;
+  countries?: string[];
+  label?: string;
+}
+
 export interface AdminStatsProps {
   section?: 'inventory' | 'seeding';
   fetchJson?: FetchJson;
+  onOpenEventsFilter?: (filter: AdminEventsFilter) => void;
+  onNavigateTab?: (tab: AdminTab) => void;
 }
 
-export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps) {
+export function AdminStats({
+  section = 'inventory',
+  fetchJson,
+  onOpenEventsFilter,
+  onNavigateTab,
+}: AdminStatsProps) {
   const isInventory = section === 'inventory';
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [historyPayload, setHistoryPayload] = useState<StatsHistoryPayload | null>(null);
@@ -1308,9 +1328,47 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                 return { backgroundColor: 'rgba(244, 63, 94, 0.18)' };
               };
 
-              const levers = [
+              const activeContinentCountries =
+                inventoryContinent === 'all'
+                  ? undefined
+                  : stats.countries
+                      .filter((c) => resolveContinentCode(c.countryCode) === inventoryContinent)
+                      .map((c) => c.countryCode.toUpperCase());
+
+              const buildLeverFilter = (id: EnrichmentLeverId): AdminEventsFilter | null => {
+                const countries =
+                  activeContinentCountries && activeContinentCountries.length > 0
+                    ? activeContinentCountries
+                    : undefined;
+                switch (id) {
+                  case 'wsdc-lineups':
+                    return { missing: 'trainer', wsdc: true, countries, label: ta('WSDC Trainer-Lineups fehlen') };
+                  case 'pro-lineups':
+                    return { missing: 'trainer', pro: true, wsdc: false, countries, label: ta('Pro-Event Lineups fehlen') };
+                  case 'verified':
+                    return { missing: 'verified', countries, label: ta('Verifizierung (last_verified) fehlt') };
+                  case 'course-fields':
+                    return { missing: 'course_fields', kategorie: 'kurs', countries, label: ta('Strukturierte Kursfelder fehlen') };
+                  case 'exact-coords':
+                    return { missing: 'exact_coords', countries, label: ta('Exakte Geokoordinaten fehlen') };
+                  case 'pro-profiles':
+                    return null;
+                }
+              };
+
+              const levers: {
+                id: EnrichmentLeverId;
+                label: string;
+                done: number;
+                total: number;
+                dotColor: string;
+                hotspots: ContinentHotspot[];
+                note: string;
+                missing: number;
+                ratioPct: number;
+              }[] = [
                 {
-                  id: 'wsdc-lineups',
+                  id: 'wsdc-lineups' as const,
                   label: ta('WSDC Trainer-Lineups'),
                   done: enrichment.wsdcWithTrainer,
                   total: enrichment.wsdcTotal,
@@ -1319,7 +1377,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   note: '',
                 },
                 {
-                  id: 'verified',
+                  id: 'verified' as const,
                   label: ta('Verifizierung (last_verified)'),
                   done: enrichment.verifiedCount,
                   total: enrichment.totalActive,
@@ -1328,7 +1386,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   note: '',
                 },
                 {
-                  id: 'pro-profiles',
+                  id: 'pro-profiles' as const,
                   label: ta('Kuratierte Pro-Profile'),
                   done: curatedCount,
                   total: prosTotal,
@@ -1337,7 +1395,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   note: ta('Mit WSDC-Division: {count}', { count: withDivisionCount }),
                 },
                 {
-                  id: 'pro-lineups',
+                  id: 'pro-lineups' as const,
                   label: ta('Pro-Event Lineups'),
                   done: enrichment.proWithTrainer,
                   total: enrichment.proTotal,
@@ -1346,7 +1404,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   note: '',
                 },
                 {
-                  id: 'course-fields',
+                  id: 'course-fields' as const,
                   label: ta('Strukturierte Kursfelder'),
                   done: enrichment.coursesWithStructuredFields,
                   total: enrichment.coursesTotal,
@@ -1355,7 +1413,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   note: ta('Wochentag · Level · Format'),
                 },
                 {
-                  id: 'exact-coords',
+                  id: 'exact-coords' as const,
                   label: ta('Exakte Geokoordinaten'),
                   done: enrichment.exactCoordsCount,
                   total: enrichment.totalActive,
@@ -1505,7 +1563,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   {/* Zone 1b: Kompakte 4-Sprachen-Ampel */}
                   <div class="space-y-2">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
-                      <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400">
+                      <h4 class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
                         {ta('Sprachabdeckung nach Ziel-Scope')}
                       </h4>
                       <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-wcsNavy-600 dark:text-slate-400 tabular-nums">
@@ -1582,7 +1640,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   {/* Zone 2: Priorisierte Anreicherungs-Hebel (aufsteigend nach Quote sortiert) */}
                   <div id="stats-enrichment-levers" class="space-y-2.5">
                     <div class="flex flex-wrap items-baseline justify-between gap-2">
-                      <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-400">
+                      <h4 class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
                         {ta('Priorisierte Anreicherungs-Hebel')}
                       </h4>
                       <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
@@ -1591,77 +1649,140 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                     </div>
 
                     <div class="rounded-xl bg-white dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/70 divide-y divide-wcsNavy-200/70 dark:divide-slate-700/60">
-                      {levers.map((lever) => (
-                        <div
-                          key={lever.id}
-                          data-enrichment-lever={lever.id}
-                          class="p-3 sm:px-4 space-y-2"
-                        >
-                          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div class="flex flex-wrap items-center gap-2 min-w-0">
-                              <span
-                                class="w-2.5 h-2.5 rounded-full shrink-0"
-                                style={{ backgroundColor: lever.dotColor }}
-                                aria-hidden="true"
+                      {levers.map((lever) => {
+                        const leverFilter = buildLeverFilter(lever.id);
+                        const leverPrompt =
+                          lever.missing > 0
+                            ? buildEnrichmentLeverPrompt(lever.id, {
+                                missing: lever.missing,
+                                continentCode: inventoryContinent,
+                                hotspots: lever.hotspots,
+                              })
+                            : '';
+                        const copyKey = `lever-${lever.id}`;
+                        return (
+                          <div
+                            key={lever.id}
+                            data-enrichment-lever={lever.id}
+                            class="p-3 sm:px-4 space-y-2"
+                          >
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                <span
+                                  class="w-2.5 h-2.5 rounded-full shrink-0"
+                                  style={{ backgroundColor: lever.dotColor }}
+                                  aria-hidden="true"
+                                />
+                                <span class="font-bold text-wcsNavy-900 dark:text-white">
+                                  {lever.label}
+                                </span>
+                                {lever.missing > 0 ? (
+                                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 tabular-nums">
+                                    {ta('{count} offen', { count: lever.missing.toLocaleString(bcp47) })}
+                                  </span>
+                                ) : (
+                                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
+                                    {ta('Komplett')}
+                                  </span>
+                                )}
+                              </div>
+                              <div class="flex items-center gap-2 tabular-nums shrink-0">
+                                <span class="text-wcsNavy-500 dark:text-slate-400">
+                                  {lever.done.toLocaleString(bcp47)} / {lever.total.toLocaleString(bcp47)}
+                                </span>
+                                <span class={`font-extrabold text-sm ${semTextClass(lever.ratioPct)}`}>
+                                  {lever.ratioPct} %
+                                </span>
+                              </div>
+                            </div>
+
+                            <div class="h-2 w-full rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
+                              <div
+                                class={`h-full rounded-full transition-all ${semBarClass(lever.ratioPct)}`}
+                                style={{ width: `${lever.ratioPct}%` }}
                               />
-                              <span class="font-bold text-wcsNavy-900 dark:text-white">
-                                {lever.label}
-                              </span>
-                              {lever.missing > 0 ? (
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 tabular-nums">
-                                  {ta('{count} offen', { count: lever.missing.toLocaleString(bcp47) })}
-                                </span>
-                              ) : (
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
-                                  {ta('Komplett')}
-                                </span>
-                              )}
                             </div>
-                            <div class="flex items-center gap-2 tabular-nums shrink-0">
-                              <span class="text-wcsNavy-500 dark:text-slate-400">
-                                {lever.done.toLocaleString(bcp47)} / {lever.total.toLocaleString(bcp47)}
-                              </span>
-                              <span class={`font-extrabold text-sm ${semTextClass(lever.ratioPct)}`}>
-                                {lever.ratioPct} %
-                              </span>
-                            </div>
-                          </div>
 
-                          <div class="h-2 w-full rounded-full bg-wcsNavy-200/80 dark:bg-slate-700 overflow-hidden">
-                            <div
-                              class={`h-full rounded-full transition-all ${semBarClass(lever.ratioPct)}`}
-                              style={{ width: `${lever.ratioPct}%` }}
-                            />
-                          </div>
+                            {(lever.hotspots.length > 0 || lever.note) && (
+                              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-wcsNavy-600 dark:text-slate-400">
+                                {lever.hotspots.length > 0 && (
+                                  <>
+                                    <span class="font-semibold">{ta('Schwerpunkt:')}</span>
+                                    {lever.hotspots.map((h) => (
+                                      <button
+                                        key={h.code}
+                                        type="button"
+                                        onClick={() => setInventoryContinent(h.code)}
+                                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200/80 dark:border-slate-700 font-bold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer tabular-nums"
+                                      >
+                                        <span class="uppercase">{h.code}</span>
+                                        <span>·</span>
+                                        <span>{h.missing.toLocaleString(bcp47)}</span>
+                                      </button>
+                                    ))}
+                                  </>
+                                )}
+                                {lever.note && (
+                                  <span class={lever.hotspots.length > 0 ? 'ml-1 text-wcsNavy-500 dark:text-slate-400' : ''}>
+                                    {lever.note}
+                                  </span>
+                                )}
+                              </div>
+                            )}
 
-                          {(lever.hotspots.length > 0 || lever.note) && (
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-wcsNavy-600 dark:text-slate-400">
-                              {lever.hotspots.length > 0 && (
-                                <>
-                                  <span class="font-semibold">{ta('Schwerpunkt:')}</span>
-                                  {lever.hotspots.map((h) => (
+                            {lever.missing > 0 && (
+                              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                {lever.id === 'pro-profiles' ? (
+                                  onNavigateTab ? (
                                     <button
-                                      key={h.code}
                                       type="button"
-                                      onClick={() => setInventoryContinent(h.code)}
-                                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200/80 dark:border-slate-700 font-bold text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer tabular-nums"
+                                      data-lever-open={lever.id}
+                                      onClick={() => onNavigateTab('pros')}
+                                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200/80 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
                                     >
-                                      <span class="uppercase">{h.code}</span>
-                                      <span>·</span>
-                                      <span>{h.missing.toLocaleString(bcp47)}</span>
+                                      {ta('Pro-Profile öffnen')}
                                     </button>
-                                  ))}
-                                </>
-                              )}
-                              {lever.note && (
-                                <span class={lever.hotspots.length > 0 ? 'ml-1 text-wcsNavy-500 dark:text-slate-400' : ''}>
-                                  {lever.note}
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      ))}
+                                  ) : (
+                                    <a
+                                      href="?tab=pros"
+                                      data-lever-open={lever.id}
+                                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200/80 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
+                                    >
+                                      {ta('Pro-Profile öffnen')}
+                                    </a>
+                                  )
+                                ) : leverFilter && onOpenEventsFilter ? (
+                                  <button
+                                    type="button"
+                                    data-lever-open={lever.id}
+                                    onClick={() => onOpenEventsFilter(leverFilter)}
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-wcsNavy-100 dark:bg-slate-800 border border-wcsNavy-200/80 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                                  >
+                                    {ta('Offene ansehen')}
+                                  </button>
+                                ) : null}
+
+                                <button
+                                  type="button"
+                                  data-lever-copy-prompt={lever.id}
+                                  onClick={() => copyWithFeedback(copyKey, leverPrompt)}
+                                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200/80 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-300 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors cursor-pointer"
+                                >
+                                  {copiedActionKey === copyKey ? ta('Prompt kopiert') : ta('Prompt kopieren')}
+                                </button>
+
+                                <a
+                                  href={buildAntigravityDeepLink(leverPrompt)}
+                                  data-lever-deeplink={lever.id}
+                                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-wcsPink-500/10 border border-wcsPink-500/30 text-wcsPink-700 dark:text-wcsPink-300 hover:bg-wcsPink-500/20 transition-colors"
+                                >
+                                  {ta('In Antigravity öffnen ↗')}
+                                </a>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -1672,7 +1793,7 @@ export function AdminStats({ section = 'inventory', fetchJson }: AdminStatsProps
                   >
                     <div class="px-4 py-3 border-b border-wcsNavy-200 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-wcsNavy-700 dark:text-slate-300">
+                        <h4 class="text-xs font-semibold text-wcsNavy-700 dark:text-slate-300">
                           {ta('Qualität nach Kontinent')}
                         </h4>
                         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">

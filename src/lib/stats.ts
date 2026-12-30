@@ -1063,3 +1063,50 @@ export function computeEnrichmentSummary(
     byContinent,
   };
 }
+
+export type EnrichmentLeverId =
+  | 'wsdc-lineups'
+  | 'verified'
+  | 'pro-profiles'
+  | 'pro-lineups'
+  | 'course-fields'
+  | 'exact-coords';
+
+export interface EnrichmentLeverPromptOptions {
+  missing: number;
+  continentCode?: ContinentCode | 'all';
+  hotspots?: readonly { code: ContinentCode; missing: number }[];
+}
+
+export function buildEnrichmentLeverPrompt(
+  leverId: EnrichmentLeverId,
+  options: EnrichmentLeverPromptOptions,
+): string {
+  const focusContinent =
+    options.continentCode && options.continentCode !== 'all'
+      ? options.continentCode.toUpperCase()
+      : options.hotspots && options.hotspots.length > 0
+        ? options.hotspots[0].code.toUpperCase()
+        : '';
+
+  const focusHint = focusContinent ? ` (Schwerpunkt: ${focusContinent})` : '';
+
+  const footer =
+    'Halte dich strikt an prompts/sheet_rules.md (Live-Verifikation statt Raten, bestehende Felder 1:1 erhalten, status="manuell" nicht anfassen), starte einen Lauf via POST /api/admin/runs (source="qa_enrichment"), sende bei jedem PUT/POST den Header X-Run-Id mit, schließe den Lauf ab und stoße bei Änderungen `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an.';
+
+  switch (leverId) {
+    case 'wsdc-lineups':
+      return `Schließe offene WSDC Trainer-Lineups${focusHint} – aktuell ${options.missing} aktive Events ohne trainer-Feld. Lade sie über GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&skipCount=1&wsdc=ja&missing=trainer (bei hasMore paginieren), prüfe die offiziellen Event-/Staff-Seiten live und trage nur bestätigte Pros (volle Vor- und Nachnamen, Paare mit "&") sowie lastVerifiedAt/verifyStatus="ok" ein. ${footer}`;
+    case 'pro-lineups':
+      return `Schließe offene Pro-Event Lineups${focusHint} – aktuell ${options.missing} aktive Non-WSDC Pro-Events ohne trainer-Feld. Lade sie über GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&skipCount=1&pro=ja&wsdc=0&missing=trainer (bei hasMore paginieren), prüfe die offiziellen Event-Seiten live und ergänze bestätigte Trainer:innen (volle Vor- und Nachnamen, Paare mit "&") sowie lastVerifiedAt/verifyStatus="ok". ${footer}`;
+    case 'verified':
+      return `Verifiziere Events ohne Prüfdatum (last_verified_at)${focusHint} – aktuell ${options.missing} offene aktive Events. Lade einen Batch über GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&skipCount=1&missing=verified (bei hasMore paginieren), prüfe die offiziellen URLs live und setze bei bestätigten aktiven Einträgen lastVerifiedAt auf das heutige Datum (YYYY-MM-DD) und verifyStatus="ok". ${footer}`;
+    case 'course-fields':
+      return `Ergänze fehlende strukturierte Kursfelder (§2b)${focusHint} – aktuell ${options.missing} offene Kurse. Lade sie über GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&skipCount=1&kategorie=kurs&missing=course_fields (bei hasMore paginieren) und befülle belegte Felder (courseWeekday, courseStartTime, courseEndTime, courseLevel, courseFormat, courseEntry, coursePartner, courseLanguage). ${footer}`;
+    case 'exact-coords':
+      return `Verbessere ungenaue oder fehlende Geokoordinaten${focusHint} – aktuell ${options.missing} offene aktive Events (city-fallback oder ohne Koordinaten). Lade sie über GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&skipCount=1&missing=exact_coords (bei hasMore paginieren) und prüfe exakte Venue-Koordinaten via Nominatim (max. 1 Request/s). ${footer}`;
+    case 'pro-profiles':
+      return `Kuratierte Pro-Profile weiter anreichern – aktuell ${options.missing} offene Profile. Lies prompts/update_pro_profiles.txt und arbeite den nächsten Batch über https://sugarpush.dance/api/admin/pro-profiles ab (Bios, Taglines, teachingFocus, communityVoices, sources; source="pro_profiles"). ${footer}`;
+  }
+}
+

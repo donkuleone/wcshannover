@@ -1,6 +1,6 @@
 # Auftrag: Wöchentlicher Kurs- & Workshop-Radar USA West – US-West (rotierend)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Kurs-/Workshop-Regeln und §5) sowie die bestehenden US-Kurse & Workshops in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=US` und `&kategorie=workshop&country=US` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel, §4 Kurs-/Workshop-Regeln und §5) sowie die bestehenden US-Kurse & Workshops in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=US` und `&kategorie=workshop&country=US` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Sub-Region pro Lauf, deterministisch nach ISO-Kalenderwoche)
 Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
@@ -42,6 +42,7 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * `ort`: Pflichtfeld — Studio/Halle + Straße + Stadt + Bundesstaat + ZIP + USA.
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Progression/Drop-in, Partnerregel, Preis).
 * `wiederholung` & `preis` wenn belegt setzen. `lat`/`lng` optional (werden per `sync-events.yml` via Nominatim geocodet). `status = manuell` niemals anfassen.
+* **Strukturierte Kursfelder (§2b, bei `kategorie = kurs`):** `courseWeekday`, `courseStartTime`, `courseEndTime`, `courseLevel`, `courseFormat`, `courseEntry`, `coursePartner`, `courseLanguage = "en"`, `lastVerifiedAt` (`YYYY-MM-DD`), `verifyStatus = "ok"`.
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).

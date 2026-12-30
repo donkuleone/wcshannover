@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildAntigravityDeepLink,
   buildBatchSeedingPrompt,
+  buildEnrichmentLeverPrompt,
   computeDatasetStats,
   computeEnrichmentSummary,
   findSeedingActionById,
@@ -351,5 +352,42 @@ describe('computeEnrichmentSummary', () => {
 
     const pl = summary.languages.find((l) => l.lang === 'pl')!;
     expect(pl).toMatchObject({ nativeCount: 0, eligibleCount: 2, translatedCount: 1, missingCount: 1, availableCount: 1, scopeTotal: 2 });
+  });
+
+  it('builds actionable prompts for all enrichment levers', () => {
+    const levers = [
+      'wsdc-lineups',
+      'pro-lineups',
+      'verified',
+      'course-fields',
+      'exact-coords',
+      'pro-profiles',
+    ] as const;
+
+    for (const id of levers) {
+      const prompt = buildEnrichmentLeverPrompt(id, {
+        missing: 12,
+        continentCode: 'eu',
+      });
+      expect(prompt).toContain('12');
+      expect(prompt).toContain('X-Run-Id');
+      expect(prompt).toContain('sync-events.yml');
+      expect(buildAntigravityDeepLink(prompt).startsWith('antigravity://open?prompt=')).toBe(true);
+    }
+
+    const wsdcPrompt = buildEnrichmentLeverPrompt('wsdc-lineups', {
+      missing: 29,
+      continentCode: 'all',
+      hotspots: [{ code: 'na', missing: 74 }, { code: 'eu', missing: 29 }],
+    });
+    expect(wsdcPrompt).toContain('Schwerpunkt: NA');
+    expect(wsdcPrompt).toContain('missing=trainer');
+
+    const coursePrompt = buildEnrichmentLeverPrompt('course-fields', {
+      missing: 112,
+      continentCode: 'na',
+    });
+    expect(coursePrompt).toContain('Schwerpunkt: NA');
+    expect(coursePrompt).toContain('missing=course_fields');
   });
 });

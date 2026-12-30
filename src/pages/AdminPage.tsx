@@ -15,12 +15,13 @@ import { AdminProProfiles } from '../components/AdminProProfiles.tsx';
 import { AdminProRateLimits } from '../components/AdminProRateLimits.tsx';
 import { AdminProRequests } from '../components/AdminProRequests.tsx';
 import { AdminBoard } from '../components/AdminBoard.tsx';
-import { AdminStats } from '../components/AdminStats.tsx';
+import { AdminStats, type AdminEventsFilter } from '../components/AdminStats.tsx';
 import { DiffValue } from '../components/DiffValue.tsx';
 import { UrlRiskBanner } from '../components/UrlRiskBanner.tsx';
 import type { FieldsRisk } from '../lib/urlRisk.ts';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
+import type { EventMissingFilter } from '../lib/d1.ts';
 import type { AdminOverviewPayload, SubmissionRecord } from '../lib/d1Admin.ts';
 import { todayBerlinIso, type WhatsappRequestRecord, type WhatsappRequestStatus } from '../lib/d1Submit.ts';
 import { downloadEventsCsv } from '../lib/csv.ts';
@@ -264,6 +265,52 @@ function getInitialAdminTab(): AdminTab {
   return 'home';
 }
 
+const VALID_MISSING_FILTERS = new Set<EventMissingFilter>([
+  'trainer',
+  'verified',
+  'course_fields',
+  'exact_coords',
+]);
+
+function getInitialEventsFilter(): AdminEventsFilter {
+  if (typeof window === 'undefined') return {};
+  const sp = new URLSearchParams(window.location.search);
+  const filter: AdminEventsFilter = {};
+  const rawMissing = (sp.get('missing') || '').toLowerCase() as EventMissingFilter;
+  if (VALID_MISSING_FILTERS.has(rawMissing)) filter.missing = rawMissing;
+  const rawWsdc = (sp.get('wsdc') || '').toLowerCase();
+  if (rawWsdc === '1' || rawWsdc === 'true' || rawWsdc === 'ja') filter.wsdc = true;
+  else if (rawWsdc === '0' || rawWsdc === 'false') filter.wsdc = false;
+  const rawPro = (sp.get('pro') || '').toLowerCase();
+  if (rawPro === '1' || rawPro === 'true' || rawPro === 'ja') filter.pro = true;
+  else if (rawPro === '0' || rawPro === 'false') filter.pro = false;
+  const kat = (sp.get('kategorie') || '').trim().toLowerCase();
+  if (kat) filter.kategorie = kat;
+  const rawCountries = (sp.get('countries') || '').trim();
+  if (rawCountries) {
+    const parsed = Array.from(
+      new Set(
+        rawCountries
+          .split(',')
+          .map((c) => c.trim().toUpperCase())
+          .filter((c) => /^[A-Z]{2}$/.test(c)),
+      ),
+    ).slice(0, 60);
+    if (parsed.length > 0) filter.countries = parsed;
+  }
+  return filter;
+}
+
+function hasActiveEventsFilter(filter: AdminEventsFilter): boolean {
+  return Boolean(
+    filter.missing ||
+      filter.wsdc !== undefined ||
+      filter.pro !== undefined ||
+      filter.kategorie ||
+      (filter.countries && filter.countries.length > 0),
+  );
+}
+
 export function AdminPage() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   // Sprache (DE/EN): nicht URL-basiert, siehe src/lib/adminI18n.ts. Wird vor dem ersten Render gesetzt.
@@ -283,15 +330,41 @@ export function AdminPage() {
         : ta('Admin & Freigabe (Intern) | Sugar Push / WCS Hannover');
   }, [adminLocale]);
   const [activeTab, setActiveTab] = useState<AdminTab>(() => getInitialAdminTab());
+  const [eventsFilter, setEventsFilter] = useState<AdminEventsFilter>(() => getInitialEventsFilter());
   const [refreshNonce, setRefreshNonce] = useState(0);
-  // `?tab=` aktuell halten (Deep-Links, Reload, Teilen); Seite springt beim Wechsel nach oben.
+  // `?tab=` und aktive Events-Filter aktuell halten (Deep-Links, Reload, Teilen).
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get('tab') === activeTab) return;
+    const prevTab = url.searchParams.get('tab');
+    const prevSearch = url.search;
     url.searchParams.set('tab', activeTab);
+    if (activeTab === 'events') {
+      if (eventsFilter.missing) url.searchParams.set('missing', eventsFilter.missing);
+      else url.searchParams.delete('missing');
+      if (eventsFilter.wsdc !== undefined) url.searchParams.set('wsdc', eventsFilter.wsdc ? 'ja' : '0');
+      else url.searchParams.delete('wsdc');
+      if (eventsFilter.pro !== undefined) url.searchParams.set('pro', eventsFilter.pro ? 'ja' : '0');
+      else url.searchParams.delete('pro');
+      if (eventsFilter.kategorie) url.searchParams.set('kategorie', eventsFilter.kategorie);
+      else url.searchParams.delete('kategorie');
+      if (eventsFilter.countries && eventsFilter.countries.length > 0) {
+        url.searchParams.set('countries', eventsFilter.countries.join(','));
+      } else {
+        url.searchParams.delete('countries');
+      }
+    } else {
+      url.searchParams.delete('missing');
+      url.searchParams.delete('wsdc');
+      url.searchParams.delete('pro');
+      url.searchParams.delete('kategorie');
+      url.searchParams.delete('countries');
+    }
+    if (url.search === prevSearch) return;
     window.history.replaceState(null, '', url);
-    window.scrollTo({ top: 0 });
-  }, [activeTab]);
+    if (prevTab !== activeTab) {
+      window.scrollTo({ top: 0 });
+    }
+  }, [activeTab, eventsFilter]);
 
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
   const [attention, setAttention] = useState<AttentionCounts>({
@@ -406,23 +479,33 @@ export function AdminPage() {
     }
   }, []);
 
-  const loadEvents = useCallback(async (query: string) => {
-    setEventsLoading(true);
-    setErrorMsg(null);
-    try {
-      const params = new URLSearchParams({ limit: '50' });
-      if (query.trim()) params.set('q', query.trim());
-      const data = await fetchAdminJson<{ ok: true; total: number; events: WcsEvent[] }>(
-        `/api/admin/events?${params.toString()}`,
-      );
-      setEvents(data.events || []);
-      setEventsTotal(data.total ?? 0);
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : ta('Events konnten nicht geladen werden.'));
-    } finally {
-      setEventsLoading(false);
-    }
-  }, []);
+  const loadEvents = useCallback(
+    async (query: string, filter: AdminEventsFilter = eventsFilter) => {
+      setEventsLoading(true);
+      setErrorMsg(null);
+      try {
+        const params = new URLSearchParams({ limit: '50' });
+        if (query.trim()) params.set('q', query.trim());
+        if (filter.missing) params.set('missing', filter.missing);
+        if (filter.wsdc !== undefined) params.set('wsdc', filter.wsdc ? 'ja' : '0');
+        if (filter.pro !== undefined) params.set('pro', filter.pro ? 'ja' : '0');
+        if (filter.kategorie) params.set('kategorie', filter.kategorie);
+        if (filter.countries && filter.countries.length > 0) {
+          params.set('countries', filter.countries.join(','));
+        }
+        const data = await fetchAdminJson<{ ok: true; total: number; events: WcsEvent[] }>(
+          `/api/admin/events?${params.toString()}`,
+        );
+        setEvents(data.events || []);
+        setEventsTotal(data.total ?? 0);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : ta('Events konnten nicht geladen werden.'));
+      } finally {
+        setEventsLoading(false);
+      }
+    },
+    [eventsFilter],
+  );
 
   useEffect(() => {
     loadOverviewAndQueue();
@@ -1307,7 +1390,18 @@ export function AdminPage() {
             {activeTab === 'home' && (
               <AdminHome key={refreshNonce} fetchJson={fetchAdminJson} overview={overview} attention={attention} submissions={submissions} onNavigate={setActiveTab} />
             )}
-            {activeTab === 'inventory' && <AdminStats key={`inv-${refreshNonce}`} section="inventory" fetchJson={fetchAdminJson} />}
+            {activeTab === 'inventory' && (
+              <AdminStats
+                key={`inv-${refreshNonce}`}
+                section="inventory"
+                fetchJson={fetchAdminJson}
+                onOpenEventsFilter={(filter) => {
+                  setEventsFilter(filter);
+                  setActiveTab('events');
+                }}
+                onNavigateTab={setActiveTab}
+              />
+            )}
             {activeTab === 'seeding' && <AdminStats key={`seed-${refreshNonce}`} section="seeding" fetchJson={fetchAdminJson} />}
             {activeTab === 'automations' && <AdminAnalytics key={refreshNonce} fetchJson={fetchAdminJson} />}
             {activeTab === 'pros' && <AdminProProfiles key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
@@ -2202,6 +2296,37 @@ export function AdminPage() {
                       class="px-4 py-2 rounded-xl text-xs font-bold bg-wcsNavy-800 dark:bg-slate-700 text-white"
                     >{ta('Suchen')}</button>
                   </form>
+
+                  {hasActiveEventsFilter(eventsFilter) && (
+                    <div
+                      data-events-active-filter
+                      class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-wcsPink-500/10 border border-wcsPink-500/30 px-3.5 py-2 text-xs text-wcsNavy-900 dark:text-slate-100"
+                    >
+                      <span class="font-semibold">
+                        {ta('Aktiver Filter:')}{' '}
+                        {eventsFilter.label ||
+                          [
+                            eventsFilter.missing ? `missing=${eventsFilter.missing}` : null,
+                            eventsFilter.wsdc !== undefined ? `wsdc=${eventsFilter.wsdc ? 'ja' : '0'}` : null,
+                            eventsFilter.pro !== undefined ? `pro=${eventsFilter.pro ? 'ja' : '0'}` : null,
+                            eventsFilter.kategorie ? eventsFilter.kategorie : null,
+                            eventsFilter.countries?.length ? eventsFilter.countries.join(', ') : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                      </span>
+                      <button
+                        type="button"
+                        data-events-filter-reset
+                        onClick={() => {
+                          setEventsFilter({});
+                        }}
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors cursor-pointer"
+                      >
+                        {ta('Filter zurücksetzen')}
+                      </button>
+                    </div>
+                  )}
 
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-xs text-wcsNavy-600 dark:text-slate-400">

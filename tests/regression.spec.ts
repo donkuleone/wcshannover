@@ -1943,7 +1943,22 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(enrichmentSection.locator('#stats-enrichment-levers')).toBeVisible();
     await expect(enrichmentSection).toContainText('WSDC Trainer-Lineups');
     await expect(enrichmentSection).toContainText('Strukturierte Kursfelder');
+    await expect(enrichmentSection.locator('[data-lever-copy-prompt="wsdc-lineups"]')).toBeVisible();
+    await expect(enrichmentSection.locator('[data-lever-deeplink="wsdc-lineups"]')).toHaveAttribute(
+      'href',
+      /^antigravity:\/\/open\?prompt=/,
+    );
+    await expect(enrichmentSection.locator('[data-lever-open="wsdc-lineups"]')).toBeVisible();
     await expect(enrichmentSection.locator('#stats-quality-continent-matrix')).toBeVisible();
+
+    // Klick auf Hebel-Aktion öffnet gefilterte Datenpflege-Ansicht
+    await enrichmentSection.locator('[data-lever-open="wsdc-lineups"]').click();
+    await expect(page).toHaveURL(/tab=events/);
+    await expect(page).toHaveURL(/missing=trainer/);
+    await expect(page.locator('[data-events-filter-reset]')).toBeVisible();
+    await page.locator('[data-events-filter-reset]').click();
+    await expect(page.locator('[data-events-filter-reset]')).toHaveCount(0);
+    await page.locator('[data-admin-nav=sidebar] [data-admin-tab=inventory]').click();
 
     // Wechsel in „Seeding & Karte“ (ohne Event-Planer-Knopf)
     await page.locator('[data-admin-nav=sidebar] [data-admin-tab=seeding]').click();

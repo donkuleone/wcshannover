@@ -163,12 +163,16 @@ export interface D1ApiEvent {
   slug?: string;
 }
 
+export type EventMissingFilter = 'trainer' | 'verified' | 'course_fields' | 'exact_coords';
+
 export interface EventQueryFilters {
   region?: string;
   kategorie?: string;
   country?: string;
+  countries?: string[];
   wsdc?: boolean;
   pro?: boolean;
+  missing?: EventMissingFilter;
   q?: string;
   limit: number;
   offset: number;
@@ -438,7 +442,40 @@ export function parseEventQueryFilters(searchParams: URLSearchParams): EventQuer
         ? false
         : undefined;
 
-  return { region, kategorie, country, wsdc, pro, q, limit, offset };
+  const ALLOWED_MISSING_FILTERS = new Set<EventMissingFilter>([
+    'trainer',
+    'verified',
+    'course_fields',
+    'exact_coords',
+  ]);
+  const rawMissing = str(searchParams.get('missing')).toLowerCase() as EventMissingFilter;
+  const missing = ALLOWED_MISSING_FILTERS.has(rawMissing) ? rawMissing : undefined;
+
+  const rawCountries = str(searchParams.get('countries'));
+  const parsedCountries = rawCountries
+    ? Array.from(
+        new Set(
+          rawCountries
+            .split(',')
+            .map((c) => c.trim().toUpperCase())
+            .filter((c) => /^[A-Z]{2}$/.test(c)),
+        ),
+      ).slice(0, 60)
+    : [];
+  const countries = parsedCountries.length > 0 ? parsedCountries : undefined;
+
+  return {
+    region,
+    kategorie,
+    country,
+    ...(countries ? { countries } : {}),
+    wsdc,
+    pro,
+    ...(missing ? { missing } : {}),
+    q,
+    limit,
+    offset,
+  };
 }
 
 /**
@@ -465,6 +502,11 @@ export function buildEventListQuery(filters: EventQueryFilters): {
     where.push('UPPER(country_code) = ?');
     params.push(filters.country);
   }
+  if (filters.countries && filters.countries.length > 0) {
+    const placeholders = filters.countries.map(() => '?').join(', ');
+    where.push(`UPPER(country_code) IN (${placeholders})`);
+    params.push(...filters.countries);
+  }
   if (filters.wsdc !== undefined) {
     where.push('wsdc = ?');
     params.push(filters.wsdc ? 1 : 0);
@@ -472,6 +514,22 @@ export function buildEventListQuery(filters: EventQueryFilters): {
   if (filters.pro !== undefined) {
     where.push('pro = ?');
     params.push(filters.pro ? 1 : 0);
+  }
+  if (filters.missing) {
+    where.push("LOWER(status) != 'archiv'");
+    if (filters.missing === 'trainer') {
+      where.push("(trainer IS NULL OR TRIM(trainer) = '')");
+    } else if (filters.missing === 'verified') {
+      where.push("(last_verified_at IS NULL OR TRIM(last_verified_at) = '')");
+    } else if (filters.missing === 'course_fields') {
+      where.push(
+        "LOWER(kategorie) = 'kurs' AND TRIM(COALESCE(course_weekday, '')) = '' AND TRIM(COALESCE(course_level, '')) = '' AND TRIM(COALESCE(course_format, '')) = '' AND TRIM(COALESCE(course_start_time, '')) = '' AND TRIM(COALESCE(course_entry, '')) = ''",
+      );
+    } else if (filters.missing === 'exact_coords') {
+      where.push(
+        "(lat IS NULL OR lng IS NULL OR LOWER(COALESCE(coord_source, '')) = 'city-fallback')",
+      );
+    }
   }
   if (filters.q) {
     const like = `%${filters.q.toLowerCase()}%`;

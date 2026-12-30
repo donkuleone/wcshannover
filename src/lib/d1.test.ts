@@ -126,6 +126,18 @@ describe('Cloudflare D1 helpers', () => {
     });
   });
 
+  it('parses validated missing and countries filters', () => {
+    const filters = parseEventQueryFilters(
+      new URLSearchParams('missing=course_fields&countries=us,CA,invalid,US,123'),
+    );
+    expect(filters.missing).toBe('course_fields');
+    expect(filters.countries).toEqual(['US', 'CA']);
+
+    const invalid = parseEventQueryFilters(new URLSearchParams('missing=unknown&countries=xx1,'));
+    expect(invalid.missing).toBeUndefined();
+    expect(invalid.countries).toBeUndefined();
+  });
+
   it('builds parameterized list and count queries', () => {
     const filters = parseEventQueryFilters(new URLSearchParams('country=hu&kategorie=party&q=budapest&limit=20&offset=10'));
     const { sql, countSql, params, countParams } = buildEventListQuery(filters);
@@ -134,6 +146,24 @@ describe('Cloudflare D1 helpers', () => {
     expect(countSql).toContain('SELECT COUNT(*) AS total FROM events');
     expect(countParams).toEqual(['party', 'HU', '%budapest%', '%budapest%', '%budapest%', '%budapest%']);
     expect(params).toEqual([...countParams, 20, 10]);
+  });
+
+  it('builds SQL for all missing filters and countries list', () => {
+    const trainerQ = buildEventListQuery(parseEventQueryFilters(new URLSearchParams('missing=trainer&wsdc=ja&countries=US,CA')));
+    expect(trainerQ.sql).toContain('UPPER(country_code) IN (?, ?)');
+    expect(trainerQ.sql).toContain("LOWER(status) != 'archiv'");
+    expect(trainerQ.sql).toContain("(trainer IS NULL OR TRIM(trainer) = '')");
+    expect(trainerQ.countParams).toEqual(['US', 'CA', 1]);
+
+    const verifiedQ = buildEventListQuery(parseEventQueryFilters(new URLSearchParams('missing=verified')));
+    expect(verifiedQ.sql).toContain("(last_verified_at IS NULL OR TRIM(last_verified_at) = '')");
+
+    const courseQ = buildEventListQuery(parseEventQueryFilters(new URLSearchParams('missing=course_fields')));
+    expect(courseQ.sql).toContain("LOWER(kategorie) = 'kurs'");
+    expect(courseQ.sql).toContain("TRIM(COALESCE(course_weekday, '')) = ''");
+
+    const coordsQ = buildEventListQuery(parseEventQueryFilters(new URLSearchParams('missing=exact_coords')));
+    expect(coordsQ.sql).toContain("LOWER(COALESCE(coord_source, '')) = 'city-fallback'");
   });
 
   it('returns proper CORS headers for allowed origins and localhost', () => {

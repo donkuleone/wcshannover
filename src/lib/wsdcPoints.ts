@@ -751,3 +751,117 @@ export function wsdcHistoryPayloadEqual(
     JSON.stringify(a.pros) === JSON.stringify(b.pros)
   );
 }
+
+export interface WsdcMonthlyPoint {
+  ym: string;
+  months: number;
+  cum: number;
+}
+
+export interface WsdcDivisionMilestone {
+  code: WsdcMainDivisionCode;
+  ym: string;
+  months: number;
+  cum: number;
+}
+
+export interface WsdcStaggeredMilestone extends WsdcDivisionMilestone {
+  x: number;
+  row: 0 | 1;
+  labelX: number;
+}
+
+/** Wandelt `"YYYY-MM"` in fortlaufende Monatszahl um (`year * 12 + (month - 1)`), oder `NaN`. */
+export function ymToMonths(ym: string): number {
+  const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+  if (!m) return NaN;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  if (month < 1 || month > 12) return NaN;
+  return year * 12 + (month - 1);
+}
+
+/**
+ * Aggregiert punktende Ergebnisse chronologisch pro Monat (`YYYY-MM`) für eine lineare Zeitachse.
+ * Optional filterbar nach Rolle (`'L'` | `'F'`).
+ */
+export function buildWsdcMonthlyCumulativeSeries(
+  rows: readonly WsdcHistoryRow[],
+  roleFilter?: 'L' | 'F',
+): WsdcMonthlyPoint[] {
+  const byYm = new Map<string, number>();
+  for (const row of rows) {
+    const [ym, , , role, , pts] = row;
+    if (roleFilter && role !== roleFilter) continue;
+    if (!Number.isFinite(ymToMonths(ym)) || !(pts > 0)) continue;
+    byYm.set(ym, (byYm.get(ym) || 0) + pts);
+  }
+  const sorted = [...byYm.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  let running = 0;
+  return sorted.map(([ym, pts]) => {
+    running += pts;
+    return { ym, months: ymToMonths(ym), cum: running };
+  });
+}
+
+/**
+ * Ermittelt für eine Rolle den jeweils frühesten Monat mit Punkten je Haupt-Division
+ * (`NEW`, `NOV`, `INT`, `ADV`, `ALS`, `CHMP`), chronologisch sortiert.
+ */
+export function extractWsdcDivisionMilestones(
+  rows: readonly WsdcHistoryRow[],
+  roleFilter: 'L' | 'F',
+): WsdcDivisionMilestone[] {
+  const firstByDiv = new Map<WsdcMainDivisionCode, string>();
+  for (const row of rows) {
+    const [ym, , div, role, , pts] = row;
+    if (role !== roleFilter || !(pts > 0)) continue;
+    if (!Number.isFinite(ymToMonths(ym))) continue;
+    if (!isWsdcMainDivisionCode(div)) continue;
+    const prev = firstByDiv.get(div);
+    if (!prev || ym < prev) {
+      firstByDiv.set(div, ym);
+    }
+  }
+
+  const series = buildWsdcMonthlyCumulativeSeries(rows, roleFilter);
+  const cumByYm = new Map(series.map((p) => [p.ym, p.cum]));
+
+  return [...firstByDiv.entries()]
+    .map(([code, ym]) => ({
+      code,
+      ym,
+      months: ymToMonths(ym),
+      cum: cumByYm.get(ym) || 0,
+    }))
+    .sort((a, b) => a.months - b.months || WSDC_MAIN_DIVISION_RANK[a.code] - WSDC_MAIN_DIVISION_RANK[b.code]);
+}
+
+/**
+ * Verteilt enge Meilenstein-Labels abwechselnd auf 2 Zeilen, damit sich selbst schnelle Aufstiege
+ * (z. B. 4 Divisionen in 20 Monaten) im SVG nicht überlappen, und klemmt `labelX` in `[minX, maxX]`.
+ */
+export function layoutStaggeredMilestones(
+  milestones: readonly WsdcDivisionMilestone[],
+  xOf: (months: number) => number,
+  minX: number,
+  maxX: number,
+  minGap = 44,
+): WsdcStaggeredMilestone[] {
+  let placedXRow0 = -Infinity;
+  let placedXRow1 = -Infinity;
+  return milestones.map((ms) => {
+    const x = xOf(ms.months);
+    let row: 0 | 1 = 0;
+    if (x - placedXRow0 < minGap) {
+      row = 1;
+      if (x - placedXRow1 < minGap) {
+        row = 0;
+      }
+    }
+    if (row === 0) placedXRow0 = x;
+    else placedXRow1 = x;
+    const labelX = Math.max(minX, Math.min(maxX, x));
+    return { ...ms, x, row, labelX };
+  });
+}

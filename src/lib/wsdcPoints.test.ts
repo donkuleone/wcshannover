@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildWsdcAutocompleteQueries,
+  buildWsdcMonthlyCumulativeSeries,
   deriveCuratedWsdcDivision,
   evaluateWsdcAutoMatch,
+  extractWsdcDivisionMilestones,
   getWsdcDivisionProgress,
+  layoutStaggeredMilestones,
   normalizeWsdcGermanDigraphName,
   normalizeWsdcSearchName,
   parseWsdcLookupResponse,
@@ -11,8 +14,9 @@ import {
   parseWsdcSummaryJson,
   stripWsdcSuggestionId,
   wsdcHistoryPayloadEqual,
+  ymToMonths,
 } from './wsdcPoints.ts';
-import type { WsdcHistoryPayload } from './wsdcPoints.ts';
+import type { WsdcHistoryPayload, WsdcHistoryRow } from './wsdcPoints.ts';
 import { getProWsdcSearchAliases } from './pros.ts';
 
 const BEN_MORRIS_FIXTURE = {
@@ -402,5 +406,54 @@ describe('wsdcPoints', () => {
     if (abi.status === 'ambiguous') {
       expect(abi.reason).toBe('partial_name_match');
     }
+  });
+
+  it('builds linear monthly cumulative series, extracts division milestones, and staggers tight labels', () => {
+    expect(ymToMonths('2026-01')).toBe(2026 * 12);
+    expect(ymToMonths('invalid')).toBeNaN();
+
+    const rows: WsdcHistoryRow[] = [
+      ['2012-11', 1, 'ADV', 'F', '1', 8],
+      ['2012-11', 2, 'INT', 'F', '2', 6],
+      ['2012-03', 3, 'INT', 'F', '3', 4],
+      ['2011-08', 4, 'NOV', 'F', '1', 15],
+      ['2011-07', 5, 'NEW', 'F', '1', 10],
+      ['2011-03', 6, 'NEW', 'F', '5', 1],
+      ['2025-01', 7, 'SPH', 'F', '1', 12], // side division ignored for main milestones
+      ['2025-02', 8, 'INT', 'L', '1', 4], // other role ignored
+      ['2025-03', 9, 'ALS', 'F', 'F', 0], // non-scoring row ignored
+    ];
+
+    const followerSeries = buildWsdcMonthlyCumulativeSeries(rows, 'F');
+    expect(followerSeries.map((p) => [p.ym, p.cum])).toEqual([
+      ['2011-03', 1],
+      ['2011-07', 11],
+      ['2011-08', 26],
+      ['2012-03', 30],
+      ['2012-11', 44],
+      ['2025-01', 56],
+    ]);
+
+    const milestones = extractWsdcDivisionMilestones(rows, 'F');
+    expect(milestones.map((m) => [m.code, m.ym, m.cum])).toEqual([
+      ['NEW', '2011-03', 1],
+      ['NOV', '2011-08', 26],
+      ['INT', '2012-03', 30],
+      ['ADV', '2012-11', 44],
+    ]);
+
+    const minM = ymToMonths('2011-03');
+    const maxM = ymToMonths('2014-03');
+    const xOf = (m: number) => 40 + ((m - minM) / (maxM - minM)) * 300;
+    const laidOut = layoutStaggeredMilestones(milestones, xOf, 58, 322, 44);
+    // NEW (40) -> NOV (81.7, gap 41.7 < 44 -> row 1) -> INT (140, gap 100 -> row 0) -> ADV (206.7, gap 66.7 -> row 0)
+    expect(laidOut.map((m) => m.row)).toEqual([0, 1, 0, 0]);
+    expect(laidOut[0].labelX).toBe(58);
+
+    // Bei längerem Zeitraum (6 Jahre) liegen auch INT und ADV < 44px auseinander -> abwechselnd 2 Zeilen
+    const maxM6 = ymToMonths('2017-03');
+    const xOf6 = (m: number) => 40 + ((m - minM) / (maxM6 - minM)) * 300;
+    const laidOut6 = layoutStaggeredMilestones(milestones, xOf6, 58, 322, 44);
+    expect(laidOut6.map((m) => m.row)).toEqual([0, 1, 0, 1]);
   });
 });

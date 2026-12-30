@@ -3,8 +3,11 @@ import { pickPublic, type PublicLocale } from '../lib/i18n.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import {
+  buildWsdcMonthlyCumulativeSeries,
+  extractWsdcDivisionMilestones,
   getWsdcDivisionProgress,
   isWsdcMainDivisionCode,
+  layoutStaggeredMilestones,
   WSDC_MAIN_DIVISION_LABEL,
   type WsdcHistoryPayload,
   type WsdcHistoryRow,
@@ -23,40 +26,111 @@ function loadWsdcHistory(): Promise<WsdcHistoryPayload | null> {
   return cachedHistoryPromise;
 }
 
-export function getWsdcDivisionBadgeClasses(codeOrName: string): string {
+function normalizeWsdcDivisionKey(codeOrName: string): 'CHMP' | 'ALS' | 'ADV' | 'INT' | 'NOV' | 'NEW' {
   const key = String(codeOrName || '').trim().toUpperCase();
-  if (key === 'CHMP' || key === 'CHAMPION' || key === 'CHAMPIONS') {
-    return 'bg-amber-500/15 text-amber-800 dark:text-amber-300';
-  }
-  if (key === 'ALS' || key === 'ALL-STAR' || key === 'ALL-STARS' || key === 'ALL STAR') {
-    return 'bg-teal-500/15 text-teal-800 dark:text-teal-300';
-  }
-  if (key === 'ADV' || key === 'ADVANCED') {
-    return 'bg-sky-500/15 text-sky-800 dark:text-sky-300';
-  }
+  if (key === 'CHMP' || key === 'CHAMPION' || key === 'CHAMPIONS') return 'CHMP';
+  if (key === 'ALS' || key === 'ALL-STAR' || key === 'ALL-STARS' || key === 'ALL STAR') return 'ALS';
+  if (key === 'ADV' || key === 'ADVANCED') return 'ADV';
+  if (key === 'INT' || key === 'INTERMEDIATE') return 'INT';
+  if (key === 'NOV' || key === 'NOVICE') return 'NOV';
+  return 'NEW';
+}
+
+export function getWsdcDivisionBadgeClasses(codeOrName: string): string {
+  const key = normalizeWsdcDivisionKey(codeOrName);
+  if (key === 'CHMP') return 'bg-amber-500/15 text-amber-800 dark:text-amber-300';
+  if (key === 'ALS') return 'bg-teal-500/15 text-teal-800 dark:text-teal-300';
+  if (key === 'ADV') return 'bg-sky-500/15 text-sky-800 dark:text-sky-300';
+  if (key === 'INT') return 'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300';
+  if (key === 'NOV') return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300';
   return 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
 }
 
-function getWsdcDivisionFrameClasses(codeOrName: string): string {
-  const key = String(codeOrName || '').trim().toUpperCase();
-  if (key === 'CHMP' || key === 'CHAMPION' || key === 'CHAMPIONS') {
-    return 'border-amber-400/70 dark:border-amber-500/50 ring-1 ring-amber-500/20';
-  }
-  if (key === 'ALS' || key === 'ALL-STAR' || key === 'ALL-STARS' || key === 'ALL STAR') {
-    return 'border-teal-400/70 dark:border-teal-500/50 ring-1 ring-teal-500/20';
-  }
-  if (key === 'ADV' || key === 'ADVANCED') {
-    return 'border-sky-400/70 dark:border-sky-500/50 ring-1 ring-sky-500/20';
-  }
-  return 'border-slate-400/60 dark:border-slate-500/50';
+function getWsdcDivisionBarClasses(codeOrName: string): string {
+  const key = normalizeWsdcDivisionKey(codeOrName);
+  if (key === 'CHMP') return 'bg-amber-500';
+  if (key === 'ALS') return 'bg-teal-500';
+  if (key === 'ADV') return 'bg-sky-500';
+  if (key === 'INT') return 'bg-indigo-500';
+  if (key === 'NOV') return 'bg-emerald-500';
+  return 'bg-slate-500';
 }
 
-function getWsdcDivisionBarClasses(codeOrName: string): string {
-  const key = String(codeOrName || '').trim().toUpperCase();
-  if (key === 'CHMP' || key === 'CHAMPION' || key === 'CHAMPIONS') return 'bg-amber-500';
-  if (key === 'ALS' || key === 'ALL-STAR' || key === 'ALL-STARS' || key === 'ALL STAR') return 'bg-teal-500';
-  if (key === 'ADV' || key === 'ADVANCED') return 'bg-sky-500';
-  return 'bg-wcsPink-500';
+function getWsdcDivisionSvgStrokeClass(codeOrName: string): string {
+  const key = normalizeWsdcDivisionKey(codeOrName);
+  if (key === 'CHMP') return 'stroke-amber-600 dark:stroke-amber-400';
+  if (key === 'ALS') return 'stroke-teal-600 dark:stroke-teal-400';
+  if (key === 'ADV') return 'stroke-sky-600 dark:stroke-sky-400';
+  if (key === 'INT') return 'stroke-indigo-600 dark:stroke-indigo-400';
+  if (key === 'NOV') return 'stroke-emerald-600 dark:stroke-emerald-400';
+  return 'stroke-slate-500 dark:stroke-slate-400';
+}
+
+function getWsdcDivisionSvgFillClass(codeOrName: string): string {
+  const key = normalizeWsdcDivisionKey(codeOrName);
+  if (key === 'CHMP') return 'fill-amber-600 dark:fill-amber-400';
+  if (key === 'ALS') return 'fill-teal-600 dark:fill-teal-400';
+  if (key === 'ADV') return 'fill-sky-600 dark:fill-sky-400';
+  if (key === 'INT') return 'fill-indigo-600 dark:fill-indigo-400';
+  if (key === 'NOV') return 'fill-emerald-600 dark:fill-emerald-400';
+  return 'fill-slate-500 dark:fill-slate-400';
+}
+
+function getWsdcDivisionPillInteractiveClasses(codeOrName: string, isActive: boolean): string {
+  const key = normalizeWsdcDivisionKey(codeOrName);
+  const base = getWsdcDivisionBadgeClasses(key);
+  if (key === 'CHMP') {
+    return `${base} border ${isActive ? 'border-amber-600 dark:border-amber-400 ring-2 ring-amber-500/25 dark:ring-amber-500/35' : 'border-amber-500/25 dark:border-amber-500/30'}`;
+  }
+  if (key === 'ALS') {
+    return `${base} border ${isActive ? 'border-teal-600 dark:border-teal-400 ring-2 ring-teal-500/25 dark:ring-teal-500/35' : 'border-teal-500/25 dark:border-teal-500/30'}`;
+  }
+  if (key === 'ADV') {
+    return `${base} border ${isActive ? 'border-sky-600 dark:border-sky-400 ring-2 ring-sky-500/25 dark:ring-sky-500/35' : 'border-sky-500/25 dark:border-sky-500/30'}`;
+  }
+  if (key === 'INT') {
+    return `${base} border ${isActive ? 'border-indigo-600 dark:border-indigo-400 ring-2 ring-indigo-500/25 dark:ring-indigo-500/35' : 'border-indigo-500/25 dark:border-indigo-500/30'}`;
+  }
+  if (key === 'NOV') {
+    return `${base} border ${isActive ? 'border-emerald-600 dark:border-emerald-400 ring-2 ring-emerald-500/25 dark:ring-emerald-500/35' : 'border-emerald-500/25 dark:border-emerald-500/30'}`;
+  }
+  return `${base} border ${isActive ? 'border-slate-500 dark:border-slate-300 ring-2 ring-slate-500/20 dark:ring-slate-400/30' : 'border-slate-500/25 dark:border-slate-500/35'}`;
+}
+
+function formatMilestoneYm(ym: string): string {
+  const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+  return m ? `${m[2]}/${m[1]}` : ym;
+}
+
+function makeChartYMax(maxVal: number): number {
+  if (maxVal <= 10) return Math.max(5, Math.ceil(maxVal / 5) * 5);
+  if (maxVal <= 20) return Math.ceil(maxVal / 5) * 5;
+  if (maxVal <= 100) return Math.ceil(maxVal / 20) * 20;
+  if (maxVal <= 300) return Math.ceil(maxVal / 50) * 50;
+  return Math.ceil(maxVal / 100) * 100;
+}
+
+function buildYearAxisTicks(
+  minMonths: number,
+  maxMonths: number,
+  xOf: (months: number) => number,
+): { label: string; x: number }[] {
+  const startY = Math.floor(minMonths / 12);
+  const endY = Math.ceil(maxMonths / 12);
+  const span = Math.max(1, endY - startY);
+  const step = span <= 6 ? 1 : span <= 12 ? 2 : 3;
+  const ticks: { label: string; x: number }[] = [];
+  for (let y = startY; y <= endY; y += step) {
+    const m = y * 12;
+    if (m < minMonths - 2 || m > maxMonths + 2) continue;
+    ticks.push({ label: String(y), x: xOf(m) });
+  }
+  const lastLabel = String(Math.floor(maxMonths / 12));
+  const lastX = xOf(maxMonths);
+  if (ticks.length === 0 || (ticks[ticks.length - 1].label !== lastLabel && lastX - ticks[ticks.length - 1].x > 46)) {
+    ticks.push({ label: lastLabel, x: lastX });
+  }
+  return ticks;
 }
 
 export function formatWsdcRoleLabel(role: 'leader' | 'follower', locale: PublicLocale): string {
@@ -151,11 +225,7 @@ function RoleCard({
             return (
               <div
                 key={d.code}
-                class={
-                  isActiveCurrent
-                    ? `rounded-lg border bg-white dark:bg-wcsNavy-800/90 p-2.5 ${getWsdcDivisionFrameClasses(d.code)}`
-                    : 'rounded-lg border border-wcsNavy-100 dark:border-slate-700/60 bg-white/90 dark:bg-wcsNavy-800/75 opacity-85 p-2.5'
-                }
+                class="rounded-lg border border-wcsNavy-100 dark:border-slate-700/60 bg-white dark:bg-wcsNavy-800/90 p-2.5"
               >
                 {isActiveCurrent ? (
                   <div>
@@ -236,6 +306,7 @@ function RoleCard({
 export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSectionProps) {
   const [history, setHistory] = useState<WsdcHistoryPayload | null>(null);
   const [chartRole, setChartRole] = useState<'all' | 'L' | 'F'>('all');
+  const [activeMilestone, setActiveMilestone] = useState<string | null>(null);
   const [showAllRows, setShowAllRows] = useState(false);
   const [copiedWsdcId, setCopiedWsdcId] = useState(false);
 
@@ -264,6 +335,11 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
     };
   }, []);
 
+  useEffect(() => {
+    setActiveMilestone(null);
+    setChartRole('all');
+  }, [slug]);
+
   const proHistory = history?.pros?.[slug];
   const allRows = proHistory?.rows || [];
 
@@ -272,7 +348,28 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
     return allRows.filter((r) => r[3] === chartRole);
   }, [allRows, chartRole]);
 
-  const series = useMemo(() => buildCumulativeSeries(filteredRows), [filteredRows]);
+  const effectiveSingleRole: 'L' | 'F' | null =
+    chartRole === 'L' || chartRole === 'F'
+      ? chartRole
+      : !summary.secondary
+        ? summary.primaryRole === 'leader'
+          ? 'L'
+          : 'F'
+        : null;
+
+  const allYearlySeries = useMemo(() => buildCumulativeSeries(allRows), [allRows]);
+  const series = useMemo(
+    () => (chartRole === 'all' ? allYearlySeries : buildCumulativeSeries(filteredRows)),
+    [chartRole, allYearlySeries, filteredRows],
+  );
+  const monthlySeries = useMemo(
+    () => (effectiveSingleRole ? buildWsdcMonthlyCumulativeSeries(allRows, effectiveSingleRole) : []),
+    [allRows, effectiveSingleRole],
+  );
+  const milestones = useMemo(
+    () => (effectiveSingleRole ? extractWsdcDivisionMilestones(allRows, effectiveSingleRole) : []),
+    [allRows, effectiveSingleRole],
+  );
 
   // Einfache Event-Namenszuordnung zu kommenden WSDC-Events in unserer Datenbank
   const upcomingEventPathByKey = useMemo(() => {
@@ -290,7 +387,14 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
   const visibleRows = showAllRows ? filteredRows : filteredRows.slice(0, 10);
   const syncDate = summary.syncedAt ? summary.syncedAt.slice(0, 10) : '';
 
-  // Inline-SVG Verlaufschart
+  const showChartCard =
+    effectiveSingleRole !== null
+      ? summary.secondary
+        ? allYearlySeries.length >= 2
+        : monthlySeries.length >= 2
+      : series.length >= 2;
+
+  // Legacy-SVG Verlaufschart (für dual-role "All"-Ansicht)
   const chartWidth = 560;
   const chartHeight = 160;
   const padL = 44;
@@ -311,6 +415,40 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
     coords.length > 1
       ? `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${(chartHeight - padB).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(chartHeight - padB).toFixed(1)} Z`
       : '';
+
+  // Variante-4-SVG (Einzelrolle: lineare Monatsachse + 6-Farben-Meilensteinlinien)
+  const v4Width = 640;
+  const v4Height = milestones.length > 0 ? 228 : 185;
+  const v4PadL = 44;
+  const v4PadR = 20;
+  const v4PadT = milestones.length > 0 ? 44 : 18;
+  const v4PadB = 30;
+  const v4MinM = monthlySeries.length > 0 ? monthlySeries[0].months : 0;
+  const v4MaxM = monthlySeries.length > 0 ? monthlySeries[monthlySeries.length - 1].months : 0;
+  const v4SpanM = Math.max(1, v4MaxM - v4MinM);
+  const v4YMax =
+    monthlySeries.length > 0
+      ? makeChartYMax(Math.max(...monthlySeries.map((p) => p.cum), 10))
+      : 10;
+  const v4XOf = (m: number) => v4PadL + ((m - v4MinM) / v4SpanM) * (v4Width - v4PadL - v4PadR);
+  const v4YOf = (v: number) => v4PadT + (1 - v / v4YMax) * (v4Height - v4PadT - v4PadB);
+  const v4Coords = monthlySeries.map((p) => ({
+    x: v4XOf(p.months),
+    y: v4YOf(p.cum),
+    ym: p.ym,
+    cum: p.cum,
+  }));
+  const v4PathD = v4Coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const v4AreaD =
+    v4Coords.length >= 2
+      ? `${v4PathD} L ${v4Coords[v4Coords.length - 1].x.toFixed(1)} ${v4YOf(0).toFixed(1)} L ${v4Coords[0].x.toFixed(1)} ${v4YOf(0).toFixed(1)} Z`
+      : '';
+  const v4Ticks =
+    monthlySeries.length >= 2 ? buildYearAxisTicks(v4MinM, v4MaxM, v4XOf) : [];
+  const v4Milestones =
+    monthlySeries.length >= 2
+      ? layoutStaggeredMilestones(milestones, v4XOf, v4PadL + 18, v4Width - v4PadR - 18, 44)
+      : [];
 
   return (
     <section
@@ -402,7 +540,7 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
       </div>
 
       {/* Lazy-geladener Verlaufschart (Inline-SVG, keine Chart-Library) */}
-      {series.length >= 2 && (
+      {showChartCard && (
         <div class="rounded-xl border border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-50/50 dark:bg-wcsNavy-900/50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs sm:text-sm font-extrabold text-wcsNavy-800 dark:text-slate-100">
@@ -428,7 +566,10 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
                   <button
                     key={id}
                     type="button"
-                    onClick={() => setChartRole(id)}
+                    onClick={() => {
+                      setChartRole(id);
+                      setActiveMilestone(null);
+                    }}
                     class={`px-2 py-0.5 rounded-md cursor-pointer transition-colors ${
                       chartRole === id
                         ? 'bg-wcsPink-500 text-white'
@@ -441,81 +582,263 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
               </div>
             )}
           </div>
-          <div class="w-full overflow-x-auto">
-            <svg
-              viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-              class="w-full min-w-[340px] h-auto"
-              role="img"
-              aria-label={pickPublic(
-                {
-                  de: 'Punkteverlauf',
-                  en: 'Points progression chart',
-                  fr: 'Graphique de progression des points',
-                  pl: 'Wykres postępu punktów',
-                },
-                pubLocale,
-              )}
-            >
-              {[0, 0.5, 1].map((ratio) => {
-                const y = padT + (1 - ratio) * (chartHeight - padT - padB);
-                const val = Math.round(yMax * ratio);
-                return (
-                  <g key={ratio}>
-                    <line
-                      x1={padL}
-                      y1={y}
-                      x2={chartWidth - padR}
-                      y2={y}
-                      class="stroke-wcsNavy-200 dark:stroke-slate-700"
-                      stroke-width="1"
-                    />
-                    <text
-                      x={padL - 8}
-                      y={y + 4}
-                      text-anchor="end"
-                      font-size="11"
-                      class="fill-wcsNavy-500 dark:fill-slate-400"
-                    >
-                      {val}
-                    </text>
-                  </g>
-                );
-              })}
-              {areaD && <path d={areaD} class="fill-wcsPink-500/15" />}
-              {pathD && (
-                <path
-                  d={pathD}
-                  fill="none"
-                  class="stroke-wcsPink-500 dark:stroke-wcsPink-400"
-                  stroke-width="2.5"
-                  stroke-linejoin="round"
-                  stroke-linecap="round"
-                />
-              )}
-              {coords.map((p, idx) => (
-                <g key={p.label}>
-                  <circle
-                    cx={p.x}
-                    cy={p.y}
-                    r="3.5"
-                    class="fill-wcsPink-500 dark:fill-wcsPink-400 stroke-white dark:stroke-wcsNavy-900"
-                    stroke-width="2"
+
+          {effectiveSingleRole !== null ? (
+            monthlySeries.length >= 2 ? (
+              <>
+                <div class="w-full overflow-x-auto">
+                  <svg
+                    viewBox={`0 0 ${v4Width} ${v4Height}`}
+                    class="w-full min-w-[340px] h-auto"
+                    role="img"
+                    aria-label={pickPublic(
+                      {
+                        de: 'Punkteverlauf mit Divisions-Meilensteinen',
+                        en: 'Points progression chart with division milestones',
+                        fr: 'Graphique de progression des points avec jalons de division',
+                        pl: 'Wykres postępu punktów z kamieniami milowymi dywizji',
+                      },
+                      pubLocale,
+                    )}
+                    data-wsdc-chart-variant="v4"
+                  >
+                    {[0, 0.5, 1].map((ratio) => {
+                      const y = v4YOf(v4YMax * ratio);
+                      const val = Math.round(v4YMax * ratio);
+                      return (
+                        <g key={ratio}>
+                          <line
+                            x1={v4PadL}
+                            y1={y}
+                            x2={v4Width - v4PadR}
+                            y2={y}
+                            class="stroke-wcsNavy-200 dark:stroke-slate-700"
+                            stroke-width="1"
+                          />
+                          <text
+                            x={v4PadL - 8}
+                            y={y + 4}
+                            text-anchor="end"
+                            font-size="11"
+                            class="fill-wcsNavy-500 dark:fill-slate-400"
+                          >
+                            {val}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {v4Milestones.map((ms) => {
+                      const isActive = activeMilestone === ms.code;
+                      const isDimmed = activeMilestone !== null && !isActive;
+                      const lineTopY = ms.row === 0 ? 19 : 35;
+                      const labelY = ms.row === 0 ? 15 : 31;
+                      return (
+                        <g
+                          key={ms.code}
+                          style={{
+                            transition: 'opacity 0.15s ease',
+                            opacity: isDimmed ? 0.28 : 1,
+                          }}
+                        >
+                          <line
+                            x1={ms.x.toFixed(1)}
+                            y1={lineTopY}
+                            x2={ms.x.toFixed(1)}
+                            y2={v4YOf(0).toFixed(1)}
+                            class={getWsdcDivisionSvgStrokeClass(ms.code)}
+                            stroke-width={isActive ? '2.4' : '1.5'}
+                            stroke-dasharray="4 4"
+                            stroke-opacity={isActive ? '0.98' : isDimmed ? '0.2' : '0.68'}
+                          />
+                          <text
+                            x={ms.labelX.toFixed(1)}
+                            y={labelY}
+                            text-anchor="middle"
+                            font-size="11.5"
+                            font-weight={isActive ? '800' : '700'}
+                            class={`${getWsdcDivisionSvgFillClass(ms.code)} cursor-pointer select-none`}
+                            onMouseEnter={() => setActiveMilestone(ms.code)}
+                            onMouseLeave={() => setActiveMilestone(null)}
+                            onClick={() => setActiveMilestone((prev) => (prev === ms.code ? null : ms.code))}
+                          >
+                            {ms.code}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {v4AreaD && <path d={v4AreaD} class="fill-wcsPink-500/15" />}
+                    {v4PathD && (
+                      <path
+                        d={v4PathD}
+                        fill="none"
+                        class="stroke-wcsPink-500 dark:stroke-wcsPink-400"
+                        stroke-width="2.5"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"
+                      />
+                    )}
+
+                    {v4Milestones.map((ms) => {
+                      const isActive = activeMilestone === ms.code;
+                      const isDimmed = activeMilestone !== null && !isActive;
+                      return (
+                        <circle
+                          key={`dot-${ms.code}`}
+                          cx={ms.x.toFixed(1)}
+                          cy={v4YOf(ms.cum).toFixed(1)}
+                          r={isActive ? '6.5' : '4.5'}
+                          class={`${getWsdcDivisionSvgFillClass(ms.code)} stroke-white dark:stroke-wcsNavy-900 cursor-pointer`}
+                          stroke-width="2"
+                          style={{
+                            transition: 'opacity 0.15s ease',
+                            opacity: isDimmed ? 0.3 : 1,
+                          }}
+                          onMouseEnter={() => setActiveMilestone(ms.code)}
+                          onMouseLeave={() => setActiveMilestone(null)}
+                          onClick={() => setActiveMilestone((prev) => (prev === ms.code ? null : ms.code))}
+                        />
+                      );
+                    })}
+
+                    {v4Coords.length > 0 && (
+                      <circle
+                        cx={v4Coords[v4Coords.length - 1].x.toFixed(1)}
+                        cy={v4Coords[v4Coords.length - 1].y.toFixed(1)}
+                        r="3.5"
+                        class="fill-wcsPink-500 dark:fill-wcsPink-400 stroke-white dark:stroke-wcsNavy-900"
+                        stroke-width="1.5"
+                      />
+                    )}
+
+                    {v4Ticks.map((t) => (
+                      <text
+                        key={`${t.label}-${Math.round(t.x)}`}
+                        x={t.x.toFixed(1)}
+                        y={v4Height - 6}
+                        text-anchor="middle"
+                        font-size="11"
+                        class="fill-wcsNavy-500 dark:fill-slate-400"
+                      >
+                        {t.label}
+                      </text>
+                    ))}
+                  </svg>
+                </div>
+
+                {v4Milestones.length > 0 && (
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1" data-wsdc-milestone-pills="true">
+                    {v4Milestones.map((ms) => {
+                      const isActive = activeMilestone === ms.code;
+                      return (
+                        <button
+                          key={ms.code}
+                          type="button"
+                          aria-pressed={isActive}
+                          onMouseEnter={() => setActiveMilestone(ms.code)}
+                          onMouseLeave={() => setActiveMilestone(null)}
+                          onClick={() => setActiveMilestone((prev) => (prev === ms.code ? null : ms.code))}
+                          class={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold tabular-nums transition-all cursor-pointer ${getWsdcDivisionPillInteractiveClasses(ms.code, isActive)}`}
+                        >
+                          <span>{ms.code}</span>
+                          <span class="font-medium opacity-80">· {formatMilestoneYm(ms.ym)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div class="text-xs text-wcsNavy-500 dark:text-slate-400 py-8 text-center">
+                {pickPublic(
+                  {
+                    de: 'Weniger als 2 Monate mit Punkten in dieser Rolle.',
+                    en: 'Fewer than 2 scoring months in this role.',
+                    fr: 'Moins de 2 mois avec des points dans ce rôle.',
+                    pl: 'Mniej niż 2 miesiące z punktami w tej roli.',
+                  },
+                  pubLocale,
+                )}
+              </div>
+            )
+          ) : (
+            <div class="w-full overflow-x-auto">
+              <svg
+                viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                class="w-full min-w-[340px] h-auto"
+                role="img"
+                aria-label={pickPublic(
+                  {
+                    de: 'Punkteverlauf',
+                    en: 'Points progression chart',
+                    fr: 'Graphique de progression des points',
+                    pl: 'Wykres postępu punktów',
+                  },
+                  pubLocale,
+                )}
+              >
+                {[0, 0.5, 1].map((ratio) => {
+                  const y = padT + (1 - ratio) * (chartHeight - padT - padB);
+                  const val = Math.round(yMax * ratio);
+                  return (
+                    <g key={ratio}>
+                      <line
+                        x1={padL}
+                        y1={y}
+                        x2={chartWidth - padR}
+                        y2={y}
+                        class="stroke-wcsNavy-200 dark:stroke-slate-700"
+                        stroke-width="1"
+                      />
+                      <text
+                        x={padL - 8}
+                        y={y + 4}
+                        text-anchor="end"
+                        font-size="11"
+                        class="fill-wcsNavy-500 dark:fill-slate-400"
+                      >
+                        {val}
+                      </text>
+                    </g>
+                  );
+                })}
+                {areaD && <path d={areaD} class="fill-wcsPink-500/15" />}
+                {pathD && (
+                  <path
+                    d={pathD}
+                    fill="none"
+                    class="stroke-wcsPink-500 dark:stroke-wcsPink-400"
+                    stroke-width="2.5"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
                   />
-                  {(series.length <= 8 || idx === 0 || idx === series.length - 1 || idx % 2 === 0) && (
-                    <text
-                      x={p.x}
-                      y={chartHeight - 6}
-                      text-anchor="middle"
-                      font-size="11"
-                      class="fill-wcsNavy-500 dark:fill-slate-400"
-                    >
-                      {p.label}
-                    </text>
-                  )}
-                </g>
-              ))}
-            </svg>
-          </div>
+                )}
+                {coords.map((p, idx) => (
+                  <g key={p.label}>
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r="3.5"
+                      class="fill-wcsPink-500 dark:fill-wcsPink-400 stroke-white dark:stroke-wcsNavy-900"
+                      stroke-width="2"
+                    />
+                    {(series.length <= 8 || idx === 0 || idx === series.length - 1 || idx % 2 === 0) && (
+                      <text
+                        x={p.x}
+                        y={chartHeight - 6}
+                        text-anchor="middle"
+                        font-size="11"
+                        class="fill-wcsNavy-500 dark:fill-slate-400"
+                      >
+                        {p.label}
+                      </text>
+                    )}
+                  </g>
+                ))}
+              </svg>
+            </div>
+          )}
         </div>
       )}
 

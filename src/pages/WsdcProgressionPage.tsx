@@ -238,7 +238,7 @@ export function WsdcProgressionPage() {
             </nav>
 
             <div class="space-y-3 max-w-4xl">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70">
+              <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70">
                 <svg
                   class="w-3.5 h-3.5 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
                   viewBox="0 0 24 24"
@@ -252,6 +252,33 @@ export function WsdcProgressionPage() {
                   <path d={INSIGHTS_CHART_ICON_PATH} />
                 </svg>
                 <span>Data Story #1 · WSDC Points Registry</span>
+                {insights?.generatedAt && (
+                  <>
+                    <span class="opacity-55" aria-hidden="true">·</span>
+                    <span
+                      class="text-wcsNavy-900 dark:text-white font-extrabold"
+                      title={pickPublic(
+                        {
+                          de: 'Wird wöchentlich automatisch aus der WSDC Points Registry aktualisiert.',
+                          en: 'Automatically updated weekly from the WSDC Points Registry.',
+                          fr: 'Mis à jour automatiquement chaque semaine depuis la WSDC Points Registry.',
+                          pl: 'Automatycznie aktualizowane co tydzień z rejestru WSDC Points Registry.',
+                        },
+                        pubLocale,
+                      )}
+                    >
+                      {pickPublic(
+                        {
+                          de: `Stand: ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
+                          en: `Updated ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
+                          fr: `Mis à jour : ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
+                          pl: `Stan: ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
+                        },
+                        pubLocale,
+                      )}
+                    </span>
+                  </>
+                )}
               </div>
 
               <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">

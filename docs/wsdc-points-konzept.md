@@ -1,6 +1,6 @@
 # Design Doc: Automatisierte WSDC-Punkte & Turnierhistorie (`sugarpush.dance`)
 
-> **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E5`)  
+> **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E6`)  
 > **Stand:** 30.12.2026  
 > **Scope:** Pro- & Trainer-Radar (`https://sugarpush.dance/pros/`) in Phase 1–3 · Optionale öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“) in Phase 4  
 > **Verwandte Dokumente:** [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`GEMINI.md`](../GEMINI.md) · [`prompts/update_pro_profiles.txt`](../prompts/update_pro_profiles.txt)
@@ -44,18 +44,22 @@ Das Webformular auf `https://points.worldsdc.com/` nutzt im Browser ein Laravel-
 * **Abgrenzung zu `anchorstep.dance`:**
   * Für WSDC-Punkte, Divisions und Punkteverlauf nutzt auch `anchorstep.dance` (`/dancers/<wscid>/stats`) diese offiziellen WSDC-ID-Daten.
   * **Grenze der WSDC Registry:** Dort stehen ausschließlich **punktende Jack-&-Jill-Ergebnisse**. Punktelose Prelims, Runden, Strictly-Ergebnisse und Partner:innen-Paarungen liegen dort **nicht** (diese stammen auf Plattformen wie Anchor Step aus Turnier-Scoring-Portalen wie EEPro/Scoring.dance und YouTube-Tagging).
+* **Primary Role vs. Secondary Role (WSDC-Regel & API-Verhalten):**
+  * `lookup2020/find` liefert explizit `dominate_role` / `short_dominate_role` (**Primary Role**) sowie `non_dominate_lookup` (automatische Einstufung der **Secondary Role**: WSDC empfiehlt 1 Division unter Primary, erlaubt bis zu 2 unter Primary — auch bei `0` Punkten in der Nebenrolle).
+  * **Fachliche Konsequenz (Rolf, 30.12.2026):** Automatische Einstiegsrechte in der Nebenrolle ohne tatsächlich gesammelte Punkte haben keinen eigenständigen Aussagewert auf Pro-Profilen.
 
 ---
 
-## 3. Entscheidungs- & Diskussionsprotokoll (`WSDC-E1`–`WSDC-E5`)
+## 3. Entscheidungs- & Diskussionsprotokoll (`WSDC-E1`–`WSDC-E6`)
 
 | ID | Thema | Status | Festlegung / Offene Optionen |
 | :--- | :--- | :--- | :--- |
 | **`WSDC-E1`** | **Scope** | ✅ Entschieden (30.12.2026) | Start fokussiert auf das **Pro-Radar** (`https://sugarpush.dance/pros/`, aktuell 266 Pros). **Phase 4** als geplante Ausbaustufe für eine optionale allgemeine **WSDC-Punkte-Suche** („Schweizer Taschenmesser“). |
-| **`WSDC-E2`** | **Visualisierung auf `/pros/<slug>/`** | ✅ Entschieden (30.12.2026) | Direkt in voller Form: **Division-Punkteübersicht** (getrennt nach Leader/Follower) + leichtgewichtiger **Inline-SVG-Verlaufschart** (keine externe Chart-Library) + **ausklappbare Turnier-Tabelle** (lazy geladen) + Verknüpfung wiederkehrender Events zu kommenden Ausgaben in unserer DB. |
-| **`WSDC-E3`** | **Übersichtskarten auf `/pros/`** | ⏳ Offen (Klärung ausstehend) | **Option A (Empfehlung):** Nur verifizierte Division-Badges (`Champion`/`All-Star`/`Advanced`); Punktzahlen & Historie erst auf der Profilseite (vermeidet „Highscore-Ranking“-Wirkung unter Trainer:innen).<br>**Option B:** Kompakte Punktzahl direkt auf der Karte (z. B. `Champion · 749 Pts`).<br>**Option C:** Dual-Role-Badges (`Lead: Champion · Follow: All-Star`) ohne Punktzahl. |
+| **`WSDC-E2`** | **Visualisierung auf `/pros/<slug>/`** | ✅ Entschieden (30.12.2026) | Direkt in voller Form: **Division-Punkteübersicht** (getrennt nach Leader/Follower — **Secondary Role nur bei echten Punkten, `competitions.length > 0`**; siehe `WSDC-E6`) + leichtgewichtiger **Inline-SVG-Verlaufschart** (keine externe Chart-Library) + **ausklappbare Turnier-Tabelle** (lazy geladen) + Verknüpfung wiederkehrender Events zu kommenden Ausgaben in unserer DB. |
+| **`WSDC-E3`** | **Übersichtskarten auf `/pros/`** | ⏳ Offen (Mockup `v2` erstellt) | **Neubewertung (30.12.2026):** WSDC-Competitions sind von Natur aus kompetitiv — Punktzahlen auf der Übersicht sind fachlich völlig legitim. Entscheidend ist **visuelle Ruhe, mobile Lesbarkeit & klare Trennung von Personen-Fakten (WSDC-Level/Punkte) und Termin-Fakten (`WSDC`/`Pro`/Länder)**. Auf den Übersichtskarten immer **Primary-Role-Only** (keine Secondary-Role-Badges).<br>**V1 – Kompakt-Pill im Footer (`Champion · 749 Pts`):** kompakt, aber im Footer zusammen mit Termin-Chips.<br>**V2 – Ruhige Personen-Zeile unter dem Namen *(neue Empfehlung)*:** trennt Personen-Fakt oben sauber von Event-Fakten (`WSDC`, `Pro`, Länder) unten; ruhige Scan-Linie ohne Footer-Überladung.<br>**V3 – Corner-Stat oben rechts neben dem Namen (`Champion` + `749 Pts`):** klar ausgerichtete rechte Scan-Spalte, sehr schnell erfassbar.<br>**V4 – Minimal (nur Division-Badge + Chart-Indikator `Profil & Punkte →`):** maximale Ruhe auf der Karte, alle Zahlen erst auf der Detailseite. |
 | **`WSDC-E4`** | **Auslieferungs-Architektur** | ✅ Entschieden (30.12.2026) | **Phase 1–3 (Pro-Radar) = Static-First:** Summary in `public/data/pro-profiles.json` (~+90 KB roh / ~20 KB gzip) + volle Historie in einer lazy-geladenen `public/data/pro-wsdc-history.json` mit deduplizierter Event-Tabelle (~500–800 KB roh / ~150–200 KB gzip; 0 Live-D1-Reads, 0 Worker-Calls).<br>**Phase 4 (allgemeine Suche für ~30.000 Tänzer:innen) = Edge-gecachter Proxy:** Cloudflare Pages Functions (`GET /api/wsdc-lookup`, `GET /api/wsdc-points?id=…`) mit `functions/api/_edgeCache.ts` (1–24 h Edge-Cache, 0 D1-Reads). |
 | **`WSDC-E5`** | **Datenschutz, Korrektur & Opt-out** | ✅ Entschieden (30.12.2026) | Nutzt das bestehende `pro-edit-request`- & Tombstone-System (`removed = 1`) + neues Feld `hide_wsdc_points` in `pro_profiles`. Strikter Verwechslungsschutz: Auto-Accept nur bei exakt 1 übereinstimmendem ASCII-Treffer + Plausibilitätscheck, sonst `ambiguous` für Admin-Freigabe — niemals raten. |
+| **`WSDC-E6`** | **Primary-/Secondary-Role-Regel** | ✅ Entschieden (30.12.2026) | Auf den Übersichtskarten (`/pros/`) ausschließlich die **Primary Role** (`dominate_role`) berücksichtigen. Auf der Detailseite (`/pros/<slug>/`) wird die **Secondary Role** ausschließlich angezeigt, wenn in dieser Rolle tatsächlich eigene Turnierpunkte (`competitions.length > 0`) gesammelt wurden — keine Anzeige automatischer Einstiegsrechte (`non_dominate_lookup`) als Leistung. In Phase 4 (allgemeine WSDC-Suche) optional als ausklappbarer Regel-Hinweis zur Startberechtigung. |
 
 ---
 
@@ -136,7 +140,7 @@ Gemeinsame Helfer + Unit-Tests (Fixtures aus echten API-Antworten):
 Neuer Abschnitt **„WSDC-Punkte & Turnierhistorie“** (alle 4 Sprachen `de`/`en`/`fr`/`pl`, Markenfarb-Inline-SVGs aus `src/lib/brandIcons.ts`, keine System-Emojis):
 1. **Punkte-Überblick nach Rolle & Division** (sofort aus `wsdcSummary` sichtbar):
    * Verlinktes Badge `WSDC #<id> ↗` zur offiziellen Registry + Stand-Datum.
-   * Getrennte Ansicht für **Leader** und **Follower** (nur Rollen mit Punkten sichtbar).
+   * Getrennte Ansicht für **Leader** und **Follower** (**Primary Role** immer sichtbar; **Secondary Role** ausschließlich, wenn tatsächlich eigene Punkte (`competitions.length > 0`) vorliegen — keine Anzeige automatischer Einstiegsrechte ohne Turnierpunkte).
    * Kompakte Division-Karten (`Champions`, `All-Stars`, `Advanced`, `Intermediate`, `Novice`, `Newcomer`; Zusatz-Pills für `Invitational`, `Sophisticated`, `Masters`, `Juniors`, `Professional`).
    * Dezente Fortschrittsbalken für Divisions unterhalb All-Star (`NOV 16/30`, `INT 30/45`, `ADV 60/90`).
 2. **Punkte-Historie** (lazy geladen aus `public/data/pro-wsdc-history.json`):

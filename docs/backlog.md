@@ -22,7 +22,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 - [ ] **Wiedervorlage 14.01.2027 – GSC- & SEO-Check** (`sugarpush.dance` & `www.wcs-hannover.de`, Split-Indexing / Phase 4; Details unter *Onboarding, Video & Reichweite*).
 - [ ] **Länderkennung bei sprachübergreifenden Events & `v5.1.1`-Roadmap-TODOs** — `countryCode`-Anzeige (DE/EN/FR/PL) sowie Planer-/Kompaktmodus-/Karten-/Header-Review (Details unter *Content & Datenqualität*).
 - [ ] **Sugar-Push-Hero: Debüt-Trailer (`v8`, Option B Web-Fassung) statt „About the project →“ einbinden** — `v8`-Web-MP4s fertig im Drive-Ordner `videos` (warten auf Abnahme); danach R2-Upload (`sugarpush/videos/`), DE/EN-Tonspur + 4 `.vtt`-Spuren, Hero-Pill & `#kurz-tour`-Banner-Text (Details unter *Onboarding, Video & Reichweite*).
-- [ ] **WSDC-Punkte & Turnierhistorie im Pro-Radar (+ spätere WSDC-Suche)** — Design Doc [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md) erstellt; offen: Entscheidung `WSDC-E3` (Übersichtskarten `/pros/`), danach PR 1 (Migration `034`, Matching-Logik & Dry-Run über 266 Pros) (Details unter *Content & Datenqualität*).
+- [ ] **WSDC-Punkte & Turnierhistorie im Pro-Radar (+ spätere WSDC-Suche)** — Design Doc [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md) aktualisiert (`WSDC-E6` Primary/Secondary-Role-Regel festgehalten); offen: Entscheidung `WSDC-E3` (Layout-Varianten V1–V4 auf `/pros/`), danach PR 1 (Migration `034`, Matching-Logik & Dry-Run über 266 Pros) (Details unter *Content & Datenqualität*).
 
 ## Content & Datenqualität
 
@@ -74,7 +74,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     * Scope (`WSDC-E1`): Start mit dem Pro-Radar (Phase 1–3); allgemeine WSDC-Suche als Phase 4 geplant.
     * Visualisierung (`WSDC-E2`): Division-Punkteübersicht (Leader/Follower), leichtgewichtiger Inline-SVG-Verlaufschart und ausklappbare Turnier-Tabelle (lazy geladen aus `public/data/pro-wsdc-history.json`) direkt ab Start.
     * Architektur (`WSDC-E4`): Phase 1–3 Static-First (0 Live-D1-Reads/Worker-Calls); Phase 4 über Edge-gecachten Proxy (`functions/api/_edgeCache.ts`, 0 D1-Reads).
-  * **Noch offen:** Entscheidung `WSDC-E3` (Darstellung auf den Übersichtskarten unter `/pros/`: Option A nur Division-Badges / B mit Punktzahl / C Dual-Role-Badges ohne Punktzahl). Danach **PR 1** (Migration `034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` + Tests, `scripts/sync-wsdc-points.mjs` + Dry-Run über 266 Pros).
+    * Rollen-Regel (`WSDC-E6`): Übersichtskarten (`/pros/`) sind Primary-Role-Only; auf der Detailseite (`/pros/<slug>/`) erscheint die Secondary Role ausschließlich bei eigenen Turnierpunkten (`competitions.length > 0`), keine Anzeige automatischer Einstiegsrechte als Leistung.
+  * **Noch offen:** Entscheidung `WSDC-E3` (Layout-Varianten auf `/pros/`, Fokus auf visuelle Ruhe & klare Trennung von Personen- und Termin-Fakten: `V1` Footer-Pill / `V2` ruhige Personen-Zeile unter dem Namen *(Empfehlung)* / `V3` Corner-Stat oben rechts / `V4` Minimal). Danach **PR 1** (Migration `034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` + Tests, `scripts/sync-wsdc-points.mjs` + Dry-Run über 266 Pros).
   * **Doku:** [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md).
 
 * **Aktualisierungs- & Schutzkonzept für kuratierte Texte (Pros/Trainer & Events) *(aufgenommen am 21.12.2026, offen)*:**

@@ -2,18 +2,18 @@ name: Sync Pro YouTube Highlights
 
 on:
   schedule:
-    # Wöchentlich donnerstags 04:00 UTC (1 Tag nach sync-wsdc-points.yml)
-    - cron: '0 4 * * 4'
+    # Wöchentlich donnerstags 08:15 UTC (00:15 Pacific Time / 09:15 MEZ, direkt nach YouTube-Quota-Reset)
+    - cron: '15 8 * * 4'
   workflow_dispatch:
     inputs:
       limit:
         description: 'Maximale Anzahl Pros pro Lauf'
         type: string
-        default: '45'
+        default: '60'
       max_quota:
         description: 'Harte Quota-Obergrenze (YouTube Data API Units)'
         type: string
-        default: '8500'
+        default: '8800'
       dry_run:
         description: 'Nur Dry-Run (schreibt nicht nach D1)'
         type: boolean
@@ -67,8 +67,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
-          INPUT_LIMIT: ${{ inputs.limit || '45' }}
-          INPUT_MAX_QUOTA: ${{ inputs.max_quota || '8500' }}
+          INPUT_LIMIT: ${{ inputs.limit || '60' }}
+          INPUT_MAX_QUOTA: ${{ inputs.max_quota || '8800' }}
           INPUT_DRY_RUN: ${{ inputs.dry_run || false }}
           INPUT_FRESH: ${{ inputs.fresh || false }}
           INPUT_SLUGS: ${{ inputs.slugs || '' }}

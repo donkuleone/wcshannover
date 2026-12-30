@@ -1033,4 +1033,39 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     expect(errors).toEqual([]);
   });
+
+  test('Mobile header shows Globe language switcher instead of BPM counter', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const langTrigger = page.locator('#lang-switcher-trigger');
+    const bpmHeaderBtn = page.locator('#open-bpm-modal-nav');
+
+    await expect(langTrigger).toBeVisible();
+    await expect(bpmHeaderBtn).toBeHidden();
+
+    // No horizontal overflow caused by mobile header
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(hasOverflow).toBe(false);
+
+    // Dropdown opens with all 4 languages
+    await langTrigger.click();
+    const langMenu = page.locator('#lang-switcher [role="menu"]');
+    await expect(langMenu).toBeVisible();
+    await expect(langMenu.locator('[role="menuitem"]')).toHaveCount(4);
+    await page.keyboard.press('Escape');
+    await expect(langMenu).toHaveCount(0);
+
+    // BPM stays reachable via mobile menu (and no duplicate lang block inside drawer)
+    await page.locator('#mobile-menu-btn').click();
+    await expect(page.locator('#open-bpm-modal-mobile')).toBeVisible();
+    await expect(page.locator('#mobile-menu a[hreflang]')).toHaveCount(0);
+
+    // Desktop retains both BPM and Globe language switcher
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(bpmHeaderBtn).toBeVisible();
+    await expect(langTrigger).toBeVisible();
+  });
 });

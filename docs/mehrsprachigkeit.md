@@ -395,3 +395,9 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
 * **Ursachen im Bestand:** [`src/components/EventCard.tsx`](../src/components/EventCard.tsx) zeigt nur den bereinigten Stadtnamen (`cleanRegionLabel`) ohne Länderkennung; [`src/components/YearTimeline.tsx`](../src/components/YearTimeline.tsx) schaltet `showCountryFlags` derzeit hart über `countryCode !== 'DE'` ein.
 * **Weiteres Vorgehen:** Als offenes Item in [`docs/backlog.md`](./backlog.md) aufgenommen; einheitliche Darstellung (`countryCode` / lokalisierter Landesname) über Liste, Timeline, Kalender und Karte für alle 4 Sprachen (`DE / EN / FR / PL`) gemeinsam festlegen.
 
+## 15. Mobiler Sprachumschalter (Globe) im Header auf `sugarpush.dance` (30.12.2026)
+
+* **Umsetzung ([`src/components/Header.tsx`](../src/components/Header.tsx)):** Auf öffentlichen `sugarpush.dance`-Seiten (`useMultilangDropdown`) ist das Globe-Dropdown (`#lang-switcher-trigger`) jetzt auf **allen** Viewports dauerhaft im Header sichtbar (vorher `hidden sm:block`), während der Header-BPM-Button (`#open-bpm-modal-nav`) mobil ausgeblendet wird (`hidden sm:inline-flex`).
+* **Erreichbarkeit & Desktop:** Der BPM-Zähler bleibt mobil über das Hamburger-Menü (`#open-bpm-modal-mobile`), die Hero-Utility-Leiste (`#open-bpm-modal-hero`) und den Footer erreichbar. Der doppelte Sprachblock im mobilen Drawer entfällt auf Sugar Push. Auf Desktop (`>= sm`) bleibt die Reihenfolge `[+ Submit event] [BPM] [🌐 EN ▾] [🌙] [☰]` unverändert.
+* **Isolation:** `wcs-hannover.de` und das Admin-UI bleiben unverändert.
+* **Absicherung:** Neuer Playwright-Test in [`tests/sugarpush-smoke.spec.ts`](../tests/sugarpush-smoke.spec.ts) (`Mobile header shows Globe language switcher instead of BPM counter`).

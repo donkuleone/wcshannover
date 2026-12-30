@@ -326,7 +326,7 @@ export function Header({
               trackUmamiEvent('BPM-Zähler öffnen', { position: 'Header' });
               onOpenBpmModal?.('Header');
             }}
-            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-wcsNavy-200 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer"
+            class={`${useMultilangDropdown ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-800 dark:text-slate-100 hover:bg-wcsPink-50 hover:text-wcsPink-600 dark:hover:bg-wcsNavy-700 dark:hover:text-wcsPink-400 border border-wcsNavy-200 dark:border-slate-700/80 text-xs font-extrabold tracking-tight transition-colors cursor-pointer`}
           >
             <svg
               class="w-4 h-4 text-wcsPink-500 shrink-0"
@@ -345,9 +345,9 @@ export function Header({
             <span>BPM</span>
           </button>
 
-          {/* Sprachumschalter: Hannover/Admin = binär DE|EN, Sugar Push = Globe-Dropdown (EN, DE, FR, PL) */}
+          {/* Sprachumschalter: Hannover/Admin = binär DE|EN, Sugar Push = Globe-Dropdown (EN, DE, FR, PL, mobil immer sichtbar) */}
           {useMultilangDropdown ? (
-            <div ref={langDropdownRef} id="lang-switcher" class="relative hidden sm:block">
+            <div ref={langDropdownRef} id="lang-switcher" class="relative block">
               <button
                 type="button"
                 id="lang-switcher-trigger"
@@ -355,7 +355,7 @@ export function Header({
                 aria-expanded={langMenuOpen}
                 aria-label={t('nav.langSwitchAria', locale)}
                 onClick={() => setLangMenuOpen((prev) => !prev)}
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-[11px] font-extrabold text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-400 transition-colors cursor-pointer"
+                class="inline-flex items-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 text-xs sm:text-[11px] leading-5 sm:leading-normal font-extrabold text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-400 transition-colors cursor-pointer"
               >
                 <svg
                   class="w-3.5 h-3.5 text-wcsPink-500"
@@ -592,7 +592,8 @@ export function Header({
           id="mobile-menu"
           class="xl:hidden pb-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-800 bg-wcsNavy-50 dark:bg-wcsNavy-900 px-4 space-y-2"
         >
-          {/* Mobiler Sprachumschalter */}
+          {/* Mobiler Sprachumschalter (auf Sugar Push dauerhaft als Globe-Dropdown im Header sichtbar) */}
+          {!useMultilangDropdown && (
           <div class="sm:hidden flex items-center justify-between px-2 py-1.5 rounded-xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80">
             <span class="text-xs font-bold text-wcsNavy-700 dark:text-slate-300">
               {t('nav.langSwitchAria', locale)}
@@ -670,6 +671,7 @@ export function Header({
                 })}
             </div>
           </div>
+          )}
 
           {/* Event-Planer Unterpunkte mobil (< lg, ab lg direkt im Header) */}
           <div class="lg:hidden rounded-2xl bg-wcsNavy-100/75 dark:bg-wcsNavy-800/70 border border-wcsNavy-200/80 dark:border-slate-700/80 p-2 space-y-1">

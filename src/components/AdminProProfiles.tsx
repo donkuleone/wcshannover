@@ -22,6 +22,7 @@ interface AdminProfile {
   teachingFocus?: string[];
   communityVoices?: ProCommunityVoice[];
   videoHighlights?: ProVideoHighlight[];
+  videosSyncedAt?: string;
   sources?: string[];
   updatedAtIso: string;
   isManual: boolean;
@@ -680,6 +681,14 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
             <label class="text-xs space-y-1 sm:col-span-2">
               <span>
                 {ta('YouTube-Highlights (JSON)')} {lockBox('videoHighlights')}
+                {(() => {
+                  const syncedAt = profiles.find((p) => p.slug === form.slug)?.videosSyncedAt;
+                  return syncedAt ? (
+                    <span class="ml-2 text-[11px] font-normal text-wcsNavy-500 dark:text-slate-400">
+                      {ta('YouTube-Sync:')} {syncedAt.slice(0, 10)}
+                    </span>
+                  ) : null;
+                })()}
               </span>
               <textarea
                 rows={4}

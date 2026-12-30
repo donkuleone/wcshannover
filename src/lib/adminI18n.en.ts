@@ -897,6 +897,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Quellen (eine URL pro Zeile)': 'Sources (one URL per line)',
   'Community Voices (JSON)': 'Community voices (JSON)',
   'YouTube-Highlights (JSON)': 'YouTube highlights (JSON)',
+  'YouTube-Sync:': 'YouTube sync:',
   'Manuell gepflegt (Prompt überschreibt nichts)': 'Manually curated (prompt overwrites nothing)',
   'Entfernt (Tombstone, nicht öffentlich)': 'Removed (tombstone, not public)',
   'Speichern': 'Save',

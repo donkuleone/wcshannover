@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   auditExistingVideoHighlight,
+  buildProYouTubeAliases,
   buildProYouTubeSearchQueries,
+  decideVideoHighlightUpdate,
   decodeYouTubeHtmlEntities,
   evaluateYouTubeCandidate,
   extractEventSignature,
@@ -308,5 +310,190 @@ describe('proYoutube', () => {
       classic: '"Alyssa McKeever" West Coast Swing',
       aliasFallback: '"Alyssa Glanville" West Coast Swing',
     });
+  });
+
+  it('applies FT-1..FT-5 fine-tuning and J&J / Paris Swing Classic classification cleanly', () => {
+    // FT-1: The Open with dance context matches, Golf "The Open" does not
+    expect(hasWcsContextSignal('KP Rutland & Bryn Anderson - The Open 2026 - 1st Place Classic Division', '', 'Dance')).toBe(true);
+    expect(hasWcsContextSignal('Rising Star - 1st Place', '', 'Dance')).toBe(true);
+    expect(hasWcsContextSignal('Tiger Woods - The Open 2026 Golf Highlights', '', 'Sports TV')).toBe(false);
+
+    // FT-2: curatedName + hyphenated split + extra aliases
+    expect(buildProYouTubeAliases('conny-ibrakovic', 'Conny Ibrakovic', 'Conny Leban-Ibrakovic')).toEqual([
+      'Conny Ibrakovic',
+      'Conny Leban-Ibrakovic',
+      'Conny Leban',
+    ]);
+    expect(buildProYouTubeAliases('kenneth-rutland', 'Kenneth Rutland')).toContain('KP Rutland');
+    expect(buildProYouTubeAliases('maina-vila-cobarsi', 'Maïna Vila Cobarsi')).toContain('Maina Villa Cobarsi');
+
+    // FT-4: Prelims / Heat excluded
+    const prelimEval = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'prelim12345',
+          snippet: { title: 'Abi Vogels - Best Of The Best 2026 | JnJ | Prelims | Heat 1', description: 'WCS' },
+          statistics: { viewCount: '117', likeCount: '0' },
+        }),
+        NOW,
+      )!,
+      ['Abi Vogels', 'Abigail Vogels'],
+    );
+    expect(prelimEval.eligible).toBe(false);
+    expect(prelimEval.rejectReasons).toContain('negative_title_format');
+
+    // FT-5: Hidden likeCount uses 0.78 weight (not overly inflated vs visible likes)
+    const hiddenLikes = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'hid12345678',
+          snippet: { title: 'Alyssa McKeever - 1st Place West Coast Swing 2025', publishedAt: '2025-06-01T00:00:00Z' },
+          statistics: { viewCount: '153660', likeCount: undefined },
+        }),
+        NOW,
+      )!,
+      ['Alyssa McKeever'],
+    );
+    const visibleLikes = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'vis12345678',
+          snippet: { title: 'Alyssa McKeever - 1st Place West Coast Swing 2025', publishedAt: '2025-06-01T00:00:00Z' },
+          statistics: { viewCount: '153660', likeCount: '4500' },
+        }),
+        NOW,
+      )!,
+      ['Alyssa McKeever'],
+    );
+    expect(hiddenLikes.recentScore).toBeLessThan(visibleLikes.recentScore);
+
+    // Bonus fix: "J&J" (normalized to "j j") and "Strictly ... Paris Swing Classic" classify as improv
+    const jjEval = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'jjwil123456',
+          snippet: { title: 'WEST IN LYON 2026 - J&J CHAMPIONS FINAL - Nicole & Thibault RAMIREZ - 1st place' },
+        }),
+        NOW,
+      )!,
+      ['Thibault Ramirez'],
+    );
+    expect(jjEval.formatKind).toBe('improv');
+
+    const parisEval = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'paris123456',
+          snippet: { title: 'Zac Skinner & Fernanda Dubiel - 1st place Strictly All-Stars Finals - Paris Swing Classic 2025' },
+        }),
+        NOW,
+      )!,
+      ['Fernanda Dubiel'],
+    );
+    expect(parisEval.formatKind).toBe('improv');
+  });
+
+  it('applies YT-E4 fresh rollout vs anti-churn (+25%) update decisions safely', () => {
+    const aliases = ['Maxime Zzaoui'];
+    const oldRecent = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'oldRec12345',
+          snippet: { title: 'Maxime Zzaoui - ProShow - Budafest 2026', publishedAt: '2026-02-01T00:00:00Z' },
+          statistics: { viewCount: '2000', likeCount: '80' },
+        }),
+        NOW,
+      )!,
+      aliases,
+    );
+    const slightlyBetterRecent = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'midRec12345',
+          snippet: { title: 'Maxime Zzaoui - ProShow - German Open 2026', publishedAt: '2026-04-01T00:00:00Z' },
+          statistics: { viewCount: '3500', likeCount: '130' },
+        }),
+        NOW,
+      )!,
+      aliases,
+    );
+    const muchBetterRecent = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'topRec12345',
+          snippet: { title: 'Maxime Zzaoui - 1st Place Invitational - TAP 2026', publishedAt: '2026-05-01T00:00:00Z' },
+          statistics: { viewCount: '200000', likeCount: '9000' },
+        }),
+        NOW,
+      )!,
+      aliases,
+    );
+    const brokenClassic = evaluateYouTubeCandidate(
+      parseYouTubeVideoItem(
+        makeRaw({
+          id: 'brkCls12345',
+          snippet: { title: 'Maxime Zzaoui - Interview - Budafest 2019', publishedAt: '2019-01-01T00:00:00Z' },
+          contentDetails: { duration: 'PT17M06S', definition: 'hd' },
+        }),
+        NOW,
+      )!,
+      aliases,
+    );
+    const existingById = new Map([
+      ['oldRec12345', oldRecent],
+      ['brkCls12345', brokenClassic],
+    ]);
+
+    // 1) Erst-Rollout (videosSyncedAt leer) wählt frisch aus
+    const rollout = decideVideoHighlightUpdate({
+      existingHighlights: [
+        { title: oldRecent.video.title, url: oldRecent.video.url, year: '2026', kind: 'recent', duration: '3:24' },
+      ],
+      existingEvaluationsById: existingById,
+      proposedSelection: selectBestVideoHighlights([slightlyBetterRecent]),
+      videosSyncedAt: '',
+    });
+    expect(rollout.changed).toBe(true);
+    expect(rollout.reason).toBe('fresh_rollout');
+    expect(rollout.highlights[0].url).toBe(slightlyBetterRecent.video.url);
+
+    // 2) Dauerbetrieb (< +25 %): behält gesundes Video
+    const kept = decideVideoHighlightUpdate({
+      existingHighlights: [
+        { title: oldRecent.video.title, url: oldRecent.video.url, year: '2026', kind: 'recent', duration: '3:24' },
+      ],
+      existingEvaluationsById: existingById,
+      proposedSelection: selectBestVideoHighlights([slightlyBetterRecent]),
+      videosSyncedAt: '2026-12-01T00:00:00Z',
+    });
+    expect(kept.changed).toBe(false);
+    expect(kept.highlights[0].url).toBe(oldRecent.video.url);
+
+    // 3) Dauerbetrieb (>= +25 %): tauscht auf deutlich stärkeres Video
+    const upgraded = decideVideoHighlightUpdate({
+      existingHighlights: [
+        { title: oldRecent.video.title, url: oldRecent.video.url, year: '2026', kind: 'recent', duration: '3:24' },
+      ],
+      existingEvaluationsById: existingById,
+      proposedSelection: selectBestVideoHighlights([muchBetterRecent]),
+      videosSyncedAt: '2026-12-01T00:00:00Z',
+    });
+    expect(upgraded.changed).toBe(true);
+    expect(upgraded.reason).toBe('recent_upgraded_25pct');
+    expect(upgraded.highlights[0].url).toBe(muchBetterRecent.video.url);
+
+    // 4) Leere Suche im Erst-Rollout behält gesunde Videos und entfernt nur defekte
+    const emptySearch = decideVideoHighlightUpdate({
+      existingHighlights: [
+        { title: oldRecent.video.title, url: oldRecent.video.url, year: '2026', kind: 'recent', duration: '3:24' },
+        { title: brokenClassic.video.title, url: brokenClassic.video.url, year: '2019', kind: 'classic' },
+      ],
+      existingEvaluationsById: existingById,
+      proposedSelection: { recent: null, classic: null, highlights: [], needsSecondSearch: 'both' },
+      videosSyncedAt: '',
+    });
+    expect(emptySearch.changed).toBe(true);
+    expect(emptySearch.highlights).toHaveLength(1);
+    expect(emptySearch.highlights[0].url).toBe(oldRecent.video.url);
   });
 });

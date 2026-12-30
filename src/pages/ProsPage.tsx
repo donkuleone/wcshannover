@@ -109,7 +109,7 @@ function ProVideoHighlightCard({
       : vid.kind === 'classic'
         ? pickPublic({ de: 'Klassiker', en: 'Classic', fr: 'Classique', pl: 'Klasyk' }, pubLocale)
         : '';
-  const metaLabel = [kindLabel, vid.year].filter(Boolean).join(' · ');
+  const metaLabel = [kindLabel, vid.year, vid.duration].filter(Boolean).join(' · ');
 
   if (!videoId) {
     return (

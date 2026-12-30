@@ -7,7 +7,7 @@
  * Cloudflare Workers das Modul identisch importieren können.
  */
 import type { ProCuratedProfile, ProSummary, ProVideoHighlight } from './pros.ts';
-import { extractYouTubeVideoId } from './pros.ts';
+import { extractYouTubeVideoId, getProWsdcSearchAliases } from './pros.ts';
 
 export type ProVideoFormatKind = 'choreo' | 'improv' | 'demo' | 'recap' | 'other';
 
@@ -188,19 +188,19 @@ const KNOWN_WCS_EVENTS: ReadonlyArray<{ slug: string; pattern: RegExp }> = [
 ];
 
 const WCS_CONTEXT_RE =
-  /\b(?:west coast swing|wcs|wsdc|jack\s*(?:&|and|\+)?\s*jill|j\s*(?:&|n)\s*j|jnj|strictly|pro\s*show|proshow|invitational|classic routine|all\s*star|westie|budafest|french open|fowcs|german open|bavarian open|swingtacular|us open|swingdiego|madjam|boogie by the bay|winter white|king swing|baltic swing|warsaw halloween swing|west in lyon|milan modern swing|dutch open|uk wcs|wild wild westie|easter swing|swingfling|capital swing|sea to sky|finnfest|nordic wcs|hungarian open|swedish open|swingin new england|boston tea party)\b/;
+  /\b(?:west coast swing|wcs|wsdc|jack\s*(?:&|and|\+)?\s*jill|j\s*(?:&|n)?\s*j|jnj|strictly|pro\s*show|proshow|invitational|classic routine|classic division|showcase division|cabaret division|rising star|swing classic|all\s*star|westie|improv|budafest|french open|fowcs|german open|bavarian open|swingtacular|us open|the open\b(?=.*\b(?:classic|showcase|cabaret|routine|rising star|swing|finals?|division|place)\b)|swingdiego|madjam|boogie by the bay|winter white|king swing|baltic swing|warsaw halloween swing|west in lyon|milan modern swing|dutch open|uk wcs|wild wild westie|easter swing|swingfling|capital swing|sea to sky|finnfest|nordic wcs|hungarian open|swedish open|swingin new england|boston tea party)\b/;
 
 const HARD_NEGATIVE_TITLE_RE =
-  /\b(?:interview|podcast|livestream|live stream|awards?|award ceremony|audio only|reaction|promo|trailer|q\s*(?:&|a)|talk show|playlist|compilation|full finals?|all couples|all rounds)\b|#shorts?\b|\bshorts\b/;
+  /\b(?:interview|podcast|livestream|live stream|awards?|award ceremony|audio only|reaction|promo|trailer|q\s*(?:&|a)|talk show|playlist|compilation|full finals?|all couples|all rounds|prelims?|preliminary|heat\s*\d+|all\s+skate)\b|#shorts?\b|\bshorts\b/;
 
 const RECAP_OR_CLASS_RE =
   /\b(?:recap|workshop recap|class recap|tutorial|lesson|drill|walkthrough|technique|how to|combo)\b/;
 
-const CHOREO_FORMAT_RE =
-  /\b(?:pro\s*show|proshow|routine|showcase|cabaret|classic|rising star|choreo|choreography)\b/;
+const CHOREO_STRONG_RE =
+  /\b(?:pro\s*show|proshow|routine|showcase|cabaret|classic division|classic routine|classic finals?|rising star|choreo|choreography)\b/;
 
 const IMPROV_FORMAT_RE =
-  /\b(?:jack\s*(?:&|and|\+)?\s*jill|j\s*(?:&|n)\s*j|jnj|invitational|strictly|social dance|social\s+wcs|jam|all\s*star\s+(?:j|strictly))\b/;
+  /\b(?:jack\s*(?:&|and|\+)?\s*jill|j\s*(?:&|n)?\s*j|jnj|invitational|strictly|social dance|social\s+wcs|improv|jam|all\s*star\s+(?:j|strictly))\b/;
 
 const DEMO_FORMAT_RE = /\b(?:demo|demonstration|teachers?\s+demo|instructor\s+demo|spotlight)\b/;
 
@@ -208,7 +208,7 @@ const TOP_SIGNAL_RE =
   /\b(?:1st place|first place|winner|champion|champions|invitational|pro\s*show|proshow|finals?)\b/;
 
 const HIGHLIGHT_BOOST_RE =
-  /\b(?:invitational|champion|champions|all\s*star|pro\s*show|proshow|classic|showcase|cabaret|routine|strictly|jack\s*(?:&|and|\+)?\s*jill|j\s*(?:&|n)\s*j|jnj|finals?|1st place|first place)\b/;
+  /\b(?:invitational|champion|champions|all\s*star|pro\s*show|proshow|classic|showcase|cabaret|routine|strictly|jack\s*(?:&|and|\+)?\s*jill|j\s*(?:&|n)?\s*j|jnj|improv|finals?|1st place|first place)\b/;
 
 const TRUSTED_CHANNEL_PATTERNS: readonly RegExp[] = [
   /\bbudafest\b/,
@@ -609,8 +609,9 @@ export function isTrustedWcsChannel(channelTitle: string): boolean {
 function classifyFormatKind(title: string): ProVideoFormatKind {
   const norm = normalizeYouTubeText(title);
   if (RECAP_OR_CLASS_RE.test(norm)) return 'recap';
-  if (CHOREO_FORMAT_RE.test(norm)) return 'choreo';
+  if (CHOREO_STRONG_RE.test(norm)) return 'choreo';
   if (IMPROV_FORMAT_RE.test(norm)) return 'improv';
+  if (/\bclassic\b/.test(norm)) return 'choreo';
   if (DEMO_FORMAT_RE.test(norm)) return 'demo';
   return 'other';
 }
@@ -674,7 +675,7 @@ export function evaluateYouTubeCandidate(
   const wcsContext = hasWcsContextSignal(video.title, video.description, video.channelTitle, video.tags);
   if (!wcsContext) rejectReasons.push('missing_wcs_context');
 
-  const titleLower = `${video.title} ${video.title.toLowerCase()}`.toLowerCase();
+  const titleLower = video.title.toLowerCase();
   const titleNorm = normalizeYouTubeText(video.title);
   if (HARD_NEGATIVE_TITLE_RE.test(titleLower) || HARD_NEGATIVE_TITLE_RE.test(titleNorm)) {
     rejectReasons.push('negative_title_format');
@@ -710,8 +711,8 @@ export function evaluateYouTubeCandidate(
       engagement += Math.min(0.45, Math.max(0, ratio * 10));
     }
   } else {
-    // Fallback bei ausgeblendetem likeCount ohne Null-Strafe
-    engagement = 0.9 * Math.log10(video.viewCount + 1);
+    // Fallback bei ausgeblendetem likeCount ohne Null-Strafe (gedrosselt auf 0.78 gemäß FT-5)
+    engagement = 0.78 * Math.log10(video.viewCount + 1);
   }
 
   let common = engagement;
@@ -972,3 +973,241 @@ export function auditExistingVideoHighlight(
     evaluation,
   };
 }
+
+/**
+ * Verifizierte Zusatz-Aliase für die YouTube-Suche und das Titel-Matching
+ * (Ergebnisse aus dem Live-Audit & Dry-Run vom 30.12.2026).
+ */
+const PRO_YOUTUBE_EXTRA_ALIASES: Record<string, readonly string[]> = {
+  'kenneth-rutland': ['KP Rutland'],
+  'kp-rutland': ['Kenneth Rutland'],
+  'alex-glover': ['Alexander Glover'],
+  'maina-vila-cobarsi': ['Maina Villa Cobarsi'],
+};
+
+/**
+ * Baut alle vollständigen Such- und Match-Aliase (≥ 2 Wörter) für einen Pro:
+ * `displayName`, WSDC-/Geburtsnamen-Aliase (`getProWsdcSearchAliases`),
+ * `curatedName` (inkl. gesplitteter Bindestrich-Nachnamen wie
+ * `Conny Leban-Ibrakovic` → `Conny Leban`, `Conny Ibrakovic`) sowie
+ * verifizierte YouTube-Sonderfälle (`PRO_YOUTUBE_EXTRA_ALIASES`).
+ */
+export function buildProYouTubeAliases(
+  slug: string,
+  displayName: string,
+  curatedName?: string,
+): string[] {
+  const targetSlug = String(slug || '').trim().toLowerCase();
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  const add = (raw: string | undefined) => {
+    const clean = String(raw || '').trim();
+    if (!clean) return;
+    const norm = normalizeYouTubeText(clean);
+    if (norm.split(' ').filter(Boolean).length < 2) return;
+    if (seen.has(norm)) return;
+    seen.add(norm);
+    out.push(clean);
+  };
+
+  for (const a of getProWsdcSearchAliases(targetSlug, displayName)) add(a);
+  if (curatedName) {
+    add(curatedName);
+    const parts = curatedName.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      const first = parts[0];
+      const last = parts[parts.length - 1];
+      if (last.includes('-')) {
+        for (const sub of last.split('-')) {
+          if (sub.trim().length >= 2) add(`${first} ${sub.trim()}`);
+        }
+      }
+    }
+  }
+  const extra = PRO_YOUTUBE_EXTRA_ALIASES[targetSlug];
+  if (extra) {
+    for (const a of extra) add(a);
+  }
+  return out;
+}
+
+export interface DecideVideoHighlightUpdateParams {
+  existingHighlights: ProVideoHighlight[];
+  existingEvaluationsById: Map<string, ProVideoCandidateEvaluation>;
+  proposedSelection: ProVideoSelectionResult;
+  videosSyncedAt: string;
+  forceFresh?: boolean;
+}
+
+export interface DecideVideoHighlightUpdateResult {
+  highlights: ProVideoHighlight[];
+  changed: boolean;
+  reason: string;
+}
+
+function normalizeHighlightArray(list: ProVideoHighlight[]): ProVideoHighlight[] {
+  return list.map((h) => {
+    const out: ProVideoHighlight = {
+      title: String(h.title || '').trim(),
+      url: String(h.url || '').trim(),
+    };
+    const year = String(h.year || '').trim();
+    const duration = String(h.duration || '').trim();
+    if (year) out.year = year;
+    if (h.kind === 'recent' || h.kind === 'classic') out.kind = h.kind;
+    if (duration) out.duration = duration;
+    return out;
+  });
+}
+
+function highlightsEqual(a: ProVideoHighlight[], b: ProVideoHighlight[]): boolean {
+  return JSON.stringify(normalizeHighlightArray(a)) === JSON.stringify(normalizeHighlightArray(b));
+}
+
+function keepWithDurationBackfill(
+  h: ProVideoHighlight,
+  ev: ProVideoCandidateEvaluation | null,
+): ProVideoHighlight {
+  if (!ev || h.duration || !ev.video.durationLabel) return h;
+  return { ...h, duration: ev.video.durationLabel };
+}
+
+/**
+ * Entscheidet gemäß `YT-E4`, ob Bestands-Videos frisch ersetzt (Erst-Rollout / `--fresh`)
+ * oder per Anti-Churn-Hysterese (≥ +25 %, Defekt, `recent > 24 Monate`, fehlende Dauer)
+ * behalten bzw. aktualisiert werden.
+ */
+export function decideVideoHighlightUpdate(
+  params: DecideVideoHighlightUpdateParams,
+): DecideVideoHighlightUpdateResult {
+  const {
+    existingHighlights,
+    existingEvaluationsById,
+    proposedSelection,
+    videosSyncedAt,
+    forceFresh = false,
+  } = params;
+
+  const isFreshRollout = !String(videosSyncedAt || '').trim() || forceFresh;
+
+  const checkExisting = (h: ProVideoHighlight | undefined) => {
+    if (!h) return { highlight: null as ProVideoHighlight | null, ev: null as ProVideoCandidateEvaluation | null, healthy: false };
+    const id = extractYouTubeVideoId(h.url);
+    if (!id) return { highlight: h, ev: null, healthy: false };
+    const ev = existingEvaluationsById.get(id) || null;
+    if (!ev) return { highlight: h, ev: null, healthy: false };
+    return { highlight: h, ev, healthy: ev.eligible };
+  };
+
+  if (isFreshRollout) {
+    if (proposedSelection.highlights.length > 0) {
+      const next = normalizeHighlightArray(proposedSelection.highlights);
+      return {
+        highlights: next,
+        changed: !highlightsEqual(existingHighlights, next),
+        reason: forceFresh ? 'force_fresh' : 'fresh_rollout',
+      };
+    }
+
+    // Niemals gesunde Bestands-Videos löschen, wenn die Suche leer blieb.
+    const kept: ProVideoHighlight[] = [];
+    for (const h of existingHighlights) {
+      const st = checkExisting(h);
+      if (st.healthy) kept.push(keepWithDurationBackfill(h, st.ev));
+    }
+    const next = normalizeHighlightArray(kept);
+    const changed = !highlightsEqual(existingHighlights, next);
+    return {
+      highlights: next,
+      changed,
+      reason: changed ? 'dropped_broken_on_empty_search' : 'kept_healthy_on_empty_search',
+    };
+  }
+
+  // Wöchentlicher Dauerbetrieb mit Anti-Churn-Hysterese (≥ +25 %)
+  const existingRecent = existingHighlights.find((h) => h.kind === 'recent');
+  const existingClassic = existingHighlights.find((h) => h.kind === 'classic');
+  const recentState = checkExisting(existingRecent);
+  const classicState = checkExisting(existingClassic);
+
+  const reasons: string[] = [];
+  const next: ProVideoHighlight[] = [];
+  const chosenIds = new Set<string>();
+
+  // Slot 1: recent
+  const propRecent = proposedSelection.recent;
+  if (!recentState.highlight || !recentState.healthy) {
+    if (propRecent) {
+      next.push(toHighlight(propRecent, 'recent'));
+      chosenIds.add(propRecent.video.videoId);
+      reasons.push(recentState.highlight ? 'recent_repaired' : 'recent_filled');
+    }
+  } else if (recentState.ev && recentState.ev.video.effectiveAgeMonths > RECENT_MAX_AGE_MONTHS) {
+    if (propRecent) {
+      next.push(toHighlight(propRecent, 'recent'));
+      chosenIds.add(propRecent.video.videoId);
+      reasons.push('recent_expired');
+    } else {
+      next.push(keepWithDurationBackfill(recentState.highlight, recentState.ev));
+      chosenIds.add(recentState.ev.video.videoId);
+      reasons.push('recent_kept_no_replacement');
+    }
+  } else if (
+    propRecent &&
+    recentState.ev &&
+    propRecent.video.videoId !== recentState.ev.video.videoId &&
+    propRecent.recentScore >= recentState.ev.recentScore * 1.25
+  ) {
+    next.push(toHighlight(propRecent, 'recent'));
+    chosenIds.add(propRecent.video.videoId);
+    reasons.push('recent_upgraded_25pct');
+  } else if (recentState.ev) {
+    const kept = keepWithDurationBackfill(recentState.highlight, recentState.ev);
+    if (!recentState.highlight.duration && kept.duration) reasons.push('recent_duration_backfilled');
+    next.push(kept);
+    chosenIds.add(recentState.ev.video.videoId);
+  }
+
+  // Slot 2: classic
+  const propClassic =
+    proposedSelection.classic && !chosenIds.has(proposedSelection.classic.video.videoId)
+      ? proposedSelection.classic
+      : null;
+
+  if (!classicState.highlight || !classicState.healthy) {
+    if (propClassic) {
+      next.push(toHighlight(propClassic, 'classic'));
+      chosenIds.add(propClassic.video.videoId);
+      reasons.push(classicState.highlight ? 'classic_repaired' : 'classic_filled');
+    }
+  } else if (classicState.ev && chosenIds.has(classicState.ev.video.videoId)) {
+    if (propClassic) {
+      next.push(toHighlight(propClassic, 'classic'));
+      chosenIds.add(propClassic.video.videoId);
+      reasons.push('classic_deduped');
+    }
+  } else if (
+    propClassic &&
+    classicState.ev &&
+    propClassic.video.videoId !== classicState.ev.video.videoId &&
+    propClassic.classicScore >= classicState.ev.classicScore * 1.25
+  ) {
+    next.push(toHighlight(propClassic, 'classic'));
+    chosenIds.add(propClassic.video.videoId);
+    reasons.push('classic_upgraded_25pct');
+  } else if (classicState.ev) {
+    const kept = keepWithDurationBackfill(classicState.highlight, classicState.ev);
+    if (!classicState.highlight.duration && kept.duration) reasons.push('classic_duration_backfilled');
+    next.push(kept);
+    chosenIds.add(classicState.ev.video.videoId);
+  }
+
+  const normalized = normalizeHighlightArray(next);
+  return {
+    highlights: normalized,
+    changed: !highlightsEqual(existingHighlights, normalized),
+    reason: reasons.length > 0 ? reasons.join(',') : 'anti_churn_kept',
+  };
+}
+

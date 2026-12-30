@@ -182,14 +182,19 @@ Ein Kandidat wird **sofort verworfen**, wenn eine dieser Bedingungen verletzt is
        3. `alias_fallback` nicht erst bei `eligibleCount === 0`, sondern bereits bei `eligibleCount <= 2` auslösen (hätte bei `abi-vogels` nach `"Abigail Vogels"` gesucht).
        4. `prelims` / `heat` stark abwerten oder ausschließen (verhindert `0L/117V`-Prelim-Heat-Treffer).
        5. Gewicht bei ausgeblendetem `likeCount` leicht senken (derzeit `0.90 * log10(views)` etwas großzügiger als sichtbare Likes, z. B. `~0.78`).
-2. **Phase 2 – Feintuning, D1-Sync & Wochenbetrieb *(offen)*:**
-   * Feintuning-Punkte 1–5 aus dem Phase-1-Dry-Run abstimmen & nachschärfen.
-   * Migration `db/migrations/035_pro_videos_synced_at.sql` (`YT-E6`).
-   * `--apply`-Modus gegen D1 inkl. Erst-Rollout-Regel (`YT-E4`), Schutzregeln (`is_manual`, `locked_fields`, `removed = 1`) und Run-Log (`source = pro_videos`).
-   * `.github/workflows/sync-pro-videos.yml` (`YT-E5`, analog `sync-wsdc-points.yml`, inkl. graceful skip falls `YOUTUBE_API_KEY` fehlt) + Update von `prompts/update_pro_profiles.txt`, `src/lib/runAnalytics.ts` und `docs/automations.md`.
-3. **Phase 3 – UI-Feintuning & Admin-Hinweis *(offen)*:**
-   * Gemäß `YT-E2` statische Laufzeit-Anzeige (`Neu · 2026 · 3:24`) in `ProVideoHighlightCard` rendern.
-   * Optional: Warn-Badge im Admin-Tab `?tab=pros` für gesperrte/manuelle Videos, die im Audit als tot, zu kurz/lang oder nicht einbettbar auffallen.
+2. **Phase 2 – Feintuning, D1-Sync & Wochenbetrieb *(✅ Umgesetzt am 30.12.2026)*:**
+   * **Alle 5 Feintunings + 2 Format-Fixes eingebaut:** (1) `WCS_CONTEXT_RE` mit `the open` (Tanz-Kontext-Lookahead, kein Golf-False-Positive), `rising star`, `classic division`, `showcase division`, `cabaret division`, `swing classic`, `j j`, `improv`; (2) `buildProYouTubeAliases()` mit `curatedName` + Bindestrich-Split (`Conny Leban-Ibrakovic`) + `PRO_YOUTUBE_EXTRA_ALIASES` (`kenneth-rutland ↔ KP Rutland`, `alex-glover → Alexander Glover`, `maina-vila-cobarsi → Maina Villa Cobarsi`); (3) `alias_fallback` bereits ab `eligibleCount <= 2`; (4) `prelims`/`preliminary`/`heat N`/`all skate` hart ausgeschlossen; (5) Hidden-`likeCount`-Gewicht auf `0.78` gedrosselt; plus `J&J` & `Strictly … Paris Swing Classic` sauber als `improv` klassifiziert.
+   * **6-Pro-Verifikations-Dry-Run (30.12.2026, `807` Units, Ø `135`/Pro, `0` Fehler):**
+     * *Abi Vogels*: `1/2` (`Prelims Heat 1`) → **`21/27 eligible`** (*Invitational JnJ Shakedown Swing 2025* `4:00` + *Improv 2017* `3:42`).
+     * *Alyssa McKeever*: **1st Place Classic *The Open* 2025** (`932k V / 11.261 L`, `choreo`) + **Champions Strictly *Summer Hummer* 2025 „GREASE“** (`446k V / 4.174 L`, `improv`).
+     * *Thibault Ramirez*: *West In Lyon 2026 J&J* sauber als `improv` + *Global Grand Prix 2022* (`3,43 Mio. V`).
+     * *Bryn Anderson*: *The Open 2025* (`531k V`, `choreo`) + *Paris Swing Classic 2024 Invitational J&J* (`66k V`, `improv`).
+     * *Fernanda Dubiel*: *AWCSO 2025* (`256k V`, `improv`) + *Jordan Frisbee Winter White 2025* (`15k V`, `improv`).
+     * *Conny Ibrakovic*: `alias_fallback` (`"Conny Leban-Ibrakovic"`) lief sauber, `0/25` → behält Bestand ohne Raten (`kept_healthy_on_empty_search`).
+   * **Infrastruktur & Betrieb:** Migration [`db/migrations/035_pro_videos_synced_at.sql`](../db/migrations/035_pro_videos_synced_at.sql) (`YT-E6`), `decideVideoHighlightUpdate()` (`YT-E4` Erst-Rollout vs. Anti-Churn `≥ +25 %`), `--apply`-Modus inkl. Prio-0-Defekt-Audit, Single-Pass-D1-Lesen, Schutzregeln & `sync_runs`/`event_changes` (`source = pro_videos`), `EXPECTED_RUN_INTERVAL_HOURS.pro_videos = 24 * 9`, [`.github/workflows/sync-pro-videos.yml`](../.github/workflows/sync-pro-videos.yml) (`YT-E5`, Do 04:00 UTC) sowie Sync von `prompts/update_pro_profiles.txt`, `prompts/sheet_rules.md`, `docs/automations.md` und `docs/cloudflare-d1.md`.
+3. **Phase 3 – UI-Feintuning & Admin-Hinweis *(✅ Basis umgesetzt am 30.12.2026)*:**
+   * Gemäß `YT-E2` zeigt `ProVideoHighlightCard` (`src/pages/ProsPage.tsx`) ab sofort die statische Videolänge (`Neu · 2026 · 3:24` / `Recent · 2026 · 3:24`, DE/EN/FR/PL) — abgesichert per Playwright-2-Klick-Datenschutztest (`0` YouTube-Requests vor Klick).
+   * Admin-UI (`AdminProProfiles.tsx` + `adminI18n.en.ts`): zeigt `videosSyncedAt` dezent neben `YouTube-Highlights (JSON)`. *(Optional später: separates Warn-Badge für defekte gesperrte/manuelle Videos.)*
 
 ### Verifikations-Checkliste (für jeden Umsetzungs-PR)
 

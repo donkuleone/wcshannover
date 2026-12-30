@@ -71,6 +71,7 @@ function toApiProfile(row: Row) {
     wsdcCandidates: parseCandidates(row.wsdc_candidates_json),
     wsdcSyncedAt: String(row.wsdc_synced_at || ''),
     hideWsdcPoints: Number(row.hide_wsdc_points) === 1,
+    videosSyncedAt: String(row.videos_synced_at || ''),
   };
 }
 

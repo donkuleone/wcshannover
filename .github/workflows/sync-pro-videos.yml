@@ -1,0 +1,121 @@
+name: Sync Pro YouTube Highlights
+
+on:
+  schedule:
+    # Wöchentlich donnerstags 04:00 UTC (1 Tag nach sync-wsdc-points.yml)
+    - cron: '0 4 * * 4'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Maximale Anzahl Pros pro Lauf'
+        type: string
+        default: '45'
+      max_quota:
+        description: 'Harte Quota-Obergrenze (YouTube Data API Units)'
+        type: string
+        default: '8500'
+      dry_run:
+        description: 'Nur Dry-Run (schreibt nicht nach D1)'
+        type: boolean
+        default: false
+      fresh:
+        description: 'Frische Neuauswahl erzwingen (ignoriert Anti-Churn, respektiert weiter is_manual/locked)'
+        type: boolean
+        default: false
+      slugs:
+        description: 'Optionale kommaseparierte Pro-Slugs'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync-pro-videos:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sync-pro-videos
+      cancel-in-progress: false
+    steps:
+      - name: Check YOUTUBE_API_KEY secret
+        id: check
+        env:
+          YT_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -n "$YT_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "ℹ YOUTUBE_API_KEY nicht gesetzt – Pro-YouTube-Sync übersprungen."
+          fi
+
+      - name: Checkout repository
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync Pro YouTube video highlights
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          INPUT_LIMIT: ${{ inputs.limit || '45' }}
+          INPUT_MAX_QUOTA: ${{ inputs.max_quota || '8500' }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run || false }}
+          INPUT_FRESH: ${{ inputs.fresh || false }}
+          INPUT_SLUGS: ${{ inputs.slugs || '' }}
+        run: |
+          ARGS=("--limit=${INPUT_LIMIT}" "--max-quota=${INPUT_MAX_QUOTA}")
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=("--dry-run")
+          else
+            ARGS+=("--apply")
+          fi
+          if [ "$INPUT_FRESH" = "true" ]; then
+            ARGS+=("--fresh")
+          fi
+          if [ -n "$INPUT_SLUGS" ]; then
+            ARGS+=("--slugs=${INPUT_SLUGS}")
+          fi
+          node scripts/fetch-pro-youtube-highlights.mjs "${ARGS[@]}"
+
+      - name: Re-export pro-profiles.json with updated videoHighlights
+        if: steps.check.outputs.enabled == 'true' && inputs.dry_run != true
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+        run: node scripts/export-d1.mjs
+
+      - name: Commit updated pro-profiles.json if changed
+        id: commit
+        if: steps.check.outputs.enabled == 'true' && inputs.dry_run != true
+        run: |
+          CHANGED=$(git status --porcelain public/data/pro-profiles.json 2>/dev/null || true)
+          if [ -z "$CHANGED" ]; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "Keine Änderungen in public/data/pro-profiles.json."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/pro-profiles.json
+          git commit -m "chore(data): sync Pro YouTube video highlights"
+          git pull --rebase origin main
+          git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Cloudflare Pages deploy on video highlight changes
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --ref main

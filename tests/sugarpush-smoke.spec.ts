@@ -893,4 +893,66 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     expect(errors).toEqual([]);
   });
+
+  test('renders Pro YouTube highlights with duration and zero external requests before click (YT-E2)', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    const blockedExternalRequests: string[] = [];
+    await page.route('**/*', async (route) => {
+      const reqUrl = route.request().url();
+      if (/^https?:\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com|googleapis\.com|ytimg\.com)\//i.test(reqUrl)) {
+        blockedExternalRequests.push(reqUrl);
+        await route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>stub</body></html>' });
+        return;
+      }
+      if (reqUrl.includes('/data/pro-profiles.json')) {
+        const response = await route.fetch();
+        const json = await response.json();
+        const target = json.profiles?.['igor-pitangui'];
+        if (target) {
+          target.videoHighlights = [
+            {
+              title: 'Igor Pitangui - Test Showcase',
+              url: 'https://www.youtube.com/watch?v=AEkfGi4Sevw',
+              year: '2026',
+              kind: 'recent',
+              duration: '3:24',
+            },
+          ];
+        }
+        await route.fulfill({ response, json });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto('/pros/igor-pitangui/', { waitUntil: 'networkidle' });
+    const card = page.locator('[data-youtube-two-click]').first();
+    await expect(card).toBeVisible();
+    await expect(card).toHaveAttribute('data-youtube-two-click', 'idle');
+    await expect(card).toContainText('Recent · 2026 · 3:24');
+    expect(blockedExternalRequests).toEqual([]);
+
+    // Clicking loads youtube-nocookie iframe lazily
+    await card.locator('button').click();
+    await expect(card).toHaveAttribute('data-youtube-two-click', 'loaded');
+    await expect(card.locator('iframe')).toHaveAttribute(
+      'src',
+      'https://www.youtube-nocookie.com/embed/AEkfGi4Sevw?autoplay=1&rel=0',
+    );
+
+    // Verify DE locale label
+    blockedExternalRequests.length = 0;
+    await page.goto('/de/pros/igor-pitangui/', { waitUntil: 'networkidle' });
+    const deCard = page.locator('[data-youtube-two-click]').first();
+    await expect(deCard).toBeVisible();
+    await expect(deCard).toHaveAttribute('data-youtube-two-click', 'idle');
+    await expect(deCard).toContainText('Neu · 2026 · 3:24');
+    expect(blockedExternalRequests).toEqual([]);
+
+    expect(errors).toEqual([]);
+  });
 });

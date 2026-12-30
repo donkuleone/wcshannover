@@ -68,6 +68,7 @@ export interface ProProfileRow {
   wsdc_summary_json?: string;
   wsdc_synced_at?: string;
   hide_wsdc_points?: number;
+  videos_synced_at?: string;
 }
 
 export interface ProProfileInput {

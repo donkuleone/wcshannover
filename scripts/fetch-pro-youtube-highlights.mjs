@@ -1,31 +1,37 @@
 #!/usr/bin/env node
 /**
- * Audit & adaptive Dry-Run-Auswahl für kuratierte YouTube-Video-Highlights
+ * Audit, Dry-Run & D1-Sync für kuratierte YouTube-Video-Highlights
  * im Pro-Radar (`sugarpush.dance/pros/`) über die YouTube Data API v3.
  *
- * Phase 1: Schreibt niemals in Cloudflare D1 (`--audit-only` oder `--dry-run`).
+ * Standardmodus ist immer `--dry-run` (verändert niemals D1!).
  * Authentifizierung strikt über HTTP-Header `X-Goog-Api-Key` (kein `?key=` in URLs).
  *
  * Aufruf:
  *   node scripts/fetch-pro-youtube-highlights.mjs --audit-only --report-out /tmp/pro-videos-audit.json
  *   node scripts/fetch-pro-youtube-highlights.mjs --dry-run --limit=15 --max-quota=3500
- *   node scripts/fetch-pro-youtube-highlights.mjs --dry-run --slugs=alyssa-mckeever,thibault-ramirez --report-out /tmp/pro-videos-dry-run.json
+ *   node scripts/fetch-pro-youtube-highlights.mjs --dry-run --slugs=abi-vogels,conny-ibrakovic
+ *   node scripts/fetch-pro-youtube-highlights.mjs --apply --limit=45 --max-quota=8500
  *
  * Env:
  *   YOUTUBE_API_KEY
+ * Env für --apply:
+ *   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, CLOUDFLARE_D1_DATABASE_ID
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseLockedFields } from '../src/lib/proProfiles.ts';
 import {
   aggregatePros,
   buildProSlugFallbackName,
   extractYouTubeVideoId,
-  getProWsdcSearchAliases,
 } from '../src/lib/pros.ts';
 import {
   auditExistingVideoHighlight,
+  buildProYouTubeAliases,
   buildProYouTubeSearchQueries,
+  decideVideoHighlightUpdate,
   evaluateYouTubeCandidate,
   isProEligibleForVideos,
   parseYouTubeVideoItem,
@@ -42,14 +48,18 @@ const YT_VIDEOS_URL = 'https://www.googleapis.com/youtube/v3/videos';
 const REQUEST_TIMEOUT_MS = 15000;
 const SEARCH_COST = 100;
 const VIDEOS_COST = 1;
+const MAX_CONSECUTIVE_ERRORS = 5;
+const RUN_SOURCE = 'pro_videos';
 
 function parseArgs(argv) {
-  const args = {
+  const raw = {
     auditOnly: false,
-    dryRun: true,
+    apply: false,
+    fresh: false,
     slugs: [],
-    limit: 15,
-    maxQuota: 3500,
+    limit: null,
+    maxQuota: null,
+    refreshDays: 90,
     delayMs: 150,
     reportOut: '',
   };
@@ -57,44 +67,151 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--audit-only') {
-      args.auditOnly = true;
-    } else if (token === '--dry-run') {
-      args.dryRun = true;
-    } else if (token === '--slug' && argv[i + 1]) {
-      args.slugs.push(...argv[++i].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
-    } else if (token.startsWith('--slug=')) {
-      args.slugs.push(...token.slice('--slug='.length).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
-    } else if (token === '--slugs' && argv[i + 1]) {
-      args.slugs.push(...argv[++i].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
-    } else if (token.startsWith('--slugs=')) {
-      args.slugs.push(...token.slice('--slugs='.length).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
-    } else if (token === '--limit' && argv[i + 1]) {
-      args.limit = Math.max(1, Math.min(200, Number(argv[++i]) || 15));
-    } else if (token.startsWith('--limit=')) {
-      args.limit = Math.max(1, Math.min(200, Number(token.slice('--limit='.length)) || 15));
-    } else if (token === '--max-quota' && argv[i + 1]) {
-      args.maxQuota = Math.max(1, Math.min(9500, Number(argv[++i]) || 3500));
-    } else if (token.startsWith('--max-quota=')) {
-      args.maxQuota = Math.max(1, Math.min(9500, Number(token.slice('--max-quota='.length)) || 3500));
-    } else if (token === '--delay' && argv[i + 1]) {
-      args.delayMs = Math.max(0, Math.min(5000, Number(argv[++i]) || 0));
-    } else if (token.startsWith('--delay=')) {
-      args.delayMs = Math.max(0, Math.min(5000, Number(token.slice('--delay='.length)) || 0));
-    } else if (token === '--report-out' && argv[i + 1]) {
-      args.reportOut = path.resolve(argv[++i]);
-    } else if (token.startsWith('--report-out=')) {
-      args.reportOut = path.resolve(token.slice('--report-out='.length));
+      raw.auditOnly = true;
     } else if (token === '--apply') {
-      throw new Error('Phase 1 unterstützt nur --audit-only und --dry-run (D1-Write folgt in Phase 2).');
+      raw.apply = true;
+    } else if (token === '--dry-run') {
+      raw.apply = false;
+    } else if (token === '--fresh') {
+      raw.fresh = true;
+    } else if ((token === '--slug' || token === '--slugs') && argv[i + 1]) {
+      raw.slugs.push(...argv[++i].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+    } else if (token.startsWith('--slug=')) {
+      raw.slugs.push(...token.slice('--slug='.length).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+    } else if (token.startsWith('--slugs=')) {
+      raw.slugs.push(...token.slice('--slugs='.length).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+    } else if (token === '--limit' && argv[i + 1]) {
+      raw.limit = Math.max(1, Math.min(250, Number(argv[++i]) || 15));
+    } else if (token.startsWith('--limit=')) {
+      raw.limit = Math.max(1, Math.min(250, Number(token.slice('--limit='.length)) || 15));
+    } else if (token === '--max-quota' && argv[i + 1]) {
+      raw.maxQuota = Math.max(1, Math.min(9500, Number(argv[++i]) || 3500));
+    } else if (token.startsWith('--max-quota=')) {
+      raw.maxQuota = Math.max(1, Math.min(9500, Number(token.slice('--max-quota='.length)) || 3500));
+    } else if (token === '--refresh-days' && argv[i + 1]) {
+      raw.refreshDays = Math.max(1, Math.min(365, Number(argv[++i]) || 90));
+    } else if (token.startsWith('--refresh-days=')) {
+      raw.refreshDays = Math.max(1, Math.min(365, Number(token.slice('--refresh-days='.length)) || 90));
+    } else if (token === '--delay' && argv[i + 1]) {
+      raw.delayMs = Math.max(0, Math.min(5000, Number(argv[++i]) || 0));
+    } else if (token.startsWith('--delay=')) {
+      raw.delayMs = Math.max(0, Math.min(5000, Number(token.slice('--delay='.length)) || 0));
+    } else if (token === '--report-out' && argv[i + 1]) {
+      raw.reportOut = path.resolve(argv[++i]);
+    } else if (token.startsWith('--report-out=')) {
+      raw.reportOut = path.resolve(token.slice('--report-out='.length));
     }
   }
 
-  args.slugs = Array.from(new Set(args.slugs));
-  return args;
+  return {
+    ...raw,
+    slugs: Array.from(new Set(raw.slugs)),
+    limit: raw.limit ?? (raw.apply ? 45 : 15),
+    maxQuota: raw.maxQuota ?? (raw.apply ? 8500 : 3500),
+  };
 }
 
 function sleep(ms) {
   return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+}
+
+function getD1Config() {
+  const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+  const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+  const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
+  return { accountId, apiToken, databaseId, configured: Boolean(accountId && apiToken && databaseId) };
+}
+
+async function d1Query(sql, params = []) {
+  const cfg = getD1Config();
+  if (!cfg.configured) {
+    throw new Error('Cloudflare D1 Credentials fehlen (CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN / CLOUDFLARE_D1_DATABASE_ID).');
+  }
+  const res = await fetch(
+    `https://api.cloudflare.com/client/v4/accounts/${cfg.accountId}/d1/database/${cfg.databaseId}/query`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${cfg.apiToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sql, params }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    },
+  );
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.success) {
+    const msg = payload?.errors?.map((e) => e.message).join('; ') || `HTTP ${res.status}`;
+    throw new Error(`D1 API Fehler: ${msg}`);
+  }
+  return payload.result?.[0]?.results || [];
+}
+
+async function startSyncRun(runId, startedAt) {
+  try {
+    await d1Query(
+      `INSERT INTO sync_runs (run_id, source, started_at, status) VALUES (?, ?, ?, 'running');`,
+      [runId, RUN_SOURCE, startedAt],
+    );
+    return true;
+  } catch (err) {
+    console.warn(`⚠ Run-Log-Start übersprungen: ${err instanceof Error ? err.message : String(err)}`);
+    return false;
+  }
+}
+
+async function finishSyncRun(runId, fields) {
+  try {
+    await d1Query(
+      `UPDATE sync_runs SET finished_at = ?, status = ?, enriched = ?, errors = ?, urls_checked = ?, duration_ms = ?, summary = ? WHERE run_id = ?;`,
+      [
+        fields.finishedAt,
+        fields.status,
+        fields.enriched,
+        fields.errors,
+        fields.urlsChecked,
+        fields.durationMs,
+        fields.summary.slice(0, 500),
+        runId,
+      ],
+    );
+  } catch (err) {
+    console.warn(`⚠ Run-Log-Abschluss übersprungen: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+function parseJsonArraySafe(raw) {
+  if (typeof raw !== 'string' || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseWsdcSummarySafe(raw) {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function loadD1ProfileRows() {
+  try {
+    const rows = await d1Query(
+      'SELECT slug, name, wsdc_division, wsdc_summary_json, video_highlights, videos_synced_at, is_manual, locked_fields, removed FROM pro_profiles ORDER BY slug ASC;',
+    );
+    return { rows, hasVideosSyncedAt: true };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!/no such column.*videos_synced_at/i.test(msg)) throw err;
+    console.warn('ℹ Spalte videos_synced_at fehlt noch in D1 (Migration 035 ausstehend) – laufe im kompatiblen Fallback-Modus.');
+    const rows = await d1Query(
+      'SELECT slug, name, wsdc_division, wsdc_summary_json, video_highlights, is_manual, locked_fields, removed FROM pro_profiles ORDER BY slug ASC;',
+    );
+    return { rows, hasVideosSyncedAt: false };
+  }
 }
 
 function createYouTubeClient({ apiKey, maxQuota, delayMs }) {
@@ -178,13 +295,36 @@ function createYouTubeClient({ apiKey, maxQuota, delayMs }) {
   };
 }
 
-async function loadDataset() {
+async function loadDataset({ useD1 }) {
   const eventsPayload = JSON.parse(await fs.readFile(EVENTS_PATH, 'utf8'));
   const curatedPayload = JSON.parse(await fs.readFile(PRO_PROFILES_PATH, 'utf8'));
   const aggregated = aggregatePros(eventsPayload.events || [], { todayIso: eventsPayload.todayIso });
   const aggBySlug = new Map(aggregated.map((p) => [p.slug, p]));
-  const profiles = curatedPayload.profiles || {};
-  return { aggBySlug, profiles };
+  const profiles = { ...(curatedPayload.profiles || {}) };
+  const d1RowsBySlug = new Map();
+  let hasVideosSyncedAt = false;
+
+  if (useD1) {
+    const d1 = await loadD1ProfileRows();
+    hasVideosSyncedAt = d1.hasVideosSyncedAt;
+    for (const row of d1.rows) {
+      const slug = String(row.slug || '').trim().toLowerCase();
+      if (!slug) continue;
+      d1RowsBySlug.set(slug, row);
+      if (Number(row.removed) === 1) continue;
+      const existingStatic = profiles[slug] || {};
+      const wsdcSummary = parseWsdcSummarySafe(row.wsdc_summary_json) || existingStatic.wsdcSummary;
+      profiles[slug] = {
+        ...existingStatic,
+        name: String(row.name || '').trim() || existingStatic.name,
+        wsdcDivision: String(row.wsdc_division || '').trim() || existingStatic.wsdcDivision,
+        wsdcSummary,
+        videoHighlights: parseJsonArraySafe(row.video_highlights),
+      };
+    }
+  }
+
+  return { aggBySlug, profiles, d1RowsBySlug, hasVideosSyncedAt };
 }
 
 function resolveDisplayName(slug, aggBySlug, profiles) {
@@ -227,15 +367,16 @@ function compactMetric(evOrParsed) {
   return out;
 }
 
-async function runAuditOnly(client, dataset, args, now) {
+async function auditProfilesVideos(client, dataset, slugs, now) {
   const { aggBySlug, profiles } = dataset;
   const items = [];
   const allIds = [];
 
-  for (const [slug, curated] of Object.entries(profiles)) {
+  for (const slug of slugs) {
+    const curated = profiles[slug];
     const vids = Array.isArray(curated?.videoHighlights) ? curated.videoHighlights : [];
     const displayName = resolveDisplayName(slug, aggBySlug, profiles);
-    const aliases = getProWsdcSearchAliases(slug, displayName);
+    const aliases = buildProYouTubeAliases(slug, displayName, curated?.name);
     vids.forEach((vid, idx) => {
       const videoId = extractYouTubeVideoId(vid.url);
       if (videoId) allIds.push(videoId);
@@ -243,9 +384,7 @@ async function runAuditOnly(client, dataset, args, now) {
     });
   }
 
-  console.log(`Audit: ${items.length} Bestands-Videos aus ${Object.keys(profiles).length} Profilen (${new Set(allIds).size} eindeutige Video-IDs).`);
-  const rawById = await client.fetchVideosByIds(allIds);
-
+  const rawById = allIds.length > 0 ? await client.fetchVideosByIds(allIds) : new Map();
   const entries = items.map((it) =>
     auditExistingVideoHighlight(
       it.slug,
@@ -257,6 +396,14 @@ async function runAuditOnly(client, dataset, args, now) {
       now,
     ),
   );
+  return { entries, rawById, uniqueIdsCount: new Set(allIds).size };
+}
+
+async function runAuditOnly(client, dataset, args, now) {
+  const slugs = args.slugs.length > 0 ? args.slugs : Object.keys(dataset.profiles);
+  const { entries, uniqueIdsCount } = await auditProfilesVideos(client, dataset, slugs, now);
+
+  console.log(`Audit: ${entries.length} Bestands-Videos aus ${slugs.length} Profilen (${uniqueIdsCount} eindeutige Video-IDs).`);
 
   const byStatus = {};
   const byIssue = {};
@@ -300,9 +447,9 @@ async function runAuditOnly(client, dataset, args, now) {
     mode: 'audit-only',
     quota: stats,
     totals: {
-      profiles: Object.keys(profiles).length,
+      profiles: slugs.length,
       videos: entries.length,
-      uniqueVideoIds: new Set(allIds).size,
+      uniqueVideoIds: uniqueIdsCount,
       hiddenLikes,
       medianViews: median(viewsList),
       medianLikes: median(likesList),
@@ -356,35 +503,165 @@ async function runAuditOnly(client, dataset, args, now) {
   }
 }
 
-async function runDryRunDiscovery(client, dataset, args, now) {
-  const { aggBySlug, profiles } = dataset;
-  const recentCutoffIso = new Date(now.getTime() - 24 * 30.4375 * 86400 * 1000).toISOString();
+function isProtectedRow(d1Row) {
+  if (!d1Row) return { protected: false, reason: '' };
+  if (Number(d1Row.removed) === 1) return { protected: true, reason: 'removed_tombstone' };
+  if (Number(d1Row.is_manual) === 1) return { protected: true, reason: 'is_manual' };
+  const locked = parseLockedFields(d1Row.locked_fields);
+  if (locked.includes('videoHighlights')) return { protected: true, reason: 'locked_videoHighlights' };
+  return { protected: false, reason: '' };
+}
 
-  let targetSlugs = [];
+function selectPrioritizedTargets({ dataset, args, brokenSlugs, now }) {
+  const { aggBySlug, profiles, d1RowsBySlug } = dataset;
+
   if (args.slugs.length > 0) {
-    targetSlugs = args.slugs;
-  } else {
-    targetSlugs = Object.keys(profiles)
-      .filter((slug) => {
-        const name = resolveDisplayName(slug, aggBySlug, profiles);
-        return isProEligibleForVideos(name, aggBySlug.get(slug) || null, profiles[slug]);
-      })
-      .sort((a, b) => (aggBySlug.get(b)?.eventCount || 0) - (aggBySlug.get(a)?.eventCount || 0))
-      .slice(0, args.limit);
+    return args.slugs.map((slug) => ({ slug, priority: 'explicit' }));
+  }
+
+  const refreshCutoffMs = now.getTime() - args.refreshDays * 86_400_000;
+  const candidates = [];
+
+  const pool = args.apply ? Array.from(d1RowsBySlug.keys()) : Object.keys(profiles);
+
+  for (const slug of pool) {
+    const d1Row = d1RowsBySlug.get(slug) || null;
+    if (args.apply && isProtectedRow(d1Row).protected) continue;
+
+    const curated = profiles[slug];
+    const pro = aggBySlug.get(slug) || null;
+    const displayName = resolveDisplayName(slug, aggBySlug, profiles);
+    if (!isProEligibleForVideos(displayName, pro, curated)) continue;
+
+    const vidsCount = Array.isArray(curated?.videoHighlights) ? curated.videoHighlights.length : 0;
+    const videosSyncedAt = d1Row ? String(d1Row.videos_synced_at || '').trim() : '';
+    const eventCount = pro?.eventCount || 0;
+
+    if (brokenSlugs.has(slug)) {
+      candidates.push({ slug, prio: 0, priority: 'broken', vidsCount, videosSyncedAt, eventCount });
+      continue;
+    }
+
+    if (args.apply) {
+      if (!videosSyncedAt || args.fresh) {
+        candidates.push({ slug, prio: 1, priority: 'rollout', vidsCount, videosSyncedAt, eventCount });
+        continue;
+      }
+      const syncedMs = Date.parse(videosSyncedAt);
+      if (Number.isNaN(syncedMs) || syncedMs <= refreshCutoffMs) {
+        candidates.push({ slug, prio: 2, priority: 'rotation', vidsCount, videosSyncedAt, eventCount });
+      }
+    } else {
+      candidates.push({ slug, prio: 1, priority: 'dry_run', vidsCount, videosSyncedAt, eventCount });
+    }
+  }
+
+  candidates.sort((a, b) => {
+    if (a.prio !== b.prio) return a.prio - b.prio;
+    if (a.prio === 1) {
+      if (a.vidsCount !== b.vidsCount) return a.vidsCount - b.vidsCount;
+      return b.eventCount - a.eventCount || a.slug.localeCompare(b.slug);
+    }
+    if (a.prio === 2) {
+      return a.videosSyncedAt.localeCompare(b.videosSyncedAt) || b.eventCount - a.eventCount;
+    }
+    return b.eventCount - a.eventCount || a.slug.localeCompare(b.slug);
+  });
+
+  return candidates.slice(0, args.limit).map((c) => ({ slug: c.slug, priority: c.priority }));
+}
+
+async function runDiscovery(client, dataset, args, now) {
+  const { aggBySlug, profiles, d1RowsBySlug, hasVideosSyncedAt } = dataset;
+  const recentCutoffIso = new Date(now.getTime() - 24 * 30.4375 * 86400 * 1000).toISOString();
+  const syncedAtIso = now.toISOString();
+  const startedMs = Date.now();
+  const runId = `yt_${now.toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)}_${crypto.randomBytes(3).toString('hex')}`;
+
+  let runLogStarted = false;
+  let preAuditRawById = new Map();
+  let brokenSlugs = new Set();
+  let brokenLockedWarnings = [];
+  let auditSummary = '';
+
+  if (args.apply) {
+    runLogStarted = await startSyncRun(runId, syncedAtIso);
+  }
+
+  // Bei automatischem --apply zuerst das günstige ~5-Unit-Voll-Audit ziehen (Prio 0: defekte Videos)
+  if (args.apply && args.slugs.length === 0) {
+    const allD1Slugs = Array.from(d1RowsBySlug.keys()).filter((slug) => Number(d1RowsBySlug.get(slug)?.removed) !== 1);
+    const audit = await auditProfilesVideos(client, dataset, allD1Slugs, now);
+    preAuditRawById = audit.rawById;
+    for (const entry of audit.entries) {
+      if (entry.status === 'ok') continue;
+      const prot = isProtectedRow(d1RowsBySlug.get(entry.slug));
+      if (prot.protected) {
+        brokenLockedWarnings.push(`${entry.slug} (${prot.reason}, ${entry.status})`);
+      } else {
+        brokenSlugs.add(entry.slug);
+      }
+    }
+    auditSummary = `audit=${audit.entries.length}v/${brokenSlugs.size}broken`;
+    if (brokenLockedWarnings.length > 0) {
+      console.warn(`⚠ Defekte gesperrte/manuelle Videos (nicht automatisch überschrieben): ${brokenLockedWarnings.join(', ')}`);
+    }
+  }
+
+  const targetEntries = selectPrioritizedTargets({ dataset, args, brokenSlugs, now });
+  if (args.apply && targetEntries.length === 0) {
+    const stats = client.getStats();
+    const summary = `${auditSummary ? `${auditSummary}, ` : ''}0 fällige Profile, quota=${stats.quotaUsed}u`;
+    console.log(`ℹ Keine fälligen Profile für diesen Lauf. (${summary})`);
+    if (runLogStarted) {
+      await finishSyncRun(runId, {
+        finishedAt: new Date().toISOString(),
+        status: 'keine_aenderungen',
+        enriched: 0,
+        errors: 0,
+        urlsChecked: preAuditRawById.size,
+        durationMs: Date.now() - startedMs,
+        summary,
+      });
+    }
+    return;
   }
 
   const results = [];
   let skippedIneligible = 0;
+  let skippedProtected = 0;
+  let enrichedCount = 0;
+  let touchedNoChangeCount = 0;
+  let errorCount = 0;
+  let consecutiveErrors = 0;
+  let stoppedEarlyReason = '';
+  const checkedVideoIds = new Set(preAuditRawById.keys());
 
-  for (const slug of targetSlugs) {
+  for (const target of targetEntries) {
+    const slug = target.slug;
+    const d1Row = d1RowsBySlug.get(slug) || null;
     const pro = aggBySlug.get(slug) || null;
     const curated = profiles[slug];
     const displayName = resolveDisplayName(slug, aggBySlug, profiles);
-    const eligiblePro = isProEligibleForVideos(displayName, pro, curated);
-    const aliases = getProWsdcSearchAliases(slug, displayName);
+    const aliases = buildProYouTubeAliases(slug, displayName, curated?.name);
     const existing = Array.isArray(curated?.videoHighlights) ? curated.videoHighlights : [];
 
-    if (!eligiblePro) {
+    if (args.apply) {
+      if (!d1Row) {
+        skippedProtected += 1;
+        console.log(`⏭  ${slug}: nicht in D1 pro_profiles vorhanden – übersprungen.`);
+        continue;
+      }
+      const prot = isProtectedRow(d1Row);
+      if (prot.protected) {
+        skippedProtected += 1;
+        console.log(`⏭  ${slug} (${displayName}): geschützt (${prot.reason}).`);
+        results.push({ slug, name: displayName, skippedReason: prot.reason });
+        continue;
+      }
+    }
+
+    if (!isProEligibleForVideos(displayName, pro, curated)) {
       skippedIneligible += 1;
       console.log(`⏭  ${slug} (${displayName}): übersprungen gemäß YT-E1 (unterhalb Advanced / kein WSDC-/Pro-Event).`);
       results.push({ slug, name: displayName, eligible: false, existing, skippedReason: 'yt_e1_ineligible' });
@@ -394,10 +671,9 @@ async function runDryRunDiscovery(client, dataset, args, now) {
     const beforeStats = client.getStats();
     const queries = buildProYouTubeSearchQueries(displayName, aliases);
     const knownRawById = new Map();
+    for (const [id, item] of preAuditRawById.entries()) knownRawById.set(id, item);
     const candidateIds = new Set();
-
-    let stoppedByQuota = false;
-    let searchLog = [];
+    const searchLog = [];
 
     try {
       // Call 1: Primäre Relevanz-Suche
@@ -405,11 +681,15 @@ async function runDryRunDiscovery(client, dataset, args, now) {
       searchLog.push({ step: 'primary', q: queries.primary, order: 'relevance', found: ids1.length });
       for (const id of ids1) candidateIds.add(id);
 
-      // Bestehende Video-IDs direkt im selben videos.list-Batch mitprüfen (Alt-vs.-Neu!)
       const existingIds = existing.map((v) => extractYouTubeVideoId(v.url)).filter(Boolean);
-      const batch1Ids = Array.from(new Set([...candidateIds, ...existingIds]));
-      const raw1 = await client.fetchVideosByIds(batch1Ids);
-      for (const [id, item] of raw1.entries()) knownRawById.set(id, item);
+      const batch1Ids = Array.from(new Set([...candidateIds, ...existingIds])).filter((id) => !knownRawById.has(id));
+      if (batch1Ids.length > 0) {
+        const raw1 = await client.fetchVideosByIds(batch1Ids);
+        for (const [id, item] of raw1.entries()) {
+          knownRawById.set(id, item);
+          checkedVideoIds.add(id);
+        }
+      }
 
       let evals = Array.from(candidateIds)
         .map((id) => knownRawById.get(id))
@@ -420,16 +700,16 @@ async function runDryRunDiscovery(client, dataset, args, now) {
 
       let selection = selectBestVideoHighlights(evals);
 
-      // Call 2 (adaptiv gemäß YT-E3): nur wenn ein Slot leer oder schwach ist
+      // Call 2 (adaptiv gemäß YT-E3 + FT-3): alias_fallback bereits bei eligibleCount <= 2
       if (selection.needsSecondSearch !== 'none') {
         const eligibleCount = evals.filter((e) => e.eligible).length;
         let step2 = null;
-        if (selection.needsSecondSearch === 'recent') {
+        if (queries.aliasFallback && eligibleCount <= 2) {
+          step2 = { step: 'alias_fallback', q: queries.aliasFallback, order: 'relevance', publishedAfter: '' };
+        } else if (selection.needsSecondSearch === 'recent') {
           step2 = { step: 'recent', q: queries.recent, order: 'relevance', publishedAfter: recentCutoffIso };
         } else if (selection.needsSecondSearch === 'classic') {
           step2 = { step: 'classic', q: queries.classic, order: 'viewCount', publishedAfter: '' };
-        } else if (queries.aliasFallback && eligibleCount === 0) {
-          step2 = { step: 'alias_fallback', q: queries.aliasFallback, order: 'relevance', publishedAfter: '' };
         } else {
           step2 = { step: 'classic_viewcount', q: queries.classic, order: 'viewCount', publishedAfter: '' };
         }
@@ -447,11 +727,15 @@ async function runDryRunDiscovery(client, dataset, args, now) {
           publishedAfter: step2.publishedAfter || null,
           found: ids2.length,
         });
+
         const newIds = ids2.filter((id) => !knownRawById.has(id));
         for (const id of ids2) candidateIds.add(id);
         if (newIds.length > 0) {
           const raw2 = await client.fetchVideosByIds(newIds);
-          for (const [id, item] of raw2.entries()) knownRawById.set(id, item);
+          for (const [id, item] of raw2.entries()) {
+            knownRawById.set(id, item);
+            checkedVideoIds.add(id);
+          }
         }
 
         evals = Array.from(candidateIds)
@@ -464,13 +748,14 @@ async function runDryRunDiscovery(client, dataset, args, now) {
         selection = selectBestVideoHighlights(evals);
       }
 
-      const afterStats = client.getStats();
-      const quotaForPro = afterStats.quotaUsed - beforeStats.quotaUsed;
+      consecutiveErrors = 0;
 
+      const existingEvaluationsById = new Map();
       const existingEnriched = existing.map((v, idx) => {
         const vidId = extractYouTubeVideoId(v.url);
         const raw = vidId ? knownRawById.get(vidId) : undefined;
         const audit = auditExistingVideoHighlight(slug, displayName, idx, v, raw, aliases, now);
+        if (vidId && audit.evaluation) existingEvaluationsById.set(vidId, audit.evaluation);
         return {
           title: v.title,
           url: v.url,
@@ -482,6 +767,45 @@ async function runDryRunDiscovery(client, dataset, args, now) {
         };
       });
 
+      const decision = decideVideoHighlightUpdate({
+        existingHighlights: existing,
+        existingEvaluationsById,
+        proposedSelection: selection,
+        videosSyncedAt: d1Row ? String(d1Row.videos_synced_at || '') : '',
+        forceFresh: args.fresh,
+      });
+
+      if (args.apply && d1Row) {
+        if (decision.changed) {
+          if (hasVideosSyncedAt) {
+            await d1Query(
+              'UPDATE pro_profiles SET video_highlights = ?, videos_synced_at = ? WHERE slug = ?;',
+              [JSON.stringify(decision.highlights), syncedAtIso, slug],
+            );
+          } else {
+            await d1Query(
+              'UPDATE pro_profiles SET video_highlights = ? WHERE slug = ?;',
+              [JSON.stringify(decision.highlights), slug],
+            );
+          }
+          if (runLogStarted) {
+            await d1Query(
+              `INSERT INTO event_changes (run_id, source, event_id, action, fields, country, category, scope)
+               VALUES (?, ?, ?, 'enrich', 'videoHighlights', '', 'pro_profile', 'pro');`,
+              [runId, RUN_SOURCE, `pro:${slug}`],
+            ).catch(() => {});
+          }
+          enrichedCount += 1;
+        } else {
+          if (hasVideosSyncedAt) {
+            await d1Query('UPDATE pro_profiles SET videos_synced_at = ? WHERE slug = ?;', [syncedAtIso, slug]);
+          }
+          touchedNoChangeCount += 1;
+        }
+      }
+
+      const afterStats = client.getStats();
+      const quotaForPro = afterStats.quotaUsed - beforeStats.quotaUsed;
       const rejectCounts = {};
       for (const e of evals) {
         for (const r of e.rejectReasons) inc(rejectCounts, r);
@@ -490,20 +814,20 @@ async function runDryRunDiscovery(client, dataset, args, now) {
       const row = {
         slug,
         name: displayName,
+        priority: target.priority,
         eligible: true,
-        wsdcDivision: curated?.wsdcDivision || curated?.wsdcSummary?.primary?.highestDivisionName || null,
         aliases,
         quotaUsed: quotaForPro,
         searchLog,
         candidatesTotal: evals.length,
         candidatesEligible: evals.filter((e) => e.eligible).length,
         rejectCounts,
-        needsSecondSearchAfter: selection.needsSecondSearch,
+        decision: { changed: decision.changed, reason: decision.reason, count: decision.highlights.length },
         existing: existingEnriched,
         selected: {
           recent: compactMetric(selection.recent),
           classic: compactMetric(selection.classic),
-          highlights: selection.highlights,
+          highlights: decision.highlights,
         },
       };
       results.push(row);
@@ -511,9 +835,11 @@ async function runDryRunDiscovery(client, dataset, args, now) {
       const rec = row.selected.recent;
       const cls = row.selected.classic;
       console.log(
-        `\n[${quotaForPro}u] ${displayName} (${slug}) — ${row.candidatesEligible}/${row.candidatesTotal} eligible | Suchen: ${searchLog.length}`,
+        `\n[${quotaForPro}u] ${displayName} (${slug}) [${target.priority}/${decision.reason}] — ${row.candidatesEligible}/${row.candidatesTotal} eligible | Suchen: ${searchLog.length}${decision.changed ? ' | UPDATED' : ''}`,
       );
-      console.log(`  ALT (${existingEnriched.length}): ${existingEnriched.map((x) => `${x.kind}:${x.year} ${x.live?.duration || '?'} (${x.live?.likes ?? '—'}L/${x.live?.views ?? '?'}V) [${x.status}] "${x.title}"`).join(' | ') || '—'}`);
+      console.log(
+        `  ALT (${existingEnriched.length}): ${existingEnriched.map((x) => `${x.kind}:${x.year} ${x.live?.duration || '?'} (${x.live?.likes ?? '—'}L/${x.live?.views ?? '?'}V) [${x.status}] "${x.title}"`).join(' | ') || '—'}`,
+      );
       console.log(
         `  NEU recent : ${rec ? `${rec.year} ${rec.duration} (${rec.likes ?? '—'}L/${rec.views}V) [${rec.formatKind}] score=${rec.recentScore} "${rec.title}"` : '—'}`,
       );
@@ -523,40 +849,80 @@ async function runDryRunDiscovery(client, dataset, args, now) {
     } catch (err) {
       if (err?.code === 'QUOTA_GUARD') {
         console.warn(`\n⚠ Stopp wegen Quota-Guard bei ${slug}: ${err.message}`);
-        stoppedByQuota = true;
-      } else {
-        throw err;
+        stoppedEarlyReason = 'quota_guard';
+        break;
+      }
+      errorCount += 1;
+      consecutiveErrors += 1;
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`⚠ [${slug}] Fehler (${consecutiveErrors}/${MAX_CONSECUTIVE_ERRORS}): ${msg}`);
+      results.push({ slug, name: displayName, status: 'error', error: msg });
+      if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+        console.error(`✗ Abbruch nach ${MAX_CONSECUTIVE_ERRORS} Fehlern in Folge.`);
+        stoppedEarlyReason = 'consecutive_errors';
+        break;
       }
     }
-
-    if (stoppedByQuota) break;
   }
 
   const finalStats = client.getStats();
+  const processedEligible = results.filter((r) => r.eligible).length;
   const report = {
     generatedAt: now.toISOString(),
-    mode: 'dry-run',
+    mode: args.apply ? 'apply' : 'dry-run',
+    fresh: args.fresh,
     quota: finalStats,
     maxQuota: args.maxQuota,
-    requestedCount: targetSlugs.length,
-    processedEligible: results.filter((r) => r.eligible).length,
+    requestedCount: targetEntries.length,
+    processedEligible,
+    enrichedCount,
+    touchedNoChangeCount,
     skippedIneligible,
+    skippedProtected,
+    errorCount,
+    stoppedEarlyReason: stoppedEarlyReason || null,
+    brokenLockedWarnings,
     avgQuotaPerEligiblePro:
-      results.filter((r) => r.eligible).length > 0
-        ? Math.round(finalStats.quotaUsed / results.filter((r) => r.eligible).length)
-        : 0,
+      processedEligible > 0 ? Math.round(finalStats.quotaUsed / processedEligible) : 0,
     results,
   };
 
-  console.log(`\n=== DRY-RUN SUMMARY ===`);
+  console.log(`\n=== ${args.apply ? 'APPLY' : 'DRY-RUN'} SUMMARY ===`);
   console.log(
-    `Quota gesamt: ${finalStats.quotaUsed} Units (${finalStats.searchCalls}× search.list, ${finalStats.videoBatchCalls}× videos.list) | Ø ${report.avgQuotaPerEligiblePro} Units/Pro | Übersprungen (YT-E1): ${skippedIneligible}`,
+    `Quota gesamt: ${finalStats.quotaUsed} Units (${finalStats.searchCalls}× search.list, ${finalStats.videoBatchCalls}× videos.list) | Ø ${report.avgQuotaPerEligiblePro} Units/Pro | Geändert: ${enrichedCount} | Unverändert: ${touchedNoChangeCount} | Übersprungen (YT-E1/Schutz): ${skippedIneligible}/${skippedProtected} | Fehler: ${errorCount}`,
   );
+
+  if (args.apply && runLogStarted) {
+    const status =
+      stoppedEarlyReason === 'consecutive_errors' || (errorCount > 0 && enrichedCount === 0 && touchedNoChangeCount === 0)
+        ? 'fehler'
+        : enrichedCount > 0
+          ? 'ok'
+          : 'keine_aenderungen';
+    const summaryParts = [
+      auditSummary,
+      `pros=${processedEligible}`,
+      `enriched=${enrichedCount}`,
+      `unchanged=${touchedNoChangeCount}`,
+      `quota=${finalStats.quotaUsed}u`,
+      errorCount > 0 ? `errors=${errorCount}` : '',
+      stoppedEarlyReason ? `stop=${stoppedEarlyReason}` : '',
+    ].filter(Boolean);
+    await finishSyncRun(runId, {
+      finishedAt: new Date().toISOString(),
+      status,
+      enriched: enrichedCount,
+      errors: errorCount,
+      urlsChecked: checkedVideoIds.size,
+      durationMs: Date.now() - startedMs,
+      summary: summaryParts.join(', '),
+    });
+  }
 
   if (args.reportOut) {
     await fs.mkdir(path.dirname(args.reportOut), { recursive: true });
     await fs.writeFile(args.reportOut, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-    console.log(`Dry-Run-Report geschrieben: ${args.reportOut}`);
+    console.log(`Report geschrieben: ${args.reportOut}`);
   }
 }
 
@@ -566,9 +932,12 @@ async function main() {
   if (!apiKey) {
     throw new Error('Umgebungsvariable YOUTUBE_API_KEY fehlt.');
   }
+  if (args.apply && !getD1Config().configured) {
+    throw new Error('Cloudflare D1 Credentials fehlen für --apply.');
+  }
 
   const now = new Date();
-  const dataset = await loadDataset();
+  const dataset = await loadDataset({ useD1: args.apply });
   const client = createYouTubeClient({
     apiKey,
     maxQuota: args.maxQuota,
@@ -578,7 +947,7 @@ async function main() {
   if (args.auditOnly) {
     await runAuditOnly(client, dataset, args, now);
   } else {
-    await runDryRunDiscovery(client, dataset, args, now);
+    await runDiscovery(client, dataset, args, now);
   }
 }
 

@@ -157,6 +157,7 @@ Informativer, gut lesbarer Text **ohne Markdown und ohne Aufz√§hlungszeichen** ‚
      | `update_wsdc_global.txt` | `wsdc_global` |
      | `update_qa_enrichment.txt` | `qa_enrichment` |
      | `update_pro_profiles.txt` | `pro_profiles` |
+     | `.github/workflows/sync-pro-videos.yml` (YouTube Data API v3) | `pro_videos` |
      | `update_seeding_weekly.txt` | `seeding_weekly` |
      | `update_feedback_triage.txt` (pausiert / On-Demand) | `feedback_triage` |
      | `update_socials_nord_ost.txt` / `_west` / `_sued` / `_at_ch` / `_nl` | `socials_nord_ost` / `socials_west` / `socials_sued` / `socials_at_ch` / `socials_nl` |

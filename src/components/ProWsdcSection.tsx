@@ -156,6 +156,7 @@ function normalizeEventMatchName(raw: string): string {
 }
 
 interface ProWsdcSectionProps {
+  id?: string;
   slug: string;
   summary: WsdcPointsSummary;
   events: readonly WcsEvent[];
@@ -303,7 +304,7 @@ function RoleCard({
   );
 }
 
-export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSectionProps) {
+export function ProWsdcSection({ id, slug, summary, events, pubLocale }: ProWsdcSectionProps) {
   const [history, setHistory] = useState<WsdcHistoryPayload | null>(null);
   const [chartRole, setChartRole] = useState<'all' | 'L' | 'F'>('all');
   const [activeMilestone, setActiveMilestone] = useState<string | null>(null);
@@ -452,7 +453,8 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
 
   return (
     <section
-      class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-5"
+      id={id}
+      class="scroll-mt-32 sm:scroll-mt-36 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-5"
       data-pro-wsdc-section="true"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">

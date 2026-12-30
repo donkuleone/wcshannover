@@ -364,4 +364,60 @@ describe('proSsg', () => {
     expect(parsed['@graph'].some((n) => n['@type'] === 'CollectionPage')).toBe(true);
     expect(parsed['@graph'].some((n) => n['@type'] === 'BreadcrumbList')).toBe(true);
   });
+
+  it('orders static SSG sections in Editorial Flow (About -> Partners -> WSDC Summary -> Upcoming Events) and excludes WSDC summary from thin-content word counts', () => {
+    const wsdcCurated: ProCuratedProfile = {
+      ...SAMPLE_CURATED,
+      wsdcSummary: {
+        wsdcId: 11629,
+        registryName: 'Joshua Schubert',
+        primaryRole: 'leader',
+        primary: {
+          role: 'leader',
+          required: 'ALS',
+          allowed: 'ALS',
+          highestDivision: 'ALS',
+          highestDivisionName: 'All-Star',
+          highestPoints: 42,
+          totalPoints: 120,
+          totalComps: 18,
+          divisions: [
+            { code: 'ALS', name: 'All-Stars', points: 42, comps: 6 },
+            { code: 'ADV', name: 'Advanced', points: 78, comps: 12 },
+          ],
+        },
+        recentYear: '2026',
+        syncedAt: '2026-12-30T00:00:00.000Z',
+      },
+    };
+    const html = buildProProfileStaticHtml({
+      pro: SAMPLE_PRO,
+      locale: 'en',
+      brand: SUGARPUSH_BRAND_CONFIG,
+      canonicalUrl: 'https://sugarpush.dance/pros/joshua-schubert/',
+      description: 'Freiburg-based WCS teacher & pro',
+      curated: wsdcCurated,
+      backLabel: '← Back to all pros',
+      backHref: '/pros/',
+    });
+
+    const aboutIdx = html.indexOf('<h2>About Joshua Schubert</h2>');
+    const partnersIdx = html.indexOf('<h2>Teaching together with</h2>');
+    const wsdcIdx = html.indexOf('<section data-wsdc-summary="true">');
+    const eventsIdx = html.indexOf('<h2>Upcoming West Coast Swing events with Joshua Schubert</h2>');
+
+    expect(aboutIdx).toBeGreaterThan(-1);
+    expect(partnersIdx).toBeGreaterThan(aboutIdx);
+    expect(wsdcIdx).toBeGreaterThan(partnersIdx);
+    expect(eventsIdx).toBeGreaterThan(wsdcIdx);
+
+    const manyWsdcWords = Array.from({ length: 80 }, (_, i) => `wsdc${i}`).join(' ');
+    expect(
+      isProProfileIndexable({
+        pro: { ...SAMPLE_PRO, name: 'Max Mustermann' },
+        locale: 'en',
+        staticHtml: `<main><h1>Max Mustermann</h1><p>Short intro.</p><section data-wsdc-summary="true"><p>${manyWsdcWords}</p></section></main>`,
+      }),
+    ).toBe(false);
+  });
 });

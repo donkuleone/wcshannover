@@ -323,6 +323,7 @@ export function ProsPage() {
   const [countryFilter, setCountryFilter] = useState('');
   const [sortMode, setSortMode] = useState<ProSortMode>('count');
   const [activeTravelEventId, setActiveTravelEventId] = useState<string | null>(null);
+  const [activeSectionId, setActiveSectionId] = useState<string>('pro-about');
   const [copiedLink, setCopiedLink] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editCategory, setEditCategory] = useState<'division' | 'bio' | 'homeBase' | 'source' | 'other' | 'remove'>('division');
@@ -516,6 +517,113 @@ export function ProsPage() {
   );
 
   const activeCuratedProfile = activePro ? curatedProfiles[activePro.slug] || null : null;
+
+  const hasAboutSection = Boolean(
+    activeCuratedProfile &&
+      ((isEn ? activeCuratedProfile.bioEn : activeCuratedProfile.bioDe) ||
+        (activeCuratedProfile.teachingFocus && activeCuratedProfile.teachingFocus.length > 0) ||
+        (activeCuratedProfile.videoHighlights && activeCuratedProfile.videoHighlights.length > 0) ||
+        (activeCuratedProfile.communityVoices && activeCuratedProfile.communityVoices.length > 0)),
+  );
+
+  const partnerSlugs = useMemo(
+    () => new Set((activePro?.teachingPartners || []).map((p) => p.slug)),
+    [activePro],
+  );
+  const lineupPeers = useMemo(
+    () => (activePro?.coTeachers || []).filter((co) => !partnerSlugs.has(co.slug)),
+    [activePro, partnerSlugs],
+  );
+  const hasPartnersSection = Boolean(
+    activePro && (activePro.teachingPartners.length > 0 || lineupPeers.length > 0),
+  );
+  const hasWsdcSection = Boolean(activeCuratedProfile?.wsdcSummary);
+
+  const proJumpItems = useMemo(() => {
+    if (!activePro) return [] as Array<{ id: string; label: string }>;
+    const items: Array<{ id: string; label: string }> = [];
+    if (hasAboutSection) {
+      items.push({
+        id: 'pro-about',
+        label: pickPublic(
+          { de: 'Über', en: 'About', fr: 'À propos', pl: 'Profil' },
+          pubLocale,
+        ),
+      });
+    }
+    if (hasPartnersSection) {
+      items.push({
+        id: 'pro-partners',
+        label: pickPublic(
+          { de: 'Partner', en: 'Partners', fr: 'Partenaires', pl: 'Partnerzy' },
+          pubLocale,
+        ),
+      });
+    }
+    if (hasWsdcSection && activeCuratedProfile?.wsdcSummary) {
+      const wsdcTotalPts =
+        (activeCuratedProfile.wsdcSummary.primary.totalPoints || 0) +
+        (activeCuratedProfile.wsdcSummary.secondary?.totalPoints || 0);
+      items.push({
+        id: 'pro-wsdc',
+        label: wsdcTotalPts > 0 ? `WSDC · ${wsdcTotalPts} Pts` : 'WSDC',
+      });
+    }
+    items.push({
+      id: 'pro-events',
+      label: pickPublic(
+        {
+          de: `Termine (${activePro.upcomingEvents.length})`,
+          en: `Events (${activePro.upcomingEvents.length})`,
+          fr: `Dates (${activePro.upcomingEvents.length})`,
+          pl: `Terminy (${activePro.upcomingEvents.length})`,
+        },
+        pubLocale,
+      ),
+    });
+    return items;
+  }, [activePro, activeCuratedProfile, hasAboutSection, hasPartnersSection, hasWsdcSection, pubLocale]);
+
+  const scrollToProSection = (sectionId: string) => {
+    setActiveSectionId(sectionId);
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  useEffect(() => {
+    const firstId = proJumpItems[0]?.id || 'pro-about';
+    if (!proJumpItems.some((item) => item.id === activeSectionId)) {
+      setActiveSectionId(firstId);
+    }
+  }, [activeSlug, proJumpItems, activeSectionId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !activePro || proJumpItems.length < 2) return;
+    const handleScroll = () => {
+      const threshold = 168;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        const lastId = proJumpItems[proJumpItems.length - 1].id;
+        setActiveSectionId((prev) => (prev === lastId ? prev : lastId));
+        return;
+      }
+      let current = proJumpItems[0].id;
+      for (const item of proJumpItems) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= threshold) {
+          current = item.id;
+        }
+      }
+      setActiveSectionId((prev) => (prev === current ? prev : current));
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [activePro, proJumpItems]);
 
   const travelStops = useMemo(
     () => (activePro ? buildTravelLineStops(activePro.upcomingEvents, pubLocale) : []),
@@ -1083,7 +1191,21 @@ export function ProsPage() {
                           ? sec.highestDivisionName || sec.required || ''
                           : '';
                         return (
-                          <div class="space-y-1 pt-1" data-pro-detail-wsdc-badge="true">
+                          <button
+                            type="button"
+                            onClick={() => scrollToProSection('pro-wsdc')}
+                            data-pro-detail-wsdc-badge="true"
+                            title={pickPublic(
+                              {
+                                de: 'Zu WSDC-Punkten & Verlauf springen',
+                                en: 'Jump to WSDC points & history',
+                                fr: 'Aller aux points et à l’historique WSDC',
+                                pl: 'Przejdź do punktów i historii WSDC',
+                              },
+                              pubLocale,
+                            )}
+                            class="block text-left space-y-1 pt-1 cursor-pointer hover:opacity-85 transition-opacity"
+                          >
                             <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
                               <span
                                 class={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold ${getWsdcDivisionBadgeClasses(wsdc.primary.highestDivision || wsdc.primary.required)}`}
@@ -1112,7 +1234,7 @@ export function ProsPage() {
                                 </span>
                               </div>
                             )}
-                          </div>
+                          </button>
                         );
                       }
                       if (activeCuratedProfile?.wsdcDivision) {
@@ -1196,6 +1318,43 @@ export function ProsPage() {
             ) : null}
           </div>
         </section>
+
+        {!loading && !loadError && activePro && proJumpItems.length >= 2 && (
+          <nav
+            data-pro-section-nav="true"
+            aria-label={pickPublic(
+              {
+                de: 'Abschnitte auf dieser Seite',
+                en: 'On this page',
+                fr: 'Sections de cette page',
+                pl: 'Sekcje na tej stronie',
+              },
+              pubLocale,
+            )}
+            class="sticky top-16 sm:top-20 z-30 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/95 backdrop-blur-sm border-b border-wcsNavy-200 dark:border-slate-800/80"
+          >
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+              {proJumpItems.map((item) => {
+                const isActive = activeSectionId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => scrollToProSection(item.id)}
+                    aria-current={isActive ? 'location' : undefined}
+                    class={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
+                      isActive
+                        ? 'bg-wcsPink-500 text-white border-wcsPink-500'
+                        : 'bg-white dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-200 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
 
         {/* Hauptinhalt */}
         <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5">
@@ -1307,23 +1466,11 @@ export function ProsPage() {
             /* Profil-Detailansicht */
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div class="lg:col-span-8 space-y-5">
-                {activeCuratedProfile?.wsdcSummary && (
-                  <ProWsdcSection
-                    slug={activePro.slug}
-                    summary={activeCuratedProfile.wsdcSummary}
-                    events={events}
-                    pubLocale={pubLocale}
-                  />
-                )}
-                {activeCuratedProfile &&
-                  ((isEn ? activeCuratedProfile.bioEn : activeCuratedProfile.bioDe) ||
-                    (activeCuratedProfile.teachingFocus &&
-                      activeCuratedProfile.teachingFocus.length > 0) ||
-                    (activeCuratedProfile.videoHighlights &&
-                      activeCuratedProfile.videoHighlights.length > 0) ||
-                    (activeCuratedProfile.communityVoices &&
-                      activeCuratedProfile.communityVoices.length > 0)) && (
-                    <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4">
+                {hasAboutSection && activeCuratedProfile && (
+                    <section
+                      id="pro-about"
+                      class="scroll-mt-32 sm:scroll-mt-36 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4"
+                    >
                       <h2 class="text-base sm:text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                         {pickPublic(
                           {
@@ -1442,14 +1589,11 @@ export function ProsPage() {
                       )}
                     </section>
                   )}
-                {(() => {
-                  const partnerSlugs = new Set(activePro.teachingPartners.map((p) => p.slug));
-                  const lineupPeers = activePro.coTeachers.filter((co) => !partnerSlugs.has(co.slug));
-                  if (activePro.teachingPartners.length === 0 && lineupPeers.length === 0) {
-                    return null;
-                  }
-                  return (
-                    <section class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-3">
+                {hasPartnersSection && (
+                    <section
+                      id="pro-partners"
+                      class="scroll-mt-32 sm:scroll-mt-36 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-3"
+                    >
                       {activePro.teachingPartners.length > 0 && (
                         <div class={lineupPeers.length > 0 ? 'space-y-2 pb-3 border-b border-wcsNavy-200/80 dark:border-slate-700/80' : 'space-y-2'}>
                           <h2 class="flex items-center gap-1.5 text-sm sm:text-base font-extrabold text-wcsNavy-900 dark:text-white">
@@ -1551,8 +1695,17 @@ export function ProsPage() {
                         </div>
                       )}
                     </section>
-                  );
-                })()}
+                  )}
+                {activeCuratedProfile?.wsdcSummary && (
+                  <ProWsdcSection
+                    id="pro-wsdc"
+                    slug={activePro.slug}
+                    summary={activeCuratedProfile.wsdcSummary}
+                    events={events}
+                    pubLocale={pubLocale}
+                  />
+                )}
+                <section id="pro-events" class="scroll-mt-32 sm:scroll-mt-36 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h2 class="flex items-center gap-1.5 text-lg font-extrabold text-wcsNavy-900 dark:text-white">
                     <svg
@@ -1624,7 +1777,7 @@ export function ProsPage() {
                     const card = (
                       <article
                         id={stop.anchorId}
-                        class={`scroll-mt-24 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border transition-all p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        class={`scroll-mt-32 sm:scroll-mt-36 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border transition-all p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                           isHighlighted
                             ? 'border-wcsPink-500 ring-2 ring-wcsPink-500/25'
                             : isNext && showRail
@@ -1792,6 +1945,7 @@ export function ProsPage() {
                   })}
                 </div>
                 )}
+                </section>
               </div>
 
               <aside class="lg:col-span-4 space-y-4">
@@ -1806,7 +1960,7 @@ export function ProsPage() {
                       },
                       pubLocale,
                     )}
-                    class="hidden lg:block lg:sticky lg:top-20 rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-3"
+                    class={`hidden lg:block lg:sticky ${proJumpItems.length >= 2 ? 'lg:top-36' : 'lg:top-24'} rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 space-y-3`}
                   >
                     <div class="flex items-center justify-between gap-2">
                       <h2 class="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">

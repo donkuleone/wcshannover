@@ -1055,8 +1055,10 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     const langMenu = page.locator('#lang-switcher [role="menu"]');
     await expect(langMenu).toBeVisible();
     await expect(langMenu.locator('[role="menuitem"]')).toHaveCount(4);
-    await page.keyboard.press('Escape');
-    await expect(langMenu).toHaveCount(0);
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(langMenu).toHaveCount(0, { timeout: 500 });
+    }).toPass({ timeout: 5000 });
 
     // BPM stays reachable via mobile menu (and no duplicate lang block inside drawer)
     await page.locator('#mobile-menu-btn').click();

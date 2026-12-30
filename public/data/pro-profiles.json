@@ -6249,12 +6249,12 @@
       "wsdcDivision": "All-Star"
     },
     "stella-schletterer": {
-      "name": "Stella Maria Schletterer",
+      "name": "Stella Maria Noldin (Schletterer)",
       "homeBase": "Österreich",
       "taglineDe": "Wiener All-Star-WCS-Tänzerin & Mitgründerin von DER TANZBOGEN",
       "taglineEn": "Vienna All-Star WCS dancer & co-founder of DER TANZBOGEN",
-      "bioDe": "Stella Maria Schletterer gründete gemeinsam mit Chris Piffel 2021 die Wiener West-Coast-Swing-Tanzschule DER TANZBOGEN und unterrichtet bei Events im deutschsprachigen Raum. In der All-Star- und Strictly-Open-Division steht sie regelmäßig im Finale, unter anderem bei Budafest, WCS Festival Düsseldorf und SwingVester.",
-      "bioEn": "Stella Maria Schletterer co-founded the Vienna West Coast Swing school DER TANZBOGEN alongside Chris Piffel in 2021 and teaches at events across the German-speaking scene. She regularly reaches All-Star and Strictly Open finals at festivals including Budafest, WCS Festival Düsseldorf, and SwingVester.",
+      "bioDe": "Stella Maria Noldin (Schletterer) gründete gemeinsam mit Chris Piffel 2021 die Wiener West-Coast-Swing-Tanzschule DER TANZBOGEN und unterrichtet bei Events im deutschsprachigen Raum. In der All-Star- und Strictly-Open-Division steht sie regelmäßig im Finale, unter anderem bei Budafest, WCS Festival Düsseldorf und SwingVester.",
+      "bioEn": "Stella Maria Noldin (Schletterer) co-founded the Vienna West Coast Swing school DER TANZBOGEN alongside Chris Piffel in 2021 and teaches at events across the German-speaking scene. She regularly reaches All-Star and Strictly Open finals at festivals including Budafest, WCS Festival Düsseldorf, and SwingVester.",
       "teachingFocus": [
         "Follower Technique",
         "Musicality",
@@ -6271,10 +6271,11 @@
         }
       ],
       "sources": [
+        "https://www.dertanzbogen.at/socials/the-camp",
         "https://www.dertanzbogen.at/ueber-uns",
         "https://www.infinite-swing.com/staff"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "stephanie-robau": {

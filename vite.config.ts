@@ -122,6 +122,26 @@ function loadCachedWsdcInsights(): WsdcProgressionInsights | null {
   }
 }
 
+let cachedCityRegistry: { hannover: Set<string>; sugarpush: Set<string> } | null = null;
+function loadPublishedCityLandingSlugs(brandId: 'hannover' | 'sugarpush'): ReadonlySet<string> {
+  if (!cachedCityRegistry) {
+    const registryPath = path.resolve(process.cwd(), 'public', 'data', 'city-landing-registry.json');
+    try {
+      const raw = JSON.parse(fs.readFileSync(registryPath, 'utf8')) as {
+        hannover?: unknown;
+        sugarpush?: unknown;
+      };
+      cachedCityRegistry = {
+        hannover: new Set(Array.isArray(raw.hannover) ? raw.hannover.map(String) : []),
+        sugarpush: new Set(Array.isArray(raw.sugarpush) ? raw.sugarpush.map(String) : []),
+      };
+    } catch {
+      cachedCityRegistry = { hannover: new Set(), sugarpush: new Set() };
+    }
+  }
+  return brandId === 'sugarpush' ? cachedCityRegistry.sugarpush : cachedCityRegistry.hannover;
+}
+
 function loadMergedEventsFromDisk(eventsPath: string): EventsPayload {
   const payload = JSON.parse(fs.readFileSync(eventsPath, 'utf8')) as EventsPayload;
   const baseEvents = Array.isArray(payload.events) ? payload.events : [];
@@ -438,7 +458,11 @@ function buildStaticEventsHtmlSnapshot(
   const mapHref = getLocalizedRoute('karte', locale);
   const wsdcHref = getLocalizedRoute('wsdc', locale);
 
-  const cityPages = selectCityLandingPages(events, ACTIVE_BRAND);
+  const cityPages = selectCityLandingPages(
+    events,
+    ACTIVE_BRAND,
+    loadPublishedCityLandingSlugs(ACTIVE_BRAND.id),
+  );
   const cityRowHtml =
     cityPages.length > 0
       ? `\n    <nav aria-label="${locale === 'en' ? 'Events by city' : 'Events nach Stadt'}"><p>${locale === 'en' ? 'By city:' : 'Nach Stadt:'} ${cityPages
@@ -1371,7 +1395,11 @@ function generateEventDetailPages(): Plugin {
         let enTranslatedCount = 0;
         const missingEnEvents: string[] = [];
 
-        const cityPages = selectCityLandingPages(payload.events, ACTIVE_BRAND);
+        const cityPages = selectCityLandingPages(
+          payload.events,
+          ACTIVE_BRAND,
+          loadPublishedCityLandingSlugs(ACTIVE_BRAND.id),
+        );
         const countryPages = selectWsdcCountryLandingPages(payload.events, ACTIVE_BRAND);
         const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
         const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/$/, '');
@@ -2140,7 +2168,11 @@ function generateCalendarFeeds(): Plugin {
             ics = buildCalendarFeedIcs(feed, events);
           } else {
             const slug = filename.slice('city-'.length, -'.ics'.length);
-            const cityPage = selectCityLandingPages(events, ACTIVE_BRAND).find((c) => c.slug === slug);
+            const cityPage = selectCityLandingPages(
+              events,
+              ACTIVE_BRAND,
+              loadPublishedCityLandingSlugs(ACTIVE_BRAND.id),
+            ).find((c) => c.slug === slug);
             if (!cityPage) return next();
             const isSp = ACTIVE_BRAND.id === 'sugarpush';
             ics = buildMultiEventIcsContent(cityPage.events, {
@@ -2177,7 +2209,11 @@ function generateCalendarFeeds(): Plugin {
         for (const item of generated) {
           fs.writeFileSync(path.join(feedsDir, item.feed.filename), item.content, 'utf8');
         }
-        const cityPages = selectCityLandingPages(payload.events, ACTIVE_BRAND);
+        const cityPages = selectCityLandingPages(
+          payload.events,
+          ACTIVE_BRAND,
+          loadPublishedCityLandingSlugs(ACTIVE_BRAND.id),
+        );
         const isSp = ACTIVE_BRAND.id === 'sugarpush';
         for (const cityPage of cityPages) {
           const cityIcs = buildMultiEventIcsContent(cityPage.events, {

@@ -257,4 +257,45 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
     expect(plHtml).toContain('<section class="landing-hero">');
     expect(plHtml).toContain('<div class="hero-eyebrow"><svg');
   });
+
+  it('applies thermostat hysteresis for published city pages and normalizes Polish/Nordic letters', () => {
+    const events4 = Array.from({ length: 4 }, (_, i) =>
+      makeEvent({
+        id: `ams-${i}`,
+        region: 'amsterdam',
+        regionLabel: 'Amsterdam',
+        countryCode: 'NL',
+        distanceKm: 360,
+      }),
+    );
+    const wroclawEvents = Array.from({ length: 7 }, (_, i) =>
+      makeEvent({
+        id: `wro-${i}`,
+        region: 'wrocław',
+        regionLabel: 'Wrocław',
+        countryCode: 'PL',
+        distanceKm: 600,
+      }),
+    );
+
+    // Without registry: amsterdam (4 < 7) is excluded; wrocław normalizes cleanly to wroclaw
+    const withoutPrev = selectCityLandingPages([...events4, ...wroclawEvents], SUGARPUSH_BRAND_CONFIG);
+    expect(withoutPrev.map((c) => c.slug)).toEqual(['wroclaw']);
+
+    // With registry containing amsterdam: 4 >= 3 keep floor retains amsterdam
+    const withPrev = selectCityLandingPages(
+      [...events4, ...wroclawEvents],
+      SUGARPUSH_BRAND_CONFIG,
+      new Set(['amsterdam']),
+    );
+    expect(withPrev.map((c) => c.slug)).toEqual(['wroclaw', 'amsterdam']);
+
+    // Drops amsterdam once it falls below keep floor (2 < 3)
+    const dropped = selectCityLandingPages(
+      [...events4.slice(0, 2), ...wroclawEvents],
+      SUGARPUSH_BRAND_CONFIG,
+      new Set(['amsterdam']),
+    );
+    expect(dropped.map((c) => c.slug)).toEqual(['wroclaw']);
+  });
 });

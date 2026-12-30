@@ -2,9 +2,9 @@
  * Statische Stadt- und Länder-Landingpages (SEO, Split-Indexing-konform).
  *
  * Zuständigkeit:
- * - hannover: Regionale Non-WSDC-Städte (<= 175 km), min. 5 Events, Top 15 (/events/<city>/ & /en/events/<city>/).
+ * - hannover: Regionale Non-WSDC-Städte (<= 175 km), Aufnahme ab 5 Events, Behalten ab 3 (Hysterese), Top 25 (/events/<city>/ & /en/events/<city>/).
  *             Keine WSDC-Länderseiten.
- * - sugarpush: Überregionale Städte (> 175 km oder WSDC), min. 7 Events, Top 10 (/events/<city>/ EN & /de/events/<city>/ DE)
+ * - sugarpush: Überregionale Städte (> 175 km oder WSDC), Aufnahme ab 7 Events, Behalten ab 3 (Hysterese), Top 50 (/events/<city>/ EN & /de/events/<city>/ DE)
  *              sowie WSDC-Länderseiten, min. 4 WSDC-Events (/wsdc/<en-slug>/ EN & /de/wsdc/<de-slug>/ DE).
  *              Keine regionalen Hannover-Städte.
  */
@@ -36,9 +36,11 @@ import {
 import type { WcsEvent } from './types.ts';
 
 export const HANNOVER_CITY_MIN_EVENTS = 5;
-export const HANNOVER_CITY_MAX_PAGES = 15;
+export const HANNOVER_CITY_KEEP_MIN_EVENTS = 3;
+export const HANNOVER_CITY_MAX_PAGES = 25;
 export const SUGARPUSH_CITY_MIN_EVENTS = 7;
-export const SUGARPUSH_CITY_MAX_PAGES = 10;
+export const SUGARPUSH_CITY_KEEP_MIN_EVENTS = 3;
+export const SUGARPUSH_CITY_MAX_PAGES = 50;
 export const SUGARPUSH_WSDC_COUNTRY_MIN_EVENTS = 4;
 
 export interface CityLandingPage {
@@ -170,6 +172,8 @@ function slugifyAscii(input: string): string {
     .replace(/ö/g, 'oe')
     .replace(/ü/g, 'ue')
     .replace(/ß/g, 'ss')
+    .replace(/ł/g, 'l')
+    .replace(/ø/g, 'o')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
@@ -205,12 +209,19 @@ function normalizeWsdcCountryCode(ev: Pick<WcsEvent, 'countryCode' | 'region' | 
   return /^[A-Z]{2}$/.test(cc) && cc !== 'EU' ? cc : '';
 }
 
+export interface CityLandingRegistry {
+  hannover: string[];
+  sugarpush: string[];
+}
+
 export function selectCityLandingPages(
   events: readonly WcsEvent[],
   brand: BrandConfig = ACTIVE_BRAND,
+  previouslyPublishedSlugs?: ReadonlySet<string>,
 ): CityLandingPage[] {
   const isSugarPush = brand.id === 'sugarpush';
   const minEvents = isSugarPush ? SUGARPUSH_CITY_MIN_EVENTS : HANNOVER_CITY_MIN_EVENTS;
+  const keepMin = isSugarPush ? SUGARPUSH_CITY_KEEP_MIN_EVENTS : HANNOVER_CITY_KEEP_MIN_EVENTS;
   const maxPages = isSugarPush ? SUGARPUSH_CITY_MAX_PAGES : HANNOVER_CITY_MAX_PAGES;
 
   const buckets = new Map<string, { cityName: string; countryCode: string; events: WcsEvent[] }>();
@@ -236,10 +247,30 @@ export function selectCityLandingPages(
     }
   }
 
-  const selected = [...buckets.entries()]
-    .filter(([, b]) => b.events.length >= minEvents)
-    .sort((a, b) => b[1].events.length - a[1].events.length || a[0].localeCompare(b[0]))
-    .slice(0, maxPages);
+  // Hysterese: bereits veröffentlichte Städte bleiben erhalten, solange sie >= keepMin Events haben.
+  const kept: Array<[string, { cityName: string; countryCode: string; events: WcsEvent[] }]> = [];
+  const keptSlugs = new Set<string>();
+  if (previouslyPublishedSlugs && previouslyPublishedSlugs.size > 0) {
+    for (const [slug, bucket] of buckets.entries()) {
+      if (previouslyPublishedSlugs.has(slug) && bucket.events.length >= keepMin) {
+        kept.push([slug, bucket]);
+        keptSlugs.add(slug);
+      }
+    }
+  }
+
+  const remainingSlots = Math.max(0, maxPages - kept.length);
+  const newlyAdmitted =
+    remainingSlots > 0
+      ? [...buckets.entries()]
+          .filter(([slug, b]) => !keptSlugs.has(slug) && b.events.length >= minEvents)
+          .sort((a, b) => b[1].events.length - a[1].events.length || a[0].localeCompare(b[0]))
+          .slice(0, remainingSlots)
+      : [];
+
+  const selected = [...kept, ...newlyAdmitted].sort(
+    (a, b) => b[1].events.length - a[1].events.length || a[0].localeCompare(b[0]),
+  );
 
   // Split-Indexing-konform: WSDC-Events zählen nicht gegen die regionale Schwelle,
   // erscheinen aber zusätzlich auf einer bereits ausgewählten Stadtseite (Link auf Detailseite).
@@ -263,6 +294,23 @@ export function selectCityLandingPages(
     countryCode: b.countryCode,
     events: sortLandingEvents(b.events),
   }));
+}
+
+export function updateCityLandingRegistry(
+  current: Partial<CityLandingRegistry> | null | undefined,
+  events: readonly WcsEvent[],
+  brands: { hannover: BrandConfig; sugarpush: BrandConfig },
+): CityLandingRegistry {
+  const prevHannover = new Set(Array.isArray(current?.hannover) ? current!.hannover : []);
+  const prevSugarPush = new Set(Array.isArray(current?.sugarpush) ? current!.sugarpush : []);
+  return {
+    hannover: selectCityLandingPages(events, brands.hannover, prevHannover)
+      .map((p) => p.slug)
+      .sort(),
+    sugarpush: selectCityLandingPages(events, brands.sugarpush, prevSugarPush)
+      .map((p) => p.slug)
+      .sort(),
+  };
 }
 
 export function selectWsdcCountryLandingPages(

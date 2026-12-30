@@ -34,6 +34,8 @@ import {
   formatPlainTextReport,
 } from '../src/lib/diff.ts';
 import { buildEventSlug, buildSitemapXml, computeEventSlug } from '../src/lib/seo.ts';
+import { HANNOVER_BRAND_CONFIG, SUGARPUSH_BRAND_CONFIG } from '../src/brands/index.ts';
+import { updateCityLandingRegistry } from '../src/lib/landingPages.ts';
 import { resolveEventSlugRedirects } from '../src/lib/eventSlugRedirects.ts';
 import { computeDatasetStats } from '../src/lib/stats.ts';
 import {
@@ -50,6 +52,7 @@ const DEFAULT_COURSES_PATH = path.join(ROOT_DIR, 'public', 'data', 'courses.json
 const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
 const DEFAULT_PRO_PROFILES_PATH = path.join(ROOT_DIR, 'public', 'data', 'pro-profiles.json');
 const DEFAULT_SLUG_REDIRECTS_PATH = path.join(ROOT_DIR, 'public', 'data', 'event-slug-redirects.json');
+const DEFAULT_CITY_REGISTRY_PATH = path.join(ROOT_DIR, 'public', 'data', 'city-landing-registry.json');
 const DEFAULT_TRANSLATIONS_EN_PATH = path.join(ROOT_DIR, 'public', 'data', 'translations-en.json');
 const DEFAULT_COURSES_TRANSLATIONS_EN_PATH = path.join(
   ROOT_DIR,
@@ -456,6 +459,31 @@ async function main() {
     }
   } else {
     console.log('ℹ Keine inhaltlichen Änderungen gegenüber dem bestehenden events.json / courses.json.');
+  }
+
+  // Hysterese-Registry für Stadt-Landingpages aktualisieren (0 D1-Queries)
+  try {
+    const prevCityRegistry = await readJsonIfExists(DEFAULT_CITY_REGISTRY_PATH, null);
+    const nextCityRegistry = updateCityLandingRegistry(prevCityRegistry, visibleEvents, {
+      hannover: HANNOVER_BRAND_CONFIG,
+      sugarpush: SUGARPUSH_BRAND_CONFIG,
+    });
+    if (JSON.stringify(prevCityRegistry) !== JSON.stringify(nextCityRegistry)) {
+      await fs.mkdir(path.dirname(DEFAULT_CITY_REGISTRY_PATH), { recursive: true });
+      await fs.writeFile(
+        DEFAULT_CITY_REGISTRY_PATH,
+        JSON.stringify(nextCityRegistry, null, 2) + '\n',
+        'utf8',
+      );
+      console.log(
+        `→ Stadt-Landingpage-Registry aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_CITY_REGISTRY_PATH)} (hannover=${nextCityRegistry.hannover.length}, sugarpush=${nextCityRegistry.sugarpush.length})`,
+      );
+    }
+  } catch (err) {
+    console.warn(
+      '⚠ Stadt-Landingpage-Registry konnte nicht aktualisiert werden:',
+      err instanceof Error ? err.message : err,
+    );
   }
 
   // Optionaler Export der Übersetzungen aus event_translations (en, fr, pl – getrennt für Events & Kurse)

@@ -55,8 +55,8 @@ Sugar Push is a free, ad-free international Swiss Army knife for West Coast Swin
 On this channel you’ll find short teasers, feature walkthroughs, and tips on how to get the most out of Sugar Push:
 • 2,000+ active events & classes across 40+ countries
 • WSDC Registry festivals worldwide
-• 200+ curated Pro & teacher profiles with WSDC points history, dance highlights & travel routes
-• Local West Coast Swing classes, socials & Pro workshops
+• 200+ Pro profiles: WSDC points history, dance highlights & travel routes
+• Local WCS classes, socials & Pro workshops
 • Interactive world map, radius search, Tourline timeline & weekend overlap checks
 • Community Swap Board (tickets, passes & partners) + BPM Counter
 • .ics / Apple / Google Calendar sync · Available in EN, DE, FR & PL

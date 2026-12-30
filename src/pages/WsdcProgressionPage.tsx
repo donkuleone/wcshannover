@@ -354,7 +354,7 @@ export function WsdcProgressionPage() {
             {/* 4 Key KPI Cards */}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
               <div class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-sky-500/30 p-4 sm:p-5 space-y-1 shadow-xs">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                <p class="text-xs font-semibold text-sky-700 dark:text-sky-300">
                   → Advanced
                 </p>
                 <p class="text-2xl sm:text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
@@ -376,7 +376,7 @@ export function WsdcProgressionPage() {
               </div>
 
               <div class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border-2 border-teal-500/50 p-4 sm:p-5 space-y-1 shadow-xs">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                <p class="text-xs font-semibold text-teal-700 dark:text-teal-300">
                   → All-Star
                 </p>
                 <p class="text-2xl sm:text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
@@ -398,7 +398,7 @@ export function WsdcProgressionPage() {
               </div>
 
               <div class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-amber-500/30 p-4 sm:p-5 space-y-1 shadow-xs">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <p class="text-xs font-semibold text-amber-700 dark:text-amber-300">
                   → Champion
                 </p>
                 <p class="text-2xl sm:text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
@@ -420,7 +420,7 @@ export function WsdcProgressionPage() {
               </div>
 
               <div class="rounded-2xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-4 sm:p-5 space-y-1 shadow-xs">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                <p class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
                   {pickPublic({ de: 'Pro-Stichprobe', en: 'Pro cohort', fr: 'Cohorte Pro', pl: 'Kohorta Pro' }, pubLocale)}
                 </p>
                 <p class="text-2xl sm:text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
@@ -722,7 +722,7 @@ export function WsdcProgressionPage() {
                   <div class="overflow-x-auto border-t border-wcsNavy-200/80 dark:border-slate-700/80 pt-4">
                     <table class="w-full text-left text-xs sm:text-sm">
                       <thead>
-                        <tr class="text-[11px] uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400 border-b border-wcsNavy-200/70 dark:border-slate-700/70">
+                        <tr class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 border-b border-wcsNavy-200/70 dark:border-slate-700/70">
                           <th class="py-2 pr-4 font-bold">{pickPublic({ de: 'Meilenstein', en: 'Milestone', fr: 'Palier', pl: 'Poziom' }, pubLocale)}</th>
                           <th class="py-2 px-3 font-bold text-right">n</th>
                           <th class="py-2 px-3 font-bold text-right">{pickPublic({ de: 'Median', en: 'Median', fr: 'Médiane', pl: 'Mediana' }, pubLocale)}</th>
@@ -985,7 +985,7 @@ export function WsdcProgressionPage() {
                               x={x + w / 2}
                               y={18}
                               text-anchor="middle"
-                              class="fill-amber-700 dark:fill-amber-300 text-[10.5px] font-extrabold uppercase tracking-wider"
+                              class="fill-amber-700 dark:fill-amber-300 text-[11px] font-semibold"
                             >
                               {pickPublic({ de: 'Covid-Pause', en: 'Covid pause', fr: 'Pause Covid', pl: 'Przerwa Covid' }, pubLocale)}
                             </text>
@@ -1048,7 +1048,7 @@ export function WsdcProgressionPage() {
                   {/* Pre-Covid vs Spanned-Covid Cohort Cards */}
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-wcsNavy-200/80 dark:border-slate-700/80">
                     <div class="rounded-2xl bg-teal-500/10 dark:bg-teal-500/10 border border-teal-500/30 p-5 space-y-1.5">
-                      <p class="text-[11px] font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300">
+                      <p class="text-xs font-semibold text-teal-800 dark:text-teal-300">
                         {pickPublic(
                           { de: 'Vor Corona abgeschlossen', en: 'Pre-Covid cohort', fr: 'Cohorte pré-Covid', pl: 'Kohorta przed Covid' },
                           pubLocale,
@@ -1072,7 +1072,7 @@ export function WsdcProgressionPage() {
 
                     <div class="rounded-2xl bg-amber-500/10 dark:bg-amber-500/10 border border-amber-500/35 p-5 space-y-1.5">
                       <div class="flex items-center justify-between gap-2">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                        <p class="text-xs font-semibold text-amber-800 dark:text-amber-300">
                           {pickPublic(
                             { de: 'Durch die Pandemie gelaufen', en: 'Spanned the pandemic', fr: 'Pendant la pandémie', pl: 'W trakcie pandemii' },
                             pubLocale,
@@ -1133,7 +1133,7 @@ export function WsdcProgressionPage() {
                   {/* Card 1: Leader vs Follower */}
                   <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4 shadow-xs">
                     <div class="space-y-1">
-                      <span class="text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                      <span class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                         {pickPublic({ de: 'Parität', en: 'Parity', fr: 'Parité', pl: 'Równość' }, pubLocale)}
                       </span>
                       <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
@@ -1207,7 +1207,7 @@ export function WsdcProgressionPage() {
                   {/* Card 2: 2020 Rule Change */}
                   <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4 shadow-xs">
                     <div class="space-y-1">
-                      <span class="text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                      <span class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                         {pickPublic({ de: 'Regelwerk', en: 'Rule change', fr: 'Règlement', pl: 'Przepisy' }, pubLocale)}
                       </span>
                       <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
@@ -1254,7 +1254,7 @@ export function WsdcProgressionPage() {
                   {/* Card 3: Dual-Role Pros */}
                   <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4 shadow-xs">
                     <div class="space-y-1">
-                      <span class="text-[11px] font-bold uppercase tracking-wider text-wcsPink-600 dark:text-wcsPink-400">
+                      <span class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                         {pickPublic({ de: 'Nebenrolle', en: 'Secondary role', fr: 'Double rôle', pl: 'Druga rola' }, pubLocale)}
                       </span>
                       <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">

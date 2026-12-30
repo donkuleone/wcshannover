@@ -30,6 +30,7 @@
     "Regenerated only segment 05_calendar_and_pros TTS in EN (17.34s) and DE (16.55s) adding W-S-D-C points history / W-S-D-C-Punktehistorie (100% listened & verified via view_file); reused all 12 other verified WAVs from v8 TTS backup zip; packed new v10 TTS backup zip (14 WAVs + meta.json)",
     "Fixed smooth_scroll() in record_screencasts.py to pass behavior: 'instant' inside rAF so CSS scroll-behavior: smooth never fights cubic-ease timing, ensuring all 5 beats of 05b_pros land on exact pixel offsets (wsdc_y=1235, chart_y=1554, upcoming_y=2019)",
     "Updated card_06_holistic_payoff Pillar 5 to 'WSDC & routes' / 'WSDC & Route' and YouTube thumbnail pill to evergreen '40+ COUNTRIES · FREE · AD-FREE' / '40+ LÄNDER · KOSTENLOS' over fresh live map (2,149 events · 44 countries)",
+    "Updated 01_intro card tagline from 'calendar' to holistic Option #1 ('Your calm home for West Coast Swing – from tonight's social to global festivals.' / 'Dein ruhiges Zuhause für West Coast Swing – von heute Abend bis weltweit.') and updated the 6 affected v10 MP4s & poster WebPs in-place on Google Drive (keeping all Drive IDs & Google Docs links unchanged)",
     "Synced all 3 Google Docs (Upload Guide v10, Channel Copy International with WSDC points history & WSDC points keyword, Fernanda Dubiel Outreach v10) and exported both YouTube and Option-B website MP4 editions"
   ],
   "wsdc_scroll_offsets": {

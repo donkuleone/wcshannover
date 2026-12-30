@@ -84,9 +84,9 @@ def card_01_intro():
     d.text((88, 252), t, font=fnt("InterDisplay-ExtraBold.otf", 76), fill=TEXT_MAIN)
 
     sub = (
-        "Your calm West Coast Swing calendar – from tonight's social to global festivals."
+        "Your calm home for West Coast Swing – from tonight's social to global festivals."
         if LANG == "en"
-        else "Dein ruhiger West-Coast-Swing-Kalender – von heute Abend bis weltweit."
+        else "Dein ruhiges Zuhause für West Coast Swing – von heute Abend bis weltweit."
     )
     d.text((88, 356), sub, font=F_SUB, fill=(203, 213, 225))
 

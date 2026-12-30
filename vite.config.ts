@@ -56,6 +56,7 @@ import {
   buildHomepageEventsJsonLd,
   buildSitemapXml,
   buildWsdcTimelineJsonLd,
+  fitSeoTitle,
   getEventDetailPath,
   getEventGeneratedLocales,
   hasEventDetailPage,
@@ -897,7 +898,7 @@ function applyBrandHtmlTransform(): Plugin {
         if (resolvedFile === eventsIndex) {
           next = next
             .replace(
-              /in Hannover, Region, Deutschland &amp; Europa/g,
+              /in Hannover, Region(?:, Deutschland)? &amp; Europa/g,
               'in Europa &amp; weltweit',
             )
             .replace(/in Hannover, Deutschland und Europa/g, 'in Europa und weltweit')
@@ -910,7 +911,7 @@ function applyBrandHtmlTransform(): Plugin {
         } else if (resolvedFile === karteIndex) {
           next = next
             .replace(/in Hannover & Umgebung/g, 'in Europa & weltweit')
-            .replace(/in Hannover, Niedersachsen und Europa/g, 'in Europa und weltweit')
+            .replace(/in Hannover, Niedersachsen (?:und|&amp;) Europa/g, 'in Europa &amp; weltweit')
             .replace(/Umkreissuche Hannover &amp; Region/g, 'Event-Suche in Europa &amp; weltweit')
             .replace(/nach Entfernung ab Hannover/g, 'nach Stadt, Land und Entfernung')
             .replace(/<a href="\/">Zur Startseite<\/a>/g, '<a href="/de/">Zur Startseite</a>')
@@ -918,7 +919,7 @@ function applyBrandHtmlTransform(): Plugin {
             .replace(/<a href="\/bpm\/">/g, '<a href="/de/bpm/">');
         } else if (resolvedFile === kalenderIndex) {
           next = next
-            .replace(/für Hannover & Region:/g, 'für Europa & weltweit:')
+            .replace(/für Hannover (?:&|&amp;) Region:/g, 'für Europa &amp; weltweit:')
             .replace(
               /Terminplanung Hannover &amp; Region/g,
               'Terminplanung in Europa &amp; weltweit',
@@ -1538,7 +1539,7 @@ function generateEventDetailPages(): Plugin {
               home: {
                 title: 'Sugar Push – Événements West Coast Swing (WSDC, Pro & Socials)',
                 description:
-                  'Planifiez votre année West Coast Swing en français : festivals WSDC internationaux, ateliers Pro, cours et soirées sociales en France, Suisse romande, Wallonie & au-delà.',
+                  'Planifiez votre année West Coast Swing en français : festivals WSDC internationaux, ateliers Pro, cours et soirées en France, Suisse, Belgique & plus.',
                 ogLocale: 'fr_FR',
                 ogImage: `${baseOrigin}/og/fr.png`,
               },
@@ -2283,7 +2284,7 @@ function generateProProfilePages(): Plugin {
         en: {
           template: enTemplate,
           ogLocale: 'en_US',
-          titleSuffix: 'West Coast Swing Workshops & Festivals | Sugar Push',
+          titleSuffix: 'WCS Workshops & Festivals | Sugar Push',
           backLabel: '← Back to all pros',
           backHref: '/pros/',
           hubFile: path.join(OUT_DIR, 'pros', 'index.html'),
@@ -2291,7 +2292,7 @@ function generateProProfilePages(): Plugin {
         de: {
           template: deTemplate,
           ogLocale: 'de_DE',
-          titleSuffix: 'West Coast Swing Workshops & Festivals | Sugar Push',
+          titleSuffix: 'WCS Workshops & Festivals | Sugar Push',
           backLabel: '← Zurück zu allen Pros',
           backHref: '/de/pros/',
           hubFile: path.join(OUT_DIR, 'de', 'pros', 'index.html'),
@@ -2299,7 +2300,7 @@ function generateProProfilePages(): Plugin {
         fr: {
           template: enTemplate,
           ogLocale: 'fr_FR',
-          titleSuffix: 'Workshops & Festivals West Coast Swing | Sugar Push',
+          titleSuffix: 'Workshops & Festivals WCS | Sugar Push',
           backLabel: '← Retour à tous les Pros',
           backHref: '/fr/pros/',
           hubFile: path.join(OUT_DIR, 'fr', 'pros', 'index.html'),
@@ -2307,7 +2308,7 @@ function generateProProfilePages(): Plugin {
         pl: {
           template: enTemplate,
           ogLocale: 'pl_PL',
-          titleSuffix: 'Warsztaty i festiwale West Coast Swing | Sugar Push',
+          titleSuffix: 'Warsztaty i festiwale WCS | Sugar Push',
           backLabel: '← Powrót do wszystkich Pros',
           backHref: '/pl/pros/',
           hubFile: path.join(OUT_DIR, 'pl', 'pros', 'index.html'),
@@ -2358,7 +2359,11 @@ function generateProProfilePages(): Plugin {
             meta,
             rel,
             canonicalUrl,
-            title: `${pro.name} – ${meta.titleSuffix}`,
+            title: fitSeoTitle(
+              [`${pro.name} – ${meta.titleSuffix}`, `${pro.name} – WCS Pro | Sugar Push`, `${pro.name} | Sugar Push`],
+              pro.name,
+              ' | Sugar Push',
+            ),
             description,
             staticHtml,
             jsonLd,

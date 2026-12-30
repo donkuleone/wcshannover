@@ -32,7 +32,7 @@ const PAGES = [
     de: {
       title: 'Pinnwand – WCS Tickets & Anmeldepartner | sugarpush.dance',
       description:
-        'Ausverkauft oder auf der Warteliste? Gib West-Coast-Swing-Tickets zum Originalpreis weiter und finde Anmeldepartner:innen – kostenlos, ohne Gebühren, von der Community.',
+        'Ausverkauft oder auf der Warteliste? West-Coast-Swing-Tickets zum Originalpreis weitergeben und Anmeldepartner:innen finden – kostenlos & fair.',
       ogTitle: 'Pinnwand – Ticket-Weitergabe & Anmeldepartner:innen | sugarpush.dance',
       h1: 'Ticket-Weitergabe & Anmeldepartner:innen für West Coast Swing',
       intro:

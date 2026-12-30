@@ -124,10 +124,9 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
       }),
     );
     const [hhPage] = selectCityLandingPages(cityEvents, HANNOVER_BRAND_CONFIG);
-    const escapedHannoverTitle = HANNOVER_BRAND_CONFIG.title.replace(/&/g, '&amp;');
     const hhHtml = renderLandingPageHtml(hhPage, 'de', HANNOVER_BRAND_CONFIG, [hhPage]);
     expect(hhHtml).toContain(
-      `<title>WCS Events Hamburg – West Coast Swing Partys, Kurse &amp; Workshops | ${escapedHannoverTitle}</title>`,
+      `<title>WCS Events Hamburg – Partys, Kurse &amp; Workshops | WCS Hannover</title>`,
     );
     expect(hhHtml).toContain('<h1>WCS Events Hamburg</h1>');
     expect(hhHtml).toContain(
@@ -177,7 +176,7 @@ describe('static city & WSDC country landing pages (Split-Indexing)', () => {
 
     const hhHtmlEn = renderLandingPageHtml(hhPage, 'en', HANNOVER_BRAND_CONFIG, [hhPage]);
     expect(hhHtmlEn).toContain(
-      `<title>WCS Events Hamburg – West Coast Swing Socials, Classes &amp; Workshops | ${escapedHannoverTitle}</title>`,
+      `<title>WCS Events Hamburg – Socials &amp; Workshops | WCS Hannover</title>`,
     );
     expect(hhHtmlEn).toContain('<h1>WCS Events in Hamburg</h1>');
     expect(hhHtmlEn).toContain(

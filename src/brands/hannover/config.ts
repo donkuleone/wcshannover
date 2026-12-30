@@ -37,9 +37,9 @@ export const HANNOVER_BRAND_CONFIG: BrandConfig = {
     homeTitleDe: 'West Coast Swing Hannover – Partys, Kurse & Workshops',
     homeTitleEn: 'West Coast Swing Hannover – Socials, Classes & WSDC',
     homeDescriptionDe:
-      'Alle West Coast Swing (WCS) Partys, Kurse, Workshops und Vereine in Hannover, Garbsen, Gehrden, Hildesheim, Braunschweig und Umgebung im aktuellen Live-Kalender.',
+      'Alle West Coast Swing (WCS) Partys, Kurse, Workshops und Vereine in Hannover, Garbsen, Hildesheim, Braunschweig und Umgebung im Live-Kalender.',
     homeDescriptionEn:
-      'West Coast Swing (WCS) socials, classes, workshops, Pro Events, and WSDC festivals in Hannover, Germany, and across Europe – live event planner, calendar, and map.',
+      'West Coast Swing (WCS) socials, classes, workshops, Pro Events, and WSDC festivals in Hannover, Germany, and Europe – live planner and map.',
     homeOgTitleDe: 'West Coast Swing Hannover & Region – Partys, Kurse & Kalender',
     homeOgTitleEn: 'West Coast Swing Hannover & Region – Socials, Classes & Event Planner',
     homeOgDescriptionDe:

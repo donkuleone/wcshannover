@@ -64,6 +64,7 @@ import { getLocalizedRoute, t } from './i18n.ts';
 import { getOrganizerAnchorHref } from './organizers.ts';
 import { getProRadarUrl, parseProGroups } from './pros.ts';
 import {
+  buildEventSeoTitle,
   buildEventSlug,
   buildSingleEventDetailJsonLd,
   getEventCanonicalUrl,
@@ -1463,9 +1464,13 @@ export function renderStaticEventDetailHtml(
   const sectionCrumbRoute = isWsdc ? 'wsdc' : 'events';
   const sectionCrumbCanonicalUrl = `${SITE_CONFIG.canonicalUrl.replace(/\/$/, '')}${getLocalizedRoute(sectionCrumbRoute, locale)}`;
 
-  const title = isDated
-    ? `${ev.titel} – ${dateDisplay} in ${cityName} | ${SITE_CONFIG.title}`
-    : `${ev.titel} – ${cityName} | ${SITE_CONFIG.title}`;
+  const title = buildEventSeoTitle({
+    titel: ev.titel,
+    cityName,
+    dateDisplay,
+    isDated,
+    brand: ACTIVE_BRAND,
+  });
   const description = truncateMeta(
     isEn
       ? isWsdc

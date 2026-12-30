@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { renderStaticEventDetailHtml } from './eventPageTemplate.ts';
 import {
+  SEO_TITLE_MAX_LEN,
   buildEventEndDateIso,
+  buildEventSeoTitle,
   buildEventSlug,
   buildEventStartDateIso,
   buildSingleDanceEventJsonLd,
   buildSingleEventDetailJsonLd,
   buildSitemapXml,
   buildWsdcTimelineJsonLd,
+  fitSeoTitle,
   getBerlinOffsetForDate,
   getEventDetailPath,
   getEventGeneratedLocales,
+  getShortBrandTitle,
   hasEventDetailPage,
   isDatedRegionalEvent,
   isIndexableEventPage,
@@ -618,5 +622,49 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     });
     expect(sugarDe.name).toBe('WSDC-Festivals & West Coast Swing Pro-Workshops weltweit');
     expect((sugarDe.itemListElement[0].item as Record<string, unknown>).inLanguage).toBe('de-DE');
+  });
+
+  it('builds SEO-safe titles within 70 characters with progressive fallback and word truncation', () => {
+    expect(getShortBrandTitle(SUGARPUSH_BRAND_CONFIG)).toBe('Sugar Push');
+    expect(getShortBrandTitle(HANNOVER_BRAND_CONFIG)).toBe('WCS Hannover');
+
+    const normal = buildEventSeoTitle({
+      titel: 'BudaFest Open',
+      cityName: 'Budapest',
+      dateDisplay: '07.–11.01.2027',
+      isDated: true,
+      brand: SUGARPUSH_BRAND_CONFIG,
+    });
+    expect(normal).toBe('BudaFest Open – 07.–11.01.2027, Budapest | Sugar Push');
+    expect(normal.length).toBeLessThanOrEqual(SEO_TITLE_MAX_LEN);
+
+    const dropDate = buildEventSeoTitle({
+      titel: 'West Coast Swing Winter Intensive & Party',
+      cityName: 'Hamburg',
+      dateDisplay: '15.–17.01.2027',
+      isDated: true,
+      brand: HANNOVER_BRAND_CONFIG,
+    });
+    expect(dropDate).toBe('West Coast Swing Winter Intensive & Party – Hamburg | WCS Hannover');
+    expect(dropDate.length).toBeLessThanOrEqual(SEO_TITLE_MAX_LEN);
+
+    const ultraLong = buildEventSeoTitle({
+      titel: 'International West Coast Swing Open Championship and All-Star Weekend Festival Experience',
+      cityName: 'Frankfurt am Main',
+      dateDisplay: '20.–23.05.2027',
+      isDated: true,
+      brand: SUGARPUSH_BRAND_CONFIG,
+    });
+    expect(ultraLong.length).toBeLessThanOrEqual(SEO_TITLE_MAX_LEN);
+    expect(ultraLong.endsWith('… | Sugar Push')).toBe(true);
+
+    const fitted = fitSeoTitle(
+      ['This First Candidate Is Definitely Longer Than Thirty-Five Characters'],
+      'Fallback Longer Event Name Here',
+      ' | Sugar Push',
+      35,
+    );
+    expect(fitted.length).toBeLessThanOrEqual(35);
+    expect(fitted).toBe('Fallback Longer… | Sugar Push');
   });
 });

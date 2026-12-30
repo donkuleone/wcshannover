@@ -26,7 +26,13 @@ import {
   pickPublic,
   type PublicLocale,
 } from './i18n.ts';
-import { getEventDetailPath, getEventDetailUrl, hasEventDetailPage } from './seo.ts';
+import {
+  fitSeoTitle,
+  getEventDetailPath,
+  getEventDetailUrl,
+  getShortBrandTitle,
+  hasEventDetailPage,
+} from './seo.ts';
 import type { WcsEvent } from './types.ts';
 
 export const HANNOVER_CITY_MIN_EVENTS = 5;
@@ -501,22 +507,64 @@ export function renderLandingPageHtml(
   const displayName = isCountry ? getLocalizedCountryName(page, locale) : page.cityName;
   const count = page.events.length;
 
+  const shortBrand = getShortBrandTitle(brand);
+  const suffix = ` | ${shortBrand}`;
   const title = isCountry
     ? pickPublic(
         {
-          de: `WSDC-Events in ${displayName} – WCS Festivals | ${brand.title}`,
-          en: `WSDC Events in ${displayName} – WCS Festivals | ${brand.title}`,
-          fr: `Événements WSDC (${displayName}) – Festivals WCS | ${brand.title}`,
-          pl: `Wydarzenia WSDC – ${displayName} – Festiwale WCS | ${brand.title}`,
+          de: fitSeoTitle(
+            [`WSDC-Events in ${displayName} – WCS Festivals${suffix}`, `WSDC-Events ${displayName}${suffix}`],
+            `WSDC-Events ${displayName}`,
+            suffix,
+          ),
+          en: fitSeoTitle(
+            [`WSDC Events in ${displayName} – WCS Festivals${suffix}`, `WSDC Events ${displayName}${suffix}`],
+            `WSDC Events ${displayName}`,
+            suffix,
+          ),
+          fr: fitSeoTitle(
+            [`Événements WSDC (${displayName}) – Festivals WCS${suffix}`, `Événements WSDC ${displayName}${suffix}`],
+            `Événements WSDC ${displayName}`,
+            suffix,
+          ),
+          pl: fitSeoTitle(
+            [`Wydarzenia WSDC – ${displayName} – Festiwale WCS${suffix}`, `Wydarzenia WSDC ${displayName}${suffix}`],
+            `Wydarzenia WSDC ${displayName}`,
+            suffix,
+          ),
         },
         locale,
       )
     : pickPublic(
         {
-          de: `WCS Events ${displayName} – West Coast Swing Partys, Kurse & Workshops | ${brand.title}`,
-          en: `WCS Events ${displayName} – West Coast Swing Socials, Classes & Workshops | ${brand.title}`,
-          fr: `Événements WCS ${displayName} – Soirées, Cours & Workshops West Coast Swing | ${brand.title}`,
-          pl: `Wydarzenia WCS ${displayName} – Imprezy, Kursy i Warsztaty West Coast Swing | ${brand.title}`,
+          de: fitSeoTitle(
+            [
+              `WCS Events ${displayName} – Partys, Kurse & Workshops${suffix}`,
+              `WCS Events ${displayName} – Partys & Kurse${suffix}`,
+              `WCS Events ${displayName}${suffix}`,
+            ],
+            `WCS Events ${displayName}`,
+            suffix,
+          ),
+          en: fitSeoTitle(
+            [
+              `WCS Events ${displayName} – Socials & Workshops${suffix}`,
+              `WCS Events ${displayName} – Socials & Classes${suffix}`,
+              `WCS Events ${displayName}${suffix}`,
+            ],
+            `WCS Events ${displayName}`,
+            suffix,
+          ),
+          fr: fitSeoTitle(
+            [`Événements WCS ${displayName} – Soirées & Cours${suffix}`, `Événements WCS ${displayName}${suffix}`],
+            `Événements WCS ${displayName}`,
+            suffix,
+          ),
+          pl: fitSeoTitle(
+            [`Wydarzenia WCS ${displayName} – Imprezy i Kursy${suffix}`, `Wydarzenia WCS ${displayName}${suffix}`],
+            `Wydarzenia WCS ${displayName}`,
+            suffix,
+          ),
         },
         locale,
       );

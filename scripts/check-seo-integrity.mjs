@@ -36,6 +36,10 @@ const CORE_ROUTES_EN_TO_LOCAL = {
 
 const FILE_WARN_LIMIT = 16000;
 const FILE_HARD_LIMIT = 19500;
+const SEO_TITLE_MIN_LEN = 15;
+const SEO_TITLE_MAX_LEN = 70;
+const SEO_DESC_MIN_LEN = 45;
+const SEO_DESC_MAX_LEN = 160;
 
 const errors = [];
 const warnings = [];
@@ -45,6 +49,20 @@ const addWarning = (category, msg) => warnings.push(`[${category}] ${msg}`);
 function getAttr(html, re) {
   const m = html.match(re);
   return m ? m[1] : '';
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#39;|&#x27;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function countVisibleWords(html) {
@@ -214,6 +232,25 @@ for (const file of htmlFiles) {
     addError('hreflang', `hreflang tags present on noindex page: ${rel}`);
   }
 
+  // SEO Metadata Quality Invariant for all indexable self-canonical pages
+  if (!isNoindex && !isCrossDomainCanonical) {
+    if (!canonical || !/^https:\/\//i.test(canonical)) {
+      addError('canonical', `Missing or non-HTTPS canonical (${canonical || 'empty'}): ${rel}`);
+    }
+    const titleText = decodeHtmlEntities(title);
+    const descText = decodeHtmlEntities(desc);
+    if (titleText.length < SEO_TITLE_MIN_LEN) {
+      addError('meta-title', `Title too short (${titleText.length} < ${SEO_TITLE_MIN_LEN}): ${rel} (${titleText})`);
+    } else if (titleText.length > SEO_TITLE_MAX_LEN) {
+      addError('meta-title', `Title too long (${titleText.length} > ${SEO_TITLE_MAX_LEN}): ${rel} (${titleText})`);
+    }
+    if (descText.length < SEO_DESC_MIN_LEN) {
+      addError('meta-desc', `Meta description too short (${descText.length} < ${SEO_DESC_MIN_LEN}): ${rel}`);
+    } else if (descText.length > SEO_DESC_MAX_LEN) {
+      addError('meta-desc', `Meta description too long (${descText.length} > ${SEO_DESC_MAX_LEN}): ${rel}`);
+    }
+  }
+
   // Favicons & Apple Touch Icon (skip cross-domain canonical shells that belong to the other brand)
   if (!isCrossDomainCanonical) {
     if (!/<link[^>]*rel="icon"/i.test(html)) addError('favicon', `Missing <link rel="icon">: ${rel}`);
@@ -223,9 +260,15 @@ for (const file of htmlFiles) {
   }
 
   // OG & Twitter Cards
+  const ogTitle = getAttr(html, /<meta[^>]*property="og:title"[^>]*content="([^"]*)"/i).trim();
+  const ogDesc = getAttr(html, /<meta[^>]*property="og:description"[^>]*content="([^"]*)"/i).trim();
   const ogImg = getAttr(html, /<meta[^>]*property="og:image"[^>]*content="([^"]*)"/i);
   const twImg = getAttr(html, /<meta[^>]*name="twitter:image"[^>]*content="([^"]*)"/i);
   const twCard = getAttr(html, /<meta[^>]*name="twitter:card"[^>]*content="([^"]*)"/i);
+  if (!isNoindex && !isCrossDomainCanonical) {
+    if (!ogTitle) addError('og', `Missing og:title: ${rel}`);
+    if (!ogDesc) addError('og', `Missing og:description: ${rel}`);
+  }
   if (!ogImg) {
     addError('og', `Missing og:image: ${rel}`);
   } else {

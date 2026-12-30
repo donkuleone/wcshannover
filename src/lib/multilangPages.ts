@@ -16,6 +16,9 @@ import { PL_DICT } from './i18n.pl.ts';
 import { shouldBuildExtraLocaleEventPage } from './localeScope.ts';
 import { formatEventDateDisplay } from './events.ts';
 import {
+  SEO_DESC_MAX_LEN,
+  SEO_DESC_MIN_LEN,
+  buildEventSeoTitle,
   buildEventSlug,
   buildSingleDanceEventJsonLd,
   getEventGeneratedLocales,
@@ -685,8 +688,22 @@ export function renderExtraLocaleEventDetailHtml(params: {
     fallbackEnFields?.beschreibung?.trim() ||
     event.beschreibung ||
     '';
-  const metaDesc = descriptionText.replace(/\s+/g, ' ').trim().slice(0, 155) || `${event.titel} – ${city}`;
-  const title = `${event.titel}${city ? ` · ${city}` : ''} – ${copy.brandName}`;
+  const rawMetaDesc = descriptionText.replace(/\s+/g, ' ').trim();
+  const baseMetaDesc =
+    rawMetaDesc.length >= SEO_DESC_MIN_LEN
+      ? rawMetaDesc
+      : `${event.titel}${dateStr ? ` (${dateStr})` : ''}${city ? ` – ${city}` : ''}: ${rawMetaDesc || `${badge} West Coast Swing – ${copy.brandName}`}`.replace(/\s+/g, ' ').trim();
+  const metaDesc =
+    baseMetaDesc.length <= SEO_DESC_MAX_LEN
+      ? baseMetaDesc
+      : `${baseMetaDesc.slice(0, 157).replace(/\s+\S*$/, '').trim()}…`;
+  const title = buildEventSeoTitle({
+    titel: event.titel,
+    cityName: city,
+    dateDisplay: dateStr,
+    isDated: Boolean(dateStr),
+    brand: { id: 'sugarpush', title: copy.brandName },
+  });
 
   const websiteHref = event.website || event.quelle || '';
   const bodyHtml = `

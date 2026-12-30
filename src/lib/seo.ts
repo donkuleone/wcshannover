@@ -12,6 +12,89 @@ import { shouldBuildExtraLocaleEventPage } from './localeScope.ts';
 import { classifyTicketStatus, parseTrainerList } from './travel.ts';
 import type { WcsEvent } from './types.ts';
 
+export const SEO_TITLE_MIN_LEN = 15;
+export const SEO_TITLE_MAX_LEN = 70;
+export const SEO_DESC_MIN_LEN = 45;
+export const SEO_DESC_MAX_LEN = 160;
+
+/**
+ * Kurzer Markenname für SEO-<title>-Suffixe (verhindert abgeschnittene Titel).
+ */
+export function getShortBrandTitle(brand: Pick<BrandConfig, 'id' | 'title'>): string {
+  return brand.id === 'sugarpush' ? 'Sugar Push' : 'WCS Hannover';
+}
+
+/**
+ * Wählt den ersten Kandidaten innerhalb von `maxLen` Zeichen oder kürzt
+ * `fallbackPrimary` sauber an Wortgrenzen inkl. Ellipsis und `suffix`.
+ */
+export function fitSeoTitle(
+  candidates: readonly string[],
+  fallbackPrimary: string,
+  suffix: string,
+  maxLen = SEO_TITLE_MAX_LEN,
+): string {
+  for (const raw of candidates) {
+    const cleaned = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (cleaned && cleaned.length <= maxLen) return cleaned;
+  }
+
+  const primary = String(fallbackPrimary || '').replace(/\s+/g, ' ').trim();
+  const cleanSuffix = String(suffix || '');
+  if (cleanSuffix.length < maxLen - 8) {
+    const budget = maxLen - cleanSuffix.length;
+    if (primary.length <= budget) {
+      return `${primary}${cleanSuffix}`;
+    }
+    const hardLimit = Math.max(1, budget - 1);
+    let truncated = primary.slice(0, hardLimit);
+    const lastSpace = truncated.lastIndexOf(' ');
+    if (lastSpace >= Math.floor(budget * 0.5)) {
+      truncated = truncated.slice(0, lastSpace);
+    }
+    truncated = truncated.replace(/[\s–—·,;:|-]+$/g, '').trim();
+    if (!truncated) {
+      truncated = primary.slice(0, hardLimit).trim();
+    }
+    return `${truncated}…${cleanSuffix}`;
+  }
+
+  if (primary.length <= maxLen) return primary;
+  return `${primary.slice(0, Math.max(1, maxLen - 1)).trim()}…`;
+}
+
+/**
+ * Baut einen Suchmaschinen-konformen Event-<title> (≤ 70 Zeichen) mit
+ * schrittweisem Wegfall von Datum/Ort vor einer Wortgrenzen-Kürzung.
+ */
+export function buildEventSeoTitle(params: {
+  titel: string;
+  cityName?: string;
+  dateDisplay?: string;
+  isDated?: boolean;
+  brand: Pick<BrandConfig, 'id' | 'title'>;
+}): string {
+  const shortBrand = getShortBrandTitle(params.brand);
+  const suffix = ` | ${shortBrand}`;
+  const titel = String(params.titel || '').replace(/\s+/g, ' ').trim();
+  const city = String(params.cityName || '').replace(/\s+/g, ' ').trim();
+  const date = String(params.dateDisplay || '').replace(/\s+/g, ' ').trim();
+
+  const candidates: string[] = [];
+  if (params.isDated && date && city) {
+    candidates.push(`${titel} – ${date}, ${city}${suffix}`);
+    candidates.push(`${titel} – ${city}${suffix}`);
+    candidates.push(`${titel}${suffix}`);
+  } else if (city) {
+    candidates.push(`${titel} – ${city}${suffix}`);
+    candidates.push(`${titel}${suffix}`);
+  } else {
+    candidates.push(`${titel}${suffix}`);
+  }
+
+  return fitSeoTitle(candidates, titel, suffix, SEO_TITLE_MAX_LEN);
+}
+
 /**
  * Prüft, ob eine Veranstaltung ein gültiges ISO-Startdatum besitzt (regional oder WSDC).
  */

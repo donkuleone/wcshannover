@@ -33,6 +33,25 @@ async function checkRedirect(brand, url, expectedStatuses, expectedPrefix) {
   }
 }
 
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#39;|&#x27;/gi, "'")
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const SEO_TITLE_MIN_LEN = 15;
+const SEO_TITLE_MAX_LEN = 70;
+const SEO_DESC_MIN_LEN = 45;
+const SEO_DESC_MAX_LEN = 160;
+
 async function checkHtmlPage(brand, url, expectedLang, options = {}) {
   const res = await fetchManual(url);
   if (res.status !== 200) {
@@ -42,8 +61,12 @@ async function checkHtmlPage(brand, url, expectedLang, options = {}) {
   const html = await res.text();
   const get = (re) => (html.match(re) || [])[1] || '';
   const lang = get(/<html[^>]*\blang="([^"]+)"/i);
+  const titleText = decodeHtmlEntities(get(/<title>([^<]*)<\/title>/i));
+  const descText = decodeHtmlEntities(get(/<meta[^>]*name="description"[^>]*content="([^"]*)"/i));
   const canonical = get(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/i);
   const robots = get(/<meta[^>]*name="robots"[^>]*content="([^"]*)"/i).toLowerCase();
+  const ogTitle = get(/<meta[^>]*property="og:title"[^>]*content="([^"]*)"/i).trim();
+  const ogDesc = get(/<meta[^>]*property="og:description"[^>]*content="([^"]*)"/i).trim();
   const ogImg = get(/<meta[^>]*property="og:image"[^>]*content="([^"]*)"/i);
   const twImg = get(/<meta[^>]*name="twitter:image"[^>]*content="([^"]*)"/i);
   const h1Count = (html.match(/<h1\b/gi) || []).length;
@@ -57,6 +80,14 @@ async function checkHtmlPage(brand, url, expectedLang, options = {}) {
   if (canonical !== url) {
     fail(brand, `Canonical mismatch on ${url}: got "${canonical}"`);
   }
+  if (titleText.length < SEO_TITLE_MIN_LEN || titleText.length > SEO_TITLE_MAX_LEN) {
+    fail(brand, `Title length ${titleText.length} out of [${SEO_TITLE_MIN_LEN}..${SEO_TITLE_MAX_LEN}] on ${url}: "${titleText}"`);
+  }
+  if (descText.length < SEO_DESC_MIN_LEN || descText.length > SEO_DESC_MAX_LEN) {
+    fail(brand, `Meta description length ${descText.length} out of [${SEO_DESC_MIN_LEN}..${SEO_DESC_MAX_LEN}] on ${url}`);
+  }
+  if (!ogTitle) fail(brand, `Missing og:title on ${url}`);
+  if (!ogDesc) fail(brand, `Missing og:description on ${url}`);
   if (h1Count !== 1) {
     fail(brand, `Expected 1 <h1> on ${url}, got ${h1Count}`);
   }

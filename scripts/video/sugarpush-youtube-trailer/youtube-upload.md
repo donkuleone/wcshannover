@@ -1,12 +1,13 @@
 # YouTube Upload Guide — Debüt-Kanal-Trailer (`sugarpush-youtube-trailer` · `v10`)
 
-> **Status:** **Nicht gelistet** hochgeladen unter [`https://youtu.be/XGo4N7nsulI`](https://youtu.be/XGo4N7nsulI) (wartet auf Fernandas Go) · **Kanal:** [`@sugarpushdance`](https://www.youtube.com/@sugarpushdance) · **Rolle:** Kanal-Trailer
-> **Outreach:** E-Mail an **Fernanda Dubiel** versendet (Pro-Profil-Szene `~0:58–1:11`, live *Rome, Italy*, WSDC `#12089`).
+> **Status:** **Öffentlich** veröffentlicht am 30.12.2026 unter [`https://youtu.be/XGo4N7nsulI`](https://youtu.be/XGo4N7nsulI) (Fernanda Dubiels Okay liegt vor) · **Kanal:** [`@sugarpushdance`](https://www.youtube.com/@sugarpushdance) · **Rolle:** Kanal-Trailer
+> **Outreach:** Fernanda Dubiel hat am 30.12.2026 zugestimmt (*„Hi Rolf! I don't mind ❤️ Good luck on your platform.“*) — Pro-Profil-Szene `~0:58–1:11`, live *Rome, Italy*, WSDC `#12089`.
 
-### Nach Fernandas Okay — nur noch 3 Klicks:
-1. Sichtbarkeit in YouTube Studio von **`Nicht gelistet`** auf **`Öffentlich`** umstellen (Link & Untertitel bleiben erhalten).
-2. `Anpassen → Home-Tab (Layout)` → **Kanaltrailer für Nutzer, die den Kanal noch nicht abonniert haben** → dieses Video wählen → **`Veröffentlichen`**.
-3. Ersten Kommentar unten auf der Watch-Page über `⋮ → Anpinnen` fixieren (sobald Stufe 3 *Erweiterte Funktionen* aktiv ist).
+### Finale Studio-Schritte (beide Videos jetzt öffentlich!):
+1. [x] Sichtbarkeit in YouTube Studio auf **`Öffentlich`** umgestellt (30.12.2026).
+2. [ ] `Anpassen → Home-Tab (Layout)` → **`Tab „Übersicht“` einschalten** + **Kanaltrailer** (`v10 EN`) wählen → **`Veröffentlichen`**.
+3. [ ] **Abspanne** bei beiden Videos setzen (`v10 EN` `01:40:00–01:46` + `Data Story #1` `02:32:00–02:38`, jeweils Abo-Button + das jeweils andere Video).
+4. [ ] Ersten Kommentar unten auf der Watch-Page über `⋮ → Anpinnen` fixieren (sobald Stufe 3 *Erweiterte Funktionen* aktiv ist).
 
 ---
 

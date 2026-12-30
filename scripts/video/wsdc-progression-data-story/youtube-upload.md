@@ -11,7 +11,7 @@ Alle Dateien liegen im Google-Drive-Ordner [`videos`](https://drive.google.com/d
 
 | Datei (klickbarer Drive-Link) | YouTube-Slot | Details | Status |
 | :--- | :--- | :--- | :--- |
-| [`sugarpush-wsdc-progression-v1-en.mp4`](https://drive.google.com/file/d/1sSAWN38gtFpEEPYntDn9TS6k-NE1fbcO/view) | Video-Upload | `2:38 Min.` · `10,04 MB` · `720p` · `-16,2 LUFS` | **Pflicht** |
+| [`sugarpush-wsdc-progression-v1-en.mp4`](https://drive.google.com/file/d/1sSAWN38gtFpEEPYntDn9TS6k-NE1fbcO/view) | Video-Upload | `2:38 Min.` · `9,93 MB` · `720p` · `-16,2 LUFS` | **Pflicht** |
 | [`sugarpush-wsdc-progression-v1-en-thumbnail.png`](https://drive.google.com/file/d/1ox1skbZcmoM26LK0WVanpCcR-8XBTmt1/view) | Benutzerdef. Thumbnail | `1280×720 px` · `111,7 KB` | **Pflicht** |
 | [`sugarpush-wsdc-progression-v1-en.en.vtt`](https://drive.google.com/file/d/12-PLTPW5fjuPQxJJQPrN5-w-wlJPhSVW/view) | Untertitel: Englisch | Originalsprache (`20` Cues, mit Zeitangaben) | **Pflicht** |
 | [`sugarpush-wsdc-progression-v1-en.de.vtt`](https://drive.google.com/file/d/1QnH1Jbv3Eou78JrAeYsen57WSkBpV3Qo/view) | Untertitel: Deutsch | WebVTT (`19` Cues, mit Zeitangaben) | **Empfohlen** |
@@ -101,7 +101,7 @@ Curious to inspect the numbers yourself — or look up individual pro curves? Ev
 
 Die deutsche Version bleibt im Drive — praktisch, falls du sie direkt an deutschsprachige Tänzer:innen oder Gruppen weitergeben willst:
 
-* **DE MP4 (`2:42 Min.` · `10,32 MB` · `-16,2 LUFS`):** [`sugarpush-wsdc-progression-v1-de.mp4`](https://drive.google.com/file/d/1gsuEoD1tz93bMfypWCHfxkNDt6j2UwlM/view)
+* **DE MP4 (`2:42 Min.` · `10,30 MB` · `-16,2 LUFS`):** [`sugarpush-wsdc-progression-v1-de.mp4`](https://drive.google.com/file/d/1gsuEoD1tz93bMfypWCHfxkNDt6j2UwlM/view)
 * **DE Thumbnail (`110,1 KB`):** [`sugarpush-wsdc-progression-v1-de-thumbnail.png`](https://drive.google.com/file/d/1CfpjBSi1ZXgg2OUJsV6d7yjDduHghkLw/view)
 * **DE VTTs:** [`.de`](https://drive.google.com/file/d/1AYHFfv8zB8CshKTKuc0up5FFulru0Ib6/view) · [`.en`](https://drive.google.com/file/d/1v5kzjFkPg-fMnmuDrPhsWe-joIbORIOI/view) · [`.pl`](https://drive.google.com/file/d/140Qi36fCyk5txRjha0Sd5fPaF3CURvBW/view) · [`.fr`](https://drive.google.com/file/d/1wdqqENVi4okNpiqUfDkXUHVfVYZYTtrL/view)
 * **DE Endscreen:** `02:36:00` – `02:42`

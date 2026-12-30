@@ -47,8 +47,8 @@
   },
   "en": {
     "duration_sec": 158.21,
-    "size_bytes": 10528716,
-    "size_mb": 10.04,
+    "size_bytes": 10415109,
+    "size_mb": 9.93,
     "integrated_lufs": -16.2,
     "lra_lu": 2.5,
     "true_peak_dbfs": -1.4,
@@ -81,8 +81,8 @@
   },
   "de": {
     "duration_sec": 161.71,
-    "size_bytes": 10818842,
-    "size_mb": 10.32,
+    "size_bytes": 10797677,
+    "size_mb": 10.30,
     "integrated_lufs": -16.2,
     "lra_lu": 3.0,
     "true_peak_dbfs": -1.4,

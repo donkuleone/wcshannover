@@ -418,7 +418,7 @@ def record_milestones(browser, base_url):
 
     # Beat 2: Smooth scroll down to #milestones chart
     wait_until(t0, b["scroll_chart"])
-    smooth_scroll(page, section_top(page, "#milestones", offset=72), ms=1050)
+    smooth_scroll(page, section_top(page, "#milestones", offset=96), ms=1050)
 
     # Beat 3: Trace median dots (ADV -> ALS -> CHMP)
     dots = page.locator("#milestones svg circle")
@@ -476,7 +476,7 @@ def record_covid(browser, base_url):
     target_dur = DUR["04_covid_dip"] + 0.70
     ctx, page, t0, trim = open_recorded_page(
         browser, page_url(base_url),
-        pre_scroll_selector="#covid-impact", pre_scroll_offset=74, wait_after_ms=900,
+        pre_scroll_selector="#covid-impact", pre_scroll_offset=96, wait_after_ms=900,
     )
     bars = page.locator("#covid-impact svg g.cursor-pointer")
     count = bars.count()

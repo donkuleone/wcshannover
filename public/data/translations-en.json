@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-29T17:37:18.011Z",
-  "count": 768,
+  "generatedAt": "2026-12-30T01:08:18.746Z",
+  "count": 765,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -640,8 +640,8 @@
       "beschreibung": "Monthly Open Floor party for West Coast Swing at 1STEP.dance dance school in the Paulusviertel district in Halle (Saale), held on the second Friday of each month (including 08/01 and 12/02/2027). With around 120 m² of parquet dance floor, the evening offers an open meeting point for the Central German WCS scene. Public transit: Easily accessible by tram to the Willy-Lohmann-Straße stop."
     },
     "de-social-hannover-bootshaus84-20270130": {
-      "beschreibung": "Open West Coast Swing Social Night at Bootshaus 84 in Hannover-Linden in collaboration with the West Coast Swing Community Hannover. According to the event listing (via unowli.app / eventfrog.de), admission is €8.21; a direct organizer or Eventfrog ticket link has not yet been published. Public transit: Stadtbahn lines 9 and 17 (stop Schwarzer Bär) or lines 3/7/17 (Waterloo) within a short walk.",
-      "preis": "€8.21 (Eventfrog)"
+      "beschreibung": "Open West Coast Swing Social Night at Bootshaus 84 on the banks of the Ihme in Hannover, organized in collaboration with the West Coast Swing Community Hannover. A relaxed social dance night for beginners and experienced dancers with bar service right by the water. Tickets are available online via Eventfrog. Public transit: Stadtbahn lines 9 and 17 (Schwarzer Bär stop) or lines 3, 7, and 17 (Waterloo), within a short walking distance of Roesebeckstraße.",
+      "preis": "€8.65 (online advance sale incl. fees)"
     },
     "de-social-karlsruhe-tanzloft-huckepack-20270220": {
       "beschreibung": "Open West Coast Swing Saturday party at Tanzloft Karlsruhe featuring a pre-party beginner workshop from 19:00 with Flo and Michelle. Starting at 20:00, dancing continues on two floors for West Coast Swing and Discofox – open to all levels. Accessible from Karlsruhe Hauptbahnhof by tram toward Grünwinkel/Rheinstetten; on-site parking available.",
@@ -2748,10 +2748,6 @@
       "beschreibung": "Second January edition of the Social Dance Night by Dansstudio Sicora at K&B Business Center in Leeuwarden. Four and a half hours of social dancing featuring West Coast Swing, solo dance, and modern line in a friendly Frisian community atmosphere. Guests and solo dancers are warmly welcome without a fixed dance partner.",
       "preis": "€7.50 (€5 members)"
     },
-    "nl-social-middelrode-moerkoal-20261222": {
-      "beschreibung": "Relaxed West Coast Swing social evening on the two Tuesdays of the Christmas holidays at Dorpshuis De Moerkoal in Middelrode, south of ’s-Hertogenbosch. Three hours of social dancing in a friendly atmosphere with WCS music via playlist; no registration or advance tickets required, just drop by and dance.",
-      "preis": "max. €5"
-    },
     "nl-social-nijmegen-tipica-20270109": {
       "beschreibung": "New Year's edition of the West Coast Swing party series Let's Dance at Dansschool Tipica in Nijmegen. From 20:30 to 00:30, the dance school at De Kolk welcomes you to four hours of relaxed social dancing to kick off the new dance year. Thanks to its cross-border location in Nijmegen, it is also convenient for dancers from the Kleve area and the Ruhr region.",
       "preis": "7.50 €"
@@ -2867,10 +2863,6 @@
     "pl-pro-wroclaw-westowy-karnawal-jan27": {
       "beschreibung": "Annual Polish WCS carnival weekend in Wrocław, organized by Anna & Damian Gruszczyński (West Love Wrocław). Both hosts dance in the WSDC All-Star division and have been shaping the Polish scene since 2015 with workshops, social events, and a clear focus on timing, musicality, and relaxed partner connection. From Friday evening through Sunday evening, intensive class sessions are paired with social dance parties.\n\nThe venue is centrally located at ul. Braniborska 48 west of Wrocław's Old Town, easily accessible by tram from the main train station (Wrocław Główny) and Wrocław Airport. A wide range of affordable hotels and apartments is available around the Old Town and main station.",
       "preis": "See organizer website"
-    },
-    "pl-social-breslau-justmove-20261229": {
-      "beschreibung": "Open West Coast Swing practice between the holidays at Just Move in Wrocław with Asia and Olo – ideal for casual practice and social dancing, no registration required. MultiSport, FitProfit, and Medicover Sport cards are accepted (check-in every hour). Public transit: approx. 1 min walk from Plac Jana Pawła II stop (trams 3, 10, 12, 13, 14, 15 and buses 102, 103, 122, 127).",
-      "preis": "25 zł (1 hr) / 40 zł (from 2 hrs) / sports cards"
     },
     "pl-social-breslau-westlove-praktis-fr": {
       "beschreibung": "Weekly open West Coast Swing practice on Friday evenings at WestLove on the first floor at Plac Hirszfelda. All Westies with knowledge of at least the basics are welcome to practice class material, get feedback, and relax on the social floor. Convenient access by public transit via the Pl. Hirszfelda tram stop right outside the door.",
@@ -3008,10 +3000,6 @@
     "se-social-falun-dala-westies-sonntag": {
       "beschreibung": "Weekly practice and social evening by Dala Westies every Sunday from 17:30 to 20:00 at Kulturhuset tio14 in Falun (event entrance at Teatergatan 3). All levels can practice and dance West Coast Swing freely, no fixed partner required. Public transit: approx. 500 m walk from Falun Centralstation and around 200 m to the central bus hub Knutpunkten.",
       "preis": "See organizer website"
-    },
-    "se-social-goteborg-ivra-20261229": {
-      "beschreibung": "Open West Coast Swing social evening between the years at the central studios of Ivra Järntorget in Gothenburg (optional Egen träning starting at 19:00 beforehand). External dancers are welcome, online pre-registration via the Ivra booking site is required; bring soft dance shoes or socks. Public transit: approx. 100 m to Järntorget stop (various tram and bus lines); parking garage near Hagabadet.",
-      "preis": "100 SEK (140 SEK incl. Egen träning from 19:00)"
     },
     "se-social-goteborg-ivra-di-do": {
       "beschreibung": "Twice-weekly open West Coast Swing social at Ivra Järntorget in central Gothenburg following evening classes (during holiday weeks sometimes starting with Egen träning from 19:00). Outside guests book their spot one week in advance online via the Ivra website; wear soft shoes with suede soles or socks. Public transit: Järntorget stop approx. 100 m away.",

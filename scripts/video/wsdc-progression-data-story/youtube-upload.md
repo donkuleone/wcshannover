@@ -1,0 +1,145 @@
+# YouTube Upload Guide — WCS Data Story #1 (`wsdc-progression-data-story` · `v1`)
+
+> **Status:** Bereit zum Upload (`v1`, 30.12.2026) · **Kanal:** [`@sugarpushdance`](https://www.youtube.com/@sugarpushdance) · **Playlist:** `WCS Data Stories` · **Zielseite:** [`https://sugarpush.dance/insights/wsdc-progression/`](https://sugarpush.dance/insights/wsdc-progression/)
+> **Parallel-Ansicht (Google Doc):** siehe Sammel-Doc *Sugar Push – YouTube Upload-Cockpit (alle Videos)* im Drive-Ordner [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)
+
+---
+
+## 1. Welche 6 Dateien hochladen? (EN Haupt-Upload)
+
+Alle Dateien liegen im Google-Drive-Ordner [`videos`](https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi). Für YouTube lädst du ausschließlich diese **6 Dateien** der englischen Hauptversion hoch (DE/PL/FR laufen sauber über die 4 Untertitelspuren):
+
+| Datei (klickbarer Drive-Link) | YouTube-Slot | Details | Status |
+| :--- | :--- | :--- | :--- |
+| [`sugarpush-wsdc-progression-v1-en.mp4`](https://drive.google.com/file/d/1sSAWN38gtFpEEPYntDn9TS6k-NE1fbcO/view) | Video-Upload | `2:38 Min.` · `10,04 MB` · `720p` · `-16,2 LUFS` | **Pflicht** |
+| [`sugarpush-wsdc-progression-v1-en-thumbnail.png`](https://drive.google.com/file/d/1ox1skbZcmoM26LK0WVanpCcR-8XBTmt1/view) | Benutzerdef. Thumbnail | `1280×720 px` · `111,7 KB` | **Pflicht** |
+| [`sugarpush-wsdc-progression-v1-en.en.vtt`](https://drive.google.com/file/d/12-PLTPW5fjuPQxJJQPrN5-w-wlJPhSVW/view) | Untertitel: Englisch | Originalsprache (`20` Cues, mit Zeitangaben) | **Pflicht** |
+| [`sugarpush-wsdc-progression-v1-en.de.vtt`](https://drive.google.com/file/d/1QnH1Jbv3Eou78JrAeYsen57WSkBpV3Qo/view) | Untertitel: Deutsch | WebVTT (`19` Cues, mit Zeitangaben) | **Empfohlen** |
+| [`sugarpush-wsdc-progression-v1-en.pl.vtt`](https://drive.google.com/file/d/1hbivpiROThXIVIxyccsr8J7eQsZjNI-2/view) | Untertitel: Polnisch | WebVTT (`20` Cues, mit Zeitangaben) | **Empfohlen** |
+| [`sugarpush-wsdc-progression-v1-en.fr.vtt`](https://drive.google.com/file/d/1ixHDvbQbv2tM8DVMVa7WZTSJkK_T1Zz7/view) | Untertitel: Französisch | WebVTT (`19` Cues, mit Zeitangaben) | **Empfohlen** |
+
+**Bleibt im Drive (nicht auf YouTube hochladen):** `-poster.webp` (`1FJzx_pFNzm2WJq_VHW63t5q_Mgewo3BO`), die deutsche Referenzfassung `v1-de.*` sowie das Roh-WAV-Backup [`sugarpush-wsdc-progression-v1-tts-backup.zip`](https://drive.google.com/file/d/1fvGgbSLIFguvgd58fu-qxZCn1WT4_ILq/view) (`10,23 MB`, `14` WAVs + `2` `meta.json`).
+
+---
+
+## 2. Titel (`49 Zeichen` — 1:1 kopieren)
+
+```text
+How Long Does It Take WCS Pros to Reach All-Star?
+```
+
+---
+
+## 3. Komplette Video-Beschreibung (1:1 kopieren)
+
+Zeile 1–2 bringen Haupt-Keywords und den klickbaren Link direkt oberhalb der *„…mehr“*-Klappe. Die Kapitel starten bei `0:00` und schalten YouTubes automatische Chapters frei.
+
+```text
+Explore every interactive chart live at https://sugarpush.dance/insights/wsdc-progression/ — a calm look at 217 touring West Coast Swing pros and 13,508 official WSDC scoring finals.
+
+Honest framing first: this is an active pro cohort (96 Champions, 90 All-Stars, 31 Advanced), not the average hobby dancer. From their first WSDC point, the median climb takes 2.3 years to Advanced, 4.4 years to All-Star, and 7.3 years to Champion — including the Covid-19 dip (2020–2021), the 2020 rule change (45 → 60 pts), and 23% dual-role pros.
+
+Chapters:
+0:00 Hi from Rolf – What do the WSDC numbers say?
+0:12 Milestones & Medians (217 Pros · 13,508 finals)
+0:48 Step by Step Between Divisions
+1:06 The Covid-19 Dip (2020–2021) & Comeback
+1:35 Leaders vs. Followers, 2020 Rule Change & Dual-Role
+2:00 Honest Context & Open Methodology
+2:18 Every Floor Matters
+2:32 Explore & Suggest the Next Data Story
+
+Useful links:
+• Interactive WSDC Data Story: https://sugarpush.dance/insights/wsdc-progression/
+• All Sugar Push Insights: https://sugarpush.dance/insights/
+• Pro & Teacher Radar (200+ profiles): https://sugarpush.dance/pros/
+• WSDC Registry Festivals: https://sugarpush.dance/wsdc/
+• WCS World Map & Events: https://sugarpush.dance/
+
+Subtitles available in English, Deutsch, Polski & Français.
+
+#WestCoastSwing #WCS #WSDC #WSDCPoints #SugarPush
+```
+
+---
+
+## 4. YouTube Studio Einstellungen & Tags
+
+* **Zielgruppe:** `Nein, es ist nicht speziell für Kinder`
+* **Videosprache („Mehr anzeigen“):** `Englisch`
+* **Playlist:** `WCS Data Stories` (neu anlegen, falls noch nicht vorhanden)
+* **Kategorie:** `Menschen & Blogs` *(alternativ `Bildung`)*
+* **Tags (1:1 kopieren):**
+
+```text
+West Coast Swing, WCS, WSDC, WSDC points, All-Star WCS, West Coast Swing progression, WCS pros, Sugar Push, West Coast Swing data, WSDC divisions, West Coast Swing community
+```
+
+---
+
+## 5. Abspann / Endscreen (`02:32:00` – `02:38`)
+
+Auf der ruhigen `5,5 s`-Endkarte am Schluss ist die rechte Bildhälfte absichtlich frei:
+1. `Videoelemente → Abspann hinzufügen` → **`+ Element → Abonnieren`** (`@sugarpushdance`).
+2. Runden Abo-Button mittig in die rechte freie Fläche setzen (links nichts verdecken).
+3. Zeitfenster exakt auf **`02:32:00`** bis Videoende **`02:38`** ziehen → Speichern.
+4. *(Optional sobald der Debüt-Trailer öffentlich ist)*: Zweites Element **`Video`** (Debüt-Trailer `v10`) ergänzen.
+
+---
+
+## 6. Angepinnter erster Kommentar (1:1 kopieren)
+
+```text
+Curious to inspect the numbers yourself — or look up individual pro curves? Everything is live, free, and ad-free here: https://sugarpush.dance/insights/wsdc-progression/  What WCS data question should we explore next?
+```
+
+*(Falls YouTube Stufe 3 noch prüft: Kommentar trotzdem sofort posten und direkt anpinnen, sobald „Erweiterte Funktionen“ aktiviert sind.)*
+
+---
+
+## 7. Deutsche Referenzfassung (Drive-Archiv / Teilen)
+
+Die deutsche Version bleibt im Drive — praktisch, falls du sie direkt an deutschsprachige Tänzer:innen oder Gruppen weitergeben willst:
+
+* **DE MP4 (`2:41 Min.` · `10,30 MB` · `-16,2 LUFS`):** [`sugarpush-wsdc-progression-v1-de.mp4`](https://drive.google.com/file/d/1gsuEoD1tz93bMfypWCHfxkNDt6j2UwlM/view)
+* **DE Thumbnail (`110,1 KB`):** [`sugarpush-wsdc-progression-v1-de-thumbnail.png`](https://drive.google.com/file/d/1CfpjBSi1ZXgg2OUJsV6d7yjDduHghkLw/view)
+* **DE VTTs:** [`.de`](https://drive.google.com/file/d/1AYHFfv8zB8CshKTKuc0up5FFulru0Ib6/view) · [`.en`](https://drive.google.com/file/d/1v5kzjFkPg-fMnmuDrPhsWe-joIbORIOI/view) · [`.pl`](https://drive.google.com/file/d/140Qi36fCyk5txRjha0Sd5fPaF3CURvBW/view) · [`.fr`](https://drive.google.com/file/d/1wdqqENVi4okNpiqUfDkXUHVfVYZYTtrL/view)
+* **DE Endscreen:** `02:35:00` – `02:41`
+
+**DE-Titel (`54 Zeichen`):**
+```text
+Wie lange brauchen WCS-Pros bis All-Star? | Data Story
+```
+
+**DE-Beschreibung:**
+```text
+Alle interaktiven Diagramme live auf https://sugarpush.dance/de/insights/wsdc-progression/ — eine ruhige Auswertung von 217 internationalen WCS-Pros und 13.508 offiziellen WSDC-Finals.
+
+Chapters:
+0:00 Hi von Rolf – Was sagen die WSDC-Zahlen?
+0:13 Meilensteine & Median (217 Pros · 13.508 Finals)
+0:47 Stufe für Stufe zwischen den Divisions
+1:08 Der Corona-Knick (2020–2021) & das Comeback
+1:38 Leader vs. Follower, Regeländerung 2020 & Dual-Role
+2:03 Ehrliche Einordnung & offene Methodik
+2:21 Jede Tanzfläche zählt
+2:35 Mitmachen & nächste Data Story vorschlagen
+
+#WestCoastSwing #WCS #WSDC #WSDCPoints #SugarPush
+```
+
+**DE-Kommentar:**
+```text
+Lust, selbst durch die Diagramme und einzelnen Pro-Kurven zu stöbern? Alles live, kostenlos und werbefrei: https://sugarpush.dance/de/insights/wsdc-progression/  Welche WCS-Datenfrage sollen wir als Nächstes beleuchten?
+```
+
+---
+
+## 8. 60-Sekunden-Checkliste
+
+- [ ] Video (`2:38 Min.`, `-16,2 LUFS`) & Custom-Thumbnail (`1280×720`) hochgeladen
+- [ ] Titel, Beschreibung (inkl. Link & 8 Chapters) & Tags eingefügt
+- [ ] Playlist **`WCS Data Stories`**, Videosprache **`Englisch`**, Zielgruppe **`Nicht für Kinder`** gesetzt
+- [ ] Alle 4 Untertitelspuren (`.en`, `.de`, `.pl`, `.fr`) hochgeladen & veröffentlicht
+- [ ] Abspann ab **`02:32:00`** bis **`02:38`** mit rundem `@sugarpushdance`-Abo-Button rechts gespeichert
+- [ ] Ersten Kommentar gepostet & angepinnt (sobald Stufe 3 aktiv)

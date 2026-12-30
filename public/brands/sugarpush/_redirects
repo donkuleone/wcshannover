@@ -130,3 +130,67 @@
 
 # GSC 404 cleanup (27.12.2026): active event with changed slug (verified via getEventDetailPath)
 /events/2027-03-07-west-coast-swing-mit-vorkenntnissen-bad-driburg-svd8tl/ /events/2027-03-07-west-coast-swing-mit-vorkenntnissen-bad-driburg-mwa01e/ 301
+
+# Legacy network pages removed on sugarpush.dance (22.12.2026, GSC 404 cleanup 30.12.2026)
+/de/netzwerk /de/ 301
+/de/netzwerk/ /de/ 301
+/network / 301
+/network/ / 301
+
+# GSC 404 cleanup (30.12.2026): 28 active 2027+ events with changed slugs (24.12.2026 region_label cleanup & date/ID edits)
+/events/2027-06-25-swing-fiction-2027-wsdc-registry-event-brno-hoidl9/ /events/2027-06-24-swing-fiction-2027-wsdc-registry-event-brno-d00c80/ 301
+/de/events/2027-06-25-swing-fiction-2027-wsdc-registry-event-brno-hoidl9/ /de/events/2027-06-24-swing-fiction-2027-wsdc-registry-event-brno-d00c80/ 301
+/events/2027-09-17-finnfest-wsdc-registry-event-helsinki-2qtb62/ /events/2027-09-16-finnfest-wsdc-registry-event-helsinki-ayu3oj/ 301
+/de/events/2027-09-17-finnfest-wsdc-registry-event-helsinki-2qtb62/ /de/events/2027-09-16-finnfest-wsdc-registry-event-helsinki-ayu3oj/ 301
+/events/2027-08-26-swing-creation-hamburg-2027-wsdc-registry-event-16r86w/ /events/2027-08-26-swing-creation-hamburg-2027-wsdc-registry-event-7v46eo/ 301
+/de/events/2027-08-26-swing-creation-hamburg-2027-wsdc-registry-event-16r86w/ /de/events/2027-08-26-swing-creation-hamburg-2027-wsdc-registry-event-7v46eo/ 301
+/events/laufend-weekly-social-night-koeln-knrs76/ /events/2027-01-07-weekly-social-night-koeln-126zc7/ 301
+/de/events/laufend-weekly-social-night-koeln-knrs76/ /de/events/2027-01-07-weekly-social-night-koeln-126zc7/ 301
+/events/2027-05-27-usa-grand-national-dance-championships-wsdc-regi-atlanta-us-1uku60/ /events/2027-05-27-usa-grand-national-dance-championships-wsdc-regi-atlanta-1uku60/ 301
+/de/events/2027-05-27-usa-grand-national-dance-championships-wsdc-regi-atlanta-us-1uku60/ /de/events/2027-05-27-usa-grand-national-dance-championships-wsdc-regi-atlanta-1uku60/ 301
+/events/2027-06-03-michigan-classic-wsdc-registry-event-romulus-us-11u05z/ /events/2027-06-03-michigan-classic-wsdc-registry-event-romulus-11u05z/ 301
+/de/events/2027-06-03-michigan-classic-wsdc-registry-event-romulus-us-11u05z/ /de/events/2027-06-03-michigan-classic-wsdc-registry-event-romulus-11u05z/ 301
+/events/2027-04-29-swingin-into-spring-wsdc-registry-event-windsor-locks-us-cg0bpq/ /events/2027-04-29-swingin-into-spring-wsdc-registry-event-windsor-locks-cg0bpq/ 301
+/de/events/2027-04-29-swingin-into-spring-wsdc-registry-event-windsor-locks-us-cg0bpq/ /de/events/2027-04-29-swingin-into-spring-wsdc-registry-event-windsor-locks-cg0bpq/ 301
+/events/2027-09-23-westie-harbor-wsdc-registry-event-goeteborg-se-ms71dg/ /events/2027-09-23-westie-harbor-wsdc-registry-event-goeteborg-ms71dg/ 301
+/de/events/2027-09-23-westie-harbor-wsdc-registry-event-goeteborg-se-ms71dg/ /de/events/2027-09-23-westie-harbor-wsdc-registry-event-goeteborg-ms71dg/ 301
+/events/2027-05-13-soswing-wsdc-registry-event-ashland-us-n8b5fz/ /events/2027-05-13-soswing-wsdc-registry-event-ashland-n8b5fz/ 301
+/de/events/2027-05-13-soswing-wsdc-registry-event-ashland-us-n8b5fz/ /de/events/2027-05-13-soswing-wsdc-registry-event-ashland-n8b5fz/ 301
+/events/2027-09-16-best-of-the-best-wcs-wsdc-registry-event-ashfield-au-1yp77h/ /events/2027-09-16-best-of-the-best-wcs-wsdc-registry-event-ashfield-1yp77h/ 301
+/de/events/2027-09-16-best-of-the-best-wcs-wsdc-registry-event-ashfield-au-1yp77h/ /de/events/2027-09-16-best-of-the-best-wcs-wsdc-registry-event-ashfield-1yp77h/ 301
+/events/2027-11-11-northeast-swing-classic-wsdc-registry-event-801-greenwich-ave-us-1rtjhs/ /events/2027-11-11-northeast-swing-classic-wsdc-registry-event-warwick-1rtjhs/ 301
+/de/events/2027-11-11-northeast-swing-classic-wsdc-registry-event-801-greenwich-ave-us-1rtjhs/ /de/events/2027-11-11-northeast-swing-classic-wsdc-registry-event-warwick-1rtjhs/ 301
+/events/2027-08-20-chicagoland-country-and-swing-dance-festival-wsd-rosemont-us-1bvfpq/ /events/2027-08-20-chicagoland-country-and-swing-dance-festival-wsd-rosemont-1bvfpq/ 301
+/de/events/2027-08-20-chicagoland-country-and-swing-dance-festival-wsd-rosemont-us-1bvfpq/ /de/events/2027-08-20-chicagoland-country-and-swing-dance-festival-wsd-rosemont-1bvfpq/ 301
+/events/2027-11-25-cash-bash-wsdc-registry-event-twinsburg-us-atwimo/ /events/2027-11-25-cash-bash-wsdc-registry-event-twinsburg-atwimo/ 301
+/de/events/2027-11-25-cash-bash-wsdc-registry-event-twinsburg-us-atwimo/ /de/events/2027-11-25-cash-bash-wsdc-registry-event-twinsburg-atwimo/ 301
+/events/2027-01-22-freedom-swing-dance-challenge-wsdc-registry-even-wilmington-us-1xahtt/ /events/2027-01-22-freedom-swing-dance-challenge-wsdc-registry-even-wilmington-1xahtt/ 301
+/de/events/2027-01-22-freedom-swing-dance-challenge-wsdc-registry-even-wilmington-us-1xahtt/ /de/events/2027-01-22-freedom-swing-dance-challenge-wsdc-registry-even-wilmington-1xahtt/ 301
+/events/2027-02-04-waterloo-ontario-open-west-coast-swing-champions-kitchener-ca-yjawut/ /events/2027-02-04-waterloo-ontario-open-west-coast-swing-champions-kitchener-yjawut/ 301
+/de/events/2027-02-04-waterloo-ontario-open-west-coast-swing-champions-kitchener-ca-yjawut/ /de/events/2027-02-04-waterloo-ontario-open-west-coast-swing-champions-kitchener-yjawut/ 301
+/events/2027-08-19-manneken-swing-wsdc-registry-event-bruessel-be-16x8ey/ /events/2027-08-19-manneken-swing-wsdc-registry-event-bruessel-16x8ey/ 301
+/de/events/2027-08-19-manneken-swing-wsdc-registry-event-bruessel-be-16x8ey/ /de/events/2027-08-19-manneken-swing-wsdc-registry-event-bruessel-16x8ey/ 301
+/events/2027-01-14-austin-swing-dance-championships-wsdc-registry-e-round-rock-us-mm21nt/ /events/2027-01-14-austin-swing-dance-championships-wsdc-registry-e-round-rock-mm21nt/ 301
+/de/events/2027-01-14-austin-swing-dance-championships-wsdc-registry-e-round-rock-us-mm21nt/ /de/events/2027-01-14-austin-swing-dance-championships-wsdc-registry-e-round-rock-mm21nt/ 301
+/events/2027-04-29-calgary-dance-stampede-wsdc-registry-event-calgary-ca-18d1oc/ /events/2027-04-29-calgary-dance-stampede-wsdc-registry-event-18d1oc/ 301
+/de/events/2027-04-29-calgary-dance-stampede-wsdc-registry-event-calgary-ca-18d1oc/ /de/events/2027-04-29-calgary-dance-stampede-wsdc-registry-event-18d1oc/ 301
+/events/2027-06-10-jack-jill-o-rama-wsdc-registry-event-garden-grove-us-196yer/ /events/2027-06-10-jack-jill-o-rama-wsdc-registry-event-garden-grove-196yer/ 301
+/de/events/2027-06-10-jack-jill-o-rama-wsdc-registry-event-garden-grove-us-196yer/ /de/events/2027-06-10-jack-jill-o-rama-wsdc-registry-event-garden-grove-196yer/ 301
+/events/2027-02-05-trinity-swing-wsdc-registry-event-dundalk-ie-11sia8/ /events/2027-02-05-trinity-swing-wsdc-registry-event-dundalk-11sia8/ 301
+/de/events/2027-02-05-trinity-swing-wsdc-registry-event-dundalk-ie-11sia8/ /de/events/2027-02-05-trinity-swing-wsdc-registry-event-dundalk-11sia8/ 301
+/events/2027-08-12-swing-fling-wsdc-registry-event-herndon-us-1fcqub/ /events/2027-08-12-swing-fling-wsdc-registry-event-herndon-1fcqub/ 301
+/de/events/2027-08-12-swing-fling-wsdc-registry-event-herndon-us-1fcqub/ /de/events/2027-08-12-swing-fling-wsdc-registry-event-herndon-1fcqub/ 301
+/events/2027-12-02-the-after-party-aka-tap-wsdc-registry-event-irvine-us-8bz1ek/ /events/2027-12-02-the-after-party-aka-tap-wsdc-registry-event-irvine-8bz1ek/ 301
+/de/events/2027-12-02-the-after-party-aka-tap-wsdc-registry-event-irvine-us-8bz1ek/ /de/events/2027-12-02-the-after-party-aka-tap-wsdc-registry-event-irvine-8bz1ek/ 301
+/events/2027-03-19-the-boston-tea-party-wsdc-registry-event-newton-us-1denfo/ /events/2027-03-19-the-boston-tea-party-wsdc-registry-event-newton-1denfo/ 301
+/de/events/2027-03-19-the-boston-tea-party-wsdc-registry-event-newton-us-1denfo/ /de/events/2027-03-19-the-boston-tea-party-wsdc-registry-event-newton-1denfo/ 301
+/events/2027-05-21-canadian-swing-championships-wsdc-registry-event-sherbrooke-ca-1towcj/ /events/2027-05-21-canadian-swing-championships-wsdc-registry-event-sherbrooke-1towcj/ 301
+/de/events/2027-05-21-canadian-swing-championships-wsdc-registry-event-sherbrooke-ca-1towcj/ /de/events/2027-05-21-canadian-swing-championships-wsdc-registry-event-sherbrooke-1towcj/ 301
+/events/2029-06-28-liberty-swing-dance-championships-wsdc-registry-new-brunswick-us-1inlv2/ /events/2029-06-28-liberty-swing-dance-championships-wsdc-registry-new-brunswick-1inlv2/ 301
+/de/events/2029-06-28-liberty-swing-dance-championships-wsdc-registry-new-brunswick-us-1inlv2/ /de/events/2029-06-28-liberty-swing-dance-championships-wsdc-registry-new-brunswick-1inlv2/ 301
+/events/2027-08-19-summer-hummer-wsdc-registry-event-woburn-us-821bzp/ /events/2027-08-19-summer-hummer-wsdc-registry-event-woburn-821bzp/ 301
+/de/events/2027-08-19-summer-hummer-wsdc-registry-event-woburn-us-821bzp/ /de/events/2027-08-19-summer-hummer-wsdc-registry-event-woburn-821bzp/ 301
+/events/2027-04-29-city-of-angels-wcs-wsdc-registry-event-burbank-us-f9o44a/ /events/2027-04-29-city-of-angels-wcs-wsdc-registry-event-burbank-f9o44a/ 301
+/de/events/2027-04-29-city-of-angels-wcs-wsdc-registry-event-burbank-us-f9o44a/ /de/events/2027-04-29-city-of-angels-wcs-wsdc-registry-event-burbank-f9o44a/ 301
+/events/2027-09-02-desert-city-swing-wsdc-registry-event-phoenix-us-1y7obn/ /events/2027-09-02-desert-city-swing-wsdc-registry-event-phoenix-1y7obn/ 301
+/de/events/2027-09-02-desert-city-swing-wsdc-registry-event-phoenix-us-1y7obn/ /de/events/2027-09-02-desert-city-swing-wsdc-registry-event-phoenix-1y7obn/ 301

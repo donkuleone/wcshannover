@@ -142,6 +142,11 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     2. Übergangsfenster (z. B. 3–6 Monate) mit *„Beendet“*-Banner, `noindex, follow`, ohne Sitemap und ohne/mit deaktivierten externen Anmelde-/Website-Links (um Link-Rot abzufedern).
     3. Bei jährlichen Serien/WSDC-Festivals auf die Folgeausgabe verlinken bzw. umleiten.
 
+* **Stabile Event-Slugs & automatische 301-Redirects bei Slug-Änderungen *(aufgenommen am 30.12.2026, offen)*:**
+  * **Auslöser (GSC-Audit 30.12.2026):** `buildEventSlug()` (`src/lib/seo.ts`) berechnet Slugs dynamisch aus `datum`, `titel` und `regionLabel`. Das `region_label`-Cleanup am 24.12.2026 (`acdbba8`/`fbb3a37`) sowie einzelne Datums-/ID-Korrekturen (z. B. *Swing Fiction 2027*, *Finnfest 2027*, *Swing Creation Hamburg 2027*) änderten Slugs aktiver 2027-Events ohne 301-Redirect → harte `404`s. Zudem fiel `/events/amsterdam/` aus dem festen Top-10-Cap (`SUGARPUSH_CITY_MAX_PAGES = 10`) heraus.
+  * **Sofortmaßnahme (30.12.2026):** 60 gezielte `301`-Regeln in `public/brands/sugarpush/_redirects` für 28 aktive 2027+-Events (EN + DE) sowie `/de/netzwerk/` & `/network/`.
+  * **Nachhaltige Optionen (später umsetzen):** (1) Stabile `slug`-Spalte beim Anlegen in D1 festschreiben und bei bewusster Änderung automatisch in einer kleinen `event_slug_redirects`-Tabelle (exportiert nach `_redirects`) sichern; (2) bei Stadt-Landingpages ggf. Hysterese statt hartem Top-10-Cutoff prüfen, damit einmal indexierte Städte nicht bei kleinen Schwankungen auf `404` fallen.
+
 * **Event-Titel in der englischen Version: Originaltitel beibehalten vs. übersetzen *(aufgenommen am 26.12.2026, offen / Tendenz: Originaltitel behalten)*:**
   * **Ausgangslage / Frage:** In der EN-Version (`sugarpush.dance` & `wcs-hannover.de/en/`) werden Event-Titel weiterhin in der Originalsprache angezeigt. `event_translations` (`db/migrations/001_event_translations.sql`, `scripts/translate-d1.mjs`) übersetzt bewusst nur `beschreibung`, `highlight`, `mitgliedschaft` und `preis` — nicht `titel`. Soll das langfristig so bleiben oder sollten Titel übersetzt werden?
   * **Einschätzung (Rolf + Antigravity, 26.12.2026):** **Originaltitel beibehalten ist der richtige Standard.**

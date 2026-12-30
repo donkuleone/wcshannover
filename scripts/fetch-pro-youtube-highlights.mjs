@@ -60,7 +60,7 @@ function parseArgs(argv) {
     limit: null,
     maxQuota: null,
     refreshDays: 90,
-    delayMs: 150,
+    delayMs: 250,
     reportOut: '',
   };
 
@@ -247,6 +247,12 @@ function createYouTubeClient({ apiKey, maxQuota, delayMs }) {
         `YouTube API HTTP ${res.status}${reason ? ` (${reason})` : ''}: ${text.slice(0, 260).replace(/\s+/g, ' ')}`,
       );
       err.httpStatus = res.status;
+      if (
+        (res.status === 429 || res.status === 403) &&
+        /quotaExceeded|dailyLimitExceeded|Search Queries per day/i.test(`${reason} ${text}`)
+      ) {
+        err.code = 'DAILY_QUOTA_EXCEEDED';
+      }
       throw err;
     }
     if (delayMs > 0) await sleep(delayMs);
@@ -850,6 +856,11 @@ async function runDiscovery(client, dataset, args, now) {
       if (err?.code === 'QUOTA_GUARD') {
         console.warn(`\n⚠ Stopp wegen Quota-Guard bei ${slug}: ${err.message}`);
         stoppedEarlyReason = 'quota_guard';
+        break;
+      }
+      if (err?.code === 'DAILY_QUOTA_EXCEEDED') {
+        console.warn(`\n⚠ Stopp wegen YouTube-Tageslimit bei ${slug}: ${err.message}`);
+        stoppedEarlyReason = 'daily_quota_exceeded';
         break;
       }
       errorCount += 1;

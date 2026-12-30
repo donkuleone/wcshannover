@@ -101,10 +101,10 @@ Curious to inspect the numbers yourself — or look up individual pro curves? Ev
 
 Die deutsche Version bleibt im Drive — praktisch, falls du sie direkt an deutschsprachige Tänzer:innen oder Gruppen weitergeben willst:
 
-* **DE MP4 (`2:41 Min.` · `10,30 MB` · `-16,2 LUFS`):** [`sugarpush-wsdc-progression-v1-de.mp4`](https://drive.google.com/file/d/1gsuEoD1tz93bMfypWCHfxkNDt6j2UwlM/view)
+* **DE MP4 (`2:42 Min.` · `10,32 MB` · `-16,2 LUFS`):** [`sugarpush-wsdc-progression-v1-de.mp4`](https://drive.google.com/file/d/1gsuEoD1tz93bMfypWCHfxkNDt6j2UwlM/view)
 * **DE Thumbnail (`110,1 KB`):** [`sugarpush-wsdc-progression-v1-de-thumbnail.png`](https://drive.google.com/file/d/1CfpjBSi1ZXgg2OUJsV6d7yjDduHghkLw/view)
 * **DE VTTs:** [`.de`](https://drive.google.com/file/d/1AYHFfv8zB8CshKTKuc0up5FFulru0Ib6/view) · [`.en`](https://drive.google.com/file/d/1v5kzjFkPg-fMnmuDrPhsWe-joIbORIOI/view) · [`.pl`](https://drive.google.com/file/d/140Qi36fCyk5txRjha0Sd5fPaF3CURvBW/view) · [`.fr`](https://drive.google.com/file/d/1wdqqENVi4okNpiqUfDkXUHVfVYZYTtrL/view)
-* **DE Endscreen:** `02:35:00` – `02:41`
+* **DE Endscreen:** `02:36:00` – `02:42`
 
 **DE-Titel (`54 Zeichen`):**
 ```text
@@ -123,7 +123,7 @@ Chapters:
 1:38 Leader vs. Follower, Regeländerung 2020 & Dual-Role
 2:03 Ehrliche Einordnung & offene Methodik
 2:21 Jede Tanzfläche zählt
-2:35 Mitmachen & nächste Data Story vorschlagen
+2:36 Mitmachen & nächste Data Story vorschlagen
 
 #WestCoastSwing #WCS #WSDC #WSDCPoints #SugarPush
 ```

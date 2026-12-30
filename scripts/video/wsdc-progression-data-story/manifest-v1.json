@@ -80,13 +80,13 @@
     }
   },
   "de": {
-    "duration_sec": 161.32,
-    "size_bytes": 10796857,
-    "size_mb": 10.30,
+    "duration_sec": 161.71,
+    "size_bytes": 10818842,
+    "size_mb": 10.32,
     "integrated_lufs": -16.2,
-    "lra_lu": 3.2,
+    "lra_lu": 3.0,
     "true_peak_dbfs": -1.4,
-    "endscreen_window": "2:35-2:41",
+    "endscreen_window": "2:36-2:42",
     "youtube": {
       "title": "Wie lange brauchen WCS-Pros bis All-Star? | Data Story",
       "title_chars": 54,
@@ -99,7 +99,7 @@
         { "time": "1:38", "label": "Leader vs. Follower, Regeländerung 2020 & Dual-Role" },
         { "time": "2:03", "label": "Ehrliche Einordnung & offene Methodik" },
         { "time": "2:21", "label": "Jede Tanzfläche zählt" },
-        { "time": "2:35", "label": "Mitmachen & nächste Data Story vorschlagen" }
+        { "time": "2:36", "label": "Mitmachen & nächste Data Story vorschlagen" }
       ],
       "pinned_comment": "Lust, selbst durch die Diagramme und einzelnen Pro-Kurven zu stöbern? Alles live, kostenlos und werbefrei: https://sugarpush.dance/de/insights/wsdc-progression/  Welche WCS-Datenfrage sollen wir als Nächstes beleuchten?"
     },
@@ -116,7 +116,7 @@
   "tts_backup_zip": {
     "file": "sugarpush-wsdc-progression-v1-tts-backup.zip",
     "id": "1fvGgbSLIFguvgd58fu-qxZCn1WT4_ILq",
-    "size_bytes": 10730179,
+    "size_bytes": 10737254,
     "files": 16
   }
 }

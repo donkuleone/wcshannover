@@ -251,8 +251,8 @@ function buildStaticRegionalHtmlSnapshot(
     if (locale === 'en') {
       return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
     <header>
-      <h1>${escapeHtml(ACTIVE_BRAND.title)} – International West Coast Swing Calendar</h1>
-      <p>${escapeHtml(ACTIVE_BRAND.claimEn)} Curated WSDC festivals, Pro workshops, and local socials across Europe and beyond.</p>
+      <h1>${escapeHtml(ACTIVE_BRAND.title)} – You are West Coast Swing</h1>
+      <p>Curated with care for the West Coast Swing community: local classes and socials, WSDC festivals, Pro profiles, data stories, and fair ticket &amp; partner swaps. Free, ad-free, no account needed.</p>
     </header>
     <section id="funktionen">
       <h2>Planning &amp; Tools for West Coast Swing</h2>
@@ -279,8 +279,8 @@ ${itemsHtml}
 
     return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
     <header>
-      <h1>${escapeHtml(ACTIVE_BRAND.title)} – Internationaler West Coast Swing Kalender</h1>
-      <p>${escapeHtml(ACTIVE_BRAND.claimDe)} Kuratierte WSDC-Festivals, Pro-Workshops und lokale Socials in Europa und weltweit.</p>
+      <h1>${escapeHtml(ACTIVE_BRAND.title)} – You are West Coast Swing</h1>
+      <p>Mit Sorgfalt kuratiert für die West-Coast-Swing-Community: lokale Kurse und Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten sowie faire Ticket- &amp; Partnersuche. Kostenlos, werbefrei und ohne Account.</p>
     </header>
     <section id="funktionen">
       <h2>Planung &amp; Werkzeuge für West Coast Swing</h2>
@@ -1718,7 +1718,7 @@ function generateEventDetailPages(): Plugin {
               home: {
                 title: 'Sugar Push – Événements West Coast Swing (WSDC, Pro & Socials)',
                 description:
-                  'Planifiez votre année West Coast Swing en français : festivals WSDC internationaux, ateliers Pro, cours et soirées en France, Suisse, Belgique & plus.',
+                  'Sélectionné avec soin pour le West Coast Swing : cours & socials locaux, festivals WSDC, profils Pro, histoires de données et échanges – gratuit.',
                 ogLocale: 'fr_FR',
                 ogImage: `${baseOrigin}/og/fr.png`,
               },
@@ -1809,7 +1809,7 @@ function generateEventDetailPages(): Plugin {
               home: {
                 title: 'Sugar Push – Wydarzenia West Coast Swing (WSDC, Pro i Socials)',
                 description:
-                  'Zaplanuj swój rok West Coast Swing po polsku: światowe festiwale WSDC, warsztaty Pro, kursy oraz lokalne sociale w Polsce i całej Europie.',
+                  'Tworzone z sercem dla West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i uczciwe wymiany – za darmo.',
                 ogLocale: 'pl_PL',
                 ogImage: `${baseOrigin}/og/pl.png`,
               },
@@ -2045,7 +2045,7 @@ function generateEventDetailPages(): Plugin {
                     // Localize pre-hydration <h1> (keep brand tagline "You are West Coast Swing" on about)
                     const localizedH1Map: Record<'fr' | 'pl', Record<string, string>> = {
                       fr: {
-                        home: 'Sugar Push – Calendrier West Coast Swing international',
+                        home: 'Sugar Push – You are West Coast Swing',
                         planer: 'Planificateur West Coast Swing',
                         events: 'Événements et soirées West Coast Swing en Europe & au-delà',
                         kalender: 'Calendrier mensuel West Coast Swing',
@@ -2058,7 +2058,7 @@ function generateEventDetailPages(): Plugin {
                         forOrganizers: 'Pour les organisateurs – Intégrer le tableau liste d’attente & billets',
                       },
                       pl: {
-                        home: 'Sugar Push – Międzynarodowy kalendarz West Coast Swing',
+                        home: 'Sugar Push – You are West Coast Swing',
                         planer: 'Planer West Coast Swing',
                         events: 'Wydarzenia i sociale West Coast Swing w Europie i na świecie',
                         kalender: 'Kalendarz miesięczny West Coast Swing',

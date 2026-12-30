@@ -37,15 +37,15 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
     homeTitleDe: 'sugarpush.dance – West Coast Swing Events, WSDC & Socials',
     homeTitleEn: 'sugarpush.dance – West Coast Swing Events, WSDC & Socials',
     homeDescriptionDe:
-      'Kuratierter internationaler West Coast Swing Kalender: WSDC-Festivals, Pro-Workshops, lokale Socials, Jahres-Timeline, Event-Karte und BPM-Zähler.',
+      'Mit Sorgfalt kuratiert für West Coast Swing: lokale Kurse & Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten & faire Tauschbörse – werbefrei.',
     homeDescriptionEn:
-      'Curated international West Coast Swing calendar: WSDC festivals, Pro workshops, local socials, annual timeline, interactive map, and BPM counter.',
+      'Curated with care for West Coast Swing: local classes & socials, WSDC festivals, Pro profiles, data stories, and fair swaps – free & ad-free.',
     homeOgTitleDe: 'sugarpush.dance – Internationale West Coast Swing Events & Socials',
     homeOgTitleEn: 'sugarpush.dance – International West Coast Swing Events & Socials',
     homeOgDescriptionDe:
-      'Entdecke kuratierte internationale West Coast Swing Socials, Pro-Workshops und WSDC-Festivals – mit Jahres-Planer, Karte und Kalender-Export.',
+      'Mit Sorgfalt kuratiert für West Coast Swing: lokale Kurse & Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten & faire Tauschbörse – werbefrei.',
     homeOgDescriptionEn:
-      'Discover curated international West Coast Swing socials, Pro workshops, and WSDC festivals – with annual planner, map, and calendar export.',
+      'Curated with care for West Coast Swing: local classes & socials, WSDC festivals, Pro profiles, data stories, and fair swaps – free & ad-free.',
     sameAs: ['https://www.youtube.com/@sugarpushdance'],
   },
   teaserVideo: {

@@ -846,13 +846,15 @@ export function SugarPushHeroAB({
     ];
   }, [locale, publicLocale, scopeCountry, stats, scopeArea, homeStorageKey, events]);
 
-  const leadText = scopeCountry === 'PL'
-    ? `${stats.scopeTotalCount} wydarzeń West Coast Swing w ${stats.scopeCityCount} polskich miastach: regularne kursy, sociale, warsztaty i festiwale WSDC. `
-    : scopeCountry === 'FR'
-      ? `${stats.scopeTotalCount} rendez-vous West Coast Swing dans ${stats.scopeCityCount} villes en France : cours réguliers, socials, workshops Pro et festivals WSDC. `
-      : scopeCountry === 'DE'
-        ? `${stats.scopeTotalCount} aktive West-Coast-Swing-Termine in ${stats.scopeCityCount} Städten: Kurse, Socials, Pro-Workshops & WSDC-Festivals – kostenlos & werbefrei. `
-        : `Curated West Coast Swing calendar across ${stats.countriesCount} countries – WSDC festivals, Pro workshops, socials, map, calendar sync & fair ticket/partner exchange. `;
+  const leadText = pickPublic(
+    {
+      en: 'Curated with care for the West Coast Swing community: local classes and socials, WSDC festivals, Pro profiles, data stories, and fair ticket & partner swaps. Free, ad-free, no account needed. ',
+      de: 'Mit Sorgfalt kuratiert für die West-Coast-Swing-Community: lokale Kurse und Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten sowie faire Ticket- & Partnersuche. Kostenlos, werbefrei und ohne Account. ',
+      fr: 'Sélectionné avec soin pour la communauté West Coast Swing : cours et socials locaux, festivals WSDC, profils Pro, histoires de données et échanges équitables de billets & partenaires. Gratuit, sans pub et sans compte. ',
+      pl: 'Tworzone z sercem dla społeczności West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych oraz uczciwa wymiana biletów i partnerów. Za darmo, bez reklam i bez konta. ',
+    },
+    publicLocale,
+  );
 
   const allPillLabel = scopeCountry === 'PL'
     ? `Cała Polska (${stats.scopeTotalCount})`

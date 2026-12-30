@@ -24,10 +24,10 @@ const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" 
 const CARDS = [
   {
     file: 'home.png',
-    kicker: 'INTERNATIONAL WCS CALENDAR',
+    kicker: 'YOU ARE WEST COAST SWING',
     title: 'International West Coast Swing Events & Socials',
-    subtitle: 'Curated international West Coast Swing calendar: WSDC festivals, Pro workshops, local socials, annual timeline, interactive map & Pro Radar.',
-    pills: ['Annual Timeline', 'Event Map', 'WSDC Worldwide', 'BPM Counter'],
+    subtitle: 'Curated with care for the WCS community: local classes & socials, WSDC festivals, Pro profiles, data stories & fair swaps.',
+    pills: ['Classes & Socials', 'Pro Radar & WSDC', 'Data Stories', 'Fair Swaps'],
     url: 'sugarpush.dance',
     visual: `
       <div class="visual-card">
@@ -262,10 +262,10 @@ const CARDS = [
   },
   {
     file: 'fr.png',
-    kicker: 'CALENDRIER WCS EN FRANÇAIS',
+    kicker: 'YOU ARE WEST COAST SWING',
     title: 'Événements West Coast Swing, Festivals WSDC & Socials',
-    subtitle: 'Festivals WSDC mondiaux, workshops Pro et soirées West Coast Swing en France, Romandie, Wallonie & au-delà.',
-    pills: ['WSDC Mondial', 'Workshops Pro', 'Socials FR/BE/CH', 'FR / EN'],
+    subtitle: 'Sélectionné avec soin pour la communauté WCS : cours & socials locaux, festivals WSDC, profils Pro, histoires de données & échanges.',
+    pills: ['Cours & Socials', 'Pros & WSDC', 'Data Stories', 'FR / EN'],
     url: 'sugarpush.dance/fr/',
     visual: `
       <div class="visual-card">
@@ -277,10 +277,10 @@ const CARDS = [
   },
   {
     file: 'pl.png',
-    kicker: 'KALENDARZ WCS PO POLSKU',
+    kicker: 'YOU ARE WEST COAST SWING',
     title: 'Wydarzenia West Coast Swing, Festiwale WSDC i Socials',
-    subtitle: 'Światowe festiwale WSDC, warsztaty Pro oraz lokalne imprezy West Coast Swing w Polsce i całej Europie.',
-    pills: ['WSDC Świat', 'Warsztaty Pro', 'Socials PL', 'PL / EN'],
+    subtitle: 'Tworzone z sercem dla społeczności WCS: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i wymiana.',
+    pills: ['Kursy i sociale', 'Pro i WSDC', 'Data Stories', 'PL / EN'],
     url: 'sugarpush.dance/pl/',
     visual: `
       <div class="visual-card">

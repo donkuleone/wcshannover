@@ -224,6 +224,29 @@ describe('seo helpers (Paket 2 + WSDC Option 2)', () => {
     expect(socialSlug).toMatch(/^laufend-weekly-social-hannover-[a-z0-9]+$/);
   });
 
+  it('prefers valid persisted event slug over recomputed slug even after date/title/city edits', () => {
+    const frozen = '2027-06-25-swing-fiction-2027-wsdc-registry-event-brno-hoidl9';
+    const edited = makeEvent({
+      id: 'ev-sf',
+      datum: '2027-06-24',
+      titel: 'Swing Fiction 2027 (Updated Title)',
+      region: 'brno',
+      regionLabel: 'Brünn / Brno',
+      slug: frozen,
+    });
+    expect(buildEventSlug(edited)).toBe(frozen);
+
+    const invalidSlug = makeEvent({
+      id: 'ev-sf',
+      datum: '2027-06-24',
+      titel: 'Swing Fiction 2027',
+      region: 'brno',
+      regionLabel: 'Brünn / Brno',
+      slug: 'BAD SLUG/!!',
+    });
+    expect(buildEventSlug(invalidSlug)).toMatch(/^2027-06-24-swing-fiction-2027-brno-[a-z0-9]+$/);
+  });
+
   it('computes accurate Europe/Berlin DST offsets and ISO startDate with time', () => {
     expect(getBerlinOffsetForDate('2026-12-19')).toBe('+01:00');
     expect(getBerlinOffsetForDate('2026-07-15')).toBe('+02:00');

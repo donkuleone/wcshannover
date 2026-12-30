@@ -7,6 +7,7 @@ import { buildUpsertEventQuery, type D1EventRow } from '../../src/lib/d1.ts';
 import {
   normalizeAdminEventInput,
   resolveApprovedSubmissionStatus,
+  resolveStableEventSlugForUpsert,
   type SubmissionRecord,
 } from '../../src/lib/d1Admin.ts';
 import {
@@ -104,8 +105,10 @@ export async function approveSubmissionRecord(
   });
   if (!normalized.ok) return { ok: false, error: normalized.error };
 
-  const { sql, params: sqlParams } = buildUpsertEventQuery(normalized.row);
   const existingEvent = await loadExistingEvent(db, normalized.row.id);
+  const slugResolution = resolveStableEventSlugForUpsert(existingEvent, normalized.row, '');
+  normalized.row.slug = slugResolution.slug;
+  const { sql, params: sqlParams } = buildUpsertEventQuery(normalized.row);
   const changeRec = buildChangeRecord(existingEvent, normalized.row as unknown as Record<string, unknown>, {
     runId: null,
     source: 'submission',
@@ -141,6 +144,7 @@ export async function approveSubmissionRecord(
     region: normalized.row.region,
     regionLabel: normalized.row.region_label,
     kategorie: normalized.row.kategorie as 'party' | 'kurs' | 'workshop' | 'festival' | 'sonstiges',
+    slug: normalized.row.slug,
   });
   const eventUrl = `${brandMeta.baseUrl}/events/${slug}/`;
 

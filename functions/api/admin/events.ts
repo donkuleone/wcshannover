@@ -9,7 +9,10 @@ import {
   mapD1RowToApiEvent,
   parseEventQueryFilters,
 } from '../../../src/lib/d1.ts';
-import { normalizeAdminEventInput } from '../../../src/lib/d1Admin.ts';
+import {
+  normalizeAdminEventInput,
+  resolveStableEventSlugForUpsert,
+} from '../../../src/lib/d1Admin.ts';
 import {
   RUN_HEADERS,
   buildChangeRecord,
@@ -118,11 +121,35 @@ async function handleUpsert(
   }
 
   try {
-    const { sql, params } = buildUpsertEventQuery(normalized.row);
     const runCtx = await resolveRunContext(context, db, auth.identity.method);
     const existing = await loadExistingEvent(db, normalized.row.id);
+    const slugResolution = resolveStableEventSlugForUpsert(
+      existing,
+      normalized.row,
+      String(body.slug ?? ''),
+    );
+    normalized.row.slug = slugResolution.slug;
+    const { sql, params } = buildUpsertEventQuery(normalized.row, {
+      forceSlugUpdate: slugResolution.forceSlugUpdate,
+    });
     const rec = buildChangeRecord(existing, normalized.row as unknown as Record<string, unknown>, runCtx);
     await runWithChangeLog(db, db.prepare(sql).bind(...params), rec);
+    if (slugResolution.redirect) {
+      try {
+        await db
+          .prepare(
+            'INSERT OR REPLACE INTO event_slug_redirects (old_slug, new_slug, event_id) VALUES (?, ?, ?);',
+          )
+          .bind(
+            slugResolution.redirect.oldSlug,
+            slugResolution.redirect.newSlug,
+            slugResolution.redirect.eventId,
+          )
+          .run();
+      } catch {
+        // Tabelle event_slug_redirects existiert ggf. vor Migration 036 noch nicht
+      }
+    }
     const syncTriggered = scheduleSyncDispatch(context, {
       source: runCtx.source,
       runId: runCtx.runId,

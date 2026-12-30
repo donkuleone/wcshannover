@@ -115,7 +115,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/events.json public/data/courses.json public/data/pro-profiles.json public/data/stats-history.json public/data/playlist.json public/sitemap.xml data/geocode-cache.json
+          git add public/data/events.json public/data/courses.json public/data/pro-profiles.json public/data/stats-history.json public/data/playlist.json public/data/event-slug-redirects.json public/sitemap.xml data/geocode-cache.json
           git add public/data/translations-*.json public/data/courses-translations-*.json 2>/dev/null || true
 
           if [ -s /tmp/sync-commit-msg.txt ]; then

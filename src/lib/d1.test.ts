@@ -87,13 +87,18 @@ describe('Cloudflare D1 helpers', () => {
     expect(toSqlLiteral("O'Reilly's Party")).toBe("'O''Reilly''s Party'");
   });
 
-  it('builds parameterized upsert query with all columns', () => {
+  it('builds parameterized upsert query with all columns and preserves existing non-empty slug by default', () => {
     const row = mapEventToD1Row(sampleEvent);
     const { sql, params } = buildUpsertEventQuery(row);
     expect(sql).toContain('INSERT INTO events');
     expect(sql).toContain('ON CONFLICT(id) DO UPDATE SET');
-    expect(params).toHaveLength(47);
+    expect(sql).toContain("slug = CASE WHEN events.slug != '' THEN events.slug ELSE excluded.slug END");
+    expect(params).toHaveLength(48);
     expect(params[0]).toBe('han-party-test-1');
+
+    const forced = buildUpsertEventQuery(row, { forceSlugUpdate: true });
+    expect(forced.sql).toContain('slug = excluded.slug');
+    expect(forced.sql).not.toContain('CASE WHEN events.slug');
   });
 
   it('builds idempotent sync SQL script with metadata', () => {

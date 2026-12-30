@@ -127,7 +127,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         );
       }
       const eventRow = await db
-        .prepare('SELECT id, titel, datum, region, region_label, kategorie FROM events WHERE id = ? LIMIT 1;')
+        .prepare('SELECT id, titel, datum, region, region_label, kategorie, slug FROM events WHERE id = ? LIMIT 1;')
         .bind(eventId)
         .first<{
           id: string;
@@ -136,6 +136,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           region?: string;
           region_label?: string;
           kategorie?: string;
+          slug?: string;
         }>();
       if (!eventRow) {
         return jsonResponse({ ok: false, error: `Event "${eventId}" nicht gefunden.` }, 404, corsHeaders);
@@ -163,6 +164,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
         region: String(eventRow.region || ''),
         regionLabel: String(eventRow.region_label || ''),
         kategorie: (eventRow.kategorie as EventCategory) || 'party',
+        slug: String(eventRow.slug || ''),
       });
       const eventUrl = `${brandMeta.baseUrl}/events/${slug}/`;
       const mail = buildSubmissionDecisionEmail({

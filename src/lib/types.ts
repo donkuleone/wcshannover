@@ -86,6 +86,8 @@ export interface WcsEvent {
   verifyStatus?: string;
   /** Originalsprache der Event-Beschreibung (ISO-Code, z. B. 'de', 'en', 'pl', Migration 029). */
   sourceLang?: string;
+  /** Persistenter stabiler URL-Slug (D1 Migration 036, optional; Fallback: computeEventSlug). */
+  slug?: string;
   /** Nur zur Laufzeit gesetzt, wenn eine EN-Übersetzung der Beschreibung angewendet wurde. */
   beschreibungTranslated?: boolean;
 }

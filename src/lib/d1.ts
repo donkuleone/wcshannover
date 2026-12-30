@@ -51,6 +51,7 @@ export const D1_EVENT_COLUMNS = [
   'last_verified_at',
   'verify_status',
   'source_lang',
+  'slug',
 ] as const;
 
 export type D1EventColumn = (typeof D1_EVENT_COLUMNS)[number];
@@ -103,6 +104,7 @@ export interface D1EventRow {
   last_verified_at: string;
   verify_status: string;
   source_lang: string;
+  slug: string;
 }
 
 export interface D1ApiEvent {
@@ -157,6 +159,8 @@ export interface D1ApiEvent {
   verifyStatus?: string;
   /** Originalsprache der Event-Beschreibung (Migration 029, nur gesetzt wenn nicht leer). */
   sourceLang?: string;
+  /** Persistenter stabiler URL-Slug (Migration 036, nur gesetzt wenn nicht leer). */
+  slug?: string;
 }
 
 export interface EventQueryFilters {
@@ -251,6 +255,7 @@ export function mapEventToD1Row(event: Record<string, unknown>): D1EventRow {
     last_verified_at: str(event.lastVerifiedAt),
     verify_status: str(event.verifyStatus),
     source_lang: str(event.sourceLang).toLowerCase(),
+    slug: str(event.slug).toLowerCase(),
   };
 }
 
@@ -269,6 +274,7 @@ export function mapD1RowToApiEvent(row: Record<string, unknown>): D1ApiEvent {
   const lastVerifiedAt = str(row.last_verified_at);
   const verifyStatus = str(row.verify_status);
   const sourceLang = str(row.source_lang).toLowerCase();
+  const slug = str(row.slug).toLowerCase();
   return {
     id: str(row.id),
     status: str(row.status),
@@ -321,6 +327,8 @@ export function mapD1RowToApiEvent(row: Record<string, unknown>): D1ApiEvent {
     ...(verifyStatus ? { verifyStatus } : {}),
     // Originalsprache der Beschreibung (Migration 029, nur gesetzt wenn nicht leer)
     ...(sourceLang ? { sourceLang } : {}),
+    // Persistenter stabiler URL-Slug (Migration 036, nur gesetzt wenn nicht leer)
+    ...(slug ? { slug } : {}),
   };
 }
 
@@ -337,15 +345,23 @@ export function toSqlLiteral(value: string | number | null): string {
 
 /**
  * Baut einen parametrisierten INSERT ... ON CONFLICT DO UPDATE Satz für D1 HTTP API.
+ * Schützt einen bestehenden nicht-leeren `events.slug` standardmäßig vor versehentlichem Überschreiben.
  */
-export function buildUpsertEventQuery(row: D1EventRow): {
+export function buildUpsertEventQuery(
+  row: D1EventRow,
+  options: { forceSlugUpdate?: boolean } = {},
+): {
   sql: string;
   params: (string | number | null)[];
 } {
   const cols = D1_EVENT_COLUMNS.join(', ');
   const placeholders = D1_EVENT_COLUMNS.map(() => '?').join(', ');
   const updates = D1_EVENT_COLUMNS.filter((c) => c !== 'id')
-    .map((c) => `${c} = excluded.${c}`)
+    .map((c) =>
+      c === 'slug' && !options.forceSlugUpdate
+        ? "slug = CASE WHEN events.slug != '' THEN events.slug ELSE excluded.slug END"
+        : `${c} = excluded.${c}`,
+    )
     .join(', ');
   const sql = `INSERT INTO events (${cols}, updated_at) VALUES (${placeholders}, strftime('%Y-%m-%dT%H:%M:%SZ', 'now')) ON CONFLICT(id) DO UPDATE SET ${updates}, updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now');`;
   const params = D1_EVENT_COLUMNS.map((c) => row[c]);
@@ -361,7 +377,11 @@ export function buildSyncSqlScript(
 ): string {
   const cols = D1_EVENT_COLUMNS.join(', ');
   const updates = D1_EVENT_COLUMNS.filter((c) => c !== 'id')
-    .map((c) => `${c} = excluded.${c}`)
+    .map((c) =>
+      c === 'slug'
+        ? "slug = CASE WHEN events.slug != '' THEN events.slug ELSE excluded.slug END"
+        : `${c} = excluded.${c}`,
+    )
     .join(', ');
 
   const lines: string[] = [

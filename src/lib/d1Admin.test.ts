@@ -7,6 +7,7 @@ import {
   normalizeAdminEventInput,
   parseSubmissionRow,
   resolveApprovedSubmissionStatus,
+  resolveStableEventSlugForUpsert,
   validateSubmissionAction,
 } from './d1Admin';
 
@@ -293,5 +294,64 @@ describe('Cloudflare D1 admin helpers', () => {
       expect(resOpenPlaceholder.row.inkl_party).toBe('teilnehmer');
       expect(resOpenPlaceholder.row.ticket_status).toBe('');
     }
+  });
+
+  it('validates explicit slug and resolves stable slugs across create, edit, and rename', () => {
+    const bad = normalizeAdminEventInput({
+      titel: 'Test Event',
+      kategorie: 'party',
+      datum: '2027-05-01',
+      ort: 'Hannover',
+      slug: 'invalid slug!!',
+    });
+    expect(bad.ok).toBe(false);
+
+    const created = normalizeAdminEventInput({
+      id: 'ev-new-1',
+      titel: 'Spring Swing',
+      kategorie: 'party',
+      datum: '2027-05-01',
+      ort: 'Hannover',
+      region: 'hannover',
+      regionLabel: 'Hannover',
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    // Create freezes computed slug
+    const onCreate = resolveStableEventSlugForUpsert(null, created.row, '');
+    expect(onCreate.slug).toMatch(/^2027-05-01-spring-swing-hannover-[a-z0-9]+$/);
+    expect(onCreate.forceSlugUpdate).toBe(false);
+    expect(onCreate.redirect).toBeNull();
+
+    // Edit on legacy pre-backfill row (existing.slug === '') freezes OLD computed URL
+    const legacyExisting = {
+      id: 'ev-new-1',
+      titel: 'Old Spring Swing',
+      kategorie: 'party',
+      datum: '2027-05-02',
+      region: 'hannover',
+      region_label: 'Hannover',
+      slug: '',
+    };
+    const onEditLegacy = resolveStableEventSlugForUpsert(legacyExisting, created.row, '');
+    expect(onEditLegacy.slug).toMatch(/^2027-05-02-old-spring-swing-hannover-[a-z0-9]+$/);
+    expect(onEditLegacy.forceSlugUpdate).toBe(false);
+    expect(onEditLegacy.redirect).toBeNull();
+
+    // Explicit rename overrides slug and returns redirect record
+    const existingWithSlug = { ...legacyExisting, slug: onEditLegacy.slug };
+    const onRename = resolveStableEventSlugForUpsert(
+      existingWithSlug,
+      created.row,
+      '2027-05-01-spring-swing-hannover-custom1',
+    );
+    expect(onRename.slug).toBe('2027-05-01-spring-swing-hannover-custom1');
+    expect(onRename.forceSlugUpdate).toBe(true);
+    expect(onRename.redirect).toEqual({
+      oldSlug: onEditLegacy.slug,
+      newSlug: '2027-05-01-spring-swing-hannover-custom1',
+      eventId: 'ev-new-1',
+    });
   });
 });

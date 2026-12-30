@@ -74,6 +74,7 @@ interface AdminBoardRow {
   event_region?: string | null;
   event_region_label?: string | null;
   event_kategorie?: string | null;
+  event_slug?: string | null;
   event_url?: string | null;
 }
 
@@ -96,7 +97,8 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
                 e.datum AS event_datum,
                 e.region AS event_region,
                 e.region_label AS event_region_label,
-                e.kategorie AS event_kategorie
+                e.kategorie AS event_kategorie,
+                e.slug AS event_slug
          FROM board_posts b
          LEFT JOIN events e ON e.id = b.event_id
          ORDER BY CASE WHEN b.report_count > 0 AND b.status = 'active' THEN 0 ELSE 1 END,
@@ -117,6 +119,7 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
           region: String(p.event_region || ''),
           regionLabel: String(p.event_region_label || ''),
           kategorie: (p.event_kategorie as EventCategory) || 'party',
+          slug: String(p.event_slug || ''),
         });
         if (slug) {
           eventUrl = `https://sugarpush.dance/events/${slug}/#board`;
@@ -265,7 +268,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           `SELECT b.id, b.event_id, b.board_type, b.direction, b.ticket_kind, b.role,
                   b.display_name, b.email, b.locale, b.status, b.manage_token_hash,
                   e.titel AS event_title, e.datum AS event_datum, e.region AS event_region,
-                  e.region_label AS event_region_label, e.kategorie AS event_kategorie
+                  e.region_label AS event_region_label, e.kategorie AS event_kategorie, e.slug AS event_slug
            FROM board_posts b
            LEFT JOIN events e ON e.id = b.event_id
            WHERE b.id = ? LIMIT 1;`,
@@ -288,6 +291,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           event_region?: string | null;
           event_region_label?: string | null;
           event_kategorie?: string | null;
+          event_slug?: string | null;
         }>();
       if (!row) {
         return jsonResponse({ ok: false, error: 'Pinnwand-Eintrag nicht gefunden.' }, 404, corsHeaders, 'no-store');
@@ -318,6 +322,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             region: String(row.event_region || ''),
             regionLabel: String(row.event_region_label || ''),
             kategorie: (row.event_kategorie as EventCategory) || 'party',
+            slug: String(row.event_slug || ''),
           })
         : '';
       const eventSlugPath = slug ? `/events/${slug}/` : '/';
@@ -369,7 +374,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           `SELECT b.id, b.event_id, b.board_type, b.direction, b.ticket_kind, b.role,
                   b.display_name, b.email, b.locale,
                   e.titel AS event_title, e.datum AS event_datum, e.region AS event_region,
-                  e.region_label AS event_region_label, e.kategorie AS event_kategorie
+                  e.region_label AS event_region_label, e.kategorie AS event_kategorie, e.slug AS event_slug
            FROM board_posts b
            LEFT JOIN events e ON e.id = b.event_id
            WHERE b.id = ? LIMIT 1;`,
@@ -390,6 +395,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           event_region?: string | null;
           event_region_label?: string | null;
           event_kategorie?: string | null;
+          event_slug?: string | null;
         }>();
       if (!row || !row.email) {
         return jsonResponse({ ok: false, error: 'Pinnwand-Eintrag nicht gefunden.' }, 404, corsHeaders, 'no-store');
@@ -402,6 +408,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             region: String(row.event_region || ''),
             regionLabel: String(row.event_region_label || ''),
             kategorie: (row.event_kategorie as EventCategory) || 'party',
+            slug: String(row.event_slug || ''),
           })
         : '';
       const locale = normalizeBoardLocale(row.locale);
@@ -463,7 +470,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           `SELECT b.id, b.event_id, b.board_type, b.direction, b.ticket_kind, b.role,
                   b.display_name, b.email, b.locale, b.status, b.event_end_date, b.manage_token_hash,
                   e.titel AS event_title, e.datum AS event_datum, e.region AS event_region,
-                  e.region_label AS event_region_label, e.kategorie AS event_kategorie
+                  e.region_label AS event_region_label, e.kategorie AS event_kategorie, e.slug AS event_slug
            FROM board_posts b
            LEFT JOIN events e ON e.id = b.event_id
            WHERE b.id = ? AND b.status = 'active' LIMIT 1;`,
@@ -487,6 +494,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
           event_region?: string | null;
           event_region_label?: string | null;
           event_kategorie?: string | null;
+          event_slug?: string | null;
         }>();
       if (!row || !row.email || !row.manage_token_hash) {
         return jsonResponse({ ok: false, error: 'Pinnwand-Eintrag nicht gefunden oder nicht aktiv.' }, 404, corsHeaders, 'no-store');
@@ -509,6 +517,7 @@ export async function onRequestPost(context: PagesFunctionContext): Promise<Resp
             region: String(row.event_region || ''),
             regionLabel: String(row.event_region_label || ''),
             kategorie: (row.event_kategorie as EventCategory) || 'party',
+            slug: String(row.event_slug || ''),
           })
         : '';
       const locale = normalizeBoardLocale(row.locale);

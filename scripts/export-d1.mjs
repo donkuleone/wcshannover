@@ -33,7 +33,8 @@ import {
   formatOneLineSummary,
   formatPlainTextReport,
 } from '../src/lib/diff.ts';
-import { buildSitemapXml } from '../src/lib/seo.ts';
+import { buildEventSlug, buildSitemapXml, computeEventSlug } from '../src/lib/seo.ts';
+import { resolveEventSlugRedirects } from '../src/lib/eventSlugRedirects.ts';
 import { computeDatasetStats } from '../src/lib/stats.ts';
 import {
   buildStatsHistorySnapshot,
@@ -48,6 +49,7 @@ const DEFAULT_OUTPUT_PATH = path.join(ROOT_DIR, 'public', 'data', 'events.json')
 const DEFAULT_COURSES_PATH = path.join(ROOT_DIR, 'public', 'data', 'courses.json');
 const DEFAULT_HISTORY_PATH = path.join(ROOT_DIR, 'public', 'data', 'stats-history.json');
 const DEFAULT_PRO_PROFILES_PATH = path.join(ROOT_DIR, 'public', 'data', 'pro-profiles.json');
+const DEFAULT_SLUG_REDIRECTS_PATH = path.join(ROOT_DIR, 'public', 'data', 'event-slug-redirects.json');
 const DEFAULT_TRANSLATIONS_EN_PATH = path.join(ROOT_DIR, 'public', 'data', 'translations-en.json');
 const DEFAULT_COURSES_TRANSLATIONS_EN_PATH = path.join(
   ROOT_DIR,
@@ -257,6 +259,50 @@ async function main() {
       JSON.stringify({ generatedAt: timestampIso, todayIso, count: allEvents.length, events: allEvents }, null, 2) + '\n',
       'utf8',
     );
+  }
+
+  // Einmaliger Backfill persistenter Event-Slugs (D1 Migration 036): nur für aktive Zeilen mit leerem slug
+  const missingSlugEvents = allEvents.filter(
+    (ev) => isEventVisibleInExport(ev, todayIso) && ev.id && !String(ev.slug || '').trim(),
+  );
+  if (missingSlugEvents.length > 0 && !args.input && !args.dryRun) {
+    const accountId = String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+    const apiToken = String(process.env.CLOUDFLARE_API_TOKEN || '').trim();
+    const databaseId = String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim();
+    const updates = missingSlugEvents.map((ev) => ({
+      id: String(ev.id),
+      slug: computeEventSlug(ev),
+    }));
+    try {
+      for (let i = 0; i < updates.length; i += 50) {
+        const chunk = updates.slice(i, i + 50);
+        const caseParts = chunk.map(() => 'WHEN ? THEN ?').join(' ');
+        const inPlaceholders = chunk.map(() => '?').join(', ');
+        const params = [
+          ...chunk.flatMap((u) => [u.id, u.slug]),
+          ...chunk.map((u) => u.id),
+        ];
+        await executeD1Query({
+          accountId,
+          databaseId,
+          apiToken,
+          sql: `UPDATE events SET slug = CASE id ${caseParts} ELSE slug END WHERE id IN (${inPlaceholders}) AND slug = '';`,
+          params,
+        });
+      }
+      const slugMap = new Map(updates.map((u) => [u.id, u.slug]));
+      for (const ev of missingSlugEvents) {
+        ev.slug = slugMap.get(String(ev.id)) || '';
+      }
+      console.log(`✓ ${updates.length} fehlende Event-Slugs einmalig in D1 festgeschrieben (Migration 036).`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('no such column')) {
+        console.log('ℹ Spalte events.slug existiert noch nicht in D1 – Slug-Backfill übersprungen.');
+      } else {
+        console.warn('⚠ Event-Slug-Backfill fehlgeschlagen:', msg);
+      }
+    }
   }
 
   const visibleEvents = sortExportEvents(
@@ -556,6 +602,53 @@ async function main() {
         console.log('ℹ Tabelle pro_profiles existiert noch nicht in D1 – Pro-Profil-Export übersprungen.');
       } else {
         console.warn('⚠ Pro-Profile konnten nicht exportiert werden:', msg);
+      }
+    }
+  }
+
+  // Export der automatischen Event-Slug-Redirects (Migration 036)
+  if (!args.input) {
+    try {
+      const redRes = await executeD1Query({
+        accountId: String(process.env.CLOUDFLARE_ACCOUNT_ID || '').trim(),
+        databaseId: String(process.env.CLOUDFLARE_D1_DATABASE_ID || '').trim(),
+        apiToken: String(process.env.CLOUDFLARE_API_TOKEN || '').trim(),
+        sql: 'SELECT old_slug, new_slug, event_id FROM event_slug_redirects ORDER BY created_at DESC LIMIT 500;',
+      });
+      const rawRows = (redRes?.[0]?.results || []).map((r) => ({
+        oldSlug: String(r.old_slug || ''),
+        newSlug: String(r.new_slug || ''),
+        eventId: String(r.event_id || ''),
+      }));
+      const activeSlugs = new Set(visibleEvents.map((ev) => buildEventSlug(ev)));
+      const resolvedRedirects = resolveEventSlugRedirects(rawRows, activeSlugs);
+      const prevRed = await readJsonIfExists(DEFAULT_SLUG_REDIRECTS_PATH, null);
+      const prevList = Array.isArray(prevRed?.redirects) ? prevRed.redirects : [];
+      if (JSON.stringify(prevList) !== JSON.stringify(resolvedRedirects)) {
+        const payload = {
+          schemaVersion: 1,
+          generatedAt: timestampIso,
+          count: resolvedRedirects.length,
+          redirects: resolvedRedirects,
+        };
+        await fs.mkdir(path.dirname(DEFAULT_SLUG_REDIRECTS_PATH), { recursive: true });
+        await fs.writeFile(
+          DEFAULT_SLUG_REDIRECTS_PATH,
+          JSON.stringify(payload, null, 2) + '\n',
+          'utf8',
+        );
+        console.log(
+          `→ Event-Slug-Redirects aktualisiert: ${path.relative(ROOT_DIR, DEFAULT_SLUG_REDIRECTS_PATH)} (${resolvedRedirects.length} Regeln)`,
+        );
+      } else {
+        console.log(`ℹ Keine Änderungen bei Event-Slug-Redirects (${resolvedRedirects.length} Regeln).`);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.includes('no such table')) {
+        console.log('ℹ Tabelle event_slug_redirects existiert noch nicht in D1 – Redirect-Export übersprungen.');
+      } else {
+        console.warn('⚠ Event-Slug-Redirects konnten nicht exportiert werden:', msg);
       }
     }
   }

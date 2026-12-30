@@ -3,8 +3,10 @@
  * Fail-Closed: Ohne gültigen Cloudflare-Access-Header (oder optionalen ADMIN_API_TOKEN)
  * wird jeder Admin-Zugriff mit 401 Unauthorized abgewiesen.
  */
-import { mapEventToD1Row, type D1EventRow } from './d1.ts';
+import { mapD1RowToApiEvent, mapEventToD1Row, type D1EventRow } from './d1.ts';
 import { cleanRegionLabel } from './geo.ts';
+import { computeEventSlug, isValidEventSlug } from './seo.ts';
+import type { EventCategory } from './types.ts';
 import {
   COURSE_ENTRIES,
   COURSE_FORMATS,
@@ -435,11 +437,93 @@ export function normalizeAdminEventInput(
     lastVerifiedAt: normalizeVerifyDate(raw.lastVerifiedAt ?? raw.last_verified_at),
     verifyStatus: normalizeCourseEnumList(raw.verifyStatus ?? raw.verify_status, COURSE_VERIFY_STATUSES),
     sourceLang: normalizeCourseLanguages(raw.sourceLang ?? raw.source_lang).split(',')[0] || '',
+    slug: (() => {
+      const s = String(raw.slug ?? '').trim().toLowerCase();
+      return s;
+    })(),
     distanceKm: raw.distanceKm ?? raw.distance_km ?? null,
     hinzugefuegt_am: String(raw.hinzugefuegt_am ?? new Date().toISOString().slice(0, 10)).trim(),
   });
 
+  if (row.slug && !isValidEventSlug(row.slug)) {
+    return {
+      ok: false,
+      error: 'Feld "slug" enthält ungültige Zeichen (erlaubt: a-z, 0-9, Bindestrich, 5–141 Zeichen).',
+    };
+  }
+
   return { ok: true, row };
+}
+
+/**
+ * Bestimmt den stabilen Event-Slug für Create/Update-Operationen in D1:
+ * - Bestehendes Event ohne explizite Slug-Änderung: bestehenden `slug` (oder vor dem Edit
+ *   berechneten Live-Slug als Backfill) einfrieren, damit Datums-/Orts-/Titel-Edits keine 404s erzeugen.
+ * - Bestehendes Event mit gültigem neuen `explicitSlugInput`: überschreiben + Redirect-Satz zurückgeben.
+ * - Neues Event: expliziten gültigen Slug übernehmen oder einmalig aus `computeEventSlug()` einfrieren.
+ */
+export function resolveStableEventSlugForUpsert(
+  existingRow: Record<string, unknown> | null,
+  nextRow: D1EventRow,
+  explicitSlugInput = '',
+): {
+  slug: string;
+  forceSlugUpdate: boolean;
+  redirect: { oldSlug: string; newSlug: string; eventId: string } | null;
+} {
+  const requestedSlug = String(explicitSlugInput || '').trim().toLowerCase();
+  const hasValidRequested = Boolean(requestedSlug && isValidEventSlug(requestedSlug));
+
+  if (existingRow) {
+    const existingSlugRaw = String(existingRow.slug ?? '').trim().toLowerCase();
+    const prevSlug =
+      existingSlugRaw && isValidEventSlug(existingSlugRaw)
+        ? existingSlugRaw
+        : computeEventSlug(
+            (() => {
+              const apiEv = mapD1RowToApiEvent(existingRow);
+              return {
+                id: apiEv.id,
+                datum: apiEv.datum,
+                titel: apiEv.titel,
+                region: apiEv.region,
+                regionLabel: apiEv.regionLabel,
+                kategorie: (apiEv.kategorie || 'sonstiges') as EventCategory,
+              };
+            })(),
+          );
+
+    if (hasValidRequested && requestedSlug !== prevSlug) {
+      return {
+        slug: requestedSlug,
+        forceSlugUpdate: true,
+        redirect: { oldSlug: prevSlug, newSlug: requestedSlug, eventId: nextRow.id },
+      };
+    }
+
+    return {
+      slug: prevSlug,
+      forceSlugUpdate: false,
+      redirect: null,
+    };
+  }
+
+  const initialSlug = hasValidRequested
+    ? requestedSlug
+    : computeEventSlug({
+        id: nextRow.id,
+        datum: nextRow.datum,
+        titel: nextRow.titel,
+        region: nextRow.region,
+        regionLabel: nextRow.region_label,
+        kategorie: (nextRow.kategorie || 'sonstiges') as EventCategory,
+      });
+
+  return {
+    slug: initialSlug,
+    forceSlugUpdate: false,
+    redirect: null,
+  };
 }
 
 export function validateSubmissionAction(value: unknown): SubmissionAction | null {

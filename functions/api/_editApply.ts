@@ -2,7 +2,11 @@
  * Serverseitige Helfer für Magic-Edit-Link-Änderungen (Direkt-Übernahme, Vertrauen, Revert).
  */
 import { buildUpsertEventQuery, type D1EventRow } from '../../src/lib/d1.ts';
-import { normalizeAdminEventInput, parseSubmissionRow } from '../../src/lib/d1Admin.ts';
+import {
+  normalizeAdminEventInput,
+  parseSubmissionRow,
+  resolveStableEventSlugForUpsert,
+} from '../../src/lib/d1Admin.ts';
 import { isValidEmailAddress } from '../../src/lib/d1Submit.ts';
 import {
   DEFAULT_HERO_LIVE_EDITS_PER_DAY,
@@ -67,6 +71,9 @@ export async function applyEventFieldChanges(
     status: options.statusOverride ?? existing.status ?? 'aktiv',
   });
   if (!normalized.ok) return { ok: false, error: normalized.error };
+
+  const slugResolution = resolveStableEventSlugForUpsert(existing, normalized.row, '');
+  normalized.row.slug = slugResolution.slug;
 
   const { sql, params } = buildUpsertEventQuery(normalized.row);
   const changeRec = buildChangeRecord(existing, normalized.row as unknown as Record<string, unknown>, {

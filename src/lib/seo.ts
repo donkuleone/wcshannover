@@ -232,13 +232,19 @@ function stableShortHash(str: string): string {
   return (hash >>> 0).toString(36).slice(0, 6);
 }
 
+const EVENT_SLUG_RE = /^[a-z0-9][a-z0-9-]{4,140}$/;
+
+export function isValidEventSlug(value: string): boolean {
+  return EVENT_SLUG_RE.test(value);
+}
+
 /**
- * Erzeugt einen deterministischen, lesbaren, kollisionsfreien URL-Slug für ein Angebot.
+ * Berechnet einen deterministischen, lesbaren, kollisionsfreien URL-Slug für ein Angebot.
  * - Datiert: "2026-12-19-wcs-party-hannover-k4m9x2"
  * - Fortlaufender Kurs: "kurs-wcs-level-1-paderborn-a1b2c3"
  * - Fortlaufendes Angebot/Social: "laufend-wcs-practice-lounge-braunschweig-d4e5f6"
  */
-export function buildEventSlug(
+export function computeEventSlug(
   ev: Pick<WcsEvent, 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
     kategorie?: WcsEvent['kategorie'];
   },
@@ -260,9 +266,26 @@ export function buildEventSlug(
   return parts.join('-');
 }
 
+/**
+ * Liefert den stabilen URL-Slug für ein Event: bevorzugt den persistierten `ev.slug`
+ * (D1 Migration 036), fällt sonst deterministisch auf `computeEventSlug(ev)` zurück.
+ */
+export function buildEventSlug(
+  ev: Pick<WcsEvent, 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> & {
+    kategorie?: WcsEvent['kategorie'];
+    slug?: string;
+  },
+): string {
+  const persisted = typeof ev.slug === 'string' ? ev.slug.trim() : '';
+  if (persisted && isValidEventSlug(persisted)) {
+    return persisted;
+  }
+  return computeEventSlug(ev);
+}
+
 export function getEventDetailPath(
   ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
-    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm' | 'sourceLang'>>,
+    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm' | 'sourceLang' | 'slug'>>,
   locale: 'de' | 'en' | 'fr' | 'pl' = 'de',
   brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {
@@ -295,7 +318,7 @@ export function getEventDetailPath(
 
 export function getEventDetailUrl(
   ev: Pick<WcsEvent, 'wsdc' | 'id' | 'datum' | 'titel' | 'region' | 'regionLabel'> &
-    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm' | 'sourceLang'>>,
+    Partial<Pick<WcsEvent, 'kategorie' | 'pro' | 'countryCode' | 'ort' | 'distanceKm' | 'sourceLang' | 'slug'>>,
   locale: 'de' | 'en' | 'fr' | 'pl' = 'de',
   brand: BrandConfig = ACTIVE_BRAND,
 ): string | null {

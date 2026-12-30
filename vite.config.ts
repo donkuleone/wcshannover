@@ -64,6 +64,10 @@ import {
   type SitemapExtraEntry,
 } from './src/lib/seo.ts';
 import {
+  buildBrandEventRedirectLines,
+  type EventSlugRedirectsPayload,
+} from './src/lib/eventSlugRedirects.ts';
+import {
   DEFAULT_TIMELINE_FILTER,
   filterTimelineEvents,
   groupTimelineEventsByMonth,
@@ -1253,6 +1257,48 @@ function copyBrandAssets(): Plugin {
           if (fs.existsSync(p)) {
             fs.rmSync(p, { recursive: true, force: true });
           }
+        }
+      }
+
+      // Automatische 301-Redirects für geänderte Event-Slugs (D1 Migration 036)
+      const slugRedirectsPath = path.resolve(process.cwd(), 'public', 'data', 'event-slug-redirects.json');
+      const outRedirectsPath = path.join(OUT_DIR, '_redirects');
+      if (fs.existsSync(slugRedirectsPath) && fs.existsSync(outRedirectsPath)) {
+        try {
+          const payload = JSON.parse(fs.readFileSync(slugRedirectsPath, 'utf8')) as EventSlugRedirectsPayload;
+          const entries = Array.isArray(payload?.redirects) ? payload.redirects : [];
+          if (entries.length > 0) {
+            const existingText = fs.readFileSync(outRedirectsPath, 'utf8');
+            const existingRedirectSources = new Set<string>();
+            for (const rawLine of existingText.split(/\r?\n/)) {
+              const line = rawLine.trim();
+              if (!line || line.startsWith('#')) continue;
+              const src = line.split(/\s+/)[0];
+              if (src) existingRedirectSources.add(src);
+            }
+            const autoLines = buildBrandEventRedirectLines(entries, {
+              brandId: ACTIVE_BRAND.id,
+              existingFileExists: (relPath) =>
+                fs.existsSync(path.join(OUT_DIR, relPath.replace(/^\/+/, ''))),
+              existingRedirectSources,
+            });
+            if (autoLines.length > 0) {
+              const sep = existingText.endsWith('\n') ? '\n' : '\n\n';
+              fs.writeFileSync(
+                outRedirectsPath,
+                `${existingText}${sep}# Auto-generated event slug redirects (from D1 event_slug_redirects)\n${autoLines.join('\n')}\n`,
+                'utf8',
+              );
+              console.log(
+                `✓ [${ACTIVE_BRAND.id}] ${autoLines.length} automatische Event-Slug-Redirects an _redirects angehängt.`,
+              );
+            }
+          }
+        } catch (err) {
+          console.warn(
+            `⚠ [${ACTIVE_BRAND.id}] event-slug-redirects.json konnte nicht verarbeitet werden:`,
+            err instanceof Error ? err.message : err,
+          );
         }
       }
     },

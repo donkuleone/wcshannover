@@ -5,7 +5,7 @@
 
 ### Finale Studio-Schritte (beide Videos jetzt öffentlich!):
 1. [x] Sichtbarkeit in YouTube Studio auf **`Öffentlich`** umgestellt (30.12.2026).
-2. [ ] `Anpassen → Home-Tab (Layout)` → **`Tab „Übersicht“` einschalten** + **Kanaltrailer** (`v10 EN`) wählen → **`Veröffentlichen`**.
+2. [x] `Anpassen → Home-Tab (Layout)` → **`Tab „Übersicht“` eingeschaltet** + **Kanaltrailer** (`v10 EN`) gewählt & **veröffentlicht** (30.12.2026).
 3. [ ] **Abspanne** bei beiden Videos setzen (`v10 EN` `01:40:00–01:46` + `Data Story #1` `02:32:00–02:38`, jeweils Abo-Button + das jeweils andere Video).
 4. [ ] Ersten Kommentar unten auf der Watch-Page über `⋮ → Anpinnen` fixieren (sobald Stufe 3 *Erweiterte Funktionen* aktiv ist).
 

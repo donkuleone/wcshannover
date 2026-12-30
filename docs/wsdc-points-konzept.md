@@ -3,7 +3,7 @@
 > **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E9`)  
 > **Stand:** 30.12.2026  
 > **Scope:** Pro- & Trainer-Radar (`https://sugarpush.dance/pros/`) in Phase 1–3 · Optionale öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“) in Phase 4 · Optionale WSDC-Aufstiegsanalyse & Pro-Insights (Level-zu-Level-Dauer)  
-> **Verwandte Dokumente:** [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`GEMINI.md`](../GEMINI.md) · [`prompts/update_pro_profiles.txt`](../prompts/update_pro_profiles.txt)
+> **Verwandte Dokumente:** [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`GEMINI.md`](../GEMINI.md) · [`prompts/update_pro_profiles.txt`](../prompts/update_pro_profiles.txt) · [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md)
 
 ---
 
@@ -221,7 +221,7 @@ Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein
 Ergänzend zum Blick auf einzelne Pro-Profile (`§ 6`) und der optionalen Live-Suche (`§ 7`) beschreibt `WSDC-E9` eine **allgemeine, kondensierte Auswertung** aller bereits lokal vorliegenden Pro-Historien (`public/data/pro-wsdc-history.json`): Wie lange dauert der Weg von einer Division in die nächste (`NEW`/`NOV` → `INT` → `ADV` → `ALS` → `CHMP`), und wie viele punktende Finals liegen typischerweise dazwischen?
 
 ### Idee, Motivation & Community-Dynamik (Rolf, 30.12.2026)
-* **Alleinstellung in der Szene:** Eine so konzentrierte, kondensierte und anschaulich visualisierte Auswertung dazu, wie lange Tänzer:innen im Durchschnitt bzw. Median von einem Level ins nächste brauchen, ist in der WCS-Szene bislang nicht bekannt. Das bietet hohes Potenzial als organischer **Link-/Share-Magnet** (Reddit, Facebook, Blogs), SEO-Beitrag und eigenständiges **YouTube-/Short-Video-Thema**.
+* **Alleinstellung in der Szene:** Eine so konzentrierte, kondensierte und anschaulich visualisierte Auswertung dazu, wie lange Tänzer:innen im Durchschnitt bzw. Median von einem Level ins nächste brauchen, ist in der WCS-Szene bislang nicht bekannt. Das bietet hohes Potenzial als organischer **Link-/Share-Magnet** (Reddit, Facebook, Blogs), SEO-Beitrag und eigenständiges **YouTube-/Short-Video-Thema** — konkret verankert als Format-Säule *„Data Stories / Geschichten aus den Daten“* in [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) (§ 6): Die ruhigen Daten-Clips machen diese tieferen Ansichten für die Szene erst aktiv entdeckbar und führen Besucher:innen ohne Werbe-Gefühl zum Weiterstöbern auf die interaktive Seite.
 * **Pros als aktive Nutzer:innen & Multiplikatoren:** Pros sind nicht nur dargestellte Profile, sondern **selbst Nutzer:innen von `sugarpush.dance`**. Wenn sie ihre eigene Laufbahn (*„Wann bin ich eigentlich Advanced, All-Star oder Champion geworden?“*) transparent, schön visualisiert und im Kontext der gesamten Pro-Kohorte sehen, fördert das den Austausch der Pros untereinander über ihre Profile (Teilen, Vergleichen, organisches Wachstum und Profil-Feedback).
 
 ### Methodische Leitplanken (Abstimmung 30.12.2026)

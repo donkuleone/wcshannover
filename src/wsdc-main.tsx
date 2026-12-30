@@ -11,6 +11,7 @@ if (root) {
   render(
     <PlannerPage
       initialView="timeline"
+      showWsdcInsightsLink={ACTIVE_BRAND.id === 'sugarpush'}
       defaultFilter={{
         regionalScope: 'off',
         proScope: 'off',

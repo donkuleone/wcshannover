@@ -312,6 +312,7 @@ export function derivePageEngagementArea(pathname: string): string {
   if (clean.startsWith('/planer') || clean.startsWith('/planner')) return 'Planer';
   if (clean.startsWith('/wsdc')) return 'WSDC';
   if (clean.startsWith('/pros')) return 'Pros';
+  if (clean.startsWith('/insights')) return 'Insights';
   if (clean.startsWith('/veranstalter')) return 'Veranstalter';
   if (
     clean.startsWith('/for-organizers') ||

@@ -149,6 +149,10 @@ describe('derivePageEngagementArea', () => {
     expect(derivePageEngagementArea('/en/map/')).toBe('Karte');
     expect(derivePageEngagementArea('/wsdc/')).toBe('WSDC');
     expect(derivePageEngagementArea('/pros/')).toBe('Pros');
+    expect(derivePageEngagementArea('/insights/')).toBe('Insights');
+    expect(derivePageEngagementArea('/de/insights/wsdc-progression/')).toBe('Insights');
+    expect(derivePageEngagementArea('/fr/insights/wsdc-progression/')).toBe('Insights');
+    expect(derivePageEngagementArea('/pl/insights/')).toBe('Insights');
     expect(derivePageEngagementArea('/bpm/')).toBe('BPM');
     expect(derivePageEngagementArea('/melden/')).toBe('Melden');
     expect(derivePageEngagementArea('/en/submit/')).toBe('Melden');

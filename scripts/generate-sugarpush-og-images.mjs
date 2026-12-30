@@ -290,6 +290,36 @@ const CARDS = [
         <div class="mini-row"><span class="dot blue"></span><span>Kalendarz i Mapa</span><span class="tag">PL</span></div>
       </div>`,
   },
+  {
+    file: 'insights.png',
+    kicker: 'WCS DATA INSIGHTS',
+    title: 'Stories from West Coast Swing Community Data',
+    subtitle: 'Calm, honest analyses from open registry and community datasets — transparent methodology, zero hype.',
+    pills: ['WSDC Benchmarks', 'Pandemic Dip', 'Open Sources', 'EN · DE · FR · PL'],
+    url: 'sugarpush.dance/insights/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>Data Story #1 · WSDC Climb</span><span class="tag teal-tag">Live</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>217+ Touring Pros Analyzed</span><span class="tag">Median</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>Covid-19 Dip (2020–2021)</span><span class="tag amber-tag">Context</span></div>
+        <div class="mini-row"><span class="dot violet"></span><span>Global Seasons &amp; Dual-Role</span><span class="tag violet-tag">Next</span></div>
+      </div>`,
+  },
+  {
+    file: 'wsdc-progression.png',
+    kicker: 'DATA STORY #1 · WSDC',
+    title: 'How Long Does It Take WCS Pros to Reach All-Star?',
+    subtitle: '217+ international Pros analyzed: median years and scoring finals from Novice through Advanced, All-Star, and Champion.',
+    pills: ['2.3 yrs → ADV', '4.4 yrs → ALS', '22 Finals', 'Static-First'],
+    url: 'sugarpush.dance/insights/wsdc-progression/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot blue" style="background:#6366f1"></span><span>→ Intermediate · 4 finals</span><span class="tag">1.0 yrs</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>→ Advanced · 11 finals</span><span class="tag">2.3 yrs</span></div>
+        <div class="mini-row"><span class="dot teal"></span><span>→ All-Star · 22 finals</span><span class="tag teal-tag">4.4 yrs</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>→ Champion · 53 finals</span><span class="tag amber-tag">7.3 yrs</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {

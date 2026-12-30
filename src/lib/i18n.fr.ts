@@ -73,6 +73,7 @@ export const FR_DICT: Record<string, string> = {
   'footer.tool.wsdc': 'Aperçu WSDC',
   'footer.tool.worldMap': 'Carte mondiale WCS',
   'footer.tool.pros': 'Radar Pros & Professeurs',
+  'footer.tool.insights': 'Insights WCS',
   'footer.tool.veranstalter': 'Clubs & écoles (DE)',
   'footer.tool.bpm': 'Compteur BPM',
   'footer.tool.swapBoard': 'Billets & partenaires',

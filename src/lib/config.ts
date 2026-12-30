@@ -129,6 +129,7 @@ const ALL_TOOL_FOOTER_LINKS = [
     ? [
         { key: 'worldMap', label: 'WCS-Weltkarte', href: '/de/weltkarte/' } as const,
         { key: 'pros', label: 'Pro- & Trainer-Radar', href: '/pros/' } as const,
+        { key: 'insights', label: 'Daten-Insights', href: '/insights/' } as const,
       ]
     : []),
   ...(ACTIVE_BRAND.features.organizersDirectory

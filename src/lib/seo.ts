@@ -801,6 +801,7 @@ export function buildSitemapXml(
   for (const route of routeMappings) {
     if (route.key === 'stats' || route.key === 'planer') continue;
     if (route.key === 'pros' && brand.id !== 'sugarpush') continue;
+    if ((route.key === 'insights' || route.key === 'wsdcProgression') && brand.id !== 'sugarpush') continue;
     if (route.key === 'worldMap' && brand.id !== 'sugarpush') continue;
     if (route.key === 'about' && brand.id !== 'sugarpush') continue;
     if (route.key === 'netzwerk' && brand.id === 'sugarpush') continue;

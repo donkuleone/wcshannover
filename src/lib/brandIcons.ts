@@ -78,4 +78,6 @@ export const SPARKLE_ICON_SVG = `<svg viewBox="0 0 24 24" width="15" height="15"
 /** Lupen-Icon (Suche), ersetzt das 🔍-Emoji. Farbe via `currentColor` / `text-wcsPink-*`. */
 export const SEARCH_ICON_PATH = 'M21 21l-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z';
 
+/** Trend-/Chart-Icon (Daten-Insights). Farbe via `currentColor` / `text-wcsPink-*`. */
+export const INSIGHTS_CHART_ICON_PATH = 'M3 17l6-6 4 4 8-8M17 7h4v4';
 

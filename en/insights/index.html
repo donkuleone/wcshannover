@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WCS Data Insights &amp; Community Stories | Sugar Push</title>
+    <meta name="description" content="Data-driven stories from the West Coast Swing community: WSDC progression benchmarks, pandemic dip analysis, and transparent methodology." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://sugarpush.dance/insights/" />
+    <link rel="alternate" hreflang="en" href="https://sugarpush.dance/insights/" />
+    <link rel="alternate" hreflang="de" href="https://sugarpush.dance/de/insights/" />
+    <link rel="alternate" hreflang="x-default" href="https://sugarpush.dance/insights/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Sugar Push" />
+    <meta property="og:title" content="WCS Data Insights &amp; Community Stories | Sugar Push" />
+    <meta property="og:description" content="Data-driven stories from the West Coast Swing community: WSDC progression benchmarks, pandemic dip analysis, and transparent methodology." />
+    <meta property="og:url" content="https://sugarpush.dance/insights/" />
+    <meta property="og:image" content="https://sugarpush.dance/og/insights.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="WCS Data Insights &amp; Community Stories – Sugar Push" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WCS Data Insights &amp; Community Stories | Sugar Push" />
+    <meta name="twitter:description" content="Data-driven stories from the West Coast Swing community: WSDC progression benchmarks, pandemic dip analysis, and transparent methodology." />
+    <meta name="twitter:image" content="https://sugarpush.dance/og/insights.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+    <script type="application/ld+json" id="dynamic-insights-jsonld"></script>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('wcs-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {}
+        })();
+    </script>
+</head>
+<body class="bg-wcsNavy-100 text-wcsNavy-800 dark:bg-wcsNavy-900 dark:text-slate-100 antialiased selection:bg-wcsPink-500 selection:text-white transition-colors duration-200">
+    <div id="app">
+        <main><h1>WCS Data Insights &amp; Community Stories</h1><p>Data-driven stories from the West Coast Swing community.</p><p><a href="/">Home</a></p></main>
+    </div>
+    <script type="module" src="/src/insights-main.tsx"></script>
+</body>
+</html>

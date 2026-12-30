@@ -1,0 +1,669 @@
+/**
+ * Static HTML snapshots, Schema.org JSON-LD, and localized SEO metadata for
+ * `/insights/` and `/insights/wsdc-progression/` on `sugarpush.dance` (EN/DE/FR/PL).
+ *
+ * Ensures zero Thin Content without JavaScript and strict metadata budgets
+ * (`<title>` 15–70 chars, `<meta name="description">` 45–160 chars).
+ */
+
+import type { PublicLocale } from './i18n.ts';
+import {
+  formatDurationMonths,
+  formatDurationYears,
+  formatInteger,
+  formatIsoDateShort,
+  formatYearsDecimal,
+  type WsdcProgressionInsights,
+} from './wsdcInsights.ts';
+
+export type InsightsPageKey = 'insights' | 'wsdcProgression';
+
+export interface InsightsSeoMetaEntry {
+  title: string;
+  description: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogLocale: string;
+  ogImage: string;
+  imageAlt: string;
+  inLanguage: string;
+}
+
+export const INSIGHTS_SEO_META: Record<
+  InsightsPageKey,
+  Record<PublicLocale, InsightsSeoMetaEntry>
+> = {
+  insights: {
+    en: {
+      title: 'WCS Data Insights & Community Stories | Sugar Push',
+      description:
+        'Data-driven stories from the West Coast Swing community: WSDC progression benchmarks, pandemic dip analysis, and transparent methodology.',
+      ogTitle: 'WCS Data Insights & Community Stories | Sugar Push',
+      ogDescription:
+        'Data-driven stories from the West Coast Swing community: WSDC progression benchmarks, pandemic dip analysis, and transparent methodology.',
+      ogLocale: 'en_US',
+      ogImage: 'https://sugarpush.dance/og/insights.png',
+      imageAlt: 'WCS Data Insights & Community Stories – Sugar Push',
+      inLanguage: 'en-GB',
+    },
+    de: {
+      title: 'WCS Daten-Insights & Community-Analysen | Sugar Push',
+      description:
+        'Datenbasierte Geschichten aus der West Coast Swing Community: WSDC-Aufstiegsanalysen, Corona-Knick und transparente Methodik.',
+      ogTitle: 'WCS Daten-Insights & Community-Analysen | Sugar Push',
+      ogDescription:
+        'Datenbasierte Geschichten aus der West Coast Swing Community: WSDC-Aufstiegsanalysen, Corona-Knick und transparente Methodik.',
+      ogLocale: 'de_DE',
+      ogImage: 'https://sugarpush.dance/og/insights.png',
+      imageAlt: 'WCS Daten-Insights & Community-Analysen – Sugar Push',
+      inLanguage: 'de-DE',
+    },
+    fr: {
+      title: 'Insights & Analyses West Coast Swing | Sugar Push',
+      description:
+        'Analyses chiffrées de la communauté West Coast Swing : progression WSDC des Pros, impact de la pandémie et méthodologie transparente.',
+      ogTitle: 'Insights & Analyses West Coast Swing | Sugar Push',
+      ogDescription:
+        'Analyses chiffrées de la communauté West Coast Swing : progression WSDC des Pros, impact de la pandémie et méthodologie transparente.',
+      ogLocale: 'fr_FR',
+      ogImage: 'https://sugarpush.dance/og/insights.png',
+      imageAlt: 'Insights & Analyses West Coast Swing – Sugar Push',
+      inLanguage: 'fr-FR',
+    },
+    pl: {
+      title: 'Analizy i dane West Coast Swing | Sugar Push',
+      description:
+        'Historie oparte na danych społeczności West Coast Swing: tempo awansu WSDC wśród Prosów, wpływ pandemii i przejrzysta metodologia.',
+      ogTitle: 'Analizy i dane West Coast Swing | Sugar Push',
+      ogDescription:
+        'Historie oparte na danych społeczności West Coast Swing: tempo awansu WSDC wśród Prosów, wpływ pandemii i przejrzysta metodologia.',
+      ogLocale: 'pl_PL',
+      ogImage: 'https://sugarpush.dance/og/insights.png',
+      imageAlt: 'Analizy i dane West Coast Swing – Sugar Push',
+      inLanguage: 'pl-PL',
+    },
+  },
+  wsdcProgression: {
+    en: {
+      title: 'How Long Does It Take WCS Pros to Reach All-Star? | Sugar Push',
+      description:
+        'Data analysis of 217+ touring West Coast Swing Pros: median years and scoring finals from Novice to Advanced, All-Star, and Champion.',
+      ogTitle: 'How Long Does It Take WCS Pros to Reach All-Star? | Sugar Push',
+      ogDescription:
+        'Data analysis of 217+ touring West Coast Swing Pros: median years and scoring finals from Novice to Advanced, All-Star, and Champion.',
+      ogLocale: 'en_US',
+      ogImage: 'https://sugarpush.dance/og/wsdc-progression.png',
+      imageAlt: 'How Long Does It Take WCS Pros to Reach All-Star? – Sugar Push',
+      inLanguage: 'en-GB',
+    },
+    de: {
+      title: 'Wie lange brauchen WCS-Pros bis All-Star? | Sugar Push',
+      description:
+        'Datenanalyse von 217+ internationalen WCS-Pros: Median-Dauer und punktende Finals von Novice bis Advanced, All-Star und Champion.',
+      ogTitle: 'Wie lange brauchen WCS-Pros bis All-Star? | Sugar Push',
+      ogDescription:
+        'Datenanalyse von 217+ internationalen WCS-Pros: Median-Dauer und punktende Finals von Novice bis Advanced, All-Star und Champion.',
+      ogLocale: 'de_DE',
+      ogImage: 'https://sugarpush.dance/og/wsdc-progression.png',
+      imageAlt: 'Wie lange brauchen WCS-Pros bis All-Star? – Sugar Push',
+      inLanguage: 'de-DE',
+    },
+    fr: {
+      title: 'Combien de temps faut-il pour devenir All-Star ? | Sugar Push',
+      description:
+        'Analyse de 217+ Pros West Coast Swing : durée médiane et finales primées de Novice à Advanced, All-Star et Champion.',
+      ogTitle: 'Combien de temps faut-il pour devenir All-Star ? | Sugar Push',
+      ogDescription:
+        'Analyse de 217+ Pros West Coast Swing : durée médiane et finales primées de Novice à Advanced, All-Star et Champion.',
+      ogLocale: 'fr_FR',
+      ogImage: 'https://sugarpush.dance/og/wsdc-progression.png',
+      imageAlt: 'Combien de temps faut-il pour devenir All-Star ? – Sugar Push',
+      inLanguage: 'fr-FR',
+    },
+    pl: {
+      title: 'Ile zajmuje Prosom WCS droga do All-Star? | Sugar Push',
+      description:
+        'Analiza 217+ Prosów West Coast Swing: mediana lat i punktowanych finałów od Novice do Advanced, All-Star i Champion.',
+      ogTitle: 'Ile zajmuje Prosom WCS droga do All-Star? | Sugar Push',
+      ogDescription:
+        'Analiza 217+ Prosów West Coast Swing: mediana lat i punktowanych finałów od Novice do Advanced, All-Star i Champion.',
+      ogLocale: 'pl_PL',
+      ogImage: 'https://sugarpush.dance/og/wsdc-progression.png',
+      imageAlt: 'Ile zajmuje Prosom WCS droga do All-Star? – Sugar Push',
+      inLanguage: 'pl-PL',
+    },
+  },
+};
+
+function escapeHtml(raw: unknown): string {
+  return String(raw ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getInsightsPaths(locale: PublicLocale) {
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  return {
+    home: locale === 'en' ? '/' : `/${locale}/`,
+    insights: `${prefix}/insights/`,
+    story: `${prefix}/insights/wsdc-progression/`,
+    pros: `${prefix}/pros/`,
+    wsdc: `${prefix}/wsdc/`,
+    worldMap:
+      locale === 'de'
+        ? '/de/weltkarte/'
+        : locale === 'fr'
+          ? '/fr/carte-du-monde/'
+          : locale === 'pl'
+            ? '/pl/mapa-swiata/'
+            : '/world-map/',
+  };
+}
+
+const DIV_LABELS: Record<'NEW' | 'NOV' | 'INT' | 'ADV' | 'ALS' | 'CHMP', string> = {
+  NEW: 'Newcomer',
+  NOV: 'Novice',
+  INT: 'Intermediate',
+  ADV: 'Advanced',
+  ALS: 'All-Star',
+  CHMP: 'Champion',
+};
+
+export function buildInsightsHubStaticHtml(
+  insights: WsdcProgressionInsights,
+  locale: PublicLocale,
+): string {
+  const paths = getInsightsPaths(locale);
+  const adv = insights.milestones.find((m) => m.target === 'ADV');
+  const als = insights.milestones.find((m) => m.target === 'ALS');
+  const chmp = insights.milestones.find((m) => m.target === 'CHMP');
+  const advYrs = adv ? formatDurationYears(adv.medianMonths, locale) : '';
+  const alsYrs = als ? formatDurationYears(als.medianMonths, locale) : '';
+  const chmpYrs = chmp ? formatDurationYears(chmp.medianMonths, locale) : '';
+  const prosCount = formatInteger(insights.totalPros, locale);
+  const finalsCount = formatInteger(insights.totalScoringFinals, locale);
+
+  if (locale === 'de') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Breadcrumb"><a href="${paths.home}">Startseite</a> / <span>Daten-Insights</span></nav>
+    <header>
+      <h1>WCS Daten-Insights &amp; Community-Analysen</h1>
+      <p>Ruhige, ehrliche Geschichten aus den Daten, die wir rund um West Coast Swing sammeln – transparent aufbereitet, ohne Hype und ohne Werbedruck. Jede Analyse stützt sich vollständig auf offene Community- und Registry-Daten mit nachvollziehbarer Methodik.</p>
+    </header>
+    <section>
+      <h2><a href="${paths.story}">Data Story #1: Wie lange brauchen WCS-Pros bis All-Star?</a></h2>
+      <p>Auswertung von ${prosCount} internationalen Pros und ${finalsCount} punktenden WSDC-Finals: Im Median dauert der Weg vom ersten WSDC-Punkt bis Advanced ${advYrs}, bis All-Star ${alsYrs} und bis Champion ${chmpYrs}. Inklusive Stufe-zu-Stufe-Dauer, Corona-Knick 2020–2021, Regeländerung 2020 (45 auf 60 Advanced-Punkte), Vergleich von Leader und Follower sowie ehrlicher Einordnung des Survivorship Bias.</p>
+      <p><a href="${paths.story}">Zur Daten-Story →</a></p>
+    </section>
+    <section>
+      <h2>Geplante weitere Daten-Stories</h2>
+      <ul>
+        <li><strong>Globale WCS-Saison &amp; Weltkarte:</strong> Wann und wo sich WSDC-Festivals und Pro-Workshops über das Jahr bündeln.</li>
+        <li><strong>Dual-Role-Pros im West Coast Swing:</strong> Wie viele internationale Pros in beiden Rollen offizielle WSDC-Punkte sammeln.</li>
+        <li><strong>Über WSDC hinaus – Lokale Floors &amp; Socials:</strong> Ein ruhiger Blick auf die Balance zwischen Turnierkalender und lokaler Tanzszene.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Weiterstöbern</h2>
+      <p><a href="${paths.pros}">Pro- &amp; Trainer-Radar</a> · <a href="${paths.wsdc}">WSDC-Jahresübersicht</a> · <a href="${paths.worldMap}">WCS-Weltkarte</a></p>
+    </section>
+  </main>`;
+  }
+
+  if (locale === 'fr') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Fil d'Ariane"><a href="${paths.home}">Accueil</a> / <span>Insights</span></nav>
+    <header>
+      <h1>Insights &amp; Analyses West Coast Swing</h1>
+      <p>Des histoires calmes et transparentes tirées des données que nous rassemblons sur la communauté West Coast Swing — sans sensationnalisme ni discours publicitaire, avec une méthodologie claire et vérifiable à partir de sources ouvertes.</p>
+    </header>
+    <section>
+      <h2><a href="${paths.story}">Data Story #1 : Combien de temps faut-il aux Pros WCS pour devenir All-Star ?</a></h2>
+      <p>Analyse de ${prosCount} Pros internationaux et ${finalsCount} finales WSDC primées : en médiane, il faut ${advYrs} pour atteindre Advanced, ${alsYrs} pour All-Star et ${chmpYrs} pour Champion. Inclut les paliers division par division, le creux pandémique 2020–2021, le changement de règle 2020 (45 à 60 points Advanced) et la comparaison Leader / Follower.</p>
+      <p><a href="${paths.story}">Découvrir l'analyse →</a></p>
+    </section>
+    <section>
+      <h2>Prochaines histoires de données</h2>
+      <ul>
+        <li><strong>Saisons mondiales &amp; carte du monde :</strong> quand et où se concentrent les festivals WSDC toute l'année.</li>
+        <li><strong>Pros en double rôle :</strong> quelle part des Pros internationaux cumule des points WSDC en Leader et en Follower.</li>
+        <li><strong>Au-delà du WSDC :</strong> regarder la place des soirées sociales locales face aux grands week-ends.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Explorer plus loin</h2>
+      <p><a href="${paths.pros}">Radar Pros &amp; Enseignants</a> · <a href="${paths.wsdc}">Festivals WSDC</a> · <a href="${paths.worldMap}">Carte mondiale WCS</a></p>
+    </section>
+  </main>`;
+  }
+
+  if (locale === 'pl') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Okruchy"><a href="${paths.home}">Strona główna</a> / <span>Analizy</span></nav>
+    <header>
+      <h1>Analizy i dane West Coast Swing</h1>
+      <p>Spokojne, uczciwe historie oparte na danych, które zbieramy o społeczności West Coast Swing — bez przesady i bez reklamowego tonu. Każda analiza wykorzystuje otwarte rejestry oraz jasno opisaną, przejrzystą metodologię.</p>
+    </header>
+    <section>
+      <h2><a href="${paths.story}">Data Story #1: Ile zajmuje Prosom WCS droga do All-Star?</a></h2>
+      <p>Analiza ${prosCount} międzynarodowych Prosów i ${finalsCount} punktowanych finałów WSDC: mediana czasu od pierwszego punktu do Advanced to ${advYrs}, do All-Star ${alsYrs}, a do Champion ${chmpYrs}. Obejmuje tempo awansu między poziomami, spadek w latach 2020–2021, zmianę zasad 2020 (z 45 na 60 punktów Advanced) oraz porównanie Leader i Follower.</p>
+      <p><a href="${paths.story}">Zobacz całą analizę →</a></p>
+    </section>
+    <section>
+      <h2>Kolejne historie z danych</h2>
+      <ul>
+        <li><strong>Globalne sezony i mapa świata:</strong> kiedy i gdzie kumulują się festiwale WSDC w ciągu roku.</li>
+        <li><strong>Prosi w dwóch rolach:</strong> ilu Prosów zdobywa punkty WSDC zarówno jako Leader, jak i Follower.</li>
+        <li><strong>Poza WSDC — lokalne parkiety:</strong> spojrzenie na równowagę między festiwalami a lokalnymi socialami.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Odkryj więcej</h2>
+      <p><a href="${paths.pros}">Radar Pro i instruktorów</a> · <a href="${paths.wsdc}">Festiwale WSDC</a> · <a href="${paths.worldMap}">Mapa świata WCS</a></p>
+    </section>
+  </main>`;
+  }
+
+  return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Breadcrumb"><a href="${paths.home}">Home</a> / <span>Insights</span></nav>
+    <header>
+      <h1>WCS Data Insights &amp; Community Stories</h1>
+      <p>Calm, honest stories drawn from the data we collect across the West Coast Swing community — transparent methodology, zero hype, and no sales pitch. Every story runs directly on open registry and community datasets so anyone can read, question, and share the numbers.</p>
+    </header>
+    <section>
+      <h2><a href="${paths.story}">Data Story #1: How Long Does It Take WCS Pros to Reach All-Star?</a></h2>
+      <p>An analysis of ${prosCount} international touring Pros and ${finalsCount} scoring WSDC finals: from first WSDC point, the median path takes ${advYrs} to Advanced, ${alsYrs} to All-Star, and ${chmpYrs} to Champion. Includes step-by-step division transitions, the 2020–2021 pandemic dip, the 2020 rule change from 45 to 60 Advanced points, Leader vs. Follower parity, and an honest discussion of survivorship bias.</p>
+      <p><a href="${paths.story}">Explore the Data Story →</a></p>
+    </section>
+    <section>
+      <h2>Upcoming Data Stories</h2>
+      <ul>
+        <li><strong>Global Seasons &amp; World Map:</strong> When and where West Coast Swing festivals peak across the calendar year.</li>
+        <li><strong>Dual-Role Pros in West Coast Swing:</strong> How many touring Pros earn official WSDC points in both Leader and Follower roles.</li>
+        <li><strong>Beyond WSDC — Local Floors &amp; Socials:</strong> Comparing the weekly local dance floor rhythm with international festival weekends.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Explore Further</h2>
+      <p><a href="${paths.pros}">Pro &amp; Teacher Radar</a> · <a href="${paths.wsdc}">WSDC Festivals Overview</a> · <a href="${paths.worldMap}">WCS World Map</a></p>
+    </section>
+  </main>`;
+}
+
+export function buildWsdcProgressionStaticHtml(
+  insights: WsdcProgressionInsights,
+  locale: PublicLocale,
+): string {
+  const paths = getInsightsPaths(locale);
+  const prosCount = formatInteger(insights.totalPros, locale);
+  const eventsCount = formatInteger(insights.totalEvents, locale);
+  const finalsCount = formatInteger(insights.totalScoringFinals, locale);
+  const updatedDate = formatIsoDateShort(insights.generatedAt, locale);
+
+  const milestoneRows = insights.milestones
+    .map(
+      (m) => `          <tr>
+            <td>${escapeHtml(DIV_LABELS[m.target])}</td>
+            <td>${m.n}</td>
+            <td>${escapeHtml(formatDurationYears(m.medianMonths, locale))}</td>
+            <td>${escapeHtml(formatYearsDecimal(m.q25Months, locale))}–${escapeHtml(formatYearsDecimal(m.q75Months, locale))}</td>
+            <td>${escapeHtml(formatDurationYears(m.meanMonths, locale))}</td>
+            <td>${m.medianFinalsBefore}</td>
+          </tr>`,
+    )
+    .join('\n');
+
+  const stepItems = insights.steps
+    .map(
+      (s) =>
+        `        <li><strong>${escapeHtml(DIV_LABELS[s.from])} → ${escapeHtml(DIV_LABELS[s.to])}:</strong> ${escapeHtml(formatDurationMonths(s.medianMonths, locale))} (IQR ${escapeHtml(String(Math.round(s.q25Months)))}–${escapeHtml(String(Math.round(s.q75Months)))}, n = ${s.n})</li>`,
+    )
+    .join('\n');
+
+  const preCovid = formatDurationYears(insights.covidImpact.preCovid.medianMonths, locale);
+  const spanCovid = formatDurationYears(insights.covidImpact.spannedCovid.medianMonths, locale);
+  const deltaCovid = formatDurationYears(insights.covidImpact.deltaMonths, locale);
+  const advL = formatDurationYears(insights.roleComparison.adv.leader.medianMonths, locale);
+  const advF = formatDurationYears(insights.roleComparison.adv.follower.medianMonths, locale);
+  const alsL = formatDurationYears(insights.roleComparison.als.leader.medianMonths, locale);
+  const alsF = formatDurationYears(insights.roleComparison.als.follower.medianMonths, locale);
+  const drop20 = insights.pandemicDrop2020Pct;
+  const drop21 = insights.pandemicDrop2021Pct;
+  const dualPct =
+    locale === 'en'
+      ? insights.dualRole.pctWithSecondaryPoints.toFixed(1)
+      : insights.dualRole.pctWithSecondaryPoints.toFixed(1).replace('.', ',');
+  const dualAdvPct =
+    locale === 'en'
+      ? insights.dualRole.pctSecondaryAdvPlus.toFixed(1)
+      : insights.dualRole.pctSecondaryAdvPlus.toFixed(1).replace('.', ',');
+
+  if (locale === 'de') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Breadcrumb"><a href="${paths.home}">Startseite</a> / <a href="${paths.insights}">Daten-Insights</a> / <span>WSDC-Aufstiegsanalyse</span></nav>
+    <header>
+      <h1>Wie lange brauchen WCS-Pros bis All-Star?</h1>
+      <p>Eine ruhige Datenanalyse auf Basis von ${prosCount} internationalen West Coast Swing Pros, ${finalsCount} punktenden Jack-&amp;-Jill-Finals und ${eventsCount} WSDC-Events (Stand: ${escapeHtml(updatedDate)}). Wichtig vorab: Diese Auswertung zeigt eine aktive Pro-Kohorte — nicht den durchschnittlichen Hobby-Tänzer.</p>
+    </header>
+    <section id="milestones">
+      <h2>Vom ersten WSDC-Punkt bis Champion</h2>
+      <p>Da einzelne Karrieren sehr schnell und andere über mehr als zehn Jahre verlaufen, ist der Median aussagekräftiger als der reine Mittelwert. Die Spanne (IQR, 25.–75. Perzentil) bildet die mittleren 50 Prozent der Pros ab.</p>
+      <table>
+        <thead>
+          <tr><th>Meilenstein</th><th>n</th><th>Median</th><th>Typische Spanne (IQR)</th><th>Mittelwert</th><th>Finals davor</th></tr>
+        </thead>
+        <tbody>
+${milestoneRows}
+        </tbody>
+      </table>
+    </section>
+    <section id="step-by-step">
+      <h2>Stufe für Stufe zwischen den Divisions</h2>
+      <ul>
+${stepItems}
+      </ul>
+    </section>
+    <section id="covid-impact">
+      <h2>Der Corona-Knick (2020–2021) und das Comeback</h2>
+      <p>In den Jahren 2020 (${drop20} %) und 2021 (${drop21} %) brachen die punktenden Finals gegenüber 2019 dramatisch ein, bevor die Szene ab 2023 neue Höchstwerte erreichte (${insights.peakYear.year}: ${formatInteger(insights.peakYear.finals, locale)} Finals). Bei Pros, die All-Star noch bis März 2020 erreichten, lag der Median bei ${preCovid} (n = ${insights.covidImpact.preCovid.n}). Bei Zeitfenstern, die durch die Pandemie liefen, sprang der Median auf ${spanCovid} (n = ${insights.covidImpact.spannedCovid.n}, rund +${deltaCovid}).</p>
+    </section>
+    <section id="roles-and-rules">
+      <h2>Leader vs. Follower, Regeländerung 2020 &amp; Dual-Role-Pros</h2>
+      <p><strong>Leader vs. Follower:</strong> Nahezu gleichauf — Advanced im Median ${advL} vs. ${advF}, All-Star im Median ${alsL} vs. ${alsF}.</p>
+      <p><strong>WSDC-Regeländerung 2020:</strong> Die Aufstiegsschwelle von Advanced zu All-Star stieg von 45 auf 60 Punkte. Vor 2020 lagen Pros beim ersten All-Star-Punkt im Median bei ${insights.ruleChange2020.pre2020.medianPts} Advanced-Punkten (n = ${insights.ruleChange2020.pre2020.n}), ab 2020 bei ${insights.ruleChange2020.post2020.medianPts} Punkten (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>Dual-Role-Pros:</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} von ${prosCount}) haben eigene WSDC-Punkte in ihrer Nebenrolle, ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) sogar auf Niveau Advanced oder höher.</p>
+    </section>
+    <section id="methodology">
+      <h2>Methodik &amp; ehrliche Einordnung</h2>
+      <ul>
+        <li><strong>Pro-Kohorte ≠ Durchschnittstänzer:in:</strong> Unsere Stichprobe enthält Champions (${insights.byHighestDivision.CHMP}), All-Stars (${insights.byHighestDivision.ALS}) und Advanced-Pros (${insights.byHighestDivision.ADV}) — das ist ein klassischer Survivorship und Selection Bias.</li>
+        <li><strong>Erster WSDC-Punkt ≠ erster Tanztag:</strong> Unterricht und punktelose Prelims vor dem ersten Finale tauchen in der Registry nicht auf.</li>
+        <li><strong>Saubere Bereinigung:</strong> Ausgeschlossen wurden ${insights.leftCensoredExcluded} Left-Censoring-Fälle (Einstieg erst ab Intermediate oder höher), ${insights.legacyChmpBeforeAlsExcluded} historische Legenden mit Champion-/Invitational-Punkten vor dem ersten All-Star-Punkt sowie Starts vor 2008 bei den oberen Stufen.</li>
+        <li><strong>Quelle:</strong> Offizielle WSDC Points Registry, statisch exportiert ohne Live-Datenbankabfragen.</li>
+      </ul>
+      <p><a href="${paths.pros}">Alle Pro-Profile ansehen</a> · <a href="${paths.wsdc}">WSDC-Festivals entdecken</a> · <a href="${paths.insights}">Alle Daten-Insights</a></p>
+    </section>
+  </main>`;
+  }
+
+  if (locale === 'fr') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Fil d'Ariane"><a href="${paths.home}">Accueil</a> / <a href="${paths.insights}">Insights</a> / <span>Progression WSDC</span></nav>
+    <header>
+      <h1>Combien de temps faut-il aux Pros WCS pour devenir All-Star ?</h1>
+      <p>Une analyse chiffrée et transparente basée sur ${prosCount} Pros internationaux de West Coast Swing, ${finalsCount} finales Jack &amp; Jill primées et ${eventsCount} événements WSDC (données au ${escapeHtml(updatedDate)}). À garder en tête : cette cohorte représente des Pros actifs, pas le danseur amateur moyen.</p>
+    </header>
+    <section id="milestones">
+      <h2>Du premier point WSDC à Champion</h2>
+      <p>Parce que certains parcours sont très rapides et d'autres s'étendent sur plus de dix ans, la médiane est plus fiable que la moyenne. L'écart interquartile (IQR, 25e–75e percentile) montre les 50 % centraux de la cohorte.</p>
+      <table>
+        <thead>
+          <tr><th>Palier</th><th>n</th><th>Médiane</th><th>Plage typique (IQR)</th><th>Moyenne</th><th>Finales avant</th></tr>
+        </thead>
+        <tbody>
+${milestoneRows}
+        </tbody>
+      </table>
+    </section>
+    <section id="step-by-step">
+      <h2>Palier par palier entre les divisions</h2>
+      <ul>
+${stepItems}
+      </ul>
+    </section>
+    <section id="covid-impact">
+      <h2>Le creux pandémique (2020–2021) et le rebond</h2>
+      <p>En 2020 (${drop20} %) et 2021 (${drop21} %), les finales primées ont fortement chuté par rapport à 2019 avant un rebond record (${insights.peakYear.year} : ${formatInteger(insights.peakYear.finals, locale)} finales). Les Pros devenus All-Star avant mars 2020 ont mis en médiane ${preCovid} (n = ${insights.covidImpact.preCovid.n}), contre ${spanCovid} pour ceux ayant traversé la pandémie (n = ${insights.covidImpact.spannedCovid.n}, soit environ +${deltaCovid}).</p>
+    </section>
+    <section id="roles-and-rules">
+      <h2>Leader vs Follower, règle 2020 &amp; double rôle</h2>
+      <p><strong>Leader vs Follower :</strong> Quasi identique — Advanced en médiane ${advL} contre ${advF}, All-Star ${alsL} contre ${alsF}.</p>
+      <p><strong>Règle WSDC 2020 :</strong> Le seuil de passage Advanced vers All-Star est passé de 45 à 60 points. Avant 2020, la médiane était de ${insights.ruleChange2020.pre2020.medianPts} points Advanced (n = ${insights.ruleChange2020.pre2020.n}) ; à partir de 2020, elle atteint ${insights.ruleChange2020.post2020.medianPts} points (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>Pros en double rôle :</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} sur ${prosCount}) ont des points WSDC dans leur rôle secondaire, dont ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) en Advanced ou plus.</p>
+    </section>
+    <section id="methodology">
+      <h2>Méthodologie &amp; contexte</h2>
+      <ul>
+        <li><strong>Cohorte Pro ≠ danseur moyen :</strong> Champions (${insights.byHighestDivision.CHMP}), All-Stars (${insights.byHighestDivision.ALS}) et Advanced (${insights.byHighestDivision.ADV}) impliquent un biais de sélection assumé.</li>
+        <li><strong>Premier point WSDC ≠ premier cours :</strong> Les cours et préliminaires non primés ne figurent pas dans le registre.</li>
+        <li><strong>Nettoyage des données :</strong> ${insights.leftCensoredExcluded} profils censurés à gauche, ${insights.legacyChmpBeforeAlsExcluded} profils historiques Champion/Invitational avant All-Star et les débuts antérieurs à 2008 sont exclus des paliers supérieurs.</li>
+        <li><strong>Source :</strong> Registre officiel WSDC Points, exporté en statique sans requêtes base de données en direct.</li>
+      </ul>
+      <p><a href="${paths.pros}">Explorer les profils Pro</a> · <a href="${paths.wsdc}">Découvrir les festivals WSDC</a> · <a href="${paths.insights}">Tous les insights</a></p>
+    </section>
+  </main>`;
+  }
+
+  if (locale === 'pl') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Okruchy"><a href="${paths.home}">Strona główna</a> / <a href="${paths.insights}">Analizy</a> / <span>Progresja WSDC</span></nav>
+    <header>
+      <h1>Ile zajmuje Prosom WCS droga do All-Star?</h1>
+      <p>Spokojna analiza oparta na ${prosCount} międzynarodowych Prosach West Coast Swing, ${finalsCount} punktowanych finałach Jack &amp; Jill i ${eventsCount} wydarzeniach WSDC (stan na ${escapeHtml(updatedDate)}). Ważna uwaga: to kohorta aktywnych Prosów, a nie przeciętnych tancerzy rekreacyjnych.</p>
+    </header>
+    <section id="milestones">
+      <h2>Od pierwszego punktu WSDC do Champion</h2>
+      <p>Ponieważ część karier rozwija się bardzo szybko, a inne trwają ponad dekadę, mediana lepiej oddaje typową drogę niż średnia. Zakres międzykwartylowy (IQR, 25.–75. percentyl) pokazuje środkowe 50 % badanej grupy.</p>
+      <table>
+        <thead>
+          <tr><th>Poziom</th><th>n</th><th>Mediana</th><th>Typowy zakres (IQR)</th><th>Średnia</th><th>Finały wcześniej</th></tr>
+        </thead>
+        <tbody>
+${milestoneRows}
+        </tbody>
+      </table>
+    </section>
+    <section id="step-by-step">
+      <h2>Krok po kroku między dywizjami</h2>
+      <ul>
+${stepItems}
+      </ul>
+    </section>
+    <section id="covid-impact">
+      <h2>Pandemiczny dołek (2020–2021) i powrót</h2>
+      <p>W latach 2020 (${drop20} %) i 2021 (${drop21} %) liczba punktowanych finałów gwałtownie spadła względem 2019 r., po czym osiągnęła rekord (${insights.peakYear.year}: ${formatInteger(insights.peakYear.finals, locale)} finałów). Prosi, którzy osiągnęli All-Star przed marcem 2020, potrzebowali mediany ${preCovid} (n = ${insights.covidImpact.preCovid.n}), a osoby przechodzące przez pandemię ${spanCovid} (n = ${insights.covidImpact.spannedCovid.n}, ok. +${deltaCovid}).</p>
+    </section>
+    <section id="roles-and-rules">
+      <h2>Leader vs Follower, zmiana zasad 2020 i podwójne role</h2>
+      <p><strong>Leader vs Follower:</strong> Niemal identycznie — Advanced mediana ${advL} vs ${advF}, All-Star ${alsL} vs ${alsF}.</p>
+      <p><strong>Zmiana zasad WSDC 2020:</strong> Próg awansu z Advanced do All-Star wzrósł z 45 do 60 punktów. Przed 2020 r. mediana wynosiła ${insights.ruleChange2020.pre2020.medianPts} pkt Advanced (n = ${insights.ruleChange2020.pre2020.n}), a od 2020 r. ${insights.ruleChange2020.post2020.medianPts} pkt (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>Prosi w dwóch rolach:</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} z ${prosCount}) ma punkty WSDC w drugiej roli, w tym ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) na poziomie Advanced lub wyższym.</p>
+    </section>
+    <section id="methodology">
+      <h2>Metodologia i uczciwy kontekst</h2>
+      <ul>
+        <li><strong>Kohorta Pro ≠ przeciętny tancerz:</strong> Champion (${insights.byHighestDivision.CHMP}), All-Star (${insights.byHighestDivision.ALS}) i Advanced (${insights.byHighestDivision.ADV}) oznaczają świadomy błąd przeżywalności i doboru.</li>
+        <li><strong>Pierwszy punkt WSDC ≠ pierwszy dzień tańca:</strong> Zajęcia i eliminacje bez punktów nie trafiają do rejestru.</li>
+        <li><strong>Czyszczenie danych:</strong> Wykluczono ${insights.leftCensoredExcluded} przypadków cenzurowania lewostronnego, ${insights.legacyChmpBeforeAlsExcluded} historycznych legend z punktami Champion/Invitational przed All-Star oraz starty sprzed 2008 r. dla wyższych poziomów.</li>
+        <li><strong>Źródło:</strong> Oficjalny rejestr WSDC Points Registry, statyczny eksport bez zapytań do bazy na żywo.</li>
+      </ul>
+      <p><a href="${paths.pros}">Zobacz profile Pro</a> · <a href="${paths.wsdc}">Festiwale WSDC</a> · <a href="${paths.insights}">Wszystkie analizy</a></p>
+    </section>
+  </main>`;
+  }
+
+  return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Breadcrumb"><a href="${paths.home}">Home</a> / <a href="${paths.insights}">Insights</a> / <span>WSDC Progression</span></nav>
+    <header>
+      <h1>How Long Does It Take WCS Pros to Reach All-Star?</h1>
+      <p>A calm, data-driven analysis based on ${prosCount} international touring West Coast Swing Pros, ${finalsCount} scoring Jack &amp; Jill finals, and ${eventsCount} WSDC events (updated ${escapeHtml(updatedDate)}). Honest framing first: this tracks an active Pro cohort, not the average recreational dancer.</p>
+    </header>
+    <section id="milestones">
+      <h2>From First WSDC Point to Champion</h2>
+      <p>Because some careers move rapidly while others span more than a decade, the median describes the typical path much more accurately than a raw arithmetic mean. The interquartile range (IQR, 25th–75th percentile) highlights the middle 50 percent of Pros.</p>
+      <table>
+        <thead>
+          <tr><th>Milestone</th><th>n</th><th>Median</th><th>Typical range (IQR)</th><th>Mean</th><th>Finals before</th></tr>
+        </thead>
+        <tbody>
+${milestoneRows}
+        </tbody>
+      </table>
+    </section>
+    <section id="step-by-step">
+      <h2>Step by Step Between Divisions</h2>
+      <ul>
+${stepItems}
+      </ul>
+    </section>
+    <section id="covid-impact">
+      <h2>The Covid-19 Dip (2020–2021) &amp; Comeback</h2>
+      <p>Scoring finals dropped sharply in 2020 (${drop20}%) and 2021 (${drop21}%) relative to 2019 before rebounding to new highs (${insights.peakYear.year}: ${formatInteger(insights.peakYear.finals, locale)} finals). Pros who reached All-Star by March 2020 took a median of ${preCovid} (n = ${insights.covidImpact.preCovid.n}), while those whose climb spanned the pandemic took ${spanCovid} (n = ${insights.covidImpact.spannedCovid.n}, roughly +${deltaCovid}).</p>
+    </section>
+    <section id="roles-and-rules">
+      <h2>Leaders vs. Followers, the 2020 Rule Change &amp; Dual-Role Pros</h2>
+      <p><strong>Leaders vs. Followers:</strong> Nearly identical — Advanced median ${advL} vs. ${advF}, All-Star median ${alsL} vs. ${alsF}.</p>
+      <p><strong>2020 WSDC Rule Change:</strong> The Advanced to All-Star threshold rose from 45 to 60 points. Before 2020, Pros carried a median of ${insights.ruleChange2020.pre2020.medianPts} Advanced points at their first All-Star point (n = ${insights.ruleChange2020.pre2020.n}); from 2020 onward it rose to ${insights.ruleChange2020.post2020.medianPts} points (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>Dual-Role Pros:</strong> ${dualPct}% (${insights.dualRole.withSecondaryPoints} of ${prosCount}) earn official WSDC points in their secondary role, and ${dualAdvPct}% (${insights.dualRole.secondaryAdvPlus}) reach Advanced or higher in both roles.</p>
+    </section>
+    <section id="methodology">
+      <h2>Methodology &amp; Honest Context</h2>
+      <ul>
+        <li><strong>Pro cohort ≠ average dancer:</strong> Our sample covers Champions (${insights.byHighestDivision.CHMP}), All-Stars (${insights.byHighestDivision.ALS}), and Advanced Pros (${insights.byHighestDivision.ADV}) — a clear selection and survivorship bias.</li>
+        <li><strong>First WSDC point ≠ first dance class:</strong> Training time and non-scoring prelims prior to a dancer's first final do not appear in the registry.</li>
+        <li><strong>Clean exclusions:</strong> We exclude ${insights.leftCensoredExcluded} left-censored histories (entering at Intermediate or higher), ${insights.legacyChmpBeforeAlsExcluded} historical legends with Champion or Invitational points before their first All-Star point, and pre-2008 starts for upper milestones.</li>
+        <li><strong>Source:</strong> Official WSDC Points Registry, exported statically with zero live database queries.</li>
+      </ul>
+      <p><a href="${paths.pros}">Explore Pro Profiles</a> · <a href="${paths.wsdc}">Upcoming WSDC Festivals</a> · <a href="${paths.insights}">All Data Insights</a></p>
+    </section>
+  </main>`;
+}
+
+export function buildInsightsHubJsonLd(locale: PublicLocale, canonicalUrl: string): string {
+  const meta = INSIGHTS_SEO_META.insights[locale];
+  const paths = getInsightsPaths(locale);
+  const origin = 'https://sugarpush.dance';
+  const homeLabel =
+    locale === 'de' ? 'Startseite' : locale === 'fr' ? 'Accueil' : locale === 'pl' ? 'Strona główna' : 'Home';
+  const hubLabel =
+    locale === 'de' ? 'Daten-Insights' : locale === 'pl' ? 'Analizy' : 'Insights';
+
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: meta.ogTitle,
+        description: meta.description,
+        url: canonicalUrl,
+        inLanguage: meta.inLanguage,
+        image: meta.ogImage,
+        publisher: {
+          '@type': 'Organization',
+          name: 'sugarpush.dance',
+          url: `${origin}/`,
+        },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              url: `${origin}${paths.story}`,
+              name: INSIGHTS_SEO_META.wsdcProgression[locale].ogTitle,
+            },
+          ],
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: homeLabel,
+            item: `${origin}${paths.home}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: hubLabel,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
+  };
+
+  return JSON.stringify(graph);
+}
+
+export function buildWsdcProgressionJsonLd(
+  insights: WsdcProgressionInsights,
+  locale: PublicLocale,
+  canonicalUrl: string,
+): string {
+  const meta = INSIGHTS_SEO_META.wsdcProgression[locale];
+  const paths = getInsightsPaths(locale);
+  const origin = 'https://sugarpush.dance';
+  const homeLabel =
+    locale === 'de' ? 'Startseite' : locale === 'fr' ? 'Accueil' : locale === 'pl' ? 'Strona główna' : 'Home';
+  const hubLabel =
+    locale === 'de' ? 'Daten-Insights' : locale === 'pl' ? 'Analizy' : 'Insights';
+  const storyLabel =
+    locale === 'de'
+      ? 'WSDC-Aufstiegsanalyse'
+      : locale === 'fr'
+        ? 'Progression WSDC'
+        : locale === 'pl'
+          ? 'Progresja WSDC'
+          : 'WSDC Progression';
+  const dateModified = /^\d{4}-\d{2}-\d{2}/.test(insights.generatedAt)
+    ? insights.generatedAt.slice(0, 10)
+    : '2026-12-30';
+
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: meta.title.replace(/\s*\|\s*Sugar Push$/, ''),
+        description: meta.description,
+        url: canonicalUrl,
+        mainEntityOfPage: canonicalUrl,
+        inLanguage: meta.inLanguage,
+        datePublished: '2026-12-30',
+        dateModified,
+        image: meta.ogImage,
+        author: {
+          '@type': 'Organization',
+          name: 'sugarpush.dance',
+          url: `${origin}/`,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'sugarpush.dance',
+          url: `${origin}/`,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: homeLabel,
+            item: `${origin}${paths.home}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: hubLabel,
+            item: `${origin}${paths.insights}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: storyLabel,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
+  };
+
+  return JSON.stringify(graph);
+}

@@ -29,6 +29,8 @@ const CORE_ROUTES_EN_TO_LOCAL = {
   '/wsdc/': { fr: '/fr/wsdc/', pl: '/pl/wsdc/' },
   '/world-map/': { fr: '/fr/carte-du-monde/', pl: '/pl/mapa-swiata/' },
   '/pros/': { fr: '/fr/pros/', pl: '/pl/pros/' },
+  '/insights/': { fr: '/fr/insights/', pl: '/pl/insights/' },
+  '/insights/wsdc-progression/': { fr: '/fr/insights/wsdc-progression/', pl: '/pl/insights/wsdc-progression/' },
   '/bpm/': { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   '/about/': { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   '/for-organizers/': { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
@@ -92,6 +94,12 @@ function getThinContentRule(rel) {
   }
   if (/^(?:de\/|en\/|fr\/|pl\/)?pros\/[^/]+\/$/.test(p)) {
     return { type: 'pro-detail', minWords: 60, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?insights\/$/.test(p)) {
+    return { type: 'insights-hub', minWords: 120, hard: true };
+  }
+  if (/^(?:de\/|en\/|fr\/|pl\/)?insights\/[^/]+\/$/.test(p)) {
+    return { type: 'insights-story', minWords: 250, hard: true };
   }
   if (/^(?:de\/|en\/|fr\/|pl\/)?events\/\d{4}-/.test(p)) {
     return { type: 'event-dated', minWords: 80, hard: true };
@@ -347,6 +355,39 @@ for (const file of htmlFiles) {
         }
       } catch (err) {
         addError('jsonld', `Invalid JSON-LD on Pro profile (${err.message}): ${rel}`);
+      }
+    }
+  }
+
+  // Sugar Push Insights hub & Data Story pages: ensure static <section> + valid CollectionPage/Article + BreadcrumbList JSON-LD
+  if (isSugarPush && /^(?:de\/|fr\/|pl\/)?insights\/(?:[^/]+\/)?index\.html$/.test(rel)) {
+    const isHub = /^(?:de\/|fr\/|pl\/)?insights\/index\.html$/.test(rel);
+    const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    if (!mainMatch || !/<section\b/i.test(mainMatch[1])) {
+      addError('insights-ssg', `Insights page missing static <section> content inside <main>: ${rel}`);
+    }
+    const jsonLdBlocks = [
+      ...html.matchAll(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi),
+    ].map((m) => m[1]);
+    if (jsonLdBlocks.length !== 1) {
+      addError('jsonld', `Expected 1 JSON-LD block on Insights page, found ${jsonLdBlocks.length}: ${rel}`);
+    } else {
+      const rawJsonLd = jsonLdBlocks[0];
+      if (/wcs-hannover\.de/i.test(rawJsonLd)) {
+        addError('brand-leak', `Cross-brand wcs-hannover.de leak in Insights JSON-LD: ${rel}`);
+      }
+      try {
+        const parsed = JSON.parse(rawJsonLd);
+        const graph = Array.isArray(parsed?.['@graph']) ? parsed['@graph'] : [];
+        const expectedType = isHub ? 'CollectionPage' : 'Article';
+        if (!graph.some((n) => n?.['@type'] === expectedType)) {
+          addError('jsonld', `Insights JSON-LD missing ${expectedType} node: ${rel}`);
+        }
+        if (!graph.some((n) => n?.['@type'] === 'BreadcrumbList')) {
+          addError('jsonld', `Insights JSON-LD missing BreadcrumbList node: ${rel}`);
+        }
+      } catch (err) {
+        addError('jsonld', `Invalid JSON-LD on Insights page (${err.message}): ${rel}`);
       }
     }
   }

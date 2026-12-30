@@ -84,8 +84,39 @@ import {
   type TranslationsPayload,
 } from './src/lib/translations.ts';
 import type { EventsPayload, WcsEvent } from './src/lib/types.ts';
+import type { WsdcHistoryPayload } from './src/lib/wsdcPoints.ts';
+import {
+  computeWsdcProgressionInsights,
+  type WsdcProgressionInsights,
+} from './src/lib/wsdcInsights.ts';
+import {
+  INSIGHTS_SEO_META,
+  buildInsightsHubJsonLd,
+  buildInsightsHubStaticHtml,
+  buildWsdcProgressionJsonLd,
+  buildWsdcProgressionStaticHtml,
+} from './src/lib/insightsSsg.ts';
 
 const OUT_DIR = path.resolve(process.cwd(), process.env.VITE_OUT_DIR || 'dist');
+
+let cachedWsdcInsights: WsdcProgressionInsights | null | undefined;
+function loadCachedWsdcInsights(): WsdcProgressionInsights | null {
+  if (cachedWsdcInsights !== undefined) return cachedWsdcInsights;
+  const historyPath = path.resolve(process.cwd(), 'public/data/pro-wsdc-history.json');
+  if (!fs.existsSync(historyPath)) {
+    cachedWsdcInsights = null;
+    return null;
+  }
+  try {
+    const payload = JSON.parse(fs.readFileSync(historyPath, 'utf8')) as WsdcHistoryPayload;
+    cachedWsdcInsights = computeWsdcProgressionInsights(payload);
+    return cachedWsdcInsights;
+  } catch (err) {
+    console.warn('⚠ Konnte pro-wsdc-history.json für Insights-SSG nicht lesen:', err);
+    cachedWsdcInsights = null;
+    return null;
+  }
+}
 
 function loadMergedEventsFromDisk(eventsPath: string): EventsPayload {
   const payload = JSON.parse(fs.readFileSync(eventsPath, 'utf8')) as EventsPayload;
@@ -207,6 +238,7 @@ function buildStaticRegionalHtmlSnapshot(
         <li><a href="/map/">Interactive Event Map &amp; Search</a> – Socials, workshops, pro events and WSDC festivals on the map with directions.</li>
         <li><a href="/wsdc/">WSDC &amp; Pro Event Annual Overview</a> – WSDC festivals and pro workshops grouped by month with overlap check.</li>
         <li><a href="/pros/">Pro &amp; Teacher Radar</a> – Curated profiles and upcoming workshops, intensives and festivals by guest pro.</li>
+        <li><a href="/insights/">WCS Data Insights</a> – Calm data stories from the community, starting with how long WCS Pros take to reach All-Star.</li>
         <li><a href="/bpm/">West Coast Swing BPM Counter</a> – Tap tempo by touch or spacebar including WCS tempo zones.</li>
       </ul>
     </section>
@@ -235,6 +267,7 @@ ${itemsHtml}
         <li><a href="/de/karte/">Interaktive Event-Karte</a> – Socials, Workshops, Pro-Events und WSDC-Festivals auf der Karte mit Routenplanung.</li>
         <li><a href="/de/wsdc/">WSDC- &amp; Pro-Event-Jahresübersicht</a> – WSDC-Festivals und Pro-Workshops kompakt nach Monaten mit Überschneidungs-Check.</li>
         <li><a href="/de/pros/">Pro- &amp; Trainer-Radar</a> – Kuratierte Profile und kommende Workshops, Intensives und Festivals nach Gast-Pro.</li>
+        <li><a href="/de/insights/">WCS Daten-Insights</a> – Ruhige Daten-Stories aus der Community, u. a. wie lange WCS-Pros bis All-Star brauchen.</li>
         <li><a href="/de/bpm/">West Coast Swing BPM-Zähler</a> – Tap-Tempo per Touch oder Leertaste inklusive WCS-Tempo-Zonen.</li>
       </ul>
     </section>
@@ -353,7 +386,7 @@ function buildStaticWsdcTimelineHtmlSnapshot(
       <p>All upcoming WSDC Registry events in Germany, Austria and Switzerland plus curated West Coast Swing pro workshops grouped by month.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/' : '/en/'}">Home</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/events/' : '/en/events/'}">All Events &amp; Dates</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/calendar/' : '/en/calendar/'}">Monthly Calendar</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/map/' : '/en/map/'}">Event Map</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/bpm/' : '/en/bpm/'}">BPM Counter</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Scene &amp; Network (DE)</a>' : ''}</p></footer>
+    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/' : '/en/'}">Home</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/events/' : '/en/events/'}">All Events &amp; Dates</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/calendar/' : '/en/calendar/'}">Monthly Calendar</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/map/' : '/en/map/'}">Event Map</a>${ACTIVE_BRAND.id === 'sugarpush' ? ' · <a href="/insights/wsdc-progression/">WSDC Progression Insights</a>' : ''}${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Organizers &amp; Conditions (DE)</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/bpm/' : '/en/bpm/'}">BPM Counter</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Scene &amp; Network (DE)</a>' : ''}</p></footer>
   </main>`;
   }
 
@@ -363,7 +396,7 @@ ${sectionsHtml}${countryRowHtml}
       <p>Alle kommenden WSDC-Registry-Events in Deutschland, Österreich und der Schweiz sowie kuratierte West-Coast-Swing-Pro-Workshops kompakt nach Monaten sortiert.</p>
     </header>
 ${sectionsHtml}${countryRowHtml}
-    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/' : '/'}">Zur Startseite</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/events/' : '/events/'}">Alle Events &amp; Termine</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/kalender/' : '/kalender/'}">Monatskalender</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/karte/' : '/karte/'}">Event-Karte</a>${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/bpm/' : '/bpm/'}">BPM-Zähler</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Szene &amp; Netzwerk</a>' : ''}</p></footer>
+    <footer><p><a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/' : '/'}">Zur Startseite</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/events/' : '/events/'}">Alle Events &amp; Termine</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/kalender/' : '/kalender/'}">Monatskalender</a> · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/karte/' : '/karte/'}">Event-Karte</a>${ACTIVE_BRAND.id === 'sugarpush' ? ' · <a href="/de/insights/wsdc-progression/">WSDC-Aufstiegsanalyse</a>' : ''}${ACTIVE_BRAND.features.organizersDirectory ? ' · <a href="/veranstalter/">Anbieter &amp; Konditionen</a>' : ''} · <a href="${ACTIVE_BRAND.id === 'sugarpush' ? '/de/bpm/' : '/bpm/'}">BPM-Zähler</a>${ACTIVE_BRAND.id !== 'sugarpush' ? ' · <a href="/netzwerk/">Szene &amp; Netzwerk</a>' : ''}</p></footer>
   </main>`;
 }
 
@@ -523,7 +556,49 @@ function injectStaticSeoSnapshot(): Plugin {
       const eventsIndex = path.resolve(process.cwd(), 'events/index.html');
       const enEventsIndex = path.resolve(process.cwd(), 'en/events/index.html');
       const veranstalterIndex = path.resolve(process.cwd(), 'veranstalter/index.html');
+      const insightsIndex = path.resolve(process.cwd(), 'insights/index.html');
+      const enInsightsIndex = path.resolve(process.cwd(), 'en/insights/index.html');
+      const wsdcProgressionIndex = path.resolve(process.cwd(), 'insights/wsdc-progression/index.html');
+      const enWsdcProgressionIndex = path.resolve(process.cwd(), 'en/insights/wsdc-progression/index.html');
       const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
+      const isInsightsHub =
+        ACTIVE_BRAND.id === 'sugarpush' &&
+        (resolvedFile === insightsIndex || resolvedFile === enInsightsIndex);
+      const isWsdcProgression =
+        ACTIVE_BRAND.id === 'sugarpush' &&
+        (resolvedFile === wsdcProgressionIndex || resolvedFile === enWsdcProgressionIndex);
+      if (isInsightsHub || isWsdcProgression) {
+        const insights = loadCachedWsdcInsights();
+        if (!insights) return html;
+        const insLocale: PublicLocale =
+          resolvedFile === enInsightsIndex || resolvedFile === enWsdcProgressionIndex ? 'en' : 'de';
+        const baseOrigin = ACTIVE_BRAND.canonicalUrl.replace(/\/+$/, '');
+        const rel = isInsightsHub
+          ? insLocale === 'en'
+            ? '/insights/'
+            : '/de/insights/'
+          : insLocale === 'en'
+            ? '/insights/wsdc-progression/'
+            : '/de/insights/wsdc-progression/';
+        const canonicalUrl = `${baseOrigin}${rel}`;
+        const jsonLd = isInsightsHub
+          ? buildInsightsHubJsonLd(insLocale, canonicalUrl)
+          : buildWsdcProgressionJsonLd(insights, insLocale, canonicalUrl);
+        let nextHtml = html.replace(
+          /<script type="application\/ld\+json" id="dynamic-insights-jsonld">[\s\S]*?<\/script>/,
+          `<script type="application/ld+json" id="dynamic-insights-jsonld">${jsonLd}</script>`,
+        );
+        if (ctx.bundle) {
+          const snapshot = isInsightsHub
+            ? buildInsightsHubStaticHtml(insights, insLocale)
+            : buildWsdcProgressionStaticHtml(insights, insLocale);
+          nextHtml = nextHtml.replace(
+            /<div id="app">[\s\S]*?<\/div>/,
+            `<div id="app">\n${snapshot}\n    </div>`,
+          );
+        }
+        return nextHtml;
+      }
       const isHome = !resolvedFile || resolvedFile === rootIndex || resolvedFile === enRootIndex;
       const isWsdc = resolvedFile === wsdcIndex || resolvedFile === enWsdcIndex;
       const isEvents = resolvedFile === eventsIndex || resolvedFile === enEventsIndex;
@@ -700,6 +775,18 @@ function applyBrandHtmlTransform(): Plugin {
         { deOld: '/wsdc/', enOld: '/en/wsdc/', deNew: '/de/wsdc/', enNew: '/wsdc/' },
         { deOld: '/world-map/', enOld: '/en/world-map/', deNew: '/de/weltkarte/', enNew: '/world-map/' },
         { deOld: '/pros/', enOld: '/en/pros/', deNew: '/de/pros/', enNew: '/pros/' },
+        {
+          deOld: '/insights/wsdc-progression/',
+          enOld: '/en/insights/wsdc-progression/',
+          deNew: '/de/insights/wsdc-progression/',
+          enNew: '/insights/wsdc-progression/',
+        },
+        {
+          deOld: '/insights/',
+          enOld: '/en/insights/',
+          deNew: '/de/insights/',
+          enNew: '/insights/',
+        },
         { deOld: '/bpm/', enOld: '/en/bpm/', deNew: '/de/bpm/', enNew: '/bpm/' },
         { deOld: '/melden/', enOld: '/en/submit/', deNew: '/de/melden/', enNew: '/submit/' },
         { deOld: '/netzwerk/', enOld: '/en/network/', deNew: '/de/netzwerk/', enNew: '/network/' },
@@ -760,7 +847,7 @@ function applyBrandHtmlTransform(): Plugin {
           );
       }
 
-      // Reziproke FR/PL-hreflang-Tags auf den 9 Sugar-Push-Kernseiten (EN & DE) ergänzen
+      // Reziproke FR/PL-hreflang-Tags auf den Sugar-Push-Kernseiten (EN & DE) ergänzen
       const coreRouteByFile: Array<{ file: string; key: keyof typeof SUGARPUSH_MULTILANG_ROUTE_SLUGS }> = [
         { file: path.resolve(process.cwd(), 'index.html'), key: 'home' },
         { file: path.resolve(process.cwd(), 'en/index.html'), key: 'home' },
@@ -776,6 +863,10 @@ function applyBrandHtmlTransform(): Plugin {
         { file: path.resolve(process.cwd(), 'en/world-map/index.html'), key: 'worldMap' },
         { file: path.resolve(process.cwd(), 'pros/index.html'), key: 'pros' },
         { file: path.resolve(process.cwd(), 'en/pros/index.html'), key: 'pros' },
+        { file: path.resolve(process.cwd(), 'insights/index.html'), key: 'insights' },
+        { file: path.resolve(process.cwd(), 'en/insights/index.html'), key: 'insights' },
+        { file: path.resolve(process.cwd(), 'insights/wsdc-progression/index.html'), key: 'wsdcProgression' },
+        { file: path.resolve(process.cwd(), 'en/insights/wsdc-progression/index.html'), key: 'wsdcProgression' },
         { file: path.resolve(process.cwd(), 'bpm/index.html'), key: 'bpm' },
         { file: path.resolve(process.cwd(), 'en/bpm/index.html'), key: 'bpm' },
         { file: path.resolve(process.cwd(), 'about/index.html'), key: 'about' },
@@ -1022,6 +1113,18 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       enTo: 'pros/index.html',
     },
     {
+      deFrom: 'insights/index.html',
+      deTo: 'de/insights/index.html',
+      enFrom: 'en/insights/index.html',
+      enTo: 'insights/index.html',
+    },
+    {
+      deFrom: 'insights/wsdc-progression/index.html',
+      deTo: 'de/insights/wsdc-progression/index.html',
+      enFrom: 'en/insights/wsdc-progression/index.html',
+      enTo: 'insights/wsdc-progression/index.html',
+    },
+    {
       deFrom: 'bpm/index.html',
       deTo: 'de/bpm/index.html',
       enFrom: 'en/bpm/index.html',
@@ -1142,6 +1245,8 @@ function copyBrandAssets(): Plugin {
         for (const spOnlyDir of [
           'for-organizers',
           path.join('en', 'for-organizers'),
+          'insights',
+          path.join('en', 'insights'),
           ...['swap-board', 'ticket-swap', 'partner-search'].flatMap((d) => [d, path.join('en', d)]),
         ]) {
           const p = path.join(OUT_DIR, spOnlyDir);
@@ -1592,6 +1697,18 @@ function generateEventDetailPages(): Plugin {
                 ogLocale: 'fr_FR',
                 ogImage: `${baseOrigin}/og/fr.png`,
               },
+              insights: {
+                title: INSIGHTS_SEO_META.insights.fr.title,
+                description: INSIGHTS_SEO_META.insights.fr.description,
+                ogLocale: INSIGHTS_SEO_META.insights.fr.ogLocale,
+                ogImage: INSIGHTS_SEO_META.insights.fr.ogImage,
+              },
+              wsdcProgression: {
+                title: INSIGHTS_SEO_META.wsdcProgression.fr.title,
+                description: INSIGHTS_SEO_META.wsdcProgression.fr.description,
+                ogLocale: INSIGHTS_SEO_META.wsdcProgression.fr.ogLocale,
+                ogImage: INSIGHTS_SEO_META.wsdcProgression.fr.ogImage,
+              },
               bpm: {
                 title: 'Compteur BPM WCS – Sugar Push',
                 description:
@@ -1670,6 +1787,18 @@ function generateEventDetailPages(): Plugin {
                   'Warsztaty Pro, intensives oraz profile instruktorów West Coast Swing w Europie.',
                 ogLocale: 'pl_PL',
                 ogImage: `${baseOrigin}/og/pl.png`,
+              },
+              insights: {
+                title: INSIGHTS_SEO_META.insights.pl.title,
+                description: INSIGHTS_SEO_META.insights.pl.description,
+                ogLocale: INSIGHTS_SEO_META.insights.pl.ogLocale,
+                ogImage: INSIGHTS_SEO_META.insights.pl.ogImage,
+              },
+              wsdcProgression: {
+                title: INSIGHTS_SEO_META.wsdcProgression.pl.title,
+                description: INSIGHTS_SEO_META.wsdcProgression.pl.description,
+                ogLocale: INSIGHTS_SEO_META.wsdcProgression.pl.ogLocale,
+                ogImage: INSIGHTS_SEO_META.wsdcProgression.pl.ogImage,
               },
               bpm: {
                 title: 'Licznik BPM WCS – Sugar Push',
@@ -1790,71 +1919,98 @@ function generateEventDetailPages(): Plugin {
                     `$1\n${missingTwitter.join('\n')}`,
                   );
                 }
-                // Rewrite static pre-hydration links inside <div id="app"> to localized FR/PL targets
-                const bodyMarker = '<div id="app">';
-                const bodyIdx = html.indexOf(bodyMarker);
-                if (bodyIdx >= 0) {
-                  const headPart = html.slice(0, bodyIdx);
-                  let bodyPart = html.slice(bodyIdx);
-                  // Core routes
-                  for (const [k, pair] of Object.entries(SUGARPUSH_MULTILANG_ROUTE_SLUGS)) {
-                    if (!pair) continue;
-                    const enHref = getLocalizedRoute(k as RouteKey, 'en', ACTIVE_BRAND.id);
-                    const targetHref = pair[extraLoc];
-                    if (enHref && targetHref && enHref !== targetHref) {
+                if (routeKey === 'insights' || routeKey === 'wsdcProgression') {
+                  const insights = loadCachedWsdcInsights();
+                  if (insights) {
+                    const insJsonLd =
+                      routeKey === 'insights'
+                        ? buildInsightsHubJsonLd(extraLoc, canonicalUrl)
+                        : buildWsdcProgressionJsonLd(insights, extraLoc, canonicalUrl);
+                    const insHtml =
+                      routeKey === 'insights'
+                        ? buildInsightsHubStaticHtml(insights, extraLoc)
+                        : buildWsdcProgressionStaticHtml(insights, extraLoc);
+                    html = html
+                      .replace(
+                        /<script type="application\/ld\+json" id="dynamic-insights-jsonld">[\s\S]*?<\/script>/,
+                        `<script type="application/ld+json" id="dynamic-insights-jsonld">${insJsonLd}</script>`,
+                      )
+                      .replace(
+                        /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+                        `<meta property="og:image:alt" content="${escapeAttr(INSIGHTS_SEO_META[routeKey][extraLoc].imageAlt)}" />`,
+                      )
+                      .replace(
+                        /<div id="app">[\s\S]*?<\/div>/,
+                        `<div id="app">\n${insHtml}\n    </div>`,
+                      );
+                  }
+                } else {
+                  // Rewrite static pre-hydration links inside <div id="app"> to localized FR/PL targets
+                  const bodyMarker = '<div id="app">';
+                  const bodyIdx = html.indexOf(bodyMarker);
+                  if (bodyIdx >= 0) {
+                    const headPart = html.slice(0, bodyIdx);
+                    let bodyPart = html.slice(bodyIdx);
+                    // Core routes
+                    for (const [k, pair] of Object.entries(SUGARPUSH_MULTILANG_ROUTE_SLUGS)) {
+                      if (!pair) continue;
+                      const enHref = getLocalizedRoute(k as RouteKey, 'en', ACTIVE_BRAND.id);
+                      const targetHref = pair[extraLoc];
+                      if (enHref && targetHref && enHref !== targetHref) {
+                        bodyPart = bodyPart.replace(
+                          new RegExp(`href="${enHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
+                          `href="${targetHref}"`,
+                        );
+                      }
+                    }
+                    // Event detail links (only rewrite when the localized FR/PL page was generated)
+                    bodyPart = bodyPart.replace(/href="\/events\/([^/"#?]+)\/"/g, (full, slug) => {
+                      const localFile = path.join(outDir, extraLoc, 'events', slug, 'index.html');
+                      return fs.existsSync(localFile) ? `href="/${extraLoc}/events/${slug}/"` : full;
+                    });
+                    // Localize pre-hydration <h1> (keep brand tagline "You are West Coast Swing" on about)
+                    const localizedH1Map: Record<'fr' | 'pl', Record<string, string>> = {
+                      fr: {
+                        home: 'Sugar Push – Calendrier West Coast Swing international',
+                        planer: 'Planificateur West Coast Swing',
+                        events: 'Événements et soirées West Coast Swing en Europe & au-delà',
+                        kalender: 'Calendrier mensuel West Coast Swing',
+                        karte: 'Carte des événements West Coast Swing',
+                        wsdc: 'Festivals WSDC West Coast Swing – Europe & monde',
+                        worldMap: 'Carte mondiale West Coast Swing',
+                        pros: 'Pros & Professeurs West Coast Swing',
+                        bpm: 'Compteur BPM West Coast Swing',
+                        about: 'You are West Coast Swing',
+                        forOrganizers: 'Pour les organisateurs – Intégrer le tableau liste d’attente & billets',
+                      },
+                      pl: {
+                        home: 'Sugar Push – Międzynarodowy kalendarz West Coast Swing',
+                        planer: 'Planer West Coast Swing',
+                        events: 'Wydarzenia i sociale West Coast Swing w Europie i na świecie',
+                        kalender: 'Kalendarz miesięczny West Coast Swing',
+                        karte: 'Mapa wydarzeń West Coast Swing',
+                        wsdc: 'Festiwale WSDC West Coast Swing – Europa i świat',
+                        worldMap: 'Mapa świata West Coast Swing',
+                        pros: 'Pro i instruktorzy West Coast Swing',
+                        bpm: 'Licznik BPM West Coast Swing',
+                        about: 'You are West Coast Swing',
+                        forOrganizers: 'Dla organizatorów – Osadź tablicę list oczekujących i biletów',
+                      },
+                    };
+                    const localH1 = localizedH1Map[extraLoc][routeKey];
+                    if (localH1) {
                       bodyPart = bodyPart.replace(
-                        new RegExp(`href="${enHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`, 'g'),
-                        `href="${targetHref}"`,
+                        /(<h1\b[^>]*>)([\s\S]*?)(<\/h1>)/i,
+                        `$1${escapeAttr(localH1)}$3`,
+                      );
+                      // Also localize the first plain fallback paragraph immediately following </h1>
+                      bodyPart = bodyPart.replace(
+                        /(<\/h1>\s*<p\b[^>]*>)([^<]*)(<\/p>)/i,
+                        `$1${escapeAttr(meta.description)}$3`,
                       );
                     }
+                    html = headPart + bodyPart;
                   }
-                  // Event detail links (only rewrite when the localized FR/PL page was generated)
-                  bodyPart = bodyPart.replace(/href="\/events\/([^/"#?]+)\/"/g, (full, slug) => {
-                    const localFile = path.join(outDir, extraLoc, 'events', slug, 'index.html');
-                    return fs.existsSync(localFile) ? `href="/${extraLoc}/events/${slug}/"` : full;
-                  });
-                  // Localize pre-hydration <h1> (keep brand tagline "You are West Coast Swing" on about)
-                  const localizedH1Map: Record<'fr' | 'pl', Record<string, string>> = {
-                    fr: {
-                      home: 'Sugar Push – Calendrier West Coast Swing international',
-                      planer: 'Planificateur West Coast Swing',
-                      events: 'Événements et soirées West Coast Swing en Europe & au-delà',
-                      kalender: 'Calendrier mensuel West Coast Swing',
-                      karte: 'Carte des événements West Coast Swing',
-                      wsdc: 'Festivals WSDC West Coast Swing – Europe & monde',
-                      worldMap: 'Carte mondiale West Coast Swing',
-                      pros: 'Pros & Professeurs West Coast Swing',
-                      bpm: 'Compteur BPM West Coast Swing',
-                      about: 'You are West Coast Swing',
-                      forOrganizers: 'Pour les organisateurs – Intégrer le tableau liste d’attente & billets',
-                    },
-                    pl: {
-                      home: 'Sugar Push – Międzynarodowy kalendarz West Coast Swing',
-                      planer: 'Planer West Coast Swing',
-                      events: 'Wydarzenia i sociale West Coast Swing w Europie i na świecie',
-                      kalender: 'Kalendarz miesięczny West Coast Swing',
-                      karte: 'Mapa wydarzeń West Coast Swing',
-                      wsdc: 'Festiwale WSDC West Coast Swing – Europa i świat',
-                      worldMap: 'Mapa świata West Coast Swing',
-                      pros: 'Pro i instruktorzy West Coast Swing',
-                      bpm: 'Licznik BPM West Coast Swing',
-                      about: 'You are West Coast Swing',
-                      forOrganizers: 'Dla organizatorów – Osadź tablicę list oczekujących i biletów',
-                    },
-                  };
-                  const localH1 = localizedH1Map[extraLoc][routeKey];
-                  if (localH1) {
-                    bodyPart = bodyPart.replace(
-                      /(<h1\b[^>]*>)([\s\S]*?)(<\/h1>)/i,
-                      `$1${escapeAttr(localH1)}$3`,
-                    );
-                    // Also localize the first plain fallback paragraph immediately following </h1>
-                    bodyPart = bodyPart.replace(
-                      /(<\/h1>\s*<p\b[^>]*>)([^<]*)(<\/p>)/i,
-                      `$1${escapeAttr(meta.description)}$3`,
-                    );
-                  }
-                  html = headPart + bodyPart;
                 }
               } else {
                 html = renderExtraLocaleCorePageHtml({
@@ -2510,6 +2666,8 @@ export default defineConfig({
         wsdc: path.resolve(process.cwd(), 'wsdc/index.html'),
         worldMap: path.resolve(process.cwd(), 'world-map/index.html'),
         pros: path.resolve(process.cwd(), 'pros/index.html'),
+        insights: path.resolve(process.cwd(), 'insights/index.html'),
+        insightsWsdcProgression: path.resolve(process.cwd(), 'insights/wsdc-progression/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
         about: path.resolve(process.cwd(), 'about/index.html'),
@@ -2528,6 +2686,8 @@ export default defineConfig({
         enWsdc: path.resolve(process.cwd(), 'en/wsdc/index.html'),
         enWorldMap: path.resolve(process.cwd(), 'en/world-map/index.html'),
         enPros: path.resolve(process.cwd(), 'en/pros/index.html'),
+        enInsights: path.resolve(process.cwd(), 'en/insights/index.html'),
+        enInsightsWsdcProgression: path.resolve(process.cwd(), 'en/insights/wsdc-progression/index.html'),
         enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
         enAbout: path.resolve(process.cwd(), 'en/about/index.html'),
         enForOrganizers: path.resolve(process.cwd(), 'en/for-organizers/index.html'),

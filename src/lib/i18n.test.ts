@@ -231,6 +231,10 @@ describe('i18n core & route mapping', () => {
     const spXml = buildSitemapXml([], '2026-12-18', SUGARPUSH_BRAND_CONFIG);
     expect(spXml).toContain('<loc>https://sugarpush.dance/</loc>');
     expect(spXml).toContain('<loc>https://sugarpush.dance/de/</loc>');
+    expect(spXml).toContain('<loc>https://sugarpush.dance/insights/</loc>');
+    expect(spXml).toContain('<loc>https://sugarpush.dance/de/insights/</loc>');
+    expect(spXml).toContain('<loc>https://sugarpush.dance/insights/wsdc-progression/</loc>');
+    expect(spXml).toContain('<loc>https://sugarpush.dance/de/insights/wsdc-progression/</loc>');
     expect(spXml).toContain('hreflang="x-default" href="https://sugarpush.dance/"');
     expect(spXml).toContain('hreflang="de" href="https://sugarpush.dance/de/"');
     expect(spXml).toContain('hreflang="en" href="https://sugarpush.dance/"');

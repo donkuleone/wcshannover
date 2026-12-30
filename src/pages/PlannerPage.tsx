@@ -19,6 +19,7 @@ import { WeekendDigestModal } from '../components/WeekendDigestModal.tsx';
 import { YearTimeline } from '../components/YearTimeline.tsx';
 import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
+import { INSIGHTS_CHART_ICON_PATH } from '../lib/brandIcons.ts';
 import { formatDateDe } from '../lib/events.ts';
 import {
   buildEventRelationIndex,
@@ -62,6 +63,7 @@ export type PlannerViewMode = 'timeline' | 'calendar' | 'map';
 interface PlannerPageProps {
   initialView: PlannerViewMode;
   defaultFilter?: Partial<PlannerFilterState>;
+  showWsdcInsightsLink?: boolean;
 }
 
 function getViewMeta(view: PlannerViewMode, locale: Locale) {
@@ -102,7 +104,11 @@ function readInitialPlannerFilter(
   return readPlannerFilterWithStoredHome(window.location.search, base, undefined, storageKey);
 }
 
-export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
+export function PlannerPage({
+  initialView,
+  defaultFilter,
+  showWsdcInsightsLink = false,
+}: PlannerPageProps) {
   const locale = getCurrentLocale();
   const pubLocale = getCurrentPublicLocale();
   const defaultPlannerState = useMemo<PlannerFilterState>(
@@ -535,6 +541,36 @@ export function PlannerPage({ initialView, defaultFilter }: PlannerPageProps) {
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              {showWsdcInsightsLink && (
+                <a
+                  href={getLocalizedRoute('wsdcProgression', locale)}
+                  data-insights-link="wsdc"
+                  onClick={() => trackUmamiEvent('Insights-Link', { quelle: 'WSDC' })}
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors"
+                >
+                  <svg
+                    class="w-3.5 h-3.5 text-wcsPink-500 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path stroke-linecap="round" stroke-linejoin="round" d={INSIGHTS_CHART_ICON_PATH} />
+                  </svg>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'WSDC-Aufstiegsanalyse',
+                        en: 'WSDC Progression Insights',
+                        fr: 'Analyse progression WSDC',
+                        pl: 'Analiza progresji WSDC',
+                      },
+                      pubLocale,
+                    )}
+                  </span>
+                </a>
+              )}
               <button
                 type="button"
                 id={meta.subscribeButtonId}

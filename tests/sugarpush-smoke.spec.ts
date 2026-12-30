@@ -266,6 +266,8 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       'kalender.png',
       'bpm.png',
       'wsdc.png',
+      'insights.png',
+      'wsdc-progression.png',
       'swap-board.png',
       'ticket-swap.png',
       'partner-search.png',
@@ -952,6 +954,82 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(deCard).toHaveAttribute('data-youtube-two-click', 'idle');
     await expect(deCard).toContainText('Neu · 2026 · 3:24');
     expect(blockedExternalRequests).toEqual([]);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('renders WCS Data Insights hub and Data Story #1 (/insights/wsdc-progression/) with charts, cross-links, and 4-locale sitemap', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    // Verify footer link on homepage
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('#footer-tools-links a[href="/insights/"]')).toBeVisible();
+
+    // Verify contextual cross-links on /pros/ and /wsdc/
+    await page.goto('/pros/', { waitUntil: 'networkidle' });
+    await expect(page.locator('a[data-insights-link="pros"]')).toHaveAttribute(
+      'href',
+      '/insights/wsdc-progression/',
+    );
+    await page.goto('/wsdc/', { waitUntil: 'networkidle' });
+    await expect(page.locator('a[data-insights-link="wsdc"]')).toHaveAttribute(
+      'href',
+      '/insights/wsdc-progression/',
+    );
+
+    // Hub pages (EN/DE)
+    for (const [route, expectedLang, expectedCanonical] of [
+      ['/insights/', 'en', 'https://sugarpush.dance/insights/'],
+      ['/de/insights/', 'de', 'https://sugarpush.dance/de/insights/'],
+    ] as const) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      await expect(page.locator('html')).toHaveAttribute('lang', expectedLang);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expectedCanonical);
+      await expect(page.locator('h1')).toHaveCount(1);
+    }
+
+    // Data Story #1 (EN/DE/FR/PL)
+    for (const [route, expectedLang, expectedCanonical] of [
+      ['/insights/wsdc-progression/', 'en', 'https://sugarpush.dance/insights/wsdc-progression/'],
+      ['/de/insights/wsdc-progression/', 'de', 'https://sugarpush.dance/de/insights/wsdc-progression/'],
+      ['/fr/insights/wsdc-progression/', 'fr', 'https://sugarpush.dance/fr/insights/wsdc-progression/'],
+      ['/pl/insights/wsdc-progression/', 'pl', 'https://sugarpush.dance/pl/insights/wsdc-progression/'],
+    ] as const) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      await expect(page.locator('html')).toHaveAttribute('lang', expectedLang);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expectedCanonical);
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('#milestones svg').first()).toBeVisible();
+      await expect(page.locator('#covid-impact svg').first()).toBeVisible();
+      await expect(page.locator('#methodology')).toBeVisible();
+    }
+
+    // Sitemap contains all 8 localized URLs
+    const sitemap = fs.readFileSync(
+      path.resolve(process.cwd(), 'dist-sugarpush', 'sitemap.xml'),
+      'utf8',
+    );
+    for (const loc of [
+      'https://sugarpush.dance/insights/',
+      'https://sugarpush.dance/de/insights/',
+      'https://sugarpush.dance/fr/insights/',
+      'https://sugarpush.dance/pl/insights/',
+      'https://sugarpush.dance/insights/wsdc-progression/',
+      'https://sugarpush.dance/de/insights/wsdc-progression/',
+      'https://sugarpush.dance/fr/insights/wsdc-progression/',
+      'https://sugarpush.dance/pl/insights/wsdc-progression/',
+    ]) {
+      expect(sitemap).toContain(`<loc>${loc}</loc>`);
+    }
+
+    // Ensure Hannover build stays clean (no insights folder)
+    const hannoverInsights = path.resolve(process.cwd(), 'dist', 'insights');
+    expect(fs.existsSync(hannoverInsights)).toBe(false);
 
     expect(errors).toEqual([]);
   });

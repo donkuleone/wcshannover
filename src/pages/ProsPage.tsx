@@ -8,9 +8,11 @@ import {
   getWsdcDivisionBadgeClasses,
 } from '../components/ProWsdcSection.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { ACTIVE_BRAND } from '../brands/index.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
   CALENDAR_ICON_PATH,
+  INSIGHTS_CHART_ICON_PATH,
   LOCATION_PIN_INNER_PATH,
   LOCATION_PIN_OUTER_PATH,
   SEARCH_ICON_PATH,
@@ -922,6 +924,38 @@ export function ProsPage() {
                       pubLocale,
                     )}
                   </p>
+                  {ACTIVE_BRAND.id === 'sugarpush' && (
+                    <a
+                      href={getLocalizedRoute('wsdcProgression', locale)}
+                      data-insights-link="pros"
+                      onClick={() => trackUmamiEvent('Insights-Link', { quelle: 'Pros' })}
+                      class="inline-flex flex-wrap items-center gap-2 mt-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/85 dark:bg-wcsNavy-800/85 border border-wcsNavy-200 dark:border-slate-700/80 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500/70 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-colors"
+                    >
+                      <svg
+                        class="w-3.5 h-3.5 text-wcsPink-500 dark:text-wcsPink-400 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d={INSIGHTS_CHART_ICON_PATH} />
+                      </svg>
+                      <span>
+                        {pickPublic(
+                          {
+                            de: 'Data Story: Wie lange brauchen WCS-Pros bis All-Star? →',
+                            en: 'Data Story: How long does it take WCS Pros to reach All-Star? →',
+                            fr: 'Data Story : Combien de temps pour devenir All-Star ? →',
+                            pl: 'Data Story: Ile zajmuje Prosom droga do All-Star? →',
+                          },
+                          pubLocale,
+                        )}
+                      </span>
+                    </a>
+                  )}
                 </div>
 
                 {/* Suche & Filter */}

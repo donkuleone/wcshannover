@@ -20,6 +20,8 @@ export type RouteKey =
   | 'wsdc'
   | 'worldMap'
   | 'pros'
+  | 'insights'
+  | 'wsdcProgression'
   | 'bpm'
   | 'melden'
   | 'veranstalter'
@@ -73,6 +75,8 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'wsdc', de: '/de/wsdc/', en: '/wsdc/', changefreq: 'daily', priority: '0.9' },
   { key: 'worldMap', de: '/de/weltkarte/', en: '/world-map/', changefreq: 'daily', priority: '0.9' },
   { key: 'pros', de: '/de/pros/', en: '/pros/', changefreq: 'weekly', priority: '0.85' },
+  { key: 'insights', de: '/de/insights/', en: '/insights/', changefreq: 'weekly', priority: '0.8' },
+  { key: 'wsdcProgression', de: '/de/insights/wsdc-progression/', en: '/insights/wsdc-progression/', changefreq: 'weekly', priority: '0.8' },
   { key: 'bpm', de: '/de/bpm/', en: '/bpm/', changefreq: 'monthly', priority: '0.8' },
   { key: 'melden', de: '/de/melden/', en: '/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
@@ -818,6 +822,7 @@ const DE_DICT = {
   'footer.tool.wsdc': 'WSDC-Übersicht',
   'footer.tool.worldMap': 'WCS-Weltkarte',
   'footer.tool.pros': 'Pro- & Trainer-Radar',
+  'footer.tool.insights': 'Daten-Insights',
   'footer.tool.veranstalter': 'Anbieter & Konditionen',
   'footer.tool.bpm': 'BPM-Zähler',
   'footer.tool.swapBoard': 'Tickets & Partner',
@@ -1370,6 +1375,7 @@ const EN_DICT: Record<TranslationKey, string> = {
   'footer.tool.wsdc': 'WSDC Overview',
   'footer.tool.worldMap': 'WCS World Map',
   'footer.tool.pros': 'Pro & Teacher Radar',
+  'footer.tool.insights': 'WCS Insights',
   'footer.tool.veranstalter': 'Clubs & Schools (DE)',
   'footer.tool.bpm': 'BPM Counter',
   'footer.tool.swapBoard': 'Tickets & Partners',
@@ -2025,6 +2031,8 @@ export const SUGARPUSH_MULTILANG_ROUTE_SLUGS: Partial<
   wsdc: { fr: '/fr/wsdc/', pl: '/pl/wsdc/' },
   worldMap: { fr: '/fr/carte-du-monde/', pl: '/pl/mapa-swiata/' },
   pros: { fr: '/fr/pros/', pl: '/pl/pros/' },
+  insights: { fr: '/fr/insights/', pl: '/pl/insights/' },
+  wsdcProgression: { fr: '/fr/insights/wsdc-progression/', pl: '/pl/insights/wsdc-progression/' },
   bpm: { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   about: { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   forOrganizers: { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },

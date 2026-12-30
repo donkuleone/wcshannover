@@ -848,10 +848,10 @@ export function SugarPushHeroAB({
 
   const leadText = pickPublic(
     {
-      en: 'Curated with care for the West Coast Swing community: local classes and socials, WSDC festivals, Pro profiles, data stories, and fair ticket & partner swaps. Free, ad-free, no account needed. ',
-      de: 'Mit Sorgfalt kuratiert für die West-Coast-Swing-Community: lokale Kurse und Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten sowie faire Ticket- & Partnersuche. Kostenlos, werbefrei und ohne Account. ',
-      fr: 'Sélectionné avec soin pour la communauté West Coast Swing : cours et socials locaux, festivals WSDC, profils Pro, histoires de données et échanges équitables de billets & partenaires. Gratuit, sans pub et sans compte. ',
-      pl: 'Tworzone z sercem dla społeczności West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych oraz uczciwa wymiana biletów i partnerów. Za darmo, bez reklam i bez konta. ',
+      en: 'Thoughtfully curated for the West Coast Swing community: local classes and socials, WSDC festivals, Pro profiles, data stories, and fair ticket & partner swaps. Free, ad-free, no account needed. ',
+      de: 'Achtsam kuratiert für die West-Coast-Swing-Community: lokale Kurse und Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten sowie faire Ticket- & Partnersuche. Kostenlos, werbefrei und ohne Account. ',
+      fr: 'Pensé avec soin pour la communauté West Coast Swing : cours et socials locaux, festivals WSDC, profils Pro, histoires de données et échanges équitables de billets & partenaires. Gratuit, sans pub et sans compte. ',
+      pl: 'Starannie i z sercem tworzone dla społeczności West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych oraz uczciwa wymiana biletów i partnerów. Za darmo, bez reklam i bez konta. ',
     },
     publicLocale,
   );

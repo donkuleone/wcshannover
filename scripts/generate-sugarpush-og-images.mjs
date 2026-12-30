@@ -26,7 +26,7 @@ const CARDS = [
     file: 'home.png',
     kicker: 'YOU ARE WEST COAST SWING',
     title: 'International West Coast Swing Events & Socials',
-    subtitle: 'Curated with care for the WCS community: local classes & socials, WSDC festivals, Pro profiles, data stories & fair swaps.',
+    subtitle: 'Thoughtfully curated for the WCS community: local classes & socials, WSDC festivals, Pro profiles, data stories & fair swaps.',
     pills: ['Classes & Socials', 'Pro Radar & WSDC', 'Data Stories', 'Fair Swaps'],
     url: 'sugarpush.dance',
     visual: `
@@ -264,7 +264,7 @@ const CARDS = [
     file: 'fr.png',
     kicker: 'YOU ARE WEST COAST SWING',
     title: 'Événements West Coast Swing, Festivals WSDC & Socials',
-    subtitle: 'Sélectionné avec soin pour la communauté WCS : cours & socials locaux, festivals WSDC, profils Pro, histoires de données & échanges.',
+    subtitle: 'Pensé avec soin pour la communauté WCS : cours & socials locaux, festivals WSDC, profils Pro, histoires de données & échanges.',
     pills: ['Cours & Socials', 'Pros & WSDC', 'Data Stories', 'FR / EN'],
     url: 'sugarpush.dance/fr/',
     visual: `
@@ -279,7 +279,7 @@ const CARDS = [
     file: 'pl.png',
     kicker: 'YOU ARE WEST COAST SWING',
     title: 'Wydarzenia West Coast Swing, Festiwale WSDC i Socials',
-    subtitle: 'Tworzone z sercem dla społeczności WCS: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i wymiana.',
+    subtitle: 'Starannie i z sercem dla społeczności WCS: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i wymiana.',
     pills: ['Kursy i sociale', 'Pro i WSDC', 'Data Stories', 'PL / EN'],
     url: 'sugarpush.dance/pl/',
     visual: `

@@ -79,7 +79,7 @@ function getCoreCopy(locale: ExtraSeoLocale) {
         'Calendrier West Coast Swing en français : festivals WSDC internationaux, ateliers Pro et soirées sociales en France, Romandie, Wallonie & au-delà.',
       homeH1: 'Événements West Coast Swing, Festivals WSDC & Socials',
       homeLead:
-        'Sélectionné avec soin pour le West Coast Swing : cours & socials locaux, festivals WSDC, profils Pro, histoires de données et échanges – gratuit.',
+        'Pensé avec soin pour le West Coast Swing : cours & socials locaux, festivals WSDC, profils Pro, histoires de données et échanges – gratuit.',
       wsdcH1: 'Festivals WSDC West Coast Swing',
       wsdcDesc:
         'Tous les événements WSDC Registry et Trial dans le monde, réunis sur Sugar Push avec dates, villes et liens officiels.',
@@ -122,7 +122,7 @@ function getCoreCopy(locale: ExtraSeoLocale) {
       'Kalendarz West Coast Swing po polsku: światowe festiwale WSDC, warsztaty Pro oraz lokalne imprezy i sociale w Polsce i Europie.',
     homeH1: 'Wydarzenia West Coast Swing, Festiwale WSDC i Socials',
     homeLead:
-      'Tworzone z sercem dla społeczności West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i uczciwe wymiany – za darmo.',
+      'Starannie i z sercem dla West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i uczciwe wymiany – za darmo.',
     wsdcH1: 'Festiwale WSDC West Coast Swing',
     wsdcDesc:
       'Wszystkie wydarzenia WSDC Registry i Trial na świecie zebrane w jednym miejscu z datami, miastami i oficjalnymi linkami.',

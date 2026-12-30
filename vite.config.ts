@@ -252,7 +252,7 @@ function buildStaticRegionalHtmlSnapshot(
       return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
     <header>
       <h1>${escapeHtml(ACTIVE_BRAND.title)} – You are West Coast Swing</h1>
-      <p>Curated with care for the West Coast Swing community: local classes and socials, WSDC festivals, Pro profiles, data stories, and fair ticket &amp; partner swaps. Free, ad-free, no account needed.</p>
+      <p>Thoughtfully curated for the West Coast Swing community: local classes and socials, WSDC festivals, Pro profiles, data stories, and fair ticket &amp; partner swaps. Free, ad-free, no account needed.</p>
     </header>
     <section id="funktionen">
       <h2>Planning &amp; Tools for West Coast Swing</h2>
@@ -280,7 +280,7 @@ ${itemsHtml}
     return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
     <header>
       <h1>${escapeHtml(ACTIVE_BRAND.title)} – You are West Coast Swing</h1>
-      <p>Mit Sorgfalt kuratiert für die West-Coast-Swing-Community: lokale Kurse und Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten sowie faire Ticket- &amp; Partnersuche. Kostenlos, werbefrei und ohne Account.</p>
+      <p>Achtsam kuratiert für die West-Coast-Swing-Community: lokale Kurse und Socials, WSDC-Festivals, Pro-Profile, Daten-Geschichten sowie faire Ticket- &amp; Partnersuche. Kostenlos, werbefrei und ohne Account.</p>
     </header>
     <section id="funktionen">
       <h2>Planung &amp; Werkzeuge für West Coast Swing</h2>
@@ -1718,7 +1718,7 @@ function generateEventDetailPages(): Plugin {
               home: {
                 title: 'Sugar Push – Événements West Coast Swing (WSDC, Pro & Socials)',
                 description:
-                  'Sélectionné avec soin pour le West Coast Swing : cours & socials locaux, festivals WSDC, profils Pro, histoires de données et échanges – gratuit.',
+                  'Pensé avec soin pour le West Coast Swing : cours & socials locaux, festivals WSDC, profils Pro, histoires de données et échanges – gratuit.',
                 ogLocale: 'fr_FR',
                 ogImage: `${baseOrigin}/og/fr.png`,
               },
@@ -1809,7 +1809,7 @@ function generateEventDetailPages(): Plugin {
               home: {
                 title: 'Sugar Push – Wydarzenia West Coast Swing (WSDC, Pro i Socials)',
                 description:
-                  'Tworzone z sercem dla West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i uczciwe wymiany – za darmo.',
+                  'Starannie i z sercem dla West Coast Swing: lokalne kursy i sociale, festiwale WSDC, profile Pro, historie z danych i uczciwe wymiany – za darmo.',
                 ogLocale: 'pl_PL',
                 ogImage: `${baseOrigin}/og/pl.png`,
               },

@@ -158,7 +158,7 @@ Neuer Abschnitt **„WSDC-Punkte & Turnierhistorie“** (alle 4 Sprachen `de`/`e
 1. **Punkte-Überblick nach Rolle & Division** (sofort aus `wsdcSummary` sichtbar):
    * Kompakte Pill `WSDC #<id>` mit Ein-Klick-Kopieren der ID; offizieller Quellenlink `WSDC Points Registry ↗` (`points.worldsdc.com/lookup2020?q=<id>`, ID im Suchfeld vorausgefüllt) in der Fußzeile + Stand-Datum.
    * Getrennte Ansicht für **Leader** und **Follower** (**Primary Role** immer sichtbar; **Secondary Role** ausschließlich, wenn tatsächlich eigene Punkte (`competitions.length > 0`) vorliegen — keine Anzeige automatischer Einstiegsrechte ohne Turnierpunkte).
-   * Kompakte Division-Karten (`Champions`, `All-Stars`, `Advanced`, `Intermediate`, `Novice`, `Newcomer`; Zusatz-Pills für `Invitational`, `Sophisticated`, `Masters`, `Juniors`, `Professional`).
+   * Kompakte Division-Karten (**Option C**, 30.12.2026): dezente Rollen-Gesamtsumme (`X Pts · Y Finals`) rechts in der Kopfzeile statt `Pflicht-Division`/`Required`-Jargon; die aktive/höchste Division-Kachel trägt das bekannte farbige Pill-Badge (`Champion`, `All-Star`, `Advanced` …) mit feinem Farbrahmen, frühere Divisions treten ruhig zurück (`Invitational`, `Sophisticated`, `Masters`, `Juniors`, `Professional` als Zusatz-Pills).
    * Dezente Fortschrittsbalken für Divisions unterhalb All-Star (`NOV 16/30`, `INT 30/45`, `ADV 60/90`).
 2. **Punkte-Historie** (lazy geladen aus `public/data/pro-wsdc-history.json`):
    * **Inline-SVG-Verlaufschart** (keine externe Chart-Library): kumulative Punkte oder Punkte pro Jahr, filterbar nach Rolle (`Alle` / `Leader` / `Follower`).

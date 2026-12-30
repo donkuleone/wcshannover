@@ -4,6 +4,8 @@ import { getEventDetailPath } from '../lib/seo.ts';
 import type { WcsEvent } from '../lib/types.ts';
 import {
   getWsdcDivisionProgress,
+  isWsdcMainDivisionCode,
+  WSDC_MAIN_DIVISION_LABEL,
   type WsdcHistoryPayload,
   type WsdcHistoryRow,
   type WsdcPointsSummary,
@@ -33,6 +35,28 @@ export function getWsdcDivisionBadgeClasses(codeOrName: string): string {
     return 'bg-sky-500/15 text-sky-800 dark:text-sky-300';
   }
   return 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
+}
+
+function getWsdcDivisionFrameClasses(codeOrName: string): string {
+  const key = String(codeOrName || '').trim().toUpperCase();
+  if (key === 'CHMP' || key === 'CHAMPION' || key === 'CHAMPIONS') {
+    return 'border-amber-400/70 dark:border-amber-500/50 ring-1 ring-amber-500/20';
+  }
+  if (key === 'ALS' || key === 'ALL-STAR' || key === 'ALL-STARS' || key === 'ALL STAR') {
+    return 'border-teal-400/70 dark:border-teal-500/50 ring-1 ring-teal-500/20';
+  }
+  if (key === 'ADV' || key === 'ADVANCED') {
+    return 'border-sky-400/70 dark:border-sky-500/50 ring-1 ring-sky-500/20';
+  }
+  return 'border-slate-400/60 dark:border-slate-500/50';
+}
+
+function getWsdcDivisionBarClasses(codeOrName: string): string {
+  const key = String(codeOrName || '').trim().toUpperCase();
+  if (key === 'CHMP' || key === 'CHAMPION' || key === 'CHAMPIONS') return 'bg-amber-500';
+  if (key === 'ALS' || key === 'ALL-STAR' || key === 'ALL-STARS' || key === 'ALL STAR') return 'bg-teal-500';
+  if (key === 'ADV' || key === 'ADVANCED') return 'bg-sky-500';
+  return 'bg-wcsPink-500';
 }
 
 export function formatWsdcRoleLabel(role: 'leader' | 'follower', locale: PublicLocale): string {
@@ -108,17 +132,12 @@ function RoleCard({
           </span>
           <span class="text-xs text-wcsNavy-500 dark:text-slate-400">({kindLabel})</span>
         </div>
-        {(roleData.required || roleData.highestDivision) && (
-          <span class="px-2 py-0.5 rounded-full bg-wcsPink-500/10 text-wcsPink-700 dark:text-wcsPink-300 text-[11px] font-bold">
-            {pickPublic(
-              {
-                de: `Pflicht-Division: ${roleData.required || roleData.highestDivision}`,
-                en: `Required: ${roleData.required || roleData.highestDivision}`,
-                fr: `Division requise : ${roleData.required || roleData.highestDivision}`,
-                pl: `Wymagana dywizja: ${roleData.required || roleData.highestDivision}`,
-              },
-              pubLocale,
-            )}
+        {(roleData.totalPoints > 0 || roleData.totalComps > 0) && (
+          <span class="text-xs font-medium tabular-nums text-wcsNavy-500 dark:text-slate-400">
+            {formatWsdcPts(roleData.totalPoints)} · {roleData.totalComps}{' '}
+            {roleData.totalComps === 1
+              ? pickPublic({ de: 'Final', en: 'final', fr: 'finale', pl: 'finał' }, pubLocale)
+              : pickPublic({ de: 'Finals', en: 'finals', fr: 'finales', pl: 'finały' }, pubLocale)}
           </span>
         )}
       </div>
@@ -126,15 +145,30 @@ function RoleCard({
       {mainDivs.length > 0 && (
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {mainDivs.map((d) => {
-            const isActiveCurrent = d.code === (roleData.highestDivision || roleData.required);
+            const activeCode = roleData.highestDivision || roleData.required;
+            const isActiveCurrent = d.code === activeCode;
             const prog = isActiveCurrent ? getWsdcDivisionProgress(d.code, d.points) : null;
             return (
               <div
                 key={d.code}
-                class="rounded-lg border border-wcsNavy-100 dark:border-slate-700/60 bg-white dark:bg-wcsNavy-800/90 p-2.5"
+                class={
+                  isActiveCurrent
+                    ? `rounded-lg border bg-white dark:bg-wcsNavy-800/90 p-2.5 ${getWsdcDivisionFrameClasses(d.code)}`
+                    : 'rounded-lg border border-wcsNavy-100 dark:border-slate-700/60 bg-white/90 dark:bg-wcsNavy-800/75 opacity-85 p-2.5'
+                }
               >
-                <div class="text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400">{d.name}</div>
-                <div class="text-lg font-extrabold tabular-nums text-wcsNavy-900 dark:text-white mt-0.5">
+                {isActiveCurrent ? (
+                  <div>
+                    <span
+                      class={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${getWsdcDivisionBadgeClasses(d.code)}`}
+                    >
+                      {isWsdcMainDivisionCode(d.code) ? WSDC_MAIN_DIVISION_LABEL[d.code] : d.name}
+                    </span>
+                  </div>
+                ) : (
+                  <div class="text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400">{d.name}</div>
+                )}
+                <div class="text-lg font-extrabold tabular-nums text-wcsNavy-900 dark:text-white mt-1">
                   {d.points}{' '}
                   <span class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
                     {d.points === 1 ? 'Pt' : 'Pts'}
@@ -150,7 +184,7 @@ function RoleCard({
                   <div class="mt-2 space-y-1">
                     <div class="h-1.5 w-full rounded-full bg-wcsNavy-100 dark:bg-slate-700 overflow-hidden">
                       <div
-                        class="h-full rounded-full bg-wcsPink-500"
+                        class={`h-full rounded-full ${getWsdcDivisionBarClasses(d.code)}`}
                         style={{ width: `${Math.round(prog.fraction * 100)}%` }}
                       />
                     </div>
@@ -371,11 +405,11 @@ export function ProWsdcSection({ slug, summary, events, pubLocale }: ProWsdcSect
       {series.length >= 2 && (
         <div class="rounded-xl border border-wcsNavy-200 dark:border-slate-700/80 bg-wcsNavy-50/50 dark:bg-wcsNavy-900/50 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-wcsNavy-600 dark:text-slate-300">
+            <h3 class="text-xs sm:text-sm font-extrabold text-wcsNavy-800 dark:text-slate-100">
               {pickPublic(
                 {
                   de: 'Kumulative Punkte über die Zeit',
-                  en: 'Cumulative points over time',
+                  en: 'Cumulative Points Over Time',
                   fr: 'Points cumulés dans le temps',
                   pl: 'Skumulowane punkty w czasie',
                 },

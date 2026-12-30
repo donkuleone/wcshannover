@@ -1,8 +1,8 @@
 # Design Doc: Automatisierte WSDC-Punkte & Turnierhistorie (`sugarpush.dance`)
 
-> **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E8`)  
+> **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E9`)  
 > **Stand:** 30.12.2026  
-> **Scope:** Pro- & Trainer-Radar (`https://sugarpush.dance/pros/`) in Phase 1–3 · Optionale öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“) in Phase 4  
+> **Scope:** Pro- & Trainer-Radar (`https://sugarpush.dance/pros/`) in Phase 1–3 · Optionale öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“) in Phase 4 · Optionale WSDC-Aufstiegsanalyse & Pro-Insights (Level-zu-Level-Dauer)  
 > **Verwandte Dokumente:** [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`GEMINI.md`](../GEMINI.md) · [`prompts/update_pro_profiles.txt`](../prompts/update_pro_profiles.txt)
 
 ---
@@ -64,7 +64,7 @@ Das Webformular auf `https://points.worldsdc.com/` nutzt im Browser ein Laravel-
 
 ---
 
-## 3. Entscheidungs- & Diskussionsprotokoll (`WSDC-E1`–`WSDC-E8`)
+## 3. Entscheidungs- & Diskussionsprotokoll (`WSDC-E1`–`WSDC-E9`)
 
 | ID | Thema | Status | Festlegung / Offene Optionen |
 | :--- | :--- | :--- | :--- |
@@ -76,6 +76,7 @@ Das Webformular auf `https://points.worldsdc.com/` nutzt im Browser ein Laravel-
 | **`WSDC-E6`** | **Primary-/Secondary-Role-Regel** | ✅ Entschieden (30.12.2026) | Übersichtskarten (`/pros/`) zeigen immer die **Primary Role** (`dominate_role`) und gemäß `WSDC-E3` (`V2c`) eine dezente 2. Zeile für die **Secondary Role** ausschließlich bei eigenen Turnierpunkten (`> 0`). Keine Anzeige automatischer Einstiegsrechte (`non_dominate_lookup`) ohne Punkte — weder auf Karten noch auf Detailseiten. In Phase 4 (allgemeine WSDC-Suche) optional als ausklappbarer Regel-Hinweis zur Startberechtigung. |
 | **`WSDC-E7`** | **Mindest-Division für Punkteanzeige im Pro-Radar** | ✅ Entschieden (30.12.2026) | **Option 1:** Alle verifizierten WSDC-Divisions anzeigen (auch `Intermediate`, `Novice`, `Newcomer`, konsistent zu `V2c`). Die bestehende Spalte `wsdc_division` bleibt für Top-3-Filter kompatibel (`Champion`/`All-Star`/`Advanced`). Die **Auto-Match-Grenze** liegt bei `≥ Advanced` in der Primary Role — Treffer unterhalb `Advanced` landen sicherheitshalber als `ambiguous`-Vorschlag zur Ein-Klick-Admin-Freigabe (Schutz vor Namensvettern). **Kuratierungs-Regel:** Kuratierte Vollprofile (`bioDe/En`, `taglineDe/En`, `videoHighlights`) nur ab WSDC `≥ Advanced` bzw. WSDC-/Pro-Event-Staff (`prompts/update_pro_profiles.txt`); lokale Coaches unterhalb `Advanced` erhalten ihre verifizierten WSDC-Punkte ohne KI-Bio und bleiben via `isProProfileIndexable()` sauber `noindex, follow`. |
 | **`WSDC-E8`** | **Kuratierte Profiltexte vs. WSDC-Widget** | ✅ Entschieden (30.12.2026) | **Strikte redaktionelle Arbeitsteilung:** Keine flüchtigen WSDC-Punktzahlen, keine WSDC-IDs (`WSDC #…`) und keine schnell veraltenden „aktuell Division X“-Floskeln in `taglineDe/En` oder `bioDe/En` — all das steht bereits immer aktuell im Hero-Header & WSDC-Widget. Die Bios konzentrieren sich auf Hintergrund, Unterrichtsstil, Erfolge außerhalb von WSDC J&J (Classic/Showcase/Strictly/The Open/Hall of Fame), Rollen (Judge/MC/Studio) und zeitlose Einordnungen; `wsdcSummary` dient als Fakten-Leitplanke gegen Widersprüche. **Umgesetzt am 30.12.2026:** 18 Bestandsprofile in D1 bereinigt, 9 vorhandene FR/PL-Übersetzungen per `--slugs` nachgezogen sowie `prompts/update_pro_profiles.txt`, `prompts/sheet_rules.md` und alle 9 Pro-Event-Prompts aktualisiert. |
+| **`WSDC-E9`** | **WSDC-Aufstiegsanalyse & Pro-Insights** | 🟡 Idee festgehalten (30.12.2026) | Level-zu-Level-Dauer & punktende Finals auf Basis von `public/data/pro-wsdc-history.json` (`217+` Pros, 100 % `Static-First`, `0` D1-Reads). Ehrliches Framing (**Pro-Kohorte ≠ Durchschnittstänzer:in**, kein Bulk-Crawling); Pros sind selbst Nutzer:innen von `sugarpush.dance`, die ihre transparent visualisierten Meilensteine untereinander teilen/vergleichen können. Platzierungs-Optionen offen: **Option A (Favorit)** eigene Insights-Seite (`/pros/insights/` oder `/wsdc/insights/`), **Option B** Benchmark-Block auf `/pros/` oder `/wsdc/`, **Option C** Vergleichskorridor in Phase 4 („Meine WSDC-ID“). Details siehe § 8. |
 
 ---
 
@@ -215,7 +216,50 @@ Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein
 
 ---
 
-## 8. Umsetzungs-Roadmap (PR 1–4)
+## 8. Ausbaustufe – WSDC-Aufstiegsanalyse & Pro-Insights (Level-zu-Level-Dauer)
+
+Ergänzend zum Blick auf einzelne Pro-Profile (`§ 6`) und der optionalen Live-Suche (`§ 7`) beschreibt `WSDC-E9` eine **allgemeine, kondensierte Auswertung** aller bereits lokal vorliegenden Pro-Historien (`public/data/pro-wsdc-history.json`): Wie lange dauert der Weg von einer Division in die nächste (`NEW`/`NOV` → `INT` → `ADV` → `ALS` → `CHMP`), und wie viele punktende Finals liegen typischerweise dazwischen?
+
+### Idee, Motivation & Community-Dynamik (Rolf, 30.12.2026)
+* **Alleinstellung in der Szene:** Eine so konzentrierte, kondensierte und anschaulich visualisierte Auswertung dazu, wie lange Tänzer:innen im Durchschnitt bzw. Median von einem Level ins nächste brauchen, ist in der WCS-Szene bislang nicht bekannt. Das bietet hohes Potenzial als organischer **Link-/Share-Magnet** (Reddit, Facebook, Blogs), SEO-Beitrag und eigenständiges **YouTube-/Short-Video-Thema**.
+* **Pros als aktive Nutzer:innen & Multiplikatoren:** Pros sind nicht nur dargestellte Profile, sondern **selbst Nutzer:innen von `sugarpush.dance`**. Wenn sie ihre eigene Laufbahn (*„Wann bin ich eigentlich Advanced, All-Star oder Champion geworden?“*) transparent, schön visualisiert und im Kontext der gesamten Pro-Kohorte sehen, fördert das den Austausch der Pros untereinander über ihre Profile (Teilen, Vergleichen, organisches Wachstum und Profil-Feedback).
+
+### Methodische Leitplanken (Abstimmung 30.12.2026)
+* **Ehrlicher Stichproben-Rahmen (Pro ≠ Durchschnittstänzer:in):** `public/data/pro-wsdc-history.json` (Stand 30.12.2026: `217` Pros — `96` Champions, `90` All-Stars, `31` Advanced) bildet eine hochselektive internationale Pro-/Trainer-Kohorte ab (*Selection & Survivorship Bias*) und **nicht** „den durchschnittlichen Hobby-WCS-Tänzer“. Ein Bulk-Crawling der ~30.000 Registry-Profile ist aus Fairness gegenüber `points.worldsdc.com` ausdrücklich ausgeschlossen. Das Framing bleibt daher strikt ehrlich (z. B. *„Wie schnell schaffen es die Pros? Analyse von 217+ internationalen Pros“*) inklusive kompakter Methodik-Box.
+* **Median + Interquartilsabstand (25.–75. Perzentil / IQR) vor Mittelwert:** Einzelne Ausreißer (15 Monate bis > 12 Jahre) ziehen den reinen Durchschnitt deutlich nach oben.
+* **Saubere Kohorten-Bereinigung:** Auswertung in der **Primary Role** bei Einstieg in `NEW` oder `NOV` (`≥ 2008` für `ADV`/`ALS`/`CHMP`). Ausgeschlossen werden *Left-Censoring*-Fälle (`30` Pros, die vor digitaler Erfassung erst ab `INT`/`ADV`/`ALS`/`CHMP` in der Registry auftauchen) sowie historische Sonderfälle (`16` Legenden mit `CHMP`/`INV`-Punkten vor dem ersten `ALS`-Punkt).
+* **Kontext-Faktoren explizit zeigen:**
+  * **Corona-Knick (2020–2021):** Pandemiebedingte Turnierpause verzerrt Zeitfenster, die durch 2020–2021 laufen.
+  * **WSDC-Regeländerung 2020:** Die Aufstiegsschwelle `ADV → ALS` wurde von `45` auf `60` Punkte angehoben (der historische Median in unserer Kohorte liegt beim ersten `ALS`-Punkt bei `49` `ADV`-Punkten).
+  * **„Erster WSDC-Punkt“ ≠ „erster Tanztag“:** Die WSDC-Uhr startet erst mit dem ersten punktenden Finale — Trainingszeit und punktelose Prelims davor fehlen in der Registry.
+
+### Erste empirische Basiswerte (Live-Auswertung `public/data/pro-wsdc-history.json`, Stand 30.12.2026, `217` Pros)
+
+| Meilenstein ab erstem WSDC-Punkt (`NEW`/`NOV`) | Stichprobe | **Median** | Typische Spanne (IQR, 25.–75. %) | Mittelwert | Punktende Finals davor (Median) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **→ Intermediate** *(alle `NEW`/`NOV`)* | `n = 186` | **1,0 J.** *(12 Mon.)* | 0,7 – 1,5 J. | 1,4 J. | **3** Finals |
+| **→ Advanced** *(Start ≥ 2008)* | `n = 175` | **2,3 J.** *(28 Mon.)* | 1,7 – 3,8 J. | 3,1 J. | **11** Finals |
+| **→ All-Star** *(Start ≥ 2008)* | `n = 146` | **4,4 J.** *(52 Mon.)* | 3,1 – 5,8 J. | 4,9 J. | **22** Finals |
+| **→ Champion** *(Start ≥ 2008)* | `n = 61` | **7,3 J.** *(87 Mon.)* | 5,0 – 10,3 J. | 8,0 J. | **45** Finals |
+
+*(Hinweis: „Punktende Finals davor“ nennt den Median über die jeweilige gesamte `NEW`/`NOV`-Kohorte.)*
+
+* **Stufe-zu-Stufe-Mediane (Primary Role):** `NEW → NOV` ~**7 Mon.** (`n = 54`) · `NOV → INT` ~**11 Mon.** (`n = 184`) · `INT → ADV` ~**15 Mon.** (`n = 201`) · `ADV → ALS` ~**22 Mon.** (`n = 178`) · `ALS → CHMP` ~**33 Mon.** (`n = 79`).
+* **Corona-Effekt (`NEW`/`NOV → ALS`):** Pros, die `All-Star` noch bis März 2020 erreichten, lagen im Median bei **3,7 J.** (`n = 106`); bei Zeitfenstern durch die Pandemie (Start `< 03/2020`, `ALS ≥ 07/2021`) sprang der Median auf **6,75 J.** (`n = 41`).
+* **Leader vs. Follower nahezu gleichauf:** `ADV` Median **2,25 J.** (`n = 90`) vs. **2,42 J.** (`n = 97`) · `ALS` Median **4,08 J.** (`n = 76`) vs. **4,42 J.** (`n = 83`).
+
+### Produkt- & UX-Optionen (offen für spätere Ausarbeitung)
+* **Option A (Favorit):** Eigene statische Daten-Story / Insights-Seite auf `sugarpush.dance` (z. B. `/pros/insights/` oder `/wsdc/insights/`, 4 Sprachen DE/EN/FR/PL, ruhige Inline-SVGs, `1200×630`-OG-Bilder via `npm run og:all`, voller statischer HTML-Inhalt ohne Thin Content).
+* **Option B:** Kompakter Pro-Benchmark-Abschnitt direkt auf `/pros/` oder `/wsdc/`.
+* **Option C (Synergie mit Phase 4 & Pro-Profilen):** Optionaler Pro-Median-Vergleichskorridor über der eigenen Verlaufskurve in Phase 4 („Meine WSDC-ID“) sowie ggf. dezente Meilenstein-Einordnung für Pros auf `/pros/<slug>/`.
+* **Spätere Vertiefungs-Ideen:** Aufstieg in der Secondary Role, Punkte-Tempo pro Jahr, regionaler Vergleich (Europa vs. Nordamerika).
+
+### Architektur & Free-Tier-Bilanz
+* **100 % Static-First:** Die Kennzahlen lassen sich direkt beim Build oder im wöchentlichen `sync-wsdc-points`-Export aus `public/data/pro-wsdc-history.json` berechnen und aktualisieren sich damit automatisch — **`0` zusätzliche API-Calls an `points.worldsdc.com`**, **`0` D1-Reads**, **`0` Worker-Requests**.
+
+---
+
+## 9. Umsetzungs-Roadmap (PR 1–4 + optionale Ausbaustufen)
 
 1. **Phase 1 – Core-Logik, Migration & Dry-Run-Abgleich *(✅ Umgesetzt auf `main` am 30.12.2026)*:**
    `db/migrations/034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` (+ Unit-Tests in `src/lib/wsdcPoints.test.ts` & `src/lib/proProfiles.test.ts`), `src/lib/pros.ts` (`wsdcSummary?` + `getProWsdcSearchAliases`), `src/lib/proProfiles.ts`, `scripts/sync-wsdc-points.mjs` (`--dry-run` Standard). **Initialer Live-Dry-Run (30.12.2026, 256 Pros, `0` Fehler):** `189` `auto_verified` (73,8 %) · `18` `ambiguous` · `47` `not_found` · `2` `skipped_single_name` (*Franzi*, *Marvin*). History-JSON: **`393,2 KB` roh / `65,5 KB` gzip** (`189` Pros, `305` Events). **Matcher-v2-Upgrade (30.12.2026, `0` Fehler):** `ae/oe/ue`-Digraphe, 2-Wort-Fallbacks, Wortreihenfolge, `PRO_WSDC_REGISTRY_ALIASES` & 5 `PRO_VERIFIED_WSDC_IDS` → **`217/256` `auto_verified` (+28; 84,8 % bzw. 85,4 % ohne 2 Nur-Vornamen)** · **`17` `ambiguous`** (`16` `below_auto_match_threshold` `INT`/`NOV`, `1` `partial_name_match`: Paar-Profil *Sean & Alyssa McKeever*) · **`20` `not_found`** · **`2` `skipped_single_name`**.
@@ -225,6 +269,8 @@ Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein
    `src/components/ProWsdcSection.tsx` (Leader-/Follower-Karten, Fortschrittsbalken, lazy-geladener Inline-SVG-Verlaufschart aus `/data/pro-wsdc-history.json`, ausklappbare Turniertabelle mit Links zu kommenden Events, 4 Sprachen DE/EN/FR/PL), **`V2c` (ohne `+`)** auf Übersichtskarten in `src/pages/ProsPage.tsx` (zzgl. einheitlichem Kontinent-/Länder-Dropdown & Marken-SVG-Lupe `SEARCH_ICON_PATH` in `src/lib/brandIcons.ts`), kompakte `wsdcSummary`-SSG-Ausgabe in `src/lib/proSsg.ts` (aus Thin-Content-Wortzählung ausgenommen).
 4. **PR 4 (Ausbaustufe) – Öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“):**
    Edge-gecachter Proxy (`functions/api/wsdc-lookup.ts`, `functions/api/wsdc-points.ts`), kombinierte Name-/ID-Suche (DE/EN/FR/PL) mit Umlaut-Toleranz & `noindex`-Deep-Links, **„Meine WSDC-ID“** via `localStorage` (ohne Login), Nebenrollen-Regelerklärer (`non_dominate_lookup`), Event-/Pro-Brücken, OG-Bilder, SEO-Integrity-Check, optional Pinnwand-Verknüpfung.
+5. **Optionale Ausbaustufe – WSDC-Aufstiegsanalyse & Pro-Insights (`WSDC-E9`):**
+   Static-First-Auswertung der Level-zu-Level-Dauer & Finals auf Basis von `public/data/pro-wsdc-history.json` (`0` D1-Reads, `0` zusätzliche API-Calls) — Details, Leitplanken und Optionen A/B/C siehe § 8.
 
 ### Verifikations-Checkliste (für jeden PR)
 * `npm run test:all` (Vitest + Build + Playwright) für beide Brands grün.

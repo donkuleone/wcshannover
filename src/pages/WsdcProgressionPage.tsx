@@ -239,19 +239,7 @@ export function WsdcProgressionPage() {
 
             <div class="space-y-3 max-w-4xl">
               <div class="flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-1.5">
-                <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70 whitespace-nowrap">
-                  <svg
-                    class="w-3.5 h-3.5 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d={INSIGHTS_CHART_ICON_PATH} />
-                  </svg>
+                <div class="inline-flex items-center self-start px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70 whitespace-nowrap">
                   <span>Data Story #1 · WSDC Points Registry</span>
                 </div>
                 {insights?.generatedAt && (

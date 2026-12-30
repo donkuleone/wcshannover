@@ -9,6 +9,7 @@ import type {
   ProProfilesPayload,
   ProVideoHighlight,
 } from './pros.ts';
+import { parseWsdcSummaryJson } from './wsdcPoints.ts';
 
 /** Inhaltsfelder eines Profils (camelCase wie in `pro-profiles.json`). */
 export const PRO_PROFILE_CONTENT_FIELDS = [
@@ -61,6 +62,12 @@ export interface ProProfileRow {
   is_manual: number;
   locked_fields: string;
   removed: number;
+  wsdc_id?: number | null;
+  wsdc_match_status?: string;
+  wsdc_candidates_json?: string;
+  wsdc_summary_json?: string;
+  wsdc_synced_at?: string;
+  hide_wsdc_points?: number;
 }
 
 export interface ProProfileInput {
@@ -236,6 +243,10 @@ export function mapRowToCuratedProfile(row: Record<string, unknown>): ProCurated
   p.updatedAt = str(row.updated_at).slice(0, 10);
   const div = str(row.wsdc_division);
   if (DIVISIONS.has(div)) p.wsdcDivision = div as ProCuratedProfile['wsdcDivision'];
+  if (Number(row.hide_wsdc_points) !== 1 && Number(row.wsdc_id) > 0) {
+    const wsdcSummary = parseWsdcSummaryJson(row.wsdc_summary_json);
+    if (wsdcSummary) p.wsdcSummary = wsdcSummary;
+  }
   return p;
 }
 

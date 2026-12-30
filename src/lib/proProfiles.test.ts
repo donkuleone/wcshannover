@@ -63,4 +63,35 @@ describe('proProfiles', () => {
     expect(proProfilesPayloadEqual(a, { updatedAt: '2026-02-02', profiles: { x: { name: 'X' } } })).toBe(true);
     expect(proProfilesPayloadEqual(null, a)).toBe(false);
   });
+
+  it('maps wsdcSummary only when wsdc_id > 0 and hide_wsdc_points is not set', () => {
+    const summaryJson = JSON.stringify({
+      wsdcId: 3125,
+      registryName: 'Ben Morris',
+      primaryRole: 'leader',
+      primary: {
+        role: 'leader',
+        required: 'CHMP',
+        allowed: 'CHMP',
+        highestDivision: 'CHMP',
+        highestDivisionName: 'Champion',
+        highestPoints: 749,
+        totalPoints: 749,
+        totalComps: 1,
+        divisions: [{ code: 'CHMP', name: 'Champions', points: 749, comps: 1 }],
+      },
+      recentYear: '2026',
+      syncedAt: '2026-12-30T00:00:00Z',
+    });
+
+    const visible = buildProProfilesPayload([
+      { ...curatedProfileToRow('ben-morris', { name: 'Ben Morris' }), wsdc_id: 3125, wsdc_summary_json: summaryJson, hide_wsdc_points: 0 },
+    ]);
+    expect(visible.profiles['ben-morris'].wsdcSummary?.wsdcId).toBe(3125);
+
+    const hidden = buildProProfilesPayload([
+      { ...curatedProfileToRow('ben-morris', { name: 'Ben Morris' }), wsdc_id: 3125, wsdc_summary_json: summaryJson, hide_wsdc_points: 1 },
+    ]);
+    expect(hidden.profiles['ben-morris'].wsdcSummary).toBeUndefined();
+  });
 });

@@ -107,6 +107,7 @@ Kuratierte Pro-/Trainer-Profile (Quelle der Wahrheit; `public/data/pro-profiles.
 | `is_manual` | 1 = automatisierte Läufe (Bearer-Token) überschreiben nichts; wird bei manuellen Admin-Edits standardmäßig gesetzt |
 | `locked_fields` | kommagetrennte, einzeln gesperrte Felder (camelCase) |
 | `removed` | Tombstone: nicht exportiert, vom Prompt nicht neu anlegbar (HTTP `409`) |
+| `wsdc_id`, `wsdc_match_status`, `wsdc_candidates_json`, `wsdc_summary_json`, `wsdc_synced_at`, `hide_wsdc_points` | **Migration `034_pro_wsdc_points.sql` (30.12.2026):** WSDC-ID (`NULL` ungeprüft, `0` kein Eintrag, `>0` verifiziert), Match-Status (`auto_verified`/`manual`/`ambiguous`/`not_found`), Kandidaten-JSON, kompaktes Punkte-Summary (für `pro-profiles.json` & SSG), Sync-Zeitstempel und Opt-out-Schalter (`1` = öffentlich ausblenden) |
 
 Admin-API: `GET/POST/PUT/DELETE https://sugarpush.dance/api/admin/pro-profiles` (`DELETE ?slug=` = Tombstone, `&hard=1` = endgültig). Änderungen erscheinen im Run-Analytics-Protokoll (`event_changes.event_id = pro:<slug>`, `category = pro_profile`, Quelle `pro_profiles` bzw. `manual_admin`). Seed: `node scripts/import-pro-profiles.mjs --apply` (nur bei leerer Tabelle) oder `--sql-out`.
 

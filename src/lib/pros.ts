@@ -5,6 +5,7 @@ import { detectEventCountryCode } from './geo.ts';
 import type { PublicLocale } from './i18n.ts';
 import { isProEvent } from './filter.ts';
 import type { WcsEvent } from './types.ts';
+import type { WsdcPointsSummary } from './wsdcPoints.ts';
 
 export interface ProCoTeacher {
   slug: string;
@@ -30,6 +31,7 @@ export interface ProCuratedProfile {
   name?: string;
   homeBase?: string;
   wsdcDivision?: 'Champion' | 'All-Star' | 'Advanced';
+  wsdcSummary?: WsdcPointsSummary;
   taglineDe?: string;
   taglineEn?: string;
   bioDe?: string;
@@ -643,3 +645,54 @@ export function extractYouTubeVideoId(rawUrl: string): string | null {
     return null;
   }
 }
+
+/**
+ * Liefert bekannte Namensvarianten / Geburtsnamen für einen Pro-Slug
+ * (z. B. `alyssa-mckeever` → `['Alyssa McKeever', 'Alyssa Glanville']`),
+ * damit die WSDC-Suche auch verheiratete oder umbenannte Pros findet.
+ */
+export function getProWsdcSearchAliases(slug: string, displayName: string): string[] {
+  const targetSlug = String(slug || '').trim().toLowerCase();
+  const seen = new Set<string>();
+  const aliases: string[] = [];
+
+  const add = (raw: string) => {
+    const clean = String(raw || '').trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    aliases.push(clean);
+  };
+
+  add(displayName);
+  const targetDisplayNorm = normalizeProSearchText(displayName);
+
+  for (const [aliasSlug, canonical] of Object.entries(PRO_ALIAS_DISPLAY_NAMES)) {
+    if (
+      buildProSlug(canonical) === targetSlug ||
+      normalizeProSearchText(canonical) === targetDisplayNorm
+    ) {
+      add(canonical);
+      add(buildProSlugFallbackName(aliasSlug));
+    }
+  }
+
+  // Bei bekannten Paar-Overrides (z. B. "Sean McKeever & Alyssa Glanville")
+  for (const [pairKey, members] of Object.entries(PRO_PAIR_SPLIT_OVERRIDES)) {
+    const memberIdx = members.findIndex(
+      (m) =>
+        buildProSlug(m) === targetSlug || normalizeProSearchText(m) === targetDisplayNorm,
+    );
+    if (memberIdx === -1) continue;
+    add(members[memberIdx]);
+    const parts = pairKey.split('-and-');
+    if (parts.length === 2 && parts[memberIdx]) {
+      const partName = buildProSlugFallbackName(parts[memberIdx]);
+      if (partName.includes(' ')) add(partName);
+    }
+  }
+
+  return aliases;
+}
+

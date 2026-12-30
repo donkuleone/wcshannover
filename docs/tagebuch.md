@@ -15,6 +15,8 @@ Gemeinsames Living-Doc für Notizen, Meilensteine, Beobachtungen und kleine Real
   - **Geschichten statt reiner Listen:** Videos, die wir über unsere Daten drehen (`Data Insights #1` — und da kommt noch mehr) sowie unsere transparenten Making-ofs.
   - **Künftige Local-Community-Spotlights („Reinzoomen“):** Die Idee, irgendwann gezielt in einzelne, völlig unscheinbare und unentdeckte lokale Communities hineinzuzoomen — zu beobachten, wie sich dort Kurse, Socials und Workshops entwickeln, und genau diese Szene auf einmal wertschätzend ins Rampenlicht zu rücken.
 - **Kernhaltung:** *„Wir kümmern uns, we do care, und wir zoomen rein und wir schauen und wir wertschätzen. Und das machen die Aggregatoren halt nicht. Wir sind mit mehr Herz und Ruhe dabei.“*
+- **Anker-Claim bleibt gesetzt:** *„Every floor matters – from your hometown to global events.“* wird ausdrücklich als richtig großartig und tragendes Herzstück bestätigt — unantastbar.
+- **Achtsamkeit & Ruhe (Mindfulness) als Tonfall:** Der erste vereinheitlichte Hero-Text (*„Curated with care…“*, Commit `53f955c`) ist bereits live, aber beim Feinschliff kam noch ein wichtiger Impuls: **Achtsamkeit, Bewusstheit und Ruhe** (*„Thoughtfully curated“* / *„Achtsam kuratiert“* / *„A calm, thoughtfully curated space“*) noch bewusster in den Tonfall mitzunehmen (ohne ins Esoterische abzurutschen).
 
 **Kommentar (KI-Co-Pilot):**
 1. **Der eigentliche, unkopierbare Moat:** Technik, Filter und Event-Tabellen kann man nachbauen. Echte redaktionelle Zuwendung, eine ruhige eigene Stimme, WSDC-Tiefe und spürbare Wertschätzung kleiner lokaler Szenen lassen sich nicht automatisiert „herbeiscrapen“.

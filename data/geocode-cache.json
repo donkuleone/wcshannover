@@ -983,6 +983,12 @@
     "query": "629 York St, Newport, KY 41071, USA",
     "updatedAt": "2026-12-29"
   },
+  "cincinnati|wooden cask brewing co. (2nd floor), 629 york st, newport, ky 41071, usa": {
+    "lat": 41.489983,
+    "lng": -71.313771,
+    "query": "Newport (US)",
+    "updatedAt": "2026-12-30"
+  },
   "cleveland|c.a.s.h. club venue (greater cleveland / akron, check calendar), cleveland, oh, usa": {
     "lat": 41.499657,
     "lng": -81.693677,
@@ -995,11 +1001,23 @@
     "query": "Warrensville Heights (US)",
     "updatedAt": "2026-12-30"
   },
+  "cleveland|cleveland dance project, 5505 valley belt rd, ste b, independence, oh 44131, usa": {
+    "lat": 39.092479,
+    "lng": -94.413792,
+    "query": "Independence (US)",
+    "updatedAt": "2026-12-30"
+  },
   "cleveland|viva dance studio, 1541 e 38th st, cleveland, oh 44114, usa": {
     "lat": 41.414935,
     "lng": -81.532338,
     "query": "OH 44114, USA (US)",
     "updatedAt": "2026-12-29"
+  },
+  "cleveland|viva dance studio, 1541 e 38th st, ste 205, cleveland, oh 44114, usa": {
+    "lat": 41.499657,
+    "lng": -81.693677,
+    "query": "Cleveland (US)",
+    "updatedAt": "2026-12-30"
   },
   "clujnapoca|caliente dance studio, cluj-napoca": {
     "lat": 46.769379,
@@ -1048,6 +1066,12 @@
     "lng": -82.96799,
     "query": "OH 43220, USA (US)",
     "updatedAt": "2026-12-29"
+  },
+  "columbus|ea dance art, 3732 fishinger blvd, hilliard, oh 43026, usa": {
+    "lat": 30.690977,
+    "lng": -81.917762,
+    "query": "Hilliard (US)",
+    "updatedAt": "2026-12-30"
   },
   "columbus|the crystal ballroom dance center, 402 e wilson bridge rd, suite a, worthington, oh 43085, usa": {
     "lat": 40.093094,
@@ -1120,6 +1144,12 @@
     "lng": -80.233104,
     "query": "Davie, Florida, USA",
     "updatedAt": "2026-12-29"
+  },
+  "dayton|arbor event center (dayton ballroom dance club), 2150 arbor blvd, dayton, oh 45439, usa": {
+    "lat": 39.758948,
+    "lng": -84.191607,
+    "query": "Dayton (US)",
+    "updatedAt": "2026-12-30"
   },
   "dayton|dayton ballroom dance club, 2150 arbor blvd, dayton, oh 45439, usa": {
     "lat": 39.559264,
@@ -2201,6 +2231,12 @@
     "query": "Heilig-Hartinstituut Heverlee, 3001 Leuven (BE)",
     "updatedAt": "2026-12-23"
   },
+  "lexington|bluegrass ballroom (inside jazzercise hartland), 4750 hartland pkwy, ste 190, lexington, ky 40515, usa": {
+    "lat": 38.046407,
+    "lng": -84.497039,
+    "query": "Lexington (US)",
+    "updatedAt": "2026-12-30"
+  },
   "lexington|bluegrass ballroom, 4750 hartland pkwy, ste 190, lexington, ky 40515, usa": {
     "lat": 38.046407,
     "lng": -84.497039,
@@ -2422,6 +2458,18 @@
     "lng": -85.759407,
     "query": "Louisville, Kentucky, USA",
     "updatedAt": "2026-12-29"
+  },
+  "louisville|moose lodge #5, 4615 fegenbush ln, louisville, ky 40228, usa": {
+    "lat": 38.254238,
+    "lng": -85.759407,
+    "query": "Louisville (US)",
+    "updatedAt": "2026-12-30"
+  },
+  "louisville|st. matthew's episcopal church, 330 n hubbards ln, louisville, ky 40207, usa": {
+    "lat": 38.254238,
+    "lng": -85.759407,
+    "query": "Louisville (US)",
+    "updatedAt": "2026-12-30"
   },
   "lueneburg|tanzkult – die tanzschule, august-horch-straße 17, 21337 lüneburg": {
     "lat": 53.236795,

@@ -68,7 +68,7 @@ Das Webformular auf `https://points.worldsdc.com/` nutzt im Browser ein Laravel-
 
 | ID | Thema | Status | Festlegung / Offene Optionen |
 | :--- | :--- | :--- | :--- |
-| **`WSDC-E1`** | **Scope** | ✅ Entschieden (30.12.2026) | Start fokussiert auf das **Pro-Radar** (`https://sugarpush.dance/pros/`, aktuell 266 Pros). **Phase 4** als geplante Ausbaustufe für eine optionale allgemeine **WSDC-Punkte-Suche** („Schweizer Taschenmesser“). |
+| **`WSDC-E1`** | **Scope** | ✅ Entschieden (30.12.2026) | Start fokussiert auf das **Pro-Radar** (`https://sugarpush.dance/pros/`, aktuell 266 Pros). **Phase 4** als geplante Ausbaustufe für eine optionale allgemeine **WSDC-Punkte-Suche** („Schweizer Taschenmesser“), am 30.12.2026 geschärft (kombinierte Name-/ID-Suche, „Meine WSDC-ID“ lokal per `localStorage` ohne Login, Nebenrollen-Regelerklärer & Event-/Pro-Verzahnung; bewusst geparkt als Folgeprojekt nach den aktuellen Kern-Hausaufgaben). |
 | **`WSDC-E2`** | **Visualisierung auf `/pros/<slug>/`** | ✅ Entschieden (30.12.2026) | Direkt in voller Form: **Division-Punkteübersicht** (getrennt nach Leader/Follower — **Secondary Role nur bei echten Punkten, `competitions.length > 0`**; siehe `WSDC-E6`) + leichtgewichtiger **Inline-SVG-Verlaufschart** (keine externe Chart-Library) + **ausklappbare Turnier-Tabelle** (lazy geladen) + Verknüpfung wiederkehrender Events zu kommenden Ausgaben in unserer DB. |
 | **`WSDC-E3`** | **Übersichtskarten auf `/pros/`** | ✅ Entschieden (30.12.2026) | **`V2c` (ohne `+`)**: Ruhige Personen-Zeile direkt unter Name & Tagline mit Division-Badge, Punktzahl & Primary Role (`Leader`/`Follower`); bei vorhandenen eigenen Secondary-Role-Punkten (`> 0`) eine sauber linksbündige, leicht zurückgenommene 2. Zeile **ohne vorangestelltes `+`** (`[Division] X Pts · Rolle`). |
 | **`WSDC-E4`** | **Auslieferungs-Architektur** | ✅ Entschieden (30.12.2026) | **Phase 1–3 (Pro-Radar) = Static-First:** Summary in `public/data/pro-profiles.json` (~+90 KB roh / ~20 KB gzip) + volle Historie in einer lazy-geladenen `public/data/pro-wsdc-history.json` mit deduplizierter Event-Tabelle (~500–800 KB roh / ~150–200 KB gzip; 0 Live-D1-Reads, 0 Worker-Calls).<br>**Phase 4 (allgemeine Suche für ~30.000 Tänzer:innen) = Edge-gecachter Proxy:** Cloudflare Pages Functions (`GET /api/wsdc-lookup`, `GET /api/wsdc-points?id=…`) mit `functions/api/_edgeCache.ts` (1–24 h Edge-Cache, 0 D1-Reads). |
@@ -196,14 +196,21 @@ Die interaktiven HTML-Mockups liegen als Conversation-Artefakte vor (`wsdc-pro-c
 
 Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein vollständiges statisches Vorab-Exportieren weder sinnvoll noch fair gegenüber `points.worldsdc.com`. Deshalb arbeitet Phase 4 über einen **Edge-gecachten Proxy** (ohne D1):
 
-* **Route (nur `sugarpush.dance`):** z. B. `/wsdc-points/` (EN) · `/de/wsdc-punkte/` (DE) sowie FR/PL-Pendants — inkl. `1200×630`-OG-Bildern via `npm run og:all` (`GEMINI.md`-Pflicht) und statischem Erklärtext (kein Thin Content im Index).
+* **Bewusste Abgrenzung & Leitplanke (30.12.2026):**
+  * **Kein bloßer `points.worldsdc.com`-Klon & keine reine ID-Abfrage:** Kaum jemand kennt fremde WSDC-IDs auswendig; eine nackte ID-Eingabe mit Punktetabelle lohnt sich nicht gegenüber der offiziellen Quelle.
+  * **Erstmalige Live-Upstream-Abhängigkeit:** Anders als das 100 % statische Pro-Radar in Phase 1–3 (`Static-First`) hängt die Live-Suche direkt an `points.worldsdc.com` (fällt oder ändert der Upstream-Endpunkt sich, pausiert nur diese Klinge).
+  * **Kein Massen-SEO-Hebel:** ~30.000 fremde Tänzerprofile bleiben aus Datenschutz-, Thin-Content- und Cloudflare-Pages-Dateilimit-Gründen unindiziert (maximal *eine* Tool-Seite pro Sprache).
+  * **Konsequenz & Priorisierung:** Die Klinge lohnt sich gezielt durch **Sugar-Push-Verzahnung**, bleibt **ruhig in der Navigation** (verlinkt aus `/wsdc/` und `/pros/`, kein neuer wuchtiger Hauptmenü-Punkt) und ist bewusst als **Folgeprojekt nach den aktuellen Kern-Hausaufgaben** geparkt (17 `ambiguous`-Pros, Pro-Sortierung nach Division, Hero-Trailer, Länderkennung bei Events, Automations-Sync).
+* **Route (nur `sugarpush.dance`):** z. B. `/wsdc-points/` (EN) · `/de/wsdc-punkte/` (DE) sowie FR/PL-Pendants — inkl. `1200×630`-OG-Bildern via `npm run og:all` (`GEMINI.md`-Pflicht) und statischem Erklärtext (kein Thin Content im Index); Query-Parameter-Ansichten wie `?id=<wscid>` bleiben `noindex`.
 * **Backend-Endpunkte (Cloudflare Pages Functions):**
   * `GET /api/wsdc-lookup?q=<name>` → `points.worldsdc.com/lookup2020/autocomplete` (ASCII-gefoldet, `withEdgeCache` aus `functions/api/_edgeCache.ts`, TTL z. B. **24 h**, `0 D1-Reads`).
   * `GET /api/wsdc-points?id=<wscid>` → `points.worldsdc.com/lookup2020/find` (`withEdgeCache`, TTL z. B. **1–6 h**, `0 D1-Reads`).
-* **Features:**
-  * Suchfeld mit Autocomplete, getrennte Leader-/Follower-Ansicht, Division-Fortschrittsbalken (`NOV 16/30`, `INT 30/45`, `ADV 60/90`), derselbe Inline-SVG-Verlaufschart und dieselbe ausklappbare Turniertabelle (Komponenten-Wiederverwendung aus Phase 3).
-  * Optional spätere **Brücke zur Pinnwand**: Freiwilliger Lookup/Link zur WSDC-ID im `pairup`-Formular (`docs/backlog.md`).
-* **Datenschutz / Fairness:** Keine Speicherung fremder Tänzer:innen in D1, kein Bulk-Crawling, sauberes Caching schont `points.worldsdc.com`.
+* **Features (inkl. Favorit von Rolf, 30.12.2026):**
+  * **„Meine WSDC-ID“ lokal im Browser (`localStorage`, ohne Login, 0 D1-Reads — Favorit):** Einmal die eigene WSDC-ID merken → bei jedem späteren Besuch auf `sugarpush.dance` ohne Account sofort eigener Punktestand, Fortschritt zur nächsten Division und direkte Absprünge zu passenden kommenden WSDC-Events (optional später auch 2–3 gemerkte Freunde/Trainingspartner).
+  * **Kombiniertes Suchfeld (Name *oder* WSDC-ID) + Umlaut-Toleranz & echte Deep-Links:** Nutzt den ASCII-/Digraph-Normalizer aus `src/lib/wsdcPoints.ts` (findet auch Umlaute/Akzente wie *Florian Gräbe*, wo `points.worldsdc.com` leer bleibt) und unterstützt direkt teilbare Links (`?id=<wscid>`, Parameter `noindex`).
+  * **4-Sprachen-UX & Regel-Erklärer (DE/EN/FR/PL):** Wiederverwendung von getrennter Leader-/Follower-Ansicht, Division-Fortschrittsbalken (`NOV 16/30`, `INT 30/45`, `ADV 60/90`), V4-Verlaufschart und ausklappbarer Turniertabelle aus Phase 3 (`src/components/ProWsdcSection.tsx`), ergänzt um einen verständlichen Erklärer zur **Nebenrollen-Startberechtigung** (`non_dominate_lookup`: erlaubte vs. empfohlene Division statt roher Tabelle).
+  * **Ökosystem-Verzahnung:** Wiederkehrende Turniere in der eigenen Historie verlinken direkt auf die nächste Ausgabe im Sugar-Push-Kalender; Treffer mit Profil im Pro-Radar zeigen einen Direktlink zu `/pros/<slug>/`; unter dem Punktestand ein kontextbezogener Absprung (*„Noch X Punkte bis `<nächste Division>` – nächste WSDC-Events ansehen“*); optional spätere **Brücke zur Pinnwand** (freiwilliger Lookup/Link zur WSDC-ID im `pairup`-Formular, `docs/backlog.md`).
+* **Datenschutz / Fairness:** Keine Speicherung fremder oder eigener Tänzer:innen in D1 („Meine WSDC-ID“ bleibt rein clientseitig im `localStorage`, ohne Account), kein Bulk-Crawling, sauberes Edge-Caching schont `points.worldsdc.com`.
 
 ---
 
@@ -216,7 +223,7 @@ Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein
 3. **Phase 3 – Pro-Profil-UI & SSG *(✅ Umgesetzt auf `main` am 30.12.2026)*:**
    `src/components/ProWsdcSection.tsx` (Leader-/Follower-Karten, Fortschrittsbalken, lazy-geladener Inline-SVG-Verlaufschart aus `/data/pro-wsdc-history.json`, ausklappbare Turniertabelle mit Links zu kommenden Events, 4 Sprachen DE/EN/FR/PL), **`V2c` (ohne `+`)** auf Übersichtskarten in `src/pages/ProsPage.tsx` (zzgl. einheitlichem Kontinent-/Länder-Dropdown & Marken-SVG-Lupe `SEARCH_ICON_PATH` in `src/lib/brandIcons.ts`), kompakte `wsdcSummary`-SSG-Ausgabe in `src/lib/proSsg.ts` (aus Thin-Content-Wortzählung ausgenommen).
 4. **PR 4 (Ausbaustufe) – Öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“):**
-   Edge-gecachter Proxy (`functions/api/wsdc-lookup.ts`, `functions/api/wsdc-points.ts`), Suchseite (DE/EN/FR/PL), OG-Bilder, SEO-Integrity-Check, optional Pinnwand-Verknüpfung.
+   Edge-gecachter Proxy (`functions/api/wsdc-lookup.ts`, `functions/api/wsdc-points.ts`), kombinierte Name-/ID-Suche (DE/EN/FR/PL) mit Umlaut-Toleranz & `noindex`-Deep-Links, **„Meine WSDC-ID“** via `localStorage` (ohne Login), Nebenrollen-Regelerklärer (`non_dominate_lookup`), Event-/Pro-Brücken, OG-Bilder, SEO-Integrity-Check, optional Pinnwand-Verknüpfung.
 
 ### Verifikations-Checkliste (für jeden PR)
 * `npm run test:all` (Vitest + Build + Playwright) für beide Brands grün.

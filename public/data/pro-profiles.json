@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-30",
   "profiles": {
     "abi-vogels": {
       "name": "Abi Vogels",
@@ -63,11 +63,25 @@
         "Technique"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Alexander Glover & Kristen Shaw – BTP 2025 All Star J&J",
+          "url": "https://www.youtube.com/watch?v=QJ8sS6vk11M",
+          "year": "2025",
+          "kind": "recent"
+        },
+        {
+          "title": "Elizabeth Lloyd & Alex Glover – Dirty Water WCS Demo (July 2024)",
+          "url": "https://www.youtube.com/watch?v=C7oFZLsAh5o",
+          "year": "2024",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.bostonjcc.org/program/personal-training/",
         "https://wcsquebec.ca/en/events/rendez-vous-west-coast-swing-quebec-february-13-15-2026/"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "alexandra-branco": {
@@ -335,6 +349,42 @@
       ],
       "updatedAt": "2026-12-27"
     },
+    "amelie-gruber": {
+      "name": "Amelie Gruber",
+      "homeBase": "Berlin, Deutschland",
+      "taglineDe": "ADTV-Tanzlehrerin & WCS-Trainerin im weRK36 Berlin-Schöneberg",
+      "taglineEn": "ADTV-certified dance teacher & WCS instructor at weRK36 Berlin-Schöneberg",
+      "bioDe": "Amelie Gruber ist seit 2022 ausgebildete ADTV-Tanzlehrerin und geprüfte Kindertanzlehrerin an der Tanzschule weRK36 in Berlin-Schöneberg. Sie begann im Alter von acht Jahren mit dem Tanzen, entdeckte über den Paartanz den West Coast Swing und unterrichtet dort regelmäßig Kurse und Beginner-Bootcamps. Zudem startet sie auf europäischen WSDC-Events wie D-Townswing und den German Open (u. a. 2. Platz Intermediate Jack & Jill Leader beim D-Townswing 2026).",
+      "bioEn": "Amelie Gruber has been a certified ADTV dance instructor and children's dance teacher at Tanzschule weRK36 in Berlin-Schöneberg since 2022. She started dancing at age eight, found West Coast Swing through partner dancing, and teaches regular classes and beginner bootcamps in Berlin. She also competes at European WSDC events including D-Townswing and the German Open, placing 2nd in Intermediate Jack & Jill (Leader) at D-Townswing 2026.",
+      "teachingFocus": [
+        "Grundlagen",
+        "Partnering",
+        "Beginner-Bootcamps",
+        "Social Dancing"
+      ],
+      "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Fabio Zanardelli & Amelie Gruber – Warsaw Halloween Swing 2025",
+          "url": "https://www.youtube.com/watch?v=9q_8jAisHbU",
+          "year": "2025",
+          "kind": "recent"
+        },
+        {
+          "title": "Marvin Feja & Amelie Gruber – Strictly Novice/Int Finals, Dutch Open 2024",
+          "url": "https://www.youtube.com/watch?v=u-nA-9tZw7c",
+          "year": "2024",
+          "kind": "classic"
+        }
+      ],
+      "sources": [
+        "https://werk36.de/wir/team/ameliegruber/",
+        "https://werk36.de/tanzkurse/west-coast-swing/",
+        "https://wsdc.mechstack.dev/event-competitors/111830",
+        "https://scoring.dance/events/425/results/6350.html"
+      ],
+      "updatedAt": "2026-12-30"
+    },
     "andrea-partos": {
       "name": "Andrea Pártos",
       "taglineDe": "All-Star-WCS-Tänzerin & Rising-Star-Classic-Performer in Europa",
@@ -380,6 +430,41 @@
         "https://swingandsnow.ru/en/staff/andrej-navoloczkij"
       ],
       "updatedAt": "2026-12-27"
+    },
+    "anna-banki": {
+      "name": "Anna Bánki",
+      "homeBase": "Budapest, Ungarn",
+      "taglineDe": "Co-Leiterin von Freeswing Budapest & diplomierte Tanzpädagogin",
+      "taglineEn": "Co-director of Freeswing Budapest & master's-trained dance pedagogue",
+      "bioDe": "Anna Bánki tanzt seit ihrem siebten Lebensjahr, besitzt zwei Abschlüsse der Ungarischen Tanzuniversität (u. a. Master in Tanzpädagogik) und unterrichtet seit 2006. 2018 gründete sie die ArTen Dance Company, lernte im selben Jahr West Coast Swing kennen und widmet sich diesem Tanz seit 2021 vollständig. Gemeinsam mit Levente Friesz leitet sie die Budapester Tanzschule Freeswing sowie deren regelmäßige WCS-Camps in Martfű mit starkem Fokus auf Community-Aufbau.",
+      "bioEn": "Anna Bánki has been dancing since age seven, holds two degrees from the Hungarian Dance University including a master's in dance pedagogy, and has taught continuously since 2006. She founded ArTen Dance Company in 2018, discovered West Coast Swing the same year, and has focused exclusively on WCS since 2021. Alongside Levente Friesz, she co-directs Freeswing dance school in Budapest and its seasonal WCS camps in Martfű with a strong emphasis on community building.",
+      "teachingFocus": [
+        "Community Building",
+        "Didaktik",
+        "Connection",
+        "Social Dancing"
+      ],
+      "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Pártos Attila & Bánki Anna – WCS Karácsonyi Gála 2024",
+          "url": "https://www.youtube.com/watch?v=f9BG2xGnQkU",
+          "year": "2024",
+          "kind": "recent"
+        },
+        {
+          "title": "Levente Friesz & Anna Bánki – Social Strictly Challenge",
+          "url": "https://www.youtube.com/watch?v=8rHZ5ciG3H0",
+          "year": "2023",
+          "kind": "classic"
+        }
+      ],
+      "sources": [
+        "https://www.freeswing.hu/rolunk",
+        "https://wcshirek.hu/tanarok/",
+        "https://wcshirek.hu/eredmenyek-fo-es-ho-2026/"
+      ],
+      "updatedAt": "2026-12-30"
     },
     "anna-gruszczynska": {
       "name": "Anna Gruszczyńska",
@@ -720,6 +805,35 @@
       ],
       "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
+    },
+    "bence-szilagyi": {
+      "name": "Bence Szilágyi",
+      "homeBase": "Budapest, Ungarn",
+      "taglineDe": "WCS-Trainer bei Freeswing Budapest, aktiv im Unterricht seit 2019",
+      "taglineEn": "WCS instructor at Freeswing Budapest, actively teaching since 2019",
+      "bioDe": "Bence Szilágyi tanzt seit dem Kindergartenalter und entdeckte 2017 den West Coast Swing für sich. Bevor er 2025 zum Trainerteam von Freeswing in Budapest stieß, bildete er sich bei nahezu allen Budapester WCS-Schulen sowie auf internationalen Festivals weiter und unterrichtet bereits seit 2019. Er startet zudem regelmäßig bei ungarischen und europäischen Turnieren, unter anderem gemeinsam mit Brigitta Keller bei den Hungarian Open 2026.",
+      "bioEn": "Bence Szilágyi has danced since kindergarten and discovered West Coast Swing in 2017. Before joining the teaching team at Freeswing in Budapest in 2025, he trained across nearly all Budapest WCS schools and international festivals, teaching since 2019. He also competes regularly at Hungarian and European events, including the 2026 Hungarian Open with Brigitta Keller.",
+      "teachingFocus": [
+        "Grundlagen",
+        "Partnering",
+        "Social Dancing",
+        "Turnierpraxis"
+      ],
+      "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Krisztina Szamos & Bence Szilágyi – West Coast Swing Practice",
+          "url": "https://www.youtube.com/watch?v=RN4BydOW9qQ",
+          "year": "2022",
+          "kind": "classic"
+        }
+      ],
+      "sources": [
+        "https://www.freeswing.hu/rolunk",
+        "https://wcshirek.hu/tanarok/",
+        "https://wcshirek.hu/eredmenyek-fo-es-ho-2026/"
+      ],
+      "updatedAt": "2026-12-30"
     },
     "benedetta-fighera": {
       "name": "Benedetta Fighera",
@@ -1171,11 +1285,25 @@
         "Competition Prep"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Christopher Piffel & Irina Kalita – Advanced Jack&Jill Finals",
+          "url": "https://www.youtube.com/watch?v=Umy5lwIuR6s",
+          "year": "2025",
+          "kind": "recent"
+        },
+        {
+          "title": "Christopher Piffel & Andrea Pártos – Pro Jack&Jill, Westie Spring Thing 2022",
+          "url": "https://www.youtube.com/watch?v=kgiZ2hHBsVQ",
+          "year": "2022",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.infinite-swing.com/staff",
         "https://www.dertanzbogen.at/socials/the-camp"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-30"
     },
     "christelle-antenucci": {
       "name": "Christelle Antenucci",
@@ -1220,11 +1348,19 @@
         "Partnering"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Christian Spengler & Ekaterina Egorova – ProShow",
+          "url": "https://www.youtube.com/watch?v=_Od1IN-6I3g",
+          "year": "2018",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://go-wcs.com/staff",
         "https://go-wcs.com/impressum"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-30"
     },
     "christina-landowski": {
       "homeBase": "Deutschland",
@@ -1509,11 +1645,25 @@
         "Community"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "John Collini & Dani Mullin Darasz – Strictly Advanced Finals, Summer Hummer 2024",
+          "url": "https://www.youtube.com/watch?v=s-p9Hywnpu8",
+          "year": "2024",
+          "kind": "recent"
+        },
+        {
+          "title": "Andrew Banas & Dani Mullin Darasz – Countdown Swing Boston 23/24 Advanced Strictly",
+          "url": "https://www.youtube.com/watch?v=ePn3KrsLa68",
+          "year": "2024",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://teapartyswings.com/dani-mullin-darasz/",
         "https://countdownswingboston.com/staff/"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "daniel-pavlov": {
@@ -1564,11 +1714,25 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Daric Lion & Christina Landowski – Swingtzerland 2024",
+          "url": "https://www.youtube.com/watch?v=Rjm3fsz2ptc",
+          "year": "2024",
+          "kind": "recent"
+        },
+        {
+          "title": "Daric Lion & Anastasia Lion-Lokshina – Teachers Show (2023)",
+          "url": "https://www.youtube.com/watch?v=divFDkA67fg",
+          "year": "2023",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.danceimperialfestival.de/en/instructors/daric-nastia-lion",
         "https://tanzschule-joy.ch/de/nastia+&+daric"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "derek-leyva": {
@@ -1796,11 +1960,25 @@
         "DJing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Sebastian Quinones & Emily Huang – Champions Strictly Finals, SwingTime Denver 2026",
+          "url": "https://www.youtube.com/watch?v=1xdxe3x4fnk",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Wee Tze Yi & Emily Huang – Invitational J&J, The After Party 2024",
+          "url": "https://www.youtube.com/watch?v=pU8D-1JN9ks",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://www.austinwestieacademy.com/staff",
         "https://westiehub.dance/events/ct-swings-presents-wsdc-champion-emily-huang-2026"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "Champion"
     },
     "emma-collyer": {
@@ -2240,10 +2418,24 @@
         "Salsa & Latin Fusion"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Attila Kobori & Giulia Kohlrusch – Warsaw Halloween Swing 2023",
+          "url": "https://www.youtube.com/watch?v=hAG6NrZCtlw",
+          "year": "2023",
+          "kind": "recent"
+        },
+        {
+          "title": "Markus Scherer & Giulia Kohlrusch – WCS Festival Düsseldorf 2023",
+          "url": "https://www.youtube.com/watch?v=a39e96_iKUs",
+          "year": "2023",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://workshopfestival.de/trainer/westcoastswing"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "giulia-rusch": {
@@ -2636,6 +2828,43 @@
       "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
     },
+    "jaden-pfeiffer": {
+      "name": "Jaden Pfeiffer",
+      "homeBase": "Los Angeles / Arizona, USA",
+      "taglineDe": "WSDC-All-Star & mehrfacher The-Open-Sieger mit Fokus auf Showcase & Coaching",
+      "taglineEn": "WSDC All-Star & multi-time The Open winner focused on Showcase & coaching",
+      "bioDe": "Jaden Pfeiffer begann im Alter von neun Jahren in Arizona mit West Coast Swing und wurde früh von Laurie, Buddy und Benji Schwimmer gecoacht. Er zählt zu den jüngsten WSDC-All-Stars, ist ehemaliger Präsident des Arizona State University WCS Club und gewann bereits vier Titel bei The Open (darunter Rising Star 2023 mit Mackenzie Keister). Gemeinsam mit ihr tritt er in der Showcase-Division an (2. Platz 2025, 3. Platz 2026) und unterrichtet sowie wertet international im West Coast Swing und Country Swing.",
+      "bioEn": "Jaden Pfeiffer started dancing West Coast Swing at age nine in Arizona under the coaching of Laurie, Buddy, and Benji Schwimmer. One of the youngest WSDC All-Stars and former president of the Arizona State University WCS Club, he holds four titles at The Open, including 2023 Rising Star with Mackenzie Keister. Together they compete in the Showcase division (2nd in 2025, 3rd in 2026), and he teaches and judges internationally in both West Coast Swing and Country Swing.",
+      "teachingFocus": [
+        "Showcase & Routines",
+        "Partnering",
+        "Competition",
+        "Country Swing Crossover"
+      ],
+      "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Mackenzie Keister & Jaden Pfeiffer – GGP 2026 Showcase (1st Place)",
+          "url": "https://www.youtube.com/watch?v=_0bcIrkxN1E",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Jaden Pfeiffer & Mackenzie Keister – All-Stars Strictly Final, Desert City Swing 2025",
+          "url": "https://www.youtube.com/watch?v=quurKpO5IO8",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
+      "sources": [
+        "https://floridadancemagic.com/jaden-pfeiffer/",
+        "https://theopenswing.com/competitor/jaden-pfeiffer/",
+        "https://wsdc.mechstack.dev/event-competitors/3649",
+        "https://eepro.com/results/jjorama2026/wsdcjjfinals.html"
+      ],
+      "updatedAt": "2026-12-30",
+      "wsdcDivision": "All-Star"
+    },
     "jakub-jakoubek": {
       "homeBase": "Berlin, Deutschland",
       "taglineDe": "Internationaler WCS-Künstler & Trainer aus Tschechien (Duo „J'Em“ mit Emeline Rochefeuille)",
@@ -2711,11 +2940,25 @@
         "Social Dancing"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Jean-Nicolas Winter & Michelle Braun – AWCSO 2026 Strictly Open Final",
+          "url": "https://www.youtube.com/watch?v=WIsrUx1oWj0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Jean-Nicolas Winter & Marine Monin – German Open 2022",
+          "url": "https://www.youtube.com/watch?v=CAuMA8kW-os",
+          "year": "2022",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://pena.pf/dance.html",
         "https://code03swing.com/nz_wcs"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "jeff-mumford": {
@@ -4182,6 +4425,43 @@
       "updatedAt": "2026-12-28",
       "wsdcDivision": "All-Star"
     },
+    "mackenzie-keister": {
+      "name": "Mackenzie Keister",
+      "homeBase": "Los Angeles, Kalifornien, USA",
+      "taglineDe": "WSDC-Champion, 2026 CSDHOF Nova Star & Showcase-Profi mit Country-Wurzeln",
+      "taglineEn": "WSDC Champion, 2026 CSDHOF Nova Star & Showcase pro with country dance roots",
+      "bioDe": "Mackenzie Keister bringt über 15 Jahre Studioerfahrung sowie Erfolge im Country Swing und Line Dance mit und startete 2023 im West-Coast-Swing-Wettbewerb. Bereits innerhalb ihres ersten Jahres erreichte sie den WSDC-All-Star-Status, gewann mit Jaden Pfeiffer die Rising-Star-Division bei The Open 2023 und holte 2025 in der Showcase-Division den 2. Platz samt People's Choice Award. 2026 qualifizierte sie sich für die WSDC-Champions-Division, wurde als Nova Star in die California Swing Dance Hall of Fame aufgenommen und unterrichtet sowie wertet weltweit.",
+      "bioEn": "Mackenzie Keister brings over 15 years of studio training along with extensive Country Swing and Line Dance accomplishments, entering West Coast Swing competition in 2023. She reached WSDC All-Star status within her first year, won The Open 2023 Rising Star title with Jaden Pfeiffer, and placed 2nd in Showcase in 2025 while earning the People's Choice Award. In 2026 she qualified for the WSDC Champions division, was inducted as a California Swing Dance Hall of Fame Nova Star, and teaches and judges internationally.",
+      "teachingFocus": [
+        "Showcase & Routines",
+        "Musicality",
+        "Mentoring",
+        "Styling"
+      ],
+      "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Mackenzie Keister & Jaden Pfeiffer – GGP 2026 Showcase (1st Place)",
+          "url": "https://www.youtube.com/watch?v=_0bcIrkxN1E",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Jaden Pfeiffer & Mackenzie Keister – 2nd Place Showcase, The Open 2025",
+          "url": "https://www.youtube.com/watch?v=I6r6SgUswOI",
+          "year": "2025",
+          "kind": "classic"
+        }
+      ],
+      "sources": [
+        "https://csdhof.com/hof-inductees/mackenzie-keister",
+        "https://floridadancemagic.com/mackenzie-keister/",
+        "https://eepro.com/results/capital2026/jjprelims.html",
+        "https://worldsdc.com/annie-hirsch-award/ranking/"
+      ],
+      "updatedAt": "2026-12-30",
+      "wsdcDivision": "Champion"
+    },
     "maddy-skinner": {
       "name": "Maddy Skinner",
       "homeBase": "Australien",
@@ -4432,11 +4712,25 @@
         "Partnering"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Stanislav Ivanov & Marine Fabre – Easter Swing 2022",
+          "url": "https://www.youtube.com/watch?v=mPxiN8DvK4U",
+          "year": "2022",
+          "kind": "recent"
+        },
+        {
+          "title": "Attila Kobori & Marine Fabre – 3rd Place Strictly Open, SwingVester 2019/20",
+          "url": "https://www.youtube.com/watch?v=0O7fhvGD_4w",
+          "year": "2020",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://swingresolution.com/pages/artists",
         "https://connected-dance.com/products/wcs-improvers-class-5-class-pass-10-per-class"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "mario-robau": {
@@ -4974,6 +5268,42 @@
       "updatedAt": "2026-12-27",
       "wsdcDivision": "Champion"
     },
+    "miquel-menendez": {
+      "name": "Miquel Menéndez",
+      "homeBase": "Spanien",
+      "taglineDe": "Spanischer WSDC-All-Star & Judge mit Wurzeln im Line Dance & Country Western",
+      "taglineEn": "Spanish WSDC All-Star & judge with Line Dance and Country Western roots",
+      "bioDe": "Miquel Menéndez begann im Alter von 15 Jahren mit Line Dance und Country Western, erreichte dort die europäische Top-Division und unterrichtete international, bevor er sich ganz dem West Coast Swing widmete. Als WSDC-All-Star (ID #11874, 47 Punkte als Leader) und Judge steht er europaweit und in Nordamerika regelmäßig auf der Bühne, unter anderem bei Med in Swing, Mooseland Swing und den Bavarian Open. Im Unterricht verbindet er klare Körpermechanik mit Freude am gemeinsamen Social Dancing.",
+      "bioEn": "Miquel Menéndez began dancing at age 15 in Line Dance and Country Western, reaching Europe's top division as a competitor and pro before shifting his focus to West Coast Swing. As a WSDC All-Star (ID #11874, 47 leader points) and judge, he teaches and competes regularly across Europe and North America at events such as Med in Swing, Mooseland Swing, and Bavarian Open. His teaching emphasizes sharing a joyful, grounded approach to West Coast Swing across communities.",
+      "teachingFocus": [
+        "Connection",
+        "Musicality",
+        "Social Dancing",
+        "Competition"
+      ],
+      "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Miquel Menéndez & Heejung Jung – Med in Swing 2026",
+          "url": "https://www.youtube.com/watch?v=3tJfx3yMjO0",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Miquel Menéndez & Gwendoline Ingelaere – Advanced J&J Final, Budafest 2018",
+          "url": "https://www.youtube.com/watch?v=EsaUq_FnsiY",
+          "year": "2018",
+          "kind": "classic"
+        }
+      ],
+      "sources": [
+        "https://local.dance/people/79ed636c-9ae2-49c5-abf5-bf7bc2ae5eee",
+        "https://ekarolas.com/halloween-tapahtuma-25-27-10/",
+        "https://mooselandswing.com/home/"
+      ],
+      "updatedAt": "2026-12-30",
+      "wsdcDivision": "All-Star"
+    },
     "nastia-lion": {
       "name": "Nastia Lion",
       "homeBase": "Schweiz / Deutschland",
@@ -5188,6 +5518,27 @@
       ],
       "updatedAt": "2026-12-28",
       "wsdcDivision": "Champion"
+    },
+    "orsi-zotter": {
+      "name": "Orsi Zotter",
+      "homeBase": "Budapest, Ungarn",
+      "taglineDe": "Freeswing-Trainerin & Herausgeberin des ungarischen WCS-Portals WCSHírek.hu",
+      "taglineEn": "Freeswing instructor & editor of Hungary's WCS community portal WCSHírek.hu",
+      "bioDe": "Orsi Zotter fand nach Stationen im Gesellschaftstanz, Rock 'n' Roll, Boogie-Woogie und Salsa 2011 zum West Coast Swing. Nach mehrjähriger Assistenz- und Vertretungstätigkeit bei Swinghearts (2019–2022) gehört sie seit Januar 2022 gemeinsam mit Balázs Szapper zum Trainerteam von Freeswing in Budapest. Darüber hinaus gründete und betreibt sie ehrenamtlich WCSHírek.hu, den zentralen Kalender und News-Hub der ungarischen WCS-Community.",
+      "bioEn": "Orsi Zotter discovered West Coast Swing in 2011 after years in ballroom, rock 'n' roll, boogie-woogie, and salsa. Following three years teaching alongside Gábor Singer at Swinghearts (2019–2022), she joined the Freeswing Budapest faculty in January 2022 with Balázs Szapper. Beyond teaching, she founded and edits WCSHírek.hu, the central calendar and news hub for Hungary's WCS community.",
+      "teachingFocus": [
+        "Community Building",
+        "Grundlagen",
+        "Social Dancing"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://wcshirek.hu/zotter-orsi/",
+        "https://wcshirek.hu/impresszum/",
+        "https://www.freeswing.hu/rolunk",
+        "https://wsdc.mechstack.dev/event-competitors/111991"
+      ],
+      "updatedAt": "2026-12-30"
     },
     "paul-warden": {
       "name": "Paul Warden",
@@ -6002,6 +6353,28 @@
       "updatedAt": "2026-12-27",
       "wsdcDivision": "Champion"
     },
+    "tash-oduro": {
+      "name": "Tash Oduro",
+      "homeBase": "Vereinigtes Königreich",
+      "taglineDe": "Britische WCS-Trainerin im Duo mit Ekow Oduro bei UK-Weekendern",
+      "taglineEn": "UK WCS instructor teaching alongside Ekow Oduro at British weekenders",
+      "bioDe": "Tash Oduro unterrichtet West Coast Swing gemeinsam mit dem WSDC-All-Star Eric Ekow Oduro auf britischen Tanz-Weekendern wie dem UK Westie Bootcamp in Windsor und dem Sway & Sync Weekender in Warmwell. Beide sind für ihren einladenden, klar strukturierten Unterrichtsstil bekannt, der fließendes Contemporary-Styling mit präzisem Rhythmusgefühl verbindet. Im Fokus stehen Partnerkommunikation, echte Connection und das musikalische Miteinander auf dem Social Floor.",
+      "bioEn": "Tash Oduro teaches West Coast Swing alongside WSDC All-Star Eric Ekow Oduro at British dance weekenders such as UK Westie Bootcamp in Windsor and Sway & Sync Warmwell. They are known for a welcoming, clearly structured teaching style blending smooth contemporary styling with crisp rhythmic phrasing. Their classes focus on partner communication, authentic connection, and letting the music guide social dancing.",
+      "teachingFocus": [
+        "Connection",
+        "Musicality",
+        "Contemporary Styling",
+        "Partnering"
+      ],
+      "communityVoices": [],
+      "sources": [
+        "https://jiveaddiction.com/event-type/dance-weekender/uk-westie-bootcamp-october-2026/",
+        "https://www.dancepulse.co.uk/events/uk-westie-bootcamp-february-2027-windsor",
+        "https://www.dancepulse.co.uk/dance-news/sway-and-sync-warmwell-dance-weekender-2026",
+        "https://scoring.dance/arIL/events/382/results/5384.html"
+      ],
+      "updatedAt": "2026-12-30"
+    },
     "tashina-beckmann-king": {
       "name": "Tashina Beckmann-King",
       "homeBase": "USA",
@@ -6390,11 +6763,25 @@
         "Competition"
       ],
       "communityVoices": [],
+      "videoHighlights": [
+        {
+          "title": "Tschen Fung Wang & Michelle Braun – Korean Open 2026",
+          "url": "https://www.youtube.com/watch?v=o4lk7Y0lXyE",
+          "year": "2026",
+          "kind": "recent"
+        },
+        {
+          "title": "Tschen Fung Wang & Caroline Hölker – 4th Place Strictly Open Finals, German Open 2024",
+          "url": "https://www.youtube.com/watch?v=ppLsilku_gs",
+          "year": "2024",
+          "kind": "classic"
+        }
+      ],
       "sources": [
         "https://tschen-wcs.com/en/",
         "https://www.danceimperialfestival.de/en/instructors/tschen-fung-luisa-wang"
       ],
-      "updatedAt": "2026-12-27",
+      "updatedAt": "2026-12-30",
       "wsdcDivision": "All-Star"
     },
     "tuomas-sillanpaeae": {

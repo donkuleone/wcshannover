@@ -1606,7 +1606,7 @@ function generateEventDetailPages(): Plugin {
                 ogImage: `${baseOrigin}/og/about.png`,
               },
               forOrganizers: {
-                title: 'Pour les organisateurs – Intégrer le tableau liste d’attente & billets | sugarpush.dance',
+                title: 'Pour les organisateurs – Intégrer le tableau | sugarpush.dance',
                 description:
                   'Intégrez gratuitement le tableau liste d’attente & billets de sugarpush.dance sur votre site d’événement – par lien direct, Web Component ou DIV + chargeur JS.',
                 ogLocale: 'fr_FR',
@@ -1685,7 +1685,7 @@ function generateEventDetailPages(): Plugin {
                 ogImage: `${baseOrigin}/og/about.png`,
               },
               forOrganizers: {
-                title: 'Dla organizatorów – Osadź tablicę list oczekujących i biletów | sugarpush.dance',
+                title: 'Dla organizatorów – Osadź tablicę | sugarpush.dance',
                 description:
                   'Osadź bezpłatną tablicę list oczekujących i biletów sugarpush.dance na stronie swojego wydarzenia – przez link bezpośredni, Web Component lub DIV + loader JS.',
                 ogLocale: 'pl_PL',

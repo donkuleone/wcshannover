@@ -34,8 +34,8 @@ export const HANNOVER_BRAND_CONFIG: BrandConfig = {
     defaultOgImage: 'https://www.wcs-hannover.de/og/home.png',
     faviconSvgDataUri:
       "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='24' fill='%23161E31'/%3E%3Ccircle cx='44' cy='38' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M44 46C44 63 39 75 33 93M44 67L54 93M44 53L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='76' cy='40' r='8' fill='none' stroke='%23FFFFFF' stroke-width='5'/%3E%3Cpath d='M67 36C73 27 87 28 92 38' fill='none' stroke='%23E83E8C' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M76 48C74 64 79 76 86 93M75 68L64 93M76 54L62 60' fill='none' stroke='%23FFFFFF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E",
-    homeTitleDe: 'West Coast Swing Hannover & Region – Partys, Kurse, Workshops & Community',
-    homeTitleEn: 'West Coast Swing Hannover & Region – Socials, Classes, Pro Events & WSDC Calendar',
+    homeTitleDe: 'West Coast Swing Hannover – Partys, Kurse & Workshops',
+    homeTitleEn: 'West Coast Swing Hannover – Socials, Classes & WSDC',
     homeDescriptionDe:
       'Alle West Coast Swing (WCS) Partys, Kurse, Workshops und Vereine in Hannover, Garbsen, Gehrden, Hildesheim, Braunschweig und Umgebung im aktuellen Live-Kalender.',
     homeDescriptionEn:

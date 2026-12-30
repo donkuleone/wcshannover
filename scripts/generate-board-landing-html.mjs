@@ -17,7 +17,7 @@ const PAGES = [
     slug: 'swap-board',
     og: 'swap-board.png',
     en: {
-      title: 'Swap Board – West Coast Swing Ticket Swap & Registration Partners | sugarpush.dance',
+      title: 'Swap Board – WCS Ticket Swap & Partners | sugarpush.dance',
       description:
         'Sold out or on the waitlist? Pass on West Coast Swing tickets at face value and find registration partners – free, no fees, community-run.',
       ogTitle: 'Swap Board – Ticket Swap & Registration Partners | sugarpush.dance',
@@ -30,7 +30,7 @@ const PAGES = [
       ],
     },
     de: {
-      title: 'Pinnwand – West Coast Swing Ticket-Weitergabe & Anmeldepartner:innen | sugarpush.dance',
+      title: 'Pinnwand – WCS Tickets & Anmeldepartner | sugarpush.dance',
       description:
         'Ausverkauft oder auf der Warteliste? Gib West-Coast-Swing-Tickets zum Originalpreis weiter und finde Anmeldepartner:innen – kostenlos, ohne Gebühren, von der Community.',
       ogTitle: 'Pinnwand – Ticket-Weitergabe & Anmeldepartner:innen | sugarpush.dance',
@@ -48,7 +48,7 @@ const PAGES = [
     slug: 'ticket-swap',
     og: 'ticket-swap.png',
     en: {
-      title: 'Ticket Swap – Pass On or Find a West Coast Swing Ticket | sugarpush.dance',
+      title: 'Ticket Swap – Find or Pass On WCS Tickets | sugarpush.dance',
       description:
         'Offer a spare West Coast Swing pass or request one – at face value, free of charge. The organizer handles the official name transfer.',
       ogTitle: 'Ticket Swap – Pass On or Find a WCS Ticket | sugarpush.dance',
@@ -61,7 +61,7 @@ const PAGES = [
       ],
     },
     de: {
-      title: 'Ticket-Weitergabe – West Coast Swing Pass anbieten oder finden | sugarpush.dance',
+      title: 'Ticket-Weitergabe – WCS Pass finden/abgeben | sugarpush.dance',
       description:
         'Ein West-Coast-Swing-Pass übrig oder noch auf der Suche? Biete dein Ticket an oder frag nach einem – zum Originalpreis und kostenlos.',
       ogTitle: 'Ticket-Weitergabe – WCS Pass anbieten oder finden | sugarpush.dance',
@@ -79,7 +79,7 @@ const PAGES = [
     slug: 'partner-search',
     og: 'partner-search.png',
     en: {
-      title: 'Registration Partner Search – Skip the West Coast Swing Waitlist | sugarpush.dance',
+      title: 'Registration Partner – Skip WCS Waitlists | sugarpush.dance',
       description:
         'Separate Leader and Follower waitlists? Find a dancer in the missing role and register together – no dance-partner obligation, free and community-run.',
       ogTitle: 'Registration Partner Search – Skip the WCS Waitlist | sugarpush.dance',
@@ -92,7 +92,7 @@ const PAGES = [
       ],
     },
     de: {
-      title: 'Anmeldepartner:in finden – West Coast Swing Warteliste umgehen | sugarpush.dance',
+      title: 'Anmeldepartner:in – WCS Warteliste umgehen | sugarpush.dance',
       description:
         'Getrennte Leader- und Follower-Wartelisten? Finde eine Person in der fehlenden Rolle und meldet euch gemeinsam an – ohne Tanzpartner-Zwang, kostenlos.',
       ogTitle: 'Anmeldepartner:in finden – WCS Warteliste umgehen | sugarpush.dance',

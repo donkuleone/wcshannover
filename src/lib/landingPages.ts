@@ -504,10 +504,10 @@ export function renderLandingPageHtml(
   const title = isCountry
     ? pickPublic(
         {
-          de: `WSDC-Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`,
-          en: `WSDC Events in ${displayName} – West Coast Swing Festivals | ${brand.title}`,
-          fr: `Événements WSDC en ${displayName} – Festivals West Coast Swing | ${brand.title}`,
-          pl: `Wydarzenia WSDC – ${displayName} – Festiwale West Coast Swing | ${brand.title}`,
+          de: `WSDC-Events in ${displayName} – WCS Festivals | ${brand.title}`,
+          en: `WSDC Events in ${displayName} – WCS Festivals | ${brand.title}`,
+          fr: `Événements WSDC (${displayName}) – Festivals WCS | ${brand.title}`,
+          pl: `Wydarzenia WSDC – ${displayName} – Festiwale WCS | ${brand.title}`,
         },
         locale,
       )

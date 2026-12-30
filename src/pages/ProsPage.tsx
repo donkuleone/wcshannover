@@ -1072,7 +1072,63 @@ export function ProsPage() {
                           {isEn ? activeCuratedProfile.taglineEn : activeCuratedProfile.taglineDe}
                         </p>
                       )}
-                    <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300">
+                    {(() => {
+                      const wsdc = activeCuratedProfile?.wsdcSummary;
+                      if (wsdc) {
+                        const primDivLabel =
+                          wsdc.primary.highestDivisionName || wsdc.primary.required || '';
+                        if (!primDivLabel) return null;
+                        const sec = wsdc.secondary;
+                        const secDivLabel = sec
+                          ? sec.highestDivisionName || sec.required || ''
+                          : '';
+                        return (
+                          <div class="space-y-1 pt-1" data-pro-detail-wsdc-badge="true">
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+                              <span
+                                class={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold ${getWsdcDivisionBadgeClasses(wsdc.primary.highestDivision || wsdc.primary.required)}`}
+                              >
+                                {primDivLabel}
+                              </span>
+                              <span class="font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
+                                {formatWsdcPts(wsdc.primary.highestPoints)}
+                              </span>
+                              <span class="text-xs font-medium text-wcsNavy-500 dark:text-slate-400">
+                                · {formatWsdcRoleLabel(wsdc.primaryRole, pubLocale)}
+                              </span>
+                            </div>
+                            {sec && secDivLabel && (
+                              <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+                                <span
+                                  class={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold ${getWsdcDivisionBadgeClasses(sec.highestDivision || sec.required)}`}
+                                >
+                                  {secDivLabel}
+                                </span>
+                                <span class="font-semibold tabular-nums text-wcsNavy-700 dark:text-slate-200">
+                                  {formatWsdcPts(sec.highestPoints)}
+                                </span>
+                                <span class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                                  · {formatWsdcRoleLabel(sec.role, pubLocale)}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+                      if (activeCuratedProfile?.wsdcDivision) {
+                        return (
+                          <div class="pt-1" data-pro-detail-wsdc-badge="true">
+                            <span
+                              class={`inline-block px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold ${getWsdcDivisionBadgeClasses(activeCuratedProfile.wsdcDivision)}`}
+                            >
+                              {activeCuratedProfile.wsdcDivision}
+                            </span>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+                    <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 pt-0.5">
                       {pickPublic(
                         {
                           de: `${activePro.eventCount} kommende ${activePro.eventCount === 1 ? 'Veranstaltung' : 'Termine'}`,
@@ -1084,8 +1140,6 @@ export function ProsPage() {
                       )}
                       {activePro.countries.length > 0 && ` · ${activePro.countries.join(', ')}`}
                       {activePro.wsdcCount > 0 && ` · ${activePro.wsdcCount} WSDC`}
-                      {activeCuratedProfile?.wsdcDivision &&
-                        ` · ${activeCuratedProfile.wsdcDivision}`}
                     </p>
                   </div>
                 </div>

@@ -154,6 +154,13 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     2. **Optionales Feintuning (nur bei konkretem Bedarf):** Originaltitel unverändert lassen und höchstens einen optionalen, dezenten EN-Untertitel/Hinweis ergänzen — ausschließlich für rein beschreibende Titel ohne Markencharakter.
   * **Doku-Bezug:** Synchron festgehalten in [`docs/mehrsprachigkeit.md`](./mehrsprachigkeit.md) §8.
 
+* **Ideen aus Marktbeobachtung `wcsfinder.com` (JiveFinder-Familie) prüfen *(aufgenommen am 30.12.2026, offen / niedrige Prio)*:**
+  * **Kontext:** Das britische Multi-Dance-Portal `wcsfinder.com` (*A Necessary Degree of Clarity Ltd*, u. a. `JiveFinder`, `CEROCFinder`, `LindyFinder`, `SalsaDonde`) weitet seine bisher auf UK fokussierten Listings international aus (inkl. einzelner DACH-/EU-Einträge).
+  * **Interessante Ansätze zum späteren Prüfen:**
+    1. **„Zuletzt geprüft“-Transparenz-Badge (`last checked`) & direkter Korrektur-Einstieg:** Sichtbares Prüfdatum je Event/Veranstalter als Vertrauensanker direkt neben dem *Korrigieren / Claim*-Link (Datenbasis über D1 `updated_at` / Sync-Lauf vorhanden).
+    2. **Multi-Stop-Trip-Planer / Fahrzeit-Kontext:** Routenplanung über mehrere Tanz-Stopps (*Journey / Holiday Planner*), *Compare several places* oder optionale Fahrzeit-Schätzung statt reiner Luftlinie. **Leitplanke:** Strikt gegen 0-€-/API-Key-frei-Invariante und Fokus-Grenzen prüfen (kein externes Routing-API-Budget im Frontend; `calculateHaversineKm` bleibt Standard).
+  * **Einordnung Programmatic SEO (`/dancing-in/<stadt>` & `/organiser/<slug>`):** Stadt- & WSDC-Länder-Landingpages sind bei uns bereits aktiv in [`src/lib/landingPages.ts`](../src/lib/landingPages.ts) (`hannover`: Top `15`, min. `5` Events; `sugarpush`: Top `10`, min. `7` Events + WSDC-Länderseiten ab `4` Events, inkl. Split-Indexing & Thin-Content-Schutz). Bei Bedarf später prüfen, ob die Caps/Mindestschwellen (insb. `SUGARPUSH_CITY_MAX_PAGES = 10`) für weitere Städte angehoben werden oder eigene schlanke Veranstalter-Profilseiten auf `sugarpush.dance` sinnvoll sind.
+
 ## Onboarding, Video & Reichweite
 
 * **Einheitlicher Web-/iOS-Encoding-Standard für alle künftigen Teaser-Videos — *Offen (23.12.2026)*:**

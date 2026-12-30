@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "lang": "fr",
-  "generatedAt": "2026-12-27T16:37:44.625Z",
+  "generatedAt": "2026-12-30T11:02:44.180Z",
   "model": "gemini-3.5-flash-lite",
   "count": 51,
   "translations": {
     "attila-kobori": {
-      "tagline": "Champion WSDC autrichien et ancien compétiteur en Danse Latine S-Class, basé à Vienne",
-      "bio": "Issu d'une famille de musiciens, Attila Kobori a commencé à danser à Vienne à l'âge de 15 ans et a représenté l'Autriche en Danses Latines Internationales en tant qu'athlète WDSF S-Class de haut niveau jusqu'en 2022. Enseignant et chorégraphe depuis 2012, il a découvert le West Coast Swing en 2017 et a progressé rapidement jusqu'à la division WSDC Champions en tant que leader (WSDC #15581, 5 points Champions, incluant des podiums en 2026 aux UK WCS Champs et au Scandinavian Open). En plus d'enseigner dans son studio résident à Vienne, il tourne en Europe en mettant l'accent sur l'improvisation, la musicalité et le mouvement polyvalent issu de la salsa, de la bachata, du Lindy Hop et du ballet.",
+      "tagline": "Champion WSDC autrichien & ancien compétiteur de danse latine S-Class, basé à Vienne",
+      "bio": "Issu d'une famille de musiciens, Attila Kobori commence à danser à Vienne à l'âge de 15 ans et représente l'Autriche en Danses Latines Internationales en tant qu'athlète WDSF de classe S jusqu'en 2022. Enseignant et chorégraphe depuis 2012, il découvre le West Coast Swing en 2017 et progresse rapidement des All-Stars jusqu'à la division WSDC Champions en tant que leader, marquant notamment des podiums en 2026 au UK WCS Champs et au Scandinavian Open. En plus d'enseigner dans son studio résident à Vienne, il parcourt l'Europe en se concentrant sur l'improvisation, la musicalité et le mouvement polyvalent inspiré de la salsa, de la bachata, du Lindy Hop et du ballet.",
       "teachingFocus": [
         "Improvisation",
-        "Musicalité",
+        "Musicality",
         "Social Dancing",
-        "Mouvement Polyvalent"
+        "Versatile Movement"
       ],
-      "sourceHash": "719b44cb5d2552cc051d6c3020fa640cd85988a2ce92c9f14ffe739a66dc0972"
+      "sourceHash": "6167d32875cae01ee09972e7e174aecf277c3f641424740aa7d644e27eb5017a"
     },
     "aymeline-felmy": {
       "tagline": "Pro WCS aux racines en ostéopathie/physiothérapie et à la conscience du mouvement affinée",
@@ -204,15 +204,15 @@
       "sourceHash": "aad1d777dad28828f32f05f5cecb12d166ec28f723bbe98efa6fbbf74a7a480e"
     },
     "jerome-speck": {
-      "tagline": "Professeur ADTV, compétiteur Advanced/All-Star & co-organisateur de Carnival Swing (Cologne)",
-      "bio": "Jérôme Speck est un professeur de danse ADTV basé à Cologne (M.Sc. en psychologie) qui a débuté le West Coast Swing à Lyon en 2017. Compétiteur au niveau Advanced/All-Star (WSDC #16959), il enseigne régulièrement aux côtés de Hanna Junk à la Tanzschule Tanzraum et à travers l'Europe, tout en co-organisant des événements à Cologne tels que le Carnival Swing et le Cologne Swing Weekend.",
+      "tagline": "Professeur ADTV, compétiteur WSDC & co-organisateur du Carnival Swing (Cologne)",
+      "bio": "Jérôme Speck est un professeur de danse ADTV (M.Sc. en psychologie) basé à Cologne qui a débuté le West Coast Swing à Lyon en 2017. Compétiteur WSDC actif, il enseigne régulièrement aux côtés de Hanna Junk à la Tanzschule Tanzraum ainsi qu'à travers l'Europe, tout en co-organisant des événements à Cologne tels que le Carnival Swing et le Cologne Swing Weekend.",
       "teachingFocus": [
         "Mechanics",
         "Cause & Effect",
         "Dynamic Movement",
         "Connection"
       ],
-      "sourceHash": "42e22d6c80bdc4a6fc572826a6586a66002e6b04f2deb41345f22a6af1efc70a"
+      "sourceHash": "f1c687fd19f5e936e679f10a79bdceb39a9ba5dda5e8c887abc7c551637b103c"
     },
     "joao-parada": {
       "tagline": "Pro international WCS du Brésil (moitié de “João & Nana” avec Savana Barreau)",
@@ -237,15 +237,15 @@
       "sourceHash": "12ffe69a5e7116efdadc234c6264e2d4a8107c6a05643194f8ad8461dddacbef"
     },
     "joscha-brick": {
-      "tagline": "Compétiteur All-Star et coach basé à Nuremberg, axé sur le social dancing & la connection",
-      "bio": "Joscha Brick est un professeur de danse diplômé basé à Nuremberg qui a découvert le West Coast Swing en 2017. Compétiteur au niveau WSDC All-Star/Champions (notamment une victoire en Advanced Jack & Jill au Bavarian Open), il enseigne des cours hebdomadaires depuis 2018 — notamment au sein de Super Secret Moves e.V. — ainsi que des workshops, des intensives et du coaching privé à travers l'Europe.",
+      "tagline": "Compétiteur & coach All-Star basé à Nuremberg, axé sur la social dance & la connection",
+      "bio": "Joscha Brick est un professeur de danse diplômé basé à Nuremberg qui a découvert le West Coast Swing en 2017. Sur le circuit international WSDC, ses temps forts incluent une victoire en Jack & Jill Advanced au Bavarian Open. Il enseigne lors de cours hebdomadaires depuis 2018 — notamment au sein de Super Secret Moves e.V. — ainsi que lors de workshops, intensives et coachings privés à travers l'Europe.",
       "teachingFocus": [
         "Social Dancing",
         "Connection",
         "Spins & Turns",
         "Coaching"
       ],
-      "sourceHash": "7c5dfe05c5f7e2622d001f9400540422221700f41af8947cce0cda20de87e47e"
+      "sourceHash": "23151f6113ff11119474693e4e43b5a3c511e4d5f199932fbbfa1b70bfafc475"
     },
     "joshua-schubert": {
       "tagline": "Professeur WCS, propriétaire de studio & pro international basé à Fribourg (avec Maïna Vila Cobarsi)",
@@ -259,15 +259,15 @@
       "sourceHash": "e361c2b90fe6eaceeb22d809a766fa37b06eee65b97bc08496af079c2242f816"
     },
     "karin-kakun": {
-      "tagline": "Compétitrice Champion WSDC, chorégraphe & fondatrice de WesTLV (Tel-Aviv)",
-      "bio": "Karin Kakun est titulaire d'un diplôme universitaire en danse, apporte plus de 14 ans d'expérience dans l'enseignement (notamment en WCS, hip-hop et stretching) et a remporté le championnat israélien de salsa avant de découvrir le West Coast Swing en 2014. Elle a fondé et dirige l'école communautaire WesTLV à Tel-Aviv et concourt en tant que follower dans la division WSDC Champions (WSDC #10956, 18 points Champions et 105 points All-Stars). En Europe, elle enseigne, chorégraphie et juge régulièrement lors de grands festivals.",
+      "tagline": "Compétitrice WSDC Champions, chorégraphe & fondatrice de WesTLV (Tel Aviv)",
+      "bio": "Diplômée universitaire en danse, Karin Kakun apporte plus de 14 ans d'expérience en enseignement (notamment en WCS, hip-hop et stretching) et a remporté le championnat israélien de salsa avant de découvrir le West Coast Swing en 2014. Elle a fondé et dirige l'école communautaire WesTLV à Tel Aviv et concourt en tant que follower dans la division WSDC Champions. À travers l'Europe, elle enseigne, chorégraphie et juge régulièrement lors de grands festivals.",
       "teachingFocus": [
         "Connection",
         "Choreography",
         "Musicality",
         "Hip-Hop & Mobility"
       ],
-      "sourceHash": "a0a5c5738b32d4c7ef6eea48c5b62b284db2ddd7d70828f33959de43cffd38a8"
+      "sourceHash": "9119172ee056b50c0e96d9c3d44b313e3240d18dbcdbbdd48958d25a6ed597d5"
     },
     "kenneth-rutland": {
       "tagline": "Champion NASDE & pro international de WCS aux racines hip-hop (avec Bryn Anderson)",
@@ -326,25 +326,25 @@
     },
     "leo-nguyen": {
       "tagline": "All-Star WSDC allemand, multi-champion de hip-hop & instructeur ADTV",
-      "bio": "Originaire du Vietnam et établi en Allemagne depuis l'âge de 16 ans, Leo Nguyen a débuté le hip-hop à 13 ans et a décroché des titres de champion d'Allemagne et d'Allemagne du Sud pendant sept années consécutives. Professeur de danse certifié, conférencier ADTV Hip-Hop & Commercial et entraîneur principal de district crew, il a découvert le West Coast Swing en 2018 et concourt en tant que leader WSDC All-Star (WSDC #20603, incluant une victoire en Advanced à BudaFest 2026). Enseignant fréquemment aux côtés d'Aline Koch, il intègre groove, bounce, waves, gliding et jeu de jambes créatif dans le WCS tout en exerçant comme photographe d'événements.",
+      "bio": "Originaire du Vietnam et établi en Allemagne depuis l'âge de 16 ans, Leo Nguyen commence le hip-hop à 13 ans et décroche des titres de champion d'Allemagne et d'Allemagne du Sud sept années d'affilée. Professeur de danse certifié, formateur ADTV Hip-Hop & Commercial et entraîneur principal de district Crew, il découvre le West Coast Swing en 2018 et concourt sur le circuit international WSDC (remportant notamment la catégorie Advanced au BudaFest 2026). Enseignant fréquemment aux côtés d'Aline Koch, il intègre groove, bounce, waves, gliding et footwork créatif dans le WCS tout en exerçant comme photographe d'événements.",
       "teachingFocus": [
-        "Mouvement urbain",
-        "Mouvement corporel",
-        "Jeu de jambes créatif",
-        "Style et timing"
+        "Urban Movement",
+        "Body Movement",
+        "Creative Footwork",
+        "Styling & Timing"
       ],
-      "sourceHash": "389e5014cb433d8946625bf6aee81f195069cbc25357052e8e4f0e7ee69fd22c"
+      "sourceHash": "709d9931a0cefd45a4919682e36602ccc5768d8a2427c8be478a1b6321daeacb"
     },
     "lotte-meier": {
-      "tagline": "All-Star WSDC basée à Berlin, associant psychologie et pédagogie à l'enseignement du WCS",
-      "bio": "Basée à Berlin, Lotte Meier a commencé par la gymnastique artistique enfant avant d'explorer le hip-hop, la salsa et l'enseignement de la danse solo dès son adolescence. En West Coast Swing, elle concourt comme follower WSDC All-Star (WSDC #19457, 74 points All-Star), cumulant podiums et victoires entre 2025 et 2026, notamment au BeeMAD, Slovenian Open, Bavarian Open, SwingVester et Westie Spring Thing. Façonnée par son parcours en psychologie, pédagogie et conseil — et enseignant fréquemment aux côtés de Florian Hamm — elle crée des espaces bienveillants axés sur la conscience corporelle, l'apprentissage sain et la musicalité expressive.",
+      "tagline": "All-Star WSDC basée à Berlin, associant psychologie & pédagogie à l'enseignement du WCS",
+      "bio": "Basée à Berlin, Lotte Meier commence par la gymnastique artistique enfant avant d'explorer le hip-hop, la salsa et d'enseigner la danse solo dès son adolescence. Sur le circuit international WSDC, elle cumule de nombreux podiums et victoires entre 2025 et 2026, notamment au BeeMAD, Slovenian Open, Bavarian Open, SwingVester et Westie Spring Thing. Portée par son parcours en psychologie, pédagogie et conseil — et enseignant fréquemment aux côtés de Florian Hamm — elle crée des espaces bienveillants centrés sur la conscience corporelle, le développement sain et la musicalité expressive.",
       "teachingFocus": [
-        "Conscience corporelle",
-        "Expression musicale",
-        "Connexion",
-        "Apprentissage sain"
+        "Body Awareness",
+        "Musical Expression",
+        "Connection",
+        "Healthy Learning"
       ],
-      "sourceHash": "299096cfefe352db1ad6771b99c15918eb2def995c44c3e32e5e5f79a3d8f1f5"
+      "sourceHash": "779fed3dd20082dc1e909f67bed7ffbf2b70ed4871856f1c4fb64674166d2d16"
     },
     "maina-vila-cobarsi": {
       "tagline": "Championne française de WCS, éducatrice & organisatrice de « Normandie On West »",
@@ -380,15 +380,15 @@
       "sourceHash": "1a3ded081de1a1aed01178427cebf0c2406e86801afa66534bb6af26b12c3326"
     },
     "marina-motronenko": {
-      "tagline": "Compétitrice WSDC Champion & éducatrice aguerrie aux racines de danse classique et de salon",
-      "bio": "Marina Motronenko danse et se produit depuis plus de 30 ans, ayant débuté par la gymnastique artistique à l'âge de six ans, concouru en danse sportive de salon pendant huit ans et suivi une formation en jazz modern et ballet classique. Après avoir exploré la salsa, le zouk, le tango et le discofox en 2007, elle s'investit pleinement dans le West Coast Swing en 2008 et enseigne à l'international depuis 2011. Inscrite dans la division WSDC Champions en tant que follower (WSDC #7592, 154 points All-Star et 2 points Champions), ses résultats incluent une victoire en All-Star au The Open 2018 et une 2e place en Champions au Spring Time Swing 2026.",
+      "tagline": "Compétitrice WSDC Champions & éducatrice aguerrie aux racines ballroom & ballet",
+      "bio": "Marina Motronenko danse et se produit sur scène depuis plus de 30 ans, débutant par la gymnastique artistique à l'âge de six ans, participant à des compétitions de dancesport standard/latine pendant huit ans et se formant au modern jazz et au ballet classique. Après avoir exploré la salsa, le zouk, le tango et le discofox en 2007, elle s'investit pleinement dans le West Coast Swing en 2008 et enseigne à l'international depuis 2011. Parmi ses faits d'armes en compétition figurent sa victoire en All-Stars au Open 2018 et sa 2e place en Champions au Spring Time Swing 2026.",
       "teachingFocus": [
         "Technique",
-        "Qualité de mouvement",
-        "Musicalité",
-        "Partenariat"
+        "Movement Quality",
+        "Musicality",
+        "Partnering"
       ],
-      "sourceHash": "4327b420ac9a4e5c61bee04dab4d11c64f9e3bf2b782609765679ca94c10188e"
+      "sourceHash": "43096138ac8be9e99bcfedd29edfc68cf227db3dd361c4f5f969676b75482ba1"
     },
     "maxence-martin": {
       "tagline": "Pionnier du WCS niveau Champion originaire de France (Westie Award du « Meilleur danseur international »)",
@@ -435,15 +435,15 @@
       "sourceHash": "e00929d2752ccc7190a6fac9a6addd156bad790f8b5cbf5ce9b7d4eadee0f811"
     },
     "robert-royston": {
-      "tagline": "8 fois Champion du US Open, icône du WSDC Hall of Fame & fondateur de la Royston Method",
-      "bio": "Ayant débuté le swing et la danse country en 1985 (le WCS en 1987), Robert Royston est l'une des figures les plus influentes de la danse, cumulant huit titres au US Open dans cinq divisions et des intronisations au California Swing Dance Hall of Fame (1999) et au WSDC Hall of Fame (2011). Leader au niveau Champion (WSDC #764, 423 points Champion), il associe des chorégraphies pour Broadway, le cinéma et les clips musicaux (notamment Swing!, Love N' Dancing et « Love Story » de Taylor Swift) à sa société de production new-yorkaise Royston Method. Il enseigne dans le monde entier des intensifs de Dance Physics et de musicalité et officie depuis longtemps comme maître de cérémonie du US Open.",
+      "tagline": "8 fois Champion de l'US Open, icône du WSDC Hall of Fame & fondateur de la Royston Method",
+      "bio": "Débutant le swing et la danse country en 1985 (le WCS en 1987), Robert Royston est l'une des figures les plus influentes de la danse, cumulant huit titres à l'US Open dans cinq divisions et intronisé au California Swing Dance Hall of Fame (1999) ainsi qu'au WSDC Hall of Fame (2011). En plus de chorégraphies pour Broadway, le cinéma et des clips musicaux (dont Swing!, Love N' Dancing et « Love Story » de Taylor Swift), il dirige sa société de production new-yorkaise Royston Method. Partout dans le monde, il enseigne des intensives de Dance Physics et de musicalité et officie depuis longtemps comme maître de cérémonie de l'Open.",
       "teachingFocus": [
         "Dance Physics",
         "Musicality",
         "Technique Breakdowns",
         "Emceeing & Performance"
       ],
-      "sourceHash": "260c371ac11316b08cc50497e9b3f8951c4178fd96a63874fec5bc943edbba72"
+      "sourceHash": "1cb82fc98647c5c8a4256a55a2a51e2d647af8f46128617f18ffdee39e3c09b0"
     },
     "sara-mouchon": {
       "tagline": "Compétitrice All-Star & actrice clé du développement de la communauté WCS en Espagne",
@@ -501,15 +501,15 @@
       "sourceHash": "767699b4134e9a26a37a88adb374c560751c591eebf85e0e3f1e847cf089ba9b"
     },
     "stefanie-tschom": {
-      "tagline": "Compétitrice WSDC All-Star basée à Berlin, professeur & coach à la présence dynamique",
-      "bio": "Basée à Berlin, Stefanie « Steffi » Tschom concourt dans la division WSDC All-Star et atteint régulièrement les finales des grands événements européens (Bavarian Open, Global Grand Prix, Warsaw Halloween Swing). Enseignant souvent aux côtés de Chuck Brown, elle associe une technique solide à une énergie vibrante et une forte musicalité.",
+      "tagline": "Pro, enseignante & coach WCS basée à Berlin à l'énergie dynamique",
+      "bio": "Basée à Berlin, Stefanie « Steffi » Tschom atteint régulièrement les finales des grands événements WSDC européens (Bavarian Open, Global Grand Prix, Warsaw Halloween Swing). Enseignant souvent aux côtés de Chuck Brown, elle associe une technique solide à une énergie vibrante et une grande musicalité.",
       "teachingFocus": [
         "Dynamic Musicality",
         "Technique",
         "Playfulness",
         "Connection"
       ],
-      "sourceHash": "87038055914d1d7f8e4466520dc463d5ee0778c7fbf5bdc1345383d99d6d6e3c"
+      "sourceHash": "68b4b2e779d8d1ef61599aa75c91bc07258afe931bf29c8cf3990ae1692e6726"
     },
     "tatiana-mollmann": {
       "tagline": "11 fois Championne Classic du US Open & icône du WSDC Hall of Fame (avec Jordan Frisbee)",

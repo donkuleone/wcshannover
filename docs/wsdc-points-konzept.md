@@ -1,6 +1,6 @@
 # Design Doc: Automatisierte WSDC-Punkte & Turnierhistorie (`sugarpush.dance`)
 
-> **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E7`)  
+> **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E8`)  
 > **Stand:** 30.12.2026  
 > **Scope:** Pro- & Trainer-Radar (`https://sugarpush.dance/pros/`) in Phase 1–3 · Optionale öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“) in Phase 4  
 > **Verwandte Dokumente:** [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`GEMINI.md`](../GEMINI.md) · [`prompts/update_pro_profiles.txt`](../prompts/update_pro_profiles.txt)
@@ -64,7 +64,7 @@ Das Webformular auf `https://points.worldsdc.com/` nutzt im Browser ein Laravel-
 
 ---
 
-## 3. Entscheidungs- & Diskussionsprotokoll (`WSDC-E1`–`WSDC-E7`)
+## 3. Entscheidungs- & Diskussionsprotokoll (`WSDC-E1`–`WSDC-E8`)
 
 | ID | Thema | Status | Festlegung / Offene Optionen |
 | :--- | :--- | :--- | :--- |
@@ -75,6 +75,7 @@ Das Webformular auf `https://points.worldsdc.com/` nutzt im Browser ein Laravel-
 | **`WSDC-E5`** | **Datenschutz, Korrektur & Opt-out** | ✅ Entschieden (30.12.2026) | Nutzt das bestehende `pro-edit-request`- & Tombstone-System (`removed = 1`) + neues Feld `hide_wsdc_points` in `pro_profiles`. Strikter Verwechslungsschutz: Auto-Accept nur bei exakt 1 übereinstimmendem ASCII-Treffer + Plausibilitätscheck, sonst `ambiguous` für Admin-Freigabe — niemals raten. |
 | **`WSDC-E6`** | **Primary-/Secondary-Role-Regel** | ✅ Entschieden (30.12.2026) | Übersichtskarten (`/pros/`) zeigen immer die **Primary Role** (`dominate_role`) und gemäß `WSDC-E3` (`V2c`) eine dezente 2. Zeile für die **Secondary Role** ausschließlich bei eigenen Turnierpunkten (`> 0`). Keine Anzeige automatischer Einstiegsrechte (`non_dominate_lookup`) ohne Punkte — weder auf Karten noch auf Detailseiten. In Phase 4 (allgemeine WSDC-Suche) optional als ausklappbarer Regel-Hinweis zur Startberechtigung. |
 | **`WSDC-E7`** | **Mindest-Division für Punkteanzeige im Pro-Radar** | ✅ Entschieden (30.12.2026) | **Option 1:** Alle verifizierten WSDC-Divisions anzeigen (auch `Intermediate`, `Novice`, `Newcomer`, konsistent zu `V2c`). Die bestehende Spalte `wsdc_division` bleibt für Top-3-Filter kompatibel (`Champion`/`All-Star`/`Advanced`). Die **Auto-Match-Grenze** liegt bei `≥ Advanced` in der Primary Role — Treffer unterhalb `Advanced` landen sicherheitshalber als `ambiguous`-Vorschlag zur Ein-Klick-Admin-Freigabe (Schutz vor Namensvettern). **Kuratierungs-Regel:** Kuratierte Vollprofile (`bioDe/En`, `taglineDe/En`, `videoHighlights`) nur ab WSDC `≥ Advanced` bzw. WSDC-/Pro-Event-Staff (`prompts/update_pro_profiles.txt`); lokale Coaches unterhalb `Advanced` erhalten ihre verifizierten WSDC-Punkte ohne KI-Bio und bleiben via `isProProfileIndexable()` sauber `noindex, follow`. |
+| **`WSDC-E8`** | **Kuratierte Profiltexte vs. WSDC-Widget** | ✅ Entschieden (30.12.2026) | **Strikte redaktionelle Arbeitsteilung:** Keine flüchtigen WSDC-Punktzahlen, keine WSDC-IDs (`WSDC #…`) und keine schnell veraltenden „aktuell Division X“-Floskeln in `taglineDe/En` oder `bioDe/En` — all das steht bereits immer aktuell im Hero-Header & WSDC-Widget. Die Bios konzentrieren sich auf Hintergrund, Unterrichtsstil, Erfolge außerhalb von WSDC J&J (Classic/Showcase/Strictly/The Open/Hall of Fame), Rollen (Judge/MC/Studio) und zeitlose Einordnungen; `wsdcSummary` dient als Fakten-Leitplanke gegen Widersprüche. **Umgesetzt am 30.12.2026:** 18 Bestandsprofile in D1 bereinigt, 9 vorhandene FR/PL-Übersetzungen per `--slugs` nachgezogen sowie `prompts/update_pro_profiles.txt`, `prompts/sheet_rules.md` und alle 9 Pro-Event-Prompts aktualisiert. |
 
 ---
 
@@ -147,7 +148,7 @@ Gemeinsame Helfer + Unit-Tests (Fixtures aus echten API-Antworten):
 * **`.github/workflows/sync-wsdc-points.yml`:**
   * Zeitplan: **1× pro Woche** (Mittwoch 04:00 UTC, nachdem Ergebnisse von Wochenend-Events Mo–Mi eingetragen wurden) + manueller `workflow_dispatch`.
   * Commit & Deploy nur bei echten Änderungen (Delta-Check analog `scripts/export-d1.mjs`).
-* **`prompts/update_pro_profiles.txt`:** Hinweis ergänzen, dass verifizierte `wsdc_id`-Daten automatisch aktualisiert werden und nicht manuell überschrieben werden sollen.
+* **`prompts/update_pro_profiles.txt` *(✅ Umgesetzt am 30.12.2026)*:** Hinweis ergänzt, dass verifizierte `wsdc_id`-/`wsdcSummary`-Daten automatisch wöchentlich aktualisiert werden und nicht manuell überschrieben werden sollen, plus Arbeitsteilung Fließtext vs. WSDC-Widget (`WSDC-E8`).
 
 ---
 

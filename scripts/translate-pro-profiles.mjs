@@ -11,6 +11,7 @@
  *   node scripts/translate-pro-profiles.mjs --lang fr
  *   node scripts/translate-pro-profiles.mjs --lang pl
  *   node scripts/translate-pro-profiles.mjs --lang fr,pl --batch-size 12
+ *   node scripts/translate-pro-profiles.mjs --lang fr,pl --slugs slug-a,slug-b
  *   node scripts/translate-pro-profiles.mjs --lang fr --dry-run
  *
  * Benötigte Env-Var:
@@ -32,6 +33,7 @@ const LANG_NAMES = {
 function parseArgs(argv) {
   const args = {
     langs: ['fr', 'pl'],
+    slugs: new Set(),
     batchSize: 12,
     force: false,
     dryRun: false,
@@ -49,6 +51,16 @@ function parseArgs(argv) {
         .split(',')
         .map((s) => s.trim().toLowerCase())
         .filter((s) => SUPPORTED_LANGS.includes(s));
+    } else if (token === '--slugs' && argv[i + 1]) {
+      for (const s of argv[++i].split(',')) {
+        const clean = s.trim().toLowerCase();
+        if (clean) args.slugs.add(clean);
+      }
+    } else if (token.startsWith('--slugs=')) {
+      for (const s of token.slice('--slugs='.length).split(',')) {
+        const clean = s.trim().toLowerCase();
+        if (clean) args.slugs.add(clean);
+      }
     } else if (token === '--batch-size' && argv[i + 1]) {
       args.batchSize = Math.max(1, Math.min(20, Number(argv[++i]) || 12));
     } else if (token === '--force') {
@@ -135,7 +147,7 @@ async function callGemini({ apiKey, model, targetLang, items }) {
   return list;
 }
 
-async function translateLanguage({ lang, profiles, apiKey, model, batchSize, force, dryRun }) {
+async function translateLanguage({ lang, profiles, slugs, apiKey, model, batchSize, force, dryRun }) {
   const outPath = path.resolve(process.cwd(), `public/data/pro-profiles-translations-${lang}.json`);
   let existing = {};
   try {
@@ -151,6 +163,7 @@ async function translateLanguage({ lang, profiles, apiKey, model, batchSize, for
   const nextTranslations = { ...existing };
 
   for (const [slug, profile] of Object.entries(profiles)) {
+    if (slugs && slugs.size > 0 && !slugs.has(slug.toLowerCase())) continue;
     const taglineEn = String(profile?.taglineEn || '').trim();
     const bioEn = String(profile?.bioEn || '').trim();
     const teachingFocus = Array.isArray(profile?.teachingFocus)
@@ -242,6 +255,7 @@ async function main() {
     await translateLanguage({
       lang,
       profiles,
+      slugs: args.slugs,
       apiKey,
       model,
       batchSize: args.batchSize,

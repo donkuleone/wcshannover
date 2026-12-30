@@ -2075,6 +2075,12 @@
     "query": "Lancaster, Lancaster, CA, Lancaster (US)",
     "updatedAt": "2026-12-17"
   },
+  "landsbergamlech|sportzentrum landsberg am lech, hungerbachweg 1, 86899 landsberg am lech": {
+    "lat": 48.048565,
+    "lng": 10.865548,
+    "query": "Hungerbachweg 1, 86899 Landsberg am Lech (DE)",
+    "updatedAt": "2026-12-30"
+  },
   "langley|dancing for dessert ballroom & latin dance studio, #3 - 20279 97 ave, langley, bc": {
     "lat": 49.103929,
     "lng": -122.657047,
@@ -2717,6 +2723,12 @@
     "query": "Gneisenaustraße 16, 80992 München",
     "updatedAt": "2026-12-15"
   },
+  "muenchen|einewelthaus, schwanthalerstraße 80, 80336 münchen": {
+    "lat": 48.137928,
+    "lng": 11.552935,
+    "query": "EineWeltHaus, Schwanthalerstraße 80, 80336 München (DE)",
+    "updatedAt": "2026-12-30"
+  },
   "muenchen|kizztalk dance academy (arnulfstraße 195, bauteil 4, 5. og, 80634 münchen)": {
     "lat": 48.124708,
     "lng": 11.537275,
@@ -2926,6 +2938,12 @@
     "lng": 11.110343,
     "query": "Klingenhofstraße 40, 90411 Nürnberg",
     "updatedAt": "2026-12-16"
+  },
+  "nuernberg|staatstheater nürnberg (opernhaus, gluck-saal), richard-wagner-platz 2–10, 90443 nürnberg": {
+    "lat": 49.446195,
+    "lng": 11.075929,
+    "query": "Richard-Wagner-Platz 2–10, 90443 Nürnberg (DE)",
+    "updatedAt": "2026-12-30"
   },
   "nuernberg|tanzschule köpke, harmoniestr. 8-10, 90489 nürnberg": {
     "lat": 49.455508,

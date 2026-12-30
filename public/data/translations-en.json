@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-30T01:08:18.746Z",
-  "count": 765,
+  "generatedAt": "2026-12-30T03:11:24.480Z",
+  "count": 768,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -479,6 +479,11 @@
       "beschreibung": "Regular weekly West Coast Swing dance party by WCS Prague for local dancers and international guests at dance studio Top Dance Prague. Admission is paid directly to the DJ; regular Tuesday parties resume on January 5, 2027. Easily accessible by tram to Libeňský most or from the Palmovka metro station.",
       "preis": "80 CZK (60 CZK with credit)"
     },
+    "de-festival-landsberg-bbdancecamp-20270514": {
+      "beschreibung": "Long-running four-day Pentecost dance festival by Boogie-Bären München e.V. in Landsberg am Lech featuring three workshop days that also include West Coast Swing alongside Lindy Hop, Boogie-Woogie, Balboa, Shag, and Blues. In addition to classes with international instructors, attendees can look forward to three themed parties (Friday Hop is free; Saturday and Sunday also offer separate party tickets at the door).\n\nAll workshops and evening parties take place together at Sportzentrum Landsberg am Lech; accommodation tips and catering options are detailed on the festival website. Landsberg is located about 60 km west of Munich along the A96 and is easily accessible by regional train (BRB from Munich Hbf or Augsburg via Kaufering) and city bus.",
+      "highlight": "Held at Pentecost since 1987: One of Europe's longest-running volunteer-run swing camps, with over 400 attendees and two party floors featuring live bands.",
+      "preis": "3-day pass from 175 € (Early Bird until Feb 15, 2027; 1-day 80 €; parties Fri free / Sat & Sun 25 € adv., 29 € at the door each)"
+    },
     "de-pro-hamburg-christmas-swing-dez27": {
       "beschreibung": "Four-day pre-Christmas West Coast Swing festival in Hamburg-Niendorf featuring over 30 workshops across three levels (Level 2, 3, and auditioned Level 4) alongside four long party nights from Saturday through Tuesday. The instructor lineup for 2027 will be announced later; the 2026 edition featured All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner, and Stefanie Tschom, among others.\n\nThe event takes place at Tanzschule Heiko Stender directly on the Tibarg (U-Bahn U2 Niendorf Markt, just minutes away from Hamburg Airport). According to the organizer, payments for early bookings won't be charged until October 2027; well-connected hotels are located around Niendorf, Lokstedt, and the airport.",
       "highlight": "Four days of WCS leading right up to Christmas Eve (Sat–Tue) with Super Early Bird booking requiring no payment before October 2027.",
@@ -653,7 +658,7 @@
       "preis": "€2 (honor system)"
     },
     "de-social-karlsruhe-tanzloft-neujahr-20270109": {
-      "beschreibung": "Kick off the 2027 dance year together at the New Year's Party at Tanzloft Karlsruhe featuring West Coast Swing as well as Ballroom and Latin. All levels and guests are welcome to enjoy a relaxed evening on the dance floor. Easy access via the Karlsruhe tram toward Grünwinkel/Rheinstetten, with parking available around Durmersheimer Straße.",
+      "beschreibung": "Kicking off the 2027 dance year together at the New Year's Party at Tanzloft Karlsruhe across two dance floors with West Coast Swing as well as Ballroom and Latin. A free taster day runs throughout the day, including a complimentary WCS intro workshop at 19:00 with no prior experience or partner required. Easily accessible via Karlsruhe tram towards Grünwinkel, with parking available around Durmersheimer Straße.",
       "preis": "10 €"
     },
     "de-social-karlsruhe-tanzloft-practice-20270117": {
@@ -750,12 +755,8 @@
       "beschreibung": "Regular West Coast Swing social evening in the heart of Munich at TWS in Deutsches Theater, open to dancers from Beginner to Advanced. A versatile mix of blues, funk, pop, and chart music invites everyone to social dance downtown (returning after the Christmas break starting January 14, 2027). Conveniently accessible within a few minutes on foot from Munich Hauptbahnhof or Karlsplatz (Stachus) via S-Bahn, U-Bahn, and Tram.",
       "preis": "€9 guests / €7 members"
     },
-    "de-social-nuernberg-ssm-tanzparty": {
-      "beschreibung": "Open West Coast Swing party hosted by the Nuremberg club Super Secret Moves e.V. every 1st and 3rd Friday of the month (starting January 8, 2027, in January). Dancers of all levels dance with free admission in the gym of Willstätter-Gymnasium right in the old town. Accessible from the main station via U2/U3 to Rathenauplatz and Bus 36 to Innerer Laufer Platz in six minutes.",
-      "preis": "Free admission"
-    },
     "de-social-nuernberg-supersecretmoves": {
-      "beschreibung": "Regular open West Coast Swing dance party by Super Secret Moves e.V. twice a month in downtown Nuremberg. In a relaxed, welcoming atmosphere, dancers from Nuremberg, Fürth, and Erlangen meet for social dancing and occasional themed parties. Public transit: take transit to Innerer Laufer Platz, from there a few minutes' walk via Landauergasse and Webersplatz.",
+      "beschreibung": "Open West Coast Swing dance party by Super Secret Moves e.V. twice a month in downtown Nuremberg (in January starting Jan 8, 2027 in the large gym). In a relaxed atmosphere, dancers from Nuremberg, Fürth, and Erlangen gather for social dancing with free admission. Reachable from the Hauptbahnhof via U2/U3 to Rathenauplatz and Bus 36 to Innerer Laufer Platz in about six minutes.",
       "preis": "Free admission"
     },
     "de-social-potsdam-freiland-swing-tresen": {
@@ -834,13 +835,13 @@
       "beschreibung": "Open West Coast Swing Saturday party at Tanzloft Stuttgart in collaboration with Wiltrud and Jason until 01:00. Before the social dance, an open-level workshop runs from 18:00 to 20:00 for anyone with basic or intermediate experience; attending without a fixed partner is welcome. Well-connected in Stuttgart-West near the Feuersee S-Bahn station and Berliner Platz U-Bahn.",
       "preis": "See organizer website"
     },
-    "de-social-stuttgart-tanzloft-practice": {
-      "beschreibung": "Free weekly West Coast Swing practice session every Wednesday at Tanzloft Stuttgart (on January 6, 2027, starting early at 19:00; from January 13, regular hours 20:30 – 22:00). Air-conditioned rooms offer the chance to reinforce basics, try out new patterns, and meet dancers from the Stuttgart community. Centrally located in Stuttgart-West, within walking distance of the Feuersee S-Bahn and Berliner Platz U-Bahn stations.",
-      "preis": "Free admission"
+    "de-social-stuttgart-tanzloft-freitag": {
+      "beschreibung": "Weekly social dance evening every Friday at Tanzloft Stuttgart across three separate dance floors – including a mixed-styles floor featuring West Coast Swing alongside Ballroom/Latin and Bachata (on the 3rd Friday of the month partially featuring a line dance meetup). Air-conditioned rooms, open access for guests with no partner required. Centrally located in Stuttgart-West, about a five-minute walk from S-Bahn Feuersee or U-Bahn Berliner Platz.",
+      "preis": "7 € guests · 5 € members"
     },
     "de-social-stuttgart-tanzloft-practice-mi": {
-      "beschreibung": "Open weekly West Coast Swing practice night at Tanzloft Stuttgart for anyone looking to refine basics, try new moves, and connect with the local community (on select holiday dates such as 23.12. and 06.01., starting early at 19:00). Admission is free and rooms are air-conditioned. Excellent public transit access via the Feuersee S-Bahn station or Berliner Platz U-Bahn station.",
-      "preis": "Free"
+      "beschreibung": "Weekly, free West Coast Swing practice session every Wednesday at Tanzloft Stuttgart (on the public holiday Jan 6, 2027 starting early at 19:00, then regularly 20:30 – 22:00). In air-conditioned rooms, consolidate your basics, try out new patterns, and meet dancers from the Stuttgart scene. Centrally located in Stuttgart-West, about a five-minute walk from S-Bahn Feuersee or U-Bahn Berliner Platz.",
+      "preis": "Free admission"
     },
     "de-social-tuebingen-olafs-20270116": {
       "beschreibung": "Monthly open West Coast Swing party (January edition) at event venue Olaf S. at Europaplatz in Tübingen, with no pre-registration or partner required. An open taster workshop covers the basics starting at 19:30, followed by social dancing on over 200 m² of dance floor with bar service from 20:00 late into the night. Located directly at Tübingen Hauptbahnhof and the central bus station (Europaplatz).",
@@ -881,6 +882,11 @@
       "beschreibung": "Relaxed monthly Sunday afternoon social by Main Coast Swing at Würzburg's KLEKS-Haus for all Westies and curious newcomers. Dance to modern pop, R&B, and blues tracks regardless of gender and without fixed partners; indoor change of shoes required. Accessible via tram lines 1 and 5 to the Grombühl district.",
       "highlight": "Potluck tea dance: the organizers provide the tea, and guests bring contributions to the shared afternoon buffet.",
       "preis": "Pay what you want & can (suggested 5 €, free for members)"
+    },
+    "de-sonstiges-nuernberg-staatstheater-20270214": {
+      "beschreibung": "Valentine's Day special in the Gluck-Saal of the Nuremberg Opera House featuring a one-hour West Coast Swing workshop by Tanzschule Köpke starting at 16:00. No prior experience required; singles and couples are equally welcome (tickets for the 18:00 operetta \"Alles Schwindel\" sold separately). U-Bahn lines U2/U3 stop right in front of the main entrance at the Opernhaus station (one stop from Hauptbahnhof).",
+      "highlight": "Valentine's Day special at the Opera House: Following the open WCS workshop in the Gluck-Saal, the Bettina Ostermeier Trio provides live 1930s swing music for the evening social dance until 23:00.",
+      "preis": "See organizer website (operetta tickets separate)"
     },
     "de-workshop-berlin-werk36-bootcamp-20270123": {
       "beschreibung": "Three-hour January beginner bootcamp with Amelie Gruber at weRK36 in Berlin-Schöneberg for dancers with no prior experience. Covers the fundamental patterns: Left Side Pass, Underarm Turn, Sugar Push, and Whip – including admission to the subsequent \"36 GRAD\" WCS party at 20:30. Public transit: S-Bahn station Schöneberg (S1, S41, S42, S46) right outside the door, ICE station Berlin Südkreuz within walking distance.",
@@ -934,6 +940,14 @@
     "de-workshop-leipzig-herlitzius-20270116": {
       "beschreibung": "Three-part afternoon workshop day with Jan Herlitzius at West Coast Swing Leipzig in Tanzschule Traumtänzer. The three independently bookable sessions (13:00, 14:15, and 16:00) require solid WCS basics (Sugar Push, Left Side Pass, Sugar Tuck, Under Arm Pass, Basic Whip); party admission is included. Public transit: S-Bahn station Bayerischer Bahnhof (S1–S6) as well as tram lines 2, 9, and 16.",
       "preis": "€55 Full Pass (individual workshops 1–3 + party available separately/discounted in the shop)"
+    },
+    "de-workshop-muenchen-dancewithus-bootcamp-20270111": {
+      "beschreibung": "Standalone four-hour intensive workshop by Dance With Us e.V. covering all fundamental West Coast Swing basics – suitable for beginners with no prior experience as well as for a targeted refresher. The session is self-contained and serves as ideal preparation for joining the Discover level and attending open socials. Centrally located at EineWeltHaus between Hauptbahnhof and U-Bahn Theresienwiese (U4/U5).",
+      "preis": "40 €"
+    },
+    "de-workshop-muenchen-dancewithus-bootcamp-20270218": {
+      "beschreibung": "February edition of the standalone four-hour basics and refresher bootcamp by Dance With Us e.V. in Munich. Teaches all core principles, connection, and basic footwork of West Coast Swing in a compact, self-contained format with no partner required. Conveniently located at EineWeltHaus between Munich Hauptbahnhof and U-Bahn Theresienwiese (U4/U5).",
+      "preis": "40 €"
     },
     "de-workshop-muenchen-kizztalk-pdu-20270206": {
       "beschreibung": "Cross-style workshop day at the Pineapple Tower (5th floor) in Munich-Neuhausen-Nymphenburg featuring a total of 18 workshops across three halls – including West Coast Swing as well as Kizomba, UrbanKiz, Bachata, Tango, and Afro. With the Full Pass, participants can switch flexibly between parallel classes; starting at 20:30, the separate three-floor party follows (Hall 3: West Coast Swing).",

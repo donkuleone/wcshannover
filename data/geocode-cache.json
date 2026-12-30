@@ -83,6 +83,12 @@
     "query": "Allentown, Pennsylvania, USA",
     "updatedAt": "2026-12-29"
   },
+  "altstjohann|propstei alt st. johann, kirchplatz 401–404, 9656 alt st. johann": {
+    "lat": 47.194497,
+    "lng": 9.284882,
+    "query": "Kirchplatz 401–404, 9656 Alt St. Johann (CH)",
+    "updatedAt": "2026-12-30"
+  },
   "amsterdam|baila bel air, anthony fokkerweg 3, amsterdam": {
     "lat": 52.344829,
     "lng": 4.842582,
@@ -280,6 +286,12 @@
     "lng": -79.69013,
     "query": "Barrie, ON (CA)",
     "updatedAt": "2026-12-29"
+  },
+  "basel|corrientes basel, dornacherstrasse 192 (halle 2 west), 4053 basel": {
+    "lat": 47.558108,
+    "lng": 7.587826,
+    "query": "Basel (CH)",
+    "updatedAt": "2026-12-30"
   },
   "basingstoke|creative emporium, festival place, basingstoke, rg21 7be": {
     "lat": 51.265284,
@@ -3281,6 +3293,12 @@
     "query": "Pittsburgh, Pennsylvania, USA",
     "updatedAt": "2026-12-29"
   },
+  "planlesouates|la julienne, maison des arts et de la culture (salle després), route de saint-julien 116, 1228 plan-les-ouates": {
+    "lat": 46.169801,
+    "lng": 6.11986,
+    "query": "Route de Saint-Julien 116, 1228 Plan-les-Ouates (CH)",
+    "updatedAt": "2026-12-30"
+  },
   "portland|dance with joy studios, 8051 se 16th ave, portland, or 97202, usa": {
     "lat": 45.46487,
     "lng": -122.649332,
@@ -3467,6 +3485,12 @@
     "query": "Reykjavík (IS)",
     "updatedAt": "2026-12-29"
   },
+  "rheinfelden|aurea kultur- und eventlocation, baslerstrasse 15, 4310 rheinfelden": {
+    "lat": 47.55112,
+    "lng": 7.785452,
+    "query": "Baslerstrasse 15, 4310 Rheinfelden (CH)",
+    "updatedAt": "2026-12-30"
+  },
   "richmond|the dance space, 6004 w broad st, richmond, va 23230, usa": {
     "lat": 37.581816,
     "lng": -77.493608,
@@ -3514,6 +3538,12 @@
     "lng": -97.68736,
     "query": "Embassy Suites by Hilton Round Rock, Round Rock, Texas, Round Rock (US)",
     "updatedAt": "2026-12-17"
+  },
+  "ruedlingen|begegnungszentrum rüdlingen, nackerstrasse 2, 8455 rüdlingen": {
+    "lat": 47.588234,
+    "lng": 8.568258,
+    "query": "Nackerstrasse 2, 8455 Rüdlingen (CH)",
+    "updatedAt": "2026-12-30"
   },
   "rueti|tanzcenter rüti zh, werkstrasse 2d, 8630 rüti": {
     "lat": 47.258666,
@@ -4090,6 +4120,12 @@
     "lng": 2.225904,
     "query": "Place Charles de Gaulle, 95150 Taverny (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "thonex|beyou dance studio (centre sportif sous-moulin), route de sous-moulin 39, 1226 thônex": {
+    "lat": 46.188721,
+    "lng": 6.192149,
+    "query": "Route de Sous-Moulin 39, 1226 Thônex (CH)",
+    "updatedAt": "2026-12-30"
   },
   "thousandoaks|1321 e thousand oaks blvd #108, thousand oaks, ca 91362, usa": {
     "lat": 34.170561,

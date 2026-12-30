@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "lang": "de",
-  "generatedAt": "2026-12-29T09:31:22.181Z",
-  "count": 29,
+  "generatedAt": "2026-12-30T05:20:05.418Z",
+  "count": 46,
   "translations": {
+    "ch-pro-thonex-beyou-maxence-ninie-20270123": {
+      "beschreibung": "Intensiv-Wochenende für West Coast Swing in Genf mit den international renommierten französischen WSDC Champions/All-Stars Maxence Martin und Virginie Grondin. Fünf aufeinander aufbauende Module werden im Paar-Format (Leader + Follower) angeboten, vom Intermediate-Niveau ab einem Jahr Tanzerfahrung bis hin zu Advanced-Sessions, Vertiefung und Masterclass für WSDC-Turniertänzer. Beide WCS-Partys am Freitag und Samstag (Jubiläumsparty) sind in den Workshop-Pässen enthalten.\n\nDie Kurse finden im BeYou Dance Studio im Centre Sportif de Sous-Moulin in Thônex statt, ab Genf bequem mit den öffentlichen Verkehrsmitteln der TPG erreichbar (Linien 5, 25, 31 und C, Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden. Für auswärtige Tänzer befinden sich zahlreiche Hotels rund um Genève-Cornavin, Annemasse und Thônex, die in kurzer Zeit per Tram oder Bus erreichbar sind.",
+      "preis": "CHF 60–75 pro Workshop (Duo-Pass CHF 120–150, inklusive Partys)"
+    },
     "ch-social-genf-beyou-20270122": {
       "beschreibung": "Große West Coast Swing Party im BeYou Dance Studio in Genf anlässlich des Besuchs der französischen Spitzen-Champions Maxence Martin und Virginie Grondin. Eintritt inkl. alkoholfreiem Getränk, Social Dance bis tief in die Nacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C bis zur Haltestelle Sous-Moulin, P+R vor Ort.",
       "preis": "15 CHF (inkl. Softdrink)"
@@ -15,6 +19,10 @@
     "ch-social-lausanne-kdanse-20270227": {
       "beschreibung": "Große West Coast Swing Party bei K'Danse in Lausanne mit DJ Cédric und Onya im großen Saal, vorab mit optionalen Workshops am Nachmittag und frühen Abend. Ideal für Westies aus der Romandie sowie Gasttänzer auf der Suche nach einem lebendigen Social in Lausanne. Die Location an der Avenue des Boveresses ist bequem mit der Métro M2 und dem Stadtbus aus dem Zentrum von Lausanne erreichbar.",
       "preis": "CHF 10"
+    },
+    "ch-social-plan-les-ouates-crazy-party-20270306": {
+      "beschreibung": "100 % West Coast Swing Social Party, organisiert von Crazy Arts Studios im Saal Després im Erdgeschoss von La julienne in Plan-les-Ouates (Genf). Eintritt gegen freie Spende, unbegrenzt Wasser, Getränke und Snacks vor Ort sowie Möglichkeit zum Abendessen im Restaurant von La julienne vor dem Tanzen. Mit den öffentlichen Verkehrsmitteln der TPG vom Zentrum Genfs bis nach Plan-les-Ouates erreichbar.",
+      "preis": "Freiwilliger Beitrag (Kollekte)"
     },
     "ch-social-renens-dansepassion-20270130": {
       "beschreibung": "100 % West Coast Swing Party in der Académie Danse Passion bei Lausanne für alle Tanzlevels. Der Eintritt von CHF 10 beinhaltet das erste Getränk, in geselliger Westschweizer Atmosphäre ab 21:00 Uhr. Direkt erreichbar ab Lausanne-Flon mit der Buslinie 18 bis zur Haltestelle Baumettes.",
@@ -28,13 +36,73 @@
       "beschreibung": "Frühlings-Party mit 100 % West Coast Swing in der Tanzschule Danse Passion in Renens bei Lausanne ab 21:00 Uhr. Ein geselliger Social-Treffpunkt für die Waadtländer Community und Gäste, mit erstem Getränk im Eintritt von CHF 10 inbegriffen. Anbindung über die Buslinie 18 (Flon–Timonet), Haltestelle Baumettes.",
       "preis": "CHF 10 (inkl. 1. Getränk)"
     },
+    "ch-social-thonex-beyou-20270113": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party alle zwei Wochen mittwochs im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzerinnen und Tänzer aller Levels bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270127": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party alle zwei Wochen mittwochs im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzerinnen und Tänzer aller Levels bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270210": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party alle zwei Wochen mittwochs im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzerinnen und Tänzer aller Levels bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270220": {
+      "beschreibung": "Große monatliche Samstagabend-Party 100 % West Coast Swing im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU bis 02:00 Uhr morgens. Offen für alle Levels bringt sie die WCS-Community der Westschweiz und des benachbarten Frankreichs auf das Parkett des Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270224": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party alle zwei Wochen mittwochs im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzerinnen und Tänzer aller Levels bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270306": {
+      "beschreibung": "Große monatliche Samstagabend-Party 100 % West Coast Swing im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU bis 02:00 Uhr morgens. Offen für alle Levels bringt sie die WCS-Community der Westschweiz und des benachbarten Frankreichs auf das Parkett des Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270310": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party jeden zweiten Mittwoch im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels frei bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270324": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party jeden zweiten Mittwoch im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels frei bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270403": {
+      "beschreibung": "Große monatliche 100 % West Coast Swing Samstagsparty im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU bis 02:00 Uhr morgens. Offen für alle Levels, bringt sie die WCS-Community der Westschweiz und des benachbarten Frankreichs auf dem Parkett des Centre Sportif Sous-Moulin zusammen. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270407": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party jeden zweiten Mittwoch im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels frei bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270421": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party jeden zweiten Mittwoch im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels frei bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270501": {
+      "beschreibung": "Große monatliche 100 % West Coast Swing Samstagsparty im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU bis 02:00 Uhr morgens. Offen für alle Levels, bringt sie die WCS-Community der Westschweiz und des benachbarten Frankreichs auf dem Parkett des Centre Sportif Sous-Moulin zusammen. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270505": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party jeden zweiten Mittwoch im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels frei bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270519": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Party jeden zweiten Mittwoch im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels frei bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
     "ch-sonstiges-geneve-beyou-po-20270112": {
       "beschreibung": "Kostenlose West Coast Swing Schnupperstunde im Rahmen der Tage der offenen Tür im BeYou Dance Studio in Thônex (Genf) mit Ludovic & Partnerin. 45 Minuten Einführungskurs gefolgt von 15 Minuten Austausch; offen für absolute Anfänger.",
       "preis": "Kostenlos"
     },
     "ch-sonstiges-geneve-beyou-po-20270114": {
-      "beschreibung": "Zweiter kostenloser West Coast Swing Schnupperabend im BeYou Dance Studio in Thônex (Genf) mit Cédric & Laurane. Format: 45 Minuten Anfänger-Schnupperkurs + 15 Minuten Austausch.",
-      "preis": "Kostenlos"
+      "beschreibung": "Zweite kostenlose Schnupperstunde für West Coast Swing im Rahmen des Tags der offenen Tür des BeYou Dance Studio an der École des Grottes in Genf mit Cédric & Laurane. Format: 45 Minuten Einsteigertraining gefolgt von 15 Minuten Fragerunde und Austausch, kein Tanzpartner erforderlich, nur wenige Schritte vom Bahnhof Cornavin entfernt.",
+      "preis": "Eintritt frei"
+    },
+    "ch-workshop-lausanne-kdanse-20270227": {
+      "beschreibung": "West Coast Swing Workshop-Tag bei K'Danse in Lausanne mit Trainerinnen und Trainern aus der Schweiz und den Nachbarregionen (Onya, Laurence, Cédric, Estelle, Gérard Kuster), gefolgt von der großen Party ab 20:30 Uhr. Fünf Stunden Workshops decken Anfänger, Drehungen & Balance, Solo Styling für Leader/Follower, Musikalität und Social-Dance-Variationen ab; Tanzpartner bei der Anmeldung garantiert. Bequem mit der Métro M2 und städtischen Bussen aus dem Zentrum von Lausanne erreichbar.",
+      "preis": "Full Pass CHF 100 (5 Std. Workshops + Party) · 2-Std.-Workshop CHF 50 · 1-Std.-Workshop CHF 25"
     },
     "us-ws-ashland-or-soswing-20270513": {
       "beschreibung": "Viertägiges West Coast Swing-Wochenende in Ashland, Oregon (13.–16. Mai 2027) mit niveaubasierten WCS-Workshops mit Gast-Pros, Competitions und allabendlichem Social Dancing."

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-30T03:11:24.480Z",
-  "count": 768,
+  "generatedAt": "2026-12-30T05:20:05.418Z",
+  "count": 793,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -73,6 +73,10 @@
     "at-social-wien-tanzbogen-special-20270403": {
       "beschreibung": "Monthly extended Saturday night West Coast Swing Special Social at TANZBOGEN in the Fabrik in Vienna's 5th district. Four hours of dancing on the large dance floor to diverse music with little surprises and an open community atmosphere – ideal for dancers of all levels and visitors to Vienna, with no partner required. Easily accessible by public transit via U4 (Pilgramgasse) and bus 59A.",
       "preis": "10 € (or 2 punches on the social card)"
+    },
+    "at-workshop-linz-dancingworld-20270109": {
+      "beschreibung": "A dedicated West Coast Swing day at Tanzschule Dancing World in Linz featuring an afternoon refresher and intensive program, followed by an evening special dance night including a new surprise move. All program parts can be booked individually; paired registration is requested. Easily accessible from Linz Hauptbahnhof via tram line 1 or 2 toward Auhof or Universität.",
+      "preis": "See organizer website"
     },
     "be-pro-bruessel-bwcs-weekender-apr27": {
       "beschreibung": "Two-day masterclass weekend in Brussels featuring two top-tier guest couples: Teddy Sanchez & Dianéva Poirson (both All-Star; including Top 5 Showcase at The Open 2023–2026 and 1st place French Open Showcase 2025) as well as László Tárkányi & Judith Buschfeld (László: All-Star, including 3rd place AWS 2024 & 4th place German Open 2024). In addition to compact masterclass sessions on Saturday and Sunday, an evening social party is scheduled for attendees.\n\nDancing takes place at Vrijetijdspunt Comenius in Koekelberg in western Brussels (convenient metro/tram connections via Simonis/Elisabeth from Brussels-North and Brussels-Midi stations). For out-of-town guests, central hotels around Rogier, Sainte-Catherine, or Koekelberg are recommended; registration opens 4 to 6 weeks before the event according to the organizer.",
@@ -156,17 +160,31 @@
       "highlight": "5-day intensive bootcamp (7+ hrs training daily, max. 90 dancers) with individual skill assessment – already sold out for 2027.",
       "preis": "Approx. 575 CAD / 465 USD (2026 reference; 2027 sold out)"
     },
+    "ch-festival-alt-st-johann-hike-and-dance-20270826": {
+      "beschreibung": "A four-day Swiss WCS festival in the Toggenburg region without WSDC competition stress, focusing on workshops in English with open class choices, optional intensives, and early social party nights from Thursday to Saturday. The international teaching lineup with WSDC Champion and All-Star experience includes Daniel Pavlov & Lauren Jones, Lotte Meier, Kainoa Archer, Joscha, Christina, and Tobias, with Head DJ Lino providing the music.\n\nWorkshops and parties take place at Propstei Alt St. Johann (drinks and snacks included). For traveling guests, the team arranges shared accommodation at Ferienhaus Säntisblick and Schweizerhof (incl. breakfast, 2–7-bed rooms or tent/van spots from CHF 90–150 for 3 nights), along with partner hotels like Landhaus an der Thur, Gasthaus Schäfli, and Hotel Rössli within walking distance; arrival by train to Nesslau or Buchs SG, then PostBus to Alt St. Johann.",
+      "highlight": "WCS mountain weekend in Toggenburg combining workshops and three party nights in the historic Propstei with guided mountain hikes, yoga, board games, and community dinners.",
+      "preis": "CHF 160 workshop pass CH · CHF 150 / € 160 int. & students · CHF/€ 100 event pass / Adv. & All-Star"
+    },
+    "ch-festival-ruedlingen-westie-village-20270624": {
+      "beschreibung": "Four-day non-WSDC community festival in the Canton of Schaffhausen featuring workshops taught in English across three recommended levels, intensives (including a DJ seminar, Musicality, and Creativity of Movement), and three early party nights from Thursday to Saturday. The instructor and DJ lineup includes German WSDC All-Stars Joshua & Rachel Schubert and Tschen Fung Wang, joined by Clara & Markus, Vanessa, and Head DJ Lino.\n\nAll dance halls, common areas, dorms, and tent/van pitches are located directly on the grounds of Begegnungszentrum Rüdlingen (breakfast included; smaller room categories are already sold out, 5–20-bed shared rooms and camping available). Alternatively, hotels around Eglisau, Schaffhausen, and Zurich Airport are easily accessible.",
+      "highlight": "Four days of community festival right on the Rhine featuring workshops, river swimming, bonfires, yoga, board games, and shared meals around Begegnungszentrum Rüdlingen.",
+      "preis": "CHF/€ 160 workshop pass · CHF 150 students · CHF/€ 100 Adv./All-Star · Intensives CHF/€ 40–50"
+    },
+    "ch-pro-thonex-beyou-maxence-ninie-20270123": {
+      "beschreibung": "Intensive West Coast Swing weekend in Geneva featuring internationally recognized French WSDC Champion/All-Star instructors Maxence Martin and Virginie Grondin. Five progressive modules are offered as couples passes (leader + follower), ranging from intermediate level (1+ year of dance experience) to advanced sessions, technique refinement, and a masterclass for WSDC competitors. Both Friday and Saturday anniversary WCS socials are included with workshop passes.\n\nClasses take place at BeYou Dance Studio in Centre Sportif de Sous-Moulin in Thônex, easily accessible from Geneva via TPG public transit (lines 5, 25, 31, and C, Sous-Moulin stop) with on-site P+R parking. For visiting dancers, numerous hotels are located around Genève-Cornavin, Annemasse, and Thônex within a short tram or bus ride.",
+      "preis": "CHF 60–75 per workshop (Duo Pass CHF 120–150, socials included)"
+    },
     "ch-pro-zuerich-joshua-rachel-apr27": {
-      "beschreibung": "Two-day pro workshop weekend hosted by West Coast Swing Zürich featuring All-Star instructors Joshua & Rachel. Both combine precise technique, mindful connection, and strong musicality; in 2024 they reached the Rising Star finals at the US Open, and in 2025 Joshua also competed in the US Open Classic finals. Workshops run Saturday and Sunday (Sat 13:30 – Sun 18:30), with parties on Friday and Saturday evening (Saturday party included in the pass).\n\nThe venue is Rhythmia studio at Badenerstrasse 551 in Zürich-Altstetten with great public transit access (Tram 2 from Zürich HB/Paradeplatz or walking distance from Altstetten train station). For out-of-town guests, numerous hotels are located around Altstetten and Zürich West (e.g., H+ Hotel Zürich, Crowne Plaza, or nearby Ibis hotels) offering quick transit to the venue.",
-      "preis": "See organizer website"
+      "beschreibung": "Two-day pro workshop weekend by West Coast Swing Zürich with All-Star instructors Joshua & Rachel. Both combine precise technique, mindful connection, and strong musicality; in 2024, they reached the Rising Star finals at the US Open, and in 2025, Joshua also competed in the Classic finals at the US Open. Workshops run Saturday and Sunday (Sat 13:30 – Sun 18:30), with parties on Friday and Saturday evening (Saturday party included in the pass).\n\nThe venue is Rhythmia Studio at Badenerstrasse 551 in Zürich-Altstetten with great public transit connections (Tram 2 from Zürich HB/Paradeplatz or Altstetten station within walking distance). For overnight guests, numerous hotels are located around Altstetten and Zürich West (e.g. H+ Hotel Zürich, Crowne Plaza, or nearby Ibis hotels) with quick access to the venue.",
+      "preis": "CHF 120 per track (Legi/KulturLegi CHF 70 · CHF 30 discount for 2 passes)"
     },
     "ch-social-baar-dancepoint-party": {
       "beschreibung": "Monthly West Coast Swing dance evening at Tanzschule Dancepoint in the Canton of Zug, open to all levels with no advance registration needed. Often preceded by an optional workshop before open social dancing begins at 19:00 in a relaxed atmosphere. Convenient transit connections via Baar train station or bus lines from Zug, plus courtyard parking.",
       "preis": "CHF 5"
     },
     "ch-social-basel-westiebeat-20270130": {
-      "beschreibung": "Large West Coast Swing party by Westie Beat Basel at the stylish Tanzstudio Corrientes in Basel's Gundeli neighborhood – open to all Westies from the Basel region, Northwestern Switzerland, as well as nearby South Baden and Alsace. Dance into the night on a spacious parquet floor to current WCS music. Only a few minutes from Basel SBB train station.",
-      "preis": "CHF 15.– / CHF 10.– students"
+      "beschreibung": "Major West Coast Swing party by Westie Beat Basel at the stylish dance studio Corrientes in Basel's Gundeli district—open to all Westies from the Basel region, Northwestern Switzerland, and nearby South Baden and Alsace. A beginner crash course runs beforehand from 16:00 to 19:00, followed by social dancing to the latest WCS music late into the night on a spacious parquet floor. Only a few minutes from Basel SBB train station.",
+      "preis": "CHF 15 / CHF 10 students"
     },
     "ch-social-bern-mixmax-20270109": {
       "beschreibung": "Cross-style swing party in central Bern, rotating music every three songs between West Coast Swing, Lindy Hop, and Blues. The evening kicks off at 20:00 with a West Coast Swing crash course for beginners taught by Pamela from Pamix. Located just a few minutes' walk from Bern train station.",
@@ -240,6 +258,10 @@
       "beschreibung": "Traditional swing dance start to the new year with Triplestep at Sousol in Lucerne without registration – solo or as a couple. Before the open social starting at 8:30 PM, there is a West Coast Swing taster class with Lukas & Barbara (6:45 PM–7:30 PM), which is included in the admission. Sousol on Baselstrasse is just a few minutes away by bus or on foot from Lucerne train station.",
       "preis": "CHF 10"
     },
+    "ch-social-plan-les-ouates-crazy-party-20270306": {
+      "beschreibung": "100% West Coast Swing social organized by Crazy Arts Studios in Salle Després on the ground floor of La julienne in Plan-les-Ouates (Geneva). Pay-what-you-want admission with unlimited water, drinks, and snacks available on site, as well as the option to dine at the La julienne restaurant before dancing. Accessible by TPG public transit from central Geneva to Plan-les-Ouates.",
+      "preis": "Pay what you want (donation hat)"
+    },
     "ch-social-renens-dansepassion-20270130": {
       "beschreibung": "100% West Coast Swing party at Académie Danse Passion near Lausanne for all dance levels. The CHF 10 admission includes the first drink, in a welcoming Swiss-French atmosphere starting at 21:00. Directly accessible from Lausanne-Flon via bus line 18 to the Baumettes stop.",
       "preis": "CHF 10 (first drink included)"
@@ -264,6 +286,18 @@
       "beschreibung": "Spring edition of the popular West Coast Swing party across two spacious floors at AUREA Rheinfelden with DJ Toni Messer at the decks. Dancers of all levels gather at this modern event venue with bar service near the German-Swiss border (doors open at 20:15). Accessible by bus 84/85 from Rheinfelden station; parking available in the Salmenpark parking garage.",
       "preis": "CHF 15 in advance / CHF 18 at the door"
     },
+    "ch-social-rheinfelden-aurea-mix-20270115": {
+      "beschreibung": "Open multi-style dance night at AUREA in Rheinfelden featuring DJ Many and equal parts Discofox, West Coast Swing, Salsa, and Bachata. Rotating partners is strongly encouraged, making it easy for solo dancers to get plenty of dance practice. Easily accessible via Rheinfelden SBB train station, with parking available directly at the venue and in the adjacent Salmenpark.",
+      "preis": "CHF 15 advance / CHF 18 at the door"
+    },
+    "ch-social-rheinfelden-aurea-mix-20270219": {
+      "beschreibung": "Open multi-style dance night at AUREA in Rheinfelden featuring DJ Many and equal parts Discofox, West Coast Swing, Salsa, and Bachata. Rotating partners is strongly encouraged, making it easy for solo dancers to get plenty of dance practice. Easily accessible via Rheinfelden SBB train station, with parking available directly at the venue and in the adjacent Salmenpark.",
+      "preis": "CHF 15 advance / CHF 18 at the door"
+    },
+    "ch-social-rheinfelden-aurea-mix-20270320": {
+      "beschreibung": "Open multi-style dance night at AUREA in Rheinfelden featuring DJ Many and equal parts Discofox, West Coast Swing, Salsa, and Bachata. Rotating partners is strongly encouraged, making it easy for solo dancers to get plenty of dance practice. Easily accessible via Rheinfelden SBB train station, with parking available directly at the venue and in the adjacent Salmenpark.",
+      "preis": "CHF 15 advance / CHF 18 at the door"
+    },
     "ch-social-rueti-dancenight": {
       "beschreibung": "Monthly partner dance evening across three floors at Tanzcenter Rüti ZH in the Zurich Oberland, with Floor 2 dedicated to West Coast Swing from 19:00 to 21:00 (followed by Salsa and Bachata until midnight). Open to all levels without registration, ideal for open practice. About a five-minute walk from Rüti ZH station, with parking nearby.",
       "preis": "CHF 15"
@@ -271,6 +305,62 @@
     "ch-social-schaffhausen-tonwerk-20270115": {
       "beschreibung": "Open West Coast Swing dance night at Tonwerk Schaffhausen with music by DJ Peter, also ideal for guests from Southern Germany and Eastern Switzerland. From 19:30 to 20:30, a workshop for beginners and returning dancers with no prior experience sets the mood for the party. Reachable from Schaffhausen train station by bus line 1 to the Kreuz stop; Rhypark parking garage is right next door.",
       "preis": "CHF 12 / 13.50 € (with workshop CHF 25 / 28 €)"
+    },
+    "ch-social-thonex-beyou-20270113": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "Free admission"
+    },
+    "ch-social-thonex-beyou-20270127": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "Free admission"
+    },
+    "ch-social-thonex-beyou-20270210": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "Free admission"
+    },
+    "ch-social-thonex-beyou-20270220": {
+      "beschreibung": "Big monthly Saturday night 100% West Coast Swing party at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU until 2:00 AM. Open to all levels, bringing together the WCS community from French-speaking Switzerland and neighboring France on the hardwood floor of Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270224": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "Free admission"
+    },
+    "ch-social-thonex-beyou-20270306": {
+      "beschreibung": "Big monthly Saturday night 100% West Coast Swing party at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU until 2:00 AM. Open to all levels, bringing together the WCS community from French-speaking Switzerland and neighboring France on the hardwood floor of Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270310": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "Free"
+    },
+    "ch-social-thonex-beyou-20270324": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "Free"
+    },
+    "ch-social-thonex-beyou-20270403": {
+      "beschreibung": "Big monthly Saturday night 100% West Coast Swing social at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU until 2:00 AM. Open to all levels, it brings together the WCS community from French-speaking Switzerland and neighboring France on the dance floor of the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270407": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "Free"
+    },
+    "ch-social-thonex-beyou-20270421": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "Free"
+    },
+    "ch-social-thonex-beyou-20270501": {
+      "beschreibung": "Big monthly Saturday night 100% West Coast Swing social at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU until 2:00 AM. Open to all levels, it brings together the WCS community from French-speaking Switzerland and neighboring France on the dance floor of the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270505": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "Free"
+    },
+    "ch-social-thonex-beyou-20270519": {
+      "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
+      "preis": "Free"
     },
     "ch-social-winterthur-hegi-20270122": {
       "beschreibung": "Popular West Coast Swing party in Winterthur-Hegi held in the timber hall of the Giesserei right by Eulachpark. Free water is provided; additional drinks are available at Restaurant Ida next door or you may bring your own. Conveniently accessible from Winterthur Hegi S-Bahn station in about a five-minute walk.",
@@ -461,8 +551,20 @@
       "preis": "Free"
     },
     "ch-sonstiges-geneve-beyou-po-20270114": {
-      "beschreibung": "Second free West Coast Swing taster evening at BeYou Dance Studio in Thônex (Geneva) with Cédric & Laurane. Format: 45-minute beginner intro class + 15 minutes of discussion.",
-      "preis": "Free"
+      "beschreibung": "Second free West Coast Swing taster session during the BeYou Dance Studio Open House at École des Grottes in Geneva with Cédric & Laurane. Format: 45-minute beginner intro followed by a 15-minute Q&A, no partner required, just steps away from Cornavin train station.",
+      "preis": "Free admission"
+    },
+    "ch-workshop-basel-westiebeat-crashkurs-20270130": {
+      "beschreibung": "Three-hour West Coast Swing beginner crash course by Westie Beat Basel right before the evening Westie Beat Party at Studio Corrientes. With no prior experience or dance partner required, the course covers basic rhythm, connection, and foundational patterns in a hands-on way, allowing you to dance right through the party afterwards. Located in the Gundeli district, just a few minutes' walk south of Basel SBB train station.",
+      "preis": "See organizer website"
+    },
+    "ch-workshop-lausanne-kdanse-20270227": {
+      "beschreibung": "A full day of West Coast Swing workshops at K'Danse in Lausanne spotlighting Swiss and regional instructors (Onya, Laurence, Cédric, Estelle, Gérard Kuster) followed by the main social starting at 8:30 PM. Five hours of workshops cover beginners, turns and balance, solo styling for leaders and followers, musicality, and social variations; partner balance guaranteed upon registration. Easily accessible via M2 metro and city buses from downtown Lausanne.",
+      "preis": "Full Pass CHF 100 (5h workshops + social) · 2h workshop CHF 50 · 1h workshop CHF 25"
+    },
+    "ch-workshop-rheinfelden-leo-nguyen-20270227": {
+      "beschreibung": "A five-hour one-day intensive workshop with German WSDC All-Star dancer and ADTV instructor Leo Nguyen in Rheinfelden near Basel. The focus is on conscious body movement, creative footwork, personal styling, and clean timing—always aiming to add your own flair to partner dancing without compromising connection. Designed for intermediate dancers with several years of WCS experience; lunch and mineral water are included in the price.\n\nThe intensive takes place in the air-conditioned rooms of the cultural and event venue AUREA at Baslerstrasse 15, with parking available on-site and at the adjacent Salmenpark. A fast S-Bahn connection connects Rheinfelden SBB to Basel SBB, making it easy to travel by train and stay overnight in Rheinfelden or Basel.",
+      "preis": "CHF 165 (incl. lunch & mineral water)"
     },
     "cz-social-brno-roztanc-dienstag": {
       "beschreibung": "Starting in January 2027, weekly open West Coast Swing social hosted by Brno dance school ROZTANC for all levels including beginners. Regularly held at Studio BODY ROCKERS on Zvonařka, and every second Tuesday of the month at Kulturní centrum Babylon (Kounicova 686/22). Public transit (BODY ROCKERS): Tram 12 and buses 40, 44, 48, 77, and 84 to stop Autobusové nádraží.",

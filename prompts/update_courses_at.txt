@@ -23,7 +23,7 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
      * Steiermark: Tanzschule Eichler Graz (`https://tanzschule-eichler.at/kurse/`), Tanzschule Conny & Dado Graz (`https://www.connydado.at/kurse/west-coast-swing/` — **Nimbuscloud-Widget, Live-Browser nötig!**).
    * **Verifizierte Ankerquellen (`AT-West-Süd`):**
      * Oberösterreich: Tanzschule Hippmann Wels & Regau (`https://www.tanzschule.at/west-coast-swing/`), Dancing World Linz (`https://www.dancingworld.at/west-coast-swing/`), WestWind Linz (`https://westwind.dance/`).
-     * Salzburg: West Coast Swing Salzburg / Dance Base (`https://www.wcs-salzburg.at/kurse`).
+     * Salzburg: West Coast Swing Salzburg / Dance Base (`https://www.wcs-salzburg.at/kurse` sowie `https://base45.venuzle.com/` für aktuelle Kurstermine, Zeiten und Buchungs-URLs).
      * Kärnten: Tanzschule Rabl Klagenfurt (`https://tanzschule-rabl.at/westcoastswing`), Salsa Dance Club Villach (`https://www.salsadance.at/tanzkurse/neustarts-in-villach/`), West Coast Swing Carinthia (`https://www.wcsc.at/`).
      * Tirol: USI Innsbruck (`https://usi.uibk.ac.at/usi/page?id=563` & `id=584`), Tanzcafé & Tanzstudio Krassnitzer (`https://www.tanzstudio-krassnitzer.at/produkt-kategorie/kurse/west-coast-swing/`), Tanzschule Polai (`https://www.polai.at/`).
      * Vorarlberg: Tanzzentrum Bodensee Dornbirn (`https://www.tanzzentrum-bodensee.com/west-coast-swing`), Tanzschule Hieble Dornbirn (`https://www.hieble.at/tanzkurs/szene-und-modetaenze/`).

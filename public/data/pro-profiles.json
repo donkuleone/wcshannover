@@ -18,7 +18,51 @@
         "https://code03swing.com/nz_wcs",
         "https://abcdancer.com/events/event/swingvasion-c1e85b38"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-27",
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 12720,
+        "registryName": "Abigail Vogels",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 19,
+          "totalPoints": 127,
+          "totalComps": 29,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 19,
+              "comps": 10
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 49,
+              "comps": 11
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 37,
+              "comps": 5
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 22,
+              "comps": 3
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "aggie-powell": {
       "name": "Aggie Powell",
@@ -1878,7 +1922,56 @@
         "https://www.breizhcoastswing.fr/nos-evenements-passes/"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 10043,
+        "registryName": "Barbara Oliva-Lanza",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 66,
+          "totalPoints": 432,
+          "totalComps": 77,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 66,
+              "comps": 25
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 68,
+              "comps": 13
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 30,
+              "comps": 7
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 24,
+              "comps": 5
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 244,
+              "comps": 27
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "ben-morris": {
       "homeBase": "USA",
@@ -2206,7 +2299,51 @@
         "https://workshopfestival.de/trainer/westcoastswing",
         "https://www.wcsbybcs.club/musik"
       ],
-      "updatedAt": "2026-12-28"
+      "updatedAt": "2026-12-28",
+      "wsdcDivision": "Advanced",
+      "wsdcSummary": {
+        "wsdcId": 12957,
+        "registryName": "Bianca Schoettler",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ADV",
+          "allowed": "ADV",
+          "highestDivision": "ADV",
+          "highestDivisionName": "Advanced",
+          "highestPoints": 5,
+          "totalPoints": 98,
+          "totalComps": 39,
+          "divisions": [
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 5,
+              "comps": 2
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 30,
+              "comps": 13
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 22,
+              "comps": 9
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 41,
+              "comps": 15
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "birgitte-bisgaard-nielsen": {
       "name": "Birgitte Bisgaard Nielsen",
@@ -2869,7 +3006,56 @@
         "https://www.bameowcs.com/about-us.html"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 5748,
+        "registryName": "Cameo Cross",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 321,
+          "totalPoints": 601,
+          "totalComps": 153,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 321,
+              "comps": 89
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 27,
+              "comps": 10
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 161,
+              "comps": 38
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 59,
+              "comps": 10
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 33,
+              "comps": 6
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "caroline-bejstam": {
       "name": "Caroline Bejstam",
@@ -2975,7 +3161,57 @@
         "https://workshopfestival.de/trainer/westcoastswing",
         "https://linktr.ee/carstenbiancawcs"
       ],
-      "updatedAt": "2026-12-28"
+      "updatedAt": "2026-12-28",
+      "wsdcDivision": "Advanced",
+      "wsdcSummary": {
+        "wsdcId": 12408,
+        "registryName": "Carsten Schoettler",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ADV",
+          "allowed": "ADV",
+          "highestDivision": "ADV",
+          "highestDivisionName": "Advanced",
+          "highestPoints": 6,
+          "totalPoints": 128,
+          "totalComps": 38,
+          "divisions": [
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 6,
+              "comps": 3
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 35,
+              "comps": 11
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 31,
+              "comps": 5
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 1,
+              "comps": 1
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 55,
+              "comps": 18
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "chantelle-pianetta": {
       "name": "Chantelle Pianetta",
@@ -4138,7 +4374,62 @@
         "https://countdownswingboston.com/staff/"
       ],
       "updatedAt": "2026-12-30",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 8593,
+        "registryName": "Dani Darasz",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 3,
+          "totalPoints": 197,
+          "totalComps": 59,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 3,
+              "comps": 2
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 61,
+              "comps": 21
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 31,
+              "comps": 9
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 25,
+              "comps": 4
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 5,
+              "comps": 3
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 72,
+              "comps": 20
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "daniel-pavlov": {
       "homeBase": "Europa",
@@ -4948,7 +5239,56 @@
         "https://westiehub.dance/events/ct-swings-presents-wsdc-champion-emily-huang-2026"
       ],
       "updatedAt": "2026-12-30",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 16071,
+        "registryName": "Emily J. Huang",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 31,
+          "totalPoints": 240,
+          "totalComps": 48,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 31,
+              "comps": 13
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 99,
+              "comps": 18
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 63,
+              "comps": 12
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 32,
+              "comps": 4
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 15,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "emma-collyer": {
       "name": "Emma Collyer",
@@ -6174,7 +6514,50 @@
         "https://workshopfestival.de/trainer/westcoastswing"
       ],
       "updatedAt": "2026-12-30",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 11956,
+        "registryName": "Giulia Rusch",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 92,
+          "totalPoints": 193,
+          "totalComps": 63,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 92,
+              "comps": 36
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 52,
+              "comps": 16
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 32,
+              "comps": 8
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 17,
+              "comps": 3
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "giulia-rusch": {
       "name": "Giulia Rusch",
@@ -6443,7 +6826,62 @@
         "https://www.youtube.com/watch?v=ExUj2Ftg-Ik"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 3390,
+        "registryName": "Gregory Scott",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 42,
+          "totalPoints": 228,
+          "totalComps": 62,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 42,
+              "comps": 15
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 6,
+              "comps": 2
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 89,
+              "comps": 23
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 71,
+              "comps": 17
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 14,
+              "comps": 4
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 6,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2024",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "guillaume-perez": {
       "name": "Guillaume Perez",
@@ -7480,7 +7918,56 @@
         "https://code03swing.com/nz_wcs"
       ],
       "updatedAt": "2026-12-30",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 14904,
+        "registryName": "Jean-Nicola Winter",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 36,
+          "totalPoints": 143,
+          "totalComps": 28,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 36,
+              "comps": 8
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 51,
+              "comps": 8
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 31,
+              "comps": 8
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 17,
+              "comps": 3
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 8,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "jeff-mumford": {
       "name": "Jeff Mumford",
@@ -7977,7 +8464,56 @@
         "https://www.youtube.com/watch?v=zdKIUxTdLG8"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 1584,
+        "registryName": "Jessica Cox",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 268,
+          "totalPoints": 360,
+          "totalComps": 102,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 268,
+              "comps": 75
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 72,
+              "comps": 19
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 7,
+              "comps": 3
+            },
+            {
+              "code": "PRO",
+              "name": "Professional",
+              "points": 13,
+              "comps": 4
+            },
+            {
+              "code": "JRS",
+              "name": "Juniors",
+              "points": 0,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2015",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "joao-parada": {
       "homeBase": "Brasilien / Europa",
@@ -8603,7 +9139,56 @@
         "https://www.youtube.com/watch?v=LMwbnPYSwxc"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 9229,
+        "registryName": "John-Paul Masson",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 70,
+          "totalPoints": 213,
+          "totalComps": 64,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 70,
+              "comps": 27
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 78,
+              "comps": 23
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 35,
+              "comps": 9
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 23,
+              "comps": 3
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 7,
+              "comps": 2
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "judith-buschfeld": {
       "name": "Judith Buschfeld",
@@ -9101,7 +9686,44 @@
         "https://www.youtube.com/watch?v=AwQSMpRHzMc"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Advanced"
+      "wsdcDivision": "Advanced",
+      "wsdcSummary": {
+        "wsdcId": 11462,
+        "registryName": "Katja Roess",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ADV",
+          "allowed": "ADV",
+          "highestDivision": "ADV",
+          "highestDivisionName": "Advanced",
+          "highestPoints": 12,
+          "totalPoints": 66,
+          "totalComps": 17,
+          "divisions": [
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 12,
+              "comps": 4
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 33,
+              "comps": 9
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 21,
+              "comps": 4
+            }
+          ]
+        },
+        "recentYear": "2019",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "keerigan-rudd": {
       "name": "Keerigan Rudd",
@@ -9244,7 +9866,56 @@
         "https://theplatformwcs.nyc/"
       ],
       "updatedAt": "2026-12-28",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 12638,
+        "registryName": "Ken Rutland",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 153,
+          "totalPoints": 447,
+          "totalComps": 103,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 153,
+              "comps": 47
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 186,
+              "comps": 34
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 56,
+              "comps": 10
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 30,
+              "comps": 7
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 22,
+              "comps": 5
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "kevin-kane": {
       "name": "Kevin Kane",
@@ -9382,7 +10053,56 @@
         "https://www.youtube.com/watch?v=TBlkMkKTCO4"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 12638,
+        "registryName": "Ken Rutland",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 153,
+          "totalPoints": 447,
+          "totalComps": 103,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 153,
+              "comps": 47
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 186,
+              "comps": 34
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 56,
+              "comps": 10
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 30,
+              "comps": 7
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 22,
+              "comps": 5
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "kyle-fitzgerald": {
       "name": "Kyle FitzGerald",
@@ -10204,7 +10924,68 @@
         "https://www.youtube.com/watch?v=ExUj2Ftg-Ik"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 6612,
+        "registryName": "Lemery Rollins",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 121,
+          "totalPoints": 297,
+          "totalComps": 83,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 121,
+              "comps": 46
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 19,
+              "comps": 5
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 41,
+              "comps": 10
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 53,
+              "comps": 10
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 28,
+              "comps": 8
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 21,
+              "comps": 2
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 14,
+              "comps": 2
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "lena-sofie-rakvaag": {
       "name": "Lena Sofie Rakvaag",
@@ -10545,7 +11326,80 @@
         "https://www.affinityswing.com/dancers/elizabeth-spann"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 10719,
+        "registryName": "Elizabeth Spann",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 39,
+          "totalPoints": 383,
+          "totalComps": 71,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 39,
+              "comps": 11
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 235,
+              "comps": 37
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 50,
+              "comps": 11
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 33,
+              "comps": 7
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 16,
+              "comps": 2
+            },
+            {
+              "code": "JRS",
+              "name": "Juniors",
+              "points": 10,
+              "comps": 3
+            }
+          ]
+        },
+        "secondary": {
+          "role": "leader",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "ADV",
+          "highestDivisionName": "Advanced",
+          "highestPoints": 6,
+          "totalPoints": 6,
+          "totalComps": 3,
+          "divisions": [
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 6,
+              "comps": 3
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "lotte-meier": {
       "homeBase": "Berlin, Deutschland",
@@ -11356,7 +12210,56 @@
         "https://parisswingclassic.com/"
       ],
       "updatedAt": "2026-12-28",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 11162,
+        "registryName": "Maina Vila Cobarsi",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 21,
+          "totalPoints": 282,
+          "totalComps": 70,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 21,
+              "comps": 10
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 163,
+              "comps": 40
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 53,
+              "comps": 12
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 30,
+              "comps": 4
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 15,
+              "comps": 4
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "manuel-ibirocay": {
       "name": "Manuel Ibirocay",
@@ -11384,7 +12287,51 @@
         "https://arcticwestiefest.no/team",
         "https://www.arousawestiefest.com/"
       ],
-      "updatedAt": "2026-12-28"
+      "updatedAt": "2026-12-28",
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 9058,
+        "registryName": "Ibirocay Alsén",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 83,
+          "totalPoints": 185,
+          "totalComps": 60,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 83,
+              "comps": 33
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 48,
+              "comps": 14
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 32,
+              "comps": 11
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 22,
+              "comps": 2
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "marc-heldt": {
       "homeBase": "Düsseldorf, Deutschland",
@@ -12206,7 +13153,74 @@
         "https://teapartyswings.com/matt-davis/"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 10894,
+        "registryName": "Matthew Davis",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 68,
+          "totalPoints": 165,
+          "totalComps": 59,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 68,
+              "comps": 29
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 45,
+              "comps": 15
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 31,
+              "comps": 9
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 16,
+              "comps": 4
+            },
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 5,
+              "comps": 2
+            }
+          ]
+        },
+        "secondary": {
+          "role": "follower",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "NEW",
+          "highestDivisionName": "Newcomer",
+          "highestPoints": 1,
+          "totalPoints": 1,
+          "totalComps": 1,
+          "divisions": [
+            {
+              "code": "NEW",
+              "name": "Newcomer",
+              "points": 1,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "matt-mickle": {
       "name": "Matt Mickle",
@@ -12537,7 +13551,50 @@
         "https://www.west-coast-swing-munich.com/en/festival-2/artists-2/"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "Advanced",
+      "wsdcSummary": {
+        "wsdcId": 12180,
+        "registryName": "Mejrem Halidovic",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ADV",
+          "allowed": "ADV",
+          "highestDivision": "ADV",
+          "highestDivisionName": "Advanced",
+          "highestPoints": 15,
+          "totalPoints": 77,
+          "totalComps": 14,
+          "divisions": [
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 15,
+              "comps": 5
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 33,
+              "comps": 5
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 28,
+              "comps": 3
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 1,
+              "comps": 1
+            }
+          ]
+        },
+        "recentYear": "2025",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "melanie-stocker": {
       "name": "Melanie Stocker-Bucher",
@@ -13191,7 +14248,56 @@
         "https://tanzschule-joy.ch/de/nastia+&+daric"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 9110,
+        "registryName": "Anastasia Lokshina",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 13,
+          "totalPoints": 146,
+          "totalComps": 32,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 13,
+              "comps": 4
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 53,
+              "comps": 12
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 35,
+              "comps": 6
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 11,
+              "comps": 2
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 34,
+              "comps": 8
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "nataliya-kane": {
       "name": "Nataliya Kane",
@@ -13408,7 +14514,62 @@
         "https://www.youtube.com/watch?v=-sJ0C4TMxmE"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 3961,
+        "registryName": "Nicholas King",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 77,
+          "totalPoints": 425,
+          "totalComps": 115,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 77,
+              "comps": 27
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 23,
+              "comps": 8
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 183,
+              "comps": 50
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 80,
+              "comps": 16
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 38,
+              "comps": 9
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 24,
+              "comps": 5
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "nicole-ramirez": {
       "homeBase": "USA / Frankreich",
@@ -15599,7 +16760,50 @@
         "https://www.infinite-swing.com/staff"
       ],
       "updatedAt": "2026-12-30",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 14459,
+        "registryName": "Stella Maria Noldin",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 72,
+          "totalPoints": 173,
+          "totalComps": 46,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 72,
+              "comps": 21
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 45,
+              "comps": 12
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 32,
+              "comps": 6
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 24,
+              "comps": 7
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "stephanie-robau": {
       "name": "Stephanie Robau",
@@ -15848,7 +17052,62 @@
         "https://www.youtube.com/watch?v=ec5TXtFnWzc"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 7358,
+        "registryName": "Tashina Beckmann",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 104,
+          "totalPoints": 324,
+          "totalComps": 81,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 104,
+              "comps": 26
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 21,
+              "comps": 8
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 59,
+              "comps": 20
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 96,
+              "comps": 15
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 24,
+              "comps": 8
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 20,
+              "comps": 4
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "tatiana-mollmann": {
       "homeBase": "USA",
@@ -16647,7 +17906,62 @@
         "https://www.youtube.com/watch?v=rLrV-a2A3J8"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 5372,
+        "registryName": "Trendlyon Veal",
+        "primaryRole": "follower",
+        "primary": {
+          "role": "follower",
+          "required": "CHMP",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 149,
+          "totalPoints": 288,
+          "totalComps": 67,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 149,
+              "comps": 40
+            },
+            {
+              "code": "INV",
+              "name": "Invitational",
+              "points": 16,
+              "comps": 5
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 41,
+              "comps": 8
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 41,
+              "comps": 6
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 24,
+              "comps": 5
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 17,
+              "comps": 3
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "tschen-fung-wang": {
       "name": "Tschen Fung Wang",
@@ -16682,7 +17996,50 @@
         "https://www.danceimperialfestival.de/en/instructors/tschen-fung-luisa-wang"
       ],
       "updatedAt": "2026-12-30",
-      "wsdcDivision": "All-Star"
+      "wsdcDivision": "All-Star",
+      "wsdcSummary": {
+        "wsdcId": 15683,
+        "registryName": "Tschen Fung Wang",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ALS",
+          "allowed": "ALS",
+          "highestDivision": "ALS",
+          "highestDivisionName": "All-Star",
+          "highestPoints": 34,
+          "totalPoints": 142,
+          "totalComps": 35,
+          "divisions": [
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 34,
+              "comps": 14
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 49,
+              "comps": 7
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 31,
+              "comps": 9
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 28,
+              "comps": 5
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "tuomas-sillanpaeae": {
       "name": "Tuomas Sillanpää",
@@ -17255,7 +18612,80 @@
         "https://www.youtube.com/watch?v=OyC8LGjEtbE"
       ],
       "updatedAt": "2026-12-27",
-      "wsdcDivision": "Champion"
+      "wsdcDivision": "Champion",
+      "wsdcSummary": {
+        "wsdcId": 8785,
+        "registryName": "Tze Yi Wee",
+        "primaryRole": "leader",
+        "primary": {
+          "role": "leader",
+          "required": "ALS",
+          "allowed": "CHMP",
+          "highestDivision": "CHMP",
+          "highestDivisionName": "Champion",
+          "highestPoints": 4,
+          "totalPoints": 121,
+          "totalComps": 28,
+          "divisions": [
+            {
+              "code": "CHMP",
+              "name": "Champions",
+              "points": 4,
+              "comps": 3
+            },
+            {
+              "code": "ALS",
+              "name": "All-Stars",
+              "points": 54,
+              "comps": 15
+            },
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 30,
+              "comps": 7
+            },
+            {
+              "code": "INT",
+              "name": "Intermediate",
+              "points": 18,
+              "comps": 2
+            },
+            {
+              "code": "NOV",
+              "name": "Novice",
+              "points": 15,
+              "comps": 1
+            }
+          ]
+        },
+        "secondary": {
+          "role": "follower",
+          "required": "",
+          "allowed": "",
+          "highestDivision": "ADV",
+          "highestDivisionName": "Advanced",
+          "highestPoints": 12,
+          "totalPoints": 26,
+          "totalComps": 4,
+          "divisions": [
+            {
+              "code": "ADV",
+              "name": "Advanced",
+              "points": 12,
+              "comps": 2
+            },
+            {
+              "code": "SPH",
+              "name": "Sophisticated",
+              "points": 14,
+              "comps": 2
+            }
+          ]
+        },
+        "recentYear": "2026",
+        "syncedAt": "2026-12-30T09:17:10.608Z"
+      }
     },
     "wiltrud-and-jason": {
       "homeBase": "Stuttgart, Deutschland",

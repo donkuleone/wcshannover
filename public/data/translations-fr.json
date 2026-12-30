@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "fr",
-  "generatedAt": "2026-12-30T05:20:05.418Z",
-  "count": 333,
+  "generatedAt": "2026-12-30T11:01:49.113Z",
+  "count": 334,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Week-end de West Coast Swing non-WSDC de trois jours dans les Alpes tyroliennes, organisé par DER TANZBOGEN (Vienne) avec les Alpine Westies. Cinq All-Stars WSDC – Chris Piffel & Stella Noldin, Joscha Brick ainsi qu'Attila Kobori & Rahel Greiner – encadrent six niveaux de cours avec un choix d'orientation entre Camp Entraînement (préparation à la compétition) et Camp Social (musicalité, créativité & styling), accompagnés de trois soirées et de deux shows.\n\nL'événement a lieu dans la grande salle (Großer Saal) du Kulturhaus VIER UND EINZIG (Hallerstraße 41), accessible directement depuis la gare centrale d'Innsbruck par les lignes de bus 502/504 jusqu'à l'arrêt « Ferdinand-Weyrer-Straße / VIER UND EINZIG ». Pour l'hébergement, l'organisateur recommande le Hotel Dollinger, le Austria Trend Hotel Congress, le Basic Hotel Innsbruck ou l'ibis Innsbruck am Hauptbahnhof.",
@@ -1363,6 +1363,10 @@
     "us-ws-bend-or-mchenry-weekend-20270312": {
       "beschreibung": "Week-end de trois jours de stages pro de West Coast Swing à Bend, Oregon (12–14 mars 2027) avec les Champions WCS de renommée mondiale Ben & Cameo McHenry à The Space. Comprend plusieurs workshops et des soirées dansantes pour 110 $ (99 $ pour les membres).",
       "preis": "110 $ (99 $ pour les membres)"
+    },
+    "us-ws-blueash-de-dance-pj-lamarr-20270423": {
+      "beschreibung": "Cinquième week-end annuel de stages WCS D&E Dance au StudioZ à Blue Ash (Grand Cincinnati), avec le Champion WSDC PJ Turner et Lamarr Williford. Limité à 30 leaders et 30 followers pour un enseignement personnalisé, le week-end comprend un stage le vendredi avec Lamarr Williford, quatre stages le samedi avec PJ Turner, ainsi que des soirées social les deux soirs (pass à la carte disponibles).",
+      "preis": "$110 Early Bird jusqu'au 1er avril ($135 ensuite) ; $25 le stage à l'unité / $20 la soirée social / $35 le pass combiné"
     },
     "us-ws-columbus-jammin-in-july-20270715": {
       "beschreibung": "Week-end West Coast Swing 100 % social de quatre jours à Columbus, Ohio (15–18 juillet 2027, limité à 400 pass). Comprend des workshops animés par des pros, un meet & greet le jeudi, des buffets dînatoires le vendredi et le samedi, des démonstrations et plus de 35 heures de social dancing réparties sur deux pistes."

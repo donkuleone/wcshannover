@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "de",
-  "generatedAt": "2026-12-30T05:20:05.418Z",
-  "count": 46,
+  "generatedAt": "2026-12-30T11:01:49.113Z",
+  "count": 47,
   "translations": {
     "ch-pro-thonex-beyou-maxence-ninie-20270123": {
       "beschreibung": "Intensiv-Wochenende für West Coast Swing in Genf mit den international renommierten französischen WSDC Champions/All-Stars Maxence Martin und Virginie Grondin. Fünf aufeinander aufbauende Module werden im Paar-Format (Leader + Follower) angeboten, vom Intermediate-Niveau ab einem Jahr Tanzerfahrung bis hin zu Advanced-Sessions, Vertiefung und Masterclass für WSDC-Turniertänzer. Beide WCS-Partys am Freitag und Samstag (Jubiläumsparty) sind in den Workshop-Pässen enthalten.\n\nDie Kurse finden im BeYou Dance Studio im Centre Sportif de Sous-Moulin in Thônex statt, ab Genf bequem mit den öffentlichen Verkehrsmitteln der TPG erreichbar (Linien 5, 25, 31 und C, Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden. Für auswärtige Tänzer befinden sich zahlreiche Hotels rund um Genève-Cornavin, Annemasse und Thônex, die in kurzer Zeit per Tram oder Bus erreichbar sind.",
@@ -113,6 +113,10 @@
     "us-ws-bend-or-mchenry-weekend-20270312": {
       "beschreibung": "Dreitägiges West Coast Swing Pro-Workshop-Wochenende in Bend, Oregon (12.–14. März 2027) mit den weltweit renommierten WCS Champions Ben & Cameo McHenry im The Space. Beinhaltet mehrere Workshops und abendliches Social Dancing für $110 ($99 für Mitglieder).",
       "preis": "$110 ($99 für Mitglieder)"
+    },
+    "us-ws-blueash-de-dance-pj-lamarr-20270423": {
+      "beschreibung": "Fünftes jährliches D&E Dance WCS-Workshop-Wochenende im StudioZ in Blue Ash (Großraum Cincinnati) mit WSDC Champion PJ Turner und Lamarr Williford. Für individuellen Unterricht ist das Wochenende auf 30 Leader und 30 Follower limitiert. Es umfasst einen Freitags-Workshop mit Lamarr Williford, vier Samstags-Workshops mit PJ Turner sowie abendliche Socials an beiden Tagen (Einzeltickets/À-la-carte-Pässe erhältlich).",
+      "preis": "$110 Early Bird bis 1. April (danach $135); $25 Einzelworkshop / $20 Social / $35 Kombipaket"
     },
     "us-ws-columbus-jammin-in-july-20270715": {
       "beschreibung": "Reines viertägiges West Coast Swing Social-Wochenende in Columbus, Ohio (15.–18. Juli 2027, limitiert auf 400 Pässe). Beinhaltet Workshops mit Pros, Meet & Greet am Donnerstag, Abendbuffets am Freitag & Samstag, Show-Auftritte und über 35 Stunden Social Dancing auf zwei Floors."

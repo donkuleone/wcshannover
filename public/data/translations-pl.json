@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "pl",
-  "generatedAt": "2026-12-30T05:20:05.418Z",
-  "count": 277,
+  "generatedAt": "2026-12-30T11:01:49.113Z",
+  "count": 278,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Trzydniowy weekend West Coast Swing (poza WSDC) w Alpach Tyrolskich, organizowany przez DER TANZBOGEN (Wiedeń) we współpracy z Alpine Westies. Pięcioro tancerzy WSDC All-Star – Chris Piffel & Stella Noldin, Joscha Brick oraz Attila Kobori & Rahel Greiner – poprowadzi zajęcia na sześciu poziomach zaawansowania z możliwością wyboru profilu: Trainings-Camp (przygotowanie turniejowe) lub Social-Camp (muzykalność, kreatywność i styling), uzupełnione o trzy sociale i dwa pokazy.\n\nMiejscem wydarzenia jest Duża Sala w centrum kultury Kulturhaus VIER UND EINZIG (Hallerstraße 41), dostępna bezpośrednio z dworca głównego w Innsbrucku liniami autobusowymi 502/504 do przystanku „Ferdinand-Weyrer-Straße / VIER UND EINZIG”. Wśród pobliskich hoteli organizator poleca Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck oraz ibis Innsbruck przy dworcu głównym.",
@@ -1155,6 +1155,10 @@
     "us-ws-bend-or-mchenry-weekend-20270312": {
       "beschreibung": "Trzydniowy weekend warsztatowy West Coast Swing Pro w Bend w stanie Oregon (12–14 marca 2027) ze światowej sławy Championami WCS Benem i Cameo McHenry w The Space. Obejmuje liczne warsztaty oraz wieczorny social dancing w cenie $110 ($99 dla członków).",
       "preis": "$110 ($99 dla członków)"
+    },
+    "us-ws-blueash-de-dance-pj-lamarr-20270423": {
+      "beschreibung": "Piąta edycja weekendu warsztatowego D&E Dance WCS w StudioZ w Blue Ash (obszar Greater Cincinnati) z udziałem PJ Turnera (WSDC Champion) i Lamarra Williforda. Limit miejsc wynosi 30 leaderów i 30 followerów, co zapewnia indywidualne podejście do uczestników. Program obejmuje piątkowy warsztat z Lamarrem Willifordem, cztery sobotnie warsztaty z PJ Turnerem oraz wieczorne sociale w oba dni (dostępne wejściówki à la carte).",
+      "preis": "$110 Early Bird do 1 kwietnia ($135 po tym terminie); $25 pojedynczy warsztat / $20 social / $35 pakiet"
     },
     "us-ws-columbus-jammin-in-july-20270715": {
       "beschreibung": "Czterodniowy weekend West Coast Swing poświęcony wyłącznie imprezom social w Columbus, Ohio (15–18 lipca 2027, limit 400 wejściówek). W programie warsztaty z profesjonalistami, czwartkowy meet & greet, piątkowy i sobotni bufet kolacyjny, pokazy oraz ponad 35 godzin social dancingu na dwóch parkietach."

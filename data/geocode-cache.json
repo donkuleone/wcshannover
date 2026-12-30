@@ -53,6 +53,12 @@
     "query": "Am alten Markt 14, 22926 Ahrensburg",
     "updatedAt": "2026-12-15"
   },
+  "akron|dance d' elegance, 750 e washington st, #f1, medina, oh 44256, usa": {
+    "lat": 29.283628,
+    "lng": -99.112683,
+    "query": "Medina (US)",
+    "updatedAt": "2026-12-30"
+  },
   "albany|pine grove united methodist church, 1580 central ave, albany, ny 12205, usa": {
     "lat": 42.715968,
     "lng": -73.832198,
@@ -959,6 +965,18 @@
     "query": "460A Papanui Road, Papanui, Christchurch (NZ)",
     "updatedAt": "2026-12-29"
   },
+  "cincinnati|hoffner lodge, 4120 hamilton ave, cincinnati, oh 45223, usa": {
+    "lat": 39.101281,
+    "lng": -84.51274,
+    "query": "Cincinnati (US)",
+    "updatedAt": "2026-12-30"
+  },
+  "cincinnati|studioz, 11252 cornell park dr, blue ash, oh 45242, usa": {
+    "lat": 39.232007,
+    "lng": -84.378282,
+    "query": "Blue Ash (US)",
+    "updatedAt": "2026-12-30"
+  },
   "cincinnati|swing n' cincy, 629 york st, newport, ky 41071, usa": {
     "lat": 39.090119,
     "lng": -84.494123,
@@ -970,6 +988,12 @@
     "lng": -81.693677,
     "query": "Cleveland, Ohio, USA",
     "updatedAt": "2026-12-29"
+  },
+  "cleveland|cleveland ballet theatre, 4700 richmond rd, ste 500, warrensville heights, oh 44128, usa": {
+    "lat": 41.43535,
+    "lng": -81.514824,
+    "query": "Warrensville Heights (US)",
+    "updatedAt": "2026-12-30"
   },
   "cleveland|viva dance studio, 1541 e 38th st, cleveland, oh 44114, usa": {
     "lat": 41.414935,

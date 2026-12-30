@@ -22,7 +22,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 - [ ] **Wiedervorlage 14.01.2027 – GSC- & SEO-Check** (`sugarpush.dance` & `www.wcs-hannover.de`, Split-Indexing / Phase 4; Details unter *Onboarding, Video & Reichweite*).
 - [ ] **Länderkennung bei sprachübergreifenden Events & `v5.1.1`-Roadmap-TODOs** — `countryCode`-Anzeige (DE/EN/FR/PL) sowie Planer-/Kompaktmodus-/Karten-/Header-Review (Details unter *Content & Datenqualität*).
 - [ ] **Sugar-Push-Hero: Debüt-Trailer (`v8`, Option B Web-Fassung) statt „About the project →“ einbinden** — `v8`-Web-MP4s fertig im Drive-Ordner `videos` (warten auf Abnahme); danach R2-Upload (`sugarpush/videos/`), DE/EN-Tonspur + 4 `.vtt`-Spuren, Hero-Pill & `#kurz-tour`-Banner-Text (Details unter *Onboarding, Video & Reichweite*).
-- [ ] **WSDC-Punkte & Turnierhistorie im Pro-Radar (+ spätere WSDC-Suche)** — Design Doc [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md) aktualisiert (`WSDC-E3 = V2c ohne +` entschieden); offen: **`WSDC-E7`** (Mindest-Division für Punkteanzeige: alle verifizierten Divisions vs. erst ab `Advanced+`), danach PR 1 (Migration `034`, Matching-Logik & Dry-Run über 266 Pros) (Details unter *Content & Datenqualität*).
+- [ ] **WSDC-Punkte & Turnierhistorie im Pro-Radar (+ spätere WSDC-Suche)** — Alle Design-Entscheidungen (`WSDC-E1`–`WSDC-E7`) in [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md) abgeschlossen (`WSDC-E3 = V2c ohne +`, `WSDC-E7 = Option 1`); nächster Schritt: **PR 1** (Migration `034`, `src/lib/wsdcPoints.ts` + Tests, `scripts/sync-wsdc-points.mjs` & Dry-Run über 266 Pros) (Details unter *Content & Datenqualität*).
 
 ## Content & Datenqualität
 
@@ -76,7 +76,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     * Architektur (`WSDC-E4`): Phase 1–3 Static-First (0 Live-D1-Reads/Worker-Calls); Phase 4 über Edge-gecachten Proxy (`functions/api/_edgeCache.ts`, 0 D1-Reads).
     * Karten-Layout (`WSDC-E3`): **`V2c` (ohne `+`)** — ruhige Personen-Zeile unter Name & Tagline mit Division-Badge, Punktzahl & Primary Role; bei eigenen Secondary-Role-Punkten (`> 0`) sauber linksbündige 2. Zeile ohne `+`.
     * Rollen-Regel (`WSDC-E6`): Übersichtskarten (`/pros/`) zeigen immer die Primary Role und gemäß `V2c` eine dezente 2. Zeile für die Secondary Role ausschließlich bei eigenen Turnierpunkten (`> 0`); keine Anzeige automatischer Einstiegsrechte als Leistung.
-  * **Noch offen:** Entscheidung **`WSDC-E7`** (Mindest-Division für Punkteanzeige im Pro-Radar: Option 1 alle verifizierten Divisions anzeigen, Auto-Match nur ab `Advanced+` vs. Option 2 Punkte erst ab `Advanced+` anzeigen). Danach **PR 1** (Migration `034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` + Tests, `scripts/sync-wsdc-points.mjs` + Dry-Run über 266 Pros).
+    * Anzeigeschwelle (`WSDC-E7`): **Option 1** — Alle verifizierten WSDC-Divisions anzeigen (auch `Intermediate`, `Novice`, `Newcomer`, konsistent zu `V2c`); Auto-Match-Grenze bleibt bei `≥ Advanced` in der Primary Role (Treffer darunter nur per Admin-Freigabe gegen Namensvetter).
+  * **Nächster Schritt:** Alle Design-Entscheidungen (`WSDC-E1`–`WSDC-E7`) sind abgeschlossen → **PR 1** (Migration `034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` + Tests, `scripts/sync-wsdc-points.mjs` + unverbindlicher Dry-Run über alle 266 Pros).
   * **Doku:** [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md).
 
 * **Aktualisierungs- & Schutzkonzept für kuratierte Texte (Pros/Trainer & Events) *(aufgenommen am 21.12.2026, offen)*:**

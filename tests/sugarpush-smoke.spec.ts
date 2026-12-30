@@ -832,4 +832,65 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
 
     expect(errors).toEqual([]);
   });
+
+  test('shows active role filter indicator and one-click reset in WSDC competition history', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/pros/igor-pitangui/', { waitUntil: 'networkidle' });
+    const wsdcSection = page.locator('[data-pro-wsdc-section="true"]');
+    await expect(wsdcSection).toBeVisible();
+
+    const details = wsdcSection.locator('[data-wsdc-history-details="true"]');
+    const summary = details.locator('summary');
+    await expect(details).toBeVisible();
+
+    // Initially unfiltered ("All")
+    await expect(wsdcSection.locator('[data-wsdc-history-role-pill]')).toHaveCount(0);
+    await expect(wsdcSection.locator('[data-wsdc-history-filter-bar]')).toHaveCount(0);
+    const initialSummaryText = (await summary.innerText()).trim();
+    const totalMatch = initialSummaryText.match(/(\d+)\s+results?/);
+    expect(totalMatch, `Expected result count in summary: "${initialSummaryText}"`).toBeTruthy();
+    const total = Number(totalMatch![1]);
+    expect(total).toBeGreaterThan(10);
+
+    // Filter to Follower
+    await wsdcSection.locator('[data-wsdc-role-toggle="F"]').click();
+    await expect(wsdcSection.locator('[data-wsdc-history-role-pill="F"]')).toBeVisible();
+    await expect(wsdcSection.locator('[data-wsdc-history-role-pill="F"]')).toHaveText('Follower');
+    await expect(summary).toContainText(new RegExp(`\\(\\d+ of ${total} results\\)`));
+
+    // Expand details and verify filter bar + reset + expand button label
+    await summary.click();
+    const filterBar = wsdcSection.locator('[data-wsdc-history-filter-bar="true"]');
+    await expect(filterBar).toBeVisible();
+    await expect(filterBar).toContainText('Role filter active: Follower');
+    const resetBtn = wsdcSection.locator('[data-wsdc-history-reset-role="true"]');
+    await expect(resetBtn).toContainText(`Show all ${total}`);
+
+    const expandBtn = details.getByRole('button', { name: /Follower results/ });
+    if ((await expandBtn.count()) > 0) {
+      await expect(expandBtn).toBeVisible();
+    }
+
+    // One-click reset restores full history view
+    await resetBtn.click();
+    await expect(wsdcSection.locator('[data-wsdc-history-role-pill]')).toHaveCount(0);
+    await expect(wsdcSection.locator('[data-wsdc-history-filter-bar]')).toHaveCount(0);
+    await expect(summary).toContainText(`(${total} results)`);
+
+    // Verify DE locale phrasing
+    await page.goto('/de/pros/igor-pitangui/', { waitUntil: 'networkidle' });
+    const deSection = page.locator('[data-pro-wsdc-section="true"]');
+    await expect(deSection).toBeVisible();
+    await deSection.locator('[data-wsdc-role-toggle="F"]').click();
+    await expect(deSection.locator('[data-wsdc-history-role-pill="F"]')).toBeVisible();
+    await expect(
+      deSection.locator('[data-wsdc-history-details="true"] summary'),
+    ).toContainText(/\(\d+ von \d+ Ergebnissen\)/);
+
+    expect(errors).toEqual([]);
+  });
 });

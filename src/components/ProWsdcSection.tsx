@@ -339,6 +339,7 @@ export function ProWsdcSection({ id, slug, summary, events, pubLocale }: ProWsdc
   useEffect(() => {
     setActiveMilestone(null);
     setChartRole('all');
+    setShowAllRows(false);
   }, [slug]);
 
   const proHistory = history?.pros?.[slug];
@@ -348,6 +349,14 @@ export function ProWsdcSection({ id, slug, summary, events, pubLocale }: ProWsdc
     if (chartRole === 'all') return allRows;
     return allRows.filter((r) => r[3] === chartRole);
   }, [allRows, chartRole]);
+
+  const activeHistoryRoleLabel =
+    chartRole === 'L'
+      ? formatWsdcRoleLabel('leader', pubLocale)
+      : chartRole === 'F'
+        ? formatWsdcRoleLabel('follower', pubLocale)
+        : null;
+  const isHistoryRoleFiltered = Boolean(summary.secondary && activeHistoryRoleLabel);
 
   const effectiveSingleRole: 'L' | 'F' | null =
     chartRole === 'L' || chartRole === 'F'
@@ -568,6 +577,7 @@ export function ProWsdcSection({ id, slug, summary, events, pubLocale }: ProWsdc
                   <button
                     key={id}
                     type="button"
+                    data-wsdc-role-toggle={id}
                     onClick={() => {
                       setChartRole(id);
                       setActiveMilestone(null);
@@ -845,70 +855,165 @@ export function ProWsdcSection({ id, slug, summary, events, pubLocale }: ProWsdc
       )}
 
       {/* Ausklappbare Turniertabelle */}
-      {filteredRows.length > 0 && (
-        <details class="rounded-xl border border-wcsNavy-200 dark:border-slate-700/80 overflow-hidden">
+      {allRows.length > 0 && (
+        <details
+          data-wsdc-history-details="true"
+          class="rounded-xl border border-wcsNavy-200 dark:border-slate-700/80 overflow-hidden"
+        >
           <summary class="px-4 py-3 text-xs sm:text-sm font-bold text-wcsNavy-900 dark:text-white bg-wcsNavy-50/70 dark:bg-wcsNavy-900/60 cursor-pointer select-none flex items-center justify-between gap-2">
-            <span>
-              {pickPublic(
-                {
-                  de: `Turnierhistorie (${filteredRows.length} Ergebnisse)`,
-                  en: `Competition history (${filteredRows.length} results)`,
-                  fr: `Historique des compétitions (${filteredRows.length} résultats)`,
-                  pl: `Historia turniejów (${filteredRows.length} wyników)`,
-                },
-                pubLocale,
+            <span class="flex flex-wrap items-center gap-1.5">
+              <span>
+                {pickPublic(
+                  {
+                    de: 'Turnierhistorie',
+                    en: 'Competition history',
+                    fr: 'Historique des compétitions',
+                    pl: 'Historia turniejów',
+                  },
+                  pubLocale,
+                )}
+              </span>
+              {isHistoryRoleFiltered && activeHistoryRoleLabel && (
+                <span
+                  data-wsdc-history-role-pill={chartRole}
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300"
+                >
+                  {activeHistoryRoleLabel}
+                </span>
               )}
+              <span class="font-semibold text-wcsNavy-600 dark:text-slate-300 tabular-nums">
+                {isHistoryRoleFiltered && filteredRows.length < allRows.length
+                  ? pickPublic(
+                      {
+                        de: `(${filteredRows.length} von ${allRows.length} Ergebnissen)`,
+                        en: `(${filteredRows.length} of ${allRows.length} results)`,
+                        fr: `(${filteredRows.length} sur ${allRows.length} résultats)`,
+                        pl: `(${filteredRows.length} z ${allRows.length} wyników)`,
+                      },
+                      pubLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: `(${filteredRows.length} ${filteredRows.length === 1 ? 'Ergebnis' : 'Ergebnisse'})`,
+                        en: `(${filteredRows.length} ${filteredRows.length === 1 ? 'result' : 'results'})`,
+                        fr: `(${filteredRows.length} ${filteredRows.length === 1 ? 'résultat' : 'résultats'})`,
+                        pl: `(${filteredRows.length} ${filteredRows.length === 1 ? 'wynik' : 'wyników'})`,
+                      },
+                      pubLocale,
+                    )}
+              </span>
             </span>
-            <span class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400">
+            <span class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 shrink-0">
               {pickPublic({ de: 'Anzeigen', en: 'Toggle', fr: 'Afficher', pl: 'Rozwiń' }, pubLocale)}
             </span>
           </summary>
+          {isHistoryRoleFiltered && activeHistoryRoleLabel && (
+            <div
+              data-wsdc-history-filter-bar="true"
+              class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs bg-wcsPink-500/5 dark:bg-wcsPink-500/10 border-t border-wcsNavy-100 dark:border-slate-700/60"
+            >
+              <span class="text-wcsNavy-700 dark:text-slate-200 tabular-nums">
+                {filteredRows.length < allRows.length
+                  ? pickPublic(
+                      {
+                        de: `Rollenfilter aktiv: ${activeHistoryRoleLabel} (${filteredRows.length} von ${allRows.length} Ergebnissen)`,
+                        en: `Role filter active: ${activeHistoryRoleLabel} (${filteredRows.length} of ${allRows.length} results)`,
+                        fr: `Filtre de rôle actif : ${activeHistoryRoleLabel} (${filteredRows.length} sur ${allRows.length} résultats)`,
+                        pl: `Aktywny filtr roli: ${activeHistoryRoleLabel} (${filteredRows.length} z ${allRows.length} wyników)`,
+                      },
+                      pubLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: `Rollenfilter aktiv: ${activeHistoryRoleLabel} (${filteredRows.length})`,
+                        en: `Role filter active: ${activeHistoryRoleLabel} (${filteredRows.length})`,
+                        fr: `Filtre de rôle actif : ${activeHistoryRoleLabel} (${filteredRows.length})`,
+                        pl: `Aktywny filtr roli: ${activeHistoryRoleLabel} (${filteredRows.length})`,
+                      },
+                      pubLocale,
+                    )}
+              </span>
+              <button
+                type="button"
+                data-wsdc-history-reset-role="true"
+                onClick={() => {
+                  setChartRole('all');
+                  setActiveMilestone(null);
+                }}
+                class="font-bold text-wcsPink-600 dark:text-wcsPink-400 hover:underline cursor-pointer shrink-0"
+              >
+                {pickPublic(
+                  {
+                    de: `Alle ${allRows.length} anzeigen`,
+                    en: `Show all ${allRows.length}`,
+                    fr: `Afficher les ${allRows.length}`,
+                    pl: `Pokaż wszystkie (${allRows.length})`,
+                  },
+                  pubLocale,
+                )}
+              </button>
+            </div>
+          )}
           <div class="px-4 py-2 overflow-x-auto bg-white dark:bg-wcsNavy-800/90">
-            <table class="w-full text-xs text-left">
-              <thead>
-                <tr class="text-wcsNavy-500 dark:text-slate-400">
-                  <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Datum', en: 'Date', fr: 'Date', pl: 'Data' }, pubLocale)}</th>
-                  <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Event', en: 'Event', fr: 'Événement', pl: 'Wydarzenie' }, pubLocale)}</th>
-                  <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Div.', en: 'Div.', fr: 'Div.', pl: 'Dyw.' }, pubLocale)}</th>
-                  <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Rolle', en: 'Role', fr: 'Rôle', pl: 'Rola' }, pubLocale)}</th>
-                  <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Platz', en: 'Place', fr: 'Place', pl: 'Miejsce' }, pubLocale)}</th>
-                  <th class="py-2 text-right font-semibold">{pickPublic({ de: 'Punkte', en: 'Pts', fr: 'Pts', pl: 'Pkt' }, pubLocale)}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((row, idx) => {
-                  const [ym, eventId, div, roleShort, result, pts] = row;
-                  const evTuple = history?.events?.[String(eventId)] || ['', ''];
-                  const evName = evTuple[0] || `Event #${eventId}`;
-                  const matchKey = normalizeEventMatchName(evName);
-                  const upcomingPath = matchKey ? upcomingEventPathByKey.get(matchKey) : undefined;
-                  return (
-                    <tr key={`${ym}-${eventId}-${div}-${roleShort}-${idx}`} class="border-t border-wcsNavy-100 dark:border-slate-700/60">
-                      <td class="py-2 pr-3 tabular-nums whitespace-nowrap text-wcsNavy-500 dark:text-slate-400">
-                        {ym || '—'}
-                      </td>
-                      <td class="py-2 pr-3 font-semibold text-wcsNavy-900 dark:text-white">
-                        {upcomingPath ? (
-                          <a href={upcomingPath} class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline decoration-wcsPink-400/40">
-                            {evName}
-                          </a>
-                        ) : (
-                          evName
-                        )}
-                      </td>
-                      <td class="py-2 pr-3 whitespace-nowrap">{div}</td>
-                      <td class="py-2 pr-3 whitespace-nowrap text-wcsNavy-500 dark:text-slate-400">
-                        {roleShort === 'L' ? 'Leader' : 'Follower'}
-                      </td>
-                      <td class="py-2 pr-3 whitespace-nowrap">{result || '—'}</td>
-                      <td class="py-2 text-right font-bold tabular-nums text-wcsPink-600 dark:text-wcsPink-400">
-                        {pts > 0 ? `+${pts}` : pts}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            {filteredRows.length === 0 ? (
+              <p class="py-3 text-xs text-wcsNavy-500 dark:text-slate-400">
+                {pickPublic(
+                  {
+                    de: `Keine Ergebnisse für ${activeHistoryRoleLabel || ''} vorhanden.`,
+                    en: `No results recorded for ${activeHistoryRoleLabel || ''}.`,
+                    fr: `Aucun résultat enregistré en ${activeHistoryRoleLabel || ''}.`,
+                    pl: `Brak wyników w roli ${activeHistoryRoleLabel || ''}.`,
+                  },
+                  pubLocale,
+                )}
+              </p>
+            ) : (
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="text-wcsNavy-500 dark:text-slate-400">
+                    <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Datum', en: 'Date', fr: 'Date', pl: 'Data' }, pubLocale)}</th>
+                    <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Event', en: 'Event', fr: 'Événement', pl: 'Wydarzenie' }, pubLocale)}</th>
+                    <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Div.', en: 'Div.', fr: 'Div.', pl: 'Dyw.' }, pubLocale)}</th>
+                    <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Rolle', en: 'Role', fr: 'Rôle', pl: 'Rola' }, pubLocale)}</th>
+                    <th class="py-2 pr-3 font-semibold">{pickPublic({ de: 'Platz', en: 'Place', fr: 'Place', pl: 'Miejsce' }, pubLocale)}</th>
+                    <th class="py-2 text-right font-semibold">{pickPublic({ de: 'Punkte', en: 'Pts', fr: 'Pts', pl: 'Pkt' }, pubLocale)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleRows.map((row, idx) => {
+                    const [ym, eventId, div, roleShort, result, pts] = row;
+                    const evTuple = history?.events?.[String(eventId)] || ['', ''];
+                    const evName = evTuple[0] || `Event #${eventId}`;
+                    const matchKey = normalizeEventMatchName(evName);
+                    const upcomingPath = matchKey ? upcomingEventPathByKey.get(matchKey) : undefined;
+                    return (
+                      <tr key={`${ym}-${eventId}-${div}-${roleShort}-${idx}`} class="border-t border-wcsNavy-100 dark:border-slate-700/60">
+                        <td class="py-2 pr-3 tabular-nums whitespace-nowrap text-wcsNavy-500 dark:text-slate-400">
+                          {ym || '—'}
+                        </td>
+                        <td class="py-2 pr-3 font-semibold text-wcsNavy-900 dark:text-white">
+                          {upcomingPath ? (
+                            <a href={upcomingPath} class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 underline decoration-wcsPink-400/40">
+                              {evName}
+                            </a>
+                          ) : (
+                            evName
+                          )}
+                        </td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{div}</td>
+                        <td class="py-2 pr-3 whitespace-nowrap text-wcsNavy-500 dark:text-slate-400">
+                          {roleShort === 'L' ? 'Leader' : 'Follower'}
+                        </td>
+                        <td class="py-2 pr-3 whitespace-nowrap">{result || '—'}</td>
+                        <td class="py-2 text-right font-bold tabular-nums text-wcsPink-600 dark:text-wcsPink-400">
+                          {pts > 0 ? `+${pts}` : pts}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
             {filteredRows.length > 10 && (
               <div class="pt-2 pb-1">
                 <button
@@ -921,15 +1026,25 @@ export function ProWsdcSection({ id, slug, summary, events, pubLocale }: ProWsdc
                         { de: 'Weniger anzeigen', en: 'Show fewer', fr: 'Afficher moins', pl: 'Pokaż mniej' },
                         pubLocale,
                       )
-                    : pickPublic(
-                        {
-                          de: `Alle ${filteredRows.length} Ergebnisse anzeigen`,
-                          en: `Show all ${filteredRows.length} results`,
-                          fr: `Afficher les ${filteredRows.length} résultats`,
-                          pl: `Pokaż wszystkie ${filteredRows.length} wyników`,
-                        },
-                        pubLocale,
-                      )}
+                    : isHistoryRoleFiltered && activeHistoryRoleLabel
+                      ? pickPublic(
+                          {
+                            de: `Alle ${filteredRows.length} ${activeHistoryRoleLabel}-Ergebnisse anzeigen`,
+                            en: `Show all ${filteredRows.length} ${activeHistoryRoleLabel} results`,
+                            fr: `Afficher les ${filteredRows.length} résultats ${activeHistoryRoleLabel}`,
+                            pl: `Pokaż wszystkie ${filteredRows.length} wyników (${activeHistoryRoleLabel})`,
+                          },
+                          pubLocale,
+                        )
+                      : pickPublic(
+                          {
+                            de: `Alle ${filteredRows.length} Ergebnisse anzeigen`,
+                            en: `Show all ${filteredRows.length} results`,
+                            fr: `Afficher les ${filteredRows.length} résultats`,
+                            pl: `Pokaż wszystkie ${filteredRows.length} wyników`,
+                          },
+                          pubLocale,
+                        )}
                 </button>
               </div>
             )}

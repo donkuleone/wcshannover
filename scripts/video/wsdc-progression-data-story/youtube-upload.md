@@ -1,6 +1,6 @@
 # YouTube Upload Guide — WCS Data Story #1 (`wsdc-progression-data-story` · `v1`)
 
-> **Status:** Hochgeladen (**Nicht gelistet**) unter [`https://youtu.be/Uyj1_KLIoWI`](https://youtu.be/Uyj1_KLIoWI) (`v1`, 30.12.2026) · **Kanal:** [`@sugarpushdance`](https://www.youtube.com/@sugarpushdance) · **Playlist:** `WCS Data Stories` · **Zielseite:** [`https://sugarpush.dance/insights/wsdc-progression/`](https://sugarpush.dance/insights/wsdc-progression/)
+> **Status:** **Öffentlich** veröffentlicht am 30.12.2026 unter [`https://youtu.be/Uyj1_KLIoWI`](https://youtu.be/Uyj1_KLIoWI) (`v1`) · **Kanal:** [`@sugarpushdance`](https://www.youtube.com/@sugarpushdance) · **Playlist:** `WCS Data Stories` · **Zielseite:** [`https://sugarpush.dance/insights/wsdc-progression/`](https://sugarpush.dance/insights/wsdc-progression/)
 > **Parallel-Ansicht (Google Doc):** siehe Sammel-Doc *Sugar Push – YouTube Upload-Cockpit (alle Videos)* im Drive-Ordner [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)
 
 ---

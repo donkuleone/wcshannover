@@ -1,6 +1,6 @@
 # Design Doc: Anonymisierte WSDC-Community-Analytics & Zeitreihen-Datenbasis („Unser Datenschatz“)
 
-> **Status:** Living Doc / Konzept (Entscheidungen `WCA-E1` bis `WCA-E7` — offen zur Abstimmung)  
+> **Status:** Living Doc / Konzept — **Freigegeben am 30.12.2026 (`WCA-E1`–`WCA-E6` ✅; `WCA-E7` optional)**  
 > **Stand:** 30.12.2026  
 > **Scope:** Aufbau einer 100 % anonymen, zeitreihenfähigen WSDC-Forschungsdatenbasis im privaten Cloudflare-R2-Bucket (`wcs-private`) als Fundament für publikumstaugliche **WCS Data Stories** auf `https://sugarpush.dance/insights/*` und YouTube ([`@sugarpushdance`](https://www.youtube.com/@sugarpushdance))  
 > **Verwandte Dokumente:** [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md) · [`docs/cloudflare-r2.md`](./cloudflare-r2.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) · [`docs/backlog.md`](./backlog.md) · [`GEMINI.md`](../GEMINI.md)
@@ -146,19 +146,27 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 
 | ID | Thema | Status | Empfehlung / Festlegung |
 | :--- | :--- | :--- | :--- |
-| **`WCA-E1`** | **Speicherort Roh-Snapshot** | Offen (Vorschlag) | **Privater Cloudflare-R2-Bucket (`wcs-private`)** als `snapshot.json.gz` (~3–5 MB) statt D1 (`0` D1-Reads/Writes, kein Write-Limit-Risiko, saubere DSGVO-Trennung). |
-| **`WCA-E2`** | **R2-Bucket & Secrets anlegen** | Offen | `wcs-private` (Region `WEUR`, **ohne** Public Domain) anlegen + scoped R2-API-Token als GitHub-Action-Secrets hinterlegen. |
-| **`WCA-E3`** | **Initiales Sync-Tempo** | Offen (Vorschlag) | **14 Nächte** à ~2.100 IDs (`~1–2 Req/s`, ≈ 20 Min./Nacht), transparenter `User-Agent`, harter Abbruch bei `429`/`403`/`5xx`. |
-| **`WCA-E4`** | **Update-Rhythmus nach Aufbau** | Offen (Vorschlag) | Smartes rollierendes Update: neue IDs wöchentlich, Aktive (~2 Jahre) rollierend alle ~2 Wochen, historisch Inaktive nur 1–2× pro Jahr. |
-| **`WCA-E5`** | **Datenschutz & Anonymisierung** | Offen (Vorschlag) | Strikte **Null-Namen-Regel** beim Fetch; öffentliche JSONs ausschließlich mit Aggregaten ab Mindestgruppe **`k ≥ 15`**. |
-| **`WCA-E6`** | **Erste Live-Auswertung** | Offen (Vorschlag) | Publikumstaugliches `/insights/novice-division/` (4 Sprachen, OG-Bilder, SEO-Gate, Jahres-Slider ohne Statistik-Jargon) + YouTube Data Story #3. |
-| **`WCA-E7`** | **Transparenz gegenüber WSDC** | Offen (optional) | Kurze, freundliche Info-Mail an WSDC über das werbefreie Community-Datenprojekt mit Hinweis auf das schonende Tempo. |
+| **`WCA-E1`** | **Speicherort Roh-Snapshot** | ✅ Entschieden (30.12.2026) | **Privater Cloudflare-R2-Bucket (`wcs-private`)** als `snapshot.json.gz` (~3–5 MB) statt D1 (`0` D1-Reads/Writes, kein Write-Limit-Risiko, saubere DSGVO-Trennung). |
+| **`WCA-E2`** | **R2-Bucket & Secrets anlegen** | ✅ Entschieden (30.12.2026) | Bucket **`wcs-private`** (`WEUR`, **keine** Public Domain) + bucket-scoped R2 API Token (`github-wsdc-analytics`, Permission `Object Read & Write` ausschließlich für `wcs-private`). 2 GitHub Actions Secrets: `CLOUDFLARE_R2_ANALYTICS_ACCESS_KEY_ID` & `CLOUDFLARE_R2_ANALYTICS_SECRET_ACCESS_KEY` (nutzt vorhandenes `CLOUDFLARE_ACCOUNT_ID`; zero extra npm-Pakete via Pure-Node `node:crypto` SigV4 + `fetch` + `zlib`; **keine** D1- oder Cloudflare-Pages-Änderungen). |
+| **`WCA-E3`** | **Initiales Sync-Tempo** | ✅ Entschieden (30.12.2026) | **14 Nächte** à ~2.100 IDs (`~1–2 Req/s`, ≈ 20 Min./Nacht), transparenter `User-Agent`, harter Abbruch bei `429`/`403`/`5xx`. |
+| **`WCA-E4`** | **Update-Rhythmus nach Aufbau** | ✅ Entschieden (30.12.2026) | Smartes rollierendes Update: neue IDs wöchentlich, Aktive (~2 Jahre) rollierend alle ~2 Wochen, historisch Inaktive nur 1–2× pro Jahr. |
+| **`WCA-E5`** | **Datenschutz & Anonymisierung** | ✅ Entschieden (30.12.2026) | Strikte **Null-Namen-Regel** beim Fetch; öffentliche JSONs ausschließlich mit Aggregaten ab Mindestgruppe **`k ≥ 15`**. |
+| **`WCA-E6`** | **Erste Live-Auswertung** | ✅ Entschieden (30.12.2026) | Publikumstaugliches `/insights/novice-division/` (4 Sprachen, OG-Bilder, SEO-Gate, Jahres-Slider ohne Statistik-Jargon) + YouTube Data Story #3. |
+| **`WCA-E7`** | **Transparenz gegenüber WSDC** | Optional (offen) | Kurze, freundliche Info-Mail an WSDC über das werbefreie Community-Datenprojekt mit Hinweis auf das schonende Tempo. |
 
 ---
 
 ## 8. Umsetzungs-Phasen (Roadmap)
 
-1. **Phase 0 – Freigabe & Setup:** Entscheidungen `WCA-E1`–`WCA-E7` bestätigen, privaten Bucket `wcs-private` in Cloudflare R2 anlegen (inkl. scoped Token als GitHub-Secret).
-2. **Phase 1 – Sync-Pipeline & 14-Tage-Backfill:** `scripts/sync-wsdc-analytics.mjs` (inkl. `--dry-run`, Null-Namen-Filter, Resume-Cursor & 429-Schutz) + `.github/workflows/sync-wsdc-analytics.yml` aufbauen; 14 Nächte ruhig laufen lassen.
-3. **Phase 2 – Aggregations-Engine & Tests:** `scripts/build-wsdc-insights.mjs` berechnet aus dem R2-Snapshot die winzige, 100 % anonyme `public/data/wsdc-community-insights.json` (inkl. Vitest-Prüfung auf `k ≥ 15` und 0 Namen).
-4. **Phase 3 – Publikumstaugliche Seite & Video:** `/insights/novice-division/` in 4 Sprachen (`EN`/`DE`/`FR`/`PL`) mit Jahres-Slider und Alltagssprache statt Statistik-Jargon bauen (inkl. `npm run og:all` & SEO-Integrity-Check) → danach YouTube **Data Story #3**.
+### Einmalige Einrichtung durch Rolf (~3 Min.)
+1. **Cloudflare Dashboard → R2 Object Storage:** Neuen Bucket **`wcs-private`** anlegen (Region **`WEUR`**, **keine** Custom Domain / **kein** Public Access).
+2. **Cloudflare R2 → Manage R2 API Tokens → Create API token:** Name `github-wsdc-analytics`, Permission **`Object Read & Write`**, **Apply to specific buckets only → `wcs-private`**. Access Key ID & Secret Access Key direkt kopieren.
+3. **GitHub (`donkuleone/wcshannover` → Settings → Secrets and variables → Actions):** 2 neue Secrets anlegen:
+   * `CLOUDFLARE_R2_ANALYTICS_ACCESS_KEY_ID`
+   * `CLOUDFLARE_R2_ANALYTICS_SECRET_ACCESS_KEY`
+   * *(Bereits vorhanden: `CLOUDFLARE_ACCOUNT_ID` · **Nicht** nötig: neue D1-DB, Cloudflare-Pages-Secrets, npm-Pakete.)*
+
+### Sofort umsetzbar (auch schon vor dem Secret-Setup)
+1. **Phase 1 – Sync-Pipeline & 14-Tage-Backfill:** `scripts/sync-wsdc-analytics.mjs` (inkl. `--dry-run`, `--local-dir`, Null-Namen-Filter, Resume-Cursor, `429`-Schutz & Pure-Node SigV4/`zlib` R2-Client) + `.github/workflows/sync-wsdc-analytics.yml` aufbauen; danach 14 Nächte ruhig laufen lassen.
+2. **Phase 2 – Aggregations-Engine & Tests:** `scripts/build-wsdc-insights.mjs` berechnet aus dem R2-Snapshot die winzige, 100 % anonyme `public/data/wsdc-community-insights.json` (inkl. Vitest-Prüfung auf `k ≥ 15` und 0 Namen).
+3. **Phase 3 – Publikumstaugliche Seite & Video:** `/insights/novice-division/` in 4 Sprachen (`EN`/`DE`/`FR`/`PL`) mit Jahres-Slider und Alltagssprache statt Statistik-Jargon bauen (inkl. `npm run og:all` & SEO-Integrity-Check) → danach YouTube **Data Story #3**.

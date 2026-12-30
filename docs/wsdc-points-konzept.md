@@ -277,6 +277,12 @@ Ergänzend zum Blick auf einzelne Pro-Profile (`§ 6`) und der optionalen Live-S
    Edge-gecachter Proxy (`functions/api/wsdc-lookup.ts`, `functions/api/wsdc-points.ts`), kombinierte Name-/ID-Suche (DE/EN/FR/PL) mit Umlaut-Toleranz & `noindex`-Deep-Links, **„Meine WSDC-ID“** via `localStorage` (ohne Login), Nebenrollen-Regelerklärer (`non_dominate_lookup`), Event-/Pro-Brücken, OG-Bilder, SEO-Integrity-Check, optional Pinnwand-Verknüpfung.
 5. **Ausbaustufe – WSDC-Aufstiegsanalyse & Pro-Insights (`WSDC-E9`) *(✅ Umgesetzt am 30.12.2026)*:**
    `src/lib/wsdcInsights.ts` (+ `src/lib/wsdcInsights.test.ts`), `src/lib/insightsSsg.ts`, `src/pages/InsightsHubPage.tsx` (`/insights/`) & `src/pages/WsdcProgressionPage.tsx` (`/insights/wsdc-progression/`) in 4 Sprachen (`EN`/`DE`/`FR`/`PL`), 100 % `Static-First` aus `public/data/pro-wsdc-history.json`, OG-Bilder `insights.png` & `wsdc-progression.png`, SEO-Integrity-Gate & Playwright-Smoke-Tests — Details siehe § 8.
+6. **Ausbaustufe – Anonymisierte WSDC-Community-Analytics & Zeitreihen-Datenschatz (`WCA-E1`–`WCA-E7`, ✅ freigegeben am 30.12.2026):**
+   Vollständiges Living Doc: [`docs/wsdc-community-analytics-konzept.md`](./wsdc-community-analytics-konzept.md).
+   * **Phase 0 (Setup durch Rolf, ~3 Min.):** Privaten Cloudflare-R2-Bucket **`wcs-private`** (`WEUR`, ohne Public URL) anlegen + bucket-scoped API-Token (`Object Read & Write`, nur `wcs-private`) als GitHub Secrets `CLOUDFLARE_R2_ANALYTICS_ACCESS_KEY_ID` & `CLOUDFLARE_R2_ANALYTICS_SECRET_ACCESS_KEY` hinterlegen (`CLOUDFLARE_ACCOUNT_ID` vorhanden; **keine** D1- oder Cloudflare-Pages-Änderungen).
+   * **Phase 1 (Sync-Pipeline & 14-Tage-Backfill):** `scripts/sync-wsdc-analytics.mjs` (Pure-Node SigV4/`zlib`, `--dry-run`/`--local-dir`, Null-Namen-Filter, Resume-Cursor, `429`-Schutz) + `.github/workflows/sync-wsdc-analytics.yml` (~2.100 IDs/Nacht, danach rollierendes Update).
+   * **Phase 2 (Aggregations-Engine):** `scripts/build-wsdc-insights.mjs` → `public/data/wsdc-community-insights.json` (~50–100 KB, ausschließlich Aggregate ab Mindestgruppe `k ≥ 15`, Vitest-Tests).
+   * **Phase 3 (Storytelling & Video):** Publikumstaugliches `/insights/novice-division/` in 4 Sprachen (Jahres-Slider, Alltagssprache statt `P90`/`IQR`-Jargon, OG-Bilder & SEO-Gate) → danach YouTube **Data Story #3**.
 
 ### Verifikations-Checkliste (für jeden PR)
 * `npm run test:all` (Vitest + Build + Playwright) für beide Brands grün.

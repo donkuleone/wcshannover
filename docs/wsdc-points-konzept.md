@@ -15,6 +15,12 @@ Ziele dieses Konzepts:
 1. **Phase 1–3 (Pro-Radar):** Automatisierte, fehlersichere Synchronisation von **WSDC-ID, aktuellem Level (Leader/Follower getrennt), Punkteständen je Division und vollständiger Turnierhistorie** für alle aktiven Pros — `Static-First` ohne Live-Last auf D1 oder Cloudflare Workers.
 2. **Phase 4 („Schweizer Taschenmesser“):** Eine eigenständige, optionale **öffentliche WSDC-Punkte-Suche** für beliebige Tänzer:innen (nicht nur Pros) mit Fortschrittsbalken zu den offiziellen WSDC-Aufstiegsgrenzen und optionaler Brücke zur Pinnwand.
 
+### Produkt-Einordnung („Schweizer Taschenmesser“, 30.12.2026)
+
+> *„Somit wird jetzt das Pro- und Trainerradar zu einem richtig krassen Killer-Feature und der Schweizer Taschenmesser-Gedanke für SugarPush wird noch deutlicher.“* (Rolf, 30.12.2026)
+
+Die WSDC-Integration schließt die Lücke zwischen reinen Punkte-Datenbanken und Event-/Workshop-Kalendern: Auf `sugarpush.dance` entsteht ein geschlossener Kreislauf **Event → Lineup → Pro-Profil mit verifizierten WSDC-Punkten & Historie → nächstes Event** (in DE/EN/FR/PL, `Static-First`, ohne Account-Zwang). Mit der geplanten Phase 4 (öffentliche WSDC-Suche für beliebige Tänzer:innen per Edge-Proxy) schärft sich das „Schweizer Taschenmesser“-Profil weiter – bei bewusster Abgrenzung zu Feature-Bloat und Turnier-Scoring-Portalen (siehe [`docs/sugarpush-vision.md`](./sugarpush-vision.md), §8.6 & §9).
+
 ---
 
 ## 2. Technische Quellenanalyse (live verifiziert am 30.12.2026)
@@ -160,7 +166,7 @@ Neuer Abschnitt **„WSDC-Punkte & Turnierhistorie“** (alle 4 Sprachen `de`/`e
    * Respektiert `hide_wsdc_points` sowie Korrektur-/Löschanträge über `pro-edit-request`.
 
 ### SSG & SEO (`src/lib/proSsg.ts`)
-* Die kompakte Division-/Punkte-Übersicht (`wsdcSummary`) wird direkt ins **statische HTML** der Pro-Profilseiten gerendert → mehr fachliche Tiefe & Schutz gegen Thin Content, ohne die große Historienliste ins HTML zu blähen.
+* Die kompakte Division-/Punkte-Übersicht (`wsdcSummary`) wird als `<section data-wsdc-summary="true">` direkt ins **statische HTML** der Pro-Profilseiten gerendert (sichtbar für Crawler & Nutzer:innen), ohne die große Turnierhistorie ins HTML zu blähen. **Thin-Content-Schutz:** `isProProfileIndexable()` schneidet `<section data-wsdc-summary="true">` vor der 60-Wörter-Prüfung explizit heraus, damit reine WSDC-Zahlen allein keine bio-losen Trainer-Profile ungewollt auf `index, follow` heben.
 * Bestehende SEO-Invariante (`scripts/check-seo-integrity.mjs`) bleibt unverändert erfüllt.
 
 ---

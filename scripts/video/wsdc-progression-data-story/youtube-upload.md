@@ -1,6 +1,6 @@
 # YouTube Upload Guide — WCS Data Story #1 (`wsdc-progression-data-story` · `v1`)
 
-> **Status:** Bereit zum Upload (`v1`, 30.12.2026) · **Kanal:** [`@sugarpushdance`](https://www.youtube.com/@sugarpushdance) · **Playlist:** `WCS Data Stories` · **Zielseite:** [`https://sugarpush.dance/insights/wsdc-progression/`](https://sugarpush.dance/insights/wsdc-progression/)
+> **Status:** Hochgeladen (**Nicht gelistet**) unter [`https://youtu.be/Uyj1_KLIoWI`](https://youtu.be/Uyj1_KLIoWI) (`v1`, 30.12.2026) · **Kanal:** [`@sugarpushdance`](https://www.youtube.com/@sugarpushdance) · **Playlist:** `WCS Data Stories` · **Zielseite:** [`https://sugarpush.dance/insights/wsdc-progression/`](https://sugarpush.dance/insights/wsdc-progression/)
 > **Parallel-Ansicht (Google Doc):** siehe Sammel-Doc *Sugar Push – YouTube Upload-Cockpit (alle Videos)* im Drive-Ordner [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)
 
 ---
@@ -141,5 +141,21 @@ Lust, selbst durch die Diagramme und einzelnen Pro-Kurven zu stöbern? Alles liv
 - [ ] Titel, Beschreibung (inkl. Link & 8 Chapters) & Tags eingefügt
 - [ ] Playlist **`WCS Data Stories`**, Videosprache **`Englisch`**, Zielgruppe **`Nicht für Kinder`** gesetzt
 - [ ] Alle 4 Untertitelspuren (`.en`, `.de`, `.pl`, `.fr`) hochgeladen & veröffentlicht
-- [ ] Abspann ab **`02:32:00`** bis **`02:38`** mit rundem `@sugarpushdance`-Abo-Button rechts gespeichert
+- [ ] Abspann ab **`02:32:00`** bis **`02:38`** mit rundem `@sugarpushdance`-Abo-Button rechts gespeichert *(falls Studio beim ersten Video ein Video-/Playlist-Element verlangt, einfach nach dem 2. öffentlichen Video ergänzen)*
 - [ ] Ersten Kommentar gepostet & angepinnt (sobald Stufe 3 aktiv)
+
+---
+
+## 9. Leiser Ansprachetext zum Teilen (optional, DE / EN)
+
+Bewusst ruhig, ohne Werbung und mit offener Transparenz — nur nutzen, wenn und wann es sich für dich richtig anfühlt.
+
+**Deutsch (z. B. Facebook / Community-Gruppe):**
+```text
+Ich habe mich mal gefragt, wie lange aktive WCS-Pros eigentlich im Schnitt brauchen, um All-Star zu werden – und habe dafür die öffentlichen WSDC-Daten von 217 Pros ausgewertet (Median: ca. 4,4 Jahre bis All-Star, mit klarem Corona-Knick 2020/21). Ich hab daraus ein kurzes, ruhiges Video gemacht, weil ich die Zahlen selbst spannend fand. Falls jemand Lust hat reinzuschauen: https://youtu.be/Uyj1_KLIoWI – die Daten & Diagramme liegen im Rahmen meines eigenen kleinen Community-Projekts frei auf https://sugarpush.dance/insights/wsdc-progression/
+```
+
+**English (optional, e.g. international WCS groups):**
+```text
+I got curious about how long active WCS pros actually take to reach All-Star, so I looked through the public WSDC records of 217 touring pros (median: about 4.4 years to All-Star, with a clear 2020–21 Covid dip). I put together a short, calm walkthrough in case anyone else enjoys the numbers: https://youtu.be/Uyj1_KLIoWI — the interactive charts are free as part of my small community project at https://sugarpush.dance/insights/wsdc-progression/
+```

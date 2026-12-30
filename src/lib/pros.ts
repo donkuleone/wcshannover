@@ -648,6 +648,41 @@ export function extractYouTubeVideoId(rawUrl: string): string | null {
 }
 
 /**
+ * Verifizierte Spitznamen-, Rufnamen- und Geburtsnamen-Aliase für die WSDC Registry
+ * (live geprüft am 30.12.2026 gegen `lookup2020/find` und kuratierte Bios).
+ */
+const PRO_WSDC_REGISTRY_ALIASES: Record<string, readonly string[]> = {
+  'kenneth-rutland': ['Ken Rutland'], // #12638, Champion 2026
+  'kp-rutland': ['Ken Rutland'], // #12638, Champion 2026
+  'nick-king': ['Nicholas King'], // #3961, Champion 2026
+  'lizzy-spann': ['Elizabeth Spann'], // #10719, Champion 2026
+  'cameo-mchenry': ['Cameo Cross'], // #5748, Champion 2026
+  'tashina-beckmann-king': ['Tashina Beckmann'], // #7358, Champion 2026
+  'lemery-rollinscott': ['Lemery Rollins'], // #6612, Champion 2026
+  'gregory-rollinscott': ['Gregory Scott'], // #3390, Champion 2024
+  'giulia-kohlrusch': ['Giulia Rusch'], // #11956, All-Star 2026
+  'dani-mullin-darasz': ['Dani Darasz'], // #8593, All-Star 2026
+  'manuel-ibirocay': ['Ibirocay Alsen'], // #9058, All-Star 2026
+  'nastia-lion': ['Anastasia Lokshina'], // #9110, All-Star 2026
+  'mejrem-imer': ['Mejrem Halidovic'], // #12180, Advanced 2026
+  'abi-vogels': ['Abigail Vogels'], // #12720, All-Star 2026
+  'tren-veal': ['Trendlyon Veal'], // #5372, Champion 2026
+};
+
+/**
+ * Verifizierte WSDC-IDs ausschließlich für Fälle mit echten Namensvettern oder
+ * Bindestrich-/Tippfehler-Abweichungen in der WSDC Registry (live geprüft am 30.12.2026).
+ * Eine manuelle Admin-Entscheidung (`wsdc_id = 0` oder andere ID in D1) hat immer Vorrang.
+ */
+export const PRO_VERIFIED_WSDC_IDS: Record<string, number> = {
+  'emily-huang': 16071, // Emily J. Huang (Champion 2026; grenzt ab von #6328 Newcomer 0 Pts)
+  'jessica-mccurdy': 1584, // Jessica Cox (Champion, Hall of Fame; grenzt ab von #19885 Novice)
+  'matt-davis': 10894, // Matthew Davis (All-Star 2026; grenzt ab von #23562 Intermediate)
+  'jp-masson': 9229, // John-Paul Masson (All-Star 2026; Bindestrich-Vorname in Registry)
+  'jean-nicolas-winter': 14904, // Jean-Nicola Winter (All-Star 2026; ohne Schluss-"s" in Registry)
+};
+
+/**
  * Liefert bekannte Namensvarianten / Geburtsnamen für einen Pro-Slug
  * (z. B. `alyssa-mckeever` → `['Alyssa McKeever', 'Alyssa Glanville']`),
  * damit die WSDC-Suche auch verheiratete oder umbenannte Pros findet.
@@ -667,6 +702,10 @@ export function getProWsdcSearchAliases(slug: string, displayName: string): stri
   };
 
   add(displayName);
+  const registryAliases = PRO_WSDC_REGISTRY_ALIASES[targetSlug];
+  if (registryAliases) {
+    for (const a of registryAliases) add(a);
+  }
   const targetDisplayNorm = normalizeProSearchText(displayName);
 
   for (const [aliasSlug, canonical] of Object.entries(PRO_ALIAS_DISPLAY_NAMES)) {

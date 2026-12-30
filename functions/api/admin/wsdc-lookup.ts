@@ -5,6 +5,7 @@
  */
 import { getCorsHeaders } from '../../../src/lib/d1.ts';
 import {
+  buildWsdcAutocompleteQueries,
   normalizeWsdcSearchName,
   parseWsdcLookupResponse,
   stripWsdcSuggestionId,
@@ -63,20 +64,31 @@ export async function onRequestGet(context: PagesFunctionContext): Promise<Respo
       if (folded.length < 2) {
         return jsonResponse({ ok: true, suggestions: [] }, 200, corsHeaders, 'no-store');
       }
-      const res = await fetch(`${WSDC_AUTOCOMPLETE_URL}?q=${encodeURIComponent(folded)}`, {
-        headers: { 'User-Agent': USER_AGENT },
-      });
-      if (!res.ok) {
+      const queries = buildWsdcAutocompleteQueries([rawQuery]).slice(0, 3);
+      const searchQueries = queries.length > 0 ? queries : [folded];
+      let suggestions: Array<{ wscid: number; name: string }> = [];
+      let hadReachableResponse = false;
+
+      for (const q of searchQueries) {
+        const res = await fetch(`${WSDC_AUTOCOMPLETE_URL}?q=${encodeURIComponent(q)}`, {
+          headers: { 'User-Agent': USER_AGENT },
+        });
+        if (!res.ok) continue;
+        hadReachableResponse = true;
+        const list = (await res.json()) as Array<{ name?: string; wscid?: number }>;
+        suggestions = (Array.isArray(list) ? list : [])
+          .filter((x) => x && Number.isFinite(Number(x.wscid)) && Number(x.wscid) > 0)
+          .slice(0, 8)
+          .map((x) => ({
+            wscid: Math.trunc(Number(x.wscid)),
+            name: stripWsdcSuggestionId(String(x.name || '')),
+          }));
+        if (suggestions.length > 0) break;
+      }
+
+      if (!hadReachableResponse) {
         return jsonResponse({ ok: false, error: 'WSDC-Suche ist derzeit nicht erreichbar.' }, 502, corsHeaders);
       }
-      const list = (await res.json()) as Array<{ name?: string; wscid?: number }>;
-      const suggestions = (Array.isArray(list) ? list : [])
-        .filter((x) => x && Number.isFinite(Number(x.wscid)) && Number(x.wscid) > 0)
-        .slice(0, 8)
-        .map((x) => ({
-          wscid: Math.trunc(Number(x.wscid)),
-          name: stripWsdcSuggestionId(String(x.name || '')),
-        }));
       return jsonResponse({ ok: true, suggestions }, 200, corsHeaders, 'no-store');
     }
 

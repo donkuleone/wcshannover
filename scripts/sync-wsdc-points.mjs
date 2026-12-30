@@ -18,14 +18,19 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { aggregatePros, getProWsdcSearchAliases } from '../src/lib/pros.ts';
+import {
+  aggregatePros,
+  getProWsdcSearchAliases,
+  PRO_VERIFIED_WSDC_IDS,
+} from '../src/lib/pros.ts';
 import { parseLockedFields } from '../src/lib/proProfiles.ts';
 import {
+  buildWsdcAutocompleteQueries,
   deriveCuratedWsdcDivision,
   evaluateWsdcAutoMatch,
+  findExactWsdcSuggestions,
   normalizeWsdcSearchName,
   parseWsdcLookupResponse,
-  stripWsdcSuggestionId,
   wsdcHistoryPayloadEqual,
 } from '../src/lib/wsdcPoints.ts';
 
@@ -254,7 +259,9 @@ async function main() {
       continue;
     }
 
-    const existingId = row && Number(row.wsdc_id) > 0 ? Math.trunc(Number(row.wsdc_id)) : null;
+    const d1Id = row && Number(row.wsdc_id) > 0 ? Math.trunc(Number(row.wsdc_id)) : null;
+    const overrideId = !d1Id && PRO_VERIFIED_WSDC_IDS[t.slug] > 0 ? PRO_VERIFIED_WSDC_IDS[t.slug] : null;
+    const existingId = d1Id || overrideId;
 
     if (!existingId && isSingleWordName(t.name)) {
       stats.skippedSingleName++;
@@ -298,8 +305,9 @@ async function main() {
         }
       } else {
         const aliases = getProWsdcSearchAliases(t.slug, t.name);
+        const queries = buildWsdcAutocompleteQueries(aliases).slice(0, 6);
         const suggestionMap = new Map();
-        for (const queryVariant of aliases.slice(0, 3)) {
+        for (const queryVariant of queries) {
           const list = await fetchAutocomplete(queryVariant);
           for (const item of list) {
             const id = Number(item?.wscid);
@@ -307,14 +315,13 @@ async function main() {
               suggestionMap.set(Math.trunc(id), { wscid: Math.trunc(id), name: String(item?.name || '').trim() });
             }
           }
-          if (args.delayMs > 0 && aliases.length > 1) await sleep(Math.min(120, args.delayMs));
+          const exactNow = findExactWsdcSuggestions([...suggestionMap.values()], t.name, aliases);
+          if (exactNow.length >= 1) break;
+          if (args.delayMs > 0 && queries.length > 1) await sleep(Math.min(120, args.delayMs));
         }
 
         const suggestions = [...suggestionMap.values()];
-        const queryForms = new Set(aliases.map((a) => normalizeWsdcSearchName(a)).filter(Boolean));
-        const exactMatches = suggestions.filter((s) =>
-          queryForms.has(normalizeWsdcSearchName(stripWsdcSuggestionId(s.name))),
-        );
+        const exactMatches = findExactWsdcSuggestions(suggestions, t.name, aliases);
 
         const fetchedById = {};
         let parsedSingle = null;

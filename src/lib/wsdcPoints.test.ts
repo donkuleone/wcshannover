@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildWsdcAutocompleteQueries,
   deriveCuratedWsdcDivision,
   evaluateWsdcAutoMatch,
   getWsdcDivisionProgress,
+  normalizeWsdcGermanDigraphName,
   normalizeWsdcSearchName,
   parseWsdcLookupResponse,
   parseWsdcMonthDate,
@@ -11,6 +13,7 @@ import {
   wsdcHistoryPayloadEqual,
 } from './wsdcPoints.ts';
 import type { WsdcHistoryPayload } from './wsdcPoints.ts';
+import { getProWsdcSearchAliases } from './pros.ts';
 
 const BEN_MORRIS_FIXTURE = {
   dancer_first: 'Ben',
@@ -296,5 +299,108 @@ describe('wsdcPoints', () => {
     expect(wsdcHistoryPayloadEqual(a, b)).toBe(true);
     expect(wsdcHistoryPayloadEqual(a, c)).toBe(false);
     expect(wsdcHistoryPayloadEqual(null, a)).toBe(false);
+  });
+
+  it('expands German umlaut digraphs and builds 2-word/parenthetical autocomplete queries', () => {
+    expect(normalizeWsdcGermanDigraphName('Katja Röß')).toBe('katja roess');
+    expect(normalizeWsdcGermanDigraphName('Bianca Schöttler')).toBe('bianca schoettler');
+
+    expect(buildWsdcAutocompleteQueries(['Maïna Vila Cobarsi'])).toEqual([
+      'maina vila cobarsi',
+      'maina vila',
+      'maina cobarsi',
+    ]);
+    const katjaQueries = buildWsdcAutocompleteQueries(['Katja Röß']);
+    expect(katjaQueries).toContain('katja ross');
+    expect(katjaQueries).toContain('katja roess');
+
+    const stellaQueries = buildWsdcAutocompleteQueries(['Stella Maria Noldin (Schletterer)']);
+    expect(stellaQueries).toContain('stella maria noldin');
+    expect(stellaQueries).toContain('stella noldin');
+
+    expect(getProWsdcSearchAliases('kenneth-rutland', 'Kenneth Rutland')).toContain('Ken Rutland');
+  });
+
+  it('matches German digraphs, 3-word names, reordered tokens, and parenthetical maiden names safely', () => {
+    const ben = parseWsdcLookupResponse(BEN_MORRIS_FIXTURE)!.summary;
+
+    const katja = evaluateWsdcAutoMatch({
+      queryName: 'Katja Röß',
+      suggestions: [{ name: 'Katja Roess (11462)', wscid: 11462 }],
+      fetchedById: {
+        11462: {
+          ...ben,
+          wsdcId: 11462,
+          registryName: 'Katja Roess',
+          primary: { ...ben.primary, required: 'ADV', highestDivision: 'ADV', highestDivisionName: 'Advanced' },
+        },
+      },
+    });
+    expect(katja.status).toBe('auto_verified');
+
+    const maina = evaluateWsdcAutoMatch({
+      queryName: 'Maïna Vila Cobarsi',
+      suggestions: [{ name: 'Maina Vila Cobarsi (11162)', wscid: 11162 }],
+      fetchedById: {
+        11162: { ...ben, wsdcId: 11162, registryName: 'Maina Vila Cobarsi' },
+      },
+    });
+    expect(maina.status).toBe('auto_verified');
+
+    const wee = evaluateWsdcAutoMatch({
+      queryName: 'Wee Tze Yi',
+      suggestions: [
+        { name: 'Tze Ming Wee (9285)', wscid: 9285 },
+        { name: 'Tze Yi Wee (8785)', wscid: 8785 },
+      ],
+      fetchedById: {
+        8785: { ...ben, wsdcId: 8785, registryName: 'Tze Yi Wee' },
+      },
+    });
+    expect(wee.status).toBe('auto_verified');
+    if (wee.status === 'auto_verified') {
+      expect(wee.wscid).toBe(8785);
+    }
+
+    const benedetta = evaluateWsdcAutoMatch({
+      queryName: 'Benedetta Fighera',
+      suggestions: [{ name: 'Fighera Benedetta (25568)', wscid: 25568 }],
+      fetchedById: {
+        25568: {
+          ...ben,
+          wsdcId: 25568,
+          registryName: 'Fighera Benedetta',
+          primary: { ...ben.primary, required: 'INT', highestDivision: 'INT', highestDivisionName: 'Intermediate' },
+        },
+      },
+    });
+    expect(benedetta.status).toBe('ambiguous');
+    if (benedetta.status === 'ambiguous') {
+      expect(benedetta.reason).toBe('below_auto_match_threshold');
+    }
+
+    const stella = evaluateWsdcAutoMatch({
+      queryName: 'Stella Maria Noldin (Schletterer)',
+      suggestions: [{ name: 'Stella Maria Noldin (14459)', wscid: 14459 }],
+      fetchedById: {
+        14459: {
+          ...ben,
+          wsdcId: 14459,
+          registryName: 'Stella Maria Noldin',
+          primary: { ...ben.primary, required: 'ALS', highestDivision: 'ALS', highestDivisionName: 'All-Star' },
+        },
+      },
+    });
+    expect(stella.status).toBe('auto_verified');
+
+    // Without alias, partial nickname still stays ambiguous (partial_name_match)
+    const abi = evaluateWsdcAutoMatch({
+      queryName: 'Abi Vogels',
+      suggestions: [{ name: 'Abigail Vogels (12720)', wscid: 12720 }],
+    });
+    expect(abi.status).toBe('ambiguous');
+    if (abi.status === 'ambiguous') {
+      expect(abi.reason).toBe('partial_name_match');
+    }
   });
 });

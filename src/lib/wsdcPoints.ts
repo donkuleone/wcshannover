@@ -203,6 +203,120 @@ export function normalizeWsdcSearchName(raw: string): string {
     .trim();
 }
 
+function stripParentheticalSuffix(raw: string): string {
+  return String(raw || '')
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Wie `normalizeWsdcSearchName`, erweitert deutsche Umlaute aber als Digraphe
+ * (`ä→ae`, `ö→oe`, `ü→ue`), da manche Profile in der WSDC-Registry so erfasst sind
+ * (z. B. "Katja Röß" → "Katja Roess", "Bianca Schöttler" → "Bianca Schoettler").
+ */
+export function normalizeWsdcGermanDigraphName(raw: string): string {
+  const expanded = String(raw || '')
+    .replace(/ä/gi, 'ae')
+    .replace(/ö/gi, 'oe')
+    .replace(/ü/gi, 'ue');
+  return normalizeWsdcSearchName(expanded);
+}
+
+/**
+ * Erzeugt eine deduplizierte, geordnete Liste ASCII-normalisierter Suchanfragen
+ * für `/lookup2020/autocomplete` inkl. Klammerbereinigung, deutscher `ae/oe/ue`-Variante
+ * und 2-Wort-Fallbacks für 3+-Wort-Namen (WSDC-Autocomplete-Eigenheit).
+ */
+export function buildWsdcAutocompleteQueries(names: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const queries: string[] = [];
+
+  const addQuery = (q: string) => {
+    const clean = q.trim();
+    if (!clean) return;
+    if (clean.split(' ').filter(Boolean).length < 2) return;
+    if (seen.has(clean)) return;
+    seen.add(clean);
+    queries.push(clean);
+  };
+
+  const addWithTwoWordFallbacks = (folded: string) => {
+    const tokens = folded.split(' ').filter(Boolean);
+    if (tokens.length < 2) return;
+    addQuery(folded);
+    if (tokens.length >= 3) {
+      addQuery(`${tokens[0]} ${tokens[1]}`);
+      addQuery(`${tokens[0]} ${tokens[tokens.length - 1]}`);
+    }
+  };
+
+  for (const raw of names) {
+    const stripped = stripParentheticalSuffix(raw);
+    const variants = stripped && stripped !== String(raw || '').trim() ? [stripped, String(raw || '').trim()] : [String(raw || '').trim()];
+    for (const variant of variants) {
+      if (!variant) continue;
+      const norm = normalizeWsdcSearchName(variant);
+      addWithTwoWordFallbacks(norm);
+      if (/[äöüÄÖÜ]/.test(variant)) {
+        const digraph = normalizeWsdcGermanDigraphName(variant);
+        if (digraph !== norm) {
+          addWithTwoWordFallbacks(digraph);
+        }
+      }
+    }
+  }
+
+  return queries;
+}
+
+/**
+ * Findet exakte Namens-Treffer unter Autocomplete-Vorschlägen unter Berücksichtigung von
+ * Aliasen, Klammerzusätzen, deutschen `ae/oe/ue`-Varianten sowie identischen Wortmengen
+ * in umgekehrter Reihenfolge (z. B. "Wee Tze Yi" ↔ "Tze Yi Wee", "Benedetta Fighera" ↔ "Fighera Benedetta").
+ */
+export function findExactWsdcSuggestions(
+  suggestions: readonly WsdcAutocompleteSuggestion[],
+  queryName: string,
+  aliasNames: readonly string[] = [],
+): WsdcAutocompleteSuggestion[] {
+  const queryForms = new Set<string>();
+  const sortedTokenForms = new Set<string>();
+
+  for (const candidateName of [queryName, ...aliasNames]) {
+    const stripped = stripParentheticalSuffix(candidateName);
+    const variants =
+      stripped && stripped !== String(candidateName || '').trim()
+        ? [candidateName, stripped]
+        : [candidateName];
+    for (const variant of variants) {
+      for (const folded of [
+        normalizeWsdcSearchName(variant),
+        normalizeWsdcGermanDigraphName(variant),
+      ]) {
+        if (!folded) continue;
+        queryForms.add(folded);
+        const tokens = folded.split(' ').filter(Boolean);
+        if (tokens.length >= 2 && tokens.every((t) => t.length >= 2)) {
+          sortedTokenForms.add([...tokens].sort().join(' '));
+        }
+      }
+    }
+  }
+
+  return suggestions.filter((s) => {
+    const sNorm = normalizeWsdcSearchName(stripWsdcSuggestionId(s.name));
+    if (!sNorm) return false;
+    if (queryForms.has(sNorm)) return true;
+    const sTokens = sNorm.split(' ').filter(Boolean);
+    return (
+      sTokens.length >= 2 &&
+      sTokens.every((t) => t.length >= 2) &&
+      sortedTokenForms.has([...sTokens].sort().join(' '))
+    );
+  });
+}
+
 /** Entfernt den angehängten WSDC-ID-Suffix aus Autocomplete-Einträgen ("First Last (12345)"). */
 export function stripWsdcSuggestionId(raw: string): string {
   return String(raw || '').replace(/\s*\(\d+\)\s*$/, '').trim();
@@ -507,15 +621,7 @@ export function evaluateWsdcAutoMatch(input: EvaluateWsdcAutoMatchInput): WsdcMa
   }
   const uniqueSuggestions = [...byId.values()];
 
-  const queryForms = new Set<string>();
-  for (const candidateName of [input.queryName, ...(input.aliasNames || [])]) {
-    const folded = normalizeWsdcSearchName(candidateName);
-    if (folded) queryForms.add(folded);
-  }
-
-  const exact = uniqueSuggestions.filter((s) =>
-    queryForms.has(normalizeWsdcSearchName(stripWsdcSuggestionId(s.name))),
-  );
+  const exact = findExactWsdcSuggestions(uniqueSuggestions, input.queryName, input.aliasNames || []);
 
   if (exact.length === 0) {
     return {

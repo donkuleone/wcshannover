@@ -120,17 +120,18 @@ Erweiterung der bestehenden Tabelle `pro_profiles` (`db/migrations/017_pro_profi
 
 ### Reine Logik (`src/lib/wsdcPoints.ts`)
 Gemeinsame Helfer + Unit-Tests (Fixtures aus echten API-Antworten):
-* ASCII-Normalisierung (`normalizeWsdcSearchName`) inkl. Sonderfällen `ø→o`, `ł→l`, `ß→ss`.
+* ASCII-Normalisierung (`normalizeWsdcSearchName`) inkl. Sonderfällen `ø→o`, `ł→l`, `ß→ss` sowie deutsche `ae/oe/ue`-Variante (`normalizeWsdcGermanDigraphName`, z. B. *Katja Röß* → `katja roess`, *Bianca Schöttler* → `bianca schoettler`).
+* Query-Builder (`buildWsdcAutocompleteQueries`) mit Klammerbereinigung und 2-Wort-Fallbacks für 3+-Wort-Namen (WSDC-Autocomplete-Eigenheit: z. B. *Maïna Vila Cobarsi* → `maina vila`) sowie exaktem Wortmengen-Abgleich (`findExactWsdcSuggestions`, auch für umgekehrte Reihenfolgen wie *Wee Tze Yi* ↔ *Tze Yi Wee* / *Benedetta Fighera* ↔ *Fighera Benedetta*).
 * Parser & Kompakt-Serializer für `lookup2020/find` (Summary + deduplizierte Historie).
 * Ableitung der aktuellen Hauptrollen-Division (`Champion` / `All-Star` / `Advanced`) zur automatischen Aktualisierung von `wsdc_division` (sofern nicht in `locked_fields` gesperrt).
 * Offizielle WSDC-Schwellwerte (`NOV 16/30`, `INT 30/45`, `ADV 60/90`; bei `ALS`/`CHMP` kein Fortschrittsbalken).
 
 ### 3-Stufen-Matching („Im Zweifel niemals raten“)
-1. **Bereits verknüpft (`wsdc_id > 0` mit `manual` oder `auto_verified`):** Kein Autocomplete mehr — direkt per `POST /lookup2020/find` aktualisieren.
+1. **Bereits verknüpft (`wsdc_id > 0` mit `manual` oder `auto_verified`):** Kein Autocomplete mehr — direkt per `POST /lookup2020/find` aktualisieren. Zusätzlich `PRO_VERIFIED_WSDC_IDS` in `src/lib/pros.ts` für 5 verifizierte Fälle mit echten Namensvettern oder Bindestrich-/Tippfehler-Abweichungen (*Emily Huang* `#16071`, *Jessica McCurdy* `#1584`, *Matt Davis* `#10894`, *JP Masson* `#9229`, *Jean-Nicolas Winter* `#14904`); manuelles Admin-Flag `wsdc_id = 0` hat immer Vorrang.
 2. **Automatische Erst-Zuordnung:**
-   * Suche über ASCII-normalisierten Namen (+ ggf. bekannte Aliase aus `PRO_ALIAS_DISPLAY_NAMES` in `src/lib/pros.ts`).
-   * **Auto-Accept (`auto_verified`) nur**, wenn **exakt 1** exakter Vor- & Nachnamens-Treffer vorliegt **und** die Plausibilität stimmt (z. B. mind. `ADV`/`ALS`/`CHMP` in einer Rolle oder konsistent mit dem bereits kuratierten `wsdcDivision`).
-   * Alle anderen Fälle (0 Treffer, ≥ 2 Namensvettern, nur Teil-Matches wie *Abi* → *Abigail*, oder widersprüchliches Level) landen in `ambiguous` (inkl. Kandidatenliste) bzw. `not_found` — **keine automatische öffentliche Anzeige**.
+   * Suche über `buildWsdcAutocompleteQueries()` inkl. Aliasen aus `PRO_ALIAS_DISPLAY_NAMES` und `PRO_WSDC_REGISTRY_ALIASES` (z. B. *Kenneth Rutland* → `Ken Rutland #12638`, *Nick King* → `Nicholas King #3961`, *Cameo McHenry* → `Cameo Cross #5748`, *Abi Vogels* → `Abigail Vogels #12720`, *Tren Veal* → `Trendlyon Veal #5372`); früher Abbruch bei erstem exakten Treffer.
+   * **Auto-Accept (`auto_verified`) nur**, wenn **exakt 1** exakter Vor- & Nachnamens-Treffer (`findExactWsdcSuggestions`) vorliegt **und** die Plausibilität stimmt (z. B. mind. `ADV`/`ALS`/`CHMP` in einer Rolle oder konsistent mit dem bereits kuratierten `wsdcDivision`).
+   * Alle anderen Fälle (0 Treffer, ≥ 2 Namensvettern, nur Teil-Matches ohne Alias, oder Level `< Advanced`) landen in `ambiguous` (inkl. Kandidatenliste) bzw. `not_found` — **keine automatische öffentliche Anzeige**.
 3. **Admin-Freigabe (`src/components/AdminProProfiles.tsx` & `functions/api/admin/pro-profiles.ts`):**
    * Neues Feld `WSDC-ID` + Button „Bei WSDC prüfen“ (Live-Vorschau von Name & Divisionen vor dem Speichern).
    * Kandidatenliste für `ambiguous`-Fälle mit Ein-Klick-Bestätigung oder „Kein WSDC-Profil (`0`)“.
@@ -192,7 +193,7 @@ Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein
 ## 8. Umsetzungs-Roadmap (PR 1–4)
 
 1. **Phase 1 – Core-Logik, Migration & Dry-Run-Abgleich *(✅ Umgesetzt auf `main` am 30.12.2026)*:**
-   `db/migrations/034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` (+ Unit-Tests in `src/lib/wsdcPoints.test.ts` & `src/lib/proProfiles.test.ts`), `src/lib/pros.ts` (`wsdcSummary?` + `getProWsdcSearchAliases`), `src/lib/proProfiles.ts`, `scripts/sync-wsdc-points.mjs` (`--dry-run` Standard). **Live-Dry-Run (30.12.2026, 256 Pros, `0` Fehler):** `189` `auto_verified` (73,8 %) · `18` `ambiguous` (`4` `partial_name_match`: *Abi Vogels*, *Tren Veal*, *Benedetta Fighera*, *Matt Davis*; `14` `below_auto_match_threshold`: `INT`/`NOV`/`NEW`; `0` `multiple_exact_matches`) · `47` `not_found` · `2` `skipped_single_name` (*Franzi*, *Marvin*). History-JSON: **`393,2 KB` roh / `65,5 KB` gzip** (`189` Pros, `305` Events).
+   `db/migrations/034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` (+ Unit-Tests in `src/lib/wsdcPoints.test.ts` & `src/lib/proProfiles.test.ts`), `src/lib/pros.ts` (`wsdcSummary?` + `getProWsdcSearchAliases`), `src/lib/proProfiles.ts`, `scripts/sync-wsdc-points.mjs` (`--dry-run` Standard). **Initialer Live-Dry-Run (30.12.2026, 256 Pros, `0` Fehler):** `189` `auto_verified` (73,8 %) · `18` `ambiguous` · `47` `not_found` · `2` `skipped_single_name` (*Franzi*, *Marvin*). History-JSON: **`393,2 KB` roh / `65,5 KB` gzip** (`189` Pros, `305` Events). **Matcher-v2-Upgrade (30.12.2026, `0` Fehler):** `ae/oe/ue`-Digraphe, 2-Wort-Fallbacks, Wortreihenfolge, `PRO_WSDC_REGISTRY_ALIASES` & 5 `PRO_VERIFIED_WSDC_IDS` → **`217/256` `auto_verified` (+28; 84,8 % bzw. 85,4 % ohne 2 Nur-Vornamen)** · **`17` `ambiguous`** (`16` `below_auto_match_threshold` `INT`/`NOV`, `1` `partial_name_match`: Paar-Profil *Sean & Alyssa McKeever*) · **`20` `not_found`** · **`2` `skipped_single_name`**.
 2. **Phase 2 – Admin-Pflege & wöchentlicher Workflow *(✅ Umgesetzt auf `main` am 30.12.2026)*:**
    `functions/api/admin/wsdc-lookup.ts` (Admin-Live-Vorschau), WSDC-Erweiterung in `functions/api/admin/pro-profiles.ts` & `src/components/AdminProProfiles.tsx` (inkl. `ta()` + `ADMIN_EN`, `ambiguous`-Kandidatenliste mit Ein-Klick-Freigabe, `WSDC-ID`-Feld, Live-Check & `hideWsdcPoints`-Opt-out), `.github/workflows/sync-wsdc-points.yml` (Mittwoch 04:00 UTC + `workflow_dispatch`, ruft `sync-wsdc-points.mjs --apply` + `export-d1.mjs`).
 3. **Phase 3 – Pro-Profil-UI & SSG *(✅ Umgesetzt auf `main` am 30.12.2026)*:**

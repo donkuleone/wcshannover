@@ -120,6 +120,26 @@ export function WsdcProgressionPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [showMean, setShowMean] = useState(false);
   const [activeYear, setActiveYear] = useState<number | null>(null);
+  const [activeSectionId, setActiveSectionId] = useState<string>('milestones');
+
+  useEffect(() => {
+    const sectionIds = ['milestones', 'step-by-step', 'covid-impact', 'roles-and-rules', 'methodology'];
+    const updateActive = () => {
+      const offset = 180;
+      let current = sectionIds[0];
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = id;
+        }
+      }
+      setActiveSectionId(current);
+    };
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+    return () => window.removeEventListener('scroll', updateActive);
+  }, []);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -268,7 +288,7 @@ export function WsdcProgressionPage() {
                     )}
               </p>
 
-              {/* Section jump pills for easy reading & smooth screencasts */}
+              {/* Primary video walkthrough pill inside Hero */}
               <div class="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold">
                 <button
                   type="button"
@@ -302,21 +322,6 @@ export function WsdcProgressionPage() {
                     )}
                   </span>
                 </button>
-                {[
-                  { href: '#milestones', label: pickPublic({ de: 'Meilensteine', en: 'Milestones', fr: 'Paliers', pl: 'Poziomy' }, pubLocale) },
-                  { href: '#step-by-step', label: pickPublic({ de: 'Stufe für Stufe', en: 'Step by step', fr: 'Étape par étape', pl: 'Krok po kroku' }, pubLocale) },
-                  { href: '#covid-impact', label: pickPublic({ de: 'Corona-Knick', en: 'Covid dip', fr: 'Impact Covid', pl: 'Dołek Covid' }, pubLocale) },
-                  { href: '#roles-and-rules', label: pickPublic({ de: 'Rollen & Regeln', en: 'Roles & rules', fr: 'Rôles & règles', pl: 'Role i zasady' }, pubLocale) },
-                  { href: '#methodology', label: pickPublic({ de: 'Methodik', en: 'Methodology', fr: 'Méthodologie', pl: 'Metodologia' }, pubLocale) },
-                ].map((anchor) => (
-                  <a
-                    key={anchor.href}
-                    href={anchor.href}
-                    class="px-3 py-1.5 rounded-full bg-white/80 dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 transition-colors"
-                  >
-                    {anchor.label}
-                  </a>
-                ))}
               </div>
             </div>
 
@@ -413,6 +418,47 @@ export function WsdcProgressionPage() {
           </div>
         </section>
 
+        {/* Sticky In-Page Navigation (analog zur Pro-Detailseite) */}
+        <nav
+          aria-label={pickPublic(
+            {
+              de: 'Abschnitte auf dieser Seite',
+              en: 'On this page',
+              fr: 'Sections de cette page',
+              pl: 'Sekcje na tej stronie',
+            },
+            pubLocale,
+          )}
+          class="sticky top-16 sm:top-20 z-30 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/95 backdrop-blur-sm border-b border-wcsNavy-200 dark:border-slate-800/80"
+        >
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+            {[
+              { id: 'milestones', label: pickPublic({ de: 'Meilensteine', en: 'Milestones', fr: 'Paliers', pl: 'Poziomy' }, pubLocale) },
+              { id: 'step-by-step', label: pickPublic({ de: 'Stufe für Stufe', en: 'Step by step', fr: 'Étape par étape', pl: 'Krok po kroku' }, pubLocale) },
+              { id: 'covid-impact', label: pickPublic({ de: 'Corona-Knick', en: 'Covid dip', fr: 'Impact Covid', pl: 'Dołek Covid' }, pubLocale) },
+              { id: 'roles-and-rules', label: pickPublic({ de: 'Rollen & Regeln', en: 'Roles & rules', fr: 'Rôles & règles', pl: 'Role i zasady' }, pubLocale) },
+              { id: 'methodology', label: pickPublic({ de: 'Methodik', en: 'Methodology', fr: 'Méthodologie', pl: 'Metodologia' }, pubLocale) },
+            ].map((item) => {
+              const isActive = activeSectionId === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={() => setActiveSectionId(item.id)}
+                  class={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition-colors shrink-0 ${
+                    isActive
+                      ? 'bg-wcsPink-500 text-white font-bold'
+                      : 'font-semibold text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-200/60 dark:hover:bg-wcsNavy-800 hover:text-wcsNavy-900 dark:hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-14 sm:space-y-16">
           {loadFailed && (
             <div class="rounded-2xl border border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 p-5 text-sm text-amber-900 dark:text-amber-200">
@@ -431,7 +477,7 @@ export function WsdcProgressionPage() {
           {insights && (
             <>
               {/* Section 1: Cumulative Milestones Range Chart */}
-              <section id="milestones" class="scroll-mt-24 space-y-5">
+              <section id="milestones" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                   <div class="space-y-1.5 max-w-3xl">
                     <div class="flex items-center gap-2.5">
@@ -692,7 +738,7 @@ export function WsdcProgressionPage() {
               </section>
 
               {/* Section 2: Step by Step Division Ladder */}
-              <section id="step-by-step" class="scroll-mt-24 space-y-5">
+              <section id="step-by-step" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <div class="space-y-1.5 max-w-3xl">
                   <div class="flex items-center gap-2.5">
                     <svg
@@ -773,7 +819,7 @@ export function WsdcProgressionPage() {
               </section>
 
               {/* Section 3: Covid-19 Dip & Comeback */}
-              <section id="covid-impact" class="scroll-mt-24 space-y-5">
+              <section id="covid-impact" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <div class="space-y-1.5 max-w-3xl">
                   <div class="flex items-center gap-2.5">
                     <svg
@@ -1030,7 +1076,7 @@ export function WsdcProgressionPage() {
               </section>
 
               {/* Section 4: Leaders vs. Followers, 2020 Rule Change & Dual-Role */}
-              <section id="roles-and-rules" class="scroll-mt-24 space-y-5">
+              <section id="roles-and-rules" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <div class="flex items-center gap-2.5">
                   <svg
                     class="w-5 h-5 text-wcsPink-500 dark:text-wcsPink-400 shrink-0"
@@ -1253,7 +1299,7 @@ export function WsdcProgressionPage() {
               {/* Section 5: Honest Methodology & Context */}
               <section
                 id="methodology"
-                class="scroll-mt-24 rounded-3xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 space-y-4"
+                class="scroll-mt-32 sm:scroll-mt-36 rounded-3xl bg-wcsNavy-50/90 dark:bg-wcsNavy-800/70 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 space-y-4"
               >
                 <div class="flex items-center gap-2.5">
                   <span

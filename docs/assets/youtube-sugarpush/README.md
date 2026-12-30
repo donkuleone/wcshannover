@@ -111,9 +111,9 @@ Useful links:
 * Subtitles (`.vtt`): `.en` `12k4Up0zZwZlMV_Z6nhDCJDaekMCnNzDY` · `.de` `1GDDkJZjeIYkvsKvn2tm7ZCB82h3ByWZC` · `.pl` `1AiP0TriAY_qNc-3DIigQybNK3WdcHY81` · `.fr` `1EjfIFnuSBJjCpw2R3ZFRvbyBBJJSuQFX`.
 * TTS Backup ZIP (`v10`, all 14 verified WAVs + `meta.json`): `sugarpush-youtube-trailer-v10-tts-backup.zip` (`19zMtJB8TM_IUUzh3p_xXVjQzg5GH3iQ0`).
 
-**Title (54 chars — top search keywords first, never truncated on mobile):**
+**Title (53 chars — top search keywords first, local dance floor + global WSDC, never truncated on mobile):**
 ```text
-West Coast Swing Events, WSDC & World Map – Sugar Push
+West Coast Swing Classes, Socials & WSDC – Sugar Push
 ```
 
 **Description (Copy & Paste — first 2 lines put keywords + clickable link above the “…more” fold):**

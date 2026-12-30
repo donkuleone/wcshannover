@@ -7,6 +7,7 @@
  *
  * Verwendung:
  *   node scripts/submit-indexnow.mjs [--dry-run] [--skip-verify] [--sitemap <pfad>]
+ *                                    [--state-file <pfad>] [--max-urls <n>] [--force-full]
  *
  * Hinweis:
  *   Die öffentliche Verifizierungsdatei liegt unter
@@ -31,6 +32,7 @@ export const INDEXNOW_HOST = BRAND_INDEXNOW_DEFAULTS.hannover.host;
 export const INDEXNOW_KEY = BRAND_INDEXNOW_DEFAULTS.hannover.key;
 export const INDEXNOW_KEY_LOCATION = `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`;
 export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
+export const INDEXNOW_DEFAULT_MAX_URLS_PER_RUN = 250;
 
 const VERIFY_ATTEMPTS = 4;
 const VERIFY_DELAY_MS = 5_000;
@@ -139,6 +141,163 @@ export function computeSitemapUrlDiff(previousUrls, currentUrls) {
     changed: [...added, ...removed],
     unchangedCount,
   };
+}
+
+/**
+ * Plant eine IndexNow-Einreichung mit Safety-Cap gegen API-Bursts:
+ * - Bei Cache-Miss (`previousUrls === null`) und mehr als `maxUrlsPerRun` URLs
+ *   wird der State ohne Massenversand neu initialisiert (`init-seed-only`).
+ * - Bei sehr großen Diffs (`> maxUrlsPerRun`) werden neue URLs vor Entfernungen
+ *   gemeldet und nur die tatsächlich gesendeten URLs im State fortgeschrieben,
+ *   damit verbleibende Änderungen bei Folgedeploys ohne Verlust nachziehen.
+ * - `forceFull: true` übersteuert sowohl Diff-Modus als auch Safety-Cap.
+ */
+export function planIndexNowSubmission({
+  allUrls,
+  previousUrls,
+  useState,
+  forceFull = false,
+  maxUrlsPerRun = INDEXNOW_DEFAULT_MAX_URLS_PER_RUN,
+}) {
+  const currentUnique = [...new Set(allUrls)];
+  const maxUrls =
+    Number.isFinite(maxUrlsPerRun) && maxUrlsPerRun >= 1
+      ? Math.floor(maxUrlsPerRun)
+      : INDEXNOW_DEFAULT_MAX_URLS_PER_RUN;
+
+  if (forceFull) {
+    return {
+      mode: 'full',
+      urlsToSubmit: currentUnique,
+      nextStateUrls: currentUnique,
+      shouldSaveState: useState,
+      deferredCount: 0,
+      addedCount: currentUnique.length,
+      removedCount: 0,
+      unchangedCount: 0,
+    };
+  }
+
+  if (!useState) {
+    if (currentUnique.length <= maxUrls) {
+      return {
+        mode: 'full',
+        urlsToSubmit: currentUnique,
+        nextStateUrls: currentUnique,
+        shouldSaveState: false,
+        deferredCount: 0,
+        addedCount: currentUnique.length,
+        removedCount: 0,
+        unchangedCount: 0,
+      };
+    }
+    return {
+      mode: 'full-capped',
+      urlsToSubmit: currentUnique.slice(0, maxUrls),
+      nextStateUrls: currentUnique,
+      shouldSaveState: false,
+      deferredCount: currentUnique.length - maxUrls,
+      addedCount: currentUnique.length,
+      removedCount: 0,
+      unchangedCount: 0,
+    };
+  }
+
+  if (previousUrls === null) {
+    if (currentUnique.length <= maxUrls) {
+      return {
+        mode: 'init',
+        urlsToSubmit: currentUnique,
+        nextStateUrls: currentUnique,
+        shouldSaveState: true,
+        deferredCount: 0,
+        addedCount: currentUnique.length,
+        removedCount: 0,
+        unchangedCount: 0,
+      };
+    }
+    return {
+      mode: 'init-seed-only',
+      urlsToSubmit: [],
+      nextStateUrls: currentUnique,
+      shouldSaveState: true,
+      deferredCount: currentUnique.length,
+      addedCount: currentUnique.length,
+      removedCount: 0,
+      unchangedCount: 0,
+    };
+  }
+
+  const diff = computeSitemapUrlDiff(previousUrls, currentUnique);
+  if (diff.changed.length === 0) {
+    return {
+      mode: 'noop',
+      urlsToSubmit: [],
+      nextStateUrls: currentUnique,
+      shouldSaveState: false,
+      deferredCount: 0,
+      addedCount: 0,
+      removedCount: 0,
+      unchangedCount: diff.unchangedCount,
+    };
+  }
+
+  if (diff.changed.length <= maxUrls) {
+    return {
+      mode: 'diff',
+      urlsToSubmit: diff.changed,
+      nextStateUrls: currentUnique,
+      shouldSaveState: true,
+      deferredCount: 0,
+      addedCount: diff.added.length,
+      removedCount: diff.removed.length,
+      unchangedCount: diff.unchangedCount,
+    };
+  }
+
+  const orderedChanged = [...[...diff.added].sort(), ...[...diff.removed].sort()];
+  const urlsToSubmit = orderedChanged.slice(0, maxUrls);
+  const addedSet = new Set(diff.added);
+  const nextSet = new Set(previousUrls);
+  for (const url of urlsToSubmit) {
+    if (addedSet.has(url)) {
+      nextSet.add(url);
+    } else {
+      nextSet.delete(url);
+    }
+  }
+
+  return {
+    mode: 'diff-capped',
+    urlsToSubmit,
+    nextStateUrls: [...nextSet],
+    shouldSaveState: true,
+    deferredCount: diff.changed.length - urlsToSubmit.length,
+    addedCount: diff.added.length,
+    removedCount: diff.removed.length,
+    unchangedCount: diff.unchangedCount,
+  };
+}
+
+/**
+ * Liest `--max-urls <n>` oder `INDEXNOW_MAX_URLS` und validiert auf eine
+ * positive Ganzzahl. Fällt ohne explizite Angabe auf INDEXNOW_DEFAULT_MAX_URLS_PER_RUN zurück.
+ */
+export function parseMaxUrlsFlag(args, envValue = '') {
+  const flagIdx = args.indexOf('--max-urls');
+  const hasFlag = flagIdx >= 0;
+  const rawValue = hasFlag ? args[flagIdx + 1] : envValue;
+  if (!hasFlag && (rawValue === undefined || String(rawValue).trim() === '')) {
+    return INDEXNOW_DEFAULT_MAX_URLS_PER_RUN;
+  }
+  const trimmed = String(rawValue ?? '').trim();
+  const parsed = Number(trimmed);
+  if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(parsed) || parsed < 1) {
+    throw new Error(
+      `Ungültiger Wert für --max-urls / INDEXNOW_MAX_URLS: "${trimmed}" (erwartet positive Ganzzahl ≥ 1).`,
+    );
+  }
+  return parsed;
 }
 
 async function readStateUrls(stateFilePath) {
@@ -257,6 +416,7 @@ async function main() {
   const stateFlagIdx = args.indexOf('--state-file');
   const stateFilePath =
     stateFlagIdx >= 0 && args[stateFlagIdx + 1] ? args[stateFlagIdx + 1] : '';
+  const maxUrlsPerRun = parseMaxUrlsFlag(args, process.env.INDEXNOW_MAX_URLS);
 
   const brandFlagIdx = args.indexOf('--brand');
   const rawBrand =
@@ -278,37 +438,63 @@ async function main() {
     throw new Error(`Keine gültigen URLs für ${host} in ${sitemapPath} gefunden.`);
   }
 
-  let urlsToSubmit = allUrls;
-  let modeLabel = 'vollständig';
-  let diffInfo = null;
+  const useState = Boolean(stateFilePath);
+  const previousUrls = useState && !forceFull ? await readStateUrls(stateFilePath) : null;
+  const plan = planIndexNowSubmission({
+    allUrls,
+    previousUrls,
+    useState,
+    forceFull,
+    maxUrlsPerRun,
+  });
 
-  if (stateFilePath && !forceFull) {
-    const previousUrls = await readStateUrls(stateFilePath);
-    if (previousUrls === null) {
-      modeLabel = 'Initialisierung (kein vorheriger State gefunden)';
-      console.log(
-        `ℹ IndexNow (${host}): Kein vorheriger State unter ${stateFilePath} – sende einmalig alle ${allUrls.length} URLs.`,
-      );
-    } else {
-      diffInfo = computeSitemapUrlDiff(previousUrls, allUrls);
-      urlsToSubmit = diffInfo.changed;
-      modeLabel = `Diff (+${diffInfo.added.length} neu, -${diffInfo.removed.length} entfernt, ${diffInfo.unchangedCount} unverändert)`;
+  const modeLabels = {
+    full: forceFull ? 'vollständig (--force-full)' : 'vollständig',
+    'full-capped': `gedeckelt (max. ${maxUrlsPerRun}, ${plan.deferredCount} zurückgestellt – für Vollversand --force-full nutzen)`,
+    init: 'Initialisierung (kein vorheriger State gefunden)',
+    'init-seed-only': `State-Neuinitialisierung ohne API-Burst (Cache-Miss bei ${allUrls.length} URLs > Safety-Cap ${maxUrlsPerRun})`,
+    noop: `Diff (+0 neu, -0 entfernt, ${plan.unchangedCount} unverändert)`,
+    diff: `Diff (+${plan.addedCount} neu, -${plan.removedCount} entfernt, ${plan.unchangedCount} unverändert)`,
+    'diff-capped': `Diff gedeckelt (+${plan.addedCount} neu, -${plan.removedCount} entfernt, ${plan.unchangedCount} unverändert; ${plan.urlsToSubmit.length} gesendet, ${plan.deferredCount} für nächsten Deploy zurückgestellt)`,
+  };
+  const modeLabel = modeLabels[plan.mode];
+  const urlsToSubmit = plan.urlsToSubmit;
 
-      if (urlsToSubmit.length === 0) {
-        console.log(
-          `✓ IndexNow (${host}): Keine neuen oder entfernten URLs seit dem letzten Deploy (${allUrls.length} unverändert) – nichts zu melden.`,
-        );
-        await setGithubOutput('state_changed', 'false');
-        await appendStepSummary(
-          [
-            `### IndexNow-Benachrichtigung (${host})`,
-            `- **Modus:** ${modeLabel}`,
-            `- **Ergebnis:** Keine Änderungen – kein API-Aufruf nötig.`,
-          ].join('\n'),
-        );
-        return;
-      }
+  if (plan.mode === 'noop') {
+    console.log(
+      `✓ IndexNow (${host}): Keine neuen oder entfernten URLs seit dem letzten Deploy (${allUrls.length} unverändert) – nichts zu melden.`,
+    );
+    await setGithubOutput('state_changed', 'false');
+    await appendStepSummary(
+      [
+        `### IndexNow-Benachrichtigung (${host})`,
+        `- **Modus:** ${modeLabel}`,
+        `- **Ergebnis:** Keine Änderungen – kein API-Aufruf nötig.`,
+      ].join('\n'),
+    );
+    return;
+  }
+
+  if (plan.mode === 'init-seed-only') {
+    console.warn(
+      `⚠ IndexNow (${host}): ${modeLabel}. State wird unter ${stateFilePath} neu gesetzt, ohne alle ${allUrls.length} URLs auf einmal an IndexNow zu senden (für bewussten Vollversand --force-full nutzen).`,
+    );
+    if (dryRun) {
+      console.log(`ℹ Dry-Run aktiv – keine State-Datei geschrieben und kein API-Aufruf ausgelöst.`);
+      return;
     }
+    await writeStateUrls(stateFilePath, host, plan.nextStateUrls);
+    await setGithubOutput('state_changed', 'true');
+    console.log(`✓ IndexNow-State neu initialisiert: ${stateFilePath} (${plan.nextStateUrls.length} URLs).`);
+    await appendStepSummary(
+      [
+        `### IndexNow-Benachrichtigung (${host})`,
+        `- **Modus:** ${modeLabel}`,
+        `- **Safety-Cap:** ${maxUrlsPerRun} URLs/Deploy`,
+        `- **Ergebnis:** Kein API-Aufruf – State-Datei neu befüllt (${plan.nextStateUrls.length} URLs).`,
+      ].join('\n'),
+    );
+    return;
   }
 
   const batches = chunkUrls(urlsToSubmit);
@@ -317,7 +503,9 @@ async function main() {
   );
 
   if (dryRun) {
-    console.log(`ℹ Dry-Run aktiv – erster Payload-Auszug:`);
+    console.log(
+      `ℹ Dry-Run aktiv${plan.deferredCount > 0 ? ` (${plan.deferredCount} URLs zurückgestellt)` : ''} – erster Payload-Auszug:`,
+    );
     console.log(
       JSON.stringify(
         buildIndexNowPayload(urlsToSubmit.slice(0, 5), { host, key, keyLocation }),
@@ -365,10 +553,10 @@ async function main() {
     console.log(`✓ IndexNow Batch ${i + 1}/${batches.length}: HTTP ${res.status} (${batch.length} URLs gemeldet).`);
   }
 
-  if (stateFilePath) {
-    await writeStateUrls(stateFilePath, host, allUrls);
+  if (plan.shouldSaveState && stateFilePath) {
+    await writeStateUrls(stateFilePath, host, plan.nextStateUrls);
     await setGithubOutput('state_changed', 'true');
-    console.log(`✓ IndexNow-State gespeichert: ${stateFilePath} (${allUrls.length} URLs).`);
+    console.log(`✓ IndexNow-State gespeichert: ${stateFilePath} (${plan.nextStateUrls.length} URLs).`);
   }
 
   await appendStepSummary(
@@ -376,7 +564,7 @@ async function main() {
       `### IndexNow-Benachrichtigung (${host})`,
       `- **Endpoint:** \`${INDEXNOW_ENDPOINT}\` (Bing, DuckDuckGo, Ecosia, Yahoo, ChatGPT-Suche/Bing-Index, Yandex, Naver, Seznam, Yep)`,
       `- **Modus:** ${modeLabel}`,
-      `- **Gemeldete URLs:** ${urlsToSubmit.length} von ${allUrls.length} (aus \`${sitemapPath}\`)`,
+      `- **Gemeldete URLs:** ${urlsToSubmit.length} von ${allUrls.length} (aus \`${sitemapPath}\`)${plan.deferredCount > 0 ? ` · ${plan.deferredCount} zurückgestellt` : ''}`,
       `- **Ergebnis:** ${results.join(', ')}`,
     ].join('\n'),
   );

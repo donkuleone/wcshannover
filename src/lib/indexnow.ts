@@ -5,6 +5,7 @@ export const INDEXNOW_HOST = ACTIVE_BRAND.domain;
 export const INDEXNOW_KEY = ACTIVE_BRAND.indexNowKey;
 export const INDEXNOW_KEY_LOCATION = `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`;
 export const INDEXNOW_MAX_URLS_PER_BATCH = 10_000;
+export const INDEXNOW_DEFAULT_MAX_URLS_PER_RUN = 250;
 
 export interface IndexNowPayload {
   host: string;
@@ -131,3 +132,166 @@ export function computeSitemapUrlDiff(
   };
 }
 
+export type IndexNowSubmissionMode =
+  | 'full'
+  | 'full-capped'
+  | 'init'
+  | 'init-seed-only'
+  | 'diff'
+  | 'diff-capped'
+  | 'noop';
+
+export interface IndexNowSubmissionPlan {
+  mode: IndexNowSubmissionMode;
+  urlsToSubmit: string[];
+  nextStateUrls: string[];
+  shouldSaveState: boolean;
+  deferredCount: number;
+  addedCount: number;
+  removedCount: number;
+  unchangedCount: number;
+}
+
+export interface PlanIndexNowSubmissionInput {
+  allUrls: readonly string[];
+  previousUrls: readonly string[] | null;
+  useState: boolean;
+  forceFull?: boolean;
+  maxUrlsPerRun?: number;
+}
+
+/**
+ * Plant eine IndexNow-Einreichung mit Safety-Cap gegen API-Bursts:
+ * - Bei Cache-Miss (`previousUrls === null`) und mehr als `maxUrlsPerRun` URLs
+ *   wird der State ohne Massenversand neu initialisiert (`init-seed-only`).
+ * - Bei sehr großen Diffs (`> maxUrlsPerRun`) werden neue URLs vor Entfernungen
+ *   gemeldet und nur die tatsächlich gesendeten URLs im State fortgeschrieben,
+ *   damit verbleibende Änderungen bei Folgedeploys ohne Verlust nachziehen.
+ * - `forceFull: true` übersteuert sowohl Diff-Modus als auch Safety-Cap.
+ */
+export function planIndexNowSubmission({
+  allUrls,
+  previousUrls,
+  useState,
+  forceFull = false,
+  maxUrlsPerRun = INDEXNOW_DEFAULT_MAX_URLS_PER_RUN,
+}: PlanIndexNowSubmissionInput): IndexNowSubmissionPlan {
+  const currentUnique = [...new Set(allUrls)];
+  const maxUrls =
+    Number.isFinite(maxUrlsPerRun) && maxUrlsPerRun >= 1
+      ? Math.floor(maxUrlsPerRun)
+      : INDEXNOW_DEFAULT_MAX_URLS_PER_RUN;
+
+  if (forceFull) {
+    return {
+      mode: 'full',
+      urlsToSubmit: currentUnique,
+      nextStateUrls: currentUnique,
+      shouldSaveState: useState,
+      deferredCount: 0,
+      addedCount: currentUnique.length,
+      removedCount: 0,
+      unchangedCount: 0,
+    };
+  }
+
+  if (!useState) {
+    if (currentUnique.length <= maxUrls) {
+      return {
+        mode: 'full',
+        urlsToSubmit: currentUnique,
+        nextStateUrls: currentUnique,
+        shouldSaveState: false,
+        deferredCount: 0,
+        addedCount: currentUnique.length,
+        removedCount: 0,
+        unchangedCount: 0,
+      };
+    }
+    return {
+      mode: 'full-capped',
+      urlsToSubmit: currentUnique.slice(0, maxUrls),
+      nextStateUrls: currentUnique,
+      shouldSaveState: false,
+      deferredCount: currentUnique.length - maxUrls,
+      addedCount: currentUnique.length,
+      removedCount: 0,
+      unchangedCount: 0,
+    };
+  }
+
+  if (previousUrls === null) {
+    if (currentUnique.length <= maxUrls) {
+      return {
+        mode: 'init',
+        urlsToSubmit: currentUnique,
+        nextStateUrls: currentUnique,
+        shouldSaveState: true,
+        deferredCount: 0,
+        addedCount: currentUnique.length,
+        removedCount: 0,
+        unchangedCount: 0,
+      };
+    }
+    return {
+      mode: 'init-seed-only',
+      urlsToSubmit: [],
+      nextStateUrls: currentUnique,
+      shouldSaveState: true,
+      deferredCount: currentUnique.length,
+      addedCount: currentUnique.length,
+      removedCount: 0,
+      unchangedCount: 0,
+    };
+  }
+
+  const diff = computeSitemapUrlDiff(previousUrls, currentUnique);
+  if (diff.changed.length === 0) {
+    return {
+      mode: 'noop',
+      urlsToSubmit: [],
+      nextStateUrls: currentUnique,
+      shouldSaveState: false,
+      deferredCount: 0,
+      addedCount: 0,
+      removedCount: 0,
+      unchangedCount: diff.unchangedCount,
+    };
+  }
+
+  if (diff.changed.length <= maxUrls) {
+    return {
+      mode: 'diff',
+      urlsToSubmit: diff.changed,
+      nextStateUrls: currentUnique,
+      shouldSaveState: true,
+      deferredCount: 0,
+      addedCount: diff.added.length,
+      removedCount: diff.removed.length,
+      unchangedCount: diff.unchangedCount,
+    };
+  }
+
+  const orderedChanged = [...[...diff.added].sort(), ...[...diff.removed].sort()];
+  const urlsToSubmit = orderedChanged.slice(0, maxUrls);
+  const addedSet = new Set(diff.added);
+  const nextSet = new Set(previousUrls);
+  for (const url of urlsToSubmit) {
+    if (addedSet.has(url)) {
+      nextSet.add(url);
+    } else {
+      nextSet.delete(url);
+    }
+  }
+
+  return {
+    mode: 'diff-capped',
+    urlsToSubmit,
+    nextStateUrls: [...nextSet],
+    shouldSaveState: true,
+    deferredCount: diff.changed.length - urlsToSubmit.length,
+    addedCount: diff.added.length,
+    removedCount: diff.removed.length,
+    unchangedCount: diff.unchangedCount,
+  };
+}

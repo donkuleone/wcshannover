@@ -371,6 +371,7 @@ function getProEventCountry(ev: WcsEvent): string {
 }
 
 export function isProEventVisible(ev: WcsEvent, todayIso: string): boolean {
+  if (String(ev.kategorie || '').trim().toLowerCase() === 'kurs') return false;
   const status = String(ev.status || '').trim().toLowerCase();
   if (status !== 'aktiv' && status !== 'manuell') return false;
   const endOrStart = ev.endDatum || ev.datum || '';

@@ -169,6 +169,7 @@ Neuer Abschnitt **„WSDC-Punkte & Turnierhistorie“** (alle 4 Sprachen `de`/`e
 
 ### SSG & SEO (`src/lib/proSsg.ts`)
 * Die kompakte Division-/Punkte-Übersicht (`wsdcSummary`) wird als `<section data-wsdc-summary="true">` direkt ins **statische HTML** der Pro-Profilseiten gerendert (sichtbar für Crawler & Nutzer:innen), ohne die große Turnierhistorie ins HTML zu blähen. **Thin-Content-Schutz:** `isProProfileIndexable()` schneidet `<section data-wsdc-summary="true">` vor der 60-Wörter-Prüfung explizit heraus, damit reine WSDC-Zahlen allein keine bio-losen Trainer-Profile ungewollt auf `index, follow` heben.
+* **Einheitliche Datenbasis ohne Kurse (Option A, 30.12.2026):** `isProEventVisible()` in `src/lib/pros.ts` schließt `kategorie: 'kurs'` (`courses.json`) zentral aus; `/pros/` lädt `includeCourses: false` (`1,75 MB` Ersparnis), `generateProProfilePages()` liest direkt `events.json`, und Kurs-Karten/-Seiten zeigen Trainernamen als reine Text-Chips ohne tote `/pros/`-Links. Dadurch arbeiten `/pros/`, SSG und `scripts/sync-wsdc-points.mjs` auf exakt derselben Event-Basis ohne Nur-Vornamen wie *Mel*.
 * Bestehende SEO-Invariante (`scripts/check-seo-integrity.mjs`) bleibt unverändert erfüllt.
 
 ---

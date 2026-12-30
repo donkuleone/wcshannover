@@ -316,4 +316,25 @@ describe('src/lib/pros', () => {
     ]);
     expect(maxence?.teachingPartners).toEqual([]);
   });
+
+  it('excludes recurring course events (kategorie: kurs) from Pro Radar aggregation', () => {
+    const events = [
+      makeEvent({
+        id: 'course-mel',
+        kategorie: 'kurs',
+        datum: '',
+        wiederholung: 'Dienstag',
+        trainer: 'Mel',
+      }),
+      makeEvent({
+        id: 'ws-mel',
+        kategorie: 'workshop',
+        datum: '2027-03-01',
+        trainer: 'Lea Hörner',
+      }),
+    ];
+
+    const pros = aggregatePros(events, { todayIso: '2027-01-01' });
+    expect(pros.map((p) => p.slug)).toEqual(['lea-hoerner']);
+  });
 });

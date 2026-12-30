@@ -344,7 +344,12 @@ export function ProsPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    loadEventsPayloadWithFallback(typeof window !== 'undefined' ? window.location.search : '')
+    loadEventsPayloadWithFallback(
+      typeof window !== 'undefined' ? window.location.search : '',
+      undefined,
+      undefined,
+      { includeCourses: false },
+    )
       .then(({ payload }) => {
         if (!active) return;
         setEvents(payload.events || []);

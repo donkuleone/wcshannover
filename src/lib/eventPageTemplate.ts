@@ -2061,6 +2061,7 @@ export function renderStaticEventDetailHtml(
           <p class="fact-highlight">${escapeHtml(highlightText)}</p>
         </div>`
           : '';
+        const isCourse = String(ev.kategorie || '').trim().toLowerCase() === 'kurs';
         const trainersHtml =
           trainerGroups.length > 0
             ? `<div class="facts-row" data-event-trainers="true">
@@ -2070,6 +2071,9 @@ export function renderStaticEventDetailHtml(
               .map((group) => {
                 const memberLinks = group.members
                   .map((member) => {
+                    if (isCourse) {
+                      return `<span>${escapeHtml(member.name)}</span>`;
+                    }
                     const proUrl = getProRadarUrl(member.slug, locale);
                     const isExternal = proUrl.startsWith('http');
                     const extAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';

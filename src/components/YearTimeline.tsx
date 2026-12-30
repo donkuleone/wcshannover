@@ -1987,7 +1987,11 @@ export function YearTimeline({
                                   >
                                     {groupIdx > 0 && ', '}
                                     {group.members.map((member, memberIdx) => {
-                                      const proUrl = getProRadarUrl(member.slug, pubLocale);
+                                      const isCourse =
+                                        String(ev.kategorie || '').trim().toLowerCase() === 'kurs';
+                                      const proUrl = isCourse
+                                        ? ''
+                                        : getProRadarUrl(member.slug, pubLocale);
                                       const isExternal = proUrl.startsWith('http');
                                       return (
                                         <span key={member.slug}>
@@ -1999,33 +2003,39 @@ export function YearTimeline({
                                               {' & '}
                                             </span>
                                           )}
-                                          <a
-                                            href={proUrl}
-                                            target={isExternal ? '_blank' : undefined}
-                                            rel={isExternal ? 'noopener noreferrer' : undefined}
-                                            title={pickPublic(
-                                              {
-                                                de: `Alle kommenden Termine mit ${member.name} im Pro-Radar`,
-                                                en: `All upcoming events with ${member.name} in Pro Radar`,
-                                                fr: `Tous les prochains événements avec ${member.name} dans le Radar Pros`,
-                                                pl: `Wszystkie nadchodzące wydarzenia z ${member.name} w Radarze Pros`,
-                                              },
-                                              pubLocale,
-                                            )}
-                                            onClick={() =>
-                                              trackUmamiEvent('Pro-Radar (Timeline)', {
-                                                trainer: member.name,
-                                              })
-                                            }
-                                            class="font-medium text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
-                                          >
-                                            {member.name}
-                                            {isExternal && (
-                                              <span aria-hidden="true" class="ml-0.5 text-[10px]">
-                                                ↗
-                                              </span>
-                                            )}
-                                          </a>
+                                          {isCourse ? (
+                                            <span class="font-medium text-wcsNavy-700 dark:text-slate-200">
+                                              {member.name}
+                                            </span>
+                                          ) : (
+                                            <a
+                                              href={proUrl}
+                                              target={isExternal ? '_blank' : undefined}
+                                              rel={isExternal ? 'noopener noreferrer' : undefined}
+                                              title={pickPublic(
+                                                {
+                                                  de: `Alle kommenden Termine mit ${member.name} im Pro-Radar`,
+                                                  en: `All upcoming events with ${member.name} in Pro Radar`,
+                                                  fr: `Tous les prochains événements avec ${member.name} dans le Radar Pros`,
+                                                  pl: `Wszystkie nadchodzące wydarzenia z ${member.name} w Radarze Pros`,
+                                                },
+                                                pubLocale,
+                                              )}
+                                              onClick={() =>
+                                                trackUmamiEvent('Pro-Radar (Timeline)', {
+                                                  trainer: member.name,
+                                                })
+                                              }
+                                              class="font-medium text-wcsNavy-700 dark:text-slate-200 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
+                                            >
+                                              {member.name}
+                                              {isExternal && (
+                                                <span aria-hidden="true" class="ml-0.5 text-[10px]">
+                                                  ↗
+                                                </span>
+                                              )}
+                                            </a>
+                                          )}
                                         </span>
                                       );
                                     })}

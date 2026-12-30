@@ -913,6 +913,7 @@ export function EventCard({
         {(() => {
           const trainerGroups = parseProGroups(event.trainer);
           if (trainerGroups.length === 0) return null;
+          const isCourse = String(event.kategorie || '').trim().toLowerCase() === 'kurs';
           const pubLocale = getCurrentPublicLocale();
           return (
             <div
@@ -933,7 +934,7 @@ export function EventCard({
                     class="inline-flex flex-wrap items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 font-semibold text-wcsNavy-800 dark:text-slate-200"
                   >
                     {group.members.map((member, idx) => {
-                      const proUrl = getProRadarUrl(member.slug, pubLocale);
+                      const proUrl = isCourse ? '' : getProRadarUrl(member.slug, pubLocale);
                       const isExternal = proUrl.startsWith('http');
                       return (
                         <span key={member.slug} class="inline-flex items-center gap-0.5">
@@ -945,26 +946,30 @@ export function EventCard({
                               &amp;
                             </span>
                           )}
-                          <a
-                            href={proUrl}
-                            target={isExternal ? '_blank' : undefined}
-                            rel={isExternal ? 'noopener noreferrer' : undefined}
-                            title={pickPublic(
-                              {
-                                de: `Alle kommenden Termine mit ${member.name} im Pro-Radar`,
-                                en: `All upcoming events with ${member.name} in Pro Radar`,
-                                fr: `Tous les prochains événements avec ${member.name} dans le Radar Pros`,
-                                pl: `Wszystkie nadchodzące wydarzenia z ${member.name} w Radarze Pros`,
-                              },
-                              pubLocale,
-                            )}
-                            onClick={() =>
-                              trackUmamiEvent('Pro-Radar (EventCard)', { trainer: member.name })
-                            }
-                            class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
-                          >
-                            {member.name} <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
-                          </a>
+                          {isCourse ? (
+                            <span>{member.name}</span>
+                          ) : (
+                            <a
+                              href={proUrl}
+                              target={isExternal ? '_blank' : undefined}
+                              rel={isExternal ? 'noopener noreferrer' : undefined}
+                              title={pickPublic(
+                                {
+                                  de: `Alle kommenden Termine mit ${member.name} im Pro-Radar`,
+                                  en: `All upcoming events with ${member.name} in Pro Radar`,
+                                  fr: `Tous les prochains événements avec ${member.name} dans le Radar Pros`,
+                                  pl: `Wszystkie nadchodzące wydarzenia z ${member.name} w Radarze Pros`,
+                                },
+                                pubLocale,
+                              )}
+                              onClick={() =>
+                                trackUmamiEvent('Pro-Radar (EventCard)', { trainer: member.name })
+                              }
+                              class="hover:text-wcsPink-600 dark:hover:text-wcsPink-400 hover:underline transition-colors"
+                            >
+                              {member.name} <span aria-hidden="true">{isExternal ? '↗' : '→'}</span>
+                            </a>
+                          )}
                         </span>
                       );
                     })}

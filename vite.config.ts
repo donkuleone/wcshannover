@@ -2205,7 +2205,7 @@ function generateProProfilePages(): Plugin {
       const enTemplatePath = path.join(OUT_DIR, 'pros', 'index.html');
       if (!fs.existsSync(deTemplatePath) || !fs.existsSync(enTemplatePath)) return;
 
-      const payload = loadMergedEventsFromDisk(eventsPath);
+      const payload = JSON.parse(fs.readFileSync(eventsPath, 'utf8')) as EventsPayload;
       if (!Array.isArray(payload.events) || payload.events.length === 0) return;
 
       let curatedProfiles: ProProfilesPayload['profiles'] = {};

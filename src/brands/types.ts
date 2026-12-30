@@ -25,6 +25,13 @@ export interface BrandSeoConfig {
   sameAs?: readonly string[];
 }
 
+export interface TeaserVideoVariant {
+  src: string;
+  poster: string;
+  durationStamp?: string;
+  subtitles?: Partial<Record<'de' | 'en' | 'fr' | 'pl', string>>;
+}
+
 export interface TeaserVideoConfig {
   src: string;
   poster: string;
@@ -39,6 +46,7 @@ export interface TeaserVideoConfig {
   descriptionDe?: string;
   descriptionEn?: string;
   trackLabel?: string;
+  variants?: Partial<Record<'de' | 'en', TeaserVideoVariant>>;
 }
 
 export interface BrandConfig {

@@ -6,6 +6,8 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Erledigte Kurz-To-Dos
 
+- ☑ **Sugar-Push-Hero: Debüt-Trailer (`v10`) & Data Story #1 (`v1`) live auf R2 eingebunden** *(30.12.2026)* — alle 24 R2-Dateien `HTTP 200`, `v10` im Hero-Pill (`#open-teaser-video-hero`), `#kurz-tour`-Banner & Modal; `Data Story #1` auf `/insights/wsdc-progression/` (`#open-data-story-video`), beide mit EN/DE-Tonspur & 4 `.vtt`-Spuren (Details in [`docs/cloudflare-r2.md`](./cloudflare-r2.md)).
+
 - ☑ **GitHub Repository Secret `ADMIN_API_TOKEN` einrichten** *(erledigt & getestet am 20.12.2026; übernommen aus dem aufgelösten `docs/todo.md`)*
   - Wo: [GitHub → donkuleone/wcshannover → Settings → Secrets and variables → Actions](https://github.com/donkuleone/wcshannover/settings/secrets/actions) → *New repository secret*, Name `ADMIN_API_TOKEN`, Wert = derselbe D1 Admin API Token wie in Cloudflare.
   - Ergebnis: Sync-Report-E-Mail aus `sync-events.yml` kommt nach Admin-Edit & Sync zuverlässig an.

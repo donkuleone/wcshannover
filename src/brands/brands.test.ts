@@ -73,7 +73,14 @@ describe('Multi-Brand configuration & symmetric split-indexing', () => {
     );
     expect(HANNOVER_BRAND_CONFIG.teaserVideo?.poster).toMatch(/\.webp$/);
     expect(HANNOVER_BRAND_CONFIG.teaserVideo?.subtitlesEn).toMatch(/\.en\.vtt$/);
-    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo).toBeUndefined();
+    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo?.src).toMatch(
+      /^https:\/\/media\.sugarpush\.dance\/sugarpush\/videos\/.*\.mp4$/,
+    );
+    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo?.poster).toMatch(/\.webp$/);
+    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo?.variants?.en?.subtitles?.en).toMatch(/\.en\.vtt$/);
+    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo?.variants?.de?.subtitles?.de).toMatch(/\.de\.vtt$/);
+    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo?.variants?.en?.subtitles?.fr).toMatch(/\.fr\.vtt$/);
+    expect(SUGARPUSH_BRAND_CONFIG.teaserVideo?.variants?.en?.subtitles?.pl).toMatch(/\.pl\.vtt$/);
   });
 
   it('applies symmetric split-indexing and Cross-Domain-Canonical on sugarpush', () => {

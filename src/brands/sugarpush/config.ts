@@ -48,4 +48,45 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
       'Discover curated international West Coast Swing socials, Pro workshops, and WSDC festivals – with annual planner, map, and calendar export.',
     sameAs: ['https://www.youtube.com/@sugarpushdance'],
   },
+  teaserVideo: {
+    src: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.mp4',
+    poster:
+      'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en-poster.webp',
+    subtitlesEn:
+      'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.en.vtt',
+    durationLabelDe: '2 Min',
+    durationLabelEn: '2 min',
+    durationStamp: '1:46',
+    badgeDe: 'Kurz-Tour',
+    badgeEn: 'Quick Tour',
+    titleDe: 'Sugar Push in unter 2 Minuten',
+    titleEn: 'Sugar Push in under 2 minutes',
+    trackLabel: 'sugarpush-trailer-v10',
+    variants: {
+      en: {
+        src: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.mp4',
+        poster:
+          'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en-poster.webp',
+        durationStamp: '1:46',
+        subtitles: {
+          en: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.en.vtt',
+          de: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.de.vtt',
+          fr: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.fr.vtt',
+          pl: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.pl.vtt',
+        },
+      },
+      de: {
+        src: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-de.mp4',
+        poster:
+          'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-de-poster.webp',
+        durationStamp: '1:49',
+        subtitles: {
+          de: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-de.de.vtt',
+          en: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-de.en.vtt',
+          fr: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-de.fr.vtt',
+          pl: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-de.pl.vtt',
+        },
+      },
+    },
+  },
 };

@@ -4,6 +4,8 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { getWsdcDivisionBadgeClasses } from '../components/ProWsdcSection.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { TeaserVideoModal } from '../components/TeaserVideoModal.tsx';
+import type { TeaserVideoConfig } from '../brands/types.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import { INSIGHTS_CHART_ICON_PATH, INFO_ICON_SVG } from '../lib/brandIcons.ts';
 import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, type PublicLocale } from '../lib/i18n.ts';
@@ -18,6 +20,48 @@ import {
   type WsdcProgressionInsights,
 } from '../lib/wsdcInsights.ts';
 import type { WsdcHistoryPayload, WsdcMainDivisionCode } from '../lib/wsdcPoints.ts';
+
+const WSDC_PROGRESSION_VIDEO: TeaserVideoConfig = {
+  src: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en.mp4',
+  poster:
+    'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en-poster.webp',
+  subtitlesEn:
+    'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en.en.vtt',
+  durationLabelDe: '2:42 Min',
+  durationLabelEn: '2:38 min',
+  durationStamp: '2:38',
+  badgeDe: 'Data Story #1',
+  badgeEn: 'Data Story #1',
+  titleDe: 'Wie lange brauchen WCS-Pros bis All-Star?',
+  titleEn: 'How Long Does It Take WCS Pros to Reach All-Star?',
+  trackLabel: 'wsdc-progression-v1',
+  variants: {
+    en: {
+      src: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en.mp4',
+      poster:
+        'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en-poster.webp',
+      durationStamp: '2:38',
+      subtitles: {
+        en: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en.en.vtt',
+        de: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en.de.vtt',
+        fr: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en.fr.vtt',
+        pl: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-en.pl.vtt',
+      },
+    },
+    de: {
+      src: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.mp4',
+      poster:
+        'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de-poster.webp',
+      durationStamp: '2:42',
+      subtitles: {
+        de: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.de.vtt',
+        en: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.en.vtt',
+        fr: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.fr.vtt',
+        pl: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.pl.vtt',
+      },
+    },
+  },
+};
 
 const DIVISION_NAMES: Record<WsdcMainDivisionCode, string> = {
   NEW: 'Newcomer',
@@ -71,6 +115,7 @@ export function WsdcProgressionPage() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [insights, setInsights] = useState<WsdcProgressionInsights | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [showMean, setShowMean] = useState(false);
@@ -225,6 +270,38 @@ export function WsdcProgressionPage() {
 
               {/* Section jump pills for easy reading & smooth screencasts */}
               <div class="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold">
+                <button
+                  type="button"
+                  id="open-data-story-video"
+                  onClick={() => {
+                    trackUmamiEvent('Teaser-Video öffnen', {
+                      position: 'Data Story Hero',
+                      video: 'wsdc-progression-v1',
+                    });
+                    setVideoModalOpen(true);
+                  }}
+                  class="inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-extrabold bg-white dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white border border-wcsPink-500/60 dark:border-wcsPink-500/55 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-all cursor-pointer"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="w-5 h-5 rounded-full bg-wcsPink-500 text-white inline-flex items-center justify-center pl-0.5 shrink-0"
+                  >
+                    <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5.14v14l11-7-11-7Z" />
+                    </svg>
+                  </span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Video ansehen (2:42)',
+                        en: 'Watch video (2:38)',
+                        fr: 'Voir la vidéo (2:38)',
+                        pl: 'Obejrzyj wideo (2:38)',
+                      },
+                      pubLocale,
+                    )}
+                  </span>
+                </button>
                 {[
                   { href: '#milestones', label: pickPublic({ de: 'Meilensteine', en: 'Milestones', fr: 'Paliers', pl: 'Poziomy' }, pubLocale) },
                   { href: '#step-by-step', label: pickPublic({ de: 'Stufe für Stufe', en: 'Step by step', fr: 'Étape par étape', pl: 'Krok po kroku' }, pubLocale) },
@@ -1306,6 +1383,12 @@ export function WsdcProgressionPage() {
       <Footer isSubpage />
       <SubmitEventModal open={submitModalOpen} onClose={() => setSubmitModalOpen(false)} />
       <BpmModal open={bpmModalOpen} onClose={() => setBpmModalOpen(false)} />
+      <TeaserVideoModal
+        open={videoModalOpen}
+        video={WSDC_PROGRESSION_VIDEO}
+        onClose={() => setVideoModalOpen(false)}
+        onOpenSubmitModal={() => setSubmitModalOpen(true)}
+      />
     </div>
   );
 }

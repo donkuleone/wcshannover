@@ -1,8 +1,48 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVE_BRAND } from '../brands/index.ts';
-import type { TeaserVideoConfig } from '../brands/types.ts';
+import type { TeaserVideoConfig, TeaserVideoVariant } from '../brands/types.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { getCurrentLocale, getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
+import { getCurrentLocale, getCurrentPublicLocale, pickPublic, type PublicLocale } from '../lib/i18n.ts';
+
+const SUBTITLE_LABELS: Record<'de' | 'en' | 'fr' | 'pl', string> = {
+  en: 'English',
+  de: 'Deutsch',
+  fr: 'Français',
+  pl: 'Polski',
+};
+
+function resolveTeaserVariant(
+  video: TeaserVideoConfig,
+  pubLocale: PublicLocale,
+  preferredAudio?: 'de' | 'en',
+): {
+  audioLang: 'de' | 'en';
+  src: string;
+  poster: string;
+  durationStamp: string;
+  subtitles: Partial<Record<'de' | 'en' | 'fr' | 'pl', string>>;
+  hasAudioSwitch: boolean;
+} {
+  const hasDe = Boolean(video.variants?.de);
+  const hasEn = Boolean(video.variants?.en);
+  const defaultAudio: 'de' | 'en' =
+    preferredAudio && video.variants?.[preferredAudio]
+      ? preferredAudio
+      : pubLocale === 'de' && hasDe
+        ? 'de'
+        : hasEn
+          ? 'en'
+          : 'de';
+  const variant: TeaserVideoVariant | undefined = video.variants?.[defaultAudio];
+  return {
+    audioLang: defaultAudio,
+    src: variant?.src ?? video.src,
+    poster: variant?.poster ?? video.poster,
+    durationStamp: variant?.durationStamp ?? video.durationStamp,
+    subtitles: variant?.subtitles ?? (video.subtitlesEn ? { en: video.subtitlesEn } : {}),
+    hasAudioSwitch: hasDe && hasEn,
+  };
+}
 
 interface TeaserVideoModalProps {
   open: boolean;
@@ -17,7 +57,7 @@ function isIphoneDevice(): boolean {
 }
 
 /**
- * Cookie-freies HTML5-Video-Modal für die Kurz-Tour auf wcs-hannover.de
+ * Cookie-freies HTML5-Video-Modal für Kurz-Tour & Data Stories
  * (Medien über Cloudflare R2; <video> wird erst beim Öffnen gemountet -> 0 KB beim Seitenaufruf).
  */
 export function TeaserVideoModal({
@@ -32,6 +72,7 @@ export function TeaserVideoModal({
   const isIphone = isIphoneDevice();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playTrackedRef = useRef(false);
+  const [audioOverride, setAudioOverride] = useState<'de' | 'en' | undefined>(undefined);
   const [playbackError, setPlaybackError] = useState<{
     code?: number;
     message?: string;
@@ -41,10 +82,13 @@ export function TeaserVideoModal({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  const resolved = video ? resolveTeaserVariant(video, pubLocale, audioOverride) : null;
+
   useEffect(() => {
     if (!open) {
       playTrackedRef.current = false;
       setPlaybackError(null);
+      setAudioOverride(undefined);
       return;
     }
     setPlaybackError(null);
@@ -59,9 +103,9 @@ export function TeaserVideoModal({
       window.removeEventListener('keydown', handleKeyDown);
       videoRef.current?.pause();
     };
-  }, [open, video?.src]);
+  }, [open, resolved?.src]);
 
-  if (!open || !video) return null;
+  if (!open || !video || !resolved) return null;
 
   const handleClose = () => {
     videoRef.current?.pause();
@@ -101,10 +145,10 @@ export function TeaserVideoModal({
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-wcsPink-500/12 text-wcsPink-600 dark:text-wcsPink-400">
                 {pickPublic(
                   {
-                    de: `${video.badgeDe ?? 'Kurz-Tour'} · ${video.durationStamp} Min`,
-                    en: `${video.badgeEn ?? 'Quick Tour'} · ${video.durationStamp} min`,
-                    fr: `${video.badgeEn ?? 'Visite rapide'} · ${video.durationStamp} min`,
-                    pl: `${video.badgeEn ?? 'Krótki przewodnik'} · ${video.durationStamp} min`,
+                    de: `${video.badgeDe ?? 'Kurz-Tour'} · ${resolved.durationStamp} Min`,
+                    en: `${video.badgeEn ?? 'Quick Tour'} · ${resolved.durationStamp} min`,
+                    fr: `${video.badgeEn ?? 'Visite rapide'} · ${resolved.durationStamp} min`,
+                    pl: `${video.badgeEn ?? 'Krótki przewodnik'} · ${resolved.durationStamp} min`,
                   },
                   pubLocale,
                 )}
@@ -120,10 +164,47 @@ export function TeaserVideoModal({
                   pubLocale,
                 )}
               </span>
-              {video.subtitlesEn && (
+              {Object.keys(resolved.subtitles).length > 0 && (
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/12 text-sky-700 dark:text-sky-300">
-                  CC: DE / EN
+                  {Object.keys(resolved.subtitles).length >= 4 ? 'CC: EN / DE / FR / PL' : 'CC: DE / EN'}
                 </span>
+              )}
+              {resolved.hasAudioSwitch && (
+                <div
+                  role="group"
+                  aria-label={pickPublic(
+                    {
+                      de: 'Tonspur wählen',
+                      en: 'Choose audio language',
+                      fr: 'Choisir la langue audio',
+                      pl: 'Wybierz język audio',
+                    },
+                    pubLocale,
+                  )}
+                  class="inline-flex items-center p-0.5 rounded-lg bg-wcsNavy-100 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 text-[10px] font-extrabold"
+                >
+                  {(['en', 'de'] as const).map((lang) => {
+                    const active = resolved.audioLang === lang;
+                    return (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => {
+                          videoRef.current?.pause();
+                          setAudioOverride(lang);
+                        }}
+                        aria-pressed={active}
+                        class={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-wcsNavy-900 dark:bg-white text-white dark:text-wcsNavy-900'
+                            : 'text-wcsNavy-600 dark:text-slate-300 hover:text-wcsPink-500'
+                        }`}
+                      >
+                        {lang.toUpperCase()}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
             </div>
             <h3
@@ -175,31 +256,31 @@ export function TeaserVideoModal({
             {isIphone ? (
               <a
                 id="teaser-video-player"
-                href={video.src}
+                href={resolved.src}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {
                   if (!playTrackedRef.current) {
                     playTrackedRef.current = true;
                     trackUmamiEvent('Teaser-Video abgespielt', {
-                      sprache: locale,
+                      sprache: resolved.audioLang,
                       ...(video.trackLabel ? { video: video.trackLabel } : {}),
                     });
                   }
                 }}
                 aria-label={pickPublic(
                   {
-                    de: `Video im iPhone-Player abspielen (${video.durationStamp} Min)`,
-                    en: `Play video in iPhone player (${video.durationStamp} min)`,
-                    fr: `Lire la vidéo dans le lecteur iPhone (${video.durationStamp} min)`,
-                    pl: `Odtwórz wideo w odtwarzaczu iPhone (${video.durationStamp} min)`,
+                    de: `Video im iPhone-Player abspielen (${resolved.durationStamp} Min)`,
+                    en: `Play video in iPhone player (${resolved.durationStamp} min)`,
+                    fr: `Lire la vidéo dans le lecteur iPhone (${resolved.durationStamp} min)`,
+                    pl: `Odtwórz wideo w odtwarzaczu iPhone (${resolved.durationStamp} min)`,
                   },
                   pubLocale,
                 )}
                 class="group relative block w-full aspect-video bg-slate-950 overflow-hidden"
               >
                 <img
-                  src={video.poster}
+                  src={resolved.poster}
                   alt={pickPublic(
                     {
                       de: `Video-Vorschau: ${ACTIVE_BRAND.title}`,
@@ -233,7 +314,7 @@ export function TeaserVideoModal({
                   </span>
                 </span>
                 <span class="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
-                  {video.durationStamp}
+                  {resolved.durationStamp}
                 </span>
               </a>
             ) : (
@@ -241,18 +322,20 @@ export function TeaserVideoModal({
                 <video
                   ref={videoRef}
                   id="teaser-video-player"
-                  key={video.src}
+                  key={resolved.src}
                   controls
                   preload="metadata"
                   playsInline
-                  crossOrigin={isEn && video.subtitlesEn ? 'anonymous' : undefined}
-                  poster={video.poster}
+                  crossOrigin={
+                    Object.keys(resolved.subtitles).length > 0 ? 'anonymous' : undefined
+                  }
+                  poster={resolved.poster}
                   onPlay={() => {
                     setPlaybackError(null);
                     if (!playTrackedRef.current) {
                       playTrackedRef.current = true;
                       trackUmamiEvent('Teaser-Video abgespielt', {
-                        sprache: locale,
+                        sprache: resolved.audioLang,
                         ...(video.trackLabel ? { video: video.trackLabel } : {}),
                       });
                     }
@@ -270,16 +353,27 @@ export function TeaserVideoModal({
                   }}
                   class="w-full aspect-video block bg-slate-950"
                 >
-                  <source src={video.src} type="video/mp4" />
-                  {video.subtitlesEn && (
-                    <track
-                      kind="subtitles"
-                      src={video.subtitlesEn}
-                      srcLang="en"
-                      label="English"
-                      default={isEn}
-                    />
-                  )}
+                  <source src={resolved.src} type="video/mp4" />
+                  {(['en', 'de', 'fr', 'pl'] as const).map((lang) => {
+                    const trackSrc = resolved.subtitles[lang];
+                    if (!trackSrc) return null;
+                    const isDefault =
+                      (pubLocale === 'fr' && lang === 'fr') ||
+                      (pubLocale === 'pl' && lang === 'pl') ||
+                      (pubLocale === 'en' && resolved.audioLang === 'de' && lang === 'en') ||
+                      (pubLocale === 'de' && resolved.audioLang === 'en' && lang === 'de') ||
+                      (isEn && !video.variants && lang === 'en');
+                    return (
+                      <track
+                        key={`${resolved.src}-${lang}`}
+                        kind="subtitles"
+                        src={trackSrc}
+                        srcLang={lang}
+                        label={SUBTITLE_LABELS[lang]}
+                        default={isDefault}
+                      />
+                    );
+                  })}
                 </video>
                 {playbackError && (
                   <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 bg-slate-950/90 text-center text-white">
@@ -312,7 +406,7 @@ export function TeaserVideoModal({
                         )}
                       </button>
                       <a
-                        href={video.src}
+                        href={resolved.src}
                         target="_blank"
                         rel="noopener noreferrer"
                         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-wcsPink-500 hover:bg-wcsPink-600 text-white transition-colors"
@@ -686,6 +780,8 @@ export function TeaserVideoBanner({
     );
   }
 
+  const bannerVariant = resolveTeaserVariant(video, pubLocale);
+
   return (
     <section
       id="kurz-tour"
@@ -700,17 +796,17 @@ export function TeaserVideoBanner({
           onClick={handleOpen}
           aria-label={pickPublic(
             {
-              de: `Kurz-Tour-Video abspielen (${video.durationStamp} Min)`,
-              en: `Play Quick Tour video (${video.durationStamp} min)`,
-              fr: `Lire la visite rapide (${video.durationStamp} min)`,
-              pl: `Odtwórz krótki przewodnik (${video.durationStamp} min)`,
+              de: `Kurz-Tour-Video abspielen (${bannerVariant.durationStamp} Min)`,
+              en: `Play Quick Tour video (${bannerVariant.durationStamp} min)`,
+              fr: `Lire la visite rapide (${bannerVariant.durationStamp} min)`,
+              pl: `Odtwórz krótki przewodnik (${bannerVariant.durationStamp} min)`,
             },
             pubLocale,
           )}
           class="group relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 shadow-md ring-1 ring-black/10 dark:ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wcsPink-500 cursor-pointer text-left"
         >
           <img
-            src={video.poster}
+            src={bannerVariant.poster}
             alt={pickPublic(
               {
                 de: `Video-Vorschau: ${ACTIVE_BRAND.title} Kurz-Tour`,
@@ -735,7 +831,7 @@ export function TeaserVideoBanner({
             </span>
           </span>
           <span class="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[11px] font-extrabold tabular-nums">
-            {video.durationStamp}
+            {bannerVariant.durationStamp}
           </span>
         </button>
 

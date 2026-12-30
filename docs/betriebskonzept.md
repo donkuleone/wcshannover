@@ -48,13 +48,11 @@ Dieses Dokument ist die zentrale Betriebs-Referenz für alle benötigten Umgebun
 
 | Name | Pflicht? | Zweck / Workflow |
 | :---- | :---- | :---- |
-| `CLOUDFLARE_API_TOKEN` | Ja | Deployment der Pages-Projekte & D1-Sync (`deploy.yml`, `sync-events.yml`) |
+| `CLOUDFLARE_API_TOKEN` | Ja | Deployment der Pages-Projekte & D1-Sync (`deploy.yml`, `sync-events.yml`); für WSDC-Community-Analytics zudem R2-Zugriff via Cloudflare REST API (`sync-wsdc-analytics.yml`, erfordert einmalig Berechtigung `Account → Workers R2 Storage: Edit`, **0 neue GitHub Secrets**; Konzept: [`docs/wsdc-community-analytics-konzept.md`](./wsdc-community-analytics-konzept.md)) |
 | `CLOUDFLARE_ACCOUNT_ID` | Ja | Cloudflare-Account-ID (`deploy.yml`, `sync-events.yml`) |
 | `CLOUDFLARE_D1_DATABASE_ID` | Ja | Ziel-Datenbank-ID für D1-Synchronisation (`sync-events.yml`) |
 | `SYNC_REPORT_SECRET` | Ja | Shared Secret für `sync_report` an Google Apps Script; **muss identisch** zur Script Property in `Code.gs` sein (`sync-events.yml`, `weekly-stats-report.yml`) |
 | `YOUTUBE_API_KEY` | Aktiv (optional) | YouTube Data API v3 (`X-Goog-Api-Key`-Header) für serverseitige Anreicherung & Qualitäts-Audit der Pro-Video-Highlights (`scripts/fetch-pro-youtube-highlights.mjs`, `sync-pro-videos.yml`; Design Doc: [`docs/pro-youtube-highlights-konzept.md`](./pro-youtube-highlights-konzept.md)). **Nicht** in Cloudflare Pages eintragen — Frontend bleibt API-Key-frei. |
-| `CLOUDFLARE_R2_ANALYTICS_ACCESS_KEY_ID` | Geplant (WSDC Analytics) | Bucket-scoped R2 API Token (`Object Read & Write`, **nur** Bucket `wcs-private`, `WEUR`, ohne Public URL) für den anonymisierten WSDC-Zeitreihen-Snapshot (`sync-wsdc-analytics.yml`; Konzept: [`docs/wsdc-community-analytics-konzept.md`](./wsdc-community-analytics-konzept.md)). **Nicht** in Cloudflare Pages eintragen. |
-| `CLOUDFLARE_R2_ANALYTICS_SECRET_ACCESS_KEY` | Geplant (WSDC Analytics) | Zugehöriger Secret Key für `wcs-private` (`sync-wsdc-analytics.yml`, zusammen mit vorhandenem `CLOUDFLARE_ACCOUNT_ID`). **Nicht** in Cloudflare Pages eintragen. |
 | `GITHUB_TOKEN` | Automatisch | Von GitHub Actions automatisch bereitgestellt (`sync-events.yml`) |
 
 ### 3.2 Variables (nicht geheim)

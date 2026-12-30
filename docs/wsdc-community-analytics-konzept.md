@@ -147,7 +147,7 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 | ID | Thema | Status | Empfehlung / Festlegung |
 | :--- | :--- | :--- | :--- |
 | **`WCA-E1`** | **Speicherort Roh-Snapshot** | ✅ Entschieden (30.12.2026) | **Privater Cloudflare-R2-Bucket (`wcs-private`)** als `snapshot.json.gz` (~3–5 MB) statt D1 (`0` D1-Reads/Writes, kein Write-Limit-Risiko, saubere DSGVO-Trennung). |
-| **`WCA-E2`** | **R2-Bucket & Secrets anlegen** | ✅ Entschieden (30.12.2026) | Bucket **`wcs-private`** (`WEUR`, **keine** Public Domain) + bucket-scoped R2 API Token (`github-wsdc-analytics`, Permission `Object Read & Write` ausschließlich für `wcs-private`). 2 GitHub Actions Secrets: `CLOUDFLARE_R2_ANALYTICS_ACCESS_KEY_ID` & `CLOUDFLARE_R2_ANALYTICS_SECRET_ACCESS_KEY` (nutzt vorhandenes `CLOUDFLARE_ACCOUNT_ID`; zero extra npm-Pakete via Pure-Node `node:crypto` SigV4 + `fetch` + `zlib`; **keine** D1- oder Cloudflare-Pages-Änderungen). |
+| **`WCA-E2`** | **R2-Speicher & Token-Setup (0 neue Secrets)** | 🟡 Favorit: Option A (30.12.2026, finaler Check morgen) | **0 neue GitHub Secrets** über die **Cloudflare REST API** (`/accounts/{id}/r2/buckets/{bucket}/objects/{key}`) mit den bereits vorhandenen Secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (einmalige Prüfung im Cloudflare Dashboard: `Account → Workers R2 Storage: Edit` am bestehenden Token; keine S3-Keys, keine extra npm-Pakete). Klartext im öffentlichen `wcs-media` ist ausgeschlossen (öffentliches Git-Repo legt den Pfad offen + numerische `wsdc_id` ist DSGVO-pseudonymisiert). Zwei Optionen dokumentiert:<br>• **Option A (Favorit Rolf & Empfehlung):** Privater Bucket **`wcs-private`** (`WEUR`, ohne Public Domain), vom Sync-Skript beim 1. Lauf bei Bedarf automatisch per API angelegt — **0 neue Secrets, 0 manuelle Bucket-Klicks**, sauber privat, keine Key-Rotations-Abhängigkeit.<br>• **Option B (Alternative):** Bestehender Bucket **`wcs-media`** (z. B. `internal/wsdc-analytics.enc`), aber mit **AES-256-GCM** (`node:crypto`) verschlüsselt (Key per HKDF aus bestehendem GitHub Secret wie `ADMIN_API_TOKEN` abgeleitet) — **0 neue Buckets, 0 neue Secrets**, aber bei Secret-Rotation muss die Datei neu verschlüsselt werden. |
 | **`WCA-E3`** | **Initiales Sync-Tempo** | ✅ Entschieden (30.12.2026) | **14 Nächte** à ~2.100 IDs (`~1–2 Req/s`, ≈ 20 Min./Nacht), transparenter `User-Agent`, harter Abbruch bei `429`/`403`/`5xx`. |
 | **`WCA-E4`** | **Update-Rhythmus nach Aufbau** | ✅ Entschieden (30.12.2026) | Smartes rollierendes Update: neue IDs wöchentlich, Aktive (~2 Jahre) rollierend alle ~2 Wochen, historisch Inaktive nur 1–2× pro Jahr. |
 | **`WCA-E5`** | **Datenschutz & Anonymisierung** | ✅ Entschieden (30.12.2026) | Strikte **Null-Namen-Regel** beim Fetch; öffentliche JSONs ausschließlich mit Aggregaten ab Mindestgruppe **`k ≥ 15`**. |
@@ -158,15 +158,19 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 
 ## 8. Umsetzungs-Phasen (Roadmap)
 
-### Einmalige Einrichtung durch Rolf (~3 Min.)
-1. **Cloudflare Dashboard → R2 Object Storage:** Neuen Bucket **`wcs-private`** anlegen (Region **`WEUR`**, **keine** Custom Domain / **kein** Public Access).
-2. **Cloudflare R2 → Manage R2 API Tokens → Create API token:** Name `github-wsdc-analytics`, Permission **`Object Read & Write`**, **Apply to specific buckets only → `wcs-private`**. Access Key ID & Secret Access Key direkt kopieren.
-3. **GitHub (`donkuleone/wcshannover` → Settings → Secrets and variables → Actions):** 2 neue Secrets anlegen:
-   * `CLOUDFLARE_R2_ANALYTICS_ACCESS_KEY_ID`
-   * `CLOUDFLARE_R2_ANALYTICS_SECRET_ACCESS_KEY`
-   * *(Bereits vorhanden: `CLOUDFLARE_ACCOUNT_ID` · **Nicht** nötig: neue D1-DB, Cloudflare-Pages-Secrets, npm-Pakete.)*
+### Zero-New-Secrets Setup (~30 Sek., finaler Check morgen)
+* **Einziger einmaliger Handgriff für beide Optionen:** Im Cloudflare Dashboard beim **bestehenden** `CLOUDFLARE_API_TOKEN` prüfen (und ggf. ergänzen), dass **`Account → Workers R2 Storage: Edit`** angehakt ist.
+* **0 neue GitHub Secrets** (vorhanden: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`), keine neuen D1-Datenbanken, keine Cloudflare-Pages-Änderungen, keine neuen npm-Pakete.
+* **Warum nicht unverschlüsselt in `wcs-media`?** (1) Das GitHub-Repo `donkuleone/wcshannover` ist **öffentlich**, daher wäre jeder Dateipfad auf `https://media.sugarpush.dance/...` sofort sichtbar; (2) numerische `wsdc_id`s sind DSGVO-pseudonymisiert (auf `points.worldsdc.com` zum Klarnamen auflösbar).
 
-### Sofort umsetzbar (auch schon vor dem Secret-Setup)
-1. **Phase 1 – Sync-Pipeline & 14-Tage-Backfill:** `scripts/sync-wsdc-analytics.mjs` (inkl. `--dry-run`, `--local-dir`, Null-Namen-Filter, Resume-Cursor, `429`-Schutz & Pure-Node SigV4/`zlib` R2-Client) + `.github/workflows/sync-wsdc-analytics.yml` aufbauen; danach 14 Nächte ruhig laufen lassen.
+| Aspekt | **Option A (Favorit & Empfehlung): `wcs-private` per Auto-Create** | **Option B (Alternative): `wcs-media` + AES-256-GCM** |
+| :--- | :--- | :--- |
+| **Neue GitHub Secrets** | **0** | **0** |
+| **Manuelles Bucket-Anlegen** | **0 Klicks** (Skript legt `wcs-private` in `WEUR` ohne Public Domain selbst per API an) | **0 Klicks** (nutzt bestehenden Bucket `wcs-media`) |
+| **Schutz trotz public Repo** | **Sauber privat** — ohne Token von außen nicht abrufbar | **Verschlüsselt** (`AES-256-GCM`, Key per HKDF aus bestehendem Secret z. B. `ADMIN_API_TOKEN`) |
+| **Wartung** | Keine Besonderheiten; `wcs-private` steht wie in [`docs/cloudflare-r2.md`](./cloudflare-r2.md) vorgedacht bereit | Bei Rotation des genutzten Secrets muss die Datei einmal neu verschlüsselt werden |
+
+### Sofort umsetzbar (auch schon vor dem Token-Check)
+1. **Phase 1 – Sync-Pipeline & 14-Tage-Backfill:** `scripts/sync-wsdc-analytics.mjs` (inkl. `--dry-run`, `--local-dir`, Null-Namen-Filter, Resume-Cursor, `429`-Schutz & Pure-Node Cloudflare-REST-API + `zlib` R2-Client ohne S3-Keys/npm-Pakete) + `.github/workflows/sync-wsdc-analytics.yml` aufbauen; danach 14 Nächte ruhig laufen lassen.
 2. **Phase 2 – Aggregations-Engine & Tests:** `scripts/build-wsdc-insights.mjs` berechnet aus dem R2-Snapshot die winzige, 100 % anonyme `public/data/wsdc-community-insights.json` (inkl. Vitest-Prüfung auf `k ≥ 15` und 0 Namen).
 3. **Phase 3 – Publikumstaugliche Seite & Video:** `/insights/novice-division/` in 4 Sprachen (`EN`/`DE`/`FR`/`PL`) mit Jahres-Slider und Alltagssprache statt Statistik-Jargon bauen (inkl. `npm run og:all` & SEO-Integrity-Check) → danach YouTube **Data Story #3**.

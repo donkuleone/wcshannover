@@ -1,0 +1,85 @@
+{
+  "videoNumber": 19,
+  "slug": "making-of-sugarpush-ep4",
+  "version": "v1",
+  "title": "The Making of Sugar Push – Folge 4: Von Europa in die Welt (48-Stunden-Update)",
+  "date": "2026-12-30",
+  "brand": "sugarpush.dance",
+  "voice": {
+    "id": "voice_r18fhqhrm44a",
+    "model": "models/gemini-3.8-flash-tts",
+    "tempo": "1.00x"
+  },
+  "encoding": {
+    "resolution": "1280x720",
+    "fps": 30,
+    "videoCodec": "h264 High@L3.1 yuv420p",
+    "gop": 60,
+    "faststart": true,
+    "audioCodec": "aac 48kHz stereo ~133k"
+  },
+  "driveFolder": {
+    "name": "videos",
+    "id": "1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi",
+    "url": "https://drive.google.com/drive/folders/1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi"
+  },
+  "de": {
+    "durationSec": 161.15,
+    "sizeBytes": 12030589,
+    "sizeMB": 11.47,
+    "lufs": -16.1,
+    "lra": 2.5,
+    "truePeakDb": -1.2,
+    "chapters": [
+      "0:00 Intro – Von Europa in die Welt",
+      "0:13 Live-Weltkarte: 1.238 → 2.159 Einträge",
+      "0:35 Einheitliche Startseite & Socials",
+      "0:54 Ruhigere Event-Übersicht & Tourline",
+      "1:13 YouTube-Kanal & Fernanda Dubiel",
+      "1:32 Maschinenraum: Admin-Cockpit & Migration 033",
+      "1:51 Ehrliche KI-Einschätzung",
+      "2:21 Abspann – Every floor matters"
+    ],
+    "files": {
+      "mp4": "1Dscn-HuTgKKs5Xva0SGM5ojiTql-MU8U",
+      "thumbnailPng": "1qaCvxvZlvv_LxqiRnGoXoVKccs2Dn2YD",
+      "posterWebp": "1KR58K0wfrkyovtgDW3x4in-umIuGqbip",
+      "vttDe": "1P6JieiyXsaIfPcSwFy7zh0YyqLQd8oUx",
+      "vttEn": "1YRnt53VwMSflTC0iVFtSlYLYHOXe2mBt",
+      "vttPl": "1DFc4fcHw6dvzwQRzyCvxK7GIY97Iu2C5",
+      "vttFr": "1oPc83_KtLzAfUfBUCuHpXo223MKbl6Zy"
+    }
+  },
+  "en": {
+    "durationSec": 154.0,
+    "sizeBytes": 11430124,
+    "sizeMB": 10.9,
+    "lufs": -16.1,
+    "lra": 2.6,
+    "truePeakDb": -1.3,
+    "chapters": [
+      "0:00 Intro – From Europe to the World",
+      "0:12 Live World Map: 1,238 → 2,159 Listings",
+      "0:34 Unified Homepage & Socials",
+      "0:52 Calmer Events Timeline & Tourline",
+      "1:11 YouTube Channel & Fernanda Dubiel",
+      "1:29 Under the Hood: Admin Cockpit & Migration 033",
+      "1:47 Honest AI Co-Pilot Take",
+      "2:16 Outro – Every floor matters"
+    ],
+    "files": {
+      "mp4": "1Ulz1Yw2-zWlKqCdNRpvuP5vma2clO48W",
+      "thumbnailPng": "1UdAc4WyJm1J5_BaG9f__H_ensKZ8_vzk",
+      "posterWebp": "1JQLdXJR3jTVASiiazF3wL-SGHTAwNRVG",
+      "vttEn": "1LW8xUV3kO_IAiHvkohGWuxzUxj3EPoA8",
+      "vttDe": "1_qOoP4WQ6zP1SVCPYv0dACe9ER0TZOR0",
+      "vttPl": "1KidOFRFnYCaqOGuTqn8BjYogcuRidMWi",
+      "vttFr": "1jhmEqybGiJzSe18DOd9bZa5ceTmrWn1F"
+    }
+  },
+  "ttsBackupZip": {
+    "file": "sugarpush-making-of-ep4-v1-tts-backup.zip",
+    "id": "1mszUK1w5e7utFeg3cxLD9y6A82j3YT0b",
+    "sizeMB": 20.06
+  }
+}

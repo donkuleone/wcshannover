@@ -22,6 +22,7 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 - [ ] **Wiedervorlage 14.01.2027 – GSC- & SEO-Check** (`sugarpush.dance` & `www.wcs-hannover.de`, Split-Indexing / Phase 4; Details unter *Onboarding, Video & Reichweite*).
 - [ ] **Länderkennung bei sprachübergreifenden Events & `v5.1.1`-Roadmap-TODOs** — `countryCode`-Anzeige (DE/EN/FR/PL) sowie Planer-/Kompaktmodus-/Karten-/Header-Review (Details unter *Content & Datenqualität*).
 - [ ] **Sugar-Push-Hero: Debüt-Trailer (`v8`, Option B Web-Fassung) statt „About the project →“ einbinden** — `v8`-Web-MP4s fertig im Drive-Ordner `videos` (warten auf Abnahme); danach R2-Upload (`sugarpush/videos/`), DE/EN-Tonspur + 4 `.vtt`-Spuren, Hero-Pill & `#kurz-tour`-Banner-Text (Details unter *Onboarding, Video & Reichweite*).
+- [ ] **WSDC-Punkte & Turnierhistorie im Pro-Radar (+ spätere WSDC-Suche)** — Design Doc [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md) erstellt; offen: Entscheidung `WSDC-E3` (Übersichtskarten `/pros/`), danach PR 1 (Migration `034`, Matching-Logik & Dry-Run über 266 Pros) (Details unter *Content & Datenqualität*).
 
 ## Content & Datenqualität
 
@@ -66,6 +67,15 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
     * Länder-Sharding (`courses/DE.json` + `courses-summary.json`) erst bei echtem DE/EU-Wachstum.
     * **Eigene Kurs-Landingpages (z. B. `/kurse/`, `/courses/`) & `Course`-Schema.org-Markup *(optional, aufgeschoben am 26.12.2026)*:** Derzeit bewusst keine eigenen Kurs-Übersichtsseiten; alle Kurse laufen als normale Event-Detailseiten mit den bestehenden Brand-OG-Bildern. Falls später eigene Kurs-Landingpages kommen: zwingend `1200×630`-OG-Bilder für beide Brands via `npm run og:all` mitgenerieren sowie Split-Indexing, Sitemap & Canonicals/hreflang vorab gegen `GEMINI.md` prüfen.
   * **Doku:** [`docs/kurs-ausweitung-eu.md`](./kurs-ausweitung-eu.md).
+
+* **WSDC-Punkte & Turnierhistorie im Pro-Radar (+ spätere WSDC-Suche) *(Konzept angelegt am 30.12.2026, offen)*:**
+  * **Ziel:** Automatisierte Synchronisation von **WSDC-ID, offiziellem Level (Leader/Follower getrennt), Punkteständen je Division und vollständiger Turnierhistorie** aus der öffentlichen WSDC Points Registry (`points.worldsdc.com/lookup2020/*`, live verifiziert ohne `_token`/Cookie/Captcha) für alle aktiven Pros im Pro-Radar (`https://sugarpush.dance/pros/`, aktuell 266 Pros) — sowie als spätere Ausbaustufe (Phase 4) eine optionale öffentliche **WSDC-Punkte-Suche** („Schweizer Taschenmesser“).
+  * **Bestätigter Stand (30.12.2026):**
+    * Scope (`WSDC-E1`): Start mit dem Pro-Radar (Phase 1–3); allgemeine WSDC-Suche als Phase 4 geplant.
+    * Visualisierung (`WSDC-E2`): Division-Punkteübersicht (Leader/Follower), leichtgewichtiger Inline-SVG-Verlaufschart und ausklappbare Turnier-Tabelle (lazy geladen aus `public/data/pro-wsdc-history.json`) direkt ab Start.
+    * Architektur (`WSDC-E4`): Phase 1–3 Static-First (0 Live-D1-Reads/Worker-Calls); Phase 4 über Edge-gecachten Proxy (`functions/api/_edgeCache.ts`, 0 D1-Reads).
+  * **Noch offen:** Entscheidung `WSDC-E3` (Darstellung auf den Übersichtskarten unter `/pros/`: Option A nur Division-Badges / B mit Punktzahl / C Dual-Role-Badges ohne Punktzahl). Danach **PR 1** (Migration `034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` + Tests, `scripts/sync-wsdc-points.mjs` + Dry-Run über 266 Pros).
+  * **Doku:** [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md).
 
 * **Aktualisierungs- & Schutzkonzept für kuratierte Texte (Pros/Trainer & Events) *(aufgenommen am 21.12.2026, offen)*:**
   * **Frage / Ziel:** Wie gehen wir langfristig damit um, dass sich kuratierte Texte (v. a. Pro- & Trainer-Profile, aber auch Event-Texte) über die Zeit ändern? Bei Pros ist ein Turnus von ca. **alle 6 Monate** sinnvoll; gleichzeitig darf eine Neugenerierung **keine manuell beantragten/geprüften Änderungen überschreiben**. Bei **Events** ist fraglich, ob eine zeitgesteuerte Neugenerierung wegen der Kurzlebigkeit überhaupt lohnt.

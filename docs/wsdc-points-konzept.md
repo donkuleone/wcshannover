@@ -1,0 +1,187 @@
+# Design Doc: Automatisierte WSDC-Punkte & Turnierhistorie (`sugarpush.dance`)
+
+> **Status:** Konzept / Living Doc (Entscheidungen `WSDC-E1` bis `WSDC-E5`)  
+> **Stand:** 30.12.2026  
+> **Scope:** Pro- & Trainer-Radar (`https://sugarpush.dance/pros/`) in Phase 1–3 · Optionale öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“) in Phase 4  
+> **Verwandte Dokumente:** [`docs/backlog.md`](./backlog.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`GEMINI.md`](../GEMINI.md) · [`prompts/update_pro_profiles.txt`](../prompts/update_pro_profiles.txt)
+
+---
+
+## 1. Ziel & Kontext
+
+Im **Pro- & Trainer-Radar** (`https://sugarpush.dance/pros/`) pflegen wir aktuell **266 eindeutige Pros** (241 kuratierte Profile in `public/data/pro-profiles.json` + 25 weitere aus kommenden Terminen in `public/data/events.json`). Bisher fehlt eine automatisierte, verlässliche Anbindung an die **offizielle WSDC Points Registry** — `wsdcDivision` wird manuell/promptbasiert gepflegt (derzeit 195 gesetzt, 46 ohne Angabe), Punktzahlen und Turnierhistorien sind gar nicht vorhanden.
+
+Ziele dieses Konzepts:
+1. **Phase 1–3 (Pro-Radar):** Automatisierte, fehlersichere Synchronisation von **WSDC-ID, aktuellem Level (Leader/Follower getrennt), Punkteständen je Division und vollständiger Turnierhistorie** für alle aktiven Pros — `Static-First` ohne Live-Last auf D1 oder Cloudflare Workers.
+2. **Phase 4 („Schweizer Taschenmesser“):** Eine eigenständige, optionale **öffentliche WSDC-Punkte-Suche** für beliebige Tänzer:innen (nicht nur Pros) mit Fortschrittsbalken zu den offiziellen WSDC-Aufstiegsgrenzen und optionaler Brücke zur Pinnwand.
+
+---
+
+## 2. Technische Quellenanalyse (live verifiziert am 30.12.2026)
+
+Das Webformular auf `https://points.worldsdc.com/` nutzt im Browser ein Laravel-CSRF-`_token` und Session-Cookies. Live-Tests gegen die offiziellen Endpunkte zeigen jedoch, dass **kein `_token`, kein Cookie, kein API-Key und kein Captcha** erforderlich sind:
+
+* **`https://points.worldsdc.com/robots.txt`:** `User-agent: *` mit leerem `Disallow:` — Abrufe sind nicht untersagt.
+* **Endpunkt 1 – Namenssuche (Autocomplete):**
+  ```text
+  GET https://points.worldsdc.com/lookup2020/autocomplete?q=<ascii-name>
+  ```
+  * Antwortzeit: ~150–250 ms.
+  * Beispielantwort: `[{"name":"Florian Gräbe (18678)","wscid":18678}]`.
+  * **Wichtige Eigenheit (live geprüft):** Das Matching erwartet **ASCII-normalisierte** Namen ohne Umlaute/Akzente: `Florian Grabe` → Treffer, `Florian Gräbe` → `[]`. Vor jedem Lookup muss zwingend gefaltet werden (`NFD` + Diakritika entfernen, Sonderfälle `ø→o`, `ł→l`, `ß→ss`).
+* **Endpunkt 2 – Vollständige Punkte & Turnierhistorie je WSDC-ID:**
+  ```text
+  POST https://points.worldsdc.com/lookup2020/find
+  Content-Type: application/x-www-form-urlencoded
+  Body: num=<wscid>
+  ```
+  * Liefert getrennt für **`leader`** und **`follower`**:
+    * Offizielle WSDC-2020+-Einstufung (`dominate_role`, `dominate_required`, `dominate_allowed`, `dominate_role_highest_level`, `non_dominate_role_highest_level`, `recent_year`).
+    * Alle Divisions (`CHMP`, `INV`, `ALS`, `ADV`, `INT`, `NOV`, `NEW`, `SOP`, `MAS`, `JRS`, `PRO`) mit `total_points`.
+    * Die **komplette Event-Historie** (`competitions[]`: `event.id`, `event.name`, `event.location`, `event.date` z. B. `"December 2026"`, `result` `"1"`–`"5"`/`"F"`, `points`, `role`).
+* **Messwerte realer Payloads:**
+  * Beispiel Top-Champion Kyle Fitzgerald (`#7918`): ~39 KB roh → im kompakten Schema **6,3 KB roh / 1,5 KB gzip**.
+* **Abgrenzung zu `anchorstep.dance`:**
+  * Für WSDC-Punkte, Divisions und Punkteverlauf nutzt auch `anchorstep.dance` (`/dancers/<wscid>/stats`) diese offiziellen WSDC-ID-Daten.
+  * **Grenze der WSDC Registry:** Dort stehen ausschließlich **punktende Jack-&-Jill-Ergebnisse**. Punktelose Prelims, Runden, Strictly-Ergebnisse und Partner:innen-Paarungen liegen dort **nicht** (diese stammen auf Plattformen wie Anchor Step aus Turnier-Scoring-Portalen wie EEPro/Scoring.dance und YouTube-Tagging).
+
+---
+
+## 3. Entscheidungs- & Diskussionsprotokoll (`WSDC-E1`–`WSDC-E5`)
+
+| ID | Thema | Status | Festlegung / Offene Optionen |
+| :--- | :--- | :--- | :--- |
+| **`WSDC-E1`** | **Scope** | ✅ Entschieden (30.12.2026) | Start fokussiert auf das **Pro-Radar** (`https://sugarpush.dance/pros/`, aktuell 266 Pros). **Phase 4** als geplante Ausbaustufe für eine optionale allgemeine **WSDC-Punkte-Suche** („Schweizer Taschenmesser“). |
+| **`WSDC-E2`** | **Visualisierung auf `/pros/<slug>/`** | ✅ Entschieden (30.12.2026) | Direkt in voller Form: **Division-Punkteübersicht** (getrennt nach Leader/Follower) + leichtgewichtiger **Inline-SVG-Verlaufschart** (keine externe Chart-Library) + **ausklappbare Turnier-Tabelle** (lazy geladen) + Verknüpfung wiederkehrender Events zu kommenden Ausgaben in unserer DB. |
+| **`WSDC-E3`** | **Übersichtskarten auf `/pros/`** | ⏳ Offen (Klärung ausstehend) | **Option A (Empfehlung):** Nur verifizierte Division-Badges (`Champion`/`All-Star`/`Advanced`); Punktzahlen & Historie erst auf der Profilseite (vermeidet „Highscore-Ranking“-Wirkung unter Trainer:innen).<br>**Option B:** Kompakte Punktzahl direkt auf der Karte (z. B. `Champion · 749 Pts`).<br>**Option C:** Dual-Role-Badges (`Lead: Champion · Follow: All-Star`) ohne Punktzahl. |
+| **`WSDC-E4`** | **Auslieferungs-Architektur** | ✅ Entschieden (30.12.2026) | **Phase 1–3 (Pro-Radar) = Static-First:** Summary in `public/data/pro-profiles.json` (~+90 KB roh / ~20 KB gzip) + volle Historie in einer lazy-geladenen `public/data/pro-wsdc-history.json` mit deduplizierter Event-Tabelle (~500–800 KB roh / ~150–200 KB gzip; 0 Live-D1-Reads, 0 Worker-Calls).<br>**Phase 4 (allgemeine Suche für ~30.000 Tänzer:innen) = Edge-gecachter Proxy:** Cloudflare Pages Functions (`GET /api/wsdc-lookup`, `GET /api/wsdc-points?id=…`) mit `functions/api/_edgeCache.ts` (1–24 h Edge-Cache, 0 D1-Reads). |
+| **`WSDC-E5`** | **Datenschutz, Korrektur & Opt-out** | ✅ Entschieden (30.12.2026) | Nutzt das bestehende `pro-edit-request`- & Tombstone-System (`removed = 1`) + neues Feld `hide_wsdc_points` in `pro_profiles`. Strikter Verwechslungsschutz: Auto-Accept nur bei exakt 1 übereinstimmendem ASCII-Treffer + Plausibilitätscheck, sonst `ambiguous` für Admin-Freigabe — niemals raten. |
+
+---
+
+## 4. Datenmodell & D1-Migration (`db/migrations/034_pro_wsdc_points.sql`)
+
+Erweiterung der bestehenden Tabelle `pro_profiles` (`db/migrations/017_pro_profiles.sql`):
+
+| Spalte | Typ | Bedeutung |
+| :--- | :--- | :--- |
+| `wsdc_id` | `INTEGER` (nullable) | `NULL` = noch ungeprüft · `0` = verifiziert „kein WSDC-Registry-Eintrag“ (verhindert endlose Wiederholungssuchen) · `> 0` = offizielle WSDC-ID |
+| `wsdc_match_status` | `TEXT NOT NULL DEFAULT ''` | `''` \| `'auto_verified'` \| `'manual'` \| `'ambiguous'` \| `'not_found'` |
+| `wsdc_summary_json` | `TEXT NOT NULL DEFAULT ''` | Kompaktes JSON (~350 B/Pro): Primary/Secondary Role, `required`/`allowed`, Punktsummen je Rolle & Division, `recentYear`, `totalComps`, `syncedAt` |
+| `wsdc_synced_at` | `TEXT NOT NULL DEFAULT ''` | ISO-Zeitstempel des letzten Abrufs |
+| `hide_wsdc_points` | `INTEGER NOT NULL DEFAULT 0` | Opt-out-Flag (`1` = Punkte & Historie öffentlich ausblenden) |
+
+### Statische Export-Dateien (`scripts/export-d1.mjs`)
+1. **`public/data/pro-profiles.json`:** erhält pro Profil das optionale Feld `wsdcSummary` (nur wenn `hide_wsdc_points = 0` und `wsdc_id > 0`). Mehrgröße: ca. **+90 KB roh (~20 KB gzip)** → sofort verfügbar für `/pros/`, Filter und SSG (`src/lib/proSsg.ts`).
+2. **`public/data/pro-wsdc-history.json`:** neue, **lazy-geladene** Datei (wird erst beim Öffnen einer Pro-Detailseite geladen, nicht auf `/pros/`). Kompakte Struktur mit deduplizierter Event-Lookup-Tabelle:
+   ```json
+   {
+     "generatedAt": "2026-12-30T04:00:00Z",
+     "events": { "238": ["Winter White", "Oslo, Norway"] },
+     "pros": {
+       "florian-graebe": {
+         "id": 18678,
+         "rows": [["2026-12", 238, "ADV", "L", "2", 8]]
+       }
+     }
+   }
+   ```
+   Geschätzte Größe: **~500–800 KB roh / ~150–200 KB gzip** für ~270 Pros.
+   *Skalierungspfad:* Ab > 1.500 Pros Umstellung auf 26 alphabetische Shards (`pro-wsdc-history-a.json` … `z.json`) oder direkt auf den Phase-4-Edge-Proxy ohne Frontend-Schemawechsel.
+
+### D1- & Free-Tier-Bilanz (verbindliche Invariante aus `GEMINI.md`)
+* **Öffentlicher Traffic (Phase 1–3):** **0 D1-Reads/Tag**, **0 Functions-Requests/Tag**.
+* **Cloudflare Pages:** nur **+1 Datei** (Limit: 20.000 Dateien/Deploy, 25 MiB/Einzeldatei).
+* **Wöchentlicher Sync:** 1× `SELECT` auf `pro_profiles` (~270 `rows_read`) + `batch`-`UPDATE` ausschließlich für echte Deltas (~5–30 `rows_written`/Woche).
+
+---
+
+## 5. 3-stufige Matching- & Sync-Pipeline
+
+### Reine Logik (`src/lib/wsdcPoints.ts`)
+Gemeinsame Helfer + Unit-Tests (Fixtures aus echten API-Antworten):
+* ASCII-Normalisierung (`normalizeWsdcSearchName`) inkl. Sonderfällen `ø→o`, `ł→l`, `ß→ss`.
+* Parser & Kompakt-Serializer für `lookup2020/find` (Summary + deduplizierte Historie).
+* Ableitung der aktuellen Hauptrollen-Division (`Champion` / `All-Star` / `Advanced`) zur automatischen Aktualisierung von `wsdc_division` (sofern nicht in `locked_fields` gesperrt).
+* Offizielle WSDC-Schwellwerte (`NOV 16/30`, `INT 30/45`, `ADV 60/90`; bei `ALS`/`CHMP` kein Fortschrittsbalken).
+
+### 3-Stufen-Matching („Im Zweifel niemals raten“)
+1. **Bereits verknüpft (`wsdc_id > 0` mit `manual` oder `auto_verified`):** Kein Autocomplete mehr — direkt per `POST /lookup2020/find` aktualisieren.
+2. **Automatische Erst-Zuordnung:**
+   * Suche über ASCII-normalisierten Namen (+ ggf. bekannte Aliase aus `PRO_ALIAS_DISPLAY_NAMES` in `src/lib/pros.ts`).
+   * **Auto-Accept (`auto_verified`) nur**, wenn **exakt 1** exakter Vor- & Nachnamens-Treffer vorliegt **und** die Plausibilität stimmt (z. B. mind. `ADV`/`ALS`/`CHMP` in einer Rolle oder konsistent mit dem bereits kuratierten `wsdcDivision`).
+   * Alle anderen Fälle (0 Treffer, ≥ 2 Namensvettern, nur Teil-Matches wie *Abi* → *Abigail*, oder widersprüchliches Level) landen in `ambiguous` (inkl. Kandidatenliste) bzw. `not_found` — **keine automatische öffentliche Anzeige**.
+3. **Admin-Freigabe (`src/components/AdminProProfiles.tsx` & `functions/api/admin/pro-profiles.ts`):**
+   * Neues Feld `WSDC-ID` + Button „Bei WSDC prüfen“ (Live-Vorschau von Name & Divisionen vor dem Speichern).
+   * Kandidatenliste für `ambiguous`-Fälle mit Ein-Klick-Bestätigung oder „Kein WSDC-Profil (`0`)“.
+   * Respektiert `is_manual`, `locked_fields` und Tombstones (`removed = 1`).
+   * Texte im Admin-UI zweisprachig (`ta()` + `ADMIN_EN` in `src/lib/adminI18n.en.ts`).
+
+### Sync-Skript & GitHub Actions Workflow
+* **`scripts/sync-wsdc-points.mjs`** (`--dry-run` / `--apply`):
+  * Sequentiell (bzw. max. 2 parallel) mit ~400 ms Pause → ~270 Pros in ca. 2 Minuten.
+  * Sprechender `User-Agent`: `SugarPushDance-ProSync/1.0 (+https://sugarpush.dance/pros/)`.
+  * Abbruchschutz bei HTTP `429` / `5xx` / 5 Fehlern in Folge (bisheriger Datenstand bleibt unverändert).
+  * Protokollierung in Run-Analytics (`source = wsdc_points`).
+* **`.github/workflows/sync-wsdc-points.yml`:**
+  * Zeitplan: **1× pro Woche** (Mittwoch 04:00 UTC, nachdem Ergebnisse von Wochenend-Events Mo–Mi eingetragen wurden) + manueller `workflow_dispatch`.
+  * Commit & Deploy nur bei echten Änderungen (Delta-Check analog `scripts/export-d1.mjs`).
+* **`prompts/update_pro_profiles.txt`:** Hinweis ergänzen, dass verifizierte `wsdc_id`-Daten automatisch aktualisiert werden und nicht manuell überschrieben werden sollen.
+
+---
+
+## 6. Frontend, Mehrsprachigkeit (DE/EN/FR/PL) & SSG/SEO
+
+### Pro-Detailseite (`src/pages/ProsPage.tsx`)
+Neuer Abschnitt **„WSDC-Punkte & Turnierhistorie“** (alle 4 Sprachen `de`/`en`/`fr`/`pl`, Markenfarb-Inline-SVGs aus `src/lib/brandIcons.ts`, keine System-Emojis):
+1. **Punkte-Überblick nach Rolle & Division** (sofort aus `wsdcSummary` sichtbar):
+   * Verlinktes Badge `WSDC #<id> ↗` zur offiziellen Registry + Stand-Datum.
+   * Getrennte Ansicht für **Leader** und **Follower** (nur Rollen mit Punkten sichtbar).
+   * Kompakte Division-Karten (`Champions`, `All-Stars`, `Advanced`, `Intermediate`, `Novice`, `Newcomer`; Zusatz-Pills für `Invitational`, `Sophisticated`, `Masters`, `Juniors`, `Professional`).
+   * Dezente Fortschrittsbalken für Divisions unterhalb All-Star (`NOV 16/30`, `INT 30/45`, `ADV 60/90`).
+2. **Punkte-Historie** (lazy geladen aus `public/data/pro-wsdc-history.json`):
+   * **Inline-SVG-Verlaufschart** (keine externe Chart-Library): kumulative Punkte oder Punkte pro Jahr, filterbar nach Rolle (`Alle` / `Leader` / `Follower`).
+   * **Ausklappbare Turnier-Tabelle:** neueste Ergebnisse zuerst, initial 8–10 Einträge mit „Alle X Ergebnisse anzeigen“ (`Monat/Jahr · Event · Division · Rolle · Platzierung · Punkte`).
+   * **Brücke zu unserem Event-Kalender:** Wiederkehrende Turniere (z. B. *Winter White*, *King Swing*, *Budafest*) werden — sofern bei uns gelistet — direkt auf die nächste Ausgabe verlinkt.
+3. **Transparenz & Fairness:**
+   * Quellenhinweis: *„Offizielle Daten der WSDC Points Registry (nur punktende Jack-&-Jill-Ergebnisse) · Stand: TT.MM.JJJJ“*.
+   * Respektiert `hide_wsdc_points` sowie Korrektur-/Löschanträge über `pro-edit-request`.
+
+### SSG & SEO (`src/lib/proSsg.ts`)
+* Die kompakte Division-/Punkte-Übersicht (`wsdcSummary`) wird direkt ins **statische HTML** der Pro-Profilseiten gerendert → mehr fachliche Tiefe & Schutz gegen Thin Content, ohne die große Historienliste ins HTML zu blähen.
+* Bestehende SEO-Invariante (`scripts/check-seo-integrity.mjs`) bleibt unverändert erfüllt.
+
+---
+
+## 7. Ausbaustufe Phase 4 – Öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“)
+
+Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein vollständiges statisches Vorab-Exportieren weder sinnvoll noch fair gegenüber `points.worldsdc.com`. Deshalb arbeitet Phase 4 über einen **Edge-gecachten Proxy** (ohne D1):
+
+* **Route (nur `sugarpush.dance`):** z. B. `/wsdc-points/` (EN) · `/de/wsdc-punkte/` (DE) sowie FR/PL-Pendants — inkl. `1200×630`-OG-Bildern via `npm run og:all` (`GEMINI.md`-Pflicht) und statischem Erklärtext (kein Thin Content im Index).
+* **Backend-Endpunkte (Cloudflare Pages Functions):**
+  * `GET /api/wsdc-lookup?q=<name>` → `points.worldsdc.com/lookup2020/autocomplete` (ASCII-gefoldet, `withEdgeCache` aus `functions/api/_edgeCache.ts`, TTL z. B. **24 h**, `0 D1-Reads`).
+  * `GET /api/wsdc-points?id=<wscid>` → `points.worldsdc.com/lookup2020/find` (`withEdgeCache`, TTL z. B. **1–6 h**, `0 D1-Reads`).
+* **Features:**
+  * Suchfeld mit Autocomplete, getrennte Leader-/Follower-Ansicht, Division-Fortschrittsbalken (`NOV 16/30`, `INT 30/45`, `ADV 60/90`), derselbe Inline-SVG-Verlaufschart und dieselbe ausklappbare Turniertabelle (Komponenten-Wiederverwendung aus Phase 3).
+  * Optional spätere **Brücke zur Pinnwand**: Freiwilliger Lookup/Link zur WSDC-ID im `pairup`-Formular (`docs/backlog.md`).
+* **Datenschutz / Fairness:** Keine Speicherung fremder Tänzer:innen in D1, kein Bulk-Crawling, sauberes Caching schont `points.worldsdc.com`.
+
+---
+
+## 8. Umsetzungs-Roadmap (PR 1–4)
+
+1. **PR 1 – Core-Logik, Migration & Dry-Run-Abgleich:**
+   `db/migrations/034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` (+ Unit-Tests auf echten Fixtures), `scripts/sync-wsdc-points.mjs`. Erster unverbindlicher `--dry-run` über alle 266 Pros zeigt die reale Auto-Match-Quote und die Liste der `ambiguous`/`not_found`-Fälle.
+2. **PR 2 – Admin-Pflege & wöchentlicher Workflow:**
+   `WSDC-ID`-Feld, Live-Check & Kandidaten-Freigabe in `src/components/AdminProProfiles.tsx` / `functions/api/admin/pro-profiles.ts` (inkl. `ta()` + `ADMIN_EN`), `.github/workflows/sync-wsdc-points.yml`, `prompts/update_pro_profiles.txt`.
+3. **PR 3 – Pro-Profil-UI & SSG:**
+   `pro-wsdc-history.json`-Export in `scripts/export-d1.mjs`, Punkte-Übersicht (Leader/Follower), Inline-SVG-Verlaufschart, ausklappbare Turniertabelle, Event-Verknüpfung & SSG-Integration in `src/pages/ProsPage.tsx` / `src/lib/proSsg.ts` (DE/EN/FR/PL) + Entscheidung `WSDC-E3` auf den Übersichtskarten.
+4. **PR 4 (Ausbaustufe) – Öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“):**
+   Edge-gecachter Proxy (`functions/api/wsdc-lookup.ts`, `functions/api/wsdc-points.ts`), Suchseite (DE/EN/FR/PL), OG-Bilder, SEO-Integrity-Check, optional Pinnwand-Verknüpfung.
+
+### Verifikations-Checkliste (für jeden PR)
+* `npm run test:all` (Vitest + Build + Playwright) für beide Brands grün.
+* SEO-Integrity (`scripts/check-seo-integrity.mjs`) grün — keine Thin-Content-Seiten, korrekte Titel/Meta-Budgets.
+* D1-Query-Check: 0 öffentliche Live-Reads in Phase 1–3, 0 D1-Reads in Phase 4.
+* Keine Hannover-Leaks in `dist-sugarpush/`.
+* Doku-Sync in diesem Design Doc, `docs/backlog.md`, `docs/cloudflare-d1.md` und `GEMINI.md` im selben Commit.

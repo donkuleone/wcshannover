@@ -6,6 +6,25 @@ Gemeinsames Living-Doc für Notizen, Meilensteine, Beobachtungen und kleine Real
 
 ---
 
+## 30.12.2026 – Warum wir kein Kalender sind: „We do care“ (Abgrenzung zu Event-Aggregatoren)
+
+**Anlass / Gedanke (Rolf):**
+- Im Kurzgespräch über Wettbewerb (u. a. `wcsfinder.com` und allgemeine All-Dance-Terminaggregatoren) wurde der Unterschied ganz klar greifbar: Ja, auch wir bündeln Termine für West Coast Swing — aber reine Aggregatoren listen am Ende einfach nur Daten auf. Das ist gut, das ist nützlich, aber es ist eben etwas anderes.
+- Was **Sugar Push** wirklich unterscheidet:
+  - **Kuratierter, WCS-spezifischer Charakter:** Pro-Profile mit WSDC-Akkreditierung & Punktehistorien, echte Szene-Sprache und unser tanzindividueller Kontext.
+  - **Geschichten statt reiner Listen:** Videos, die wir über unsere Daten drehen (`Data Insights #1` — und da kommt noch mehr) sowie unsere transparenten Making-ofs.
+  - **Künftige Local-Community-Spotlights („Reinzoomen“):** Die Idee, irgendwann gezielt in einzelne, völlig unscheinbare und unentdeckte lokale Communities hineinzuzoomen — zu beobachten, wie sich dort Kurse, Socials und Workshops entwickeln, und genau diese Szene auf einmal wertschätzend ins Rampenlicht zu rücken.
+- **Kernhaltung:** *„Wir kümmern uns, we do care, und wir zoomen rein und wir schauen und wir wertschätzen. Und das machen die Aggregatoren halt nicht. Wir sind mit mehr Herz und Ruhe dabei.“*
+
+**Kommentar (KI-Co-Pilot):**
+1. **Der eigentliche, unkopierbare Moat:** Technik, Filter und Event-Tabellen kann man nachbauen. Echte redaktionelle Zuwendung, eine ruhige eigene Stimme, WSDC-Tiefe und spürbare Wertschätzung kleiner lokaler Szenen lassen sich nicht automatisiert „herbeiscrapen“.
+2. **Local-Community-Spotlights sind pures *Pull statt Push*:** Wenn eine kleine lokale Tanzszene, die sonst kaum jemand wahrnimmt, plötzlich ein liebevolles, ruhiges Portrait bekommt, teilt die ganze Stadt dieses Video aus echtem Stolz — null Werbegefühl, 100 % *Every floor matters*.
+3. **Perfekte Klammer zur Hero-Überarbeitung:** Genau deshalb fühlt sich das blasse Wort *„Kalender“* im Hero auf `sugarpush.dance` inzwischen zu klein an — wir erzählen die ganze Szene.
+
+*Querverweise:* [`docs/sugarpush-vision.md`](./sugarpush-vision.md) (§ 9) · [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) (§ 6).
+
+---
+
 ## 28.12.2026 – Finale Version `v5.0.0` fertiggestellt & getaggt
 
 **Meilenstein:**

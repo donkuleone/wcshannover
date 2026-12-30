@@ -238,34 +238,8 @@ export function WsdcProgressionPage() {
             </nav>
 
             <div class="space-y-3 max-w-4xl">
-              <div class="flex flex-col sm:flex-row sm:items-center gap-x-3 gap-y-1.5">
-                <div class="inline-flex items-center self-start px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70 whitespace-nowrap">
-                  <span>Data Story #1 · WSDC Points Registry</span>
-                </div>
-                {insights?.generatedAt && (
-                  <span
-                    class="text-xs font-medium text-wcsNavy-500 dark:text-slate-400"
-                    title={pickPublic(
-                      {
-                        de: 'Wird wöchentlich automatisch aus der WSDC Points Registry aktualisiert.',
-                        en: 'Automatically updated weekly from the WSDC Points Registry.',
-                        fr: 'Mis à jour automatiquement chaque semaine depuis la WSDC Points Registry.',
-                        pl: 'Automatycznie aktualizowane co tydzień z rejestru WSDC Points Registry.',
-                      },
-                      pubLocale,
-                    )}
-                  >
-                    {pickPublic(
-                      {
-                        de: `Stand: ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
-                        en: `Updated ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
-                        fr: `Mis à jour : ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
-                        pl: `Stan: ${formatIsoDateShort(insights.generatedAt, pubLocale)}`,
-                      },
-                      pubLocale,
-                    )}
-                  </span>
-                )}
+              <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70 whitespace-nowrap">
+                <span>Data Story #1 · WSDC Points Registry</span>
               </div>
 
               <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
@@ -282,15 +256,45 @@ export function WsdcProgressionPage() {
 
               <p class="text-sm sm:text-lg text-wcsNavy-700 dark:text-slate-300 leading-relaxed max-w-3xl">
                 {insights
-                  ? pickPublic(
-                      {
-                        de: `Eine ruhige Datenanalyse über ${formatInteger(insights.totalPros, pubLocale)} internationale Pros, ${formatInteger(insights.totalScoringFinals, pubLocale)} punktende Jack-&-Jill-Finals und ${formatInteger(insights.totalEvents, pubLocale)} WSDC-Events. Vorab ehrlich eingeordnet: Das ist eine aktive Pro-Kohorte — nicht der durchschnittliche Hobby-Tänzer.`,
-                        en: `A calm analysis of ${formatInteger(insights.totalPros, pubLocale)} international touring Pros, ${formatInteger(insights.totalScoringFinals, pubLocale)} scoring Jack & Jill finals, and ${formatInteger(insights.totalEvents, pubLocale)} WSDC events. Honest framing first: this tracks an active Pro cohort, not the average hobby dancer.`,
-                        fr: `Une analyse posée de ${formatInteger(insights.totalPros, pubLocale)} Pros internationaux, ${formatInteger(insights.totalScoringFinals, pubLocale)} finales Jack & Jill primées et ${formatInteger(insights.totalEvents, pubLocale)} événements WSDC. En toute transparence : il s’agit d’une cohorte Pro active, pas du danseur amateur moyen.`,
-                        pl: `Spokojna analiza ${formatInteger(insights.totalPros, pubLocale)} międzynarodowych Prosów, ${formatInteger(insights.totalScoringFinals, pubLocale)} punktowanych finałów Jack & Jill i ${formatInteger(insights.totalEvents, pubLocale)} wydarzeń WSDC. Uczciwie na start: to kohorta aktywnych Prosów, nie przeciętny tancerz rekreacyjny.`,
-                      },
-                      pubLocale,
-                    )
+                  ? (
+                    <>
+                      {pickPublic(
+                        {
+                          de: `Eine ruhige Datenanalyse über ${formatInteger(insights.totalPros, pubLocale)} internationale Pros, ${formatInteger(insights.totalScoringFinals, pubLocale)} punktende Jack-&-Jill-Finals und ${formatInteger(insights.totalEvents, pubLocale)} WSDC-Events. Vorab ehrlich eingeordnet: Das ist eine aktive Pro-Kohorte — nicht der durchschnittliche Hobby-Tänzer.`,
+                          en: `A calm analysis of ${formatInteger(insights.totalPros, pubLocale)} international touring Pros, ${formatInteger(insights.totalScoringFinals, pubLocale)} scoring Jack & Jill finals, and ${formatInteger(insights.totalEvents, pubLocale)} WSDC events. Honest framing first: this tracks an active Pro cohort, not the average hobby dancer.`,
+                          fr: `Une analyse posée de ${formatInteger(insights.totalPros, pubLocale)} Pros internationaux, ${formatInteger(insights.totalScoringFinals, pubLocale)} finales Jack & Jill primées et ${formatInteger(insights.totalEvents, pubLocale)} événements WSDC. En toute transparence : il s’agit d’une cohorte Pro active, pas du danseur amateur moyen.`,
+                          pl: `Spokojna analiza ${formatInteger(insights.totalPros, pubLocale)} międzynarodowych Prosów, ${formatInteger(insights.totalScoringFinals, pubLocale)} punktowanych finałów Jack & Jill i ${formatInteger(insights.totalEvents, pubLocale)} wydarzeń WSDC. Uczciwie na start: to kohorta aktywnych Prosów, nie przeciętny tancerz rekreacyjny.`,
+                        },
+                        pubLocale,
+                      )}
+                      {insights.generatedAt && (
+                        <>
+                          {' '}
+                          <span
+                            title={pickPublic(
+                              {
+                                de: 'Wird wöchentlich automatisch aus der WSDC Points Registry aktualisiert.',
+                                en: 'Automatically updated weekly from the WSDC Points Registry.',
+                                fr: 'Mis à jour automatiquement chaque semaine depuis la WSDC Points Registry.',
+                                pl: 'Automatycznie aktualizowane co tydzień z rejestru WSDC Points Registry.',
+                              },
+                              pubLocale,
+                            )}
+                          >
+                            {pickPublic(
+                              {
+                                de: `Stand: ${formatIsoDateShort(insights.generatedAt, pubLocale)}.`,
+                                en: `Updated ${formatIsoDateShort(insights.generatedAt, pubLocale)}.`,
+                                fr: `Mis à jour : ${formatIsoDateShort(insights.generatedAt, pubLocale)}.`,
+                                pl: `Stan: ${formatIsoDateShort(insights.generatedAt, pubLocale)}.`,
+                              },
+                              pubLocale,
+                            )}
+                          </span>
+                        </>
+                      )}
+                    </>
+                  )
                   : pickPublic(
                       {
                         de: 'Lade Live-Auswertung der offiziellen WSDC-Turnierhistorien …',

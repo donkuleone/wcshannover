@@ -540,8 +540,8 @@ export function ProsPage() {
   const hasWsdcSection = Boolean(activeCuratedProfile?.wsdcSummary);
 
   const proJumpItems = useMemo(() => {
-    if (!activePro) return [] as Array<{ id: string; label: string }>;
-    const items: Array<{ id: string; label: string }> = [];
+    if (!activePro) return [] as Array<{ id: string; label: string; count?: number }>;
+    const items: Array<{ id: string; label: string; count?: number }> = [];
     if (hasAboutSection) {
       items.push({
         id: 'pro-about',
@@ -560,29 +560,25 @@ export function ProsPage() {
         ),
       });
     }
-    if (hasWsdcSection && activeCuratedProfile?.wsdcSummary) {
-      const wsdcTotalPts =
-        (activeCuratedProfile.wsdcSummary.primary.totalPoints || 0) +
-        (activeCuratedProfile.wsdcSummary.secondary?.totalPoints || 0);
+    if (hasWsdcSection) {
       items.push({
         id: 'pro-wsdc',
-        label: wsdcTotalPts > 0 ? `WSDC · ${wsdcTotalPts} Pts` : 'WSDC',
+        label: pickPublic(
+          { de: 'WSDC-Punkte', en: 'WSDC Points', fr: 'Points WSDC', pl: 'Punkty WSDC' },
+          pubLocale,
+        ),
       });
     }
     items.push({
       id: 'pro-events',
       label: pickPublic(
-        {
-          de: `Termine (${activePro.upcomingEvents.length})`,
-          en: `Events (${activePro.upcomingEvents.length})`,
-          fr: `Dates (${activePro.upcomingEvents.length})`,
-          pl: `Terminy (${activePro.upcomingEvents.length})`,
-        },
+        { de: 'Termine', en: 'Events', fr: 'Dates', pl: 'Terminy' },
         pubLocale,
       ),
+      count: activePro.upcomingEvents.length,
     });
     return items;
-  }, [activePro, activeCuratedProfile, hasAboutSection, hasPartnersSection, hasWsdcSection, pubLocale]);
+  }, [activePro, hasAboutSection, hasPartnersSection, hasWsdcSection, pubLocale]);
 
   const scrollToProSection = (sectionId: string) => {
     setActiveSectionId(sectionId);
@@ -1333,7 +1329,7 @@ export function ProsPage() {
             )}
             class="sticky top-16 sm:top-20 z-30 bg-wcsNavy-50/95 dark:bg-wcsNavy-900/95 backdrop-blur-sm border-b border-wcsNavy-200 dark:border-slate-800/80"
           >
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-1 overflow-x-auto whitespace-nowrap">
               {proJumpItems.map((item) => {
                 const isActive = activeSectionId === item.id;
                 return (
@@ -1342,13 +1338,22 @@ export function ProsPage() {
                     type="button"
                     onClick={() => scrollToProSection(item.id)}
                     aria-current={isActive ? 'location' : undefined}
-                    class={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer shrink-0 ${
+                    class={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs transition-colors cursor-pointer shrink-0 ${
                       isActive
-                        ? 'bg-wcsPink-500 text-white border-wcsPink-500'
-                        : 'bg-white dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-200 border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500/60 hover:text-wcsPink-600 dark:hover:text-wcsPink-400'
+                        ? 'bg-wcsPink-500 text-white font-bold'
+                        : 'font-semibold text-wcsNavy-600 dark:text-slate-300 hover:bg-wcsNavy-200/60 dark:hover:bg-wcsNavy-800 hover:text-wcsNavy-900 dark:hover:text-white'
                     }`}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    {item.count !== undefined && (
+                      <span
+                        class={`tabular-nums font-medium ${
+                          isActive ? 'text-white/85' : 'text-wcsNavy-400 dark:text-slate-400'
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
                   </button>
                 );
               })}

@@ -160,7 +160,7 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [x] Upload `sugarpush-youtube-logo-800x800.png` as profile picture.
 - [ ] Replace channel banner with updated international **`sugarpush-youtube-banner-2560x1440.png`** (in Drive folder [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)).
 - [x] Upload `sugarpush-youtube-watermark-150x150.png` as video watermark (display: *Entire video*).
-- [ ] Update English channel description, keywords, and upload default template from **`europe & beyond`** to **international / 40+ countries + WSDC points** (copy-ready Google Doc in [`videos/YouTube`](https://drive.google.com/drive/folders/14nyGgTTmw-baC76f0HhlnU3d_pVXwoL0)).
+- [x] Update English channel description, keywords, and upload default template from **`europe & beyond`** to **international / 40+ countries + WSDC points** (30.12.2026; versioned single source of truth: this README — the old Drive doc `Kanal-Texte (International)` can be deleted).
 - [ ] Review & publish Debut Channel Trailer (`sugarpush-youtube-trailer-v10-en.mp4`, Drive ID `1Kmjlh4NHmPnRnJuyHeb--5pnZOAJQkW-` + custom thumbnail `sugarpush-youtube-trailer-v10-en-thumbnail.png` + `.en/.de/.pl/.fr.vtt` + circular `@sugarpushdance` Subscribe endscreen at `1:40–1:46` once a second video is live).
 - [x] Add `https://www.youtube.com/@sugarpushdance` to `sameAs` in Sugar Push `Organization` structured data (`JSON-LD`, 29.12.2026).
 

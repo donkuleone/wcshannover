@@ -9,7 +9,10 @@ Lebendes Planungs- & Qualitäts-Dokument für den offiziellen YouTube-Kanal **`S
 ## 1. Kanal-Strategie & Trennung
 
 * **Kein Redaktionsdruck:** Ziel sind **3–5 ruhige, zeitlose EN-Videos** (mit **4 Untertitelspuren**: `.en.vtt`, `.de.vtt`, `.pl.vtt`, `.fr.vtt`) statt wöchentlicher Upload-Pflicht.
-* **EN als Haupt-Tonspur:** Bündelt Views, Suche & Signale auf einem Kanal; DE/FR/PL werden über die Untertitel abgedeckt.
+* **4-Sprachen-Matrix (festgelegt am 30.12.2026 — EN + DE als Tonspur, FR + PL als Untertitel):**
+  * **Audio-Tonspuren (`Multi-Language Audio`):** **EN** bleibt die Original-Hauptspur (bündelt Views, Suche & Signale). Sobald YouTube Stufe 3 (*Erweiterte Funktionen*) die Spalte *Audio / Synchronisierung (Dub)* freischaltet, laden wir zusätzlich eine **eigene deutsche Tonspur (`-de-dub-for-en.m4a`, exakt auf die EN-Timeline getaktet, `-16 LUFS` inkl. Musikbett, `0 €` TTS aus vorhandenen DE-WAV-Backups)** auf demselben Video hoch — authentisch zu Rolf („Built in Hannover“ + international) und abdeckend für den großen DACH-Markt.
+  * **FR & PL:** Bewusst **keine** KI-Stimmklon-Tonspur (Authentizität + keine Muttersprachler-Audio-QA), stattdessen immer saubere `.fr.vtt`- und `.pl.vtt`-Untertitel (+ optional übersetzte Titel/Beschreibungen). Echte FR-/PL-Tonspuren erst, falls künftig Community-Heroes sie selbst einsprechen.
+  * **YouTube Auto-Dubbing:** Im Studio bewusst **deaktiviert** lassen (bzw. auf manuelle Prüfung stellen), damit keine generische KI-Stimme WCS-/WSDC-Begriffe verfälscht.
 * **Klare Trennung zwischen Teaser-Filmen und Making-ofs:**
   * **Öffentlich & prominent (Kanal-Trailer / Hauptbereich):** Evergreen-Teaser für Tänzer:innen (*„Was bringt mir Sugar Push?“*).
   * **Getrennt (eigene Playlist *„Behind the Scenes / Making of“* oder initial *Nicht gelistet*):** Making-of- und Tagebuchvideos für Veranstalter:innen, Partner und Tech-Neugierige.

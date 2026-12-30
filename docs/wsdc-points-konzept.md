@@ -19,7 +19,7 @@ Ziele dieses Konzepts:
 
 > *„Somit wird jetzt das Pro- und Trainerradar zu einem richtig krassen Killer-Feature und der Schweizer Taschenmesser-Gedanke für SugarPush wird noch deutlicher.“* (Rolf, 30.12.2026)
 
-Die WSDC-Integration schließt die Lücke zwischen reinen Punkte-Datenbanken und Event-/Workshop-Kalendern: Auf `sugarpush.dance` entsteht ein geschlossener Kreislauf **Event → Lineup → Pro-Profil mit verifizierten WSDC-Punkten & Historie → nächstes Event** (in DE/EN/FR/PL, `Static-First`, ohne Account-Zwang). Mit der geplanten Phase 4 (öffentliche WSDC-Suche für beliebige Tänzer:innen per Edge-Proxy) schärft sich das „Schweizer Taschenmesser“-Profil weiter – bei bewusster Abgrenzung zu Feature-Bloat und Turnier-Scoring-Portalen (siehe [`docs/sugarpush-vision.md`](./sugarpush-vision.md), §8.6 & §9).
+Die WSDC-Integration schließt die Lücke zwischen reinen Punkte-Datenbanken und Event-/Workshop-Kalendern: Auf `sugarpush.dance` entsteht ein geschlossener Kreislauf **Event → Lineup → Pro-Profil mit verifizierten WSDC-Punkten & Historie → nächstes Event** (in DE/EN/FR/PL, `Static-First`, ohne Account-Zwang). Mit der geplanten Phase 4 (öffentliche WSDC-Suche für beliebige Tänzer:innen per Edge-Proxy) schärft sich das „Schweizer Taschenmesser“-Profil weiter – bei klarer Abgrenzung gegen Multi-Dance-Feature-Bloat, aber ausdrücklich **ohne dogmatisches Tabu gegenüber einzelnen Anchor-Step-Funktionen**: Wenn weitere Features künftig dem holistischen Blick auf die West-Coast-Swing-Dimensionen dienen und daten-/wartungsseitig sauber tragbar sind, bleibt eine gezielte Übernahme bewusst offen (Rolf, 30.12.2026; Details siehe [`docs/sugarpush-vision.md`](./sugarpush-vision.md), §8.6 & §9).
 
 ---
 

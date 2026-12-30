@@ -1,0 +1,122 @@
+{
+  "script_number": 20,
+  "slug": "wsdc-progression-data-story",
+  "version": "v1",
+  "date": "2026-12-30",
+  "brand": "sugarpush.dance",
+  "source_page": {
+    "en": "https://sugarpush.dance/insights/wsdc-progression/",
+    "de": "https://sugarpush.dance/de/insights/wsdc-progression/"
+  },
+  "drive_folder_id": "1EaOvlpwTuovQQ_fnpT-_RHviFCJZwUSi",
+  "voice": {
+    "voice_id": "voice_r18fhqhrm44a",
+    "model": "models/gemini-3.8-flash-tts",
+    "tone": "calm, reassuring, warm, genuinely curious, zero exaggeration",
+    "music_bed": "sugarpush-ambient-bed.wav"
+  },
+  "encoding": {
+    "resolution": "1280x720",
+    "fps": 30,
+    "video_codec": "h264",
+    "profile": "High",
+    "level": "3.1",
+    "pix_fmt": "yuv420p",
+    "gop": 60,
+    "faststart": true,
+    "audio_codec": "aac",
+    "audio_rate_hz": 48000,
+    "audio_channels": 2,
+    "loudness_target_lufs": -16.0
+  },
+  "metrics_verified_live": {
+    "pros": 217,
+    "champions": 96,
+    "all_stars": 90,
+    "advanced": 31,
+    "scoring_finals": 13508,
+    "wsdc_events": 308,
+    "median_years": { "INT": 1.0, "ADV": 2.3, "ALS": 4.4, "CHMP": 7.3 },
+    "median_finals": { "INT": 4, "ADV": 11, "ALS": 22, "CHMP": 53 },
+    "steps_months": { "NEW_NOV": 7, "NOV_INT": 10, "INT_ADV": 14, "ADV_ALS": 21, "ALS_CHMP": 39 },
+    "covid_drop_pct": { "2020": -77, "2021": -87 },
+    "peak_2025_finals": 1415,
+    "covid_cohort_als_years": { "pre_covid": 3.7, "spanned_pandemic": 6.8, "delta": 3.0 },
+    "rule_change_2020_adv_pts": { "pre_2020": 48, "post_2020": 60 },
+    "dual_role_pct": { "any_secondary_pts": 23.0, "secondary_adv_plus": 11.1 }
+  },
+  "en": {
+    "duration_sec": 158.21,
+    "size_bytes": 10528716,
+    "size_mb": 10.04,
+    "integrated_lufs": -16.2,
+    "lra_lu": 2.5,
+    "true_peak_dbfs": -1.4,
+    "endscreen_window": "2:32-2:38",
+    "youtube": {
+      "title": "How Long Does It Take WCS Pros to Reach All-Star?",
+      "title_chars": 49,
+      "description_hook": "Explore every interactive chart live at https://sugarpush.dance/insights/wsdc-progression/ — a calm look at 217 touring West Coast Swing pros and 13,508 official WSDC scoring finals.",
+      "chapters": [
+        { "time": "0:00", "label": "Hi from Rolf – What do the WSDC numbers say?" },
+        { "time": "0:12", "label": "Milestones & Medians (217 Pros · 13,508 finals)" },
+        { "time": "0:48", "label": "Step by Step Between Divisions" },
+        { "time": "1:06", "label": "The Covid-19 Dip (2020–2021) & Comeback" },
+        { "time": "1:35", "label": "Leaders vs. Followers, 2020 Rule Change & Dual-Role" },
+        { "time": "2:00", "label": "Honest Context & Open Methodology" },
+        { "time": "2:18", "label": "Every Floor Matters" },
+        { "time": "2:32", "label": "Explore & Suggest the Next Data Story" }
+      ],
+      "pinned_comment": "Curious to inspect the numbers yourself — or look up individual pro curves? Everything is live, free, and ad-free here: https://sugarpush.dance/insights/wsdc-progression/  What WCS data question should we explore next?"
+    },
+    "drive": {
+      "mp4": { "file": "sugarpush-wsdc-progression-v1-en.mp4", "id": "1sSAWN38gtFpEEPYntDn9TS6k-NE1fbcO" },
+      "thumbnail": { "file": "sugarpush-wsdc-progression-v1-en-thumbnail.png", "id": "1ox1skbZcmoM26LK0WVanpCcR-8XBTmt1" },
+      "poster": { "file": "sugarpush-wsdc-progression-v1-en-poster.webp", "id": "1FJzx_pFNzm2WJq_VHW63t5q_Mgewo3BO" },
+      "vtt_en": { "file": "sugarpush-wsdc-progression-v1-en.en.vtt", "id": "12-PLTPW5fjuPQxJJQPrN5-w-wlJPhSVW" },
+      "vtt_de": { "file": "sugarpush-wsdc-progression-v1-en.de.vtt", "id": "1QnH1Jbv3Eou78JrAeYsen57WSkBpV3Qo" },
+      "vtt_pl": { "file": "sugarpush-wsdc-progression-v1-en.pl.vtt", "id": "1hbivpiROThXIVIxyccsr8J7eQsZjNI-2" },
+      "vtt_fr": { "file": "sugarpush-wsdc-progression-v1-en.fr.vtt", "id": "1ixHDvbQbv2tM8DVMVa7WZTSJkK_T1Zz7" }
+    }
+  },
+  "de": {
+    "duration_sec": 161.32,
+    "size_bytes": 10796857,
+    "size_mb": 10.30,
+    "integrated_lufs": -16.2,
+    "lra_lu": 3.2,
+    "true_peak_dbfs": -1.4,
+    "endscreen_window": "2:35-2:41",
+    "youtube": {
+      "title": "Wie lange brauchen WCS-Pros bis All-Star? | Data Story",
+      "title_chars": 54,
+      "description_hook": "Alle interaktiven Diagramme live auf https://sugarpush.dance/de/insights/wsdc-progression/ — eine ruhige Auswertung von 217 internationalen WCS-Pros und 13.508 offiziellen WSDC-Finals.",
+      "chapters": [
+        { "time": "0:00", "label": "Hi von Rolf – Was sagen die WSDC-Zahlen?" },
+        { "time": "0:13", "label": "Meilensteine & Median (217 Pros · 13.508 Finals)" },
+        { "time": "0:47", "label": "Stufe für Stufe zwischen den Divisions" },
+        { "time": "1:08", "label": "Der Corona-Knick (2020–2021) & das Comeback" },
+        { "time": "1:38", "label": "Leader vs. Follower, Regeländerung 2020 & Dual-Role" },
+        { "time": "2:03", "label": "Ehrliche Einordnung & offene Methodik" },
+        { "time": "2:21", "label": "Jede Tanzfläche zählt" },
+        { "time": "2:35", "label": "Mitmachen & nächste Data Story vorschlagen" }
+      ],
+      "pinned_comment": "Lust, selbst durch die Diagramme und einzelnen Pro-Kurven zu stöbern? Alles live, kostenlos und werbefrei: https://sugarpush.dance/de/insights/wsdc-progression/  Welche WCS-Datenfrage sollen wir als Nächstes beleuchten?"
+    },
+    "drive": {
+      "mp4": { "file": "sugarpush-wsdc-progression-v1-de.mp4", "id": "1gsuEoD1tz93bMfypWCHfxkNDt6j2UwlM" },
+      "thumbnail": { "file": "sugarpush-wsdc-progression-v1-de-thumbnail.png", "id": "1CfpjBSi1ZXgg2OUJsV6d7yjDduHghkLw" },
+      "poster": { "file": "sugarpush-wsdc-progression-v1-de-poster.webp", "id": "18jPeEOZN8twwKWUGot0Y3fSP_AWvW3tq" },
+      "vtt_de": { "file": "sugarpush-wsdc-progression-v1-de.de.vtt", "id": "1AYHFfv8zB8CshKTKuc0up5FFulru0Ib6" },
+      "vtt_en": { "file": "sugarpush-wsdc-progression-v1-de.en.vtt", "id": "1v5kzjFkPg-fMnmuDrPhsWe-joIbORIOI" },
+      "vtt_pl": { "file": "sugarpush-wsdc-progression-v1-de.pl.vtt", "id": "140Qi36fCyk5txRjha0Sd5fPaF3CURvBW" },
+      "vtt_fr": { "file": "sugarpush-wsdc-progression-v1-de.fr.vtt", "id": "1wdqqENVi4okNpiqUfDkXUHVfVYZYTtrL" }
+    }
+  },
+  "tts_backup_zip": {
+    "file": "sugarpush-wsdc-progression-v1-tts-backup.zip",
+    "id": "1fvGgbSLIFguvgd58fu-qxZCn1WT4_ILq",
+    "size_bytes": 10730179,
+    "files": 16
+  }
+}

@@ -184,10 +184,10 @@ Für beliebige Tänzer:innen (ca. 30.000 Einträge in der WSDC Registry) ist ein
 
 1. **Phase 1 – Core-Logik, Migration & Dry-Run-Abgleich *(✅ Umgesetzt auf `main` am 30.12.2026)*:**
    `db/migrations/034_pro_wsdc_points.sql`, `src/lib/wsdcPoints.ts` (+ Unit-Tests in `src/lib/wsdcPoints.test.ts` & `src/lib/proProfiles.test.ts`), `src/lib/pros.ts` (`wsdcSummary?` + `getProWsdcSearchAliases`), `src/lib/proProfiles.ts`, `scripts/sync-wsdc-points.mjs` (`--dry-run` Standard). **Live-Dry-Run (30.12.2026, 256 Pros, `0` Fehler):** `189` `auto_verified` (73,8 %) · `18` `ambiguous` (`4` `partial_name_match`: *Abi Vogels*, *Tren Veal*, *Benedetta Fighera*, *Matt Davis*; `14` `below_auto_match_threshold`: `INT`/`NOV`/`NEW`; `0` `multiple_exact_matches`) · `47` `not_found` · `2` `skipped_single_name` (*Franzi*, *Marvin*). History-JSON: **`393,2 KB` roh / `65,5 KB` gzip** (`189` Pros, `305` Events).
-2. **PR 2 – Admin-Pflege & wöchentlicher Workflow:**
-   `WSDC-ID`-Feld, Live-Check & Kandidaten-Freigabe in `src/components/AdminProProfiles.tsx` / `functions/api/admin/pro-profiles.ts` (inkl. `ta()` + `ADMIN_EN`), `.github/workflows/sync-wsdc-points.yml`, `prompts/update_pro_profiles.txt`.
-3. **PR 3 – Pro-Profil-UI & SSG:**
-   `pro-wsdc-history.json`-Export in `scripts/export-d1.mjs`, Punkte-Übersicht (Leader/Follower), Inline-SVG-Verlaufschart, ausklappbare Turniertabelle, Event-Verknüpfung & SSG-Integration in `src/pages/ProsPage.tsx` / `src/lib/proSsg.ts` (DE/EN/FR/PL) + Entscheidung `WSDC-E3` auf den Übersichtskarten.
+2. **Phase 2 – Admin-Pflege & wöchentlicher Workflow *(✅ Umgesetzt auf `main` am 30.12.2026)*:**
+   `functions/api/admin/wsdc-lookup.ts` (Admin-Live-Vorschau), WSDC-Erweiterung in `functions/api/admin/pro-profiles.ts` & `src/components/AdminProProfiles.tsx` (inkl. `ta()` + `ADMIN_EN`, `ambiguous`-Kandidatenliste mit Ein-Klick-Freigabe, `WSDC-ID`-Feld, Live-Check & `hideWsdcPoints`-Opt-out), `.github/workflows/sync-wsdc-points.yml` (Mittwoch 04:00 UTC + `workflow_dispatch`, ruft `sync-wsdc-points.mjs --apply` + `export-d1.mjs`).
+3. **Phase 3 – Pro-Profil-UI & SSG *(✅ Umgesetzt auf `main` am 30.12.2026)*:**
+   `src/components/ProWsdcSection.tsx` (Leader-/Follower-Karten, Fortschrittsbalken, lazy-geladener Inline-SVG-Verlaufschart aus `/data/pro-wsdc-history.json`, ausklappbare Turniertabelle mit Links zu kommenden Events, 4 Sprachen DE/EN/FR/PL), **`V2c` (ohne `+`)** auf Übersichtskarten in `src/pages/ProsPage.tsx` (zzgl. einheitlichem Kontinent-/Länder-Dropdown & Marken-SVG-Lupe `SEARCH_ICON_PATH` in `src/lib/brandIcons.ts`), kompakte `wsdcSummary`-SSG-Ausgabe in `src/lib/proSsg.ts` (aus Thin-Content-Wortzählung ausgenommen).
 4. **PR 4 (Ausbaustufe) – Öffentliche WSDC-Punkte-Suche („Schweizer Taschenmesser“):**
    Edge-gecachter Proxy (`functions/api/wsdc-lookup.ts`, `functions/api/wsdc-points.ts`), Suchseite (DE/EN/FR/PL), OG-Bilder, SEO-Integrity-Check, optional Pinnwand-Verknüpfung.
 

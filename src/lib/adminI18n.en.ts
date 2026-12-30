@@ -18,6 +18,24 @@ export const ADMIN_EN: Record<string, string> = {
   'Verwerfen': 'Dismiss',
   'Fehler beim Laden des Feedbacks.': 'Error loading feedback.',
   'Fehler beim Aktualisieren des Feedbacks.': 'Error updating feedback.',
+  // --- WSDC-Punkte-Anbindung (AdminProProfiles) ---
+  'Offene WSDC-Zuordnungen ({n})': 'Pending WSDC matches ({n})',
+  'Bitte Kandidaten per Klick bestätigen oder als ohne WSDC-Eintrag markieren.':
+    'Confirm a candidate with one click or mark as having no WSDC profile.',
+  'Kein WSDC-Profil': 'No WSDC profile',
+  'kein': 'none',
+  'WSDC-ID (0 = kein WSDC-Profil)': 'WSDC ID (0 = no WSDC profile)',
+  'Prüfe…': 'Checking…',
+  'Bei WSDC prüfen': 'Check WSDC',
+  'WSDC-Punkte öffentlich ausblenden': 'Hide WSDC points publicly',
+  'Vorschläge:': 'Suggestions:',
+  'Profil "{slug}" als ohne WSDC-Eintrag markiert.': 'Profile "{slug}" marked as having no WSDC entry.',
+  'WSDC-ID #{id} für "{slug}" bestätigt.': 'WSDC ID #{id} confirmed for "{slug}".',
+  'WSDC-ID konnte nicht gespeichert werden.': 'Could not save WSDC ID.',
+  'Bitte eine gültige numerische WSDC-ID eingeben.': 'Please enter a valid numeric WSDC ID.',
+  'Keine WSDC-Daten für diese ID gefunden.': 'No WSDC data found for this ID.',
+  'Fehler bei der WSDC-Abfrage.': 'Error querying WSDC.',
+  'Ungültige WSDC-ID (leer, 0 oder positive Ganzzahl).': 'Invalid WSDC ID (empty, 0, or positive integer).',
   // --- Strukturierte Kursfelder (Migration 027) ---
   'Kurs-Details (strukturiert)': 'Course details (structured)',
   'Wochentag (z. B. mon,wed)': 'Weekday (e.g. mon,wed)',
@@ -971,6 +989,12 @@ export const ADMIN_EN_EXTRA: Record<string, string> = {
 
 /** Meldungen der Admin-API (Server) → Englisch. Fehlende Texte erscheinen unübersetzt (Test schlägt dann fehl). */
 export const ADMIN_SERVER_EN: Record<string, string> = {
+  'Ungültige WSDC-ID (nur positive Ganzzahlen).': 'Invalid WSDC ID (positive integers only).',
+  'WSDC-Registry hat nicht geantwortet.': 'The WSDC registry did not respond.',
+  'Keine WSDC-Daten für diese ID gefunden.': 'No WSDC data found for this ID.',
+  'WSDC-Suche ist derzeit nicht erreichbar.': 'WSDC search is currently unreachable.',
+  'Parameter "id" oder "q" ist erforderlich.': 'Parameter "id" or "q" is required.',
+  'Fehler bei der WSDC-Abfrage.': 'Error querying WSDC.',
   'Einstellungen konnten nicht geladen werden.': 'Settings could not be loaded.',
   'Einstellungen konnten nicht gespeichert werden.': 'Settings could not be saved.',
   'Die Werte müssen ganze Zahlen von 1 bis 50 sein.': 'Values must be whole numbers from 1 to 50.',

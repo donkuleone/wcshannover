@@ -1,0 +1,64 @@
+name: Sync WSDC Points
+
+on:
+  schedule:
+    # Wöchentlich mittwochs 04:00 UTC (nach Eintragung der Wochenend-Turnierergebnisse)
+    - cron: '0 4 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync-wsdc-points:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sync-wsdc-points
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync WSDC points & history into D1
+        run: node scripts/sync-wsdc-points.mjs --apply --delay=350 --history-out public/data/pro-wsdc-history.json
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+
+      - name: Re-export pro-profiles.json with updated wsdcSummary
+        run: node scripts/export-d1.mjs
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+
+      - name: Commit updated WSDC data files if changed
+        id: commit
+        run: |
+          CHANGED=$(git status --porcelain public/data/pro-profiles.json public/data/pro-wsdc-history.json 2>/dev/null || true)
+          if [ -z "$CHANGED" ]; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "Keine Änderungen bei WSDC-Punkten oder Historie."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/pro-profiles.json public/data/pro-wsdc-history.json
+          git commit -m "chore(data): sync WSDC points & history"
+          git pull --rebase origin main
+          git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Cloudflare Pages deploy on WSDC changes
+        if: steps.commit.outputs.pushed == 'true'
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -269,6 +269,31 @@ export function buildProProfileStaticHtml(params: ProSsgRenderParams): string {
     }${nextStopHtml}</header>`,
   ];
 
+  if (curated?.wsdcSummary) {
+    const wsdc = curated.wsdcSummary;
+    const roleLine = (r: NonNullable<typeof wsdc.secondary>) => {
+      const roleLabel = r.role === 'leader' ? 'Leader' : 'Follower';
+      const divLabel = r.highestDivisionName || r.required;
+      const ptsLabel = `${r.highestPoints} ${r.highestPoints === 1 ? 'Pt' : 'Pts'}`;
+      const divBreakdown = r.divisions.map((d) => `${d.name}: ${d.points}`).join(', ');
+      return `<li><strong>${escapeHtml(roleLabel)}:</strong> ${escapeHtml(divLabel)} (${escapeHtml(ptsLabel)})${
+        divBreakdown ? ` — ${escapeHtml(divBreakdown)}` : ''
+      }</li>`;
+    };
+    const wsdcHeading =
+      locale === 'de'
+        ? 'WSDC-Punktestand'
+        : locale === 'fr'
+          ? 'Points WSDC'
+          : locale === 'pl'
+            ? 'Punkty WSDC'
+            : 'WSDC Points';
+    const items = [roleLine(wsdc.primary), ...(wsdc.secondary ? [roleLine(wsdc.secondary)] : [])].join('');
+    sections.push(
+      `<section data-wsdc-summary="true"><h2>${escapeHtml(wsdcHeading)} (WSDC #${wsdc.wsdcId})</h2><ul>${items}</ul></section>`,
+    );
+  }
+
   if (bio) {
     sections.push(
       `<section><h2>${escapeHtml(copy.aboutHeading(pro.name))}</h2><p>${escapeHtml(bio)}</p></section>`,
@@ -494,7 +519,8 @@ export function isProProfileIndexable(input: ProIndexabilityInput): boolean {
       : Boolean(String(curated?.bioEn || '').trim());
   if (hasCuratedBio) return true;
   if (!hasFullProName(pro.name)) return false;
-  return countVisibleHtmlWords(staticHtml) >= PRO_INDEXABLE_MIN_WORDS;
+  const htmlWithoutWsdcSummary = staticHtml.replace(/<section data-wsdc-summary="true">[\s\S]*?<\/section>/gi, ' ');
+  return countVisibleHtmlWords(htmlWithoutWsdcSummary) >= PRO_INDEXABLE_MIN_WORDS;
 }
 
 function truncateAtWordBoundary(raw: string | undefined, maxLen = 155): string {

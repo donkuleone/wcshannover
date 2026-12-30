@@ -1,18 +1,31 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
+import {
+  ProWsdcSection,
+  formatWsdcPts,
+  formatWsdcRoleLabel,
+  getWsdcDivisionBadgeClasses,
+} from '../components/ProWsdcSection.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { trackUmamiEvent } from '../lib/analytics.ts';
 import {
   CALENDAR_ICON_PATH,
   LOCATION_PIN_INNER_PATH,
   LOCATION_PIN_OUTER_PATH,
+  SEARCH_ICON_PATH,
   USERS_ICON_PATH,
 } from '../lib/brandIcons.ts';
 import { loadEventsPayloadWithFallback } from '../lib/d1Client.ts';
 import { formatEventDateDisplay, getEventLinks } from '../lib/events.ts';
 import { isProEvent } from '../lib/filter.ts';
-import { detectEventCountryCode, formatCityDisplayName } from '../lib/geo.ts';
+import {
+  detectEventCountryCode,
+  formatCityDisplayName,
+  getContinentLabel,
+  resolveContinentCode,
+  type ContinentCode,
+} from '../lib/geo.ts';
 import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic } from '../lib/i18n.ts';
 import {
   aggregatePros,
@@ -32,30 +45,10 @@ import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import { buildTrainerYoutubeSearchUrl } from '../lib/travel.ts';
 import type { WcsEvent } from '../lib/types.ts';
 
-type ProFilterTab = 'all' | 'wsdc' | 'region' | 'workshops';
+type ProFilterTab = 'all' | 'wsdc' | 'workshops';
 type ProSortMode = 'count' | 'next' | 'name';
 
-const EUROPEAN_COUNTRY_CODES = new Set([
-  'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB',
-  'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL',
-  'PT', 'RO', 'SE', 'SI', 'SK', 'UA',
-]);
-
-function getRegionFilterConfig(pubLocale: ReturnType<typeof getCurrentPublicLocale>): {
-  label: string;
-  countries: Set<string>;
-} {
-  if (pubLocale === 'de') {
-    return { label: 'DACH', countries: new Set(['DE', 'AT', 'CH']) };
-  }
-  if (pubLocale === 'fr') {
-    return { label: 'FR / BE / CH', countries: new Set(['FR', 'BE', 'CH']) };
-  }
-  if (pubLocale === 'pl') {
-    return { label: 'Polska', countries: new Set(['PL']) };
-  }
-  return { label: 'Europe', countries: EUROPEAN_COUNTRY_CODES };
-}
+const CONTINENT_FILTER_PREFIX = 'continent:';
 
 function getLocalizedCountryLabel(code: string, pubLocale: ReturnType<typeof getCurrentPublicLocale>): string {
   try {
@@ -535,7 +528,27 @@ export function ProsPage() {
     }, 2200);
   };
 
-  const regionFilter = useMemo(() => getRegionFilterConfig(pubLocale), [pubLocale]);
+  const continentOptions = useMemo(() => {
+    const counts = new Map<ContinentCode, number>();
+    for (const p of allPros) {
+      const seenForPro = new Set<ContinentCode>();
+      for (const cc of p.countries) {
+        const cont = resolveContinentCode(cc);
+        if (cont) seenForPro.add(cont);
+      }
+      for (const cont of seenForPro) {
+        counts.set(cont, (counts.get(cont) || 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .map(([code, count]) => ({
+        value: `${CONTINENT_FILTER_PREFIX}${code}`,
+        code,
+        count,
+        label: getContinentLabel(code, pubLocale),
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, pubLocale));
+  }, [allPros, pubLocale]);
 
   const countryOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -556,13 +569,18 @@ export function ProsPage() {
 
   const filteredPros = useMemo(() => {
     const q = normalizeProSearchText(searchQuery);
+    const selectedContinent = countryFilter.startsWith(CONTINENT_FILTER_PREFIX)
+      ? (countryFilter.slice(CONTINENT_FILTER_PREFIX.length) as ContinentCode)
+      : null;
+
     const list = allPros.filter((p) => {
       if (filterTab === 'wsdc' && p.wsdcCount === 0) return false;
-      if (filterTab === 'region' && !p.countries.some((cc) => regionFilter.countries.has(cc))) {
+      if (filterTab === 'workshops' && p.workshopCount === 0) return false;
+      if (selectedContinent) {
+        if (!p.countries.some((cc) => resolveContinentCode(cc) === selectedContinent)) return false;
+      } else if (countryFilter && !p.countries.includes(countryFilter)) {
         return false;
       }
-      if (filterTab === 'workshops' && p.workshopCount === 0) return false;
-      if (countryFilter && !p.countries.includes(countryFilter)) return false;
       if (q && !p.searchText.includes(q)) return false;
       return true;
     });
@@ -576,7 +594,7 @@ export function ProsPage() {
       }
       return b.eventCount - a.eventCount || a.name.localeCompare(b.name);
     });
-  }, [allPros, filterTab, regionFilter, countryFilter, searchQuery, sortMode]);
+  }, [allPros, filterTab, countryFilter, searchQuery, sortMode]);
 
   const totalTaggedEvents = useMemo(() => {
     const ids = new Set<string>();
@@ -800,12 +818,18 @@ export function ProsPage() {
                 {/* Suche & Filter */}
                 <div class="space-y-3">
                   <div class="relative max-w-2xl">
-                    <span
+                    <svg
                       aria-hidden="true"
-                      class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-wcsNavy-400 dark:text-slate-400 text-sm"
+                      class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-wcsPink-500 dark:text-wcsPink-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
                     >
-                      🔍
-                    </span>
+                      <path d={SEARCH_ICON_PATH} />
+                    </svg>
                     <input
                       type="search"
                       value={searchQuery}
@@ -861,10 +885,6 @@ export function ProsPage() {
                             ),
                           },
                           {
-                            id: 'region',
-                            label: regionFilter.label,
-                          },
-                          {
                             id: 'workshops',
                             label: pickPublic(
                               {
@@ -881,10 +901,7 @@ export function ProsPage() {
                         <button
                           key={tab.id}
                           type="button"
-                          onClick={() => {
-                            setFilterTab(tab.id);
-                            if (tab.id === 'region') setCountryFilter('');
-                          }}
+                          onClick={() => setFilterTab(tab.id)}
                           class={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors border ${
                             filterTab === tab.id
                               ? 'bg-wcsPink-500 text-white border-wcsPink-500'
@@ -897,27 +914,28 @@ export function ProsPage() {
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">
-                      {countryOptions.length > 0 && (
+                      {(continentOptions.length > 0 || countryOptions.length > 0) && (
                         <label class="inline-flex items-center gap-2 text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
                           <span class="sr-only">
                             {pickPublic(
-                              { de: 'Land:', en: 'Country:', fr: 'Pays :', pl: 'Kraj:' },
+                              {
+                                de: 'Region oder Land:',
+                                en: 'Region or country:',
+                                fr: 'Région ou pays :',
+                                pl: 'Region lub kraj:',
+                              },
                               pubLocale,
                             )}
                           </span>
                           <select
                             value={countryFilter}
-                            onChange={(e) => {
-                              const next = (e.target as HTMLSelectElement).value;
-                              setCountryFilter(next);
-                              if (next && filterTab === 'region') setFilterTab('all');
-                            }}
+                            onChange={(e) => setCountryFilter((e.target as HTMLSelectElement).value)}
                             aria-label={pickPublic(
                               {
-                                de: 'Nach Land filtern',
-                                en: 'Filter by country',
-                                fr: 'Filtrer par pays',
-                                pl: 'Filtruj według kraju',
+                                de: 'Nach Kontinent oder Land filtern',
+                                en: 'Filter by continent or country',
+                                fr: 'Filtrer par continent ou pays',
+                                pl: 'Filtruj według kontynentu lub kraju',
                               },
                               pubLocale,
                             )}
@@ -934,11 +952,44 @@ export function ProsPage() {
                                 pubLocale,
                               )}
                             </option>
-                            {countryOptions.map((opt) => (
-                              <option key={opt.code} value={opt.code}>
-                                {opt.label} ({opt.count})
-                              </option>
-                            ))}
+                            {continentOptions.length > 0 && (
+                              <optgroup
+                                label={pickPublic(
+                                  {
+                                    de: 'Kontinente',
+                                    en: 'Continents',
+                                    fr: 'Continents',
+                                    pl: 'Kontynenty',
+                                  },
+                                  pubLocale,
+                                )}
+                              >
+                                {continentOptions.map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label} ({opt.count})
+                                  </option>
+                                ))}
+                              </optgroup>
+                            )}
+                            {countryOptions.length > 0 && (
+                              <optgroup
+                                label={pickPublic(
+                                  {
+                                    de: 'Länder',
+                                    en: 'Countries',
+                                    fr: 'Pays',
+                                    pl: 'Kraje',
+                                  },
+                                  pubLocale,
+                                )}
+                              >
+                                {countryOptions.map((opt) => (
+                                  <option key={opt.code} value={opt.code}>
+                                    {opt.label} ({opt.count})
+                                  </option>
+                                ))}
+                              </optgroup>
+                            )}
                           </select>
                         </label>
                       )}
@@ -1197,6 +1248,14 @@ export function ProsPage() {
             /* Profil-Detailansicht */
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div class="lg:col-span-8 space-y-5">
+                {activeCuratedProfile?.wsdcSummary && (
+                  <ProWsdcSection
+                    slug={activePro.slug}
+                    summary={activeCuratedProfile.wsdcSummary}
+                    events={events}
+                    pubLocale={pubLocale}
+                  />
+                )}
                 {activeCuratedProfile &&
                   ((isEn ? activeCuratedProfile.bioEn : activeCuratedProfile.bioDe) ||
                     (activeCuratedProfile.teachingFocus &&
@@ -1893,6 +1952,62 @@ export function ProsPage() {
                               : curatedProfiles[pro.slug].taglineDe}
                           </p>
                         )}
+                      {(() => {
+                        const wsdc = curatedProfiles[pro.slug]?.wsdcSummary;
+                        if (!wsdc) return null;
+                        const primDivLabel =
+                          wsdc.primary.highestDivisionName || wsdc.primary.required || '';
+                        if (!primDivLabel) return null;
+                        const sec = wsdc.secondary;
+                        const secDivLabel = sec
+                          ? sec.highestDivisionName || sec.required || ''
+                          : '';
+                        return (
+                          <div class="space-y-1 pt-1" data-pro-card-wsdc="true">
+                            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                              <span
+                                class={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${getWsdcDivisionBadgeClasses(wsdc.primary.highestDivision || wsdc.primary.required)}`}
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  class="w-3 h-3 shrink-0"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                >
+                                  <circle cx="12" cy="8" r="5" />
+                                  <path d="M8.5 13L7 21l5-2.5L17 21l-1.5-8" />
+                                </svg>
+                                <span>{primDivLabel}</span>
+                              </span>
+                              <span class="text-xs font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
+                                {formatWsdcPts(wsdc.primary.highestPoints)}
+                              </span>
+                              <span class="text-[11px] font-medium text-wcsNavy-500 dark:text-slate-400">
+                                · {formatWsdcRoleLabel(wsdc.primaryRole, pubLocale)}
+                              </span>
+                            </div>
+                            {sec && secDivLabel && (
+                              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                                <span
+                                  class={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${getWsdcDivisionBadgeClasses(sec.highestDivision || sec.required)}`}
+                                >
+                                  {secDivLabel}
+                                </span>
+                                <span class="text-xs font-semibold tabular-nums text-wcsNavy-700 dark:text-slate-200">
+                                  {formatWsdcPts(sec.highestPoints)}
+                                </span>
+                                <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                                  · {formatWsdcRoleLabel(sec.role, pubLocale)}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                       <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
                         {pro.eventCount === 0
                           ? pickPublic(
@@ -1929,11 +2044,12 @@ export function ProsPage() {
 
                   <div class="flex items-center justify-between gap-2 pt-2 border-t border-wcsNavy-100 dark:border-slate-700/60">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      {curatedProfiles[pro.slug]?.wsdcDivision === 'Champion' && (
-                        <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
-                          Champion
-                        </span>
-                      )}
+                      {!curatedProfiles[pro.slug]?.wsdcSummary &&
+                        curatedProfiles[pro.slug]?.wsdcDivision === 'Champion' && (
+                          <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-bold">
+                            Champion
+                          </span>
+                        )}
                       {pro.wsdcCount > 0 && (
                         <span class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold">
                           WSDC

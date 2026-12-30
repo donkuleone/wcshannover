@@ -2,12 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { ta } from '../lib/adminI18n.ts';
 import type { ProCommunityVoice, ProVideoHighlight } from '../lib/pros.ts';
 import type { ProProfileField } from '../lib/proProfiles.ts';
+import type { WsdcMatchCandidate, WsdcPointsSummary } from '../lib/wsdcPoints.ts';
 
 interface AdminProfile {
   slug: string;
   name?: string;
   homeBase?: string;
   wsdcDivision?: string;
+  wsdcSummary?: WsdcPointsSummary;
+  wsdcId?: number | null;
+  wsdcMatchStatus?: string;
+  wsdcCandidates?: WsdcMatchCandidate[];
+  wsdcSyncedAt?: string;
+  hideWsdcPoints?: boolean;
   taglineDe?: string;
   taglineEn?: string;
   bioDe?: string;
@@ -38,6 +45,10 @@ interface FormState {
   name: string;
   homeBase: string;
   wsdcDivision: string;
+  wsdcId: string;
+  wsdcSummary: WsdcPointsSummary | null;
+  wsdcCandidates: WsdcMatchCandidate[];
+  hideWsdcPoints: boolean;
   taglineDe: string;
   taglineEn: string;
   bioDe: string;
@@ -56,6 +67,10 @@ const EMPTY_FORM: FormState = {
   name: '',
   homeBase: '',
   wsdcDivision: '',
+  wsdcId: '',
+  wsdcSummary: null,
+  wsdcCandidates: [],
+  hideWsdcPoints: false,
   taglineDe: '',
   taglineEn: '',
   bioDe: '',
@@ -75,6 +90,10 @@ function toForm(p: AdminProfile): FormState {
     name: p.name || '',
     homeBase: p.homeBase || '',
     wsdcDivision: p.wsdcDivision || '',
+    wsdcId: p.wsdcId === null || p.wsdcId === undefined ? '' : String(p.wsdcId),
+    wsdcSummary: p.wsdcSummary || null,
+    wsdcCandidates: p.wsdcCandidates || [],
+    hideWsdcPoints: Boolean(p.hideWsdcPoints),
     taglineDe: p.taglineDe || '',
     taglineEn: p.taglineEn || '',
     bioDe: p.bioDe || '',
@@ -101,6 +120,8 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
   const [form, setForm] = useState<FormState | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [wsdcChecking, setWsdcChecking] = useState(false);
+  const [wsdcPreviewMsg, setWsdcPreviewMsg] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -141,6 +162,78 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
       };
     });
 
+  const ambiguousProfiles = useMemo(
+    () => profiles.filter((p) => !p.removed && p.wsdcMatchStatus === 'ambiguous'),
+    [profiles],
+  );
+
+  const confirmWsdcId = async (p: AdminProfile, wscid: number) => {
+    setBusy(true);
+    try {
+      let wsdcSummary: WsdcPointsSummary | undefined;
+      if (wscid > 0) {
+        try {
+          const preview = await fetchJson<{ ok: boolean; summary?: WsdcPointsSummary }>(
+            `/api/admin/wsdc-lookup?id=${encodeURIComponent(String(wscid))}`,
+          );
+          if (preview.summary) wsdcSummary = preview.summary;
+        } catch {
+          // Best-effort Vorschau; der nächste wöchentliche Sync lädt die Summary nach.
+        }
+      }
+      await fetchJson('/api/admin/pro-profiles', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: p.slug,
+          wsdcId: wscid,
+          ...(wsdcSummary ? { wsdcSummary } : {}),
+        }),
+      });
+      onFeedback(
+        wscid === 0
+          ? ta('Profil "{slug}" als ohne WSDC-Eintrag markiert.', { slug: p.slug })
+          : ta('WSDC-ID #{id} für "{slug}" bestätigt.', { id: wscid, slug: p.slug }),
+      );
+      await load();
+    } catch (err) {
+      onFeedback(err instanceof Error ? err.message : ta('WSDC-ID konnte nicht gespeichert werden.'), true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const checkWsdcLive = async () => {
+    if (!form) return;
+    const rawId = form.wsdcId.trim();
+    if (!rawId || !/^\d+$/.test(rawId) || Number(rawId) <= 0) {
+      setWsdcPreviewMsg(ta('Bitte eine gültige numerische WSDC-ID eingeben.'));
+      return;
+    }
+    setWsdcChecking(true);
+    setWsdcPreviewMsg(null);
+    try {
+      const res = await fetchJson<{ ok: boolean; summary?: WsdcPointsSummary }>(
+        `/api/admin/wsdc-lookup?id=${encodeURIComponent(rawId)}`,
+      );
+      if (res.summary) {
+        setForm((prev) => (prev ? { ...prev, wsdcSummary: res.summary! } : prev));
+        const prim = res.summary.primary;
+        const sec = res.summary.secondary;
+        const label = `${res.summary.registryName} · ${prim.role}: ${prim.highestDivision || prim.required || '—'} ${prim.highestPoints} Pts${
+          sec ? ` · ${sec.role}: ${sec.highestDivision || sec.required || '—'} ${sec.highestPoints} Pts` : ''
+        }`;
+        setWsdcPreviewMsg(label);
+      } else {
+        setWsdcPreviewMsg(ta('Keine WSDC-Daten für diese ID gefunden.'));
+      }
+    } catch (err) {
+      setWsdcPreviewMsg(err instanceof Error ? err.message : ta('Fehler bei der WSDC-Abfrage.'));
+    } finally {
+      setWsdcChecking(false);
+    }
+  };
+
   const save = async () => {
     if (!form) return;
     let voices: unknown;
@@ -157,6 +250,12 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
       onFeedback(ta('YouTube-Highlights: ungültiges JSON.'), true);
       return;
     }
+    const rawWsdcId = form.wsdcId.trim();
+    const parsedWsdcId = rawWsdcId === '' ? null : Number(rawWsdcId);
+    if (parsedWsdcId !== null && (!Number.isInteger(parsedWsdcId) || parsedWsdcId < 0)) {
+      onFeedback(ta('Ungültige WSDC-ID (leer, 0 oder positive Ganzzahl).'), true);
+      return;
+    }
     setBusy(true);
     try {
       await fetchJson('/api/admin/pro-profiles', {
@@ -167,6 +266,9 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
           name: form.name,
           homeBase: form.homeBase,
           wsdcDivision: form.wsdcDivision,
+          wsdcId: parsedWsdcId,
+          ...(parsedWsdcId && parsedWsdcId > 0 && form.wsdcSummary ? { wsdcSummary: form.wsdcSummary } : {}),
+          hideWsdcPoints: form.hideWsdcPoints,
           taglineDe: form.taglineDe,
           taglineEn: form.taglineEn,
           bioDe: form.bioDe,
@@ -182,6 +284,7 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
       });
       onFeedback(ta('Profil "{slug}" gespeichert – Live-Seite wird beim nächsten Sync aktualisiert.', { slug: form.slug }));
       setForm(null);
+      setWsdcPreviewMsg(null);
       await load();
     } catch (err) {
       onFeedback(err instanceof Error ? err.message : ta('Profil konnte nicht gespeichert werden.'), true);
@@ -282,6 +385,59 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
         </p>
       )}
 
+      {ambiguousProfiles.length > 0 && (
+        <div
+          class="rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 space-y-2.5"
+          data-admin-wsdc-ambiguous
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-amber-900 dark:text-amber-200">
+              {ta('Offene WSDC-Zuordnungen ({n})', { n: ambiguousProfiles.length })}
+            </h4>
+            <span class="text-[11px] text-amber-800/80 dark:text-amber-300/80">
+              {ta('Bitte Kandidaten per Klick bestätigen oder als ohne WSDC-Eintrag markieren.')}
+            </span>
+          </div>
+          <div class="space-y-2">
+            {ambiguousProfiles.map((p) => (
+              <div
+                key={p.slug}
+                class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white dark:bg-wcsNavy-900 border border-amber-200/80 dark:border-amber-800/50 px-3 py-2 text-xs"
+              >
+                <div class="min-w-0">
+                  <span class="font-bold text-wcsNavy-900 dark:text-white">{p.name || p.slug}</span>
+                  {p.wsdcDivision && (
+                    <span class="ml-1.5 text-[11px] text-wcsNavy-500 dark:text-slate-400">({p.wsdcDivision})</span>
+                  )}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  {(p.wsdcCandidates || []).map((cand) => (
+                    <button
+                      key={cand.wscid}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void confirmWsdcId(p, cand.wscid)}
+                      class="rounded-md border border-wcsPink-400/60 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 text-wcsPink-700 dark:text-wcsPink-300 px-2 py-1 text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                    >
+                      {cand.name} (#{cand.wscid}
+                      {cand.division ? ` · ${cand.division}${cand.points !== undefined ? ` ${cand.points}` : ''}` : ''})
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void confirmWsdcId(p, 0)}
+                    class="rounded-md border border-slate-300 dark:border-slate-700 px-2 py-1 text-[11px] text-wcsNavy-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer disabled:opacity-50"
+                  >
+                    {ta('Kein WSDC-Profil')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <p class="text-sm text-wcsNavy-500 dark:text-slate-400">{ta('Lade Pro-Profile…')}</p>
       ) : visible.length === 0 ? (
@@ -293,6 +449,7 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
               <tr>
                 <th class="py-1 pr-3">{ta('Profil')}</th>
                 <th class="py-1 pr-3">{ta('Division')}</th>
+                <th class="py-1 pr-3">WSDC</th>
                 <th class="py-1 pr-3">{ta('Aktualisiert')}</th>
                 <th class="py-1 pr-3">{ta('Schutz')}</th>
                 <th class="py-1" />
@@ -306,6 +463,19 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
                     <span class="block text-[11px] text-wcsNavy-400">{p.slug}</span>
                   </td>
                   <td class="py-1.5 pr-3">{p.wsdcDivision || '—'}</td>
+                  <td class="py-1.5 pr-3 whitespace-nowrap">
+                    {p.wsdcId && p.wsdcId > 0 ? (
+                      <span class={p.hideWsdcPoints ? 'line-through opacity-60' : 'font-mono text-[11px]'}>
+                        #{p.wsdcId}
+                      </span>
+                    ) : p.wsdcMatchStatus === 'ambiguous' ? (
+                      <span class="text-amber-700 dark:text-amber-300 font-semibold">{ta('prüfen')}</span>
+                    ) : p.wsdcId === 0 ? (
+                      <span class="text-wcsNavy-400">{ta('kein')}</span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                   <td class="py-1.5 pr-3">{p.updatedAtIso.slice(0, 10)}</td>
                   <td class="py-1.5 pr-3">
                     {p.removed && <span class="mr-1">🪦 {ta('entfernt')}</span>}
@@ -319,6 +489,7 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
                       type="button"
                       onClick={() => {
                         setForm(toForm(p));
+                        setWsdcPreviewMsg(null);
                         setIsNew(false);
                       }}
                       class="underline mr-3"
@@ -384,6 +555,54 @@ export function AdminProProfiles({ fetchJson, onFeedback }: AdminProProfilesProp
                 <option value="Advanced">Advanced</option>
               </select>
             </label>
+            <div class="text-xs space-y-1 sm:col-span-2">
+              <div class="flex flex-wrap items-end gap-2">
+                <label class="flex-1 min-w-[160px] space-y-1">
+                  <span>{ta('WSDC-ID (0 = kein WSDC-Profil)')}</span>
+                  <input
+                    class={`${INPUT_CLASS} font-mono`}
+                    value={form.wsdcId}
+                    placeholder="z. B. 18678"
+                    onInput={(e) => setField('wsdcId', (e.target as HTMLInputElement).value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={wsdcChecking}
+                  onClick={() => void checkWsdcLive()}
+                  class="rounded-lg border border-wcsPink-400/60 bg-wcsPink-500/10 hover:bg-wcsPink-500/20 text-wcsPink-700 dark:text-wcsPink-300 px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                >
+                  {wsdcChecking ? ta('Prüfe…') : ta('Bei WSDC prüfen')}
+                </button>
+                <label class="inline-flex items-center gap-1.5 py-1.5 text-xs cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={form.hideWsdcPoints}
+                    onChange={(e) => setField('hideWsdcPoints', (e.target as HTMLInputElement).checked)}
+                    class="rounded border-slate-300"
+                  />
+                  {ta('WSDC-Punkte öffentlich ausblenden')}
+                </label>
+              </div>
+              {wsdcPreviewMsg && (
+                <p class="text-[11px] text-wcsNavy-600 dark:text-slate-300 font-medium">{wsdcPreviewMsg}</p>
+              )}
+              {form.wsdcCandidates.length > 0 && (
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="text-[11px] text-wcsNavy-500">{ta('Vorschläge:')}</span>
+                  {form.wsdcCandidates.map((cand) => (
+                    <button
+                      key={cand.wscid}
+                      type="button"
+                      onClick={() => setField('wsdcId', String(cand.wscid))}
+                      class="rounded border border-amber-400/60 bg-amber-50 dark:bg-amber-900/30 px-2 py-0.5 text-[11px] cursor-pointer"
+                    >
+                      {cand.name} (#{cand.wscid})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <label class="text-xs space-y-1 sm:col-span-2">
               <span>
                 {ta('Tagline (DE)')} {lockBox('taglineDe')}

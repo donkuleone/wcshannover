@@ -19,6 +19,7 @@ import {
   parseLockedFields,
 } from '../../../src/lib/proProfiles.ts';
 import { PSEUDO_SOURCES, type ChangeAction } from '../../../src/lib/runAnalytics.ts';
+import { parseWsdcSummaryJson, type WsdcMatchCandidate } from '../../../src/lib/wsdcPoints.ts';
 import { RUN_HEADERS, resolveRunContext, runWithChangeLog } from '../_runLog.ts';
 import {
   jsonResponse,
@@ -40,7 +41,24 @@ export function onRequestOptions(context: PagesFunctionContext): Response {
 
 type Row = Record<string, unknown>;
 
+function parseCandidates(raw: unknown): WsdcMatchCandidate[] {
+  if (typeof raw !== 'string' || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as WsdcMatchCandidate[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 function toApiProfile(row: Row) {
+  const rawWsdcId = row.wsdc_id;
+  const wsdcId =
+    rawWsdcId === null || rawWsdcId === undefined || rawWsdcId === ''
+      ? null
+      : Number.isFinite(Number(rawWsdcId))
+        ? Math.trunc(Number(rawWsdcId))
+        : null;
   return {
     slug: String(row.slug),
     ...mapRowToCuratedProfile(row),
@@ -48,6 +66,11 @@ function toApiProfile(row: Row) {
     isManual: Number(row.is_manual) === 1,
     lockedFields: parseLockedFields(row.locked_fields),
     removed: Number(row.removed) === 1,
+    wsdcId,
+    wsdcMatchStatus: String(row.wsdc_match_status || ''),
+    wsdcCandidates: parseCandidates(row.wsdc_candidates_json),
+    wsdcSyncedAt: String(row.wsdc_synced_at || ''),
+    hideWsdcPoints: Number(row.hide_wsdc_points) === 1,
   };
 }
 
@@ -157,11 +180,65 @@ async function handleUpsert(context: PagesFunctionContext): Promise<Response> {
         : String(existing?.locked_fields ?? '');
     const nextRemoved = manualEdit && input.removed !== undefined ? (input.removed ? 1 : 0) : Number(existing?.removed ?? 0);
 
+    // Optionale WSDC-Verknüpfung (nur manuelle Admin-Änderungen via Cloudflare Access)
+    let wsdcChanged = false;
+    const wsdcValues: Record<string, string | number | null> = {};
+    if (manualEdit && 'wsdcId' in body) {
+      const rawWsdc = body.wsdcId;
+      const nextWsdcId =
+        rawWsdc === null || rawWsdc === '' || rawWsdc === undefined
+          ? null
+          : Number.isFinite(Number(rawWsdc)) && Number(rawWsdc) >= 0
+            ? Math.trunc(Number(rawWsdc))
+            : undefined;
+      if (nextWsdcId !== undefined) {
+        const prevWsdcId =
+          existing?.wsdc_id === null || existing?.wsdc_id === undefined || existing?.wsdc_id === ''
+            ? null
+            : Math.trunc(Number(existing.wsdc_id));
+        if (nextWsdcId !== prevWsdcId) {
+          wsdcChanged = true;
+          wsdcValues.wsdc_id = nextWsdcId;
+          wsdcValues.wsdc_candidates_json = '[]';
+          if (nextWsdcId === null) {
+            wsdcValues.wsdc_match_status = '';
+            wsdcValues.wsdc_summary_json = '';
+          } else if (nextWsdcId === 0) {
+            wsdcValues.wsdc_match_status = 'not_found';
+            wsdcValues.wsdc_summary_json = '';
+          } else {
+            wsdcValues.wsdc_match_status = 'manual';
+            const parsedSummary = parseWsdcSummaryJson(body.wsdcSummary);
+            wsdcValues.wsdc_summary_json = parsedSummary ? JSON.stringify(parsedSummary) : '';
+            wsdcValues.wsdc_synced_at = parsedSummary ? parsedSummary.syncedAt || new Date().toISOString() : '';
+          }
+        } else if (nextWsdcId && nextWsdcId > 0 && 'wsdcSummary' in body) {
+          const parsedSummary = parseWsdcSummaryJson(body.wsdcSummary);
+          if (parsedSummary) {
+            const nextSumJson = JSON.stringify(parsedSummary);
+            if (nextSumJson !== String(existing?.wsdc_summary_json || '')) {
+              wsdcChanged = true;
+              wsdcValues.wsdc_summary_json = nextSumJson;
+              wsdcValues.wsdc_synced_at = parsedSummary.syncedAt || new Date().toISOString();
+            }
+          }
+        }
+      }
+    }
+    if (manualEdit && 'hideWsdcPoints' in body) {
+      const nextHide = body.hideWsdcPoints ? 1 : 0;
+      if (!existing || nextHide !== Number(existing.hide_wsdc_points ?? 0)) {
+        wsdcChanged = true;
+        wsdcValues.hide_wsdc_points = nextHide;
+      }
+    }
+
     const metaChanged =
       !existing ||
       nextManual !== Number(existing.is_manual) ||
       nextLocked !== String(existing.locked_fields ?? '') ||
-      nextRemoved !== Number(existing.removed);
+      nextRemoved !== Number(existing.removed) ||
+      wsdcChanged;
     if (existing && changedFields.length === 0 && !metaChanged) {
       return jsonResponse(
         {
@@ -177,8 +254,9 @@ async function handleUpsert(context: PagesFunctionContext): Promise<Response> {
     }
 
     const now = new Date().toISOString();
-    const values: Record<string, string | number> = {
+    const values: Record<string, string | number | null> = {
       ...cols,
+      ...wsdcValues,
       is_manual: nextManual,
       locked_fields: nextLocked,
       removed: nextRemoved,
@@ -187,7 +265,7 @@ async function handleUpsert(context: PagesFunctionContext): Promise<Response> {
 
     const entries = Object.entries(values);
     let sql: string;
-    let params: (string | number)[];
+    let params: (string | number | null)[];
     if (existing) {
       sql = `UPDATE pro_profiles SET ${entries.map(([k]) => `${k} = ?`).join(', ')} WHERE slug = ?;`;
       params = [...entries.map(([, v]) => v), input.slug];
@@ -203,7 +281,7 @@ async function handleUpsert(context: PagesFunctionContext): Promise<Response> {
     else if (nextRemoved === 1 && Number(existing.removed) === 0) action = 'archive';
     else if (nextRemoved === 0 && Number(existing.removed) === 1) action = 'reactivate';
     else if (changedFields.length > 0 && !existing.bio_de && !existing.tagline_de) action = 'enrich';
-    const logFields = changedFields.length > 0 ? changedFields : metaChanged ? ['protection'] : [];
+    const logFields = changedFields.length > 0 ? changedFields : wsdcChanged ? ['wsdc'] : metaChanged ? ['protection'] : [];
 
     await runWithChangeLog(
       db,

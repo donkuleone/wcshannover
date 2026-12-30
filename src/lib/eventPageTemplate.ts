@@ -497,7 +497,7 @@ html.dark .lang-switch-link:hover { color: var(--pink); }
 .theme-btn, .mobile-menu-btn {
   flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 0.5rem; border-radius: 0.75rem;
+  width: 2.25rem; height: 2.25rem; padding: 0; border-radius: 0.75rem;
   background: #e2e8f3; border: 1px solid #c8d3e4;
   color: #161E31; cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -862,7 +862,7 @@ html.dark .badge-hero { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
   .brand-title { font-size: 1rem; }
   .brand-sub { font-size: 0.75rem; }
   .brand-sub-claim { display: inline; }
-  .theme-btn, .mobile-menu-btn { padding: 0.625rem; }
+  .theme-btn, .mobile-menu-btn { width: 2.5rem; height: 2.5rem; padding: 0; }
   .meta-grid { padding: 1.1rem 1.25rem; }
   .meta-date-text { font-size: 1.08rem; }
   .related-grid { grid-template-columns: repeat(2, 1fr); }

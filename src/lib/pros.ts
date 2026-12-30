@@ -25,6 +25,7 @@ export interface ProVideoHighlight {
   url: string;
   year?: string;
   kind?: 'recent' | 'classic';
+  duration?: string;
 }
 
 export interface ProCuratedProfile {

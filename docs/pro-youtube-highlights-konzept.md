@@ -140,14 +140,14 @@ Ein Kandidat wird **sofort verworfen**, wenn eine dieser Bedingungen verletzt is
 
 ## 4. Entscheidungs- & Diskussionsprotokoll (`YT-E1`–`YT-E6`)
 
-| ID | Thema | Status | Empfehlung / Offene Optionen |
+| ID | Thema | Status | Festlegung |
 | :--- | :--- | :--- | :--- |
-| **`YT-E1`** | **Scope & Berechtigung** | 🟡 Offen | **Empfehlung:** Analog `WSDC-E7` nur für Pros mit WSDC-/Pro-Event-Staff-Status oder verifizierter WSDC-Division `≥ Advanced` (keine Video-Suche für lokale Coaches unterhalb `Advanced` / unaufgelöste Nur-Vornamen). |
-| **`YT-E2`** | **Anzeige zusätzlicher Metadaten in `ProVideoHighlightCard`** | 🟡 Offen | Option A: schlicht belassen (`Neu · 2026`). Option B (**Empfehlung prüfen**): statische **Videolänge** dezent ergänzen (`Neu · 2026 · 3:24`), da sie im Gegensatz zu Likes/Views nicht veraltet. Likes/Views bewusst **nicht** im Frontend anzeigen. |
-| **`YT-E3`** | **Such-Strategie pro Pro** | 🟡 Offen | **Empfehlung:** Adaptiv **1–2 `search.list`-Calls** (1. Call `order=relevance`, 2. Call `publishedAfter` oder `order=viewCount` nur bei leerem/schwachem Slot) → ~130–160 Units/Pro statt pauschal 200 Units. |
-| **`YT-E4`** | **Umgang mit den 287 Bestands-Videos** | 🟡 Offen | **Empfehlung:** Erst **6-Unit-Voll-Audit** (`--audit-only`) gegen `embeddable`, Verfügbarkeit, Laufzeit und echte Likes/Views; danach Ersetzungen nur bei Defekt, `recent > 24 Monate` oder Score **≥ +25 %** (Anti-Churn). |
-| **`YT-E5`** | **Betrieb & Arbeitsteilung mit `prompts/update_pro_profiles.txt`** | 🟡 Offen | **Empfehlung:** Eigene wöchentliche GitHub Action `.github/workflows/sync-pro-videos.yml` (analog `sync-wsdc-points.yml`); `prompts/update_pro_profiles.txt` kümmert sich künftig nur noch um Texte, `teachingFocus`, `communityVoices` und `sources` (bzw. Fallback, falls kein Key gesetzt ist). |
-| **`YT-E6`** | **D1-Spalte `videos_synced_at` & Run-Log-Source** | 🟡 Offen | **Empfehlung:** Optionale Migration `db/migrations/035_pro_videos_synced_at.sql` (`videos_synced_at TEXT NOT NULL DEFAULT ''`) für deterministische Rotation der ältesten Profile + eigene Run-Log-Quelle `source = pro_videos` (`EXPECTED_RUN_INTERVAL_HOURS`). |
+| **`YT-E1`** | **Scope & Berechtigung** | ✅ Entschieden (30.12.2026) | Analog `WSDC-E7`: nur Pros mit vollständigen Namen (≥ 2 Wörter) und WSDC-/Pro-Event-Staff-Status oder verifizierter WSDC-Division `≥ Advanced` (keine Video-Suche für lokale Coaches unterhalb `Advanced` / unaufgelöste Nur-Vornamen). |
+| **`YT-E2`** | **Anzeige zusätzlicher Metadaten in `ProVideoHighlightCard`** | ✅ Entschieden (30.12.2026) | **Art, Jahr und statische Videolänge** anzeigen (z. B. `Neu · 2026 · 3:24`), aber bewusst **keine Likes/Views** im Frontend (veralten zwischen Syncs). Typ & Validierung (`duration?: string`) seit Phase 1 vorhanden; UI-Ausgabe folgt in Phase 2/3. |
+| **`YT-E3`** | **Such-Strategie pro Pro** | ✅ Entschieden (30.12.2026) | Adaptiv **1–2 `search.list`-Calls**: erst 1× Relevanz (`maxResults=25`), 2. gezielte Suche (`publishedAfter` für `recent` bzw. `order=viewCount` für `classic`) nur bei leerem/schwachem Slot (~126–160 Units/Pro im Live-Test). |
+| **`YT-E4`** | **Umgang mit den 287 Bestands-Videos** | ✅ Entschieden (30.12.2026) | Erst **Voll-Audit** (`--audit-only`, real **5 Units** für 222 eindeutige IDs). Beim **Erst-Rollout** alle berechtigten Profile nach neuer Scoring-Formel **frisch auswählen** (außer `is_manual = 1` oder `'videoHighlights'` in `locked_fields`). Im späteren wöchentlichen Dauerbetrieb (sobald `videos_synced_at` gesetzt ist) schützt die **Anti-Churn-Hysterese** (`≥ +25 %`, `recent > 24 Monate` oder defekt). |
+| **`YT-E5`** | **Betrieb & Arbeitsteilung mit `prompts/update_pro_profiles.txt`** | ✅ Entschieden (30.12.2026) | Eigene wöchentliche GitHub Action `.github/workflows/sync-pro-videos.yml` (analog `sync-wsdc-points.yml`); `prompts/update_pro_profiles.txt` konzentriert sich künftig auf Bios/Texte/`teachingFocus`/`communityVoices`/`sources`. |
+| **`YT-E6`** | **D1-Spalte `videos_synced_at` & Run-Log-Source** | ✅ Entschieden (30.12.2026) | Kleine Migration `db/migrations/035_pro_videos_synced_at.sql` (`videos_synced_at TEXT NOT NULL DEFAULT ''`) für deterministische Rotation der ältesten Profile + eigene Run-Log-Quelle `source = pro_videos` (`EXPECTED_RUN_INTERVAL_HOURS`). |
 
 ---
 
@@ -157,9 +157,9 @@ Ein Kandidat wird **sofort verworfen**, wenn eine dieser Bedingungen verletzt is
 
 | Ort | Erforderlich? | Variablenname / Typ | Einrichtung & Hinweis |
 | :--- | :--- | :--- | :--- |
-| **Google Cloud Console** | **Ja (einmalig)** | API-Key für **YouTube Data API v3** | Projekt in https://console.cloud.google.com/ öffnen → *APIs & Services → Library* → **YouTube Data API v3** aktivieren → *Credentials → Create Credentials → API key* → **API restrictions streng auf `YouTube Data API v3` beschränken** (*Application restrictions* auf `None`, da GitHub Actions & Antigravity wechselnde IPs nutzen). 0 € Free Tier, kein Billing nötig. |
-| **GitHub Actions Secrets** | **Ja (für Produktion)** | Secret `YOUTUBE_API_KEY` | Repo `donkuleone/wcshannover` → *Settings → Secrets and variables → Actions → New repository secret* (oder `gh secret set YOUTUBE_API_KEY --repo donkuleone/wcshannover`). |
-| **Antigravity (Dry-Runs)** | Optional (für Tests im Chat) | `raw_secret` `YOUTUBE_API_KEY` | Über die sichere Antigravity-Credential-Karte speichern. Bewusst `raw_secret` (analog `GEMINI_TTS_RAW_KEY`), da die YouTube Data API v3 `X-Goog-Api-Key` statt `Authorization: Bearer` erwartet. |
+| **Google Cloud Console** | **Ja (einmalig)** | API-Key für **YouTube Data API v3** | Projekt in https://console.cloud.google.com/ öffnen → *APIs & Services → Library* → **YouTube Data API v3** aktivieren → *Credentials → Create Credentials → API key* → **API restrictions streng auf `YouTube Data API v3` beschränken** (*Application restrictions* auf `None`, da GitHub Actions & Antigravity wechselnde IPs nutzen). 0 € Free Tier, kein Billing nötig. **✅ Eingerichtet (30.12.2026).** |
+| **GitHub Actions Secrets** | **Ja (für Produktion)** | Secret `YOUTUBE_API_KEY` | Repo `donkuleone/wcshannover` → *Settings → Secrets and variables → Actions → New repository secret* (oder `gh secret set YOUTUBE_API_KEY --repo donkuleone/wcshannover`). **✅ Hinterlegt (30.12.2026).** |
+| **Antigravity (Dry-Runs)** | Optional (für Tests im Chat) | `raw_secret` `YOUTUBE_API_KEY` | Über die sichere Antigravity-Credential-Karte speichern. Bewusst `raw_secret` (analog `GEMINI_TTS_RAW_KEY`), da die YouTube Data API v3 `X-Goog-Api-Key` statt `Authorization: Bearer` erwartet. **✅ Hinterlegt (30.12.2026).** |
 | **Cloudflare Pages** | **Nein (bewusst weglassen!)** | — | Frontend & Pages Functions bleiben 100 % API-Key-frei und ohne Cookie-Banner. |
 | **Lokal (Entwicklung)** | Optional | `.env.local` (in `.gitignore`) | Nur für lokale `--audit-only`-/Dry-Run-Tests; niemals committen. |
 
@@ -167,17 +167,29 @@ Ein Kandidat wird **sofort verworfen**, wenn eine dieser Bedingungen verletzt is
 
 ## 6. Umsetzungs-Roadmap (Phasen 1–3)
 
-1. **Phase 1 – Reine Logik, Audit & Dry-Run-Review:**
-   * `src/lib/proYoutube.ts` (ISO-8601-Dauer-Parser, ASCII-Namensabgleich, WCS-/Negativ-Filter, Scoring-Formel, Anti-Duplikat-/Kontrast-Logik, Anti-Churn-Vergleich) + Unit-Tests (`src/lib/proYoutube.test.ts`).
-   * `scripts/fetch-pro-youtube-highlights.mjs` mit `--audit-only`, `--dry-run` (Standard), `--slug=<slug>` und `--limit=<n>`.
-   * Gemeinsamer Review des Dry-Run-Reports an **15–20 bekannten Pros** (inkl. 6-Unit-Bestands-Audit), um Schwellwerte und Gewichte feinzujustieren, bevor irgendetwas in D1 geschrieben wird.
-2. **Phase 2 – D1-Sync & Wochenbetrieb:**
-   * Optional nach `YT-E6`: Migration `db/migrations/035_pro_videos_synced_at.sql`.
-   * `--apply`-Modus gegen D1 inkl. Schutzregeln (`is_manual`, `locked_fields`, `removed = 1`) und Run-Log (`source = pro_videos`).
-   * `.github/workflows/sync-pro-videos.yml` (analog `sync-wsdc-points.yml`, inkl. graceful skip falls `YOUTUBE_API_KEY` nicht gesetzt ist) + Update von `prompts/update_pro_profiles.txt`, `src/lib/runAnalytics.ts` und `docs/automations.md`.
-3. **Phase 3 – Optionales UI-Feintuning:**
-   * Gemäß `YT-E2` ggf. dezente Laufzeit-Anzeige (`Neu · 2026 · 3:24`) in `ProVideoHighlightCard` + `duration`-Feld in `ProVideoHighlight` (`src/lib/pros.ts`, `src/lib/proProfiles.ts`).
-   * Optional: Warn-Badge im Admin-Tab `?tab=pros` für gesperrte/manuelle Videos, die im Audit als tot oder nicht einbettbar auffallen.
+1. **Phase 1 – Reine Logik, Audit & Dry-Run-Review *(✅ Umgesetzt am 30.12.2026)*:**
+   * `ProVideoHighlight.duration?: string` (`src/lib/pros.ts`, Format-Validierung `/^\d{1,2}:\d{2}(?::\d{2})?$/` in `src/lib/proProfiles.ts` + Test).
+   * `src/lib/proYoutube.ts` (erasable TS: HTML-Entities, ISO-8601-Dauer-Parser, Event-Jahr-Erkennung gegen Reuploads, `YT-E1`, ASCII-/Digraph-/Paar-Namens-Matching, WCS-/Negativ-Filter, Dual-Scoring, Anti-Duplikat-/Kontrast-Auswahl, adaptive 2. Suche & Audit) + `src/lib/proYoutube.test.ts`.
+   * `scripts/fetch-pro-youtube-highlights.mjs` (`--audit-only`, `--dry-run`, `--slugs=`, `--limit=`, `--max-quota=`, strikt `X-Goog-Api-Key`-Header) + npm-Skripte `audit:pro-videos` & `sync:pro-videos:dry`.
+   * **Live-Audit aller 287 Bestands-Videos (30.12.2026, 222 eindeutige IDs, `5` Quota-Units!):**
+     * Status: `284 ok` · `2 too_long` (`maddy-skinner` & `zac-skinner`: *Interview – Asia WCS Open 2019*, `17:06`) · `1 too_short` (`wiltrud-schneider`: *Portrait*, `0:24`, SD). **`0` tote / private / nicht-einbettbare Videos.**
+     * Hinweise: `49× classic_is_recent_year` (2025/2026), `27× recent_older_than_24m`, `5× missing_wcs_context`, `4× pro_name_missing`, `2× pro_name_not_in_title`, `1× sd_quality`. Median: **2.154 Views / 36 Likes** (`0` ausgeblendete Likes).
+   * **Live-Dry-Run an 16 Beispiel-Pros (30.12.2026, `2.017` Quota-Units gesamt, `20× search.list` + `17× videos.list`, Ø `126 Units/Pro`):**
+     * Starke Qualitäts-Sprünge u. a.: *Emeline Rochefeuille* (`classic` 14k → **43,0 Mio. Views / 307k Likes** *Macarena*), *Thibault Ramirez* (19k → **3,43 Mio. Views** *Global Grand Prix 2022*), *Ben Morris* (14k → **2,08 Mio. Views** *TAP 2021*), *Maxime Zzaoui* (5k → **651k Views** *Budafest 2020*), *Maddy Skinner* (`17:06`-Interview ersetzt durch *Budafest 2025 1st Place* + *The Open 2024*), *Bruno Lineker* (`0` → `2` Videos), *Florian Gräbe* (`1` → `2` Videos).
+     * **Konkrete Feintuning-Funde vor Phase 2:**
+       1. `WCS_CONTEXT_RE` um `the open` und `rising star` ergänzen (verhindert Fehlmarkierung von *The Open 2025/2026*).
+       2. `curated.name` in die Alias-Liste aufnehmen (z. B. `conny-ibrakovic` → *Conny Leban-Ibrakovic*; `kenneth-rutland` ↔ *KP Rutland*; Tipp-/Schreibvarianten wie *Maina Villa Cobarsi*).
+       3. `alias_fallback` nicht erst bei `eligibleCount === 0`, sondern bereits bei `eligibleCount <= 2` auslösen (hätte bei `abi-vogels` nach `"Abigail Vogels"` gesucht).
+       4. `prelims` / `heat` stark abwerten oder ausschließen (verhindert `0L/117V`-Prelim-Heat-Treffer).
+       5. Gewicht bei ausgeblendetem `likeCount` leicht senken (derzeit `0.90 * log10(views)` etwas großzügiger als sichtbare Likes, z. B. `~0.78`).
+2. **Phase 2 – Feintuning, D1-Sync & Wochenbetrieb *(offen)*:**
+   * Feintuning-Punkte 1–5 aus dem Phase-1-Dry-Run abstimmen & nachschärfen.
+   * Migration `db/migrations/035_pro_videos_synced_at.sql` (`YT-E6`).
+   * `--apply`-Modus gegen D1 inkl. Erst-Rollout-Regel (`YT-E4`), Schutzregeln (`is_manual`, `locked_fields`, `removed = 1`) und Run-Log (`source = pro_videos`).
+   * `.github/workflows/sync-pro-videos.yml` (`YT-E5`, analog `sync-wsdc-points.yml`, inkl. graceful skip falls `YOUTUBE_API_KEY` fehlt) + Update von `prompts/update_pro_profiles.txt`, `src/lib/runAnalytics.ts` und `docs/automations.md`.
+3. **Phase 3 – UI-Feintuning & Admin-Hinweis *(offen)*:**
+   * Gemäß `YT-E2` statische Laufzeit-Anzeige (`Neu · 2026 · 3:24`) in `ProVideoHighlightCard` rendern.
+   * Optional: Warn-Badge im Admin-Tab `?tab=pros` für gesperrte/manuelle Videos, die im Audit als tot, zu kurz/lang oder nicht einbettbar auffallen.
 
 ### Verifikations-Checkliste (für jeden Umsetzungs-PR)
 

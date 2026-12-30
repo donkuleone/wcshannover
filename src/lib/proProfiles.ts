@@ -109,6 +109,8 @@ function voices(v: unknown): ProCommunityVoice[] {
   return out;
 }
 
+const VIDEO_DURATION_RE = /^\d{1,2}:\d{2}(?::\d{2})?$/;
+
 function videoHighlights(v: unknown): ProVideoHighlight[] {
   if (!Array.isArray(v)) return [];
   const out: ProVideoHighlight[] = [];
@@ -120,9 +122,11 @@ function videoHighlights(v: unknown): ProVideoHighlight[] {
     if (!title || !url) continue;
     const year = str(o.year);
     const kindRaw = str(o.kind);
+    const duration = str(o.duration);
     const entry: ProVideoHighlight = { title, url };
     if (year) entry.year = year;
     if (VIDEO_KINDS.has(kindRaw)) entry.kind = kindRaw as ProVideoHighlight['kind'];
+    if (duration && VIDEO_DURATION_RE.test(duration)) entry.duration = duration;
     out.push(entry);
   }
   return out;

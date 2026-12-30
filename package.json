@@ -22,6 +22,8 @@
     "report:stats:dry": "node scripts/send-weekly-stats-report.mjs --dry-run",
     "diff:wsdc": "node scripts/diff-wsdc-events.mjs",
     "sync:wsdc-points:dry": "node scripts/sync-wsdc-points.mjs --dry-run",
+    "audit:pro-videos": "node scripts/fetch-pro-youtube-highlights.mjs --audit-only",
+    "sync:pro-videos:dry": "node scripts/fetch-pro-youtube-highlights.mjs --dry-run",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

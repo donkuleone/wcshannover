@@ -94,4 +94,20 @@ describe('proProfiles', () => {
     ]);
     expect(hidden.profiles['ben-morris'].wsdcSummary).toBeUndefined();
   });
+
+  it('keeps valid videoHighlights duration strings and drops invalid ones', () => {
+    const res = normalizeProProfileInput({
+      slug: 'test-pro',
+      videoHighlights: [
+        { title: 'Show A', url: 'https://www.youtube.com/watch?v=AEkfGi4Sevw', year: '2026', kind: 'recent', duration: '3:24' },
+        { title: 'Show B', url: 'https://www.youtube.com/watch?v=uRPQ3TLokqQ', year: '2020', kind: 'classic', duration: '1:02:05' },
+        { title: 'Show C', url: 'https://www.youtube.com/watch?v=cIU4FJuQ9WE', duration: '204s' },
+        { title: 'Show D', url: 'https://www.youtube.com/watch?v=ePd1VrQLBTA', duration: '3:2' },
+      ],
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const vids = res.input.fields.videoHighlights as Array<{ title: string; duration?: string }>;
+    expect(vids.map((v) => v.duration)).toEqual(['3:24', '1:02:05', undefined, undefined]);
+  });
 });

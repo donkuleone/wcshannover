@@ -146,11 +146,11 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 | `Left-Censoring` | **„Tänzer:innen, die schon vor Beginn der digitalen Liste aktiv waren“** |
 | `Margin of error` | *(entfällt beim Vollbestand weitgehend; bei Stichproben schlicht „ungefähre Schwankung“)* |
 
-### Verbindlicher 3-Story-Fahrplan (freigegeben am 31.12.2026)
-1. **Story #3 *(in Umsetzung)* — „Novice Hell – Myth or Reality?“** (`/insights/novice-division/`, EN/DE/FR/PL): Wie groß ist Novice wirklich (`64,2 %`)? Wie lange dauert der Weg nach Intermediate (`16 Mon.` / `5 Finals`, Leader = Follower)? Was wird aus einem reifen Jahrgang `2015–2019` (`46,2 %` aufgestiegen, `7,5 %` aktiv, `46,4 %` pausiert)? Dazu Jahres-Slider `2012–2026`, Dual-Role-Welle (`0,7 %` → `9,7 %`) und Frequenz-Effekt (`9` vs. `40 Mon.`). *(Direkte Antwort auf den #1-Reddit-Kommentar, `11 Upvotes`.)*
-2. **Story #4 *(geplant)* — „Weltkarte des Fortschritts: US vs. Europa vs. APAC (+ Dual-Role-Boom)“** (`/insights/wcs-regions/`): Länder- & US-Subregionen-Split auf dem Vollbestand (`EU 5.136 ≈ NA 5.240`; `US South 14/52`, `US West 15/58`, `US East 15/60`, `US Midwest 18/62`, `EU 18/67`, `APAC 22/86 Mon.`) plus ehrlicher Hinweis zur Annäherung Heimatregion über Event-Orte.
+### Verbindlicher 4-Story-Fahrplan (schlank geschnitten, 31.12.2026)
+1. **Story #3 *(live auf `/insights/novice-division/`, EN/DE/FR/PL)* — „Novice Hell – Myth or Reality?“:** Bewusst **schlank & spoilerfrei** — `64,2 %` Novice, `16 Mon.` Median / `5 Finals`, Verteilung, **Leader = Follower (`16 vs. 16`)**, reife Kohorte `2015–2019` (`46,2 %` aufgestiegen, `7,5 %` aktiv, `46,4 %` pausiert), Startjahrgänge, kompakter Stufen-Vergleich & kurzer Frequenz-Impuls (`9 vs. 18 vs. 40 Mon.`). *(Ohne Regionen-Spoiler, ohne Dual-Role-Welle, ohne Jahres-Slider.)*
+2. **Story #4 *(geplant)* — „Weltkarte des Fortschritts: US vs. Europa vs. APAC“** (`/insights/wcs-regions/`): Länder- & US-Subregionen-Split auf dem Vollbestand (`EU 5.136 ≈ NA 5.240`; `US South 14/52`, `US West 15/58`, `US East 15/60`, `US Midwest 18/62`, `EU 18/67`, `APAC 22/86 Mon.`) plus ehrlicher Hinweis zur Annäherung Heimatregion über Event-Orte.
 3. **Story #5 *(geplant)* — „Kleine Events vs. Mega-Events – Lohnt sich Point-Chasing?“** (`/insights/event-size/`): Statt starrem Durchschnitts-Tier (`≤ 2,2`, das 96 % in `small` bündelt) Vergleich **„überwiegend kleine Events (Tier 1–2)“ vs. „mit großen Events im Mix (mind. 1–2 Tier-3/4/5-Finals)“** neben der Turnier-Frequenz pro Jahr. **Vorarbeit:** historische WSDC-Tier-/Punkteregel-Änderungen (`2012–2026`) prüfen und konsistentes Regel-Zeitfenster (z. B. ab 2022) wählen.
-4. **Weitere Ideen aus demselben Datenfundament:** Turnier-Rhythmus & „Happy Social Dancers“ · die lebendige Divisions-Pyramide `2012–2026` · globale Wachstumskurve nach Kontinent.
+4. **Story #6 *(geplant · Bonus-Schatz)* — „Die Dual-Role-Welle & die lebendige Pyramide (`2012–2026`)“:** Eigene schlanke Story mit dem interaktiven **Jahres-Slider (`2012–2026`)** und dem starken Aufhänger **`0,7 %` (2019) → `9,7 %` (2026)** Dual-Role-Anteil über alle aktiven Turniertänzer:innen!
 
 ---
 

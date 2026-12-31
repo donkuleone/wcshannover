@@ -3,7 +3,6 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { BpmModal } from '../components/BpmModal.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
-import { trackUmamiEvent } from '../lib/analytics.ts';
 import { INSIGHTS_CHART_ICON_PATH, INFO_ICON_SVG } from '../lib/brandIcons.ts';
 import {
   getCurrentLocale,
@@ -14,10 +13,7 @@ import {
 } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import { formatInteger } from '../lib/wsdcInsights.ts';
-import type {
-  WsdcCommunityInsightsPayload,
-  YearlyDivisionStackPoint,
-} from '../lib/wsdcCommunityInsights.ts';
+import type { WsdcCommunityInsightsPayload } from '../lib/wsdcCommunityInsights.ts';
 
 function formatMonths(months: number, locale: PublicLocale): string {
   const num = Number.isInteger(months)
@@ -151,36 +147,17 @@ export function NoviceDivisionPage() {
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const { data, failed } = useCommunityInsights();
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
   }, [theme]);
 
-  useEffect(() => {
-    if (!data || data.yearlyDivisionStack.length === 0) return;
-    const latest = data.yearlyDivisionStack[data.yearlyDivisionStack.length - 1].year;
-    setSelectedYear((prev) =>
-      data.yearlyDivisionStack.some((entry) => entry.year === prev) ? prev : latest,
-    );
-  }, [data]);
-
   const homeHref = getLocalizedRoute('home', locale);
   const insightsHref = getLocalizedRoute('insights', locale);
   const story1Href = getLocalizedRoute('wsdcProgression', locale);
   const prosHref = getLocalizedRoute('pros', locale);
   const wsdcHref = getLocalizedRoute('wsdc', locale);
-
-  const stack = data?.yearlyDivisionStack ?? [];
-  const minYear = stack.length > 0 ? stack[0].year : 2012;
-  const maxYear = stack.length > 0 ? stack[stack.length - 1].year : 2026;
-  const yearEntry: YearlyDivisionStackPoint | null =
-    stack.find((e) => e.year === selectedYear) ?? stack[stack.length - 1] ?? null;
-
-  const yearTotalDiv = yearEntry
-    ? DIV_KEYS.reduce((sum, k) => sum + (yearEntry.byDivision[k] ?? 0), 0)
-    : 0;
 
   const overall = data?.noviceProgression.overall ?? null;
   const leader = data?.noviceProgression.byRole.leader ?? null;
@@ -190,10 +167,6 @@ export function NoviceDivisionPage() {
   const transitions = data?.allDivisionTransitions ?? [];
   const novToIntFreq =
     data?.eventSizeAndFrequency.find((m) => m.milestone === 'INT')?.byFrequency ?? [];
-  const macroRegions = (data?.regionalAllStarAndProgression.byMacroRegion ?? []).filter((r) =>
-    ['NA', 'EU', 'APAC'].includes(r.key),
-  );
-  const usSubRegions = data?.regionalAllStarAndProgression.byUsSubRegion ?? [];
 
   const maxHistPct = overall
     ? Math.max(...overall.histogram.map((h) => h.pct), 1)
@@ -634,128 +607,6 @@ export function NoviceDivisionPage() {
             </div>
           </section>
 
-          {/* Interactive Year Slider: Division Stack & Dual-Role Wave */}
-          <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div class="space-y-1.5 max-w-2xl">
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
-                  {pickPublic(
-                    {
-                      de: `Die lebendige Divisions-Pyramide (${minYear}–${maxYear})`,
-                      en: `The living division pyramid (${minYear}–${maxYear})`,
-                      fr: `La pyramide des divisions (${minYear}–${maxYear})`,
-                      pl: `Żywa piramida dywizji (${minYear}–${maxYear})`,
-                    },
-                    pubLocale,
-                  )}
-                </h2>
-                <p class="text-sm text-wcsNavy-600 dark:text-slate-300">
-                  {pickPublic(
-                    {
-                      de: 'Ziehe den Regler und sieh, wie stark die aktive Turnierszene gewachsen ist — und wie der Dual-Role-Anteil seit 2022 explodiert.',
-                      en: 'Move the slider to watch active competitors grow — and see dual-role dancing surge since 2022.',
-                      fr: 'Faites glisser le curseur pour voir la scène active grandir — et le double rôle exploser depuis 2022.',
-                      pl: 'Przesuń suwak i zobacz, jak rośnie aktywna scena — i jak od 2022 r. rośnie taniec w obu rolach.',
-                    },
-                    pubLocale,
-                  )}
-                </p>
-              </div>
-              {yearEntry && (
-                <div class="rounded-2xl bg-wcsNavy-100/90 dark:bg-wcsNavy-900/80 px-4 py-2.5 text-right shrink-0">
-                  <p class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
-                    {pickPublic({ de: 'Gewähltes Jahr', en: 'Selected year', fr: 'Année choisie', pl: 'Wybrany rok' }, pubLocale)}
-                  </p>
-                  <p class="text-2xl font-extrabold tabular-nums text-wcsPink-600 dark:text-wcsPink-400">
-                    {yearEntry.year}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {yearEntry && (
-              <div class="space-y-5">
-                <div class="space-y-2">
-                  <input
-                    type="range"
-                    min={minYear}
-                    max={maxYear}
-                    step={1}
-                    value={yearEntry.year}
-                    onInput={(e) => {
-                      const val = Number((e.currentTarget as HTMLInputElement).value);
-                      setSelectedYear(val);
-                      trackUmamiEvent('Insights-Filter', { seite: 'novice-division', jahr: String(val) });
-                    }}
-                    aria-label={pickPublic({ de: 'Jahr auswählen', en: 'Select year', fr: 'Choisir une année', pl: 'Wybierz rok' }, pubLocale)}
-                    class="w-full accent-wcsPink-500 cursor-pointer"
-                  />
-                  <div class="flex justify-between text-xs font-semibold tabular-nums text-wcsNavy-500 dark:text-slate-400">
-                    <span>{minYear}</span>
-                    <span>2019</span>
-                    <span>2022</span>
-                    <span>{maxYear}</span>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div class="rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 p-4">
-                    <p class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
-                      {pickPublic({ de: 'Aktive Tänzer:innen', en: 'Active dancers', fr: 'Danseurs actifs', pl: 'Aktywni tancerze' }, pubLocale)}
-                    </p>
-                    <p class="text-2xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
-                      {formatInteger(yearEntry.activeDancers, pubLocale)}
-                    </p>
-                  </div>
-                  <div class="rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 p-4">
-                    <p class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
-                      {pickPublic({ de: 'Punkte-Finals in diesem Jahr', en: 'Scoring finals that year', fr: 'Finales primées cette année', pl: 'Punktowane finały w tym roku' }, pubLocale)}
-                    </p>
-                    <p class="text-2xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
-                      {formatInteger(yearEntry.scoringFinals, pubLocale)}
-                    </p>
-                  </div>
-                  <div class="rounded-2xl bg-wcsPink-500/10 dark:bg-wcsPink-500/15 border border-wcsPink-500/20 p-4">
-                    <p class="text-xs font-semibold text-wcsPink-700 dark:text-wcsPink-300">
-                      {pickPublic({ de: 'Dual-Role (beide Rollen)', en: 'Dual-role (both roles)', fr: 'Double rôle', pl: 'Podwójna rola' }, pubLocale)}
-                    </p>
-                    <p class="text-2xl font-extrabold tabular-nums text-wcsPink-700 dark:text-wcsPink-300">
-                      {formatPct(yearEntry.dualRoleSharePct, pubLocale)}{' '}
-                      <span class="text-sm font-semibold">
-                        ({formatInteger(yearEntry.dualRoleCount, pubLocale)})
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                <div class="space-y-2.5">
-                  {DIV_KEYS.map((key) => {
-                    const count = yearEntry.byDivision[key] ?? 0;
-                    const share = yearTotalDiv > 0 ? (count / yearTotalDiv) * 100 : 0;
-                    return (
-                      <div key={key} class="space-y-1">
-                        <div class="flex items-center justify-between text-xs sm:text-sm">
-                          <span class={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${DIV_META[key].badge}`}>
-                            {DIV_META[key].label}
-                          </span>
-                          <span class="font-semibold tabular-nums text-wcsNavy-700 dark:text-slate-200">
-                            {formatInteger(count, pubLocale)} ({formatPct(share, pubLocale)})
-                          </span>
-                        </div>
-                        <div class="h-3 rounded-full bg-wcsNavy-150 dark:bg-wcsNavy-900 overflow-hidden">
-                          <div
-                            class={`h-full rounded-full transition-all duration-300 ${DIV_META[key].bar}`}
-                            style={{ width: `${Math.max(1, share * 1.6)}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </section>
-
           {/* All Transitions + Frequency Effect */}
           <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
@@ -917,76 +768,6 @@ export function NoviceDivisionPage() {
               </div>
             </section>
           )}
-
-          {/* Sneak Peek to Story #4 (Regions) */}
-          <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-5">
-            <div class="space-y-1.5 max-w-3xl">
-              <p class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400">
-                {pickPublic({ de: 'Vorschau auf Data Story #4', en: 'Preview of Data Story #4', fr: 'Aperçu de la Data Story #4', pl: 'Zapowiedź Data Story #4' }, pubLocale)}
-              </p>
-              <h2 class="text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
-                {pickPublic(
-                  {
-                    de: 'Erster Blick nach Regionen (Europa ≈ Nordamerika)',
-                    en: 'First look by region (Europe ≈ North America)',
-                    fr: 'Premier regard par région (Europe ≈ Amérique du Nord)',
-                    pl: 'Pierwszy rzut oka na regiony (Europa ≈ Ameryka Płn.)',
-                  },
-                  pubLocale,
-                )}
-              </h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div class="space-y-2.5">
-                <p class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
-                  {pickPublic({ de: 'Makro-Regionen (NOV → INT)', en: 'Macro regions (NOV → INT)', fr: 'Grandes régions (NOV → INT)', pl: 'Makroregiony (NOV → INT)' }, pubLocale)}
-                </p>
-                {macroRegions.map((r) => (
-                  <div
-                    key={r.key}
-                    class="flex items-center justify-between rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 px-4 py-2.5 text-sm"
-                  >
-                    <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">
-                      {r.key === 'NA'
-                        ? pickPublic({ de: 'Nordamerika', en: 'North America', fr: 'Amérique du Nord', pl: 'Ameryka Płn.' }, pubLocale)
-                        : r.key === 'EU'
-                          ? pickPublic({ de: 'Europa', en: 'Europe', fr: 'Europe', pl: 'Europa' }, pubLocale)
-                          : 'APAC'}{' '}
-                      <span class="text-xs font-normal text-wcsNavy-500 dark:text-slate-400">
-                        ({formatInteger(r.activeDancers, pubLocale)})
-                      </span>
-                    </span>
-                    <span class="font-bold tabular-nums text-wcsPink-600 dark:text-wcsPink-400">
-                      {r.noviceToInt ? formatMonths(r.noviceToInt.medianMonths, pubLocale) : '—'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div class="space-y-2.5">
-                <p class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
-                  {pickPublic({ de: 'US-Subregionen (NOV → INT)', en: 'US subregions (NOV → INT)', fr: 'Sous-régions US (NOV → INT)', pl: 'Subregiony USA (NOV → INT)' }, pubLocale)}
-                </p>
-                {usSubRegions.map((r) => (
-                  <div
-                    key={r.key}
-                    class="flex items-center justify-between rounded-xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 px-4 py-2.5 text-sm"
-                  >
-                    <span class="font-semibold text-wcsNavy-800 dark:text-slate-200">
-                      {r.key.replace('US_', 'US ')}{' '}
-                      <span class="text-xs font-normal text-wcsNavy-500 dark:text-slate-400">
-                        ({formatInteger(r.activeDancers, pubLocale)})
-                      </span>
-                    </span>
-                    <span class="font-bold tabular-nums text-teal-700 dark:text-teal-400">
-                      {r.noviceToInt ? formatMonths(r.noviceToInt.medianMonths, pubLocale) : '—'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
 
           {/* Collapsible Methodology Box */}
           <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 overflow-hidden shadow-sm">

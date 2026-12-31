@@ -373,9 +373,9 @@ export function InsightsHubPage() {
                 <p class="text-sm sm:text-base text-wcsNavy-600 dark:text-slate-300 leading-relaxed max-w-3xl">
                   {pickPublic(
                     {
-                      de: '64,2 % aller registrierten Tänzer:innen stehen in Novice. Im Median dauert der Sprung nach Intermediate 16 Monate und 5 Punkte-Finals — auf den Monat gleich für Leader und Follower. Mit interaktivem Jahres-Slider (2012–2026) und dem Dual-Role-Boom.',
-                      en: '64.2% of registered dancers sit in Novice. Moving up to Intermediate takes a median of 16 months and 5 scoring finals — identical for Leaders and Followers. Includes an interactive 2012–2026 slider and the dual-role surge.',
-                      fr: '64,2 % des danseurs inscrits sont en Novice. Le passage vers Intermediate prend 16 mois et 5 finales primées en médiane — identique pour Leaders et Followers. Avec curseur 2012–2026.',
+                      de: '64,2 % aller registrierten Tänzer:innen stehen in Novice. Im Median dauert der Sprung nach Intermediate 16 Monate und 5 Punkte-Finals — auf den Monat gleich für Leader und Follower. Inklusive reifer Kohorte 2015–2019 und Frequenz-Effekt.',
+                      en: '64.2% of registered dancers sit in Novice. Moving up to Intermediate takes a median of 16 months and 5 scoring finals — identical for Leaders and Followers. Includes the 2015–2019 class and frequency effect.',
+                      fr: '64,2 % des danseurs inscrits sont en Novice. Le passage vers Intermediate prend 16 mois et 5 finales primées en médiane — identique pour Leaders et Followers.',
                       pl: '64,2% zarejestrowanych tancerzy jest w Novice. Awans do Intermediate zajmuje średnio 16 miesięcy i 5 punktowanych finałów — tyle samo dla Leaderów i Followerów.',
                     },
                     pubLocale,
@@ -392,8 +392,8 @@ export function InsightsHubPage() {
                   <span class="px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/80 text-wcsNavy-800 dark:text-slate-200">
                     Leader 16 = Follower 16
                   </span>
-                  <span class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-800 dark:text-sky-300">
-                    Dual-Role 9.7% (2026)
+                  <span class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300">
+                    {pickPublic({ de: '5 Punkte-Finals', en: '5 scoring finals', fr: '5 finales primées', pl: '5 finałów' }, pubLocale)}
                   </span>
                 </div>
               </div>

@@ -139,10 +139,10 @@ export const INSIGHTS_SEO_META: Record<
     en: {
       title: 'Novice Hell: How Long Does Novice Really Take? | Sugar Push',
       description:
-        'Analysis of all 28,476 WSDC dancers: 64% in Novice, 16-month median to Intermediate, Leader vs. Follower, and the 2012–2026 division shift.',
+        'Analysis of all 28,476 WSDC dancers: 64% in Novice, 16-month median to Intermediate, Leader vs. Follower, and the 2015–2019 Novice class.',
       ogTitle: 'Novice Hell: How Long Does Novice Really Take? | Sugar Push',
       ogDescription:
-        'Analysis of all 28,476 WSDC dancers: 64% in Novice, 16-month median to Intermediate, Leader vs. Follower, and the 2012–2026 division shift.',
+        'Analysis of all 28,476 WSDC dancers: 64% in Novice, 16-month median to Intermediate, Leader vs. Follower, and the 2015–2019 Novice class.',
       ogLocale: 'en_US',
       ogImage: 'https://sugarpush.dance/og/novice-division.png',
       imageAlt: 'Novice Hell: How Long Does Novice Really Take? – Sugar Push',
@@ -151,10 +151,10 @@ export const INSIGHTS_SEO_META: Record<
     de: {
       title: 'Novice Hell: Wie lange dauert Novice wirklich? | Sugar Push',
       description:
-        'Datenanalyse aller 28.476 WSDC-Tänzer:innen: 64 % in Novice, 16 Monate Median bis Intermediate, Leader vs. Follower und Jahresverlauf 2012–2026.',
+        'Datenanalyse aller 28.476 WSDC-Tänzer:innen: 64 % in Novice, 16 Monate Median bis Intermediate, Leader vs. Follower und Jahrgang 2015–2019.',
       ogTitle: 'Novice Hell: Wie lange dauert Novice wirklich? | Sugar Push',
       ogDescription:
-        'Datenanalyse aller 28.476 WSDC-Tänzer:innen: 64 % in Novice, 16 Monate Median bis Intermediate, Leader vs. Follower und Jahresverlauf 2012–2026.',
+        'Datenanalyse aller 28.476 WSDC-Tänzer:innen: 64 % in Novice, 16 Monate Median bis Intermediate, Leader vs. Follower und Jahrgang 2015–2019.',
       ogLocale: 'de_DE',
       ogImage: 'https://sugarpush.dance/og/novice-division.png',
       imageAlt: 'Novice Hell: Wie lange dauert Novice wirklich? – Sugar Push',
@@ -163,10 +163,10 @@ export const INSIGHTS_SEO_META: Record<
     fr: {
       title: 'Novice Hell : combien de temps dure Novice ? | Sugar Push',
       description:
-        'Analyse de 28 476 danseurs WSDC : 64 % en Novice, médiane de 16 mois vers Intermediate, Leader vs. Follower et évolution 2012–2026.',
+        'Analyse de 28 476 danseurs WSDC : 64 % en Novice, médiane de 16 mois vers Intermediate, Leader vs. Follower et promotion 2015–2019.',
       ogTitle: 'Novice Hell : combien de temps dure Novice ? | Sugar Push',
       ogDescription:
-        'Analyse de 28 476 danseurs WSDC : 64 % en Novice, médiane de 16 mois vers Intermediate, Leader vs. Follower et évolution 2012–2026.',
+        'Analyse de 28 476 danseurs WSDC : 64 % en Novice, médiane de 16 mois vers Intermediate, Leader vs. Follower et promotion 2015–2019.',
       ogLocale: 'fr_FR',
       ogImage: 'https://sugarpush.dance/og/novice-division.png',
       imageAlt: 'Novice Hell : combien de temps dure Novice ? – Sugar Push',
@@ -175,10 +175,10 @@ export const INSIGHTS_SEO_META: Record<
     pl: {
       title: 'Novice Hell: ile naprawdę trwa Novice? | Sugar Push',
       description:
-        'Analiza 28 476 tancerzy WSDC: 64% w Novice, mediana 16 miesięcy do Intermediate, Leader vs. Follower i zmiany z lat 2012–2026.',
+        'Analiza 28 476 tancerzy WSDC: 64% w Novice, mediana 16 miesięcy do Intermediate, Leader vs. Follower i rocznik 2015–2019.',
       ogTitle: 'Novice Hell: ile naprawdę trwa Novice? | Sugar Push',
       ogDescription:
-        'Analiza 28 476 tancerzy WSDC: 64% w Novice, mediana 16 miesięcy do Intermediate, Leader vs. Follower i zmiany z lat 2012–2026.',
+        'Analiza 28 476 tancerzy WSDC: 64% w Novice, mediana 16 miesięcy do Intermediate, Leader vs. Follower i rocznik 2015–2019.',
       ogLocale: 'pl_PL',
       ogImage: 'https://sugarpush.dance/og/novice-division.png',
       imageAlt: 'Novice Hell: ile naprawdę trwa Novice? – Sugar Push',
@@ -747,9 +747,6 @@ export function buildNoviceDivisionStaticHtml(
   const matActive = mature ? String(mature.stillActiveNovicePct) : '7.5';
   const matStopped = mature ? String(mature.stoppedInNovicePct) : '46.4';
   const matStopPts = mature ? String(mature.stoppedMedianPoints) : '5';
-  const latestYear = data.yearlyDivisionStack[data.yearlyDivisionStack.length - 1];
-  const dualLatestPct = latestYear ? String(latestYear.dualRoleSharePct) : '9.7';
-  const dualLatestCount = latestYear ? formatInteger(latestYear.dualRoleCount, locale) : '666';
   const novToIntFreq = data.eventSizeAndFrequency.find((m) => m.milestone === 'INT')?.byFrequency ?? [];
   const freqLow = novToIntFreq.find((f) => f.key === 'low');
   const freqMod = novToIntFreq.find((f) => f.key === 'moderate');
@@ -781,8 +778,8 @@ export function buildNoviceDivisionStaticHtml(
       <p>Betrachtet man alle ${matN} Tänzer:innen, die zwischen 2015 und 2019 ihren ersten Novice-Punkt geholt haben, sind ${matGrad} % nach Intermediate oder höher aufgestiegen, ${matActive} % tanzen heute noch aktiv in Novice und ${matStopped} % haben pausiert oder aufgehört (typischerweise mit ${matStopPts} Punkten aus zwei Finals).</p>
     </section>
     <section>
-      <h2>Turnier-Frequenz &amp; Dual-Role-Trend</h2>
-      <p>Alle Gruppen brauchen im Median dieselben ${medFinals} Punkte-Finals, aber die Kalenderzeit hängt stark davon ab, wie oft man ins Finale kommt: selten (${freqLow ? freqLow.medianMonths : 40} Monate), normal (${freqMod ? freqMod.medianMonths : 18} Monate) und sehr häufig (${freqHigh ? freqHigh.medianMonths : 9} Monate). Gleichzeitig wächst der Dual-Role-Anteil kräftig auf ${dualLatestPct} % (${dualLatestCount} Tänzer:innen im jüngsten Jahr).</p>
+      <h2>Warum es sich so unterschiedlich anfühlt: Frequenz</h2>
+      <p>Alle Gruppen brauchen im Median dieselben ${medFinals} Punkte-Finals, aber die Kalenderzeit hängt stark davon ab, wie oft man ins Finale kommt: selten (${freqLow ? freqLow.medianMonths : 40} Monate), normal (${freqMod ? freqMod.medianMonths : 18} Monate) und sehr häufig (${freqHigh ? freqHigh.medianMonths : 9} Monate).</p>
     </section>
     <section>
       <h2>Alle Divisions-Übergänge im Überblick</h2>
@@ -818,8 +815,8 @@ export function buildNoviceDivisionStaticHtml(
       <p>Parmi les ${matN} danseurs ayant obtenu leur premier point Novice entre 2015 et 2019, ${matGrad} % sont montés en Intermediate ou plus, ${matActive} % dansent encore activement en Novice et ${matStopped} % sont en pause ou ont arrêté (typiquement avec ${matStopPts} points en deux finales).</p>
     </section>
     <section>
-      <h2>Fréquence de compétition et double rôle</h2>
-      <p>Tous les groupes ont besoin des mêmes ${medFinals} finales primées, mais le temps écoulé varie nettement selon la fréquence : occasionnel (${freqLow ? freqLow.medianMonths : 40} mois), régulier (${freqMod ? freqMod.medianMonths : 18} mois) et très actif (${freqHigh ? freqHigh.medianMonths : 9} mois). Parallèlement, la part du double rôle atteint ${dualLatestPct} % (${dualLatestCount} danseurs).</p>
+      <h2>Pourquoi le ressenti varie autant : la fréquence</h2>
+      <p>Tous les groupes ont besoin des mêmes ${medFinals} finales primées, mais le temps écoulé varie nettement selon la fréquence : occasionnel (${freqLow ? freqLow.medianMonths : 40} mois), régulier (${freqMod ? freqMod.medianMonths : 18} mois) et très actif (${freqHigh ? freqHigh.medianMonths : 9} mois).</p>
     </section>
     <section>
       <h2>Tous les passages de division</h2>
@@ -855,8 +852,8 @@ export function buildNoviceDivisionStaticHtml(
       <p>Spośród ${matN} tancerzy, którzy zdobyli pierwszy punkt Novice w latach 2015–2019, ${matGrad}% awansowało do Intermediate lub wyżej, ${matActive}% nadal aktywnie startuje w Novice, a ${matStopped}% zrobiło przerwę lub zakończyło starty (typowo z ${matStopPts} punktami z dwóch finałów).</p>
     </section>
     <section>
-      <h2>Częstotliwość startów i podwójna rola</h2>
-      <p>Wszystkie grupy potrzebują tych samych ${medFinals} punktowanych finałów, ale czas zależy od częstotliwości: rzadko (${freqLow ? freqLow.medianMonths : 40} mies.), regularnie (${freqMod ? freqMod.medianMonths : 18} mies.) i bardzo często (${freqHigh ? freqHigh.medianMonths : 9} mies.). Udział tancerzy w obu rolach sięga już ${dualLatestPct}% (${dualLatestCount} osób).</p>
+      <h2>Dlaczego odczucia są tak różne: częstotliwość</h2>
+      <p>Wszystkie grupy potrzebują tych samych ${medFinals} punktowanych finałów, ale czas zależy od częstotliwości: rzadko (${freqLow ? freqLow.medianMonths : 40} mies.), regularnie (${freqMod ? freqMod.medianMonths : 18} mies.) i bardzo często (${freqHigh ? freqHigh.medianMonths : 9} mies.).</p>
     </section>
     <section>
       <h2>Wszystkie przejścia między dywizjami</h2>
@@ -891,8 +888,8 @@ export function buildNoviceDivisionStaticHtml(
       <p>Looking at all ${matN} dancers who earned their first Novice point between 2015 and 2019, ${matGrad}% moved up to Intermediate or higher, ${matActive}% are still actively competing in Novice, and ${matStopped}% paused or stopped (typically with ${matStopPts} points across two scoring finals).</p>
     </section>
     <section>
-      <h2>Competition frequency and dual-role growth</h2>
-      <p>Every group needs the same median of ${medFinals} scoring finals, yet calendar time swings widely by frequency: occasional (${freqLow ? freqLow.medianMonths : 40} months), steady (${freqMod ? freqMod.medianMonths : 18} months), and frequent (${freqHigh ? freqHigh.medianMonths : 9} months). At the same time, dual-role competing has climbed to ${dualLatestPct}% (${dualLatestCount} dancers in the latest year).</p>
+      <h2>Why it feels so different: Frequency</h2>
+      <p>Every group needs the same median of ${medFinals} scoring finals, yet calendar time swings widely by frequency: occasional (${freqLow ? freqLow.medianMonths : 40} months), steady (${freqMod ? freqMod.medianMonths : 18} months), and frequent (${freqHigh ? freqHigh.medianMonths : 9} months).</p>
     </section>
     <section>
       <h2>Every division step compared</h2>

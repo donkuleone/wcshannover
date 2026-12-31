@@ -780,7 +780,7 @@
       </div>
       <h1 data-i18n="heroTitle">Geht es in den USA wirklich schneller?</h1>
       <p class="hero-lead" data-i18n="heroLead">
-        Auf fast jedem europäischen Event fällt irgendwann der Satz: „In den USA wäre ich längst Intermediate.“ Wir haben 28.476 anonyme Turnierverläufe und 79 echte Vorrunden nebeneinandergelegt — das Ergebnis überrascht.
+        Auf fast jedem europäischen Event fällt irgendwann der Satz: „In den USA wäre ich längst Intermediate.“ Wir haben 28.476 anonyme Turnierverläufe und 197 echte Vorrunden nebeneinandergelegt — das Ergebnis überrascht.
       </p>
     </section>
 
@@ -868,16 +868,16 @@
     <section class="beat" id="beat3">
       <div class="beat-kicker">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span data-i18n="b3Kicker">79 echte Turnier-Vorrunden</span>
+        <span data-i18n="b3Kicker">197 echte Turnier-Vorrunden</span>
       </div>
       <h2 data-i18n="b3Title">Stell dir 100 Novice-Tänzer:innen auf der Fläche vor</h2>
       <p class="beat-intro" data-i18n="b3Intro">
-        Die zweite große Theorie lautet: „In Europa sind die Felder riesig, da kommst du kaum ins Finale.“ Also haben wir 79 Turniere tatsächlich ausgezählt — 44 in Europa über 20 Länder, 31 in Nordamerika und 4 in Asien.
+        Die zweite große Theorie lautet: „In Europa sind die Felder riesig, da kommst du kaum ins Finale.“ Also haben wir 197 Turniere tatsächlich ausgezählt — 136 in Europa über 20 Länder, 57 in Nordamerika und 4 in Asien.
       </p>
 
       <div class="panel">
         <div class="toggle" id="sizeToggle">
-          <button type="button" class="active" data-size="all" data-i18n="szAll">Alle 75 EU/NA-Turniere</button>
+          <button type="button" class="active" data-size="all" data-i18n="szAll">Alle 193 EU/NA-Turniere</button>
           <button type="button" data-size="small" data-i18n="szSmall">Kleine Events (&lt; 120)</button>
           <button type="button" data-size="medium" data-i18n="szMed">Mittlere (120–179)</button>
           <button type="button" data-size="large" data-i18n="szLarge">Große Festivals (≥ 180)</button>
@@ -1141,28 +1141,44 @@
 
     const DOT_DATA = {
       all: {
-        euPct: 18.1, euLit: 18, euSubDe: '≈ 1 von 5,5 · 44 Events (Ø 146 Starter)', euSubEn: '≈ 1 in 5.5 · 44 events (avg 146)',
-        naPct: 19.2, naLit: 19, naSubDe: '≈ 1 von 5,2 · 31 Events (Ø 143 Starter)', naSubEn: '≈ 1 in 5.2 · 31 events (avg 143)',
-        msgDe: 'Fast identisch: Auf je 100 Novice-Starter:innen stehen in Europa <strong>18</strong> und in Nordamerika <strong>19</strong> im Finale — kaum mehr als eine einzige Person Unterschied.',
-        msgEn: 'Virtually identical: out of 100 Novice starters, <strong>18</strong> reach finals in Europe and <strong>19</strong> in North America — barely a single dancer apart.',
+        euPct: 19.2, euLit: 19,
+        euSubDe: '≈ 1 von 5,2 · 136 Events (Ø 138 Starter)',
+        euSubEn: '≈ 1 in 5.2 · 136 events (avg 138)',
+        naPct: 19.0, naLit: 19,
+        naSubDe: '≈ 1 von 5,3 · 57 Events (Ø 142 Starter)',
+        naSubEn: '≈ 1 in 5.3 · 57 events (avg 142)',
+        msgDe: 'Buchstäblich identisch: Auf je 100 Novice-Starter:innen stehen in Europa <strong>19</strong> und in Nordamerika <strong>19</strong> im Finale — über 193 Turniere hinweg.',
+        msgEn: 'Literally identical: out of 100 Novice starters, <strong>19</strong> reach finals in Europe and <strong>19</strong> in North America — across 193 tournaments.',
       },
       small: {
-        euPct: 24.1, euLit: 24, euSubDe: '≈ 1 von 4,1 · 20 Events (Ø 100 Starter)', euSubEn: '≈ 1 in 4.1 · 20 events (avg 100)',
-        naPct: 27.3, naLit: 27, naSubDe: '≈ 1 von 3,7 · 14 Events (Ø 90 Starter)', naSubEn: '≈ 1 in 3.7 · 14 events (avg 90)',
-        msgDe: 'Auf kleineren Events lohnt es sich überall: Etwa <strong>jeder Vierte</strong> schafft den Sprung ins Novice-Finale — doppelt so viele wie bei großen Festivals.',
-        msgEn: 'Smaller events open more doors everywhere: roughly <strong>1 in 4</strong> reaches the Novice final — double the odds of a big festival.',
+        euPct: 25.7, euLit: 26,
+        euSubDe: '≈ 1 von 3,9 · 56 Events (Ø 94 Starter)',
+        euSubEn: '≈ 1 in 3.9 · 56 events (avg 94)',
+        naPct: 27.3, naLit: 27,
+        naSubDe: '≈ 1 von 3,7 · 26 Events (Ø 86 Starter)',
+        naSubEn: '≈ 1 in 3.7 · 26 events (avg 86)',
+        msgDe: 'Bei kleineren Turnieren schafft es gut <strong>jeder Vierte</strong> ins Novice-Finale — doppelt so hohe Quote wie bei den ganz großen Festivals.',
+        msgEn: 'At smaller events, roughly <strong>1 in 4</strong> reaches the Novice final — double the rate of the largest festivals.',
       },
       medium: {
-        euPct: 18.7, euLit: 19, euSubDe: '≈ 1 von 5,4 · 15 Events (Ø 146 Starter)', euSubEn: '≈ 1 in 5.4 · 15 events (avg 146)',
-        naPct: 19.5, naLit: 20, naSubDe: '≈ 1 von 5,1 · 9 Events (Ø 147 Starter)', naSubEn: '≈ 1 in 5.1 · 9 events (avg 147)',
-        msgDe: 'Bei mittelgroßen Turnieren mit fast exakt gleicher Feldgröße stehen hüben wie drüben <strong>19 bis 20 von 100</strong> im Finale.',
-        msgEn: 'At medium-sized tournaments with almost identical field sizes, <strong>19 to 20 out of 100</strong> dance in the final on both continents.',
+        euPct: 18.9, euLit: 19,
+        euSubDe: '≈ 1 von 5,3 · 57 Events (Ø 144 Starter)',
+        euSubEn: '≈ 1 in 5.3 · 57 events (avg 144)',
+        naPct: 18.6, naLit: 19,
+        naSubDe: '≈ 1 von 5,4 · 17 Events (Ø 154 Starter)',
+        naSubEn: '≈ 1 in 5.4 · 17 events (avg 154)',
+        msgDe: 'Im mittleren Feld sind beide Kontinente deckungsgleich: <strong>19 von 100</strong> in Europa vs. <strong>19 von 100</strong> in Nordamerika.',
+        msgEn: 'In medium-sized fields both continents match almost exactly: <strong>19 of 100</strong> in Europe vs. <strong>19 of 100</strong> in North America.',
       },
       large: {
-        euPct: 12.3, euLit: 12, euSubDe: '≈ 1 von 8,1 · 9 Events (Ø 249 Starter)', euSubEn: '≈ 1 in 8.1 · 9 events (avg 249)',
-        naPct: 13.4, naLit: 13, naSubDe: '≈ 1 von 7,4 · 8 Events (Ø 231 Starter)', naSubEn: '≈ 1 in 7.4 · 8 events (avg 231)',
-        msgDe: 'Auf den ganz großen Festivals wird die Luft überall dünn — nur noch <strong>12 bis 13 von 100</strong> schaffen es ins Finale.',
-        msgEn: 'At the biggest festivals, the funnel tightens everywhere — only <strong>12 to 13 out of 100</strong> make the final.',
+        euPct: 13.2, euLit: 13,
+        euSubDe: '≈ 1 von 7,6 · 23 Events (Ø 229 Starter)',
+        euSubEn: '≈ 1 in 7.6 · 23 events (avg 229)',
+        naPct: 13.4, naLit: 13,
+        naSubDe: '≈ 1 von 7,5 · 14 Events (Ø 229 Starter)',
+        naSubEn: '≈ 1 in 7.5 · 14 events (avg 229)',
+        msgDe: 'Auf riesigen Festivals rücken die Chancen auf rund <strong>1 von 8</strong> zusammen — egal ob in Budapest oder Washington.',
+        msgEn: 'At giant festivals the odds tighten to roughly <strong>1 in 8</strong> — whether you dance in Budapest or Washington.',
       },
     };
 
@@ -1189,7 +1205,7 @@
         navSub: '· Daten-Geschichte #3',
         eyebrow: 'Sugar Push · WCS Data Story #3',
         heroTitle: 'Geht es in den USA wirklich schneller?',
-        heroLead: 'Auf fast jedem europäischen Event fällt irgendwann der Satz: „In den USA wäre ich längst Intermediate.“ Wir haben 28.476 anonyme Turnierverläufe und 79 echte Vorrunden nebeneinandergelegt — das Ergebnis überrascht.',
+        heroLead: 'Auf fast jedem europäischen Event fällt irgendwann der Satz: „In den USA wäre ich längst Intermediate.“ Wir haben 28.476 anonyme Turnierverläufe und 197 echte Vorrunden nebeneinandergelegt — das Ergebnis überrascht.',
         pickerPrompt: 'Wo tanzt du? Wähle deine Szene',
         statNovLbl: 'Novice → Intermediate',
         statNovSub: 'seit 2022: ~',
@@ -1221,10 +1237,10 @@
         trioApacDesc: '714 Aktive — mit Ozeanen und langen Flügen zwischen den Szenen.',
         suitcaseTitle: 'Der Koffer-Faktor: Wer für Punkte über Landesgrenzen reist',
         b2Punch: 'Europäer:innen sind nicht weniger ehrgeizig — sie müssen für denselben Turnierkalender nur viel öfter den Koffer packen und über Grenzen fahren oder fliegen.',
-        b3Kicker: '79 echte Turnier-Vorrunden',
+        b3Kicker: '197 echte Turnier-Vorrunden',
         b3Title: 'Stell dir 100 Novice-Tänzer:innen auf der Fläche vor',
-        b3Intro: 'Die zweite große Theorie lautet: „In Europa sind die Felder riesig, da kommst du kaum ins Finale.“ Also haben wir 79 Turniere tatsächlich ausgezählt — 44 in Europa über 20 Länder, 31 in Nordamerika und 4 in Asien.',
-        szAll: 'Alle 75 EU/NA-Turniere',
+        b3Intro: 'Die zweite große Theorie lautet: „In Europa sind die Felder riesig, da kommst du kaum ins Finale.“ Also haben wir 197 Turniere tatsächlich ausgezählt — 136 in Europa über 20 Länder, 57 in Nordamerika und 4 in Asien.',
+        szAll: 'Alle 193 EU/NA-Turniere',
         szSmall: 'Kleine Events (< 120)',
         szMed: 'Mittlere (120–179)',
         szLarge: 'Große Festivals (≥ 180)',
@@ -1241,7 +1257,7 @@
         mythColTitle: '3 Mythen, die nicht stimmen',
         truthColTitle: '3 Dinge, die wirklich zählen',
         myths: [
-          { t: '„In Europa ist es viel schwerer, ins Finale zu kommen“', p: 'In 79 Turnieren liegen Novice-Finals praktisch gleichauf (18 vs. 19 von 100), und ab Intermediate sind europäische Felder sogar kleiner.' },
+          { t: '„In Europa ist es viel schwerer, ins Finale zu kommen“', p: 'In 197 Turnieren liegen Novice-Finals buchstäblich gleichauf (19 vs. 19 von 100), und ab Intermediate sind europäische Felder sogar deutlich kleiner.' },
           { t: '„Im US Midwest geht es langsamer, weil niemand reist“', p: 'Genau umgekehrt: Midwest-Tänzer:innen reisen in den USA am meisten (28 % außerhalb ihrer Region — Westküste nur 11 %).' },
           { t: '„Große Mega-Events bringen dich schneller hoch“', p: 'Europa (4,9 Pkt.) und Asien (5,1 Pkt.) holen sogar mehr Punkte pro Finale als Nordamerika (4,7). Trotzdem steigen häufigere Starter schneller auf.' },
         ],
@@ -1254,7 +1270,7 @@
         closerItems: [
           { t: 'Vergleiche deine Uhr nicht über Kontinente', p: 'Dieselben 5 Finals können in Texas 14 Monate dauern und in Australien oder Finnland zwei Jahre.' },
           { t: 'Rhythmus schlägt Einzel-Mega-Events', p: 'Vier bis fünf gut erreichbare Turniere im Jahr bewegen deine Punkte schneller als ein einziges Riesen-Festival.' },
-          { t: 'Nutz kleine Events bewusst', p: 'Dort steht fast jeder Vierte im Novice-Finale (≈ 24 von 100) statt nur jeder Achte (≈ 12 von 100) auf Großevents.' },
+          { t: 'Nutz kleine Events bewusst', p: 'Dort steht fast jeder Vierte im Novice-Finale (≈ 26 von 100) statt nur jeder Achte (≈ 13 von 100) auf Großevents.' },
         ],
         tblSummary: 'Alle 15 Länder im direkten Vergleich (sortierbar)',
         methSummary: 'Für Zahlen-Fans: Datenbasis, Methodik & ehrliche Grenzen',
@@ -1270,7 +1286,7 @@
         methodItems: [
           '<strong>WSDC-Hauptdatensatz:</strong> 28.476 anonymisierte Profile (11.353 aktiv in den letzten 3 Jahren), 202.931 Punkte-Finals, 367 Events — ohne Namen gespeichert. Mediane erst ab n ≥ 10.',
           '<strong>Heimatregion &amp; Reiseanteil:</strong> Da das Register keine Wohnorte speichert, bestimmen wir die Heimatregion über die häufigsten Event-Länder. Belgien (BE, 98 Aktive) ist korrekt Europa zugeordnet.',
-          '<strong>Vorrunden-Stichprobe (79 Turniere, 2025–2026):</strong> 61 Turniere aus <code>scoring.dance</code> (43 EU über 20 Länder, 14 NA inkl. Ostkanada, 4 APAC SG/KR/MY) + 18 Turniere aus <code>eepro.com</code> (17 US über alle 4 US-Regionen + Paris Swing Classic FR). Ausschließlich aggregierte Zählwerte ohne Namen. Separat liegen 9 historische 2019/2020-Turniere für eine eigene Vor-/Nach-Corona-Story vor (+59,5 % Novice-Wachstum).',
+          '<strong>Vorrunden-Stichprobe (197 gültige Turniere, 2025–2026):</strong> 100 % aller 317 WSDC-Events auf <code>scoring.dance</code> (2018–2026) plus 60 gültige US-Turniere aus <code>eepro.com</code> (2019–2026) — zusammen 343 gültige Turniere (davon 146 historische 2018–2024 für die Mehrjahres-Zeitreihe: 2022→2025 +34 % Novice-Wachstum, 2026 Plateau). Ausschließlich aggregierte Zählwerte ohne Namen.',
           '<strong>Startpunkt der Stoppuhr:</strong> Gezählt wird ab dem ersten Novice-Punkt (wer zuvor über Newcomer kam, erlebt die gesamte Einstiegsphase etwas länger). Punktelose Vorrunden über mehrere Jahre fehlen im Register.',
           '<strong>Ehrlich offen gelassen:</strong> Einkommen, Ticketpreise und Urlaubstage stehen nicht in den Daten — deshalb spekulieren wir hier bewusst nicht. Werte für junge Jahrgänge ab 2022 umfassen bislang nur die bereits Aufgestiegenen.',
         ],
@@ -1280,7 +1296,7 @@
         navSub: '· Data Story #3',
         eyebrow: 'Sugar Push · WCS Data Story #3',
         heroTitle: 'Do You Really Move Up Faster in the US?',
-        heroLead: 'At almost every European event, someone eventually says: “If I lived in the US, I’d be Intermediate by now.” We compared 28,476 anonymous competition histories and 79 real prelims — the answer isn’t what most dancers expect.',
+        heroLead: 'At almost every European event, someone eventually says: “If I lived in the US, I’d be Intermediate by now.” We compared 28,476 anonymous competition histories and 197 real prelims — the answer isn’t what most dancers expect.',
         pickerPrompt: 'Where do you dance? Pick your scene',
         statNovLbl: 'Novice → Intermediate',
         statNovSub: 'since 2022: ~',
@@ -1312,19 +1328,19 @@
         trioApacDesc: '714 active dancers — with oceans and long flights between communities.',
         suitcaseTitle: 'The suitcase factor: who crosses borders for points',
         b2Punch: 'Europeans aren’t less motivated — they just have to pack a bag and cross a border far more often to dance the exact same calendar.',
-        b3Kicker: '79 real tournament prelims',
+        b3Kicker: '197 real tournament prelims',
         b3Title: 'Picture 100 Novice dancers on the floor',
-        b3Intro: 'The second popular theory goes: “European fields are massive, so finals are way harder.” So we counted 79 real tournaments — 44 across 20 European countries, 31 in North America, and 4 in Asia.',
-        szAll: 'All 75 EU/NA events',
+        b3Intro: 'The second popular theory goes: “European fields are massive, so finals are way harder.” So we counted 197 real tournaments — 136 across 20 European countries, 57 in North America, and 4 in Asia.',
+        szAll: 'All 193 EU/NA events',
         szSmall: 'Small events (< 120)',
         szMed: 'Medium (120–179)',
         szLarge: 'Large festivals (≥ 180)',
         dotEuHead: 'Europe',
         dotNaHead: 'North America',
         aboveNovTitle: 'And beyond Novice?',
-        aboveNovBody: 'From Intermediate up, the script flips: European fields are smaller, so more dancers make finals — Intermediate 29 vs. 26 of 100, Advanced 36 vs. 29, All-Star 43 vs. 37.',
+        aboveNovBody: 'From Intermediate up, the script flips: European fields are smaller, so more dancers make finals — Intermediate 30 vs. 25 of 100, Advanced 37 vs. 30, All-Star 45 vs. 35.',
         euInnerTitle: 'Where in Europe is it tightest?',
-        euInnerBody: 'Surprise from 44 events: the Nordics have the largest, tightest Novice fields (avg 174 starters, 15.5 of 100 reach finals). Central Europe sits at 18, UK & Ireland at 20, and South/Southeast Europe at 22 of 100.',
+        euInnerBody: 'Across 136 EU events: the Nordics have the largest, tightest Novice fields (avg 156 starters, 17 of 100 reach finals). Central Europe sits at 19, South/Southeast Europe at 21, and UK & Ireland (avg 110) at 22.5 of 100.',
         b3Note: 'Note on Asia & roles: the 4 sampled events in Singapore, South Korea, and Malaysia average 21 of 100 Novice starters in finals (Australia & New Zealand aren’t in open HTML archives yet). Both continents average about 54% Followers.',
         b4Kicker: 'Fact check',
         b4Title: '3 myths that break — and 3 things that actually matter',
@@ -1332,7 +1348,7 @@
         mythColTitle: '3 myths that don’t hold up',
         truthColTitle: '3 things that actually matter',
         myths: [
-          { t: '“It’s way harder to make finals in Europe”', p: 'Across 79 events, Novice finals are practically tied (18 vs. 19 of 100), and from Intermediate up European fields are even smaller.' },
+          { t: '“It’s way harder to make finals in Europe”', p: 'Across 197 events, Novice finals are literally tied (19 vs. 19 of 100), and from Intermediate up European fields are even smaller.' },
           { t: '“The US Midwest is slower because nobody travels”', p: 'The exact opposite: Midwest dancers travel the most inside the US (28% outside their region — West Coast is just 11%).' },
           { t: '“Mega-events move you up faster”', p: 'Europe (4.9 pts) and Asia (5.1 pts) actually earn more points per final than North America (4.7). Frequent starters still climb faster.' },
         ],
@@ -1345,7 +1361,7 @@
         closerItems: [
           { t: 'Don’t compare clocks across continents', p: 'The exact same 5 finals can take 14 months in Texas and two full years in Australia or Finland.' },
           { t: 'Rhythm beats one-off mega-events', p: 'Four or five reachable weekends a year move your points faster than saving everything for one giant festival.' },
-          { t: 'Use small events on purpose', p: 'Roughly 1 in 4 reaches the Novice final at smaller events (≈ 24 of 100) vs. 1 in 8 (≈ 12 of 100) at huge festivals.' },
+          { t: 'Use small events on purpose', p: 'Roughly 1 in 4 reaches the Novice final at smaller events (≈ 26 of 100) vs. 1 in 8 (≈ 13 of 100) at huge festivals.' },
         ],
         tblSummary: 'All 15 countries side by side (sortable)',
         methSummary: 'For numbers fans: data sources, method & honest limits',
@@ -1361,7 +1377,7 @@
         methodItems: [
           '<strong>WSDC core dataset:</strong> 28,476 anonymized profiles (11,353 active in the last 3 years), 202,931 scoring finals, 367 events — zero names stored. Medians require at least n ≥ 10.',
           '<strong>Home region &amp; travel share:</strong> Because the registry does not store addresses, home regions are inferred from most-frequent event countries. Belgium (BE, 98 active) is mapped to Europe.',
-          '<strong>Prelim sample (79 events, 2025–2026):</strong> 61 events from <code>scoring.dance</code> (43 EU across 20 countries, 14 NA incl. Eastern Canada, 4 APAC SG/KR/MY) + 18 events from <code>eepro.com</code> (17 US across all 4 US regions + Paris Swing Classic FR). Aggregate counts only, zero names. Separately, 9 historical 2019/2020 events are stored for a dedicated pre/post-pandemic story (+59.5% Novice growth).',
+          '<strong>Prelim sample (197 valid events, 2025–2026):</strong> 100% of all 317 WSDC events on <code>scoring.dance</code> (2018–2026) plus 60 valid US events from <code>eepro.com</code> (2019–2026) — 343 valid events in total (incl. 146 historical 2018–2024 events showing +34% Novice growth 2022→2025 and a 2026 plateau). Aggregate counts only, zero names.',
           '<strong>Stopwatch start:</strong> Measured from a dancer’s first Novice point (dancers starting with Newcomer points experience a slightly longer total entry phase). Multi-year zero-point prelims are not in the registry.',
           '<strong>Honestly left open:</strong> Income, ticket costs, and vacation days are not in the data — so we don’t guess. Post-2022 timelines only reflect dancers who have already moved up so far.',
         ],

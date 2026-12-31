@@ -796,7 +796,7 @@ export function buildNoviceDivisionStaticHtml(
     </header>
     <section>
       <h2>Kurz gesagt: Gibt es „Novice Hell“ wirklich?</h2>
-      <p>Als unfaire Sackgasse? Nein: Die Hälfte ist in ${medMo} Monaten und ${medFinals} Punkte-Finals durch, und jede höhere Stufe dauert länger. Als Follower schwerer? In Europa kaum: Im Register liegen beide bei exakt ${leaderMo} vs. ${followerMo} Monaten (3.141 Follower vs. 2.640 Leader), und in den Vorrunden (61-Event-EU-Stichprobe, scoring.dance) erreichen 20,1 % der Leader vs. 17,0 % der Follower das Finale. Als Gefühl? Sehr wohl: Fast jeder Fünfte braucht über 3 Jahre, und wie oft du antrittst, entscheidet am meisten (${freqLow ? freqLow.medianMonths : 40} vs. ${freqHigh ? freqHigh.medianMonths : 9} Monate). Einzelne Fehlversuche über Jahre messen wir noch nicht.</p>
+      <p>Als unfaire Sackgasse? Nein: Die Hälfte ist in ${medMo} Monaten und ${medFinals} Punkte-Finals durch, und jede höhere Stufe dauert länger. Als Follower schwerer? In Europa kaum: Im Register liegen beide bei exakt ${leaderMo} vs. ${followerMo} Monaten (3.141 Follower vs. 2.640 Leader), und in den Vorrunden (136-Event-EU-Stichprobe, scoring.dance) erreichen 21,1 % der Leader vs. 17,6 % der Follower das Finale. Als Gefühl? Sehr wohl: Fast jeder Fünfte braucht über 3 Jahre, und wie oft du antrittst, entscheidet am meisten (${freqLow ? freqLow.medianMonths : 40} vs. ${freqHigh ? freqHigh.medianMonths : 9} Monate). Einzelne Fehlversuche über Jahre messen wir noch nicht.</p>
     </section>
     <section>
       <h2>Die wichtigsten Zahlen von Novice nach Intermediate</h2>
@@ -913,7 +913,7 @@ export function buildNoviceDivisionStaticHtml(
     </header>
     <section>
       <h2>TL;DR: Is “Novice Hell” really real?</h2>
-      <p>As a dead end? No: Half of graduates clear Novice in ${medMo} months and ${medFinals} scoring finals, and every division above takes longer. Harder for Followers? Barely in Europe: Both roles share a ${leaderMo}-month median in the registry (3,141 Followers vs. 2,640 Leaders), and in prelims (61-event EU sample, scoring.dance) 20.1% of Leaders vs. 17.0% of Followers reach the final. As a feeling? Very much so: Nearly 1 in 5 takes over 3 years, and how often you compete swings the clock most (${freqLow ? freqLow.medianMonths : 40} vs. ${freqHigh ? freqHigh.medianMonths : 9} months). Individual multi-year 0-point prelims are not tracked yet.</p>
+      <p>As a dead end? No: Half of graduates clear Novice in ${medMo} months and ${medFinals} scoring finals, and every division above takes longer. Harder for Followers? Barely in Europe: Both roles share a ${leaderMo}-month median in the registry (3,141 Followers vs. 2,640 Leaders), and in prelims (136-event EU sample, scoring.dance) 21.1% of Leaders vs. 17.6% of Followers reach the final. As a feeling? Very much so: Nearly 1 in 5 takes over 3 years, and how often you compete swings the clock most (${freqLow ? freqLow.medianMonths : 40} vs. ${freqHigh ? freqHigh.medianMonths : 9} months). Individual multi-year 0-point prelims are not tracked yet.</p>
     </section>
     <section>
       <h2>Key numbers from Novice to Intermediate</h2>

@@ -155,3 +155,30 @@
 - [ ] Statischer SSG-HTML-Snapshot + JSON-LD in `src/lib/insightsSsg.ts` + SEO-Check in `scripts/check-seo-integrity.mjs` + Hub-Karte auf `/insights/`
 - [ ] `1200×630` OG-Bilder per `npm run og:all` (beide Brands falls relevant) + Playwright-Smoke-Test
 - [ ] Optional danach: YouTube **WCS Data Story #4** (direkt aus den 5 visuellen Beats des Mockups ableitbar: Szene-Picker → `81 vs. 78` → `10×10`-Punkteraster → 3 Mythen vs. 3 Treiber)
+
+---
+
+## Finaler Vollausbau `379` Datensätze / `343` gültige Turniere (`31.12.2026`, 100 % `scoring.dance` `2018–2026` + `eepro.com`)
+
+* **Aktuell (`2025–2026`, `public/data/wsdc-round-funnels.json`, `592 KB`):** **`200` Einträge / `197` gültige Turniere** (`136 EU · 57 NA · 4 APAC`).
+* **Historisch (`2018–2024`, `public/data/wsdc-round-funnels-historical.json`, `424 KB`):** **`179` Einträge / `146` gültige Turniere**.
+* **Quellen:** `283` gültige Turniere aus `scoring.dance` (**100 % aller `317` WSDC-Events `2018–2026`** abgerufen) + `60` gültige US-Turniere aus `eepro.com` (`2019–2026`). `0` Rate-Limits, `0` Fehler, Zero PII.
+
+### Finale Vergleichswerte (`2025–2026`, `n = 197`)
+* **`NOV` Gesamt:** EU (`n=136`, Ø `137,6`): **`19,2 %`** (`L 21,1 % · F 17,6 %`) vs. NA (`n=57`, Ø `141,6`): **`19,0 %`** (`L 21,0 % · F 17,3 %`) vs. APAC (`n=4`, Ø `129,3`): **`20,9 %`**.
+  * `2025`: EU **`19,1 %`** (`n=62`) vs. NA **`18,9 %`** (`n=23`).
+  * `2026`: EU **`19,3 %`** (`n=74`) vs. NA **`19,0 %`** (`n=34`).
+* **`NOV` nach Größenklasse:** Klein (`< 120`): EU **`25,7 %`** (`n=56`) vs. NA **`27,3 %`** (`n=26`) · Mittel (`120–179`): EU **`18,9 %`** (`n=57`) vs. NA **`18,6 %`** (`n=17`) · Groß (`≥ 180`): EU **`13,2 %`** (`n=23`) vs. NA **`13,4 %`** (`n=14`).
+* **Höhere Divisions (EU noch klarer offener):** `INT` EU **`30,0 %`** vs. NA **`25,1 %`** · `ADV` EU **`37,2 %`** vs. NA **`29,6 %`** · `ALS` EU **`45,0 %`** vs. NA **`35,3 %`** · `CHMP` EU **`65,7 %`** (`n=14`) vs. NA **`51,1 %`** (`n=13`).
+* **Innerhalb Europas (`NOV`, `n=136`):**
+  * **Nordics (`n=24`):** Ø `156,3` · **`17,3 %`** *(weiterhin engstes EU-Cluster)*
+  * **Zentraleuropa (`n=80`):** Ø `140,1` · **`19,0 %`**
+  * **Süd- & Südosteuropa (`n=16`):** Ø `125,1` · **`21,2 %`**
+  * **UK & Ireland (`n=16`):** Ø `110,1` · **`22,5 %`** *(jetzt offenstes EU-Cluster!)*
+
+### Durchgehende Mehrjahres-Zeitreihe (`NOV`, `2022–2026`-Plateau ab `2025`)
+* **`2022` (`n=25`):** Ø `103,9` Starter · **`27,3 %`** Finale (EU `105,4 / 26,9 %` · NA `100,0 / 28,6 %`)
+* **`2023` (`n=36`):** Ø `108,3` Starter · **`25,8 %`** Finale (EU `103,8 / 27,0 %` · NA `126,7 / 21,9 %`)
+* **`2024` (`n=64`):** Ø `121,4` Starter · **`22,8 %`** Finale (EU `121,6 / 22,9 %` · NA `120,8 / 22,6 %`)
+* **`2025` (`n=85`):** Ø `139,2` Starter · **`19,0 %`** Finale (EU `138,8 / 19,1 %` · NA `140,5 / 18,9 %`)
+* **`2026` (`n=112`):** Ø `138,1` Starter · **`19,3 %`** Finale (EU `136,7 / 19,3 %` · NA `142,3 / 19,0 %`)

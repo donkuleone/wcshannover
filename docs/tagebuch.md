@@ -6,6 +6,29 @@ Gemeinsames Living-Doc für Notizen, Meilensteine, Beobachtungen und kleine Real
 
 ---
 
+## 31.12.2026 – Erste echte Reddit-Resonanz auf Data Story #1 (🏆 Platz 2 auf `r/WestCoastSwing`)
+
+**Kennzahlen (nach ~11 Std. über Nacht):**
+- **`r/WestCoastSwing`:** **2.400 Ansichten** (Peak ~370 Views/Std. direkt nach Abend-Posting DE = Nachmittag/Feierabend USA), **7 Upvotes (`71 %` Quote)**, **7 Kommentare** → **🏆 Platz 2 heute auf `r/WestCoastSwing`** & zweitbester Beitrag aller Zeiten.
+- **Länderverteilung:** `63,5 %` USA · `6,0 %` Kanada (~70 % Nordamerika) · `5,9 %` Deutschland · `24,6 %` Rest der Welt.
+- **YouTube Studio (Echtzeit, 48 Std.):** Data Story #1 über Nacht von `11` auf **`20` Aufrufe** (`29` gesamt inkl. `9` auf Trailer `v10`, kontinuierliche Balken mitten in deutscher Nacht = echte internationale Zuschauer ohne eigenes Testrauschen).
+
+**Konservierter Community-Input aus den Kommentaren (anonymisiert, ohne Usernamen):**
+1. **#1-Top-Frage (`11 Upvotes` — mehr als der Post selbst!):** *„How long does it take a dancer who belongs in Novice to reach Intermediate?“* — direkte Bestätigung aus der Szene für **Data Story #3 („Novice Hell“)**, einen Tag nachdem wir das Thema selbst auf Platz 1 gerankt hatten.
+2. **Konkreter Mythos im Novice-Thread (`2 Upvotes`):** Behauptung, dass **Follower** es deutlich schwerer hätten, in Novice-Finals zu kommen (bräuchten quasi High-Intermediate-/Low-Advanced-Konstanz), während **Leader** mit 3–4 Events/Jahr in ~2–4 Jahren nach Intermediate kämen (außer bei Mega-Events wie MADjam / The Open) → perfekter datenbasierter Faktencheck (**Leader vs. Follower** & **Event-Größe/Tier**) für Data Story #3.
+3. **Länder-/Regionen-Wunsch (`5 Upvotes`):** Frage nach Aufschlüsselung nach Land der Tänzer:innen → sauber annäherbar über häufigste Event-Region (Europa vs. US West / East / Midwest / South vs. APAC).
+4. **Event-Tier, Frequenz & Methodik-Kritik (`5 Upvotes + Award`):** (a) Berechtigter Hinweis auf fehlende **0-Punkte-Prelims** in der WSDC-Registry und mögliches Sandbagging; (b) starke Frage nach **Small Events („Point-Chasing“ bei 10+ Events/Jahr) vs. Large Tier-Events** sowie **US-Regionen (`West Coast / East Coast / Midwest / South`)** — beides direkt über `result`+`points` (Tier) und `location_raw` auswertbar; (c) subjektive Vermutungen zu Staff-/Judging-/Sichtbarkeits-Bias bewusst *nicht* spekulativ aufgreifen, sondern strikt daten-ehrlich bleiben.
+
+**Strategische & operative Learnings:**
+- ***Pull statt Push* zündet:** 0 Gegenwind gegen Sugar Push, ernsthafte Diskussion und sofortige „User-Requests“ für die nächsten Data Stories (*„You asked, we looked at the data“*).
+- **Timing:** Deutscher Abend (~20–22 Uhr CET) = US-Nachmittag/Feierabend = optimaler Slot für `r/WestCoastSwing` (~70 % Nordamerika).
+- **Format-Hebel fürs nächste Mal:** Direkt **1 starkes Chart-Bild** als Bild-Post + kurzes `TL;DR` anhängen (bleibt im Feed deutlich stärker hängen als reiner Text).
+- **Tonfall in Antworten:** Ruhig, dankbar, methodisch ehrlich bei Blindspots (0-Punkte-Prelims), niemals defensiv.
+
+*Querverweise:* [`docs/wsdc-community-analytics-konzept.md`](./wsdc-community-analytics-konzept.md) (§ 6) · [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) (§ 6).
+
+---
+
 ## 30.12.2026 – Warum wir kein Kalender sind: „We do care“ (Abgrenzung zu Event-Aggregatoren)
 
 **Anlass / Gedanke (Rolf):**

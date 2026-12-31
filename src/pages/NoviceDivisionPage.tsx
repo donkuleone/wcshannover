@@ -376,9 +376,9 @@ export function NoviceDivisionPage() {
                 {pickPublic(
                   {
                     de: `Gemessen vom ersten Novice-Punkt bis zum ersten Intermediate-Punkt bei ${formatInteger(overall?.n ?? 5781, pubLocale)} Aufsteiger:innen. Die große Mitte braucht 1 bis 2 Jahre — aber die Streuung erklärt, warum sich Novice für viele deutlich länger anfühlt.`,
-                    en: `Measured from the first Novice point to the first Intermediate point across ${formatInteger(overall?.n ?? 5781, pubLocale)} dancers who moved up. Most take 1–2 years — and the wide tail explains why Novice can feel endless.`,
-                    fr: `Mesuré du premier point Novice au premier point Intermediate chez ${formatInteger(overall?.n ?? 5781, pubLocale)} danseurs promus. La majorité met 1 à 2 ans — mais la longue traîne explique le ressenti de « Novice Hell ».`,
-                    pl: `Mierzone od pierwszego punktu Novice do pierwszego punktu Intermediate u ${formatInteger(overall?.n ?? 5781, pubLocale)} tancerzy, którzy awansowali. Większość potrzebuje 1–2 lat, ale długi ogon tłumaczy poczucie utknięcia.`,
+                    en: `Measured from the first Novice point to the first Intermediate point across ${formatInteger(overall?.n ?? 5781, pubLocale)} dancers who moved up. Most take 1–2 years — yet nearly 1 in 5 takes over 3 years, which explains why Novice can feel endless.`,
+                    fr: `Mesuré du premier point Novice au premier point Intermediate chez ${formatInteger(overall?.n ?? 5781, pubLocale)} danseurs promus. La majorité met 1 à 2 ans — mais près d’un sur cinq met plus de 3 ans, ce qui explique le ressenti de « Novice Hell ».`,
+                    pl: `Mierzone od pierwszego punktu Novice do pierwszego punktu Intermediate u ${formatInteger(overall?.n ?? 5781, pubLocale)} tancerzy, którzy awansowali. Większość potrzebuje 1–2 lat — ale prawie co piąty ponad 3 lata, co tłumaczy poczucie utknięcia.`,
                   },
                   pubLocale,
                 )}
@@ -818,6 +818,17 @@ export function NoviceDivisionPage() {
                       en: '3. Rules & cohort note: WSDC tier and point rules have evolved over time, and very recent classes (2024–2025) only reflect faster graduates so far. Technically, “fastest quarter”, “half”, “three out of four”, and “one in ten” correspond to P25, P50 (median), P75, and P90.',
                       fr: '3. Note sur les règles et cohortes : les seuils WSDC ont évolué dans le temps. Techniquement, nos repères correspondent aux percentiles P25, P50 (médiane), P75 et P90.',
                       pl: '3. Uwaga o zasadach i rocznikach: progi WSDC zmieniały się w czasie. Technicznie nasze określenia odpowiadają percentylom P25, P50 (mediana), P75 i P90.',
+                    },
+                    pubLocale,
+                  )}
+                </p>
+                <p>
+                  {pickPublic(
+                    {
+                      de: '4. Newcomer → Novice-Regel: Ohne Newcomer-Punkt darf man bereits in Novice tanzen; sobald man 1 Newcomer-Punkt hat, muss man Novice tanzen. Unsere Stoppuhr bis Intermediate startet erst beim ersten Novice-Punkt — für Tänzer:innen, die über Newcomer kamen, kann die gefühlte Zeit in Novice daher noch einige Monate länger sein.',
+                      en: '4. Newcomer → Novice rule: Without a Newcomer point, dancers may already compete in Novice; as soon as you earn 1 Newcomer point, Novice is required. Our clock to Intermediate starts at the first Novice point — so for dancers coming up through Newcomer, actual time in Novice can be a few months longer.',
+                      fr: '4. Règle Newcomer → Novice : sans point Newcomer, on peut déjà danser en Novice ; dès 1 point Newcomer, Novice devient obligatoire. Notre chronomètre démarre au premier point Novice.',
+                      pl: '4. Zasada Newcomer → Novice: bez punktu Newcomer można już startować w Novice; po zdobyciu 1 punktu Newcomer start w Novice jest obowiązkowy. Nasz pomiar startuje od pierwszego punktu Novice.',
                     },
                     pubLocale,
                   )}

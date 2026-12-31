@@ -69,8 +69,10 @@ Die frühere Selbstbeschränkung in [`docs/wsdc-points-konzept.md`](./wsdc-point
 * **Sofortiger Sicherheitsabbruch:** Bei HTTP `429`, `403` oder wiederholten `5xx` bricht der Lauf sofort mit sauberem Resume-Cursor ab (kein Retry-Sturm).
 * **Optionale Transparenz (`WCA-E7`):** Freundliche kurze Info-Mail an den WSDC-Kontakt über das gemeinnützige, werbefreie Community-Forschungsprojekt.
 
-### 3.3 Ehrliche Datengrenze (0-Punkte-Prelims)
+### 3.3 Ehrliche Datengrenze (0-Punkte-Prelims & Newcomer-Regel)
 Die offizielle WSDC Registry erfasst ausschließlich **punktende Jack-&-Jill-Finals**. Punktelose Prelims davor oder dazwischen sind nicht enthalten. Auf ein Scraping kommerzieller Scoring-Portale wie `scoring.dance` verzichten wir bewusst (lückenhafte Event-Abdeckung & keine Forschungs-API). Diese Grenze wird in jeder Data Story offen benannt – und als ehrliche Community-Frage an die Zuschauer:innen zurückgegeben.
+
+* **WSDC-Regel Newcomer → Novice (dokumentiert am 31.12.2026):** **Ohne** Newcomer-Punkt darf man bereits freiwillig in Novice starten; **sobald man mindestens 1 Newcomer-Punkt hat, *muss* man Novice tanzen.** Da unsere Novice→Intermediate-Stoppuhr in `src/lib/wsdcCommunityInsights.ts` aktuell ab dem **ersten *Novice*-Punkt** (`firstIdx.NOV`) läuft (nicht schon ab dem ersten *Newcomer*-Punkt `firstIdx.NEW`), kann die gefühlte Zeit in Novice für Tänzer:innen, die über Newcomer kamen, einige Monate länger sein als ausgewiesen *(vgl. `Newcomer → Novice` Median `12 Mon.`)*. In der Methodik-Box jeder Novice-Auswertung offen benennen.
 
 ---
 

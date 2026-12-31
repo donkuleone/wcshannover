@@ -217,6 +217,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Bestand & Betrieb': 'Inventory & Ops',
   'Betrieb': 'Ops',
   'Datenbestand': 'Inventory',
+  'Turnierdaten': 'Tournament data',
   'Seeding & Karte': 'Seeding & Map',
   'Automations': 'Automations',
   'Datenbestand & Seeding': 'Inventory & Seeding',

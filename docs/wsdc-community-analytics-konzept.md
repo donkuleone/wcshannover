@@ -138,6 +138,9 @@ Um die echte Hürde **Prelim → Semi → Finale** (inkl. `Leader vs. Follower`-
 ```
 *Wenn später nach einem Gespräch mit Andreas mehr Events dazukommen, bleibt das Schema unverändert — nur `collectionMode` wechselt auf `"partner-export-v1"` und `sampleScope` wächst mit.*
 
+**Backlog – Vorher-/Nachher-Vergleich vor Corona (vorgemerkt am 31.12.2026):**
+* Optional für eine spätere Story (z. B. nach Gespräch mit Andreas / Marc Heldt): gezieltes Vergleichspaar **Budafest 2020** ([`25`](https://scoring.dance/events/25/results/), Jan 2020, direkt vor der Event-Pause) vs. **Budafest 2026** ([`354`](https://scoring.dance/events/354/results/), bereits in `wsdc-round-funnels.json`) sowie optional **Bavarian Open 2019** ([`23`](https://scoring.dance/events/23/results/)). Nur ~`15–20` Anfragen extra — beantwortet anschaulich, wie sich Novice-Feldgröße und Finale-Hürde über 6 Jahre verändert haben.
+
 ---
 
 ## 4. Minimales Datenmodell (Zeitdimension als Kern)

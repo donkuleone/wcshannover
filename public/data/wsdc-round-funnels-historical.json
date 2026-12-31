@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T22:10:39.431Z",
+  "generatedAt": "2026-12-31T22:34:54.196Z",
   "source": "eepro.com+scoring.dance",
   "collectionMode": "gentle-sample-v2",
   "sampleScope": {
-    "eventsCount": 179,
+    "eventsCount": 182,
     "regions": [
       "NA",
       "EU"
@@ -17,8 +17,8 @@
       2018,
       2024
     ],
-    "requestsSent": 1217,
-    "lastRunRequests": 187,
+    "requestsSent": 1223,
+    "lastRunRequests": 6,
     "delayMs": 2000
   },
   "events": [
@@ -16418,6 +16418,373 @@
       "sizeBucket": "medium",
       "totalEventDancers": null,
       "divisions": []
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "swingover2024",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/swingover2024/jjprelims.html",
+      "name": "Swing Over 2024",
+      "countryCode": "US",
+      "date": "2024",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 46,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 44,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 30,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 62,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 33,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 28,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 36,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "swingover2023",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/swingover2023/jjprelims.html",
+      "name": "Swing Over 2023",
+      "countryCode": "US",
+      "date": "2023",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 43,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 46,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 38,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 45,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 24,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 28,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 14,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "swingover2022",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/swingover2022/jjprelims.html",
+      "name": "Swing Over 2022",
+      "countryCode": "US",
+      "date": "2022",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 24,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 34,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 28,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 35,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 10,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 2
+            }
+          }
+        }
+      ]
     }
   ]
 }

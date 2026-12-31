@@ -69,6 +69,11 @@ const CURATED_EVENTS = [
   { sourceId: 'asc2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Atlanta Swing Classic 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
   { sourceId: 'swingtacular2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Swingtacular 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
   { sourceId: 'theopen2025', region: 'NA', usSubRegion: 'US_WEST', name: 'The US Open 2025', countryCode: 'US', date: '2025', sizeBucket: 'large', prelimFiles: ['jjprelims.html'], finalFiles: ['jjfinals.html', 'jjallstarchampions.html'] },
+  // Wave 7 (383-slug scan): 4 additional 2025 US events
+  { sourceId: 'swingover2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2025', countryCode: 'US', date: '2025', sizeBucket: 'small' },
+  { sourceId: 'tulsa2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Tulsa Spring Swing 2025', countryCode: 'US', date: '2025', sizeBucket: 'small' },
+  { sourceId: 'capital2025', region: 'NA', usSubRegion: 'US_WEST', name: 'Capital Swing 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
+  { sourceId: 'phoenix2025', region: 'NA', usSubRegion: 'US_WEST', name: 'Phoenix 4th Of July 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
 ];
 
 // Wave 1 Historical Pre-COVID 2019 pairs (saved to wsdc-round-funnels-historical.json)
@@ -102,6 +107,10 @@ const HISTORICAL_EVENTS = [
   { sourceId: 'tulsa2024', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Tulsa Spring Swing 2024', countryCode: 'US', date: '2024', sizeBucket: 'small' },
   { sourceId: 'phoenix2024', region: 'NA', usSubRegion: 'US_WEST', name: 'Phoenix 4th Of July 2024', countryCode: 'US', date: '2024', sizeBucket: 'medium' },
   { sourceId: 'phoenix2022', region: 'NA', usSubRegion: 'US_WEST', name: 'Phoenix 4th Of July 2022', countryCode: 'US', date: '2022', sizeBucket: 'medium' },
+  // Wave 7 (383-slug scan): 3 additional 2022-2024 US events
+  { sourceId: 'swingover2024', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2024', countryCode: 'US', date: '2024', sizeBucket: 'small' },
+  { sourceId: 'swingover2023', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2023', countryCode: 'US', date: '2023', sizeBucket: 'small' },
+  { sourceId: 'swingover2022', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2022', countryCode: 'US', date: '2022', sizeBucket: 'small' },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];

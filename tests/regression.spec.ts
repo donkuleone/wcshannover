@@ -2043,6 +2043,22 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       wsdc_pro: recentIso,
       wsdc_global: recentIso,
       courses_de: recentIso,
+      courses_at: recentIso,
+      courses_pl: recentIso,
+      courses_fr: recentIso,
+      courses_eu_nord: recentIso,
+      courses_benelux: recentIso,
+      courses_uk: recentIso,
+      courses_eu_ost: recentIso,
+      courses_eu_sued: recentIso,
+      courses_ca: recentIso,
+      courses_au_nz: recentIso,
+      courses_us_west: recentIso,
+      courses_us_south: recentIso,
+      courses_us_northeast: recentIso,
+      courses_us_midwest: recentIso,
+      courses_east_levant: recentIso,
+      courses_asia_east_sea: recentIso,
       socials_nord_ost: recentIso,
       socials_west: recentIso,
       socials_sued: recentIso,
@@ -2053,6 +2069,14 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
       socials_eu_nord: recentIso,
       socials_eu_ost: recentIso,
       socials_eu_sued: recentIso,
+      socials_ca: recentIso,
+      socials_au_nz: recentIso,
+      socials_us_west: recentIso,
+      socials_us_south: recentIso,
+      socials_us_northeast: recentIso,
+      socials_us_midwest: recentIso,
+      socials_east_levant: recentIso,
+      socials_asia_east_sea: recentIso,
       pro_dach_benelux: recentIso,
       pro_eu_west: recentIso,
       pro_eu_nord: recentIso,
@@ -2127,10 +2151,8 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     await expect(freshnessRadar.locator('[data-freshness-group="overdue"]')).toContainText('Deutschland');
     await expect(freshnessRadar.locator('[data-freshness-group="overdue"]')).toContainText('regional');
 
-    // Nur-Seed-Gruppe enthält Pilot-Länder (z. B. USA)
-    const seedGroup = freshnessRadar.locator('[data-freshness-group="seed-only"]');
-    await seedGroup.locator('summary').click();
-    await expect(seedGroup).toContainText('USA');
+    // Alle überwachten Länder haben aktive Crons (keine seed-only-Gruppe mehr)
+    await expect(freshnessRadar.locator('[data-freshness-group="seed-only"]')).toHaveCount(0);
 
     // Schedule-Check zeigt Quelle mit hoher Leerlauf-Quote
     const idleGroup = freshnessRadar.locator('[data-freshness-group="idle-sources"]');

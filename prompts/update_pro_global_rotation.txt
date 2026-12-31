@@ -2,7 +2,7 @@
 
 Dies ist das **erweiterbare Dispatcher-Grundgerüst** für **Non-WSDC Pro-Events außerhalb Europas** (`pro = ja`, `wsdc` leer — identische Qualitätsschwelle wie Europa: `All-Star`/`Champion` oder ≥ 2× `Advanced+`).
 
-Aktuell sind **alle 4 Cluster aktiv (`pro_oceania`, `pro_asia`, `pro_na`, `pro_latam_other`)**. Sie werden **wöchentlich rotierend** in **derselben** Automation abgearbeitet (jeder Cluster genau alle **4 Wochen**).
+Aktuell sind **alle 4 Cluster aktiv (`pro_oceania`, `pro_asia`, `pro_na`, `pro_latam_other`)**. Sie werden **rotierend** in **derselben** Automation abgearbeitet (frequenzunabhängig — funktioniert sowohl bei **1×/Woche** [alle 4 Wochen je Cluster] als auch bei **2×/Woche** [alle 2 Wochen je Cluster], ohne Cluster zu überspringen).
 
 ## 1. Aktive Cluster
 
@@ -13,11 +13,38 @@ Aktuell sind **alle 4 Cluster aktiv (`pro_oceania`, `pro_asia`, `pro_na`, `pro_l
 | **`2`** | **Aktiv** | Nordamerika | `US, CA` | `prompts/update_pro_na.txt` | `pro_na` |
 | **`3`** | **Aktiv** | Lateinamerika, Nahost & ZA | `BR, AR, MX, CL, CO, IL, TR, AE, ZA` | `prompts/update_pro_latam_other.txt` | `pro_latam_other` |
 
-**Aktive Auswahlregel (4 aktive Cluster, wöchentlich ohne Jahreswechsel-Sprung):**
-Führe folgenden Befehl aus, um den Rotations-Index (`0` bis `3`) wöchentlich sauber abwechselnd zu bestimmen:
+**Aktive Auswahlregel (Least-Recently-Run, frequenzunabhängig):**
+Wähle den Cluster aus `['pro_oceania', 'pro_asia', 'pro_na', 'pro_latam_other']`, der **am längsten nicht gelaufen** ist (bei Gleichstand bzw. fehlendem Lauf entscheidet die Tabellenreihenfolge `0 → 1 → 2 → 3`). Fällt die API aus, greift automatisch `Math.floor(Date.now() / 604800000) % 4`:
 
 ```bash
-node -e "console.log(Math.floor(Date.now() / 604800000) % 4)"
+node -e '
+const sources = ["pro_oceania","pro_asia","pro_na","pro_latam_other"];
+const fallback = Math.floor(Date.now() / 604800000) % sources.length;
+(async () => {
+  try {
+    const r = await fetch("https://sugarpush.dance/api/admin/runs?days=45&limit=200", {
+      headers: { Authorization: "Bearer " + process.env.ADMIN_API_TOKEN },
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const { runs = [] } = await r.json();
+    const last = {};
+    for (const run of runs) {
+      if (sources.includes(run.source) && (!last[run.source] || run.started_at > last[run.source])) {
+        last[run.source] = run.started_at;
+      }
+    }
+    let pick = 0;
+    for (let i = 1; i < sources.length; i++) {
+      const a = last[sources[pick]] || "";
+      const b = last[sources[i]] || "";
+      if (b < a) pick = i;
+    }
+    console.log(`INDEX=${pick} SOURCE=${sources[pick]} LAST=${last[sources[pick]] || "never"}`);
+  } catch (e) {
+    console.log(`INDEX=${fallback} SOURCE=${sources[fallback]} FALLBACK=true`);
+  }
+})();
+'
 ```
 
 *(Alternativ manuell als Override, falls im Chat ein bestimmter Cluster angefordert wird.)*

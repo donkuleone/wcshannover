@@ -232,13 +232,45 @@ describe('countryFreshness helpers', () => {
     expect(overdueDe.level).toBe('overdue');
     expect(overdueDe.overdueSources.map((s) => s.source)).toContain('regional');
 
-    const seedOnlyUs = computeCountryFreshness({
+    const activeUs = computeCountryFreshness({
       isoCode: 'US',
       radar: 'all',
       eventCountForRadar: 373,
       now: NOW,
       hasRunAnalytics: true,
       lastRunBySource: runs,
+    });
+    expect(activeUs.level).toBe('ok');
+
+    const activeCaSocial = computeCountryFreshness({
+      isoCode: 'CA',
+      radar: 'social',
+      eventCountForRadar: 10,
+      now: NOW,
+      hasRunAnalytics: true,
+      lastRunBySource: runs,
+    });
+    expect(activeCaSocial.level).toBe('ok');
+
+    const syntheticSeedSources = [
+      {
+        source: 'socials_pilot_seed',
+        radar: 'social' as const,
+        countries: ['CA'],
+        expectedRunHours: 24 * 9,
+        rotationSlots: 1,
+        scheduleStatus: 'seed-only' as const,
+        promptFile: 'prompts/update_socials_ca.txt',
+      },
+    ];
+    const seedOnlyUs = computeCountryFreshness({
+      isoCode: 'CA',
+      radar: 'all',
+      eventCountForRadar: 10,
+      now: NOW,
+      hasRunAnalytics: true,
+      lastRunBySource: runs,
+      crawlerSources: syntheticSeedSources,
     });
     expect(seedOnlyUs.level).toBe('seed-only');
 
@@ -249,6 +281,7 @@ describe('countryFreshness helpers', () => {
       now: NOW,
       hasRunAnalytics: true,
       lastRunBySource: runs,
+      crawlerSources: syntheticSeedSources,
     });
     expect(seedOnlyCaSocial.level).toBe('seed-only');
 
@@ -310,7 +343,18 @@ describe('countryFreshness helpers', () => {
       mk('socials_eu_nord', 5, 100, 0),
       mk('socials_at_ch', 2, 100, 0),
       mk('socials_west', 6, 40, 2.5),
-      mk('courses_at', 5, 100, 0), // seed-only -> ignored
+      mk('courses_pilot_seed', 5, 100, 0), // seed-only -> ignored
+    ], [
+      ...CRAWLER_SOURCES,
+      {
+        source: 'courses_pilot_seed',
+        radar: 'course',
+        countries: ['ZZ'],
+        expectedRunHours: 24 * 9,
+        rotationSlots: 1,
+        scheduleStatus: 'seed-only',
+        promptFile: 'prompts/pilot.txt',
+      },
     ]);
     expect(hints.map((h) => h.source)).toEqual(['socials_eu_nord', 'socials_nl']);
   });

@@ -1,12 +1,39 @@
 # Auftrag: Europa Pro-Events – Wöchentliche Rotation (1 Automation für alle 4 Cluster)
 
-Dies ist ein **Dispatcher-Prompt**, der alle 4 europäischen Non-WSDC Pro-Event-Cluster in **einer einzigen wöchentlichen Automation** rotierend abarbeitet (jeder Cluster kommt genau alle **4 Wochen** dran).
+Dies ist ein **Dispatcher-Prompt**, der alle 4 europäischen Non-WSDC Pro-Event-Cluster in **einer einzigen Automation** rotierend abarbeitet (funktioniert frequenzunabhängig — sowohl bei **1×/Woche** [alle 4 Wochen je Cluster] als auch bei **2×/Woche** [alle 2 Wochen je Cluster], ohne Cluster zu überspringen oder verpasste Läufe liegen zu lassen).
 
-## 1. Aktiven Cluster deterministisch bestimmen
-Führe folgenden Befehl aus, um den Rotations-Index (`0`–`3`) ohne Jahreswechsel-Sprung zu berechnen:
+## 1. Aktiven Cluster deterministisch bestimmen (Least-Recently-Run)
+Wähle den Cluster aus `['pro_dach_benelux', 'pro_eu_west', 'pro_eu_nord', 'pro_eu_ost_sued']`, der **am längsten nicht gelaufen** ist (bei Gleichstand bzw. fehlendem Lauf entscheidet die Tabellenreihenfolge `0 → 1 → 2 → 3`). Führe dafür folgenden Befehl aus (fällt bei API-Fehler automatisch auf `Math.floor(Date.now() / 604800000) % 4` zurück):
 
 ```bash
-node -e "console.log(Math.floor(Date.now() / 604800000) % 4)"
+node -e '
+const sources = ["pro_dach_benelux","pro_eu_west","pro_eu_nord","pro_eu_ost_sued"];
+const fallback = Math.floor(Date.now() / 604800000) % sources.length;
+(async () => {
+  try {
+    const r = await fetch("https://sugarpush.dance/api/admin/runs?days=45&limit=200", {
+      headers: { Authorization: "Bearer " + process.env.ADMIN_API_TOKEN },
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const { runs = [] } = await r.json();
+    const last = {};
+    for (const run of runs) {
+      if (sources.includes(run.source) && (!last[run.source] || run.started_at > last[run.source])) {
+        last[run.source] = run.started_at;
+      }
+    }
+    let pick = 0;
+    for (let i = 1; i < sources.length; i++) {
+      const a = last[sources[pick]] || "";
+      const b = last[sources[i]] || "";
+      if (b < a) pick = i;
+    }
+    console.log(`INDEX=${pick} SOURCE=${sources[pick]} LAST=${last[sources[pick]] || "never"}`);
+  } catch (e) {
+    console.log(`INDEX=${fallback} SOURCE=${sources[fallback]} FALLBACK=true`);
+  }
+})();
+'
 ```
 
 *(Alternativ manuell als Override, falls im Chat ein bestimmter Cluster angefordert wird.)*

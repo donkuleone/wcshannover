@@ -256,14 +256,14 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     promptFile: 'prompts/update_socials_eu_sued.txt',
   },
 
-  // --- Social (seed-only: Prompts fertig, wiederkehrender Trigger noch offen) ---
+  // --- Social (aktiv seit 29.12.2026) ---
   {
     source: 'socials_ca',
     radar: 'social',
     countries: ['CA'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_ca.txt',
   },
   {
@@ -272,7 +272,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['AU', 'NZ'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_au_nz.txt',
   },
   {
@@ -281,7 +281,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_us_west.txt',
   },
   {
@@ -290,7 +290,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_us_south.txt',
   },
   {
@@ -299,7 +299,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 4,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_us_northeast.txt',
   },
   {
@@ -308,7 +308,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_us_midwest.txt',
   },
   {
@@ -317,7 +317,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['UA', 'BY', 'MD', 'TR', 'IL'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_east_levant.txt',
   },
   {
@@ -326,7 +326,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['JP', 'SG', 'KR', 'TW', 'HK', 'MY'],
     expectedRunHours: 24 * 9,
     rotationSlots: 6,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_socials_asia_east_sea.txt',
   },
 
@@ -350,14 +350,14 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     promptFile: 'prompts/update_courses_de.txt',
   },
 
-  // --- Course (seed-only: Prompts fertig, wiederkehrender Trigger noch offen) ---
+  // --- Course (aktiv seit 29.12.2026) ---
   {
     source: 'courses_at',
     radar: 'course',
     countries: ['AT'],
     expectedRunHours: 24 * 9,
     rotationSlots: 2,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_at.txt',
   },
   {
@@ -366,7 +366,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['PL'],
     expectedRunHours: 24 * 9,
     rotationSlots: 2,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_pl.txt',
   },
   {
@@ -375,7 +375,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['FR', 'CH', 'BE'],
     expectedRunHours: 24 * 9,
     rotationSlots: 3,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_fr.txt',
   },
   {
@@ -384,7 +384,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['SE', 'NO', 'FI', 'DK', 'IS'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_eu_nord.txt',
   },
   {
@@ -393,7 +393,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['NL', 'BE', 'LU'],
     expectedRunHours: 24 * 9,
     rotationSlots: 3,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_benelux.txt',
   },
   {
@@ -402,7 +402,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['GB', 'IE'],
     expectedRunHours: 24 * 9,
     rotationSlots: 6,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_uk.txt',
   },
   {
@@ -411,7 +411,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['HU', 'CZ', 'SK', 'EE', 'LV', 'LT'],
     expectedRunHours: 24 * 9,
     rotationSlots: 4,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_eu_ost.txt',
   },
   {
@@ -420,7 +420,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['IT', 'ES', 'PT', 'SI', 'HR', 'RO', 'BG', 'GR'],
     expectedRunHours: 24 * 9,
     rotationSlots: 6,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_eu_sued.txt',
   },
   {
@@ -429,7 +429,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['CA'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_ca.txt',
   },
   {
@@ -438,7 +438,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['AU', 'NZ'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_au_nz.txt',
   },
   {
@@ -447,7 +447,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_us_west.txt',
   },
   {
@@ -456,7 +456,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_us_south.txt',
   },
   {
@@ -465,7 +465,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 4,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_us_northeast.txt',
   },
   {
@@ -474,7 +474,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['US'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_us_midwest.txt',
   },
   {
@@ -483,7 +483,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['UA', 'BY', 'MD', 'TR', 'IL'],
     expectedRunHours: 24 * 9,
     rotationSlots: 5,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_east_levant.txt',
   },
   {
@@ -492,7 +492,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
     countries: ['JP', 'SG', 'KR', 'TW', 'HK', 'MY'],
     expectedRunHours: 24 * 9,
     rotationSlots: 6,
-    scheduleStatus: 'seed-only',
+    scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_asia_east_sea.txt',
   },
 ];
@@ -528,16 +528,17 @@ export function normalizeCoverageCountryCode(isoCode: string | undefined | null)
 export function getCrawlerSourcesForCountry(
   isoCode: string,
   radar: CoverageRadarType | 'all',
+  sources: readonly CrawlerSourceSpec[] = CRAWLER_SOURCES,
 ): CrawlerSourceSpec[] {
   const code = normalizeCoverageCountryCode(isoCode);
   if (!code) return [];
 
   if (radar === 'wsdc') {
     const targetSource = EU_WSDC_COUNTRY_SET.has(code) ? 'wsdc_pro' : 'wsdc_global';
-    return CRAWLER_SOURCES.filter((spec) => spec.radar === 'wsdc' && spec.source === targetSource);
+    return sources.filter((spec) => spec.radar === 'wsdc' && spec.source === targetSource);
   }
 
-  return CRAWLER_SOURCES.filter((spec) => {
+  return sources.filter((spec) => {
     if (!Array.isArray(spec.countries) || !spec.countries.includes(code)) return false;
     if (radar === 'all') {
       return spec.radar === 'pro' || spec.radar === 'social' || spec.radar === 'course';

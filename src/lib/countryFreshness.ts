@@ -5,6 +5,7 @@ import {
   type CoverageRadarType,
   type CrawlerRadar,
   type CrawlerScheduleStatus,
+  type CrawlerSourceSpec,
 } from './coverageScope.ts';
 import type { OverdueEntry, SourceRanking } from './runAnalytics.ts';
 import type { WcsEvent } from './types.ts';
@@ -133,6 +134,7 @@ export interface ComputeCountryFreshnessParams {
   rankingBySource?: ReadonlyMap<string, SourceRanking>;
   countryActivity?: CountryActivityRow | null;
   eventsFallbackDate?: string | null;
+  crawlerSources?: readonly CrawlerSourceSpec[];
 }
 
 export function computeCountryFreshness(
@@ -148,11 +150,12 @@ export function computeCountryFreshness(
     rankingBySource,
     countryActivity,
     eventsFallbackDate,
+    crawlerSources,
   } = params;
 
   const countryCode = normalizeCoverageCountryCode(isoCode);
   const nowMs = now.getTime();
-  const rawMatching = getCrawlerSourcesForCountry(countryCode, radar);
+  const rawMatching = getCrawlerSourcesForCountry(countryCode, radar, crawlerSources);
 
   const seen = new Set<string>();
   const matching = rawMatching.filter((spec) => {
@@ -277,12 +280,15 @@ export function computeCountryFreshness(
   };
 }
 
-export function computeIdleCrawlerHints(ranking: readonly SourceRanking[]): IdleSourceHint[] {
+export function computeIdleCrawlerHints(
+  ranking: readonly SourceRanking[],
+  crawlerSources: readonly CrawlerSourceSpec[] = CRAWLER_SOURCES,
+): IdleSourceHint[] {
   const activeSpecBySource = new Map<
     string,
     { expectedRunHours: number; countries: readonly string[] | 'GLOBAL_NON_EU' }
   >();
-  for (const spec of CRAWLER_SOURCES) {
+  for (const spec of crawlerSources) {
     if (spec.scheduleStatus !== 'active') continue;
     if (!activeSpecBySource.has(spec.source)) {
       activeSpecBySource.set(spec.source, {

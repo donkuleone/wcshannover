@@ -612,7 +612,7 @@ export function App() {
         >
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
+              <span class="text-xs font-semibold text-wcsPink-500">
                 {pickPublic(
                   {
                     de: 'Live-Kalender & Event-Karte',
@@ -1123,7 +1123,7 @@ export function App() {
           class="py-8 sm:py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4"
         >
           <div class="space-y-1">
-            <span class="block text-[11px] font-bold uppercase tracking-wider text-wcsPink-500">
+            <span class="block text-xs font-semibold text-wcsPink-500">
               {pickPublic(
                 {
                   de: 'Planung & Werkzeuge',

@@ -868,7 +868,7 @@ export function HeroHighlights({
               </svg>
             </span>
             <span class="min-w-0 block">
-              <span class="block text-[10px] font-bold uppercase tracking-wide text-wcsPink-600 dark:text-wcsPink-400 truncate">
+              <span class="block text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 truncate">
                 {pickPublic(
                   {
                     de: 'Nächste Party im Umkreis',

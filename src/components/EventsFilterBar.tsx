@@ -207,7 +207,7 @@ export function EventsFilterBar({
       {/* Kopfzeile + Aktionen (Link kopieren) */}
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
+          <span class="text-xs font-semibold text-wcsPink-500">
             Live-Kalender &amp; Event-Karte
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-wcsNavy-900 dark:text-white">

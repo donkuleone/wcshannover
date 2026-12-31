@@ -167,6 +167,7 @@ export function WsdcProgressionPage() {
 
   const homeHref = getLocalizedRoute('home', locale);
   const insightsHref = getLocalizedRoute('insights', locale);
+  const noviceHref = getLocalizedRoute('noviceDivision', locale);
   const prosHref = getLocalizedRoute('pros', locale);
   const wsdcHref = getLocalizedRoute('wsdc', locale);
 
@@ -1424,6 +1425,27 @@ export function WsdcProgressionPage() {
                 href: insightsHref,
                 label: pickPublic({ de: 'Alle Daten-Insights', en: 'All Data Insights', fr: 'Tous les insights', pl: 'Wszystkie analizy' }, pubLocale),
                 sub: pickPublic({ de: 'Zur Übersicht der Data Stories', en: 'Back to the Data Stories hub', fr: 'Retour au hub Data Stories', pl: 'Powrót do listy analiz' }, pubLocale),
+              },
+              {
+                href: noviceHref,
+                label: pickPublic(
+                  {
+                    de: 'Data Story #3: Novice Hell',
+                    en: 'Data Story #3: Novice Hell',
+                    fr: 'Data Story #3 : Novice Hell',
+                    pl: 'Data Story #3: Novice Hell',
+                  },
+                  pubLocale,
+                ),
+                sub: pickPublic(
+                  {
+                    de: 'Wie lange dauert Novice wirklich? (28.476 Tänzer:innen)',
+                    en: 'How long does Novice really take? (28,476 dancers)',
+                    fr: 'Combien de temps dure vraiment Novice ? (28 476 danseurs)',
+                    pl: 'Ile naprawdę trwa Novice? (28 476 tancerzy)',
+                  },
+                  pubLocale,
+                ),
               },
             ].map((cta) => (
               <a

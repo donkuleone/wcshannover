@@ -42,6 +42,7 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Eintritt, Parken/Schuhe).
 * `wiederholung`: bei regelmäßigen Socials immer setzen.
 * `lat`/`lng` optional (werden im `sync-events.yml`-Workflow automatisch via Nominatim geocodet). `status = manuell` niemals anfassen.
+* `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` bei jeder Neuanlage und jeder Live-Prüfung bestehender Einträge mitsenden (`prompts/sheet_rules.md` §2c).
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).

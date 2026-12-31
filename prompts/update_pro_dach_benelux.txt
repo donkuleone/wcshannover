@@ -29,6 +29,8 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps).
    * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Teaching-Teams mit `&` verbinden, immer beide Vor- und Nachnamen voll ausschreiben; bei reinen Vornamen per Websuche + YouTube-Suche mit `WCS`/`West Coast Swing` nachrecherchieren), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).
 
+   * **Verifikation (§2c):** Bei jeder Neuanlage und jeder Live-Prüfung bestehender Pro-Events verbindlich `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` mitsenden.
+
 ## Bewusst NICHT Teil dieses Laufs
 * Keine **regelmäßigen Wochenkurse**, keine **reinen Lokal-Partys/Socials** (`prompts/update_socials_*.txt`) und keine **kleinen Abend-/Drop-in-Specials**.
 * Keine **offiziellen WSDC-Events** (`wsdc = ja`) und keine **deutschen Pro-Events** (`prompts/update_wsdc_pro.txt`).

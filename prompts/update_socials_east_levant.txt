@@ -36,6 +36,7 @@ Bewusst als **eine** gemeinsame Automation für alle 5 Länder. Berechne zu Begi
 * `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Länderkürzel.
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Währung, Schuhe/Etikette).
 * `lat`/`lng` über Nominatim (`countrycodes=<cc>`) ergänzen. `status = manuell` niemals anfassen.
+* `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` bei jeder Neuanlage und jeder Live-Prüfung bestehender Einträge mitsenden (`prompts/sheet_rules.md` §2c).
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).

@@ -10,7 +10,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = 
 1. **Offizielle WSDC-Datenquelle live abrufen & Diff prüfen:**
    * Optionaler Schnell-Check vorab: `node scripts/diff-wsdc-events.mjs --scope=global` listet deterministisch alle fehlenden aktiven WSDC-Events außerhalb Europas sowie abgelaufene/nicht mehr aktive `wsdc: true`-Einträge aus `public/data/events.json`.
    * Primärquelle: Offizielle WSDC Points Registry API `https://points.worldsdc.com/api/events` (alle Seiten mit `start_date >= heute` und `event_status = Active`) sowie ergänzend `https://worldsdc.com/wp-json/goo1-wsdc/v1/od/events` (enthält Event-Namen und Koordinaten).
-   * Prüfe bestehende nicht-europäische WSDC-Einträge in D1 auf geänderte Termine, URLs oder Absagen (`event_status` nicht mehr aktiv → auf `noinfo` setzen; `status = manuell` niemals anfassen).
+   * Prüfe bestehende nicht-europäische WSDC-Einträge in D1 auf geänderte Termine, URLs oder Absagen (`event_status` nicht mehr aktiv → auf `noinfo` setzen; `status = manuell` niemals anfassen). Setze bei jedem live gegen die offizielle Event-Website oder WSDC-Quelle bestätigten/aktualisierten Eintrag verbindlich `lastVerifiedAt` (`YYYY-MM-DD`, heutiges Datum) und `verifyStatus = "ok"` (siehe `prompts/sheet_rules.md` §2c).
 2. **Neue weltweite WSDC-Events vollständig & schlank anlegen:**
    * `status` (`A`): `aktiv`
    * `datum` (`B`) & `enddatum` (`C`): exakte ISO-Daten `YYYY-MM-DD` aus der WSDC-Registry
@@ -27,12 +27,18 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie alle bestehenden `wsdc = 
    * `wsdc` (`P`): `ja` · `pro` (`W`): **leer**
    * `website` (`Q`): Offizielle Event-Website aus der WSDC-Registry (`https://...`), sofern valide (Tippfehler wie `www,domain` oder Tracking-Parameter vorab bereinigen)
    * `land` (`S`): 2-stelliger ISO-Ländercode (`US`, `CA`, `AU`, `NZ`, `BR`, `JP`, `KR`, `SG`, `TW`, `IL`, `RU`, `ZA`, `MX`, …)
+   * `lastVerifiedAt`: heutiges Datum (`YYYY-MM-DD`) · `verifyStatus`: `"ok"` (gemäß `prompts/sheet_rules.md` §2c)
    * **Zusatzspalten `AB–AH` (soweit auf der offiziellen Event-Website eindeutig belegt):**
      * `hotel_url` (`AB`): Offizieller Hotel-Buchungslink aus der WSDC-Registry, sofern vorhanden und valide (`https://...`) — **Tracking-/Affiliate-Parameter (`?scid=`, `?cm_mmc=`, `?WT.mc_id=`, `?msclkid=`, `?SEO_id=`, `?utm_*`, `?gclsrc=`, `?fromRedirect=`) vor dem Eintragen immer entfernen**.
      * `trainer` (`AC`): Belegtes Headliner-/Pro-Lineup (kommagetrennt, nur bestätigte Namen von der offiziellen Event-Website — füttert automatisch auch das globale Pro-Radar `/pros/`).
      * `ticket_status` (`AD`), `video_url` (`AE`), `anmeldung_modus` (`AF`), `location_details` (`AG`): Nur ausfüllen, wenn eindeutig und aktuell auf der offiziellen Seite belegt.
      * `highlight` (`AH`): Nur ausfüllen, wenn eine **konkrete, auf der Event-Website belegte Szene-Besonderheit** vorliegt (z. B. Gründungsjahr/Tradition, kostenloser Beginner Track, Spezial-Ritual, Multi-Style-Format) — **keine Werbefloskeln und keine Dopplung zu `M` (`beschreibung`)**; sonst leer lassen.
    * **Technische Spalten `T`/`U` (`lat`/`lng`):** Sofern exakte Koordinaten direkt aus `https://worldsdc.com/wp-json/goo1-wsdc/v1/od/events` vorliegen, dürfen diese beim Import direkt in `T`/`U` übernommen werden (spart Nominatim-Aufrufe); ansonsten leer lassen (werden von `sync-events.mjs` per Geocoding/Cache gepflegt).
+3. **Bestands-Anreicherung fehlender Trainer-Lineups (`trainer`, Spalte `AC`) für das globale Pro-Radar:**
+   * Lade offene WSDC-Events sparsam über `GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&skipCount=1&wsdc=ja&missing=trainer` (bei `hasMore` paginieren; europäische Länder und Events mit `ticketStatus = Abgesagt` überspringen).
+   * Chronologisch priorisiert (nächste 6 Monate zuerst): Prüfe pro Lauf gezielt **10–15** kommende nicht-europäische WSDC-Events ohne `trainer` live auf der offiziellen Event-/Staff-Seite.
+   * Trage nur bestätigte Pros/Instructors für die **jeweilige Jahresausgabe** ein (volle Vor- und Nachnamen, Paare mit `&` gemäß `prompts/sheet_rules.md` §2a `AC`; keine reinen DJs/MCs ohne Unterrichtsfunktion und keine alten Vorjahres-Lineups).
+   * Setze bei jedem live geprüften Eintrag **immer** `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` — auch wenn die offizielle Seite bestätigt, dass das Lineup aktuell noch `TBA` ist (so bleibt der Live-Check dokumentiert).
 
 ## Bewusst NICHT Teil dieses Laufs
 * Keine europäischen WSDC-Events und keine DE-weiten Pro-Events (`prompts/update_wsdc_pro.txt`).

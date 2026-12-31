@@ -40,6 +40,7 @@ Bewusst als **eine** gemeinsame Automation für Australien & Neuseeland (Pilot).
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Eintritt, Schuhe/Etikette).
 * `wiederholung`: bei regelmäßigen Socials immer setzen (z. B. `Dienstags`, `Mittwochs & Freitags`, `Jeden 3. Samstag im Monat`, `Jeden 1. Sonntag im Monat`).
 * `lat`/`lng` optional (werden sonst im `sync-events.yml`-Workflow automatisch via Nominatim geocodet). `status = manuell` niemals anfassen.
+* `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` bei jeder Neuanlage und jeder Live-Prüfung bestehender Einträge mitsenden (`prompts/sheet_rules.md` §2c).
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).

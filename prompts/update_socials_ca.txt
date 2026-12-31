@@ -42,6 +42,7 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Mitgliedschaft, Schuhe/Etikette).
 * `wiederholung`: bei regelmäßigen Socials immer setzen (z. B. `Dienstags`, `Mittwochs`, `Freitags`, `Freitags (14-tägig)`, `Jeden 1. Samstag im Monat`).
 * `lat`/`lng` über Nominatim (max. 1 Request/s) — **immer Provinz/Kanada mitgeben**. `status = manuell` niemals anfassen.
+* `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` bei jeder Neuanlage und jeder Live-Prüfung bestehender Einträge mitsenden (`prompts/sheet_rules.md` §2c).
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).

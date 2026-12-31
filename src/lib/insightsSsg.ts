@@ -790,13 +790,17 @@ export function buildNoviceDivisionStaticHtml(
       <p>Die häufigste Frage aus der West Coast Swing Community — ruhig und ehrlich beantwortet auf Basis der anonymen Punkthistorien aller ${totalDancers} registrierten WSDC-Tänzer:innen (${activeRecent} aktiv in den letzten drei Jahren). ${noviceCount} Personen (${noviceShare} %) stehen aktuell in Novice.</p>
     </header>
     <section>
+      <h2>Kurz gesagt: Gibt es „Novice Hell“ wirklich?</h2>
+      <p>Als unfaire Sackgasse? Nein — Leader und Follower sind gleich schnell, die Hälfte der Aufsteiger:innen ist in ${medMo} Monaten und ${medFinals} Punkte-Finals durch, und jede höhere Stufe dauert sogar länger. Aber gefühlt? Ja, ein Stück weit schon — fast jeder Fünfte braucht über drei Jahre, vor allem wenn man nur wenige Events pro Jahr tanzt.</p>
+    </section>
+    <section>
       <h2>Die wichtigsten Zahlen von Novice nach Intermediate</h2>
       <p>Gemessen vom ersten Novice-Punkt bis zum ersten Intermediate-Punkt bei ${nGrad} Aufsteiger:innen braucht jeder Zweite (Median) rund ${medMo} Monate und ${medFinals} Punkte-Finals. Das schnellste Viertel schafft den Sprung in maximal ${p25Mo} Monaten, drei von vier in bis zu ${p75Mo} Monaten, und jeder Zehnte braucht ${p90Mo} Monate oder länger.</p>
       <p>Im Vergleich von Leader (${leaderMo} Monate) und Follower (${followerMo} Monate) zeigt sich praktisch kein Unterschied — beide Rollen liegen auf den Monat genau gleichauf.</p>
     </section>
     <section>
-      <h2>Was wurde aus dem Novice-Jahrgang 2015–2019?</h2>
-      <p>Betrachtet man alle ${matN} Tänzer:innen, die zwischen 2015 und 2019 ihren ersten Novice-Punkt geholt haben, sind ${matGrad} % nach Intermediate oder höher aufgestiegen, ${matActive} % tanzen heute noch aktiv in Novice und ${matStopped} % haben pausiert oder aufgehört (typischerweise mit ${matStopPts} Punkten aus zwei Finals).</p>
+      <h2>Die andere Hälfte der Wahrheit: Jahrgang 2015–2019</h2>
+      <p>Die „${medMo} Monate“ zählen nur diejenigen, die aufgestiegen sind. Bei allen ${matN} Tänzer:innen, die vor 7–11 Jahren (2015–2019) ihren ersten Novice-Punkt geholt haben, sind ${matGrad} % nach Intermediate oder höher aufgestiegen, nur ${matActive} % tanzen heute noch aktiv in Novice und ${matStopped} % haben pausiert oder aufgehört (typischerweise mit ${matStopPts} Punkten aus zwei Finals).</p>
     </section>
     <section>
       <h2>Warum es sich so unterschiedlich anfühlt: Frequenz</h2>
@@ -900,13 +904,17 @@ export function buildNoviceDivisionStaticHtml(
       <p>The #1 question in the West Coast Swing community — answered calmly and honestly using the anonymized point histories of all ${totalDancers} dancers in the WSDC registry (${activeRecent} active in the last three years). ${noviceCount} dancers (${noviceShare}%) currently sit in Novice.</p>
     </header>
     <section>
+      <h2>TL;DR: Is “Novice Hell” really real?</h2>
+      <p>As a dead end? No — Leaders and Followers move at the exact same pace, half of graduates clear Novice in ${medMo} months and ${medFinals} scoring finals, and every division above takes even longer. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, mostly because fewer events a year stretch the same ${medFinals} finals across years.</p>
+    </section>
+    <section>
       <h2>Key numbers from Novice to Intermediate</h2>
       <p>Measured from the first Novice point to the first Intermediate point across ${nGrad} graduates, half of dancers (median) take ${medMo} months and ${medFinals} scoring finals. The fastest quarter moves up within ${p25Mo} months, three out of four within ${p75Mo} months, and one in ten takes ${p90Mo} months or longer.</p>
       <p>Comparing Leaders (${leaderMo} months) and Followers (${followerMo} months) shows virtually no difference — both roles move at the exact same median pace.</p>
     </section>
     <section>
-      <h2>What happened to the 2015–2019 Novice class?</h2>
-      <p>Looking at all ${matN} dancers who earned their first Novice point between 2015 and 2019, ${matGrad}% moved up to Intermediate or higher, ${matActive}% are still actively competing in Novice, and ${matStopped}% paused or stopped (typically with ${matStopPts} points across two scoring finals).</p>
+      <h2>The other half of the story: the 2015–2019 Novice class</h2>
+      <p>The “${medMo} months” above only counts dancers who moved up. Looking at all ${matN} dancers who earned their first Novice point 7–11 years ago (2015–2019), ${matGrad}% moved up to Intermediate or higher, only ${matActive}% are still actively competing in Novice, and ${matStopped}% paused or stopped (typically with ${matStopPts} points across two scoring finals).</p>
     </section>
     <section>
       <h2>Why it feels so different: Frequency</h2>

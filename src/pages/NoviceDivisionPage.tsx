@@ -358,6 +358,35 @@ export function NoviceDivisionPage() {
             </div>
           </section>
 
+          {/* TL;DR Takeaway */}
+          <section
+            aria-label={pickPublic({ de: 'Kurzantwort', en: 'TL;DR', fr: 'En bref', pl: 'W skrócie' }, pubLocale)}
+            class="rounded-3xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/30 p-6 sm:p-7 space-y-2.5"
+          >
+            <p class="text-xs font-semibold text-teal-800 dark:text-teal-300">
+              {pickPublic(
+                {
+                  de: 'Kurz gesagt · Gibt es „Novice Hell“ wirklich?',
+                  en: 'TL;DR · Is “Novice Hell” really real?',
+                  fr: 'En bref · Le « Novice Hell » existe-t-il vraiment ?',
+                  pl: 'W skrócie · Czy „Novice Hell” naprawdę istnieje?',
+                },
+                pubLocale,
+              )}
+            </p>
+            <p class="text-sm sm:text-base text-wcsNavy-900 dark:text-slate-100 leading-relaxed">
+              {pickPublic(
+                {
+                  de: 'Als unfaire Sackgasse? Nein — Leader und Follower sind gleich schnell, die Hälfte der Aufsteiger:innen ist in 16 Monaten und 5 Punkte-Finals durch, und jede höhere Stufe dauert sogar länger. Aber gefühlt? Ja, ein Stück weit schon — fast jeder Fünfte braucht über drei Jahre, vor allem wenn man nur wenige Events pro Jahr tanzt. Wenn du gerade in Novice bist, bist du nicht „festgefahren“, sondern einfach in der größten Division der Welt.',
+                  en: 'As a dead end? No — Leaders and Followers move at the exact same pace, half of graduates clear Novice in 16 months and 5 scoring finals, and every division above takes even longer. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, mostly because fewer events a year stretch the same 5 finals across years. If you’re in Novice right now, you’re not stuck — you’re just in the biggest room in West Coast Swing.',
+                  fr: 'Comme impasse injuste ? Non — Leaders et Followers avancent au même rythme, la moitié des promus passe en 16 mois et 5 finales primées, et chaque niveau supérieur prend plus de temps. Comme ressenti ? Oui — près d’un sur cinq met plus de 3 ans, surtout avec peu de compétitions par an. En Novice, vous n’êtes pas bloqué : vous êtes simplement dans la plus grande division du monde.',
+                  pl: 'Jako ślepa uliczka? Nie — Leaderzy i Followerzy idą identycznym tempem, połowa przechodzi Novice w 16 miesięcy i 5 punktowanych finałów, a każdy wyższy poziom trwa dłużej. Jako uczucie? Tak — prawie co piąty potrzebuje ponad 3 lat, głównie gdy startuje rzadziej. Jeśli jesteś w Novice, nie utknąłeś — jesteś po prostu w największej dywizji na świecie.',
+                },
+                pubLocale,
+              )}
+            </p>
+          </section>
+
           {/* Distribution & Plain-Language Milestones */}
           <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-6">
             <div class="space-y-2 max-w-3xl">
@@ -518,10 +547,10 @@ export function NoviceDivisionPage() {
                 <h2 class="text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                   {pickPublic(
                     {
-                      de: 'Was wurde aus einem „reifen“ Jahrgang (2015–2019)?',
-                      en: 'What happened to the 2015–2019 Novice class?',
-                      fr: 'Que devient la promotion Novice 2015–2019 ?',
-                      pl: 'Co stało się z rocznikiem Novice 2015–2019?',
+                      de: 'Die andere Hälfte der Wahrheit: Jahrgang 2015–2019',
+                      en: 'The other half of the story: the 2015–2019 Novice class',
+                      fr: 'L’autre moitié de l’histoire : la promotion 2015–2019',
+                      pl: 'Druga połowa prawdy: rocznik Novice 2015–2019',
                     },
                     pubLocale,
                   )}
@@ -529,10 +558,10 @@ export function NoviceDivisionPage() {
                 <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                   {pickPublic(
                     {
-                      de: `Hier zählen nicht nur Aufsteiger:innen, sondern alle ${formatInteger(mature?.n ?? 4480, pubLocale)} Tänzer:innen, die zwischen 2015 und 2019 ihren ersten Novice-Punkt geholt haben.`,
-                      en: `This counts not only graduates, but all ${formatInteger(mature?.n ?? 4480, pubLocale)} dancers who earned their first Novice point between 2015 and 2019.`,
-                      fr: `Ici, on compte les ${formatInteger(mature?.n ?? 4480, pubLocale)} danseurs ayant obtenu leur premier point Novice entre 2015 et 2019 — pas seulement ceux qui sont montés.`,
-                      pl: `Tutaj liczymy wszystkich ${formatInteger(mature?.n ?? 4480, pubLocale)} tancerzy, którzy zdobyli pierwszy punkt Novice w latach 2015–2019.`,
+                      de: `Die „16 Monate“ oben zählen nur diejenigen, die aufgestiegen sind. Um das ganze Bild zu sehen, schauen wir auf alle ${formatInteger(mature?.n ?? 4480, pubLocale)} Tänzer:innen, die vor 7–11 Jahren (2015–2019) ihren ersten Novice-Punkt geholt haben.`,
+                      en: `The “16 months” above only counts dancers who moved up. To see the full picture, we checked all ${formatInteger(mature?.n ?? 4480, pubLocale)} dancers who earned their first Novice point 7–11 years ago (2015–2019).`,
+                      fr: `Les « 16 mois » ci-dessus ne comptent que les danseurs promus. Pour voir tout le tableau, regardons les ${formatInteger(mature?.n ?? 4480, pubLocale)} danseurs ayant gagné leur premier point Novice il y a 7 à 11 ans (2015–2019).`,
+                      pl: `Powyższe „16 miesięcy” liczy tylko osoby, które awansowały. Aby zobaczyć pełny obraz, sprawdziliśmy wszystkich ${formatInteger(mature?.n ?? 4480, pubLocale)} tancerzy, którzy zdobyli pierwszy punkt Novice 7–11 lat temu (2015–2019).`,
                     },
                     pubLocale,
                   )}
@@ -590,6 +619,18 @@ export function NoviceDivisionPage() {
                       <span class="font-bold tabular-nums">{formatPct(mature.stoppedInNovicePct, pubLocale)}</span>
                     </div>
                   </div>
+
+                  <p class="pt-1 text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 border-t border-wcsNavy-150 dark:border-slate-700/70 leading-relaxed">
+                    {pickPublic(
+                      {
+                        de: 'Was das heißt: Fast niemand steckt ewig in Novice fest — nur 7,5 % tanzen nach all den Jahren noch aktiv in Novice. Etwa die Hälfte steigt auf, die andere Hälfte pausiert einfach oder tanzt zufrieden Social.',
+                        en: 'Key takeaway: Almost nobody stays stuck in Novice forever — only 7.5% are still actively competing in Novice years later. About half move up, and the other half simply pause or happily focus on social dancing.',
+                        fr: 'Ce que cela signifie : presque personne ne reste bloqué éternellement en Novice (seulement 7,5 % y concourent encore). Environ la moitié monte, l’autre fait une pause ou danse pour le plaisir en social.',
+                        pl: 'Co to oznacza: prawie nikt nie tkwi w Novice na zawsze — tylko 7,5% wciąż tam aktywnie startuje. Około połowy awansuje, a druga połowa robi przerwę lub tańczy już tylko dla przyjemności na socialach.',
+                      },
+                      pubLocale,
+                    )}
+                  </p>
                 </div>
               )}
             </div>

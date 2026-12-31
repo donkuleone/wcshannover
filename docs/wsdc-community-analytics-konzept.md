@@ -71,8 +71,9 @@ Nur **zwei kompakte Strukturen** genügen, um nahezu jede historische und aktuel
   "generatedAt": "2027-01-15T04:15:00Z",
   "maxId": 29510,
   "events": {
-    "276": ["DE", "EU", "Hamburg, Germany"],
-    "222": ["PL", "EU", "Gdansk, Pomorskie, Poland"]
+    "276": ["DE", "EU", "Hamburg, Germany", ""],
+    "222": ["PL", "EU", "Gdansk, Pomorskie, Poland", ""],
+    "501": ["US", "NA", "Burbank, CA, USA", "US_WEST"]
   },
   "dancers": {
     "18678": {
@@ -89,7 +90,7 @@ Nur **zwei kompakte Strukturen** genügen, um nahezu jede historische und aktuel
 }
 ```
 
-* **`events[eventId]`:** `[country_code, region (EU/NA/APAC/LATAM/OTHER), location_raw]` — einmalig normalisiert, erlaubt sofortige Kontinent- und Länder-Auswertungen.
+* **`events[eventId]`:** `[country_code, region (EU/NA/APAC/LATAM/OTHER), location_raw, usRegion (US_WEST/US_EAST/US_MIDWEST/US_SOUTH/"")]` — einmalig normalisiert, erlaubt sofortige Kontinent-, Länder- und US-Regionen-Auswertungen.
 * **`dancers[id]`:**
   * `r`: Dominante Rolle (`"L"` / `"F"`)
   * `req`: Aktuelle Pflicht-Division (`NEW`/`NOV`/`INT`/`ADV`/`ALS`/`CHMP`)
@@ -148,10 +149,10 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 | ID | Thema | Status | Empfehlung / Festlegung |
 | :--- | :--- | :--- | :--- |
 | **`WCA-E1`** | **Speicherort Roh-Snapshot** | ✅ Entschieden (30.12.2026) | **Privater Cloudflare-R2-Bucket (`wcs-private`)** als `snapshot.json.gz` (~3–5 MB) statt D1 (`0` D1-Reads/Writes, kein Write-Limit-Risiko, saubere DSGVO-Trennung). |
-| **`WCA-E2`** | **R2-Speicher & Token-Setup (0 neue Secrets)** | 🟡 Favorit: Option A (30.12.2026, finaler Check morgen) | **0 neue GitHub Secrets** über die **Cloudflare REST API** (`/accounts/{id}/r2/buckets/{bucket}/objects/{key}`) mit den bereits vorhandenen Secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` (einmalige Prüfung im Cloudflare Dashboard: `Account → Workers R2 Storage: Edit` am bestehenden Token; keine S3-Keys, keine extra npm-Pakete). Klartext im öffentlichen `wcs-media` ist ausgeschlossen (öffentliches Git-Repo legt den Pfad offen + numerische `wsdc_id` ist DSGVO-pseudonymisiert). Zwei Optionen dokumentiert:<br>• **Option A (Favorit Rolf & Empfehlung):** Privater Bucket **`wcs-private`** (`WEUR`, ohne Public Domain), vom Sync-Skript beim 1. Lauf bei Bedarf automatisch per API angelegt — **0 neue Secrets, 0 manuelle Bucket-Klicks**, sauber privat, keine Key-Rotations-Abhängigkeit.<br>• **Option B (Alternative):** Bestehender Bucket **`wcs-media`** (z. B. `internal/wsdc-analytics.enc`), aber mit **AES-256-GCM** (`node:crypto`) verschlüsselt (Key per HKDF aus bestehendem GitHub Secret wie `ADMIN_API_TOKEN` abgeleitet) — **0 neue Buckets, 0 neue Secrets**, aber bei Secret-Rotation muss die Datei neu verschlüsselt werden. |
-| **`WCA-E3`** | **Initiales Sync-Tempo** | ✅ Entschieden (30.12.2026) | **14 Nächte** à ~2.100 IDs (`~1–2 Req/s`, ≈ 20 Min./Nacht), transparenter `User-Agent`, harter Abbruch bei `429`/`403`/`5xx`. |
+| **`WCA-E2`** | **R2-Speicher & Token-Setup (0 neue Secrets)** | ✅ Entschieden & aktiv (31.12.2026): Option A | **0 neue GitHub Secrets** über die **Cloudflare REST API** (`/accounts/{id}/r2/buckets/{bucket}/objects/{key}`) mit den bereits vorhandenen Secrets `CLOUDFLARE_API_TOKEN` (`Account → Workers R2 Storage: Edit` aktiv seit 31.12.2026) + `CLOUDFLARE_ACCOUNT_ID`. **Option A live:** Privater Bucket **`wcs-private`** (`WEUR`, ohne Public Domain), vom Sync-Skript beim 1. Lauf automatisch per API angelegt — **0 neue Secrets, 0 manuelle Bucket-Klicks, 0 extra npm-Pakete**. *(Alternative Option B — verschlüsseltes `wcs-media` — wurde zugunsten von Option A nicht gewählt.)* |
+| **`WCA-E3`** | **Initiales Sync-Tempo** | ✅ Entschieden (30.12.2026) | Schonend & flexibel: Standard-Cron **`2.500` IDs/Nacht** (`concurrency=3`, `delay_ms=200`) **oder** schneller Voll-Backfill in ~2–3 Std. via `workflow_dispatch` (`batch=10000`, Checkpoints alle `1.000` IDs), transparenter `User-Agent`, harter Abbruch bei `429`/`403`/`5xx`. |
 | **`WCA-E4`** | **Update-Rhythmus nach Aufbau** | ✅ Entschieden (30.12.2026) | Smartes rollierendes Update: neue IDs wöchentlich, Aktive (~2 Jahre) rollierend alle ~2 Wochen, historisch Inaktive nur 1–2× pro Jahr. |
-| **`WCA-E5`** | **Datenschutz & Anonymisierung** | ✅ Entschieden (30.12.2026) | Strikte **Null-Namen-Regel** beim Fetch; öffentliche JSONs ausschließlich mit Aggregaten ab Mindestgruppe **`k ≥ 15`**. |
+| **`WCA-E5`** | **Datenschutz & Anonymisierung** | ✅ Entschieden (30.12.2026) | Strikte **Null-Namen-Regel** beim Fetch (+ `assertSnapshotHasNoNames()` vor jedem Write); öffentliche JSONs ausschließlich mit Aggregaten ab Mindestgruppe **`k ≥ 15`**. |
 | **`WCA-E6`** | **Erste Live-Auswertung** | ✅ Entschieden (30.12.2026) | Publikumstaugliches `/insights/novice-division/` (4 Sprachen, OG-Bilder, SEO-Gate, Jahres-Slider ohne Statistik-Jargon) + YouTube Data Story #3. |
 | **`WCA-E7`** | **Transparenz gegenüber WSDC** | Optional (offen) | Kurze, freundliche Info-Mail an WSDC über das werbefreie Community-Datenprojekt mit Hinweis auf das schonende Tempo. |
 
@@ -159,19 +160,12 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 
 ## 8. Umsetzungs-Phasen (Roadmap)
 
-### Zero-New-Secrets Setup (~30 Sek., finaler Check morgen)
-* **Einziger einmaliger Handgriff für beide Optionen:** Im Cloudflare Dashboard beim **bestehenden** `CLOUDFLARE_API_TOKEN` prüfen (und ggf. ergänzen), dass **`Account → Workers R2 Storage: Edit`** angehakt ist.
-* **0 neue GitHub Secrets** (vorhanden: `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`), keine neuen D1-Datenbanken, keine Cloudflare-Pages-Änderungen, keine neuen npm-Pakete.
-* **Warum nicht unverschlüsselt in `wcs-media`?** (1) Das GitHub-Repo `donkuleone/wcshannover` ist **öffentlich**, daher wäre jeder Dateipfad auf `https://media.sugarpush.dance/...` sofort sichtbar; (2) numerische `wsdc_id`s sind DSGVO-pseudonymisiert (auf `points.worldsdc.com` zum Klarnamen auflösbar).
+### Phase 0 – Zero-New-Secrets Setup *(✅ Umgesetzt am 31.12.2026)*
+* Auf dem bestehenden Cloudflare-API-Token (`GitHub Actions - Sugar Push Pages Deploy`) ist **`Account → Workers R2 Storage: Edit`** aktiv.
+* **0 neue GitHub Secrets** (nutzt vorhandenes `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`), keine neuen D1-Datenbanken, keine Cloudflare-Pages-Änderungen, keine neuen npm-Pakete.
+* Privater Bucket **`wcs-private`** (`WEUR`, ohne Public Domain) wird beim ersten Schreiblauf automatisch per REST API angelegt.
 
-| Aspekt | **Option A (Favorit & Empfehlung): `wcs-private` per Auto-Create** | **Option B (Alternative): `wcs-media` + AES-256-GCM** |
-| :--- | :--- | :--- |
-| **Neue GitHub Secrets** | **0** | **0** |
-| **Manuelles Bucket-Anlegen** | **0 Klicks** (Skript legt `wcs-private` in `WEUR` ohne Public Domain selbst per API an) | **0 Klicks** (nutzt bestehenden Bucket `wcs-media`) |
-| **Schutz trotz public Repo** | **Sauber privat** — ohne Token von außen nicht abrufbar | **Verschlüsselt** (`AES-256-GCM`, Key per HKDF aus bestehendem Secret z. B. `ADMIN_API_TOKEN`) |
-| **Wartung** | Keine Besonderheiten; `wcs-private` steht wie in [`docs/cloudflare-r2.md`](./cloudflare-r2.md) vorgedacht bereit | Bei Rotation des genutzten Secrets muss die Datei einmal neu verschlüsselt werden |
-
-### Sofort umsetzbar (auch schon vor dem Token-Check)
-1. **Phase 1 – Sync-Pipeline & 14-Tage-Backfill:** `scripts/sync-wsdc-analytics.mjs` (inkl. `--dry-run`, `--local-dir`, Null-Namen-Filter, Resume-Cursor, `429`-Schutz & Pure-Node Cloudflare-REST-API + `zlib` R2-Client ohne S3-Keys/npm-Pakete) + `.github/workflows/sync-wsdc-analytics.yml` aufbauen; danach 14 Nächte ruhig laufen lassen.
+### Umsetzungsstand
+1. **Phase 1 – Sync-Pipeline & Backfill *(✅ Umgesetzt am 31.12.2026)*:** [`src/lib/wsdcAnalytics.ts`](../src/lib/wsdcAnalytics.ts) (+ [`wsdcAnalytics.test.ts`](../src/lib/wsdcAnalytics.test.ts)), [`scripts/sync-wsdc-analytics.mjs`](../scripts/sync-wsdc-analytics.mjs) (Pure-Node Cloudflare-REST-API + `zlib`, `--dry-run`/`--local-dir`/`--check-r2`, Null-Namen-Filter, `assertSnapshotHasNoNames()`, Checkpoints alle `1.000` IDs, `429`/`403`-Schutz) & [`.github/workflows/sync-wsdc-analytics.yml`](../.github/workflows/sync-wsdc-analytics.yml) (täglich 02:15 UTC + flexibles `workflow_dispatch`).
 2. **Phase 2 – Aggregations-Engine & Tests:** `scripts/build-wsdc-insights.mjs` berechnet aus dem R2-Snapshot die winzige, 100 % anonyme `public/data/wsdc-community-insights.json` (inkl. Vitest-Prüfung auf `k ≥ 15` und 0 Namen).
 3. **Phase 3 – Publikumstaugliche Seite & Video:** `/insights/novice-division/` in 4 Sprachen (`EN`/`DE`/`FR`/`PL`) mit Jahres-Slider und Alltagssprache statt Statistik-Jargon bauen (inkl. `npm run og:all` & SEO-Integrity-Check) → danach YouTube **Data Story #3**.

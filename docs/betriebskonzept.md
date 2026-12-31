@@ -12,7 +12,7 @@ Dieses Dokument ist die zentrale Betriebs-Referenz für alle benötigten Umgebun
 
 - **Hosting & Edge-API:** Cloudflare Pages (`dist/` für Hannover, `dist-sugarpush/` für Sugar Push) \+ Cloudflare Pages Functions (`functions/api/*`)  
 - **Datenbank:** Cloudflare D1 (`DB`\-Binding) für Events, Einreichungen (`submissions`) und WhatsApp-Anfragen (`whatsapp_requests`)  
-- **Automatisierung & CI/CD:** GitHub Actions (`deploy.yml`, `sync-events.yml`, `weekly-stats-report.yml`)  
+- **Automatisierung & CI/CD:** GitHub Actions (`deploy.yml`, `sync-events.yml`, `sync-wsdc-points.yml`, `sync-wsdc-analytics.yml`, `weekly-stats-report.yml`)  
 - **Legacy-/Redaktions-Backend:** Google Sheet `WCS Region Hannover Events` \+ Google Apps Script (`Code.gs`) für Kontaktformular, Sync-Logging und Archivierung  
 - **E-Mail-Benachrichtigungen:** Resend (api.resend.com, Free Tier) – Versand-Domain sugarpush.dance verifiziert (Verified, End-to-End-Test erfolgreich am 19.12.2026; DNS-Records in Cloudflare auf DNS only)  
 - **KI-URL-Extraktion im Admin:** Google AI Studio / Gemini Flash REST API  
@@ -48,7 +48,7 @@ Dieses Dokument ist die zentrale Betriebs-Referenz für alle benötigten Umgebun
 
 | Name | Pflicht? | Zweck / Workflow |
 | :---- | :---- | :---- |
-| `CLOUDFLARE_API_TOKEN` | Ja | Deployment der Pages-Projekte & D1-Sync (`deploy.yml`, `sync-events.yml`); für WSDC-Community-Analytics zudem R2-Zugriff via Cloudflare REST API (`sync-wsdc-analytics.yml`, erfordert einmalig Berechtigung `Account → Workers R2 Storage: Edit`, **0 neue GitHub Secrets**; Konzept: [`docs/wsdc-community-analytics-konzept.md`](./wsdc-community-analytics-konzept.md)) |
+| `CLOUDFLARE_API_TOKEN` | Ja | Deployment der Pages-Projekte & D1-Sync (`deploy.yml`, `sync-events.yml`); für WSDC-Community-Analytics zudem R2-Zugriff via Cloudflare REST API (`sync-wsdc-analytics.yml`, `Account → Workers R2 Storage: Edit` aktiv seit 31.12.2026, **0 neue GitHub Secrets**; Konzept: [`docs/wsdc-community-analytics-konzept.md`](./wsdc-community-analytics-konzept.md)) |
 | `CLOUDFLARE_ACCOUNT_ID` | Ja | Cloudflare-Account-ID (`deploy.yml`, `sync-events.yml`) |
 | `CLOUDFLARE_D1_DATABASE_ID` | Ja | Ziel-Datenbank-ID für D1-Synchronisation (`sync-events.yml`) |
 | `SYNC_REPORT_SECRET` | Ja | Shared Secret für `sync_report` an Google Apps Script; **muss identisch** zur Script Property in `Code.gs` sein (`sync-events.yml`, `weekly-stats-report.yml`) |

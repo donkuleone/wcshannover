@@ -1,0 +1,83 @@
+name: Sync WSDC Community Analytics (R2)
+
+on:
+  schedule:
+    # Täglich 02:15 UTC: arbeitet Backfill oder rollierende Scheibe ab
+    - cron: '15 2 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Sync-Modus'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - backfill
+          - rolling
+          - new-ids
+          - check-r2
+      batch:
+        description: 'Maximale Anzahl IDs pro Lauf'
+        required: false
+        default: '2500'
+        type: string
+      concurrency:
+        description: 'Parallele Worker (1–6)'
+        required: false
+        default: '3'
+        type: string
+      delay_ms:
+        description: 'Pause pro Worker in ms (min. 50)'
+        required: false
+        default: '200'
+        type: string
+      max_minutes:
+        description: 'Zeitbudget in Minuten'
+        required: false
+        default: '45'
+        type: string
+      apply:
+        description: 'In privaten R2-Bucket (wcs-private) speichern'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  sync-wsdc-analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    concurrency:
+      group: sync-wsdc-analytics
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run anonymized WSDC analytics sync
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          MODE="${{ inputs.mode || 'auto' }}"
+          BATCH="${{ inputs.batch || '2500' }}"
+          CONCURRENCY="${{ inputs.concurrency || '3' }}"
+          DELAY_MS="${{ inputs.delay_ms || '200' }}"
+          MAX_MINUTES="${{ inputs.max_minutes || '45' }}"
+          APPLY="${{ inputs.apply }}"
+
+          if [ "$MODE" = "check-r2" ]; then
+            node scripts/sync-wsdc-analytics.mjs --check-r2
+          elif [ "$APPLY" = "false" ]; then
+            node scripts/sync-wsdc-analytics.mjs --dry-run --mode="$MODE" --batch="$BATCH" --concurrency="$CONCURRENCY" --delay-ms="$DELAY_MS" --max-minutes="$MAX_MINUTES"
+          else
+            node scripts/sync-wsdc-analytics.mjs --apply --mode="$MODE" --batch="$BATCH" --concurrency="$CONCURRENCY" --delay-ms="$DELAY_MS" --max-minutes="$MAX_MINUTES"
+          fi

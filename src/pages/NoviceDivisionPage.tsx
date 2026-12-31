@@ -395,15 +395,100 @@ export function NoviceDivisionPage() {
             <p class="text-sm sm:text-base text-wcsNavy-900 dark:text-slate-100 leading-relaxed">
               {pickPublic(
                 {
-                  de: 'Als unfaire Sackgasse? Nein — Leader und Follower sind gleich schnell, die Hälfte der Aufsteiger:innen ist in 16 Monaten und 5 Punkte-Finals durch, und jede höhere Stufe dauert sogar länger. Aber gefühlt? Ja, ein Stück weit schon — fast jeder Fünfte braucht über drei Jahre, vor allem wenn man nur wenige Events pro Jahr tanzt. Wenn du gerade in Novice bist, bist du nicht „festgefahren“, sondern einfach in der größten Division der Welt.',
-                  en: 'As a dead end? No — Leaders and Followers move at the exact same pace, half of graduates clear Novice in 16 months and 5 scoring finals, and every division above takes even longer. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, mostly because fewer events a year stretch the same 5 finals across years. If you’re in Novice right now, you’re not stuck — you’re just in the biggest room in West Coast Swing.',
-                  fr: 'Comme impasse injuste ? Non — Leaders et Followers avancent au même rythme, la moitié des promus passe en 16 mois et 5 finales primées, et chaque niveau supérieur prend plus de temps. Comme ressenti ? Oui — près d’un sur cinq met plus de 3 ans, surtout avec peu de compétitions par an. En Novice, vous n’êtes pas bloqué : vous êtes simplement dans la plus grande division du monde.',
-                  pl: 'Jako ślepa uliczka? Nie — Leaderzy i Followerzy idą identycznym tempem, połowa przechodzi Novice w 16 miesięcy i 5 punktowanych finałów, a każdy wyższy poziom trwa dłużej. Jako uczucie? Tak — prawie co piąty potrzebuje ponad 3 lat, głównie gdy startuje rzadziej. Jeśli jesteś w Novice, nie utknąłeś — jesteś po prostu w największej dywizji na świecie.',
+                  de: 'Als unfaire Sackgasse? Nein — die Hälfte der Aufsteiger:innen ist in 16 Monaten und 5 Punkte-Finals durch, und jede höhere Stufe dauert länger. Auch beim Follower-Mythos zeigt die Punktedatei Gleichstand: Obwohl mehr Follower (3.141) als Leader (2.640) aufsteigen, liegen beide mit 16 vs. 16 Monaten im Median gleichauf. Aber gefühlt? Ja, sehr — fast jeder Fünfte braucht über drei Jahre, und wie oft du antrittst, macht den größten Unterschied (9 vs. 40 Monate). Wichtig für die ehrliche Einordnung: Punktelose Vorrunden (Prelims) sieht das WSDC-Register noch nicht — genau dort könnte sich ein Teil des gefühlten Unterschieds bei größeren Follower-Feldern verstecken.',
+                  en: 'As a dead end? No — half of graduates clear Novice in 16 months and 5 scoring finals, and every division above takes even longer. On the Follower myth, the registry shows a tie too: even though more Followers (3,141) than Leaders (2,640) move up, both share the exact same 16-month median. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, and how often you compete swings the clock dramatically (9 vs. 40 months). One honest limit: the WSDC registry does not record 0-point prelims yet — and part of the felt difference in larger Follower fields could live right there.',
+                  fr: 'Comme impasse injuste ? Non — la moitié des promus passe en 16 mois et 5 finales primées, et chaque niveau supérieur prend plus de temps. Sur le mythe des Followers, le registre montre aussi une égalité : même si plus de Followers (3 141) que de Leaders (2 640) montent, les deux affichent exactement 16 mois en médiane. Comme ressenti ? Oui — près d’un sur cinq met plus de 3 ans, et la fréquence change tout (9 vs. 40 mois). Limite honnête : le registre WSDC ne voit pas les préliminaires sans points — c’est peut-être là que se cache une partie du ressenti dans les grands tableaux Followers.',
+                  pl: 'Jako ślepa uliczka? Nie — połowa przechodzi Novice w 16 miesięcy i 5 punktowanych finałów, a każdy wyższy poziom trwa dłużej. W micie o Followerach rejestr też pokazuje remis: choć awansuje więcej Followerów (3 141) niż Leaderów (2 640), obie role mają identyczną medianę 16 miesięcy. Jako uczucie? Tak — prawie co piąty potrzebuje ponad 3 lat, a częstotliwość startów robi ogromną różnicę (9 vs. 40 mies.). Uczciwe zastrzeżenie: rejestr WSDC nie pokazuje jeszcze bezpunktowych eliminacji — a właśnie tam może kryć się część odczuwalnej różnicy przy większych polach Followerów.',
                 },
                 pubLocale,
               )}
             </p>
           </section>
+
+          {/* Current Division Stack (Static Snapshot) */}
+          {data && (() => {
+            const stack = data.overview.currentDivisionStack;
+            const totalStack = DIV_KEYS.reduce((sum, key) => sum + (stack[key] ?? 0), 0) || data.overview.totalDancers;
+            return (
+              <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="space-y-1.5 max-w-3xl">
+                  <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+                    {pickPublic(
+                      {
+                        de: 'Wie groß ist jede Division heute?',
+                        en: 'How big is each division today?',
+                        fr: 'Quelle est la taille de chaque division aujourd’hui ?',
+                        pl: 'Jak duża jest każda dywizja dziś?',
+                      },
+                      pubLocale,
+                    )}
+                  </h2>
+                  <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                    {pickPublic(
+                      {
+                        de: `Warum ist das wichtig? Weil „die größte Division der Welt“ schnell wie ein Slogan klingt. Hier siehst du alle ${formatInteger(totalStack, pubLocale)} registrierten Tänzer:innen nach ihrer höchsten Division.`,
+                        en: `Why does this matter? Because “the biggest room in West Coast Swing” can sound like a slogan. Here are all ${formatInteger(totalStack, pubLocale)} registered dancers grouped by their highest division.`,
+                        fr: `Pourquoi c’est important ? Parce que « la plus grande division du monde » peut sembler être un slogan. Voici les ${formatInteger(totalStack, pubLocale)} danseurs inscrits selon leur division la plus élevée.`,
+                        pl: `Dlaczego to ważne? Bo „największa dywizja na świecie” łatwo brzmi jak hasło. Poniżej wszyscy ${formatInteger(totalStack, pubLocale)} zarejestrowani tancerze według najwyższej dywizji.`,
+                      },
+                      pubLocale,
+                    )}
+                  </p>
+                </div>
+
+                <div class="space-y-3">
+                  {DIV_KEYS.map((key) => {
+                    const count = stack[key] ?? 0;
+                    const pct = (count / totalStack) * 100;
+                    return (
+                      <div key={key} class="space-y-1">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+                          <span class="text-wcsNavy-800 dark:text-slate-200">{DIV_META[key].label}</span>
+                          <span class="tabular-nums text-wcsNavy-600 dark:text-slate-300">
+                            {formatPct(pct, pubLocale)} · {formatInteger(count, pubLocale)}
+                          </span>
+                        </div>
+                        <div class="relative h-3 rounded-full bg-wcsNavy-150 dark:bg-wcsNavy-900 overflow-hidden">
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <div
+                            class={`relative h-full rounded-full ${DIV_META[key].bar}`}
+                            style={{ width: `${Math.max(1, Math.min(100, pct))}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <div
+                    aria-hidden="true"
+                    class="flex items-center justify-between pt-0.5 text-[11px] font-medium tabular-nums text-wcsNavy-400 dark:text-slate-500"
+                  >
+                    <span>0%</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+
+                <p class="pt-3 border-t border-wcsNavy-150 dark:border-slate-700/70 text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                    {pickPublic({ de: 'Key Message: ', en: 'Key takeaway: ', fr: 'À retenir : ', pl: 'Wniosek: ' }, pubLocale)}
+                  </strong>
+                  {pickPublic(
+                    {
+                      de: 'Knapp zwei von drei registrierten Tänzer:innen weltweit stehen in Novice (64,2 %). Dass sich das Feld dort voll anfühlt, ist also kein Zufall — sondern schlicht die Realität der größten Stufe im ganzen System.',
+                      en: 'Nearly two out of three registered dancers worldwide sit in Novice (64.2%). So if the room feels crowded, it’s not your imagination — it’s simply the widest stage in the entire system.',
+                      fr: 'Près de deux danseurs inscrits sur trois dans le monde se trouvent en Novice (64,2 %). Si la division paraît dense, ce n’est pas une impression : c’est simplement la plus vaste du système.',
+                      pl: 'Prawie dwóch na trzech zarejestrowanych tancerzy na świecie jest w Novice (64,2%). Jeśli czujesz tam tłok, to nie złudzenie — to po prostu największy poziom w całym systemie.',
+                    },
+                    pubLocale,
+                  )}
+                </p>
+              </section>
+            );
+          })()}
 
           {/* Distribution & Plain-Language Milestones */}
           <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-6">

@@ -796,7 +796,7 @@ export function buildNoviceDivisionStaticHtml(
     </header>
     <section>
       <h2>Kurz gesagt: Gibt es „Novice Hell“ wirklich?</h2>
-      <p>Als unfaire Sackgasse? Nein — Leader und Follower sind gleich schnell, die Hälfte der Aufsteiger:innen ist in ${medMo} Monaten und ${medFinals} Punkte-Finals durch, und jede höhere Stufe dauert sogar länger. Aber gefühlt? Ja, ein Stück weit schon — fast jeder Fünfte braucht über drei Jahre, vor allem wenn man nur wenige Events pro Jahr tanzt.</p>
+      <p>Als unfaire Sackgasse? Nein — die Hälfte der Aufsteiger:innen ist in ${medMo} Monaten und ${medFinals} Punkte-Finals durch, und jede höhere Stufe dauert länger. Auch beim Follower-Mythos zeigt die Punktedatei Gleichstand: Obwohl mehr Follower (3.141) als Leader (2.640) aufsteigen, liegen beide mit ${leaderMo} vs. ${followerMo} Monaten im Median gleichauf. Aber gefühlt? Ja, sehr — fast jeder Fünfte braucht über drei Jahre, und die Turnier-Frequenz macht den größten Unterschied (${freqLow ? freqLow.medianMonths : 40} vs. ${freqHigh ? freqHigh.medianMonths : 9} Monate). Punktelose Vorrunden (Prelims) sieht das WSDC-Register noch nicht — genau dort könnte sich ein Teil des gefühlten Unterschieds bei größeren Follower-Feldern verstecken.</p>
     </section>
     <section>
       <h2>Die wichtigsten Zahlen von Novice nach Intermediate</h2>
@@ -913,7 +913,7 @@ export function buildNoviceDivisionStaticHtml(
     </header>
     <section>
       <h2>TL;DR: Is “Novice Hell” really real?</h2>
-      <p>As a dead end? No — Leaders and Followers move at the exact same pace, half of graduates clear Novice in ${medMo} months and ${medFinals} scoring finals, and every division above takes even longer. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, mostly because fewer events a year stretch the same ${medFinals} finals across years.</p>
+      <p>As a dead end? No — half of graduates clear Novice in ${medMo} months and ${medFinals} scoring finals, and every division above takes even longer. On the Follower myth, the registry shows a tie too: even though more Followers (3,141) than Leaders (2,640) move up, both share the exact same ${leaderMo}-month median. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, and how often you compete swings the clock dramatically (${freqLow ? freqLow.medianMonths : 40} vs. ${freqHigh ? freqHigh.medianMonths : 9} months). One honest limit: the WSDC registry does not record 0-point prelims yet — and part of the felt difference in larger Follower fields could live right there.</p>
     </section>
     <section>
       <h2>Key numbers from Novice to Intermediate</h2>

@@ -255,3 +255,13 @@ Wenn man Sugar Push selbstbewusst zeigt, kommt völlig zu Recht schnell die Frag
   3. **Datenschutz & Haltung:** 100 % anonym (keine Einzel-Dancer-Rankings für Hobby-Tänzer:innen), werbe- und cookie-frei.
 * **Faktencheck abgeschlossen (31.12.2026) — Web/SSG/Tests/Doku korrigiert, YouTube `#20` offen:** Die frühere Angabe **„2020“** für die Anhebung `ADV → ALS` (`45 → 60` Punkte) war **sachlich falsch** (2020: *All Star Path to Champions* ab `150` ALS-Pkt. + Covid-Freeze, keine `45 → 60`-Anhebung). Tatsächlich wurde `ADV → ALS` nach `2015` (`45`, 36 Mon.) und `2018` (`45/60` Allowed/Required, 36 Mon.) **2023** auf **`60/90` (lebenslang, ohne 36-Monats-Fenster)** angehoben — 2023 als Übergangs-/Bestandsschutzjahr, ab **Januar 2024** zu 100 % `≥ 60` Punkte (`wsdcInsights`-Kohorte `n = 145`: `pre2024` `n = 115`, Median `49` → `post2024` `n = 30`, Median **`63`**, **`0`** unter `60`). **Status:** Code, SSG, Tests und Doku am 31.12.2026 auf `ruleChange2023` (`2024+`) umgestellt; offen ist nur noch die Entscheidung zu YouTube `#20` (`youtu.be/Uyj1_KLIoWI`: Korrektur-Hinweis in Beschreibung/Kommentar + `.vtt` vs. `v2`-Neu-Upload).
 
+### 4e. Wertschätzender Outreach an kleine & aufstrebende europäische Szenen *(aufgenommen am 31.12.2026)*
+
+* **Befund aus unseren `36` EU-Vorrunden + `events.json`:** Kleine Novice-Felder fallen in zwei Gruppen: (1) bewusst familiäre Boutique-Events in großen Szenen (`DE`, `FR`, `AT`, `NL`, `FI`, `SE`, `GB`) und (2) **junge, noch wachsende Landesszenen mit echten Lücken auf unserer Weltkarte**:
+  * **Ziel-Länder (Priorität):** **Irland (`IE`, `29` WSDC-Aktive, `1` Eintrag in DB)**, **Rumänien (`RO`, `29` Aktive, `3` Einträge)**, **Bulgarien (`BG`, `36` Aktive, `4` Einträge)**, **Spanien (`ES`, `129` Aktive, `15` Einträge)** sowie ergänzend **Portugal (`PT`)**, **Slowenien (`SI`)** und **Tschechien (`CZ`)**.
+* **Doppelter Nutzen:** (1) Hohe Dankbarkeit & organischer Teile-Impuls abseits gesättigter Mega-Festivals; (2) schließt direkt echte weiße Flecken bei lokalen Socials & Kursen auf `sugarpush.dance/world-map/` (*Every floor matters*, passend zu Video-Idee #11 *Local Community Spotlights*).
+* **Verbindliche Tonalitäts-Regel:** **Niemals** mit *„ihr seid klein / dort holt man leicht Punkte“* ansprechen — sondern ehrlich und auf Augenhöhe:
+  * Kostenlose Event-Seite auf `sugarpush.dance` direkt verlinken + einladen, lokale Socials/Kurse in 30 Sekunden mitzumelden, damit Reisende aus Europa sie finden.
+  * Sobald Data Insights Teil 3 (`/insights/wcs-regions/`) live ist: *„Wir haben 20 europäische Länder ausgewertet — auch euer Festival war Teil der europäischen Perspektive!“*
+
+

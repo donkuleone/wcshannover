@@ -272,7 +272,7 @@ export function InsightsHubPage() {
 
                 {/* Calm miniature range-bar preview */}
                 <div class="lg:col-span-5 rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-900/80 border border-wcsNavy-200/80 dark:border-slate-700/70 p-5 space-y-3">
-                  <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                  <div class="flex items-center justify-between text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
                     <span>
                       {pickPublic(
                         { de: 'Typische Spanne (IQR)', en: 'Typical range (IQR)', fr: 'Plage typique (IQR)', pl: 'Typowy zakres (IQR)' },
@@ -435,7 +435,7 @@ export function InsightsHubPage() {
                   class="rounded-2xl bg-white/80 dark:bg-wcsNavy-800/60 border border-wcsNavy-200 dark:border-slate-700/70 p-5 space-y-2.5"
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-wcsNavy-500 dark:text-slate-400">
+                    <span class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">
                       {story.kicker}
                     </span>
                     <svg

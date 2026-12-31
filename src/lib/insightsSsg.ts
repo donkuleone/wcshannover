@@ -446,7 +446,7 @@ ${stepItems}
     <section id="roles-and-rules">
       <h2>Leader vs. Follower, Regeländerung 2023 &amp; Dual-Role-Pros</h2>
       <p><strong>Leader vs. Follower:</strong> Nahezu gleichauf — Advanced im Median ${advL} vs. ${advF}, All-Star im Median ${alsL} vs. ${alsF}.</p>
-      <p><strong>WSDC-Regeländerung 2023:</strong> Die Aufstiegsschwelle von Advanced zu All-Star stieg von 45/60 auf 60/90 Punkte (ohne 36-Monats-Fenster). Vor 2023 lagen Pros beim ersten All-Star-Punkt im Median bei ${insights.ruleChange2023.pre2023.medianPts} Advanced-Punkten (n = ${insights.ruleChange2023.pre2023.n}), ab 2023 bei ${insights.ruleChange2023.post2023.medianPts} Punkten (n = ${insights.ruleChange2023.post2023.n}).</p>
+      <p><strong>WSDC-Regeländerung 2023:</strong> Die Aufstiegsschwelle von Advanced zu All-Star stieg von 45/60 auf 60/90 Punkte (ohne 36-Monats-Fenster, mit 2023 als Übergangsjahr). Bis 2023 (inkl. Übergangsjahr) lagen Pros beim ersten All-Star-Punkt im Median bei ${insights.ruleChange2023.pre2024.medianPts} Advanced-Punkten (n = ${insights.ruleChange2023.pre2024.n}), ab 2024 bei ${insights.ruleChange2023.post2024.medianPts} Punkten (n = ${insights.ruleChange2023.post2024.n}).</p>
       <p><strong>Dual-Role-Pros:</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} von ${prosCount}) haben eigene WSDC-Punkte in ihrer Nebenrolle, ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) sogar auf Niveau Advanced oder höher.</p>
     </section>
     <section id="methodology">
@@ -494,7 +494,7 @@ ${stepItems}
     <section id="roles-and-rules">
       <h2>Leader vs Follower, règle 2023 &amp; double rôle</h2>
       <p><strong>Leader vs Follower :</strong> Quasi identique — Advanced en médiane ${advL} contre ${advF}, All-Star ${alsL} contre ${alsF}.</p>
-      <p><strong>Règle WSDC 2023 :</strong> Le seuil de passage Advanced vers All-Star est passé de 45/60 à 60/90 points (sans fenêtre de 36 mois). Avant 2023, la médiane était de ${insights.ruleChange2023.pre2023.medianPts} points Advanced (n = ${insights.ruleChange2023.pre2023.n}) ; à partir de 2023, elle atteint ${insights.ruleChange2023.post2023.medianPts} points (n = ${insights.ruleChange2023.post2023.n}).</p>
+      <p><strong>Règle WSDC 2023 :</strong> Le seuil de passage Advanced vers All-Star est passé de 45/60 à 60/90 points (sans fenêtre de 36 mois, avec 2023 comme année de transition). Jusqu’en 2023 (année de transition incluse), la médiane était de ${insights.ruleChange2023.pre2024.medianPts} points Advanced (n = ${insights.ruleChange2023.pre2024.n}) ; dès 2024, elle atteint ${insights.ruleChange2023.post2024.medianPts} points (n = ${insights.ruleChange2023.post2024.n}).</p>
       <p><strong>Pros en double rôle :</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} sur ${prosCount}) ont des points WSDC dans leur rôle secondaire, dont ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) en Advanced ou plus.</p>
     </section>
     <section id="methodology">
@@ -542,7 +542,7 @@ ${stepItems}
     <section id="roles-and-rules">
       <h2>Leader vs Follower, zmiana zasad 2023 i podwójne role</h2>
       <p><strong>Leader vs Follower:</strong> Niemal identycznie — Advanced mediana ${advL} vs ${advF}, All-Star ${alsL} vs ${alsF}.</p>
-      <p><strong>Zmiana zasad WSDC 2023:</strong> Próg awansu z Advanced do All-Star wzrósł z 45/60 do 60/90 punktów (bez 36-miesięcznego okna). Przed 2023 r. mediana wynosiła ${insights.ruleChange2023.pre2023.medianPts} pkt Advanced (n = ${insights.ruleChange2023.pre2023.n}), a od 2023 r. ${insights.ruleChange2023.post2023.medianPts} pkt (n = ${insights.ruleChange2023.post2023.n}).</p>
+      <p><strong>Zmiana zasad WSDC 2023:</strong> Próg awansu z Advanced do All-Star wzrósł z 45/60 do 60/90 punktów (bez 36-miesięcznego okna, z 2023 r. jako rokiem przejściowym). Do 2023 r. (włącznie z rokiem przejściowym) mediana wynosiła ${insights.ruleChange2023.pre2024.medianPts} pkt Advanced (n = ${insights.ruleChange2023.pre2024.n}), a od 2024 r. ${insights.ruleChange2023.post2024.medianPts} pkt (n = ${insights.ruleChange2023.post2024.n}).</p>
       <p><strong>Prosi w dwóch rolach:</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} z ${prosCount}) ma punkty WSDC w drugiej roli, w tym ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) na poziomie Advanced lub wyższym.</p>
     </section>
     <section id="methodology">
@@ -589,7 +589,7 @@ ${stepItems}
     <section id="roles-and-rules">
       <h2>Leaders vs. Followers, the 2023 Rule Change &amp; Dual-Role Pros</h2>
       <p><strong>Leaders vs. Followers:</strong> Nearly identical — Advanced median ${advL} vs. ${advF}, All-Star median ${alsL} vs. ${alsF}.</p>
-      <p><strong>2023 WSDC Rule Change:</strong> The Advanced to All-Star threshold rose from 45/60 to 60/90 points (and the 36-month window was removed). Before 2023, Pros carried a median of ${insights.ruleChange2023.pre2023.medianPts} Advanced points at their first All-Star point (n = ${insights.ruleChange2023.pre2023.n}); from 2023 onward it rose to ${insights.ruleChange2023.post2023.medianPts} points (n = ${insights.ruleChange2023.post2023.n}).</p>
+      <p><strong>2023 WSDC Rule Change:</strong> The Advanced to All-Star threshold rose from 45/60 to 60/90 points (and the 36-month window was removed, with 2023 as a grandfathering transition year). Through 2023 (including the transition year), Pros carried a median of ${insights.ruleChange2023.pre2024.medianPts} Advanced points at their first All-Star point (n = ${insights.ruleChange2023.pre2024.n}); from 2024 onward it rose to ${insights.ruleChange2023.post2024.medianPts} points (n = ${insights.ruleChange2023.post2024.n}).</p>
       <p><strong>Dual-Role Pros:</strong> ${dualPct}% (${insights.dualRole.withSecondaryPoints} of ${prosCount}) earn official WSDC points in their secondary role, and ${dualAdvPct}% (${insights.dualRole.secondaryAdvPlus}) reach Advanced or higher in both roles.</p>
     </section>
     <section id="methodology">

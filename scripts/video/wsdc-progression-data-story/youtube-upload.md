@@ -37,14 +37,16 @@ Zeile 1–2 bringen Haupt-Keywords und den klickbaren Link direkt oberhalb der *
 ```text
 Explore every interactive chart live at https://sugarpush.dance/insights/wsdc-progression/ — a calm look at 217 touring West Coast Swing pros and 13,508 official WSDC scoring finals.
 
-Honest framing first: this is an active pro cohort (96 Champions, 90 All-Stars, 31 Advanced), not the average hobby dancer. From their first WSDC point, the median climb takes 2.3 years to Advanced, 4.4 years to All-Star, and 7.3 years to Champion — including the Covid-19 dip (2020–2021), the 2020 rule change (45 → 60 pts), and 23% dual-role pros.
+Honest framing first: this is an active pro cohort (96 Champions, 90 All-Stars, 31 Advanced), not the average hobby dancer. From their first WSDC point, the median climb takes 2.3 years to Advanced, 4.4 years to All-Star, and 7.3 years to Champion — including the Covid-19 dip (2020–2021), the 2023 rule change (45 → 60 pts, full effect 2024+), and 23% dual-role pros.
+
+Correction (at 1:45): In the audio I said "2020" for the Advanced-to-All-Star threshold increase (45 → 60 pts). The WSDC actually raised it from 45/60 (36-month window) to 60/90 (lifetime) in 2023, with 2023 as a transition year — from 2024 onward, every transition in the data sits at 60+ points (median 49 → 63). The interactive page above is already updated.
 
 Chapters:
 0:00 Hi from Rolf – What do the WSDC numbers say?
 0:12 Milestones & Medians (217 Pros · 13,508 finals)
 0:48 Step by Step Between Divisions
 1:06 The Covid-19 Dip (2020–2021) & Comeback
-1:35 Leaders vs. Followers, 2020 Rule Change & Dual-Role
+1:35 Leaders vs. Followers, 2023 WSDC Rule Change & Dual-Role
 2:00 Honest Context & Open Methodology
 2:18 Every Floor Matters
 2:32 Explore & Suggest the Next Data Story
@@ -90,7 +92,7 @@ Auf der ruhigen `5,5 s`-Endkarte am Schluss ist die rechte Bildhälfte absichtli
 ## 6. Angepinnter erster Kommentar (1:1 kopieren)
 
 ```text
-Curious to inspect the numbers yourself — or look up individual pro curves? Everything is live, free, and ad-free here: https://sugarpush.dance/insights/wsdc-progression/  What WCS data question should we explore next?
+Curious to inspect the numbers yourself — or look up individual pro curves? Everything is live, free, and ad-free here: https://sugarpush.dance/insights/wsdc-progression/  (Quick correction at 1:45: the WSDC raised the ADV → ALS threshold from 45/60 to 60/90 in 2023, not 2020 — with 2023 as a transition year, and 60+ points for every transition from 2024 onward. The charts on the page are already updated.)  What WCS data question should we explore next?
 ```
 
 *(Falls YouTube Stufe 3 noch prüft: Kommentar trotzdem sofort posten und direkt anpinnen, sobald „Erweiterte Funktionen“ aktiviert sind.)*
@@ -115,12 +117,14 @@ Wie lange brauchen WCS-Pros bis All-Star? | Data Story
 ```text
 Alle interaktiven Diagramme live auf https://sugarpush.dance/de/insights/wsdc-progression/ — eine ruhige Auswertung von 217 internationalen WCS-Pros und 13.508 offiziellen WSDC-Finals.
 
+Korrektur (1:48): Im Ton sage ich „2020“ für die Anhebung der All-Star-Schwelle (45 → 60 ADV-Punkte). Tatsächlich hob die WSDC sie 2023 von 45/60 (36 Mon.) auf 60/90 (lebenslang) an, mit 2023 als Übergangsjahr — ab 2024 liegt jeder Aufstieg bei 60+ Punkten (Median 49 → 63). Die interaktive Seite oben ist bereits korrigiert.
+
 Chapters:
 0:00 Hi von Rolf – Was sagen die WSDC-Zahlen?
 0:13 Meilensteine & Median (217 Pros · 13.508 Finals)
 0:47 Stufe für Stufe zwischen den Divisions
 1:08 Der Corona-Knick (2020–2021) & das Comeback
-1:38 Leader vs. Follower, Regeländerung 2020 & Dual-Role
+1:38 Leader vs. Follower, Regeländerung 2023 & Dual-Role
 2:03 Ehrliche Einordnung & offene Methodik
 2:21 Jede Tanzfläche zählt
 2:36 Mitmachen & nächste Data Story vorschlagen

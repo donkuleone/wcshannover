@@ -230,7 +230,7 @@ Ergänzend zum Blick auf einzelne Pro-Profile (`§ 6`) und der optionalen Live-S
 * **Saubere Kohorten-Bereinigung:** Auswertung in der **Primary Role** bei Einstieg in `NEW` oder `NOV` (`≥ 2008` für `ADV`/`ALS`/`CHMP`). Ausgeschlossen werden *Left-Censoring*-Fälle (`30` Pros, die vor digitaler Erfassung erst ab `INT`/`ADV`/`ALS`/`CHMP` in der Registry auftauchen) sowie historische Sonderfälle (`16` Legenden mit `CHMP`/`INV`-Punkten vor dem ersten `ALS`-Punkt).
 * **Kontext-Faktoren explizit zeigen:**
   * **Corona-Knick (2020–2021):** Pandemiebedingte Turnierpause verzerrt Zeitfenster, die durch 2020–2021 laufen.
-  * **WSDC-Regeländerung 2023:** Die Aufstiegsschwelle `ADV → ALS` wurde ab Januar 2023 von `45/60` auf `60/90` Punkte angehoben *(und das 36-Monats-Fenster abgeschafft; der historische Median in unserer Kohorte liegt beim ersten `ALS`-Punkt bei `49` `ADV`-Punkten)*.
+  * **WSDC-Regeländerung 2023:** Die Aufstiegsschwelle `ADV → ALS` wurde ab Januar 2023 von `45/60` (36-Monats-Fenster) auf `60/90` Punkte (lebenslang) angehoben — mit `2023` als Übergangsjahr für Bestandspunkte; ab `2024+` liegt jeder Aufstieg bei mindestens `60` Punkten *(Median bis 2023: `49` `ADV`-Punkte `n = 115` → ab `2024+`: `63` `ADV`-Punkte `n = 30`, `0` unter `60`)*.
   * **„Erster WSDC-Punkt“ ≠ „erster Tanztag“:** Die WSDC-Uhr startet erst mit dem ersten punktenden Finale — Trainingszeit und punktelose Prelims davor fehlen in der Registry.
 
 ### Empirische Live-Werte (`public/data/pro-wsdc-history.json`, `src/lib/wsdcInsights.ts`, Stand 30.12.2026, `217` Pros / `13.508` Finals / `308` Events)
@@ -246,7 +246,7 @@ Ergänzend zum Blick auf einzelne Pro-Profile (`§ 6`) und der optionalen Live-S
 
 * **Stufe-zu-Stufe-Mediane (Primary Role, Startstufe ≥ 2008):** `NEW → NOV` **7 Mon.** (`n = 54`) · `NOV → INT` **10 Mon.** (`n = 174`) · `INT → ADV` **14 Mon.** (`n = 184`) · `ADV → ALS` **21 Mon.** (`n = 156`) · `ALS → CHMP` **39 Mon.** (`n = 73`).
 * **Corona-Effekt (`NEW`/`NOV → ALS` & Jahresaktivität):** `2020`: **−77 %** (`189` Finals), `2021`: **−87 %** (`106` Finals) gegenüber `2019` (`829` Finals); Peak `2025`: **`1.415` Finals (+71 % vs. 2019)**. Pros, die `All-Star` bis März 2020 erreichten, lagen im Median bei **3,7 J.** (`44,5 Mon.`, `n = 92`); bei Zeitfenstern durch die Pandemie (Start `< 03/2020`, `ALS ≥ 07/2021`) sprang der Median auf **6,8 J.** (`81 Mon.`, `n = 41`, **`+3,0 J.`**).
-* **Regeländerung 2023 (`ADV → ALS` `45/60 → 60/90` Punkte, ohne 36-Monats-Fenster):** Median der `ADV`-Punkte beim ersten `ALS`-Punkt sprang von **48 Pts** (vor 2023, `n = 101`) auf **61 Pts** (2023+, `n = 44`).
+* **Regeländerung 2023 (`ADV → ALS` `45/60 → 60/90` Punkte, ohne 36-Monats-Fenster, Übergangsjahr 2023):** Median der `ADV`-Punkte beim ersten `ALS`-Punkt sprang von **49 Pts** (bis 2023 inkl. Übergangsjahr, `n = 115`) auf **63 Pts** (ab `2024+`, `n = 30`, `0` unter `60`).
 * **Leader vs. Follower nahezu gleichauf:** `ADV` Median **2,3 J.** (`28 Mon.`, `n = 82`) vs. **2,3 J.** (`28 Mon.`, `n = 93`) · `ALS` Median **4,3 J.** (`51 Mon.`, `n = 69`) vs. **4,5 J.** (`53,5 Mon.`, `n = 76`).
 * **Dual-Role-Pros:** **23,0 %** (`50 / 217`) mit eigenen WSDC-Punkten in der Nebenrolle · **11,1 %** (`24 / 217`) sogar auf Niveau `Advanced` oder höher.
 

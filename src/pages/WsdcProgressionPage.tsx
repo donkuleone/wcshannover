@@ -1141,36 +1141,36 @@ export function WsdcProgressionPage() {
                     </p>
                   </article>
 
-                  {/* Card 2: 2023 Rule Change */}
+                  {/* Card 2: 2023 Rule Change (full effect 2024+) */}
                   <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4 shadow-xs">
                     <div class="space-y-1">
                       <span class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                         {pickPublic({ de: 'Regelwerk', en: 'Rule change', fr: 'Règlement', pl: 'Przepisy' }, pubLocale)}
                       </span>
                       <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                        {insights.ruleChange2023.oldThreshold} → {insights.ruleChange2023.newThreshold} ADV Pts (2023)
+                        {insights.ruleChange2023.oldThreshold} → {insights.ruleChange2023.newThreshold} ADV Pts ({insights.ruleChange2023.effectiveYear})
                       </h3>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 pt-1">
                       <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-900/80 p-3.5 text-center space-y-1">
                         <p class="text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400">
-                          {pickPublic({ de: 'Vor 2023', en: 'Pre-2023', fr: 'Avant 2023', pl: 'Przed 2023' }, pubLocale)}
+                          {pickPublic({ de: 'Bis 2023', en: 'Through 2023', fr: 'Jusqu’en 2023', pl: 'Do 2023' }, pubLocale)}
                         </p>
                         <p class="text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
-                          {insights.ruleChange2023.pre2023.medianPts}
+                          {insights.ruleChange2023.pre2024.medianPts}
                         </p>
                         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                          pts · n = {insights.ruleChange2023.pre2023.n}
+                          pts · n = {insights.ruleChange2023.pre2024.n}
                         </p>
                       </div>
                       <div class="rounded-2xl bg-teal-500/10 border border-teal-500/35 p-3.5 text-center space-y-1">
-                        <p class="text-[11px] font-bold text-teal-800 dark:text-teal-300">2023+</p>
+                        <p class="text-[11px] font-bold text-teal-800 dark:text-teal-300">2024+</p>
                         <p class="text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
-                          {insights.ruleChange2023.post2023.medianPts}
+                          {insights.ruleChange2023.post2024.medianPts}
                         </p>
                         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                          pts · n = {insights.ruleChange2023.post2023.n}
+                          pts · n = {insights.ruleChange2023.post2024.n}
                         </p>
                       </div>
                     </div>
@@ -1178,10 +1178,10 @@ export function WsdcProgressionPage() {
                     <p class="text-xs text-wcsNavy-500 dark:text-slate-400 leading-relaxed">
                       {pickPublic(
                         {
-                          de: '2023 hob die WSDC die Aufstiegsschwelle von Advanced zu All-Star von 45/60 auf 60/90 Punkte an (ohne 36-Monats-Fenster) — deutlich sichtbar in den gesammelten ADV-Punkten beim ersten All-Star-Punkt.',
-                          en: 'In 2023, the WSDC raised the Advanced-to-All-Star threshold from 45/60 to 60/90 points (and removed the 36-month window) — clearly visible in the ADV points held at a dancer’s first All-Star point.',
-                          fr: 'En 2023, la WSDC a relevé le seuil Advanced vers All-Star de 45/60 à 60/90 points (sans fenêtre de 36 mois) — un saut nettement visible dans les données.',
-                          pl: 'W 2023 r. WSDC podniosła próg z Advanced do All-Star z 45/60 do 60/90 punktów (bez 36-miesięcznego okna) — wyraźnie widać to w zgromadzonych punktach ADV.',
+                          de: '2023 hob die WSDC die All-Star-Schwelle von 45/60 auf 60/90 ADV-Punkte an (ohne 36-Monats-Fenster, mit 2023 als Übergangsjahr für Bestandspunkte). Ab 2024 liegt jeder Aufstieg bei mindestens 60 Punkten.',
+                          en: 'In 2023, the WSDC raised the All-Star threshold from 45/60 to 60/90 ADV points (removing the 36-month window, with 2023 as a grandfathering transition year). From 2024 onward, every transition sits at 60+ points.',
+                          fr: 'En 2023, la WSDC a relevé le seuil All-Star de 45/60 à 60/90 points ADV (sans fenêtre de 36 mois, avec 2023 comme année de transition). Dès 2024, chaque passage atteint 60 points ou plus.',
+                          pl: 'W 2023 r. WSDC podniosła próg All-Star z 45/60 do 60/90 pkt ADV (bez 36-miesięcznego okna, z 2023 r. jako rokiem przejściowym). Od 2024 r. każdy awans to co najmniej 60 punktów.',
                         },
                         pubLocale,
                       )}

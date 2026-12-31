@@ -43,7 +43,7 @@ function buildSyntheticPayload(): WsdcHistoryPayload {
           ['2019-05', 2, 'ADV', 'F', '4', 5],
         ],
       },
-      // Spanned-Covid pro (Follower primary, post-2020 ADV->ALS rule change 60 pts)
+      // Spanned-Covid pro (Follower primary, post-2023/2024+ ADV->ALS rule change 60 pts)
       'spanned-covid-follower': {
         id: 2,
         rows: [
@@ -52,8 +52,8 @@ function buildSyntheticPayload(): WsdcHistoryPayload {
           ['2017-06', 1, 'INT', 'F', '1', 30],
           ['2018-06', 1, 'ADV', 'F', '1', 30],
           ['2019-06', 1, 'ADV', 'F', '1', 30],
-          ['2022-06', 1, 'ALS', 'F', '3', 10],
-          ['2025-06', 1, 'CHMP', 'F', '2', 10],
+          ['2024-06', 1, 'ALS', 'F', '3', 10],
+          ['2026-06', 1, 'CHMP', 'F', '2', 10],
         ],
       },
       // Left-censored pro (first recorded point in INT — excluded from cumulative milestones)
@@ -104,7 +104,7 @@ describe('wsdcInsights', () => {
     expect(percentile([10, 20, 30, 40], 0.75)).toBe(32.5);
   });
 
-  it('handles left-censoring, pre-2008 filtering, legacy CHMP/INV, dual-role, Covid split, and 2020 rule change', () => {
+  it('handles left-censoring, pre-2008 filtering, legacy CHMP/INV, dual-role, Covid split, and 2023 rule change', () => {
     const insights = computeWsdcProgressionInsights(buildSyntheticPayload());
 
     expect(insights.totalPros).toBe(6);
@@ -131,21 +131,23 @@ describe('wsdcInsights', () => {
     expect(advM.minStartYear).toBe(2008);
     expect(advM.medianMonths).toBe(24);
 
-    // Cumulative ALS excludes pre-2008, left-censored, AND legacy-legend (2 pros: pre-covid 42m, spanned 77m)
+    // Cumulative ALS excludes pre-2008, left-censored, AND legacy-legend (2 pros: pre-covid 42m, spanned 101m)
     const alsM = insights.milestones.find((m) => m.target === 'ALS')!;
     expect(alsM.n).toBe(2);
-    expect(alsM.medianMonths).toBe(59.5);
+    expect(alsM.medianMonths).toBe(71.5);
 
     // Covid split
     expect(insights.covidImpact.preCovid.n).toBe(1);
     expect(insights.covidImpact.preCovid.medianMonths).toBe(42);
     expect(insights.covidImpact.spannedCovid.n).toBe(1);
-    expect(insights.covidImpact.spannedCovid.medianMonths).toBe(77);
-    expect(insights.covidImpact.deltaMonths).toBe(35);
+    expect(insights.covidImpact.spannedCovid.medianMonths).toBe(101);
+    expect(insights.covidImpact.deltaMonths).toBe(59);
 
-    // 2023 rule change ADV pts at ALS (2018-07 and 2022-06 are both pre-2023)
-    expect(insights.ruleChange2023.pre2023).toEqual({ n: 2, medianPts: 54 });
-    expect(insights.ruleChange2023.post2023).toEqual({ n: 0, medianPts: 0 });
+    // 2023 rule change ADV pts at ALS (full effect from 2024-01 onward)
+    expect(insights.ruleChange2023.effectiveYear).toBe(2023);
+    expect(insights.ruleChange2023.fullEffectCutoffYm).toBe('2024-01');
+    expect(insights.ruleChange2023.pre2024).toEqual({ n: 1, medianPts: 48 });
+    expect(insights.ruleChange2023.post2024).toEqual({ n: 1, medianPts: 60 });
     expect(insights.ruleChange2023.all).toEqual({ n: 2, medianPts: 54 });
 
     // Role parity
@@ -153,6 +155,37 @@ describe('wsdcInsights', () => {
     expect(insights.roleComparison.adv.follower.n).toBe(1);
     expect(insights.roleComparison.als.leader.n).toBe(1);
     expect(insights.roleComparison.als.follower.n).toBe(1);
+  });
+
+  it('classifies 2023-12 transitions as pre2024 (transition year) and 2024-01 as post2024', () => {
+    const payload: WsdcHistoryPayload = {
+      generatedAt: '2026-12-30T09:00:00.000Z',
+      events: { '1': ['Boundary Event', 'Hannover, DE'] },
+      pros: {
+        'transition-2023-12': {
+          id: 10,
+          rows: [
+            ['2019-01', 1, 'NOV', 'L', '1', 20],
+            ['2020-01', 1, 'INT', 'L', '1', 30],
+            ['2021-01', 1, 'ADV', 'L', '1', 47],
+            ['2023-12', 1, 'ALS', 'L', '1', 6],
+          ],
+        },
+        'full-effect-2024-01': {
+          id: 11,
+          rows: [
+            ['2019-01', 1, 'NOV', 'F', '1', 20],
+            ['2020-01', 1, 'INT', 'F', '1', 30],
+            ['2022-01', 1, 'ADV', 'F', '1', 62],
+            ['2024-01', 1, 'ALS', 'F', '1', 6],
+          ],
+        },
+      },
+    };
+    const insights = computeWsdcProgressionInsights(payload);
+    expect(insights.ruleChange2023.pre2024).toEqual({ n: 1, medianPts: 47 });
+    expect(insights.ruleChange2023.post2024).toEqual({ n: 1, medianPts: 62 });
+    expect(insights.ruleChange2023.all).toEqual({ n: 2, medianPts: 55 });
   });
 
   it('formats durations and dates per locale', () => {
@@ -192,10 +225,13 @@ describe('wsdcInsights', () => {
     expect(insights.covidImpact.spannedCovid.medianMonths).toBeGreaterThan(
       insights.covidImpact.preCovid.medianMonths,
     );
-    expect(insights.ruleChange2023.pre2023.medianPts).toBeGreaterThanOrEqual(45);
-    expect(insights.ruleChange2023.pre2023.medianPts).toBeLessThanOrEqual(52);
-    expect(insights.ruleChange2023.post2023.medianPts).toBeGreaterThanOrEqual(58);
-    expect(insights.ruleChange2023.post2023.medianPts).toBeLessThanOrEqual(65);
+    expect(insights.ruleChange2023.effectiveYear).toBe(2023);
+    expect(insights.ruleChange2023.fullEffectCutoffYm).toBe('2024-01');
+    expect(insights.ruleChange2023.pre2024.medianPts).toBeGreaterThanOrEqual(45);
+    expect(insights.ruleChange2023.pre2024.medianPts).toBeLessThanOrEqual(52);
+    expect(insights.ruleChange2023.post2024.n).toBeGreaterThanOrEqual(20);
+    expect(insights.ruleChange2023.post2024.medianPts).toBeGreaterThanOrEqual(60);
+    expect(insights.ruleChange2023.post2024.medianPts).toBeLessThanOrEqual(68);
   });
 
   it('builds valid static SSG HTML and JSON-LD within SEO metadata budgets across EN/DE/FR/PL', () => {

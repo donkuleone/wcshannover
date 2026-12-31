@@ -117,9 +117,11 @@ export interface WsdcProgressionInsights {
   ruleChange2023: {
     oldThreshold: number;
     newThreshold: number;
+    effectiveYear: number;
+    fullEffectCutoffYm: string;
     all: WsdcRuleChangeBucket;
-    pre2023: WsdcRuleChangeBucket;
-    post2023: WsdcRuleChangeBucket;
+    pre2024: WsdcRuleChangeBucket;
+    post2024: WsdcRuleChangeBucket;
   };
   roleComparison: {
     adv: {
@@ -471,8 +473,10 @@ export function computeWsdcProgressionInsights(
   const spannedCovid = summarizeCohort(spannedCovidVals);
 
   const advPtsAll = alsSamples.filter((s) => s.advPtsAtAls > 0);
-  const advPtsPre2023 = advPtsAll.filter((s) => s.targetYm < '2023-01');
-  const advPtsPost2023 = advPtsAll.filter((s) => s.targetYm >= '2023-01');
+  // 2023 was a grandfathering transition year (dancers with pre-2023 ADV points could still
+  // advance under 60); full 60+ enforcement shows cleanly from 2024-01 onward.
+  const advPtsPre2024 = advPtsAll.filter((s) => s.targetYm < '2024-01');
+  const advPtsPost2024 = advPtsAll.filter((s) => s.targetYm >= '2024-01');
 
   const advLeader = cumSamples.ADV.filter((s) => s.primaryRole === 'L').map((s) => s.diffMonths);
   const advFollower = cumSamples.ADV.filter((s) => s.primaryRole === 'F').map((s) => s.diffMonths);
@@ -508,17 +512,19 @@ export function computeWsdcProgressionInsights(
     ruleChange2023: {
       oldThreshold: 45,
       newThreshold: 60,
+      effectiveYear: 2023,
+      fullEffectCutoffYm: '2024-01',
       all: {
         n: advPtsAll.length,
         medianPts: Math.round(percentile(advPtsAll.map((s) => s.advPtsAtAls), 0.5)),
       },
-      pre2023: {
-        n: advPtsPre2023.length,
-        medianPts: Math.round(percentile(advPtsPre2023.map((s) => s.advPtsAtAls), 0.5)),
+      pre2024: {
+        n: advPtsPre2024.length,
+        medianPts: Math.round(percentile(advPtsPre2024.map((s) => s.advPtsAtAls), 0.5)),
       },
-      post2023: {
-        n: advPtsPost2023.length,
-        medianPts: Math.round(percentile(advPtsPost2023.map((s) => s.advPtsAtAls), 0.5)),
+      post2024: {
+        n: advPtsPost2024.length,
+        medianPts: Math.round(percentile(advPtsPost2024.map((s) => s.advPtsAtAls), 0.5)),
       },
     },
     roleComparison: {

@@ -79,8 +79,8 @@
     }
   },
   "qa_verified": {
-    "audio_wavs_audited": "16/16 (01_intro EN/DE refreshed in-place 2026-12-31)",
-    "keyframes_audited": "36/36 (cohorts EN/DE refreshed 2026-12-31)",
+    "audio_wavs_audited": "16/16 (01_intro & 07_honest_limits EN/DE refreshed in-place 2026-12-31)",
+    "keyframes_audited": "36/36 (cohorts & method EN/DE refreshed 2026-12-31)",
     "final_intro_and_outro_audio_audited": [
       "en",
       "de"
@@ -88,13 +88,13 @@
     "vtt_overlaps": 0
   },
   "en": {
-    "duration_sec": 286.08,
-    "size_bytes": 20754925,
-    "size_mb": 19.79,
-    "integrated_lufs": -16.1,
+    "duration_sec": 274.14,
+    "size_bytes": 19973918,
+    "size_mb": 19.05,
+    "integrated_lufs": -16.2,
     "lra_lu": 2.5,
-    "true_peak_dbfs": -1.2,
-    "endscreen_window": "4:40-4:46",
+    "true_peak_dbfs": -1.3,
+    "endscreen_window": "4:28-4:34",
     "youtube": {
       "title": "Is “Novice Hell” Real? 28,476 WCS Dancers Analyzed",
       "title_chars": 50,
@@ -107,8 +107,8 @@
         { "time": "2:46", "label": "Division Steps & Why Event Frequency Changes Everything" },
         { "time": "3:20", "label": "Does Novice Take Longer Today? (Starting Classes & 2020–2021)" },
         { "time": "3:51", "label": "Honest Limits, Newcomer Rule & Open Privacy" },
-        { "time": "4:20", "label": "Not a Dead End – Every Floor Matters" },
-        { "time": "4:40", "label": "Explore & Suggest the Next Data Story" }
+        { "time": "4:08", "label": "Not a Dead End – Every Floor Matters" },
+        { "time": "4:28", "label": "Explore & Suggest the Next Data Story" }
       ],
       "pinned_comment": "How did Novice feel for you — fast, slow, or right in the middle? Browse every chart yourself (zero names, zero WSDC IDs, free & ad-free) here: https://sugarpush.dance/insights/novice-division/  What West Coast Swing question should we look into next?"
     },
@@ -123,13 +123,13 @@
     }
   },
   "de": {
-    "duration_sec": 286.43,
-    "size_bytes": 21765801,
-    "size_mb": 20.76,
-    "integrated_lufs": -16.1,
-    "lra_lu": 2.7,
+    "duration_sec": 276.00,
+    "size_bytes": 20975557,
+    "size_mb": 20.00,
+    "integrated_lufs": -16.0,
+    "lra_lu": 2.6,
     "true_peak_dbfs": -1.2,
-    "endscreen_window": "4:40-4:46",
+    "endscreen_window": "4:30-4:36",
     "youtube": {
       "title": "Gibt es „Novice Hell“ wirklich? 28.476 WCS-Tänzer",
       "title_chars": 49,
@@ -142,8 +142,8 @@
         { "time": "2:42", "label": "Alle Stufen & warum Turnier-Frequenz alles verändert" },
         { "time": "3:17", "label": "Dauert Novice heute länger? (Startjahrgänge & Pause 2020–2021)" },
         { "time": "3:49", "label": "Ehrliche Grenzen, Newcomer-Regel & Datenschutz" },
-        { "time": "4:18", "label": "Keine Sackgasse – Jede Tanzfläche zählt" },
-        { "time": "4:40", "label": "Stöbern & nächste Data Story vorschlagen" }
+        { "time": "4:08", "label": "Keine Sackgasse – Jede Tanzfläche zählt" },
+        { "time": "4:30", "label": "Stöbern & nächste Data Story vorschlagen" }
       ],
       "pinned_comment": "Wie hat sich Novice für dich angefühlt — schnell, lang oder genau dazwischen? Alle Diagramme (null Namen, null WSDC-IDs, kostenlos & werbefrei) liegen hier: https://sugarpush.dance/de/insights/novice-division/  Welche WCS-Frage sollen wir als Nächstes anschauen?"
     },
@@ -160,7 +160,7 @@
   "tts_backup_zip": {
     "file": "sugarpush-novice-hell-v1-tts-backup.zip",
     "id": "13PBKe5kiG8XU6gOcWsHjhN43x2nUsDBk",
-    "size_bytes": 19387630,
+    "size_bytes": 18537402,
     "files": 18
   }
 }

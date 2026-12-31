@@ -198,23 +198,19 @@ SEGMENTS = [
     {
         "id": "07_honest_limits",
         "tts_en": (
-            "Two honest limits before we wrap up. "
-            "The W-S-D-C registry does not track multi-year individual zero-point prelims yet. <short pause> "
-            "And our clock starts at the first Novice point – even though you may dance Novice without a Newcomer point, "
-            "and must move to Novice once you earn one. <short pause> "
-            "Zero names, zero W-S-D-C IDs – you can inspect every chart yourself right now on sugarpush dot dance slash insights."
+            "One quick honest note: the registry doesn't track zero-point prelims yet, "
+            "and our clock starts at your first Novice point – completely anonymous, zero names or IDs. <short pause> "
+            "Every chart and the full methodology are live on sugarpush dot dance."
         ),
         "tts_de": (
-            "Zwei ehrliche Grenzen noch zum Schluss. "
-            "Einzelne punktelose Vorrunden über mehrere Jahre erfasst das W-S-D-C-Register noch nicht. <short pause> "
-            "Und unsere Stoppuhr startet beim ersten Novice-Punkt – auch wenn man ohne Newcomer-Punkt schon Novice tanzen darf "
-            "und ab einem Newcomer-Punkt Novice tanzen muss. <short pause> "
-            "Null Namen, null W-S-D-C-IDs – alle Diagramme kannst du dir jetzt selbst ansehen auf sugarpush Punkt dance slash insights."
+            "Ein kurzer ehrlicher Hinweis noch: Punktelose Vorrunden erfasst das Register noch nicht, "
+            "und unsere Stoppuhr startet beim ersten Novice-Punkt – komplett anonym, ohne Namen oder IDs. <short pause> "
+            "Alle Diagramme und die volle Methodik liegen auf sugarpush Punkt dance."
         ),
-        "en": "Two honest limits before we wrap up. The WSDC registry does not track multi-year individual 0-point prelims yet. And our clock starts at the first Novice point – even though you may dance Novice without a Newcomer point, and must move to Novice once you earn one. Zero names, zero WSDC IDs – explore every chart right now at sugarpush.dance/insights.",
-        "de": "Zwei ehrliche Grenzen noch zum Schluss. Einzelne punktelose Vorrunden über mehrere Jahre erfasst das WSDC-Register noch nicht. Und unsere Stoppuhr startet beim ersten Novice-Punkt – auch wenn man ohne Newcomer-Punkt schon Novice tanzen darf und ab 1 Newcomer-Punkt Novice tanzen muss. Null Namen, null WSDC-IDs – alle Diagramme findest du jetzt auf sugarpush.dance/insights.",
-        "pl": "Dwa uczciwe zastrzeżenia na koniec. Rejestr WSDC nie śledzi jeszcze wieloletnich indywidualnych eliminacji bez punktów. Nasz pomiar startuje od pierwszego punktu Novice – choć bez punktu Newcomer można już startować w Novice, a po zdobyciu 1 punktu trzeba. Zero nazwisk, zero ID WSDC – wszystkie wykresy znajdziesz na sugarpush.dance/insights.",
-        "fr": "Deux limites honnêtes pour conclure. Le registre WSDC ne suit pas encore les préliminaires individuelles sans points sur plusieurs années. Et notre chronomètre démarre au premier point Novice – même si l'on peut danser Novice sans point Newcomer, et qu'il devient obligatoire dès 1 point. Zéro nom, zéro identifiant WSDC – retrouve tous les graphiques sur sugarpush.dance/insights.",
+        "en": "One quick honest note: the registry doesn't track 0-point prelims yet, and our clock starts at your first Novice point – completely anonymous, zero names or IDs. Every chart and the full methodology are live on sugarpush.dance.",
+        "de": "Ein kurzer ehrlicher Hinweis noch: Punktelose Vorrunden erfasst das Register noch nicht, und unsere Stoppuhr startet beim ersten Novice-Punkt – komplett anonym, ohne Namen oder IDs. Alle Diagramme und die volle Methodik liegen auf sugarpush.dance.",
+        "pl": "Jedna krótka, uczciwa uwaga: rejestr nie śledzi jeszcze eliminacji bez punktów, a nasz pomiar startuje od pierwszego punktu Novice – w pełni anonimowo, bez nazwisk i ID. Wszystkie wykresy i pełna metodologia są na sugarpush.dance.",
+        "fr": "Une brève note honnête : le registre ne suit pas encore les préliminaires sans points, et notre chronomètre démarre au premier point Novice – 100 % anonyme, sans noms ni identifiants. Tous les graphiques et la méthodologie complète sont sur sugarpush.dance.",
     },
     {
         "id": "08_outro",

@@ -11,14 +11,14 @@ Alle Dateien liegen im Google-Drive-Ordner [`videos`](https://drive.google.com/d
 
 | Datei (klickbarer Drive-Link) | YouTube-Slot | Details | Status |
 | :--- | :--- | :--- | :--- |
-| [`sugarpush-novice-hell-v1-en.mp4`](https://drive.google.com/file/d/1HaC6NgOEoG3SwIZgPOpcWepbIbGJFkVF/view) | Video-Upload | `4:46 Min.` · `19,79 MB` · `720p` · `-16,1 LUFS` | **Pflicht** |
+| [`sugarpush-novice-hell-v1-en.mp4`](https://drive.google.com/file/d/1HaC6NgOEoG3SwIZgPOpcWepbIbGJFkVF/view) | Video-Upload | `4:34 Min.` · `19,05 MB` · `720p` · `-16,2 LUFS` | **Pflicht** |
 | [`sugarpush-novice-hell-v1-en-thumbnail.png`](https://drive.google.com/file/d/1k4lhMuCEmPoMcY-vhMf30UbJujVMHKaq/view) | Benutzerdef. Thumbnail | `1280×720 px` · `114,7 KB` | **Pflicht** |
-| [`sugarpush-novice-hell-v1-en.en.vtt`](https://drive.google.com/file/d/1KR5rd5bEJaD8nVh5eHiP-m68BOo85MO2/view) | Untertitel: Englisch | Originalsprache (`44` Cues, `5.096 B`) | **Pflicht** |
-| [`sugarpush-novice-hell-v1-en.de.vtt`](https://drive.google.com/file/d/1ZX9YZrSLshlSU1ZDjujULzByPdTA4CXa/view) | Untertitel: Deutsch | WebVTT (`44` Cues, `5.322 B`) | **Empfohlen** |
-| [`sugarpush-novice-hell-v1-en.pl.vtt`](https://drive.google.com/file/d/1dO8HxXMQfaCVJJBDSU5R6ryw2D90edzV/view) | Untertitel: Polnisch | WebVTT (`46` Cues, `5.396 B`) | **Empfohlen** |
-| [`sugarpush-novice-hell-v1-en.fr.vtt`](https://drive.google.com/file/d/1E6BQejd0YCOKQAXZ8etQOxq07L5MEFiZ/view) | Untertitel: Französisch | WebVTT (`43` Cues, `5.358 B`) | **Empfohlen** |
+| [`sugarpush-novice-hell-v1-en.en.vtt`](https://drive.google.com/file/d/1KR5rd5bEJaD8nVh5eHiP-m68BOo85MO2/view) | Untertitel: Englisch | Originalsprache (`42` Cues, `4.903 B`) | **Pflicht** |
+| [`sugarpush-novice-hell-v1-en.de.vtt`](https://drive.google.com/file/d/1ZX9YZrSLshlSU1ZDjujULzByPdTA4CXa/view) | Untertitel: Deutsch | WebVTT (`42` Cues, `5.124 B`) | **Empfohlen** |
+| [`sugarpush-novice-hell-v1-en.pl.vtt`](https://drive.google.com/file/d/1dO8HxXMQfaCVJJBDSU5R6ryw2D90edzV/view) | Untertitel: Polnisch | WebVTT (`44` Cues, `5.212 B`) | **Empfohlen** |
+| [`sugarpush-novice-hell-v1-en.fr.vtt`](https://drive.google.com/file/d/1E6BQejd0YCOKQAXZ8etQOxq07L5MEFiZ/view) | Untertitel: Französisch | WebVTT (`41` Cues, `5.162 B`) | **Empfohlen** |
 
-**Bleibt im Drive (nicht auf YouTube hochladen):** [`sugarpush-novice-hell-v1-en-poster.webp`](https://drive.google.com/file/d/1CLS2IaeJN0KEqVnHfl29PbkCA6i7W3PM/view) (`34,2 KB`), die deutsche Referenzfassung `v1-de.*` sowie das Roh-WAV-Backup [`sugarpush-novice-hell-v1-tts-backup.zip`](https://drive.google.com/file/d/13PBKe5kiG8XU6gOcWsHjhN43x2nUsDBk/view) (`18,49 MB`, `18` Dateien: `16` geprüfte WAVs + `2` `meta.json`).
+**Bleibt im Drive (nicht auf YouTube hochladen):** [`sugarpush-novice-hell-v1-en-poster.webp`](https://drive.google.com/file/d/1CLS2IaeJN0KEqVnHfl29PbkCA6i7W3PM/view) (`34,2 KB`), die deutsche Referenzfassung `v1-de.*` sowie das Roh-WAV-Backup [`sugarpush-novice-hell-v1-tts-backup.zip`](https://drive.google.com/file/d/13PBKe5kiG8XU6gOcWsHjhN43x2nUsDBk/view) (`17,68 MB`, `18` Dateien: `16` geprüfte WAVs + `2` `meta.json`).
 
 ---
 
@@ -49,8 +49,8 @@ Chapters:
 2:46 Division Steps & Why Event Frequency Changes Everything
 3:20 Does Novice Take Longer Today? (Starting Classes & 2020–2021)
 3:51 Honest Limits, Newcomer Rule & Open Privacy
-4:20 Not a Dead End – Every Floor Matters
-4:40 Explore & Suggest the Next Data Story
+4:08 Not a Dead End – Every Floor Matters
+4:28 Explore & Suggest the Next Data Story
 
 Useful links:
 • Interactive Novice Division Report: https://sugarpush.dance/insights/novice-division/
@@ -80,13 +80,13 @@ West Coast Swing, WCS, WSDC, Novice Hell, WCS Novice, West Coast Swing progressi
 
 ---
 
-## 5. Abspann / Endscreen (`04:40:00` – `04:46`)
+## 5. Abspann / Endscreen (`04:28:00` – `04:34`)
 
 Auf der ruhigen `5,5 s`-Endkarte am Schluss ist die rechte Bildhälfte absichtlich frei:
 1. `Videoelemente → Abspann hinzufügen` → **`+ Element → Abonnieren`** (`@sugarpushdance`).
 2. Runden Abo-Button in die rechte freie Fläche setzen (links nichts verdecken).
 3. Optional zweites Element: **`Video`** → Data Story #1 (`https://youtu.be/Uyj1_KLIoWI`).
-4. Zeitfenster exakt auf **`04:40:00`** bis Videoende **`04:46`** ziehen → Speichern.
+4. Zeitfenster exakt auf **`04:28:00`** bis Videoende **`04:34`** ziehen → Speichern.
 
 ---
 
@@ -104,11 +104,11 @@ How did Novice feel for you — fast, slow, or right in the middle? Browse every
 
 Die deutsche Version bleibt im Drive — praktisch zum direkten Weitergeben an deutschsprachige Tänzer:innen oder Gruppen:
 
-* **DE MP4 (`4:46 Min.` · `20,76 MB` · `-16,1 LUFS`):** [`sugarpush-novice-hell-v1-de.mp4`](https://drive.google.com/file/d/1DyORhod5xlqzCW6MHt0UuIfACLx8u92Q/view)
+* **DE MP4 (`4:36 Min.` · `20,00 MB` · `-16,0 LUFS`):** [`sugarpush-novice-hell-v1-de.mp4`](https://drive.google.com/file/d/1DyORhod5xlqzCW6MHt0UuIfACLx8u92Q/view)
 * **DE Thumbnail (`114,1 KB`):** [`sugarpush-novice-hell-v1-de-thumbnail.png`](https://drive.google.com/file/d/1VCqnaIrPNkQygNetoymLF1Wa5nRIW5Ye/view)
 * **DE Poster (`34,7 KB`):** [`sugarpush-novice-hell-v1-de-poster.webp`](https://drive.google.com/file/d/1Gb3qMJV54_2Vgh__plabx2Xt9txp9mw-/view)
-* **DE VTTs:** [`.de`](https://drive.google.com/file/d/1jBYrvsZd1-B-5lyvbTGnmAFnoSTYOkB3/view) (`44` Cues) · [`.en`](https://drive.google.com/file/d/1sGvjqe1R5zz2pS6V2i_YDb9HdED0ZWQ2/view) (`44` Cues) · [`.pl`](https://drive.google.com/file/d/12l4FTQgdXuk3uIA3Flk3CkjzrFpl22GA/view) (`46` Cues) · [`.fr`](https://drive.google.com/file/d/1eSvRKCWG24xId-tR34KDst7adPl6QbpO/view) (`43` Cues)
-* **DE Endscreen:** `04:40:00` – `04:46`
+* **DE VTTs:** [`.de`](https://drive.google.com/file/d/1jBYrvsZd1-B-5lyvbTGnmAFnoSTYOkB3/view) (`42` Cues) · [`.en`](https://drive.google.com/file/d/1sGvjqe1R5zz2pS6V2i_YDb9HdED0ZWQ2/view) (`42` Cues) · [`.pl`](https://drive.google.com/file/d/12l4FTQgdXuk3uIA3Flk3CkjzrFpl22GA/view) (`44` Cues) · [`.fr`](https://drive.google.com/file/d/1eSvRKCWG24xId-tR34KDst7adPl6QbpO/view) (`41` Cues)
+* **DE Endscreen:** `04:30:00` – `04:36`
 
 **DE-Titel (`49 Zeichen`):**
 ```text
@@ -131,8 +131,8 @@ Kapitel:
 2:42 Alle Stufen & warum Turnier-Frequenz alles verändert
 3:17 Dauert Novice heute länger? (Startjahrgänge & Pause 2020–2021)
 3:49 Ehrliche Grenzen, Newcomer-Regel & Datenschutz
-4:18 Keine Sackgasse – Jede Tanzfläche zählt
-4:40 Stöbern & nächste Data Story vorschlagen
+4:08 Keine Sackgasse – Jede Tanzfläche zählt
+4:30 Stöbern & nächste Data Story vorschlagen
 
 #WestCoastSwing #WCS #WSDC #NoviceHell #SugarPush
 ```
@@ -146,11 +146,11 @@ Wie hat sich Novice für dich angefühlt — schnell, lang oder genau dazwischen
 
 ## 8. 60-Sekunden-Checkliste
 
-- [ ] Video (`4:46 Min.`, `19,79 MB`, `-16,1 LUFS`) & Custom-Thumbnail (`1280×720`) hochgeladen
+- [ ] Video (`4:34 Min.`, `19,05 MB`, `-16,2 LUFS`) & Custom-Thumbnail (`1280×720`) hochgeladen
 - [ ] Titel (`50 Z.`), Beschreibung (inkl. Link, ehrliche Grenzen & 9 Chapters) & Tags eingefügt
 - [ ] Playlist **`WCS Data Stories`**, Videosprache **`Englisch`**, Zielgruppe **`Nicht für Kinder`** gesetzt
 - [ ] Alle 4 Untertitelspuren (`.en`, `.de`, `.pl`, `.fr`) hochgeladen & veröffentlicht
-- [ ] Abspann ab **`04:40:00`** bis **`04:46`** mit rundem `@sugarpushdance`-Abo-Button rechts (+ optional Data Story #1) gespeichert
+- [ ] Abspann ab **`04:28:00`** bis **`04:34`** mit rundem `@sugarpushdance`-Abo-Button rechts (+ optional Data Story #1) gespeichert
 - [ ] Ersten Kommentar gepostet & angepinnt (sobald Stufe 3 aktiv)
 
 ---

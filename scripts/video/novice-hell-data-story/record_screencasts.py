@@ -82,11 +82,11 @@ BEATS = {
             "halo_takeaway": 24.8,
         },
         "method": {
-            "click_toggle": 1.0,
-            "halo_p1": 3.4,
-            "halo_p4": 9.8,
-            "scroll_cta": 20.6,
-            "halo_cta": 22.0,
+            "click_toggle": 0.8,
+            "halo_p1": 2.6,
+            "halo_p4": 6.2,
+            "scroll_cta": 11.2,
+            "halo_cta": 12.5,
         },
     },
     "de": {
@@ -128,11 +128,11 @@ BEATS = {
             "halo_takeaway": 26.0,
         },
         "method": {
-            "click_toggle": 1.0,
-            "halo_p1": 3.2,
-            "halo_p4": 9.2,
-            "scroll_cta": 20.0,
-            "halo_cta": 21.5,
+            "click_toggle": 0.8,
+            "halo_p1": 2.6,
+            "halo_p4": 6.2,
+            "scroll_cta": 11.8,
+            "halo_cta": 13.1,
         },
     },
 }
@@ -651,28 +651,28 @@ def record_method(browser, base_url):
     if paras.count() >= 1:
         p1 = paras.nth(0).bounding_box()
         if p1:
-            move_cursor(page, p1["x"] + p1["width"] * 0.50, p1["y"] + p1["height"] / 2, ms=600)
-            halo_box(page, p1, hold_ms=3400)
+            move_cursor(page, p1["x"] + p1["width"] * 0.50, p1["y"] + p1["height"] / 2, ms=500)
+            halo_box(page, p1, hold_ms=2600)
 
     wait_until(t0, b["halo_p4"])
     if paras.count() >= 4:
         p4 = paras.nth(3).bounding_box()
         if p4:
-            move_cursor(page, p4["x"] + p4["width"] * 0.50, p4["y"] + p4["height"] / 2, ms=600)
-            halo_box(page, p4, hold_ms=4200)
+            move_cursor(page, p4["x"] + p4["width"] * 0.50, p4["y"] + p4["height"] / 2, ms=500)
+            halo_box(page, p4, hold_ms=3200)
 
     # Beat 3: Scroll to #explore-more footer links
     wait_until(t0, b["scroll_cta"])
     cta_y = page.evaluate(
         "() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight - 100)"
     )
-    smooth_scroll(page, int(cta_y), ms=850)
+    smooth_scroll(page, int(cta_y), ms=750)
 
     wait_until(t0, b["halo_cta"])
     cta = page.locator("#explore-more").first.bounding_box()
     if cta:
-        move_cursor(page, cta["x"] + cta["width"] * 0.50, cta["y"] + cta["height"] / 2, ms=600)
-        halo_box(page, cta, hold_ms=3800)
+        move_cursor(page, cta["x"] + cta["width"] * 0.50, cta["y"] + cta["height"] / 2, ms=500)
+        halo_box(page, cta, hold_ms=3200)
 
     wait_until(t0, target_dur + 0.35)
     finalize_clip(ctx, page, "07_honest_limits", trim, target_dur)

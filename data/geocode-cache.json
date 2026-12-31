@@ -89,6 +89,12 @@
     "query": "Allentown, Pennsylvania, USA",
     "updatedAt": "2026-12-29"
   },
+  "alpharetta|club 201 (american legion post 201), 201 wills rd, alpharetta, ga 30009, usa": {
+    "lat": 34.075596,
+    "lng": -84.294596,
+    "query": "Alpharetta (US)",
+    "updatedAt": "2026-12-31"
+  },
   "altstjohann|propstei alt st. johann, kirchplatz 401–404, 9656 alt st. johann": {
     "lat": 47.194497,
     "lng": 9.284882,
@@ -196,6 +202,18 @@
     "lng": -84.464802,
     "query": "Renaissance Waverly Hotel, Atlanta, GA, Atlanta (US)",
     "updatedAt": "2026-12-17"
+  },
+  "atlanta|subey dance dojo, 1452 carroll dr nw, atlanta, ga 30318, usa": {
+    "lat": 33.738748,
+    "lng": -84.358997,
+    "query": "Atlanta, GA 30318, USA (US)",
+    "updatedAt": "2026-12-31"
+  },
+  "atlanta|volga dance academy, 3855 presidential pkwy, atlanta, ga 30340, usa": {
+    "lat": 33.738748,
+    "lng": -84.358997,
+    "query": "Atlanta, GA 30340, USA (US)",
+    "updatedAt": "2026-12-31"
   },
   "auburndale|boston marriott newton, auburndale, massachusetts (usa)": {
     "lat": 42.346683,
@@ -899,6 +917,18 @@
     "query": "505 W Stoughton St, Urbana, IL 61801, USA",
     "updatedAt": "2026-12-29"
   },
+  "charleston|caliente ballroom, 1116 graddick rd suite 102, mount pleasant, sc 29464, usa": {
+    "lat": 32.82101,
+    "lng": -79.956115,
+    "query": "Charleston (US)",
+    "updatedAt": "2026-12-31"
+  },
+  "charleston|caliente ballroom, 1116 graddick rd, suite 102, mount pleasant, sc 29464, usa": {
+    "lat": 32.82101,
+    "lng": -79.956115,
+    "query": "Charleston (US)",
+    "updatedAt": "2026-12-31"
+  },
   "charlestonwv|st. albans american legion post 73, 1011 pennsylvania ave, st. albans, wv 25177, usa": {
     "lat": 38.382495,
     "lng": -81.836814,
@@ -1307,6 +1337,18 @@
     "query": "Co. Louth A91 PR63, Dundalk (IE)",
     "updatedAt": "2026-12-15"
   },
+  "durham|triangle dance studios (downstairs), 2603 s miami blvd, durham, nc 27703, usa": {
+    "lat": 35.996653,
+    "lng": -78.901805,
+    "query": "Durham (US)",
+    "updatedAt": "2026-12-31"
+  },
+  "durham|triangle dance studios, 2603 s miami blvd, durham, nc 27703, usa": {
+    "lat": 35.996653,
+    "lng": -78.901805,
+    "query": "Durham (US)",
+    "updatedAt": "2026-12-31"
+  },
   "edinburgh|edinburgh (schottland, uk)": {
     "lat": null,
     "lng": null,
@@ -1558,6 +1600,12 @@
     "lng": -77.298198,
     "query": "10201 Colvin Run Rd, Great Falls, VA 22066, USA",
     "updatedAt": "2026-12-29"
+  },
+  "greensboro|swing swag productions studio, 4738 pleasant garden rd, pleasant garden, nc 27313, usa": {
+    "lat": 36.072636,
+    "lng": -79.791975,
+    "query": "Greensboro (US)",
+    "updatedAt": "2026-12-31"
   },
   "greenville|spare time greenville, 822 congaree rd, greenville, sc 29607, usa": {
     "lat": 35.060445,
@@ -2014,6 +2062,12 @@
     "lng": -119.42269,
     "query": "1696 Cary Rd, Kelowna, BC (CA)",
     "updatedAt": "2026-12-29"
+  },
+  "kennesaw|the 1808, 2871 cherokee st, kennesaw, ga 30144, usa": {
+    "lat": 34.023434,
+    "lng": -84.61549,
+    "query": "Kennesaw (US)",
+    "updatedAt": "2026-12-31"
   },
   "kingofprussia|the alloy valley forge (a doubletree by hilton property), king of prussia, pa (usa)": {
     "lat": 40.091338,
@@ -3520,6 +3574,18 @@
     "lng": -78.620336,
     "query": "Hilton Raleigh North Hills, Raleigh, North Carolina, Raleigh (US)",
     "updatedAt": "2026-12-17"
+  },
+  "raleigh|raleigh elks lodge #735, 5538 leadmine rd, raleigh, nc 27612, usa": {
+    "lat": 35.780398,
+    "lng": -78.639099,
+    "query": "Raleigh (US)",
+    "updatedAt": "2026-12-31"
+  },
+  "raleigh|temple beth or, 5315 creedmoor rd, raleigh, nc 27612, usa": {
+    "lat": 35.780398,
+    "lng": -78.639099,
+    "query": "Raleigh (US)",
+    "updatedAt": "2026-12-31"
   },
   "ratingen|tanzschule am wall, wallstraße 42, 40878 ratingen": {
     "lat": 51.296032,

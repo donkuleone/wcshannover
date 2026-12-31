@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "profiles": {
     "abi-vogels": {
       "name": "Abi Vogels",
@@ -2446,10 +2446,18 @@
     },
     "birgitte-bisgaard-nielsen": {
       "name": "Birgitte Bisgaard Nielsen",
+      "homeBase": "Denmark",
+      "taglineDe": "Dänische Tanzlehrerin mit Fokus auf Spielfreude und Musikalität im WCS.",
+      "taglineEn": "Danish dance instructor bringing playfulness and musicality to WCS.",
+      "bioDe": "Die dänische Tanzlehrerin Birgitte Bisgaard Nielsen erhielt ihre tänzerische Grundausbildung in Kuba und arbeitet heute u. a. mit Charleston, Disco und West Coast Swing. Bei Tanzwochen wie an der Nørgaards Højskole sowie Projekten wie Dansekraft legt sie besonderen Wert auf Körperbewusstsein, Musikalität und spielerisches, inklusives Lernen.",
+      "bioEn": "Danish dance instructor Birgitte Bisgaard Nielsen trained primarily in Cuba before expanding into Charleston, disco, and West Coast Swing. Teaching at dance weeks such as Nørgaards Højskole and community events like Dansekraft, she emphasizes body awareness, musicality, and joyful, inclusive learning.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30"
+      "sources": [
+        "https://nrgaard.dk/ny-dag-ny-dans/",
+        "https://dansekraft.dk/dagsprogram/fredag-4-september/"
+      ],
+      "updatedAt": "2026-12-31"
     },
     "brad-whelan": {
       "name": "Brad Whelan",
@@ -4355,10 +4363,17 @@
     },
     "connie-yndal": {
       "name": "Connie Yndal",
+      "homeBase": "Copenhagen, Denmark",
+      "taglineDe": "Kopenhagener WCS-Tänzerin, aktiv in der europäischen Festival-Szene.",
+      "taglineEn": "Copenhagen WCS dancer active across European festivals and socials.",
+      "bioDe": "Connie Yndal ist eine in Kopenhagen beheimatete West-Coast-Swing-Tänzerin und WSDC-Turniertänzerin (#23459). Sie ist aktiv in der Kopenhagener WCS-Szene (WCS Copenhagen) sowie auf europäischen Festivals wie dem Riga Summer Swing und Switch Paris.",
+      "bioEn": "Connie Yndal is a Copenhagen-based West Coast Swing dancer and WSDC competitor (#23459). Active in the WCS Copenhagen community, she dances and shares social and workshop clips across European events such as Riga Summer Swing and Switch Paris.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://www.youtube.com/@ConnieYndal-DK"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcSummary": {
         "wsdcId": 23459,
         "registryName": "Connie Yndal",
@@ -5729,10 +5744,17 @@
     },
     "eva-vesterli": {
       "name": "Eva Vesterli",
+      "homeBase": "Scandinavia",
+      "taglineDe": "Erfahrene skandinavische WCS-Trainerin für Wochenend-Workshops.",
+      "taglineEn": "Experienced Scandinavian WCS instructor teaching weekend workshops.",
+      "bioDe": "Eva Vesterli ist eine erfahrene skandinavische West-Coast-Swing-Trainerin und WSDC-Turniertänzerin (#10901). Im Unterrichtsduo mit Odd Vesterli leitet sie Wochenend-Workshops in Schweden und Skandinavien mit Fokus auf klare, motivierende Vermittlung.",
+      "bioEn": "Eva Vesterli is an experienced Scandinavian West Coast Swing instructor and WSDC competitor (#10901). Teaching alongside Odd Vesterli, she leads weekend workshops across Sweden and the Nordic community with a focus on clear, encouraging pedagogy.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://socialdancer.org/sv/link/1013/go/"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcSummary": {
         "wsdcId": 10901,
         "registryName": "Eva Vesterli",
@@ -6741,10 +6763,19 @@
     },
     "frode-nordfjellmark": {
       "name": "Frode Nordfjellmark",
+      "homeBase": "Norway",
+      "taglineDe": "Norwegischer WCS-Trainer und Turniertänzer im skandinavischen Raum.",
+      "taglineEn": "Norwegian WCS instructor and competitor active across Nordic workshops.",
+      "bioDe": "Frode Nordfjellmark ist norwegischer West-Coast-Swing-Trainer und WSDC-Turniertänzer (#20758) in den Divisionen Intermediate und Masters (u. a. 1. Platz Masters Leader bei den Nordic WCS Championships 2026). Gemeinsam mit Lena Sofie Rakvaag unterrichtet er regelmäßige Kurse in Haugesund (Kom og Dans) sowie Gast-Workshops in Norwegen und Dänemark.",
+      "bioEn": "Frode Nordfjellmark is a Norwegian West Coast Swing instructor and WSDC competitor (#20758), active in Intermediate and Masters divisions (1st place Masters Leader at Nordic WCS Championships 2026). Alongside Lena Sofie Rakvaag, he teaches recurring courses in Haugesund (Kom og Dans) and guest weekend workshops across Norway and Denmark.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://www.komogdans.no/rogaland/wcs-haugesund/",
+        "https://scoring.dance/events/382/results/5385.html",
+        "https://thedanceatlas.com/countries/denmark/festivals"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcSummary": {
         "wsdcId": 20758,
         "registryName": "Frode Nordfjellmark",
@@ -10670,10 +10701,19 @@
     },
     "lamarr-williford": {
       "name": "Lamarr Williford",
+      "homeBase": "West Michigan / Chicago, USA",
+      "taglineDe": "All-Star-Leader, bekannt für präzise Methodik und Community-Arbeit.",
+      "taglineEn": "All-Star leader known for methodical instruction and community building.",
+      "bioDe": "Der aus Chicago stammende Lamarr Williford begann 2011 mit Salsa und Bachata, bevor West Coast Swing sein Haupttanz wurde und er bis in die All-Star-Division (WSDC #9437) aufstieg. In West Michigan leitet er fortlaufende Kursreihen und gibt landesweit Wochenend-Workshops, geschätzt für seine präzise, methodische Didaktik und seinen Fokus auf Community-Aufbau.",
+      "bioEn": "Chicago native Lamarr Williford began partner dancing in 2011 with Salsa and Bachata before focusing on West Coast Swing, competing up to the All-Star division (WSDC #9437). Now based in West Michigan, he teaches progressive classes and weekend workshops across the US Midwest, known for his meticulous, detail-oriented instruction and commitment to growing local communities.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://michiganclassicswing.com/lamarr-williford/",
+        "https://westernmiwesties.com/lessons/",
+        "https://local.dance/people/ace6da34-4750-4e0a-bc27-51703a967e99"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcDivision": "All-Star",
       "wsdcSummary": {
         "wsdcId": 9437,
@@ -11504,10 +11544,19 @@
     },
     "lena-sofie-rakvaag": {
       "name": "Lena Sofie Rakvaag",
+      "homeBase": "Norway",
+      "taglineDe": "Norwegische WCS-Trainerin für Kurse und Wochenend-Workshops in Skandinavien.",
+      "taglineEn": "Norwegian WCS instructor teaching courses and workshops across Scandinavia.",
+      "bioDe": "Lena Sofie Rakvaag ist norwegische West-Coast-Swing-Trainerin und WSDC-Turniertänzerin (#21728). Gemeinsam mit Frode Nordfjellmark unterrichtet sie fortlaufende WCS-Kurse bei Kom og Dans in Haugesund, startet in europäischen Strictly-Divisionen und leitet Gast-Workshops in Norwegen und Dänemark.",
+      "bioEn": "Lena Sofie Rakvaag is a Norwegian West Coast Swing instructor and WSDC competitor (#21728). Together with Frode Nordfjellmark, she teaches progressive WCS classes with Kom og Dans Haugesund, competes in European Strictly divisions, and leads guest weekend workshops in Norway and Denmark.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://www.komogdans.no/rogaland/wcs-haugesund/",
+        "https://scoring.dance/frFR/events/201/results/3361.html",
+        "https://thedanceatlas.com/countries/denmark/festivals"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcSummary": {
         "wsdcId": 21728,
         "registryName": "Lena Sofie Rakvaag",
@@ -14713,10 +14762,18 @@
     },
     "michelle-welter": {
       "name": "Michelle Welter",
+      "homeBase": "Germany",
+      "taglineDe": "WCS-Tänzerin und Gasttrainerin mit Fokus auf Lead-Follow-Kommunikation.",
+      "taglineEn": "WCS dancer and guest instructor focusing on lead-follow communication.",
+      "bioDe": "Michelle Welter ist eine deutsche West-Coast-Swing-Tänzerin und WSDC-Turniertänzerin (#21867). Sie gibt regelmäßig Gast-Workshops und Intensives in Deutschland und dem europäischen Ausland, darunter bei Dance With Us München („Beyond Lead and Follow“) und Swing Together in Frankreich.",
+      "bioEn": "Michelle Welter is a German West Coast Swing dancer and WSDC competitor (#21867) who teaches guest workshops and intensives across Germany and neighboring countries, including sessions for Dance With Us Munich ('Beyond Lead and Follow') and Swing Together in France.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://www.dancewithus.live/",
+        "https://swingtogether.fr/fr/event/workshop-wcs-avec-michelle-welter-et-soiree-100-wcs/"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcSummary": {
         "wsdcId": 21867,
         "registryName": "Michelle Welter",
@@ -15386,13 +15443,25 @@
     },
     "niels-knop-madsen": {
       "name": "Niels Knop Madsen",
+      "homeBase": "Copenhagen, Denmark",
+      "taglineDe": "Aktiv in der Kopenhagener WCS-Szene bei Human Connection Forening.",
+      "taglineEn": "Part of the Copenhagen WCS community at Human Connection Forening.",
+      "bioDe": "Niels Knop Madsen engagiert sich in der Kopenhagener West-Coast-Swing-Community rund um die Human Connection Forening (WCS Copenhagen) mit Kursen, Practicas und regelmäßigen Socials in der dänischen Hauptstadt.",
+      "bioEn": "Niels Knop Madsen is involved in the Copenhagen West Coast Swing community around Human Connection Forening (WCS Copenhagen), supporting welcoming classes, practicas, and social dance events in Denmark's capital.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30"
+      "sources": [
+        "https://humanconnection.dk/"
+      ],
+      "updatedAt": "2026-12-31"
     },
     "odd-vesterli": {
       "name": "Odd Vesterli",
+      "homeBase": "Scandinavia",
+      "taglineDe": "Erfahrener skandinavischer WCS-Trainer und Advanced-Tänzer.",
+      "taglineEn": "Experienced Scandinavian WCS instructor and Advanced competitor.",
+      "bioDe": "Odd Vesterli ist ein erfahrener skandinavischer West-Coast-Swing-Trainer und WSDC-Advanced-Tänzer (#10900). Gemeinsam mit Eva Vesterli gibt er Wochenend-Workshops in Schweden und der nordischen WCS-Szene und wird besonders für seinen klaren, gut verständlichen Unterricht geschätzt.",
+      "bioEn": "Odd Vesterli is an experienced Scandinavian West Coast Swing instructor and WSDC Advanced competitor (#10900). Together with Eva Vesterli, he teaches weekend workshops across Sweden and neighboring Nordic scenes, known for a structured and approachable pedagogical style.",
       "teachingFocus": [],
       "communityVoices": [],
       "videoHighlights": [
@@ -15404,8 +15473,10 @@
           "duration": "1:34"
         }
       ],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://socialdancer.org/sv/link/1013/go/"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcDivision": "Advanced",
       "wsdcSummary": {
         "wsdcId": 10900,
@@ -16542,10 +16613,18 @@
     },
     "robert-guenther": {
       "name": "Robert Günther",
+      "homeBase": "Berlin, Germany",
+      "taglineDe": "Global PDIA WCS Advanced Instructor und Inhaber von weRK36 Berlin.",
+      "taglineEn": "Global PDIA WCS Advanced Instructor and founder of weRK36 Berlin.",
+      "bioDe": "Robert Günther leitet die Tanzschule weRK36 in Berlin-Schöneberg und unterrichtet seit über 30 Jahren Standard, Latein, Salsa und Lindy Hop. Seit 2015 ist er zertifizierter Global PDIA West Coast Swing Advanced Instructor und steht für klare Erklärungen, präzise Tanztechnik und eine lockere, motivierende Atmosphäre.",
+      "bioEn": "Robert Günther is the founder and head instructor of Tanzschule weRK36 in Berlin-Schöneberg. With 30 years of teaching experience across ballroom, Latin, Salsa, and Lindy Hop, he earned his Global PDIA West Coast Swing Advanced Instructor certification in 2015 and is known for clear explanations, precise technique, and welcoming humor.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30"
+      "sources": [
+        "https://werk36.de/wir/team/robertguenther/",
+        "https://werk36.de/robert-ist-global-pdia-wcs-advanced-instructor/"
+      ],
+      "updatedAt": "2026-12-31"
     },
     "robert-royston": {
       "homeBase": "USA",

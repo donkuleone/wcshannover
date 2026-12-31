@@ -2795,6 +2795,12 @@
     "query": "Nesparken, 1530 Moss (NO)",
     "updatedAt": "2026-12-26"
   },
+  "motala|sdk wetternbuggarna motala, södra allén 23c, 591 37 motala": {
+    "lat": 58.52926,
+    "lng": 15.038564,
+    "query": "Södra allén 23C, 591 37 Motala (SE)",
+    "updatedAt": "2026-12-31"
+  },
   "muelheim|tanzhaus mülheim, löhberg 22, 45468 mülheim an der ruhr": {
     "lat": 51.428421,
     "lng": 6.881541,
@@ -3935,6 +3941,12 @@
     "query": "#02-03, Singapore 179021 (SG)",
     "updatedAt": "2026-12-29"
   },
+  "skien|herkules idrettspark, skien": {
+    "lat": 59.182891,
+    "lng": 9.597222,
+    "query": "Herkules Idrettspark, Skien (NO)",
+    "updatedAt": "2026-12-31"
+  },
   "sofia|abayomi dance studio, aleksandar stamboliyski blvd 51, 1000 sofia": {
     "lat": 42.697211,
     "lng": 23.316257,
@@ -4042,6 +4054,12 @@
     "lng": 5.694131,
     "query": "Rektor Oldens gate 17, 4020 Stavanger, Stavanger (NO)",
     "updatedAt": "2026-12-18"
+  },
+  "stavanger|siddis stova, rektor oldens gate 17, 4022 stavanger": {
+    "lat": 58.955454,
+    "lng": 5.694131,
+    "query": "Rektor Oldens gate 17, 4022 Stavanger (NO)",
+    "updatedAt": "2026-12-31"
   },
   "stlouis|hilton st. louis at the ballpark, st. louis, mo (usa)": {
     "lat": 38.625146,
@@ -4445,6 +4463,12 @@
     "query": "Magirus-Deutz-Straße 10, 89077 Ulm (DE)",
     "updatedAt": "2026-12-23"
   },
+  "umea|umeå folkets hus, skolgatan 59, 903 29 umeå": {
+    "lat": 63.826841,
+    "lng": 20.266572,
+    "query": "Skolgatan 59, 903 29 Umeå (SE)",
+    "updatedAt": "2026-12-31"
+  },
   "uppsala|udc arken, skomakargatan 2, sala backe, uppsala": {
     "lat": 59.870679,
     "lng": 17.66832,
@@ -4499,6 +4523,12 @@
     "query": "Arabygatan 27, 352 46 Växjö (SE)",
     "updatedAt": "2026-12-26"
   },
+  "vaxjo|flow in motion, arabygatan 27, 352 46 växjö": {
+    "lat": 56.887819,
+    "lng": 14.782436,
+    "query": "Arabygatan 27, 352 46 Växjö (SE)",
+    "updatedAt": "2026-12-31"
+  },
   "veghel|dans & zalencentrum van de burgt, prins willem alexander sportpark 5, 5461 xl veghel": {
     "lat": 51.626184,
     "lng": 5.5405,
@@ -4510,6 +4540,12 @@
     "lng": -119.077936,
     "query": "Ventura, California, USA",
     "updatedAt": "2026-12-29"
+  },
+  "verdalsora|verdalsøra, verdal": {
+    "lat": 63.792793,
+    "lng": 11.482029,
+    "query": "Verdalsøra, Verdal (NO)",
+    "updatedAt": "2026-12-31"
   },
   "versailles|salle tassencourt, 7 bis rue pierre lescot, 78000 versailles": {
     "lat": 48.811351,

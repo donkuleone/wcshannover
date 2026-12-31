@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-31T03:18:50.249Z",
-  "count": 792,
+  "generatedAt": "2026-12-31T06:13:25.224Z",
+  "count": 799,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2892,10 +2892,27 @@
       "beschreibung": "New Year's theme party hosted by WCS DJ John (DJ Little John) at the De Arend community center in Winssen, west of Nijmegen. Four and a half hours of West Coast Swing focusing exclusively on the best beats of the 90s. Advance tickets are available via WeTicket; no fixed partner needed to attend.",
       "preis": "€8.50"
     },
+    "no-pro-kristiansand-captain-swing-jan27": {
+      "beschreibung": "Three-day West Coast Swing weekend hosted by Kom og Dans Kristiansand featuring WSDC Champions and All-Stars Philipp Wolff & Ekaterina Wolff along with Norwegian All-Star Petter Fossheim and Anne Lill Lyssand. The schedule includes a total of eight hours of instructed workshops across multiple skill levels for solo dancers and couples from Friday evening to Sunday afternoon.\n\nThe event is held on two dance floors at Vågsbygd kultursenter (Kirsten Flagstads vei 30, Kristiansand). From Kristiansand stasjon and the city center, city buses M1, M2, and 12 run directly towards Vågsbygd; time-limited free parking with registration is available on site. Overnight guests can also quickly reach the centrally located Thon Hotel Kristiansand on Markensgate by bus.",
+      "highlight": "Maritime-themed weekend “Groove by the Seven Seas” in Kristiansand featuring pro shows, over 20 hours of social dancing, plus optional on-site group accommodation and dinner.",
+      "preis": "Full Pass 1,400 NOK (students/youth 900 NOK) until Jan 9, 2027; individual parties Fri 300 / Sat 400 NOK"
+    },
     "no-pro-oslo-sol-swing-aug27": {
       "beschreibung": "Sixth edition of the decidedly competition-free late-summer weekender in Oslo featuring over 20 hours of social dancing, 7 hours of workshops per level (4 levels, L4/L5 auditioned), solo classes, pro shows, and a relaxed Fun Pro Jack & Jill. The 2027 lineup is TBA; the 2026 edition featured international pros Jesse & Ariel, Leo Lorenzo, Lotte & Florian, and Clem & Evi, among others.\n\nThe weekend takes place across three halls at the centrally located Bygdelagssamskipnaden (BLS) cultural center, roughly a 10–15 minute walk from Oslo Central Station (Oslo S) or Nationaltheatret. Nearby partner hotels include Scandic St. Olavs Plass and Scandic Holberg; travel from Oslo Airport (OSL) is convenient by train.",
       "highlight": "100% competition-free festival featuring a Soul Train entrance and waffles on Friday evening, plus outdoor dancing with a fjord plunge at Aker Brygge on Sunday afternoon.",
       "preis": "Social Pass approx. 1,000 NOK (2026 benchmark; 2027 pricing TBA)"
+    },
+    "no-pro-skien-tb-swing-festival-jan27": {
+      "beschreibung": "Intensive West Coast Swing edition of the TB Swing Festival in Skien featuring US pro PJ Turner (WSDC Champion), teaching the entire weekend in English. The format specifically targets advanced dancers at Nivå 3 (2–3+ years of WCS experience) and combines in-depth daytime workshop sessions with evening socials on Friday and Saturday until midnight.\n\nWorkshops and parties take place at Herkules Idrettspark in Skien, accessible by regional train via Skien stasjon and Farte local buses towards Fritidsparken/Kjørbekk (including lines M3 and P10). Nearby accommodation options include Hotell Fritidsparken (Moflatvegen 59) as well as Thon Hotel Høyers and Home Hotel Bryggeparken in the city center.",
+      "preis": "1,950 NOK (Albatross from Dec 1, 2026; previously Birdie 1,350 NOK / Eagle 1,600 NOK)"
+    },
+    "no-pro-stavanger-west-coast-fever-feb27": {
+      "beschreibung": "Three-day February weekender in Stavanger (continuing a local tradition under the new name West Coast Fever), featuring Finnish WSDC All-Stars and eleven-time national champions Tuomas Sillanpää & Reetta Koivuniemi according to their tour schedule. Alongside multi-level workshops, the weekend features a theme party on Friday, two dance floors on Saturday, and optional lunch and dinner pre-orders.\n\nThe venue is the dance center Siddis Stova at Rektor Oldens gate 17 in Stavanger, conveniently accessible via Stavanger stasjon and local Kolumbus bus routes towards Tjensvoll/Ullandhaug. According to organizers, a partner hotel offering discounted rates is located 500 meters away; central options also include Clarion Hotel Stavanger, Thon Hotel Stavanger, and Radisson Blu Atlantic Hotel.",
+      "preis": "1,600 NOK (Regular until Jan 14, 2027) / 1,900 NOK (Late from Jan 15, 2027); Early Bird 1,400 NOK (students 1,200 NOK)"
+    },
+    "no-pro-verdalsora-verdal-westie-weekend-feb27": {
+      "beschreibung": "Compact winter workshop weekend north of Trondheim featuring Norwegian WSDC All-Star Petter Fossheim and Anne Lill Lyssand (WSDC Novice/Sophisticated). The schedule features weekend workshops focused on musicality, technique, and partner connection, as well as friendly social evenings for the local and regional Westie community in Trøndelag.\n\nThe event takes place in Verdalsøra (Verdal Municipality), reachable by direct Trønderbanen regional train from Trondheim and Trondheim Airport Værnes to Verdal stasjon. In close proximity to the train station are Verdal Hotell on Jernbanegata and the historic Stiklestad Park Hotell.",
+      "preis": "Early Bird (until Jan 4, 2027): 1,200 NOK members / 1,400 NOK guests; from Jan 5: 1,300 / 1,500 NOK"
     },
     "no-social-bergen-komogdans-20270103": {
       "beschreibung": "Open West Coast Swing Sunday dance hosted by Kom og Dans Bergen at Ulriken bydelssenter opposite Landåshallen. Additional confirmed dates in spring 2027 are February 7, March 7, and April 25, 2027, each from 8:00 to 9:30 PM. Public transit: Skyss bus stops Landåstorget, Hagerups vei, and Langhaugen within short walking distance; parking at Inkluderingssenteret.",
@@ -3105,6 +3122,19 @@
     },
     "ro-social-bukarest-westies-mittwoch": {
       "beschreibung": "Weekly West Coast Swing practice-party by the long-standing Bucharest Westies community (active since 2010) every Wednesday evening at Club Rio following classes. A relaxed opportunity for local dancers and visitors to practice new moves and get to know the Bucharest scene. Public transit: approx. 5 minutes' walk from Piața Unirii metro station (M1/M2/M3)."
+    },
+    "se-pro-motala-wayne-aggi-powell-mar27": {
+      "beschreibung": "Spring weekend workshop in Östergötland featuring Agnieszka “Aggi” Powell (WSDC All-Star) and Wayne Powell (WSDC Advanced). Saturday's schedule features a Basic+ block in the morning, three workshops for Improver/Intermediate in the afternoon, and an open social dance party until midnight (100 SEK drop-in), followed by a 90-minute solo technique session on Sunday morning taught in English.\n\nThe venue is the club hall of SDK Wetternbuggarna at Södra allén 23C in central Motala, with Swedish fika included during breaks. Motala Station is only about 430 meters or a six-minute walk away (Östgötatrafiken buses including 303, 305, 520, 612, and 613 also stop at the Södra Allén stop); accommodation options include Hotell Nostalgi at Lake Vättern harbor.",
+      "preis": "Basic+ 300 SEK · Improver/Int 700 SEK · Sun Solo 200 SEK · Sat Social dance only 100 SEK"
+    },
+    "se-pro-umea-westie-weekend-jan27": {
+      "beschreibung": "Top-tier Swedish West Coast Swing weekend by West Coast Swing Umeå featuring an international pro lineup: Jakub Jakoubek & Emeline Rochefeuille (Champions), Clement Turpain & Evgenia Itkina, Victor Aitman & Evelina Lundberg, and Ibirocay Alsén & Vanessa Bachmann (all All-Stars). The program includes leveled workshops from beginner mix to top tier, solo classes, and extended social dancing nights from Friday evening to Sunday evening.\n\nThe venue is Umeå Folkets Hus featuring four rooms (Tonsalen, Studion, Loke, and Miklagård) at Skolgatan 59, a seven-minute walk from Umeå Centralstation and directly adjacent to the Vasaplan bus hub (airport bus 80 from Umeå Airport in about eight minutes). Located directly opposite is partner hotel Comfort Hotel Winn (code UWW27); other nearby options include Home Hotel Uman and Stora Hotellet.",
+      "highlight": "One of Sweden’s largest purely social festivals – featuring a blues and acoustic hour before Saturday's party and five workshop levels (audition required for Level 5/6).",
+      "preis": "1,200 SEK (Early Bird, first 40 passes) / 1,400 SEK (Regular)"
+    },
+    "se-pro-vaxjo-wayne-aggi-jan27": {
+      "beschreibung": "Full-day West Coast Swing workshop day with Wayne Powell (WSDC Advanced) and Agnieszka “Aggi” Powell (WSDC All-Star), sharing their technical and musical expertise across two skill levels. On offer are intensive tracks for Nivå 1 (3 hours in the morning for beginners with basic knowledge) and Nivå 2 (6 hours all day from Improver level up), followed by a six-hour social dance party in the evening including a brief pre-party workshop.\n\nThe event takes place across two rooms at Flow in Motion at Arabygatan 27 in Växjö, featuring showers, sauna, and complimentary coffee, fika, and fruit. From Växjö Station and the city center, Länstrafiken Kronoberg buses 111, 123, 144, 331, and 340 run to Växjö Arabygatan; overnight guests can choose central hotels such as Elite Stadshotellet Växjö, Quality Hotel Royal Corner, or Scandic Växjö.",
+      "preis": "Nivå 1: 400 SEK · Nivå 2: 900 SEK (incl. social dance; evening party only 100 SEK)"
     },
     "se-social-falun-dala-westies-20270115": {
       "beschreibung": "Spring kickoff by Dala Westies at Dala Dansstudio in Falun: A free Prova-på taster class starts at 18:00, followed by four hours of open West Coast Swing social dancing until 23:00. No partner needed, complete WCS beginners dance for free, payment on site via Swish. Public transit: Dalatrafik city bus line 15 from Falun Knutpunkten towards Ingarvet.",

@@ -3,7 +3,7 @@
  * "How Long Does It Take WCS Pros to Reach All-Star?"
  *
  * Computes all cumulative milestone statistics, step-to-step transitions,
- * Covid-19 pandemic dip & cohort split, 2020 rule-change ADV-point comparison,
+ * Covid-19 pandemic dip & cohort split, 2023 rule-change ADV-point comparison,
  * Leader vs. Follower parity, and dual-role share directly from
  * `public/data/pro-wsdc-history.json` (100% Static-First, 0 D1 reads, 0 API calls).
  *
@@ -114,12 +114,12 @@ export interface WsdcProgressionInsights {
     postCovidCount: number;
     deltaMonths: number;
   };
-  ruleChange2020: {
+  ruleChange2023: {
     oldThreshold: number;
     newThreshold: number;
     all: WsdcRuleChangeBucket;
-    pre2020: WsdcRuleChangeBucket;
-    post2020: WsdcRuleChangeBucket;
+    pre2023: WsdcRuleChangeBucket;
+    post2023: WsdcRuleChangeBucket;
   };
   roleComparison: {
     adv: {
@@ -471,8 +471,8 @@ export function computeWsdcProgressionInsights(
   const spannedCovid = summarizeCohort(spannedCovidVals);
 
   const advPtsAll = alsSamples.filter((s) => s.advPtsAtAls > 0);
-  const advPtsPre2020 = advPtsAll.filter((s) => s.targetYm < '2020-01');
-  const advPtsPost2020 = advPtsAll.filter((s) => s.targetYm >= '2020-01');
+  const advPtsPre2023 = advPtsAll.filter((s) => s.targetYm < '2023-01');
+  const advPtsPost2023 = advPtsAll.filter((s) => s.targetYm >= '2023-01');
 
   const advLeader = cumSamples.ADV.filter((s) => s.primaryRole === 'L').map((s) => s.diffMonths);
   const advFollower = cumSamples.ADV.filter((s) => s.primaryRole === 'F').map((s) => s.diffMonths);
@@ -505,20 +505,20 @@ export function computeWsdcProgressionInsights(
       postCovidCount,
       deltaMonths: spannedCovid.medianMonths - preCovid.medianMonths,
     },
-    ruleChange2020: {
+    ruleChange2023: {
       oldThreshold: 45,
       newThreshold: 60,
       all: {
         n: advPtsAll.length,
         medianPts: Math.round(percentile(advPtsAll.map((s) => s.advPtsAtAls), 0.5)),
       },
-      pre2020: {
-        n: advPtsPre2020.length,
-        medianPts: Math.round(percentile(advPtsPre2020.map((s) => s.advPtsAtAls), 0.5)),
+      pre2023: {
+        n: advPtsPre2023.length,
+        medianPts: Math.round(percentile(advPtsPre2023.map((s) => s.advPtsAtAls), 0.5)),
       },
-      post2020: {
-        n: advPtsPost2020.length,
-        medianPts: Math.round(percentile(advPtsPost2020.map((s) => s.advPtsAtAls), 0.5)),
+      post2023: {
+        n: advPtsPost2023.length,
+        medianPts: Math.round(percentile(advPtsPost2023.map((s) => s.advPtsAtAls), 0.5)),
       },
     },
     roleComparison: {

@@ -230,10 +230,10 @@ export function InsightsHubPage() {
                   <p class="text-sm sm:text-base text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                     {pickPublic(
                       {
-                        de: `Vom ersten WSDC-Punkt über Advanced bis All-Star und Champion (${chmpLabel} im Median): mit Stufe-zu-Stufe-Dauer, dem Corona-Knick 2020–2021, der Regeländerung 2020 (45 → 60 Punkte) und ehrlicher Einordnung des Survivorship Bias.`,
-                        en: `From first WSDC point through Advanced to All-Star and Champion (${chmpLabel} median): with step-by-step division durations, the 2020–2021 pandemic dip, the 2020 rule change (45 → 60 points), and an honest look at survivorship bias.`,
-                        fr: `Du premier point WSDC jusqu’à All-Star et Champion (${chmpLabel} en médiane) : paliers par division, creux pandémique 2020–2021, règle 2020 (45 → 60 points) et biais de sélection assumé.`,
-                        pl: `Od pierwszego punktu WSDC po All-Star i Champion (mediana ${chmpLabel}): przejścia między poziomami, dołek 2020–2021, zmiana zasad 2020 (45 → 60 pkt) i uczciwy kontekst metodologiczny.`,
+                        de: `Vom ersten WSDC-Punkt über Advanced bis All-Star und Champion (${chmpLabel} im Median): mit Stufe-zu-Stufe-Dauer, dem Corona-Knick 2020–2021, der Regeländerung 2023 (45 → 60 Punkte) und ehrlicher Einordnung des Survivorship Bias.`,
+                        en: `From first WSDC point through Advanced to All-Star and Champion (${chmpLabel} median): with step-by-step division durations, the 2020–2021 pandemic dip, the 2023 rule change (45 → 60 points), and an honest look at survivorship bias.`,
+                        fr: `Du premier point WSDC jusqu’à All-Star et Champion (${chmpLabel} en médiane) : paliers par division, creux pandémique 2020–2021, règle 2023 (45 → 60 points) et biais de sélection assumé.`,
+                        pl: `Od pierwszego punktu WSDC po All-Star i Champion (mediana ${chmpLabel}): przejścia między poziomami, dołek 2020–2021, zmiana zasad 2023 (45 → 60 pkt) i uczciwy kontekst metodologiczny.`,
                       },
                       pubLocale,
                     )}

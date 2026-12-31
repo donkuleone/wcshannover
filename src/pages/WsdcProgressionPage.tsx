@@ -1052,15 +1052,15 @@ export function WsdcProgressionPage() {
                 </div>
               </section>
 
-              {/* Section 4: Leaders vs. Followers, 2020 Rule Change & Dual-Role */}
+              {/* Section 4: Leaders vs. Followers, 2023 Rule Change & Dual-Role */}
               <section id="roles-and-rules" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                     {pickPublic(
                       {
-                        de: 'Rollen, Regeländerung 2020 & Dual-Role-Pros',
-                        en: 'Leaders vs. Followers, 2020 Rule Change & Dual-Role Pros',
-                        fr: 'Leader vs Follower, règle 2020 & double rôle',
-                        pl: 'Leader vs Follower, zmiana zasad 2020 i podwójne role',
+                        de: 'Rollen, Regeländerung 2023 & Dual-Role-Pros',
+                        en: 'Leaders vs. Followers, 2023 Rule Change & Dual-Role Pros',
+                        fr: 'Leader vs Follower, règle 2023 & double rôle',
+                        pl: 'Leader vs Follower, zmiana zasad 2023 i podwójne role',
                       },
                       pubLocale,
                     )}
@@ -1141,36 +1141,36 @@ export function WsdcProgressionPage() {
                     </p>
                   </article>
 
-                  {/* Card 2: 2020 Rule Change */}
+                  {/* Card 2: 2023 Rule Change */}
                   <article class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-6 space-y-4 shadow-xs">
                     <div class="space-y-1">
                       <span class="text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400">
                         {pickPublic({ de: 'Regelwerk', en: 'Rule change', fr: 'Règlement', pl: 'Przepisy' }, pubLocale)}
                       </span>
                       <h3 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">
-                        {insights.ruleChange2020.oldThreshold} → {insights.ruleChange2020.newThreshold} ADV Pts (2020)
+                        {insights.ruleChange2023.oldThreshold} → {insights.ruleChange2023.newThreshold} ADV Pts (2023)
                       </h3>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 pt-1">
                       <div class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-900/80 p-3.5 text-center space-y-1">
                         <p class="text-[11px] font-bold text-wcsNavy-500 dark:text-slate-400">
-                          {pickPublic({ de: 'Vor 2020', en: 'Pre-2020', fr: 'Avant 2020', pl: 'Przed 2020' }, pubLocale)}
+                          {pickPublic({ de: 'Vor 2023', en: 'Pre-2023', fr: 'Avant 2023', pl: 'Przed 2023' }, pubLocale)}
                         </p>
                         <p class="text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
-                          {insights.ruleChange2020.pre2020.medianPts}
+                          {insights.ruleChange2023.pre2023.medianPts}
                         </p>
                         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                          pts · n = {insights.ruleChange2020.pre2020.n}
+                          pts · n = {insights.ruleChange2023.pre2023.n}
                         </p>
                       </div>
                       <div class="rounded-2xl bg-teal-500/10 border border-teal-500/35 p-3.5 text-center space-y-1">
-                        <p class="text-[11px] font-bold text-teal-800 dark:text-teal-300">2020+</p>
+                        <p class="text-[11px] font-bold text-teal-800 dark:text-teal-300">2023+</p>
                         <p class="text-3xl font-extrabold tabular-nums text-wcsNavy-900 dark:text-white">
-                          {insights.ruleChange2020.post2020.medianPts}
+                          {insights.ruleChange2023.post2023.medianPts}
                         </p>
                         <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
-                          pts · n = {insights.ruleChange2020.post2020.n}
+                          pts · n = {insights.ruleChange2023.post2023.n}
                         </p>
                       </div>
                     </div>
@@ -1178,10 +1178,10 @@ export function WsdcProgressionPage() {
                     <p class="text-xs text-wcsNavy-500 dark:text-slate-400 leading-relaxed">
                       {pickPublic(
                         {
-                          de: '2020 hob die WSDC die Aufstiegsschwelle von Advanced zu All-Star von 45 auf 60 Punkte an — das zeigt sich sofort im Median der gesammelten ADV-Punkte beim ersten All-Star-Punkt.',
-                          en: 'In 2020, the WSDC raised the Advanced-to-All-Star threshold from 45 to 60 points — clearly visible in the median ADV points held at a dancer’s first All-Star point.',
-                          fr: 'En 2020, la WSDC a relevé le seuil Advanced vers All-Star de 45 à 60 points — un saut immédiatement visible dans les données.',
-                          pl: 'W 2020 r. WSDC podniosła próg z Advanced do All-Star z 45 do 60 punktów — dokładnie widać to w medianie zgromadzonych punktów ADV.',
+                          de: '2023 hob die WSDC die Aufstiegsschwelle von Advanced zu All-Star von 45/60 auf 60/90 Punkte an (ohne 36-Monats-Fenster) — deutlich sichtbar in den gesammelten ADV-Punkten beim ersten All-Star-Punkt.',
+                          en: 'In 2023, the WSDC raised the Advanced-to-All-Star threshold from 45/60 to 60/90 points (and removed the 36-month window) — clearly visible in the ADV points held at a dancer’s first All-Star point.',
+                          fr: 'En 2023, la WSDC a relevé le seuil Advanced vers All-Star de 45/60 à 60/90 points (sans fenêtre de 36 mois) — un saut nettement visible dans les données.',
+                          pl: 'W 2023 r. WSDC podniosła próg z Advanced do All-Star z 45/60 do 60/90 punktów (bez 36-miesięcznego okna) — wyraźnie widać to w zgromadzonych punktach ADV.',
                         },
                         pubLocale,
                       )}

@@ -143,10 +143,10 @@ describe('wsdcInsights', () => {
     expect(insights.covidImpact.spannedCovid.medianMonths).toBe(77);
     expect(insights.covidImpact.deltaMonths).toBe(35);
 
-    // 2020 rule change ADV pts at ALS
-    expect(insights.ruleChange2020.pre2020).toEqual({ n: 1, medianPts: 48 });
-    expect(insights.ruleChange2020.post2020).toEqual({ n: 1, medianPts: 60 });
-    expect(insights.ruleChange2020.all).toEqual({ n: 2, medianPts: 54 });
+    // 2023 rule change ADV pts at ALS (2018-07 and 2022-06 are both pre-2023)
+    expect(insights.ruleChange2023.pre2023).toEqual({ n: 2, medianPts: 54 });
+    expect(insights.ruleChange2023.post2023).toEqual({ n: 0, medianPts: 0 });
+    expect(insights.ruleChange2023.all).toEqual({ n: 2, medianPts: 54 });
 
     // Role parity
     expect(insights.roleComparison.adv.leader.n).toBe(2);
@@ -192,10 +192,10 @@ describe('wsdcInsights', () => {
     expect(insights.covidImpact.spannedCovid.medianMonths).toBeGreaterThan(
       insights.covidImpact.preCovid.medianMonths,
     );
-    expect(insights.ruleChange2020.pre2020.medianPts).toBeGreaterThanOrEqual(45);
-    expect(insights.ruleChange2020.pre2020.medianPts).toBeLessThanOrEqual(52);
-    expect(insights.ruleChange2020.post2020.medianPts).toBeGreaterThanOrEqual(58);
-    expect(insights.ruleChange2020.post2020.medianPts).toBeLessThanOrEqual(65);
+    expect(insights.ruleChange2023.pre2023.medianPts).toBeGreaterThanOrEqual(45);
+    expect(insights.ruleChange2023.pre2023.medianPts).toBeLessThanOrEqual(52);
+    expect(insights.ruleChange2023.post2023.medianPts).toBeGreaterThanOrEqual(58);
+    expect(insights.ruleChange2023.post2023.medianPts).toBeLessThanOrEqual(65);
   });
 
   it('builds valid static SSG HTML and JSON-LD within SEO metadata budgets across EN/DE/FR/PL', () => {

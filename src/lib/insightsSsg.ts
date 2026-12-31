@@ -248,7 +248,7 @@ export function buildInsightsHubStaticHtml(
     </header>
     <section>
       <h2><a href="${paths.story}">Data Story #1: Wie lange brauchen WCS-Pros bis All-Star?</a></h2>
-      <p>Auswertung von ${prosCount} internationalen Pros und ${finalsCount} punktenden WSDC-Finals: Im Median dauert der Weg vom ersten WSDC-Punkt bis Advanced ${advYrs}, bis All-Star ${alsYrs} und bis Champion ${chmpYrs}. Inklusive Stufe-zu-Stufe-Dauer, Corona-Knick 2020–2021, Regeländerung 2020 (45 auf 60 Advanced-Punkte), Vergleich von Leader und Follower sowie ehrlicher Einordnung des Survivorship Bias.</p>
+      <p>Auswertung von ${prosCount} internationalen Pros und ${finalsCount} punktenden WSDC-Finals: Im Median dauert der Weg vom ersten WSDC-Punkt bis Advanced ${advYrs}, bis All-Star ${alsYrs} und bis Champion ${chmpYrs}. Inklusive Stufe-zu-Stufe-Dauer, Corona-Knick 2020–2021, Regeländerung 2023 (45 auf 60 Advanced-Punkte), Vergleich von Leader und Follower sowie ehrlicher Einordnung des Survivorship Bias.</p>
       <p><a href="${paths.story}">Zur Daten-Story →</a></p>
     </section>
     <section>
@@ -280,7 +280,7 @@ export function buildInsightsHubStaticHtml(
     </header>
     <section>
       <h2><a href="${paths.story}">Data Story #1 : Combien de temps faut-il aux Pros WCS pour devenir All-Star ?</a></h2>
-      <p>Analyse de ${prosCount} Pros internationaux et ${finalsCount} finales WSDC primées : en médiane, il faut ${advYrs} pour atteindre Advanced, ${alsYrs} pour All-Star et ${chmpYrs} pour Champion. Inclut les paliers division par division, le creux pandémique 2020–2021, le changement de règle 2020 (45 à 60 points Advanced) et la comparaison Leader / Follower.</p>
+      <p>Analyse de ${prosCount} Pros internationaux et ${finalsCount} finales WSDC primées : en médiane, il faut ${advYrs} pour atteindre Advanced, ${alsYrs} pour All-Star et ${chmpYrs} pour Champion. Inclut les paliers division par division, le creux pandémique 2020–2021, le changement de règle 2023 (45 à 60 points Advanced) et la comparaison Leader / Follower.</p>
       <p><a href="${paths.story}">Découvrir l'analyse →</a></p>
     </section>
     <section>
@@ -312,7 +312,7 @@ export function buildInsightsHubStaticHtml(
     </header>
     <section>
       <h2><a href="${paths.story}">Data Story #1: Ile zajmuje Prosom WCS droga do All-Star?</a></h2>
-      <p>Analiza ${prosCount} międzynarodowych Prosów i ${finalsCount} punktowanych finałów WSDC: mediana czasu od pierwszego punktu do Advanced to ${advYrs}, do All-Star ${alsYrs}, a do Champion ${chmpYrs}. Obejmuje tempo awansu między poziomami, spadek w latach 2020–2021, zmianę zasad 2020 (z 45 na 60 punktów Advanced) oraz porównanie Leader i Follower.</p>
+      <p>Analiza ${prosCount} międzynarodowych Prosów i ${finalsCount} punktowanych finałów WSDC: mediana czasu od pierwszego punktu do Advanced to ${advYrs}, do All-Star ${alsYrs}, a do Champion ${chmpYrs}. Obejmuje tempo awansu między poziomami, spadek w latach 2020–2021, zmianę zasad 2023 (z 45 na 60 punktów Advanced) oraz porównanie Leader i Follower.</p>
       <p><a href="${paths.story}">Zobacz całą analizę →</a></p>
     </section>
     <section>
@@ -343,7 +343,7 @@ export function buildInsightsHubStaticHtml(
     </header>
     <section>
       <h2><a href="${paths.story}">Data Story #1: How Long Does It Take WCS Pros to Reach All-Star?</a></h2>
-      <p>An analysis of ${prosCount} international touring Pros and ${finalsCount} scoring WSDC finals: from first WSDC point, the median path takes ${advYrs} to Advanced, ${alsYrs} to All-Star, and ${chmpYrs} to Champion. Includes step-by-step division transitions, the 2020–2021 pandemic dip, the 2020 rule change from 45 to 60 Advanced points, Leader vs. Follower parity, and an honest discussion of survivorship bias.</p>
+      <p>An analysis of ${prosCount} international touring Pros and ${finalsCount} scoring WSDC finals: from first WSDC point, the median path takes ${advYrs} to Advanced, ${alsYrs} to All-Star, and ${chmpYrs} to Champion. Includes step-by-step division transitions, the 2020–2021 pandemic dip, the 2023 rule change from 45 to 60 Advanced points, Leader vs. Follower parity, and an honest discussion of survivorship bias.</p>
       <p><a href="${paths.story}">Explore the Data Story →</a></p>
     </section>
     <section>
@@ -444,9 +444,9 @@ ${stepItems}
       <p>In den Jahren 2020 (${drop20} %) und 2021 (${drop21} %) brachen die punktenden Finals gegenüber 2019 dramatisch ein, bevor die Szene ab 2023 neue Höchstwerte erreichte (${insights.peakYear.year}: ${formatInteger(insights.peakYear.finals, locale)} Finals). Bei Pros, die All-Star noch bis März 2020 erreichten, lag der Median bei ${preCovid} (n = ${insights.covidImpact.preCovid.n}). Bei Zeitfenstern, die durch die Pandemie liefen, sprang der Median auf ${spanCovid} (n = ${insights.covidImpact.spannedCovid.n}, rund +${deltaCovid}).</p>
     </section>
     <section id="roles-and-rules">
-      <h2>Leader vs. Follower, Regeländerung 2020 &amp; Dual-Role-Pros</h2>
+      <h2>Leader vs. Follower, Regeländerung 2023 &amp; Dual-Role-Pros</h2>
       <p><strong>Leader vs. Follower:</strong> Nahezu gleichauf — Advanced im Median ${advL} vs. ${advF}, All-Star im Median ${alsL} vs. ${alsF}.</p>
-      <p><strong>WSDC-Regeländerung 2020:</strong> Die Aufstiegsschwelle von Advanced zu All-Star stieg von 45 auf 60 Punkte. Vor 2020 lagen Pros beim ersten All-Star-Punkt im Median bei ${insights.ruleChange2020.pre2020.medianPts} Advanced-Punkten (n = ${insights.ruleChange2020.pre2020.n}), ab 2020 bei ${insights.ruleChange2020.post2020.medianPts} Punkten (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>WSDC-Regeländerung 2023:</strong> Die Aufstiegsschwelle von Advanced zu All-Star stieg von 45/60 auf 60/90 Punkte (ohne 36-Monats-Fenster). Vor 2023 lagen Pros beim ersten All-Star-Punkt im Median bei ${insights.ruleChange2023.pre2023.medianPts} Advanced-Punkten (n = ${insights.ruleChange2023.pre2023.n}), ab 2023 bei ${insights.ruleChange2023.post2023.medianPts} Punkten (n = ${insights.ruleChange2023.post2023.n}).</p>
       <p><strong>Dual-Role-Pros:</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} von ${prosCount}) haben eigene WSDC-Punkte in ihrer Nebenrolle, ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) sogar auf Niveau Advanced oder höher.</p>
     </section>
     <section id="methodology">
@@ -492,9 +492,9 @@ ${stepItems}
       <p>En 2020 (${drop20} %) et 2021 (${drop21} %), les finales primées ont fortement chuté par rapport à 2019 avant un rebond record (${insights.peakYear.year} : ${formatInteger(insights.peakYear.finals, locale)} finales). Les Pros devenus All-Star avant mars 2020 ont mis en médiane ${preCovid} (n = ${insights.covidImpact.preCovid.n}), contre ${spanCovid} pour ceux ayant traversé la pandémie (n = ${insights.covidImpact.spannedCovid.n}, soit environ +${deltaCovid}).</p>
     </section>
     <section id="roles-and-rules">
-      <h2>Leader vs Follower, règle 2020 &amp; double rôle</h2>
+      <h2>Leader vs Follower, règle 2023 &amp; double rôle</h2>
       <p><strong>Leader vs Follower :</strong> Quasi identique — Advanced en médiane ${advL} contre ${advF}, All-Star ${alsL} contre ${alsF}.</p>
-      <p><strong>Règle WSDC 2020 :</strong> Le seuil de passage Advanced vers All-Star est passé de 45 à 60 points. Avant 2020, la médiane était de ${insights.ruleChange2020.pre2020.medianPts} points Advanced (n = ${insights.ruleChange2020.pre2020.n}) ; à partir de 2020, elle atteint ${insights.ruleChange2020.post2020.medianPts} points (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>Règle WSDC 2023 :</strong> Le seuil de passage Advanced vers All-Star est passé de 45/60 à 60/90 points (sans fenêtre de 36 mois). Avant 2023, la médiane était de ${insights.ruleChange2023.pre2023.medianPts} points Advanced (n = ${insights.ruleChange2023.pre2023.n}) ; à partir de 2023, elle atteint ${insights.ruleChange2023.post2023.medianPts} points (n = ${insights.ruleChange2023.post2023.n}).</p>
       <p><strong>Pros en double rôle :</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} sur ${prosCount}) ont des points WSDC dans leur rôle secondaire, dont ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) en Advanced ou plus.</p>
     </section>
     <section id="methodology">
@@ -540,9 +540,9 @@ ${stepItems}
       <p>W latach 2020 (${drop20} %) i 2021 (${drop21} %) liczba punktowanych finałów gwałtownie spadła względem 2019 r., po czym osiągnęła rekord (${insights.peakYear.year}: ${formatInteger(insights.peakYear.finals, locale)} finałów). Prosi, którzy osiągnęli All-Star przed marcem 2020, potrzebowali mediany ${preCovid} (n = ${insights.covidImpact.preCovid.n}), a osoby przechodzące przez pandemię ${spanCovid} (n = ${insights.covidImpact.spannedCovid.n}, ok. +${deltaCovid}).</p>
     </section>
     <section id="roles-and-rules">
-      <h2>Leader vs Follower, zmiana zasad 2020 i podwójne role</h2>
+      <h2>Leader vs Follower, zmiana zasad 2023 i podwójne role</h2>
       <p><strong>Leader vs Follower:</strong> Niemal identycznie — Advanced mediana ${advL} vs ${advF}, All-Star ${alsL} vs ${alsF}.</p>
-      <p><strong>Zmiana zasad WSDC 2020:</strong> Próg awansu z Advanced do All-Star wzrósł z 45 do 60 punktów. Przed 2020 r. mediana wynosiła ${insights.ruleChange2020.pre2020.medianPts} pkt Advanced (n = ${insights.ruleChange2020.pre2020.n}), a od 2020 r. ${insights.ruleChange2020.post2020.medianPts} pkt (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>Zmiana zasad WSDC 2023:</strong> Próg awansu z Advanced do All-Star wzrósł z 45/60 do 60/90 punktów (bez 36-miesięcznego okna). Przed 2023 r. mediana wynosiła ${insights.ruleChange2023.pre2023.medianPts} pkt Advanced (n = ${insights.ruleChange2023.pre2023.n}), a od 2023 r. ${insights.ruleChange2023.post2023.medianPts} pkt (n = ${insights.ruleChange2023.post2023.n}).</p>
       <p><strong>Prosi w dwóch rolach:</strong> ${dualPct} % (${insights.dualRole.withSecondaryPoints} z ${prosCount}) ma punkty WSDC w drugiej roli, w tym ${dualAdvPct} % (${insights.dualRole.secondaryAdvPlus}) na poziomie Advanced lub wyższym.</p>
     </section>
     <section id="methodology">
@@ -587,9 +587,9 @@ ${stepItems}
       <p>Scoring finals dropped sharply in 2020 (${drop20}%) and 2021 (${drop21}%) relative to 2019 before rebounding to new highs (${insights.peakYear.year}: ${formatInteger(insights.peakYear.finals, locale)} finals). Pros who reached All-Star by March 2020 took a median of ${preCovid} (n = ${insights.covidImpact.preCovid.n}), while those whose climb spanned the pandemic took ${spanCovid} (n = ${insights.covidImpact.spannedCovid.n}, roughly +${deltaCovid}).</p>
     </section>
     <section id="roles-and-rules">
-      <h2>Leaders vs. Followers, the 2020 Rule Change &amp; Dual-Role Pros</h2>
+      <h2>Leaders vs. Followers, the 2023 Rule Change &amp; Dual-Role Pros</h2>
       <p><strong>Leaders vs. Followers:</strong> Nearly identical — Advanced median ${advL} vs. ${advF}, All-Star median ${alsL} vs. ${alsF}.</p>
-      <p><strong>2020 WSDC Rule Change:</strong> The Advanced to All-Star threshold rose from 45 to 60 points. Before 2020, Pros carried a median of ${insights.ruleChange2020.pre2020.medianPts} Advanced points at their first All-Star point (n = ${insights.ruleChange2020.pre2020.n}); from 2020 onward it rose to ${insights.ruleChange2020.post2020.medianPts} points (n = ${insights.ruleChange2020.post2020.n}).</p>
+      <p><strong>2023 WSDC Rule Change:</strong> The Advanced to All-Star threshold rose from 45/60 to 60/90 points (and the 36-month window was removed). Before 2023, Pros carried a median of ${insights.ruleChange2023.pre2023.medianPts} Advanced points at their first All-Star point (n = ${insights.ruleChange2023.pre2023.n}); from 2023 onward it rose to ${insights.ruleChange2023.post2023.medianPts} points (n = ${insights.ruleChange2023.post2023.n}).</p>
       <p><strong>Dual-Role Pros:</strong> ${dualPct}% (${insights.dualRole.withSecondaryPoints} of ${prosCount}) earn official WSDC points in their secondary role, and ${dualAdvPct}% (${insights.dualRole.secondaryAdvPlus}) reach Advanced or higher in both roles.</p>
     </section>
     <section id="methodology">

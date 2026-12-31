@@ -2,8 +2,8 @@
 
 Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-/Workshop-/Non-WSDC-Festival-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=<CC>` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
-## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
-Bewusst als **eine** gemeinsame Automation für alle 6 Länder. Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
+## Cluster-Rotation (1 Land pro Lauf, 2×/Woche, deterministisch per Halb-Wochen-Slot)
+Bewusst als **eine** gemeinsame Automation für alle 6 Länder. Berechne zu Beginn den Halb-Wochen-Slot (alle 3,5 Tage, ohne Jahreswechsel-Sprung; passt kollisionsfrei auf den 2×/Woche-Takt) via `node -e "console.log(Math.floor((Date.now() + 201600000) / 302400000) % 6)"`:
 * **`0` → Cluster `JP` (Japan):** Tokio, Yokohama, Osaka *(sowie Watch-Check auf Kyoto, Kobe, Nagoya, Fukuoka, Sapporo)*.
 * **`1` → Cluster `SG` (Singapur):** Singapur *(Clarke Quay / Rhythm Room & weitere lokale Gruppen/Unis)*.
 * **`2` → Cluster `KR` (Südkorea):** Seoul (Gangnam/Yeoksam), Incheon *(sowie Watch-Check auf Busan, Daegu, Daejeon)*.

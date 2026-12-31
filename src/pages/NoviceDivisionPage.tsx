@@ -150,6 +150,7 @@ interface RoundFunnelPayload {
   source: string;
   sampleScope: { eventsCount: number };
   events: Array<{
+    region?: string;
     divisions: Array<{
       division: string;
       roles: { L: RoundFunnelRoleData; F: RoundFunnelRoleData };
@@ -183,6 +184,7 @@ function useNoviceRoundFunnel(): NoviceFunnelSummary | null {
         let fFin = 0;
         let eventsCount = 0;
         for (const ev of payload.events) {
+          if (ev.region && ev.region !== 'EU') continue;
           const nov = ev.divisions?.find((d) => d.division === 'NOV');
           if (!nov) continue;
           const L = nov.roles?.L;

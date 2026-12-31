@@ -24,21 +24,30 @@ const BASE_URL = 'https://scoring.dance';
 const OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels.json');
 
 const CURATED_EVENTS = [
-  // Small (< 260 total dancers)
-  { sourceId: '441', name: 'WCSParty 2026', countryCode: 'AT', date: '2026-09-17', sizeBucket: 'small', totalEventDancers: 223 },
-  { sourceId: '436', name: 'Swing Creation Hamburg 2026', countryCode: 'DE', date: '2026', sizeBucket: 'small', totalEventDancers: 227 },
-  { sourceId: '336', name: 'Swing Resolution 2026', countryCode: 'GB', date: '2026-01-23', sizeBucket: 'small', totalEventDancers: 227 },
-  { sourceId: '409', name: 'Swing of Music 2026', countryCode: 'AT', date: '2026-05-07', sizeBucket: 'small', totalEventDancers: 249 },
-  // Medium (260–400 total dancers)
-  { sourceId: '270', name: 'Neverland Swing 2025', countryCode: 'NL', date: '2025-06-26', sizeBucket: 'medium', totalEventDancers: 266 },
-  { sourceId: '428', name: 'Global Grand Prix WCS 2026', countryCode: 'FR', date: '2026-09-18', sizeBucket: 'medium', totalEventDancers: 330 },
-  { sourceId: '328', name: 'Santa Swing 2025', countryCode: 'PL', date: '2025-12-11', sizeBucket: 'medium', totalEventDancers: 348 },
-  { sourceId: '383', name: 'Spring Time Swing 2026', countryCode: 'DE', date: '2026-04-30', sizeBucket: 'medium', totalEventDancers: 390 },
-  // Large (> 450 total dancers)
-  { sourceId: '391', name: 'French Open 2026', countryCode: 'FR', date: '2026-05-13', sizeBucket: 'large', totalEventDancers: 467 },
-  { sourceId: '201', name: 'UK WCS Championships 2025', countryCode: 'GB', date: '2025-03-27', sizeBucket: 'large', totalEventDancers: 468 },
-  { sourceId: '349', name: 'SwingVester 2025/26', countryCode: 'AT', date: '2025-12-31', sizeBucket: 'large', totalEventDancers: 649 },
-  { sourceId: '354', name: 'Budafest 2026', countryCode: 'HU', date: '2026-01-06', sizeBucket: 'large', totalEventDancers: null },
+  // Europe – Small (< 260 total dancers)
+  { sourceId: '441', region: 'EU', name: 'WCSParty 2026', countryCode: 'AT', date: '2026-09-17', sizeBucket: 'small', totalEventDancers: 223 },
+  { sourceId: '436', region: 'EU', name: 'Swing Creation Hamburg 2026', countryCode: 'DE', date: '2026', sizeBucket: 'small', totalEventDancers: 227 },
+  { sourceId: '336', region: 'EU', name: 'Swing Resolution 2026', countryCode: 'GB', date: '2026-01-23', sizeBucket: 'small', totalEventDancers: 227 },
+  { sourceId: '409', region: 'EU', name: 'Swing of Music 2026', countryCode: 'AT', date: '2026-05-07', sizeBucket: 'small', totalEventDancers: 249 },
+  // Europe – Medium (260–400 total dancers)
+  { sourceId: '270', region: 'EU', name: 'Neverland Swing 2025', countryCode: 'NL', date: '2025-06-26', sizeBucket: 'medium', totalEventDancers: 266 },
+  { sourceId: '428', region: 'EU', name: 'Global Grand Prix WCS 2026', countryCode: 'FR', date: '2026-09-18', sizeBucket: 'medium', totalEventDancers: 330 },
+  { sourceId: '328', region: 'EU', name: 'Santa Swing 2025', countryCode: 'PL', date: '2025-12-11', sizeBucket: 'medium', totalEventDancers: 348 },
+  { sourceId: '383', region: 'EU', name: 'Spring Time Swing 2026', countryCode: 'DE', date: '2026-04-30', sizeBucket: 'medium', totalEventDancers: 390 },
+  // Europe – Large (> 450 total dancers)
+  { sourceId: '391', region: 'EU', name: 'French Open 2026', countryCode: 'FR', date: '2026-05-13', sizeBucket: 'large', totalEventDancers: 467 },
+  { sourceId: '201', region: 'EU', name: 'UK WCS Championships 2025', countryCode: 'GB', date: '2025-03-27', sizeBucket: 'large', totalEventDancers: 468 },
+  { sourceId: '349', region: 'EU', name: 'SwingVester 2025/26', countryCode: 'AT', date: '2025-12-31', sizeBucket: 'large', totalEventDancers: 649 },
+  { sourceId: '354', region: 'EU', name: 'Budafest 2026', countryCode: 'HU', date: '2026-01-06', sizeBucket: 'large', totalEventDancers: null },
+  // North America & APAC (8-event non-EU comparison sample)
+  { sourceId: '380', region: 'NA', name: '5280 Westival 2026', countryCode: 'US', date: '2026-03-26', sizeBucket: 'small', totalEventDancers: 176 },
+  { sourceId: '228', region: 'NA', name: 'Dance N Play 2025', countryCode: 'US', date: '2025-06-26', sizeBucket: 'small', totalEventDancers: 137 },
+  { sourceId: '321', region: 'NA', name: 'All Star SwingJam 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium', totalEventDancers: 298 },
+  { sourceId: '315', region: 'NA', name: 'City Of Angels 2026', countryCode: 'US', date: '2026-04-09', sizeBucket: 'medium', totalEventDancers: 347 },
+  { sourceId: '190', region: 'NA', name: 'SwingCouver 2025', countryCode: 'US', date: '2025-01-02', sizeBucket: 'large', totalEventDancers: 405 },
+  { sourceId: '408', region: 'NA', name: 'Boogie By the Bay 2026', countryCode: 'US', date: '2026-10-08', sizeBucket: 'large', totalEventDancers: 577 },
+  { sourceId: '405', region: 'NA', name: 'Nanaimo Dance Fusion 2026', countryCode: 'CA', date: '2026-05-28', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '333', region: 'APAC', name: 'Asia WCS Open 2026', countryCode: 'KR', date: '2026', sizeBucket: 'medium', totalEventDancers: null },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];
@@ -46,6 +55,7 @@ const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];
 function parseArgs(argv) {
   let limit = CURATED_EVENTS.length;
   let delayMs = 4000;
+  let onlyMissing = false;
   for (const arg of argv.slice(2)) {
     if (arg.startsWith('--limit=')) {
       const val = Number(arg.slice('--limit='.length));
@@ -53,9 +63,11 @@ function parseArgs(argv) {
     } else if (arg.startsWith('--delay-ms=')) {
       const val = Number(arg.slice('--delay-ms='.length));
       if (Number.isFinite(val) && val >= 3000) delayMs = val;
+    } else if (arg === '--only-missing') {
+      onlyMissing = true;
     }
   }
-  return { limit, delayMs };
+  return { limit, delayMs, onlyMissing };
 }
 
 function sleep(ms) {
@@ -216,16 +228,42 @@ function emptyRoleData() {
 }
 
 async function run() {
-  const { limit, delayMs } = parseArgs(process.argv);
-  const targets = CURATED_EVENTS.slice(0, limit);
+  const { limit, delayMs, onlyMissing } = parseArgs(process.argv);
+  const regionById = new Map(CURATED_EVENTS.map((e) => [e.sourceId, e.region]));
+  let existingEvents = [];
+  let prevRequests = 0;
+
+  if (onlyMissing) {
+    try {
+      const prev = JSON.parse(await fs.readFile(OUTPUT_PATH, 'utf8'));
+      existingEvents = (prev.events ?? []).map((ev) => ({
+        ...ev,
+        region: ev.region ?? regionById.get(ev.sourceId) ?? 'EU',
+      }));
+      prevRequests = prev.sampleScope?.requestsSent ?? 0;
+    } catch {
+      existingEvents = [];
+    }
+  }
+
+  const existingIds = new Set(existingEvents.map((e) => e.sourceId));
+  const pool = onlyMissing
+    ? CURATED_EVENTS.filter((e) => !existingIds.has(e.sourceId))
+    : CURATED_EVENTS;
+  const targets = pool.slice(0, limit);
   let requestCount = 0;
+
+  if (targets.length === 0) {
+    console.log('No missing events to fetch — dataset is already up to date.');
+    return;
+  }
 
   console.log(`Checking robots.txt at ${BASE_URL}/robots.txt ...`);
   await checkRobotsAllowed(delayMs);
   requestCount++;
-  console.log(`robots.txt OK. Sampling ${targets.length} event(s) with ${delayMs}ms delay between requests.`);
+  console.log(`robots.txt OK. Sampling ${targets.length} event(s) with ${delayMs}ms delay between requests (skipping ${existingEvents.length} already saved).`);
 
-  const events = [];
+  const events = [...existingEvents];
 
   for (const meta of targets) {
     const sourceUrl = `${BASE_URL}/enUS/events/${meta.sourceId}/results/`;
@@ -293,6 +331,7 @@ async function run() {
 
     events.push({
       sourceId: meta.sourceId,
+      region: meta.region,
       sourceUrl: `${BASE_URL}/events/${meta.sourceId}/results/`,
       name: meta.name,
       countryCode: meta.countryCode,
@@ -306,6 +345,7 @@ async function run() {
   const years = events
     .map((e) => Number(String(e.date).slice(0, 4)))
     .filter((y) => Number.isFinite(y) && y > 2000);
+  const regions = [...new Set(events.map((e) => e.region ?? 'EU'))];
 
   const payload = {
     version: 1,
@@ -314,18 +354,19 @@ async function run() {
     collectionMode: 'gentle-sample-v1',
     sampleScope: {
       eventsCount: events.length,
-      region: 'EU',
+      regions,
       yearRange: years.length ? [Math.min(...years), Math.max(...years)] : [2025, 2026],
-      requestsSent: requestCount,
+      requestsSent: prevRequests + requestCount,
+      lastRunRequests: requestCount,
       delayMs,
     },
     events,
   };
 
-  if (limit === CURATED_EVENTS.length) {
+  if (onlyMissing || limit === CURATED_EVENTS.length) {
     await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
     await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-    console.log(`\nSaved ${events.length} events (${requestCount} total requests) to ${OUTPUT_PATH}`);
+    console.log(`\nSaved ${events.length} events (${requestCount} new requests, ${prevRequests + requestCount} total) to ${OUTPUT_PATH}`);
   } else {
     console.log('\nDry test result (not overwriting production file):');
     console.log(JSON.stringify(payload, null, 2));

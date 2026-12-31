@@ -72,16 +72,34 @@
 | **H2** | **Engere Vorrunden** bremsen den Aufstieg | **Widerlegt** | `US_SOUTH` hat die engsten NA-Novice-Vorrunden (`16,1 %`, Ø `177`) und ist trotzdem weltweit am schnellsten (`14 Mon.`). `US_MIDWEST` (`21,4 %`) und `CA` (`30,3 %`) sind leichter und langsamer (`18` / `24 Mon.`). |
 | **H3** | **Geografische Reichweite & Ganzjahres-Kalender** beschleunigen den Aufstieg | **Stark belegt** | Über 15 Länder: eigene Events `r = -0,618`, aktive Monate `r = -0,610`, log-Distanz zum 5. Event `r = +0,552`. `DE` (`112 km`, `11/12` Mon.), `US_EAST` (`128 km`, `11/12`), `US_SOUTH` (`415 km`, `11/12`) vs. `US_MIDWEST` (`7` Events, `7/12` Mon.), `CA` (`8` Events, `6/12` Mon.), `APAC` (`6.293 km` bis 5. Event / `NZ` `8.525 km`). |
 | **H4** | **Kontinental-Mitteleuropa** liegt auf US-Niveau; **Inseln & Randlagen** ziehen EU hoch | **Belegt** | `HU 14`, `DE 15`, `PL 16`, `FR 17` vs. `SE 18`, `NO 18`, `RU 19`, `GB 21` (Insel), `FI 25` (Randlage). |
-| **H5** | **Echte Turnier-Frequenz (`Finals / Jahr`)** unterscheidet schnelle & langsame Regionen | *In Prüfung (R2)* | Auswertung über `regionalAllStarAndProgression.*.drivers` nach `build-insights`-Lauf. |
-| **H6** | **Echtes Reiseverhalten** (`Auslandsanteil` / `Subregions-Wechsel`) unterscheidet die Regionen | *In Prüfung (R2)* | Auswertung über `awayCountryPct`, `awaySubRegionPct`, `multiCountryDancersPct`. |
-| **H7** | **Corona- & Jahrgangs-Effekt (`2012–2015` vs. `2022–2025`)** verzerrt den Ländervergleich | *In Prüfung (R2)* | Auswertung über `pandemicCohortSharePct`, `prePandemicNovToInt`, `postPandemicNovToInt`. |
-| **H8** | **Punkte pro Finale / Anteil großer Events (Tier 4+ bei Top-5)** beschleunigt den Aufstieg | *In Prüfung (R2)* | Auswertung über `avgPointsPerNoviceFinal`, `top5SharePct`, `largeTierTop5SharePct`. |
+| **H5** | **Echte Turnier-Frequenz (`Finals / Jahr`)** unterscheidet schnelle & langsame Regionen | **Stark belegt** | Perfekte Rangfolge: `US_SOUTH` **`4,36`** (`14 Mon.`) · `US_WEST`/`EAST` **`4,00`** (`15`) · `US_MIDWEST` **`3,80`** (`18`) · `EU` **`3,43`** (`18`) · `APAC` **`2,55`** (`22`). |
+| **H6** | **Echtes Reiseverhalten** (`Auslandsanteil` / `Subregions-Wechsel`) unterscheidet die Regionen | **Überraschend / nuanciert** | **Widerlegt für US Midwest:** Midwest reist **am meisten** in den USA (**`28,3 %`** außerhalb der Subregion vs. `US_WEST` nur **`11,2 %`**)! **Weltweit:** `EU` **`42,8 %`** Ausland (`79,6 %` in ≥ 2 Ländern) & `CA` **`44,5 %`** vs. `USA` nur **`4,5 %`** (`12,8 %` in ≥ 2 Ländern). |
+| **H7** | **Corona- & Jahrgangs-Effekt (`2012–2015` vs. `2022–2025`)** verzerrt den Ländervergleich | **Stark belegt** | `EU` hat deutlich höheren `2016–2021`-Anteil (**`37,4 %`** vs. `NA` **`27,7 %`**). Vor Corona `NA 15` vs. `EU 20 Mon.`; ab `2022` nur noch `NA 11` vs. `EU 13 Mon.` (`US_MIDWEST` sogar **`10 Mon.`**!). `APAC` bleibt selbst ab `2022` langsamer (`19 Mon.`). *(Hinweis: junge Kohorten zeigen bislang nur die bereits Aufgestiegenen.)* |
+| **H8** | **Punkte pro Finale / Anteil großer Events (Tier 4+ bei Top-5)** beschleunigt den Aufstieg | **Widerlegt** | Genau umgekehrt: `EU` holt **mehr** Ø-Punkte/Finale (`4,90` vs. `NA 4,71`) & **mehr Großevent-Anteil** unter Top-5 (**`63,7 %`** vs. `NA 46,9 %`), `APAC` sogar **`5,14`** (`SG 5,98`) — und beide sind trotzdem langsamer. Entscheidend ist die **Frequenz**, nicht einzelne Mega-Events. |
 
 ---
 
-## 4. H5–H8-Auswertung (R2-Vollbestand, `n = 28.476`)
+## 4. H5–H8-Auswertung (R2-Vollbestand, `n = 28.476`, `run 53013972663`)
 
-*(Wird direkt nach dem `build-insights`-Workflow-Lauf mit den echten Zahlen befüllt.)*
+*Bugfix bestätigt:* `BE` (`98` aktive Tänzer:innen) wird jetzt korrekt unter **`EU`** geführt.
+
+### 4.1 Makroregionen & US-Subregionen (`drivers` auf `NOV → INT`)
+
+| Region | `n` (`NOV→INT`) | Finals/J. (Med.) | Aktive F./akt. J. | Ausland % | ≥ 2 Länder % | Andere US-Subreg. | `2016–21`-Anteil | `2012–15` / `2022–25` | Ø Pkt/Finale | Top-5 Großevents % |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`NA`** | `3.464` | **`4,24`** | `2,32` | `5,3 %` | `14,2 %` | `18,2 %` | `27,7 %` | `15` / **`11` Mon.** | `4,71` | `46,9 %` |
+| **`EU`** | `1.965` | **`3,43`** | `2,10` | **`42,8 %`** | **`79,6 %`** | — | **`37,4 %`** | `20` / **`13` Mon.** | `4,90` | **`63,7 %`** |
+| **`APAC`** | `338` | **`2,55`** | `1,79` | `31,0 %` | `65,4 %` | — | `32,0 %` | `24,5` / **`19` Mon.** | **`5,14`** | `45,5 %` |
+| ↳ `US_SOUTH` | `991` | **`4,36`** | `2,41` | `3,8 %` | `8,9 %` | `23,6 %` | `28,3 %` | `15` / `10` Mon. | `4,74` | `44,3 %` |
+| ↳ `US_WEST` | `1.944` | `4,00` | **`2,85`** | `14,9 %` | `31,3 %` | **`11,2 %`** | `29,6 %` | `16` / `12` Mon. | `4,79` | `53,3 %` |
+| ↳ `US_EAST` | `793` | `4,00` | `2,44` | `17,6 %` | `38,3 %` | `20,7 %` | `28,5 %` | `15` / `12` Mon. | `4,67` | `42,6 %` |
+| ↳ `US_MIDWEST` | `388` | `3,80` | **`1,98`** | `6,8 %` | `15,7 %` | **`28,3 %`** | `28,9 %` | `18` / **`10` Mon.** | `4,63` | `45,8 %` |
+
+### 4.2 Auffällige Länder-Befunde
+* **Starke Reiseländer in Europa (`≥ 2 Länder`):** Polen (`95,7 %` / `61,0 %` Ausland), Norwegen (`96,0 %` / `53,6 %`), Ungarn (`91,3 %` / `56,1 %`), Finnland (`88,5 %` / `49,2 %`), Deutschland (`87,7 %` / `47,7 %`).
+* **Kontrast USA:** Nur **`4,5 %`** der US-Finals liegen im Ausland (**`12,8 %`** in ≥ 2 Ländern).
+* **Australien (`AU`) vs. Singapur (`SG`)/Südkorea (`KR`):** `AU` bleibt meist im eigenen Land (`18,4 %` Ausland), `SG` (`53,1 %`) und `KR` (`50,2 %`) müssen für die Hälfte ihrer Finals über Landesgrenzen fliegen – und brauchen deshalb im Schnitt weniger verschiedene Turniere (`3,55–3,56` vs. `4,79` in den USA), aber mit deutlich höheren Ø-Punkten pro Finale (`5,40–5,98`).
+* **Kanada (`CA`):** Im `2012–2015`-Jahrgang `41 Mon.` (`n = 18`), ab `2022` nur noch **`12 Mon.`** (`n = 25`) — bei **`44,5 %`** Auslandsanteil (`84,1 %` in ≥ 2 Ländern).
 
 ---
 

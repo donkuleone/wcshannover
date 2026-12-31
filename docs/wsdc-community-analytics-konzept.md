@@ -76,6 +76,68 @@ Die offizielle WSDC Registry erfasst ausschließlich **punktende Jack-&-Jill-Fin
 
 * **WSDC-Regel Newcomer → Novice (dokumentiert am 31.12.2026):** **Ohne** Newcomer-Punkt darf man bereits freiwillig in Novice starten; **sobald man mindestens 1 Newcomer-Punkt hat, *muss* man Novice tanzen.** Da unsere Novice→Intermediate-Stoppuhr in `src/lib/wsdcCommunityInsights.ts` aktuell ab dem **ersten *Novice*-Punkt** (`firstIdx.NOV`) läuft (nicht schon ab dem ersten *Newcomer*-Punkt `firstIdx.NEW`), kann die gefühlte Zeit in Novice für Tänzer:innen, die über Newcomer kamen, einige Monate länger sein als ausgewiesen *(vgl. `Newcomer → Novice` Median `12 Mon.`)*. In der Methodik-Box jeder Novice-Auswertung offen benennen.
 
+### 3.4 Zurückhaltender 12-Event-Stichprobenplan (`scoring.dance`, 31.12.2026)
+Um die echte Hürde **Prelim → Semi → Finale** (inkl. `Leader vs. Follower`-Feldgrößen) sauber zu messen, **ohne** `scoring.dance` zu belasten oder Namen zu speichern, ist ein einmaliges, besonders schonendes *Gentle Sampling* über genau **12 europäische WSDC-Events (`2025–2026`)** vorgesehen (`~100–120` Seitenabrufe gesamt).
+
+**Fairness-Guardrails:**
+* `robots.txt` vorab prüfen und bei `403` / `429` sofort abbrechen (kein Retry-Sturm).
+* Einmalig, sequenziell, **1 Request alle `3–5 Sekunden`** (~8–10 Min. Laufzeit), kein Cron-Job.
+* Ehrlicher `User-Agent`: `SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)`.
+* **Zero PII:** Sofort im Arbeitsspeicher nur Zählwerte pro Runde/Division/Rolle extrahieren; **kein einziger Name** wird gespeichert.
+* Sichtbare Quellenangabe & Backlink auf `scoring.dance` in jeder Auswertung.
+
+**Ausgewählte 12-Event-Stichprobe (3 Größenklassen, 8 Länder):**
+| Größenklasse | Event | Land | Datum | `scoring.dance`-ID | Starter:innen gesamt |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Klein | WCSParty 2026 | AT | 2026-09-17 | [`441`](https://scoring.dance/events/441/results/) | `223` |
+| Klein | Swing Creation Hamburg | DE | 2026 | [`436`](https://scoring.dance/events/436/results/) | `227` |
+| Klein | Swing Resolution 2026 | UK | 2026-01-23 | [`336`](https://scoring.dance/events/336/results/) | `227` |
+| Klein | Swing of Music 2026 | AT | 2026-05-07 | [`409`](https://scoring.dance/events/409/results/) | `249` |
+| Mittel | Neverland Swing 2025 | NL | 2025-06-26 | [`270`](https://scoring.dance/events/270/results/) | `266` |
+| Mittel | Global Grand Prix WCS 2026 | FR | 2026-09-18 | [`428`](https://scoring.dance/events/428/results/) | `330` |
+| Mittel | Santa Swing 2025 | PL | 2025-12-11 | [`328`](https://scoring.dance/events/328/results/) | `348` |
+| Mittel | Spring Time Swing 2026 | DE | 2026-04-30 | [`383`](https://scoring.dance/events/383/results/) | `390` |
+| Groß | French Open 2026 | FR | 2026-05-13 | [`391`](https://scoring.dance/events/391/results/) | `467` |
+| Groß | UK WCS Championships 2025 | UK | 2025-03-27 | [`201`](https://scoring.dance/events/201/results/) | `468` |
+| Groß | SwingVester 2025/26 | AT | 2025-12-31 | [`349`](https://scoring.dance/events/349/results/) | `649` |
+| Groß | Budafest 2026 *(Ersatz: German Open 2026 [`425`](https://scoring.dance/events/425/results/), King Swing 2026 [`373`](https://scoring.dance/events/373/results/))* | HU | 2026-01-06 | [`354`](https://scoring.dance/events/354/results/) | laut Eventseite |
+
+**Zukunftssicheres Zielformat (`public/data/wsdc-round-funnels.json`, skaliert von `12` → `500+` Events):**
+```json
+{
+  "version": 1,
+  "generatedAt": "2026-12-31T12:00:00Z",
+  "source": "scoring.dance",
+  "collectionMode": "gentle-sample-v1",
+  "sampleScope": {
+    "eventsCount": 12,
+    "region": "EU",
+    "yearRange": [2025, 2026]
+  },
+  "events": [
+    {
+      "sourceId": "354",
+      "sourceUrl": "https://scoring.dance/events/354/results/",
+      "name": "Budafest 2026",
+      "countryCode": "HU",
+      "date": "2026-01-06",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": { "prelim": 0, "semi": 0, "final": 0, "alternates": null, "tier": null },
+            "F": { "prelim": 0, "semi": 0, "final": 0, "alternates": null, "tier": null }
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+*Wenn später nach einem Gespräch mit Andreas mehr Events dazukommen, bleibt das Schema unverändert — nur `collectionMode` wechselt auf `"partner-export-v1"` und `sampleScope` wächst mit.*
+
 ---
 
 ## 4. Minimales Datenmodell (Zeitdimension als Kern)

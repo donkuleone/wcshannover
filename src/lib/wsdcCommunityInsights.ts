@@ -22,7 +22,7 @@ import {
   type WsdcGeoRegion,
 } from './wsdcAnalytics.ts';
 
-export const MIN_K_ANONYMITY = 15;
+export const MIN_MEDIAN_SAMPLE_SIZE = 10;
 
 export type MainDivisionCode = 'NEW' | 'NOV' | 'INT' | 'ADV' | 'ALS' | 'CHMP';
 
@@ -170,7 +170,7 @@ export interface WsdcCommunityInsightsPayload {
   version: 1;
   generatedAt: string;
   snapshotGeneratedAt: string;
-  minGroupSize: number;
+  minMedianSampleSize: number;
   overview: {
     totalDancers: number;
     activeDancersRecent: number;
@@ -503,7 +503,7 @@ function buildTierAndFrequencyStats(
 
 export interface BuildWsdcCommunityInsightsOptions {
   nowYear?: number;
-  minGroupSize?: number;
+  minMedianSampleSize?: number;
   generatedAt?: string;
 }
 
@@ -555,7 +555,10 @@ export function buildWsdcCommunityInsights(
   options: BuildWsdcCommunityInsightsOptions = {},
 ): WsdcCommunityInsightsPayload {
   const nowYear = options.nowYear ?? new Date().getUTCFullYear();
-  const minK = Math.max(MIN_K_ANONYMITY, options.minGroupSize ?? MIN_K_ANONYMITY);
+  const minK = Math.max(
+    MIN_MEDIAN_SAMPLE_SIZE,
+    options.minMedianSampleSize ?? MIN_MEDIAN_SAMPLE_SIZE,
+  );
   const generatedAt = options.generatedAt ?? new Date().toISOString();
   const activeThresholdYear = nowYear - (ACTIVE_WINDOW_YEARS - 1);
   const minStartYmProg = DEFAULT_MIN_START_YEAR_PROGRESSION * 100 + 1;
@@ -805,16 +808,16 @@ export function buildWsdcCommunityInsights(
     }
   }
 
-  // Assemble yearly stack (suppress tiny divisions < k)
+  // Assemble yearly stack (open honest counts — Every floor matters)
   const yearlyDivisionStack: YearlyDivisionStackPoint[] = [];
   for (let y = yearlyStart; y <= yearlyEnd; y++) {
     const yb = yearlyBuckets.get(y)!;
-    if (yb.active < minK) continue;
+    if (yb.active <= 0) continue;
     const byDivision = emptyDivisionStack();
     for (const d of MAIN_DIVISIONS) {
-      byDivision[d] = yb.byDivision[d] >= minK ? yb.byDivision[d] : 0;
+      byDivision[d] = yb.byDivision[d];
     }
-    const dualRoleCount = yb.dualRole >= minK ? yb.dualRole : 0;
+    const dualRoleCount = yb.dualRole;
     yearlyDivisionStack.push({
       year: y,
       activeDancers: yb.active,
@@ -854,7 +857,7 @@ export function buildWsdcCommunityInsights(
   const byMacroRegion: RegionalProgressionEntry[] = [];
   for (const reg of MACRO_REGIONS) {
     const entry = macroMap.get(reg);
-    if (!entry || entry.active < minK) continue;
+    if (!entry || entry.active <= 0) continue;
     byMacroRegion.push({
       key: reg,
       activeDancers: entry.active,
@@ -867,7 +870,7 @@ export function buildWsdcCommunityInsights(
   const byUsSubRegion: UsSubRegionProgressionEntry[] = [];
   for (const sub of US_SUB_REGIONS) {
     const entry = usMap.get(sub);
-    if (!entry || entry.active < minK) continue;
+    if (!entry || entry.active <= 0) continue;
     byUsSubRegion.push({
       key: sub,
       activeDancers: entry.active,
@@ -879,7 +882,7 @@ export function buildWsdcCommunityInsights(
 
   const byCountry: CountryProgressionEntry[] = [];
   for (const [countryCode, entry] of countryMap.entries()) {
-    if (entry.active < minK) continue;
+    if (entry.active <= 0) continue;
     byCountry.push({
       countryCode,
       region: entry.region,
@@ -901,7 +904,7 @@ export function buildWsdcCommunityInsights(
     version: 1,
     generatedAt,
     snapshotGeneratedAt: snapshot.generatedAt,
-    minGroupSize: minK,
+    minMedianSampleSize: minK,
     overview: {
       totalDancers,
       activeDancersRecent,
@@ -946,24 +949,26 @@ export function buildWsdcCommunityInsights(
         'Only scoring Jack & Jill finals are recorded in the WSDC registry; non-final prelim entries are not included.',
         'Dancer country and US sub-region are approximated from the most frequent event location where points were earned.',
         'Event tier (1–5) is inferred from placement and points awarded under standard WSDC J&J rules.',
+        'Dancer and country counts are shown openly (Every floor matters); median timelines and breakdowns require at least 10 dancers per group for statistical reliability.',
       ],
     },
   };
 
-  assertInsightsKAnonymity(payload, minK);
+  assertInsightsPrivacyAndSampleFloor(payload, minK);
   return payload;
 }
 
 /**
- * Harter Laufzeit-Datenschutz-Check für öffentliche Insights-JSONs:
+ * Harter Laufzeit-Check für öffentliche Insights-JSONs:
  * - Prüft, dass keine Roh-/ID-/Namens-Schlüssel enthalten sind.
- * - Prüft rekursiv, dass jede veröffentlichte Gruppe mit Feld `n > 0` mindestens `minGroupSize` groß ist.
+ * - Prüft rekursiv, dass jede veröffentlichte Median-/Verteilungsgruppe mit Feld `n > 0`
+ *   mindestens `minSampleSize` (Standard: 10) groß ist.
  */
-export function assertInsightsKAnonymity(
+export function assertInsightsPrivacyAndSampleFloor(
   payload: WsdcCommunityInsightsPayload,
-  minGroupSize = MIN_K_ANONYMITY,
+  minSampleSize = MIN_MEDIAN_SAMPLE_SIZE,
 ): void {
-  const minK = Math.max(MIN_K_ANONYMITY, minGroupSize);
+  const minN = Math.max(MIN_MEDIAN_SAMPLE_SIZE, minSampleSize);
 
   function walk(node: unknown, pathLabel: string): void {
     if (!node || typeof node !== 'object') return;
@@ -978,9 +983,9 @@ export function assertInsightsKAnonymity(
           `WSDC-Insights-Privacy-Fehler: Verbotener Schlüssel "${key}" unter ${pathLabel}.`,
         );
       }
-      if (key === 'n' && typeof obj[key] === 'number' && obj[key] > 0 && obj[key] < minK) {
+      if (key === 'n' && typeof obj[key] === 'number' && obj[key] > 0 && obj[key] < minN) {
         throw new Error(
-          `WSDC-Insights-k-Anonymity-Fehler: Gruppe unter ${pathLabel} hat n=${obj[key]} (< ${minK}).`,
+          `WSDC-Insights-Sample-Floor-Fehler: Gruppe unter ${pathLabel} hat n=${obj[key]} (< ${minN}).`,
         );
       }
       walk(obj[key], `${pathLabel}.${key}`);

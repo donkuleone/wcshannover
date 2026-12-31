@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptySnapshot, type WsdcAnalyticsSnapshot } from './wsdcAnalytics.ts';
 import {
-  assertInsightsKAnonymity,
+  assertInsightsPrivacyAndSampleFloor,
   buildWsdcCommunityInsights,
-  MIN_K_ANONYMITY,
+  MIN_MEDIAN_SAMPLE_SIZE,
 } from './wsdcCommunityInsights.ts';
 
 function buildSyntheticSnapshot(): WsdcAnalyticsSnapshot {
@@ -57,7 +57,7 @@ function buildSyntheticSnapshot(): WsdcAnalyticsSnapshot {
     };
   }
 
-  // 3 Japan dancers (< MIN_K_ANONYMITY = 15, MUST be suppressed from public country/region tables!)
+  // 3 Japan dancers: shown honestly as counts (Every floor matters), medians stay null (< 10)
   for (let i = 0; i < 3; i++) {
     snap.dancers[String(id++)] = {
       r: 'F',
@@ -91,7 +91,7 @@ describe('wsdcCommunityInsights', () => {
       generatedAt: '2026-12-31T08:00:00Z',
     });
 
-    expect(out.minGroupSize).toBe(MIN_K_ANONYMITY);
+    expect(out.minMedianSampleSize).toBe(MIN_MEDIAN_SAMPLE_SIZE);
     expect(out.overview.totalDancers).toBe(62);
     expect(out.overview.noviceCountAll).toBe(21);
     expect(out.methodology.leftCensoredExcluded).toBe(1);
@@ -125,13 +125,18 @@ describe('wsdcCommunityInsights', () => {
     expect(y2022.dualRoleCount).toBe(20);
   });
 
-  it('computes US sub-region splits and small-vs-large event tier stats while suppressing n < 15', () => {
+  it('shows honest counts openly while requiring n >= 10 for medians & US/tier splits', () => {
     const snap = buildSyntheticSnapshot();
     const out = buildWsdcCommunityInsights(snap, { nowYear: 2026 });
 
-    // JP has only 3 dancers -> suppressed from byCountry and byMacroRegion
-    expect(out.regionalAllStarAndProgression.byCountry.map((c) => c.countryCode)).toEqual(['US']);
-    expect(out.regionalAllStarAndProgression.byMacroRegion.map((r) => r.key)).toEqual(['NA']);
+    // JP (3 dancers) is shown openly as a count, but its medians are null (< 10)
+    expect(out.regionalAllStarAndProgression.byCountry.map((c) => c.countryCode)).toEqual(['US', 'JP']);
+    expect(out.regionalAllStarAndProgression.byMacroRegion.map((r) => r.key)).toEqual(['NA', 'APAC']);
+    const jp = out.regionalAllStarAndProgression.byCountry.find((c) => c.countryCode === 'JP')!;
+    expect(jp.activeDancers).toBe(3);
+    expect(jp.noviceToInt).toBeNull();
+    expect(jp.toAdv).toBeNull();
+    expect(jp.toAls).toBeNull();
 
     const usWest = out.regionalAllStarAndProgression.byUsSubRegion.find(
       (s) => s.key === 'US_WEST',
@@ -156,20 +161,20 @@ describe('wsdcCommunityInsights', () => {
     expect(large.avgTier).toBe(4);
   });
 
-  it('enforces strict k-anonymity and rejects forbidden keys', () => {
+  it('enforces sample floor n >= 10 and rejects forbidden PII/ID keys', () => {
     const snap = buildSyntheticSnapshot();
     const out = buildWsdcCommunityInsights(snap, { nowYear: 2026 });
-    expect(() => assertInsightsKAnonymity(out, MIN_K_ANONYMITY)).not.toThrow();
+    expect(() => assertInsightsPrivacyAndSampleFloor(out, MIN_MEDIAN_SAMPLE_SIZE)).not.toThrow();
 
     const tamperedSmall = structuredClone(out);
     tamperedSmall.noviceProgression.overall!.n = 5;
-    expect(() => assertInsightsKAnonymity(tamperedSmall, MIN_K_ANONYMITY)).toThrow(
-      /k-Anonymity-Fehler/,
-    );
+    expect(() =>
+      assertInsightsPrivacyAndSampleFloor(tamperedSmall, MIN_MEDIAN_SAMPLE_SIZE),
+    ).toThrow(/Mindestgruppengröße|Sample-Floor|n=5/);
 
     const tamperedKey = { ...out, wsdc_id: 123 } as never;
-    expect(() => assertInsightsKAnonymity(tamperedKey, MIN_K_ANONYMITY)).toThrow(
-      /Verbotener Schlüssel "wsdc_id"/,
-    );
+    expect(() =>
+      assertInsightsPrivacyAndSampleFloor(tamperedKey, MIN_MEDIAN_SAMPLE_SIZE),
+    ).toThrow(/Verbotener Schlüssel "wsdc_id"/);
   });
 });

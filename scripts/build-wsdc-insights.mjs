@@ -20,9 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { assertSnapshotHasNoNames } from '../src/lib/wsdcAnalytics.ts';
 import {
-  assertInsightsKAnonymity,
+  assertInsightsPrivacyAndSampleFloor,
   buildWsdcCommunityInsights,
-  MIN_K_ANONYMITY,
+  MIN_MEDIAN_SAMPLE_SIZE,
 } from '../src/lib/wsdcCommunityInsights.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -91,7 +91,7 @@ function formatBytes(bytes) {
   return `${bytes} B`;
 }
 
-function buildMarkdownSummary(insights, outBytes, dryRun) {
+function buildMarkdownSummary(insights, outBytes, snapGzBytes, snapRawBytes, dryRun) {
   const ov = insights.overview;
   const nov = insights.noviceProgression.overall;
   const lead = insights.noviceProgression.byRole.leader;
@@ -102,14 +102,15 @@ function buildMarkdownSummary(insights, outBytes, dryRun) {
   const lines = [
     `### WSDC Community Insights (${dryRun ? 'dry-run' : 'geschrieben'})`,
     `- **Bestand:** ${ov.totalDancers} Tänzer:innen (${ov.activeDancersRecent} aktiv in letzten 3 J.) · ${ov.totalScoringFinals} Finals · ${ov.totalEvents} Events`,
+    `- **Snapshot-Größe:** ${formatBytes(snapGzBytes)} gzip / ${formatBytes(snapRawBytes)} ungezippt`,
     `- **Novice-Anteil:** ${ov.noviceShareAllPct}% gesamt (${ov.noviceCountAll}) · ${ov.noviceShareActivePct}% aktiv (${ov.noviceCountActive})`,
     `- **Novice → INT:** ${nov ? `Median ${nov.medianMonths} Mon. (n=${nov.n}, schnelles Viertel ≤ ${nov.p25Months}, jeder Zehnte ≥ ${nov.p90Months})` : 'noch zu wenig Daten'}`,
     `- **Rollen (NOV → INT):** Leader ${lead ? `${lead.medianMonths} Mon. (n=${lead.n})` : '–'} · Follower ${foll ? `${foll.medianMonths} Mon. (n=${foll.n})` : '–'}`,
     `- **Reife Kohorte 2015–2019:** ${mat ? `${mat.graduatedPct}% aufgestiegen · ${mat.stillActiveNovicePct}% aktiv in NOV · ${mat.stoppedInNovicePct}% pausiert (Median ${mat.stoppedMedianPoints} Pts, n=${mat.n})` : 'noch zu wenig Daten'}`,
-    `- **US-Subregionen (>= ${insights.minGroupSize}):** ${insights.regionalAllStarAndProgression.byUsSubRegion.map((s) => `${s.key}=${s.activeDancers}`).join(', ') || '–'}`,
-    `- **Länder (>= ${insights.minGroupSize}):** ${insights.regionalAllStarAndProgression.byCountry.length} Länder`,
+    `- **US-Subregionen:** ${insights.regionalAllStarAndProgression.byUsSubRegion.map((s) => `${s.key}=${s.activeDancers}`).join(', ') || '–'}`,
+    `- **Länder gesamt:** ${insights.regionalAllStarAndProgression.byCountry.length} Länder`,
     `- **All-Star nach Event-Größe:** ${alsTier && alsTier.byAvgTier.length > 0 ? alsTier.byAvgTier.map((t) => `${t.key}: ${t.medianMonths} Mon. (n=${t.n})`).join(' · ') : '–'}`,
-    `- **Output-Größe:** ${formatBytes(outBytes)} (k >= ${insights.minGroupSize} verifiziert)`,
+    `- **Output-Größe:** ${formatBytes(outBytes)} (Zählungen offen, Mediane ab n >= ${insights.minMedianSampleSize} verifiziert)`,
   ];
   return lines.join('\n');
 }
@@ -130,15 +131,19 @@ async function main() {
 
   const isGzip = rawBuf.length >= 2 && rawBuf[0] === 0x1f && rawBuf[1] === 0x8b;
   const jsonStr = (isGzip ? gunzipSync(rawBuf) : rawBuf).toString('utf8');
+  const snapGzBytes = isGzip ? rawBuf.length : 0;
+  const snapRawBytes = Buffer.byteLength(jsonStr, 'utf8');
   const snapshot = JSON.parse(jsonStr);
 
   // Harter Datenschutz-Check am Eingang
   assertSnapshotHasNoNames(snapshot);
 
-  const insights = buildWsdcCommunityInsights(snapshot, { minGroupSize: MIN_K_ANONYMITY });
+  const insights = buildWsdcCommunityInsights(snapshot, {
+    minMedianSampleSize: MIN_MEDIAN_SAMPLE_SIZE,
+  });
 
-  // Harter k-Anonymity-Check am Ausgang
-  assertInsightsKAnonymity(insights, MIN_K_ANONYMITY);
+  // Harter Datenschutz- & Sample-Floor-Check am Ausgang
+  assertInsightsPrivacyAndSampleFloor(insights, MIN_MEDIAN_SAMPLE_SIZE);
 
   const outJson = JSON.stringify(insights);
   const outBytes = Buffer.byteLength(outJson, 'utf8');
@@ -149,7 +154,7 @@ async function main() {
   }
 
   const durationMs = Date.now() - startedAt;
-  const summary = buildMarkdownSummary(insights, outBytes, opts.dryRun);
+  const summary = buildMarkdownSummary(insights, outBytes, snapGzBytes, snapRawBytes, opts.dryRun);
   console.log(`=== Source: ${sourceLabel} | Duration: ${durationMs} ms ===\n${summary}`);
 
   const summaryPath = process.env.GITHUB_STEP_SUMMARY;

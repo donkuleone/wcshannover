@@ -116,3 +116,4 @@
 * **Keine mehrdeutigen Division-Spannen:** Nie `(25–36 %)` als scheinbare Differenz zwischen EU und NA schreiben — immer die echte Differenz pro Division nennen (`INT 27 vs. 25 %`, `ADV 30 vs. 29 %`, `ALS 36 vs. 36 %` = **`0,4–1,8 Prozentpunkte`** vs. `NOV` **`2,9 Punkte`**).
 * **Keine unbewiesenen Reise-Behauptungen:** Erst auf Basis der H6-Messdaten aus dem R2-Snapshot Aussagen über Reisehäufigkeit treffen.
 * **Fester 4-Schritt-Aufbau ohne Statistik-Jargon:** Fragestellung → Warum ist das wichtig? → Daten-Einblick → Key Message (technische Details ausschließlich in der aufklappbaren Methodik-Box).
+* **Mobile UX für Reiter/Tabs:** Tab-spezifische **Key Message direkt unter den Reitern platzieren** (vor den langen Balkengrafiken), damit die Einordnung beim Umschalten ohne Scrollen sofort sichtbar ist.

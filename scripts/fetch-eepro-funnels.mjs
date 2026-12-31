@@ -24,6 +24,7 @@ import path from 'node:path';
 const USER_AGENT = 'SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)';
 const BASE_URL = 'https://eepro.com/results';
 const OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels.json');
+const HISTORICAL_OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels-historical.json');
 
 // Representative 2026 US sample covering all 4 US subregions (East, South, Midwest, West)
 const CURATED_EVENTS = [
@@ -48,26 +49,43 @@ const CURATED_EVENTS = [
   { sourceId: 'derby2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Derby City Swing 2026', countryCode: 'US', date: '2026-01-22', sizeBucket: 'medium' },
   { sourceId: 'htown2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'H-Town Throw Down 2026', countryCode: 'US', date: '2026-03-26', sizeBucket: 'medium' },
   { sourceId: 'gateway2026', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Gateway Swing Classic 2026', countryCode: 'US', date: '2026-05-15', sizeBucket: 'small' },
+  // Wave 2 & 3 additions (2026): US West/South + France bonus on EEPro
+  { sourceId: 'phoenix2026', region: 'NA', usSubRegion: 'US_WEST', name: 'Phoenix 4th Of July 2026', countryCode: 'US', date: '2026-07-02', sizeBucket: 'medium' },
+  { sourceId: 'grandnationals2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Grand Nationals Dance Championship 2026', countryCode: 'US', date: '2026-05-21', sizeBucket: 'large', prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
+  { sourceId: 'parisswingclassic2026', region: 'EU', name: 'Paris Swing Classic 2026', countryCode: 'FR', date: '2026-01-22', sizeBucket: 'medium' },
+];
+
+// Wave 1 Historical Pre-COVID 2019 pairs (saved to wsdc-round-funnels-historical.json)
+const HISTORICAL_EVENTS = [
+  { sourceId: 'madjam2019', region: 'NA', usSubRegion: 'US_EAST', name: 'MADjam 2019', countryCode: 'US', date: '2019', sizeBucket: 'large', prelimFiles: ['jackandjillprelims.html'], finalFiles: ['jackandjillfinals.html'] },
+  { sourceId: 'dcsx2019', region: 'NA', usSubRegion: 'US_EAST', name: 'DC Swing eXperience 2019', countryCode: 'US', date: '2019', sizeBucket: 'large', prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
+  { sourceId: 'asc2019', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Atlanta Swing Classic 2019', countryCode: 'US', date: '2019', sizeBucket: 'large', prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
+  { sourceId: 'theopen2019', region: 'NA', usSubRegion: 'US_WEST', name: 'The US Open 2019', countryCode: 'US', date: '2019', sizeBucket: 'large', prelimFiles: ['jackjillswingprelimssemis.html', 'jackjillswingprelimssemisallstar.html'], finalFiles: ['jackjillswingfinals.html'] },
+  { sourceId: 'phillyswing2019', region: 'NA', usSubRegion: 'US_EAST', name: 'Philly Swing Classic 2019', countryCode: 'US', date: '2019', sizeBucket: 'small', prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
+  { sourceId: 'capitalswing2019', region: 'NA', usSubRegion: 'US_WEST', name: 'Capital Swing 2019', countryCode: 'US', date: '2019', sizeBucket: 'large', prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];
 
 function parseArgs(argv) {
-  let limit = CURATED_EVENTS.length;
+  let limit = 100;
   let delayMs = 4000;
   let onlyMissing = false;
+  let historical = false;
   for (const arg of argv.slice(2)) {
     if (arg.startsWith('--limit=')) {
       const val = Number(arg.slice('--limit='.length));
-      if (Number.isFinite(val) && val > 0) limit = Math.min(val, CURATED_EVENTS.length);
+      if (Number.isFinite(val) && val > 0) limit = val;
     } else if (arg.startsWith('--delay-ms=')) {
       const val = Number(arg.slice('--delay-ms='.length));
       if (Number.isFinite(val) && val >= 3000) delayMs = val;
     } else if (arg === '--only-missing') {
       onlyMissing = true;
+    } else if (arg === '--historical') {
+      historical = true;
     }
   }
-  return { limit, delayMs, onlyMissing };
+  return { limit, delayMs, onlyMissing, historical };
 }
 
 function sleep(ms) {
@@ -201,11 +219,13 @@ function parseFinalsHtml(html, divMap) {
 }
 
 async function run() {
-  const { limit, delayMs, onlyMissing } = parseArgs(process.argv);
+  const { limit, delayMs, onlyMissing, historical } = parseArgs(process.argv);
+  const targetList = historical ? HISTORICAL_EVENTS : CURATED_EVENTS;
+  const outputPath = historical ? HISTORICAL_OUTPUT_PATH : OUTPUT_PATH;
 
   let existing = { version: 1, events: [], sampleScope: { requestsSent: 0 } };
   try {
-    const raw = await fs.readFile(OUTPUT_PATH, 'utf8');
+    const raw = await fs.readFile(outputPath, 'utf8');
     existing = JSON.parse(raw);
   } catch {
     // start fresh if missing
@@ -216,8 +236,8 @@ async function run() {
   const existingKeys = new Set(existingEvents.map((e) => `${e.source ?? 'scoring.dance'}:${e.sourceId}`));
 
   const pool = onlyMissing
-    ? CURATED_EVENTS.filter((e) => !existingKeys.has(`eepro.com:${e.sourceId}`))
-    : CURATED_EVENTS;
+    ? targetList.filter((e) => !existingKeys.has(`eepro.com:${e.sourceId}`))
+    : targetList;
   const targets = pool.slice(0, limit);
 
   if (targets.length === 0) {
@@ -319,10 +339,10 @@ async function run() {
     events,
   };
 
-  if (onlyMissing || limit === CURATED_EVENTS.length) {
-    await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-    await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-    console.log(`\nSaved ${events.length} total events (${requestCount} new EEPRO requests) to ${OUTPUT_PATH}`);
+  if (onlyMissing || historical || limit >= targetList.length) {
+    await fs.mkdir(path.dirname(outputPath), { recursive: true });
+    await fs.writeFile(outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    console.log(`\nSaved ${events.length} total events (${requestCount} new EEPRO requests) to ${outputPath}`);
   } else {
     console.log('\nDry test result (not overwriting production file):');
     console.log(JSON.stringify(payload.events.slice(-targets.length), null, 2));

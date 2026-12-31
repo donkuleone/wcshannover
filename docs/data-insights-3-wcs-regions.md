@@ -16,12 +16,12 @@
 2. **Aktiver WSDC-Eventkalender (`public/data/events.json`, inkl. GPS-Koordinaten):**
    * `169` aktive WSDC-Events: **`81` EU** (über 20+ Länder) · **`78` NA** (`70` USA + `8` Kanada) · **`9` APAC** · `1` Sonstige
 3. **Vorrunden-Stichprobe `2025–2026` (`public/data/wsdc-round-funnels.json`, Zero PII):**
-   * **`68` Turniere** aus zwei öffentlichen Scoring-Systemen:
-     * **`scoring.dance` (`53` Events):** `36` EU über **`20` Länder** (`15 small / 14 medium / 7 large`), `13` NA (`US` + `CA`), `4` APAC (`SG`, `KR`, `MY`, ohne `AU`/`NZ`) — Skript: [`scripts/fetch-scoring-funnels.mjs`](../scripts/fetch-scoring-funnels.mjs)
-     * **`eepro.com` (`15` US-Events):** abdeckend über alle **4 US-Subregionen** (`US_EAST`, `US_SOUTH`, `US_MIDWEST`, `US_WEST`, inkl. kleiner & mittlerer Lückenfüller) — Skript: [`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)
-   * *Hinweis zu Story #2:* [`NoviceDivisionPage.tsx`](../src/pages/NoviceDivisionPage.tsx) filtert strikt `ev.region === 'EU'` und übernimmt die erweiterten `36` EU-Events dynamisch (TL;DR-Text & SSG-Snapshot wurden synchron auf `36` Events / `20,1 %` L vs. `17,0 %` F aktualisiert).
+   * **`79` Turniere** aus zwei öffentlichen Scoring-Systemen (`+9` historische `2019/2020`-Events separat in `public/data/wsdc-round-funnels-historical.json`):
+     * **`scoring.dance` (`61` Events):** `43` EU über **`20` Länder**, `14` NA (inkl. Ostkanada *BTO Open 2025*), `4` APAC (`SG`, `KR`, `MY`, ohne `AU`/`NZ`) — Skript: [`scripts/fetch-scoring-funnels.mjs`](../scripts/fetch-scoring-funnels.mjs)
+     * **`eepro.com` (`18` Events):** `17` US-Events über alle **4 US-Subregionen** (`US_EAST`, `US_SOUTH`, `US_MIDWEST`, `US_WEST`) + *Paris Swing Classic 2026* (`FR`) — Skript: [`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)
+   * *Hinweis zu Story #2:* [`NoviceDivisionPage.tsx`](../src/pages/NoviceDivisionPage.tsx) filtert strikt `ev.region === 'EU'` und übernimmt die erweiterten `44` EU-Events dynamisch (TL;DR-Text & SSG-Snapshot synchron auf `44` Events / `19,8 %` L vs. `16,7 %` F).
    * *Datenfix `333`:* `Asia WCS Open 2026` wurde von `KR` auf `SG` (`2026-04-16`) korrigiert.
-   * *Datenfix `BE`:* Belgien (`98` aktive Tänzer:innen) wird in `wsdcAnalytics.ts` / `wsdcCommunityInsights.ts` künftig deterministisch `EU` statt `OTHER` zugeordnet.
+   * *Datenfix `BE`:* Belgien (`98` aktive Tänzer:innen) wird in `wsdcAnalytics.ts` / `wsdcCommunityInsights.ts` deterministisch `EU` statt `OTHER` zugeordnet.
 
 ---
 
@@ -45,37 +45,39 @@
 * **Auf US-Niveau (`14–17 Mon.`):** Ungarn (`14`), USA (`14`), Deutschland (`15`), Polen (`16`), Frankreich (`17`).
 * **Langsamer (`18–25 Mon.`):** Schweden (`18`), Norwegen (`18`), Russland (`19`), Australien (`20`), Großbritannien (`21`), Südkorea (`22`), Singapur (`23`), Kanada (`24`), Neuseeland (`24`), Finnland (`25`).
 
-### 2.3 Vorrunden & Finalquoten (`68` Events, `2025–2026`)
+### 2.3 Vorrunden & Finalquoten (`79` Events, `2025–2026`)
 *Formel: `Finalplätze ÷ Starter:innen in der Vorrunde × 100` — „Von 100 Starter:innen erreichen das Finale“.*
 
-| Division | **EU (`36` Events, `20` Länder)** | **NA (`28` Events)** | **APAC (`4` Events\*)** | Unterschied EU vs. NA |
+| Division | **EU (`44` Events, `20` Länder)** | **NA (`31` Events)** | **APAC (`4` Events\*)** | Unterschied EU vs. NA |
 | :--- | :--- | :--- | :--- | :---: |
-| **`NOV`** | Ø `143` · **`18,4 %`** *(~1 von 5,4)* | Ø `145` · **`19,1 %`** *(~1 von 5,2)* | Ø `129` · **`20,9 %`*** *(~1 von 4,8)* | **`0,7` Prozentpunkte** |
-| **`INT`** | Ø `75` · **`29,4 %`** *(~3 von 10)* | Ø `91` · **`25,2 %`** *(~1 von 4)* | Ø `82` · **`26,8 %`*** *(~1 von 3,7)* | `4,2` Prozentpunkte |
-| **`ADV`** | Ø `51` · **`35,3 %`** *(~1 von 2,8 · 34 Ev.)* | Ø `69` · **`28,8 %`** *(~3 von 10 · 27 Ev.)* | Ø `58` · **`35,2 %`*** *(~1 von 2,8)* | `6,5` Prozentpunkte |
-| **`ALS`** | Ø `37` · **`43,5 %`** *(~4 von 9 · 24 Ev.)* | Ø `51` · **`36,2 %`** *(~1 von 2,8 · 21 Ev.)* | Ø `40` · **`42,0 %`*** *(~4 von 10 · 3 Ev.)* | `7,3` Prozentpunkte |
-| **`CHMP`** | Ø `19` · **`66,7 %`** *(~2 von 3 · 7 Ev.)* | Ø `33` · **`50,3 %`** *(~1 von 2 · 9 Ev.)* | — | `16,4` Prozentpunkte |
+| **`NOV`** | Ø `146` · **`18,1 %`** *(~1 von 5,5)* | Ø `143` · **`19,2 %`** *(~1 von 5,2)* | Ø `129` · **`20,9 %`*** *(~1 von 4,8)* | **`1,1` Prozentpunkte** |
+| **`INT`** | Ø `77` · **`28,9 %`** *(~1 von 3,5)* | Ø `90` · **`25,6 %`** *(~1 von 3,9)* | Ø `82` · **`26,8 %`*** *(~1 von 3,7)* | `3,3` Prozentpunkte |
+| **`ADV`** | Ø `51` · **`35,7 %`** *(~1 von 2,8 · 42 Ev.)* | Ø `68` · **`29,1 %`** *(~1 von 3,4 · 30 Ev.)* | Ø `58` · **`35,2 %`*** *(~1 von 2,8)* | `6,6` Prozentpunkte |
+| **`ALS`** | Ø `36` · **`43,0 %`** *(~1 von 2,3 · 31 Ev.)* | Ø `51` · **`36,9 %`** *(~1 von 2,7 · 23 Ev.)* | Ø `40` · **`42,0 %`*** *(~1 von 2,4 · 3 Ev.)* | `6,1` Prozentpunkte |
+| **`CHMP`** | Ø `20` · **`63,7 %`** *(~2 von 3 · 8 Ev.)* | Ø `33` · **`50,3 %`** *(~1 von 2 · 9 Ev.)* | — | `13,4` Prozentpunkte |
 
 *\*Asien-Einblick (`SG`, `KR`, `MY` — ohne `AU`/`NZ`, da australische/neuseeländische Turniere bislang kein einheitliches öffentliches HTML-Archiv haben).*
 
 **Stratifiziert nach Event-Größe (`NOV` EU vs. NA, nach tatsächlichen Novice-Vorrunden-Starter:innen):**
-* `small` (`< 120`): EU **`24,7 %`** (`n = 17`, Ø `98`) vs. NA **`27,6 %`** (`n = 13`, Ø `89`)
-* `medium` (`120–179`): EU **`18,8 %`** (`n = 12`, Ø `144`) vs. NA **`19,9 %`** (`n = 7`, Ø `149`)
-* `large` (`≥ 180`): EU **`12,2 %`** (`n = 7`, Ø `253`) vs. NA **`13,4 %`** (`n = 8`, Ø `231`)
-* *Untere-Tier-Kante-Sweet-Spot für Story #5 (`31.12.2026`, `36` EU-Events, WSDC Chart 5 Jan. 2026):* Bereits ab `40–79`/Rolle liegt **Tier 4** an (`15/12/10/8/6` + `1` Pkt. bis Platz 12; **`24–30 %` Finalchance**). **Tier 5** (`80–129`/Rolle: `20/16/14/12/10` + **`2` Pkt.** bis Platz 15) und **Tier 6** (`130+`/Rolle: `25/22/18/15/12` + **`2` Pkt.** bis Platz 15) vergeben zwar höhere Punkte, senken die Finalchance aber auf **`9,6–14,9 %`**. Rechnerisch stark ist jeweils der untere Rand einer Stufe (~`40–55`/Rolle in Tier 4, ~`80–90`/Rolle in Tier 5). *Fairness-Leitplanke:* Öffentlich nur das Prinzip erklären (inkl. Hinweis *Feldstärke ≠ Feldgröße*), **keine** „Hier holst du leicht Punkte“-Event-Tippliste veröffentlichen.
+* `small` (`< 120`): EU **`24,1 %`** (`n = 20`, Ø `100`) vs. NA **`27,3 %`** (`n = 14`, Ø `90`)
+* `medium` (`120–179`): EU **`18,7 %`** (`n = 15`, Ø `146`) vs. NA **`19,5 %`** (`n = 9`, Ø `147`)
+* `large` (`≥ 180`): EU **`12,3 %`** (`n = 9`, Ø `249`) vs. NA **`13,4 %`** (`n = 8`, Ø `231`)
+* *Untere-Tier-Kante-Sweet-Spot für Story #5 (`31.12.2026`, WSDC Chart 5 Jan. 2026):* Bereits ab `40–79`/Rolle liegt **Tier 4** an (`15/12/10/8/6` + `1` Pkt. bis Platz 12; **`24–30 %` Finalchance**). **Tier 5** (`80–129`/Rolle: `20/16/14/12/10` + **`2` Pkt.** bis Platz 15) und **Tier 6** (`130+`/Rolle: `25/22/18/15/12` + **`2` Pkt.** bis Platz 15) vergeben zwar höhere Punkte, senken die Finalchance aber auf **`9,6–14,9 %`**. Rechnerisch stark ist jeweils der untere Rand einer Stufe (~`40–55`/Rolle in Tier 4, ~`80–90`/Rolle in Tier 5). *Fairness-Leitplanke:* Öffentlich nur das Prinzip erklären (inkl. Hinweis *Feldstärke ≠ Feldgröße*), **keine** „Hier holst du leicht Punkte“-Event-Tippliste veröffentlichen.
 
-**Innerhalb Europas (`NOV`, `36` Events nach Subregion — Einordnung für H4):**
+**Innerhalb Europas (`NOV`, `44` Events nach Subregion — Einordnung für H4):**
 
 | EU-Subregion | Länder | Events | Ø Novice-Starter:innen | Finalquote gesamt | Leader / Follower |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Zentraleuropa** | `DE, AT, FR, NL, BE, CH, PL, HU, CZ` | `18` | `149` | **`17,7 %`** *(~1 von 5,6)* | `18,8 %` / `16,7 %` |
-| **Nordics** | `SE, NO, FI` | `6` | **`168`** | **`16,0 %`** *(~1 von 6,2)* | `18,6 %` / `14,1 %` |
+| **Zentraleuropa** | `DE, AT, FR, NL, BE, CH, PL, HU, CZ` | `24` | `148` | **`17,9 %`** *(~1 von 5,6)* | `19,2 %` / `16,7 %` |
+| **Nordics** | `SE, NO, FI` | `8` | **`174`** | **`15,5 %`** *(~1 von 6,4)* | `17,6 %` / `13,9 %` |
 | **UK & Irland** | `GB, IE` | `4` | `130` | **`19,7 %`** *(~1 von 5,1)* | `20,8 %` / `18,7 %` |
 | **Süd- & Südosteuropa** | `ES, IT, PT, SI, BG, RO` | `8` | `120` | **`22,2 %`** *(~1 von 4,5)* | `25,0 %` / `19,9 %` |
 
-*Hinweis Leader vs. Follower (`NOV`):* EU `54,2 %` Follower (`+18,2 %` Überschuss; Finalquote L **`20,1 %`** vs. F **`17,0 %`**) — nahezu identisch zu NA `54,5 %` Follower (`+19,8 %`; L **`21,0 %`** vs. F **`17,6 %`**). APAC (`n = 4`): `54,9 %` Follower (L `23,2 %` vs. F `19,0 %`).
+*Hinweis Leader vs. Follower (`NOV`):* EU `54,2 %` Follower (Finalquote L **`19,8 %`** vs. F **`16,7 %`**) — nahezu identisch zu NA `54,5 %` Follower (L **`21,1 %`** vs. F **`17,6 %`**). APAC (`n = 4`): `54,9 %` Follower (L `23,2 %` vs. F `19,0 %`).
 
-*Stabilitäts-Check `12 → 36 EU` & `3 → 4 APAC` (`31.12.2026`):* Durch die 25 zusätzlichen Events (insb. 12 bisher fehlende EU-Länder) sank das mittlere EU-Novice-Feld von `Ø 163` auf `Ø 143` (`16,2 % → 18,4 %`, L `17,1 % → 20,1 %`, F `15,5 % → 17,0 %`), sodass EU und NA insgesamt praktisch gleichauf liegen (`0,7` Punkte Abstand). Im größenbereinigten Vergleich (`small` / `medium` / `large`) blieb das Muster stabil (`1–3` Punkte Differenz). In den höheren Divisionen (`INT`–`CHMP`) zeigen die kleineren europäischen Szenen nun spürbar höhere Finalquoten als NA (`+4,2` bis `+16,4` Punkte).
+*Historischer Bonus-Datensatz (`public/data/wsdc-round-funnels-historical.json`, `9` Events `2019/2020`):* **8 exakte Vergleichspaare (`2019/2020 → 2026`)** zeigen einen **`+59,5 %` Novice-Boom** (`1.003` Starter / **`22,1 %`** Finale → **`1.600`** Starter / **`14,9 %`** Finale). **Überraschung:** In den **USA** wuchsen die Felder deutlich stärker (*US Open* `+124 %`, *Capital Swing* `+102 %`, *DCSX* `+101 %`, *MADjam* `+79 %`, *ASC* `+58 %`, *Philly* `0 %`) als in den 2 EU-Paaren (*Budafest* `+36 %`, *West in Lyon* `+30 %`).
+
+*Stabilitäts-Check `68 → 79 Events` (`31.12.2026`):* Alle Kernaussagen blieben bemerkenswert stabil (`EU NOV 18,4 % → 18,1 %`, `NA 19,1 % → 19,2 %`). Die **Nordics-Überraschung** wurde durch *Nordic WCS Championships* (`269` Novice, `11,2 %`) sogar **noch klarer bestätigt** (`Ø 168 → 174`, `16,0 % → 15,5 %`). In **Kanada** liegen nun `3` Events vor (*BTO Open 2025* Ostkanada `101` / `23,8 %` neben *Nanaimo* `68` / `29,4 %` und *Calgary* `64` / `31,3 %`).
 
 ---
 

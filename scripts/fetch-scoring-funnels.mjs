@@ -22,6 +22,7 @@ import path from 'node:path';
 const USER_AGENT = 'SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)';
 const BASE_URL = 'https://scoring.dance';
 const OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels.json');
+const HISTORICAL_OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels-historical.json');
 
 const CURATED_EVENTS = [
   // Europe – Small (< 260 total dancers)
@@ -87,26 +88,45 @@ const CURATED_EVENTS = [
   { sourceId: '435', region: 'EU', name: 'Warsaw Halloween Swing 2026', countryCode: 'PL', date: '2026-10-29', sizeBucket: 'large', totalEventDancers: null },
   { sourceId: '415', region: 'EU', name: 'Hungarian Open 2026', countryCode: 'HU', date: '2026-05-22', sizeBucket: 'medium', totalEventDancers: null },
   { sourceId: '369', region: 'EU', name: 'Dutch Open 2026', countryCode: 'NL', date: '2026-03-12', sizeBucket: 'medium', totalEventDancers: null },
+  // Wave 2 (Canada East) + Wave 3 (EU Core Powerhouses: DE, FR, SE)
+  { sourceId: '181', region: 'NA', name: 'BTO Open 2025', countryCode: 'CA', date: '2025-03-27', sizeBucket: 'medium', totalEventDancers: 238 },
+  { sourceId: '335', region: 'EU', name: 'Euro Dance Festival 2026', countryCode: 'DE', date: '2026-02-17', sizeBucket: 'medium', totalEventDancers: 286 },
+  { sourceId: '379', region: 'EU', name: 'WCS Festival Düsseldorf 2026', countryCode: 'DE', date: '2026-10-15', sizeBucket: 'medium', totalEventDancers: 259 },
+  { sourceId: '337', region: 'EU', name: 'West in Lyon 2026', countryCode: 'FR', date: '2026-03-12', sizeBucket: 'large', totalEventDancers: 454 },
+  { sourceId: '387', region: 'EU', name: 'French Connection 2026', countryCode: 'FR', date: '2026-07-03', sizeBucket: 'medium', totalEventDancers: 313 },
+  { sourceId: '392', region: 'EU', name: 'Rolling Swing 2026', countryCode: 'FR', date: '2026-08-27', sizeBucket: 'medium', totalEventDancers: 389 },
+  { sourceId: '407', region: 'EU', name: 'Nordic WCS Championships 2026', countryCode: 'SE', date: '2026-04-30', sizeBucket: 'large', totalEventDancers: 531 },
+  { sourceId: '368', region: 'EU', name: 'Valentine Swing 2026', countryCode: 'SE', date: '2026-02-13', sizeBucket: 'small', totalEventDancers: 220 },
+];
+
+// Wave 1 Historical Pre-COVID 2019/2020 pairs (saved to wsdc-round-funnels-historical.json)
+const HISTORICAL_EVENTS = [
+  { sourceId: '25', region: 'EU', name: 'Budafest 2020', countryCode: 'HU', date: '2020-01-02', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '23', region: 'EU', name: 'Bavarian Open 2019', countryCode: 'DE', date: '2019-09-12', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '7', region: 'EU', name: 'West in Lyon 2019', countryCode: 'FR', date: '2019-03-15', sizeBucket: 'large', totalEventDancers: null },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];
 
 function parseArgs(argv) {
-  let limit = CURATED_EVENTS.length;
+  let limit = 100;
   let delayMs = 4000;
   let onlyMissing = false;
+  let historical = false;
   for (const arg of argv.slice(2)) {
     if (arg.startsWith('--limit=')) {
       const val = Number(arg.slice('--limit='.length));
-      if (Number.isFinite(val) && val > 0) limit = Math.min(val, CURATED_EVENTS.length);
+      if (Number.isFinite(val) && val > 0) limit = val;
     } else if (arg.startsWith('--delay-ms=')) {
       const val = Number(arg.slice('--delay-ms='.length));
       if (Number.isFinite(val) && val >= 3000) delayMs = val;
     } else if (arg === '--only-missing') {
       onlyMissing = true;
+    } else if (arg === '--historical') {
+      historical = true;
     }
   }
-  return { limit, delayMs, onlyMissing };
+  return { limit, delayMs, onlyMissing, historical };
 }
 
 function sleep(ms) {
@@ -267,14 +287,16 @@ function emptyRoleData() {
 }
 
 async function run() {
-  const { limit, delayMs, onlyMissing } = parseArgs(process.argv);
-  const regionById = new Map(CURATED_EVENTS.map((e) => [e.sourceId, e.region]));
+  const { limit, delayMs, onlyMissing, historical } = parseArgs(process.argv);
+  const targetList = historical ? HISTORICAL_EVENTS : CURATED_EVENTS;
+  const outputPath = historical ? HISTORICAL_OUTPUT_PATH : OUTPUT_PATH;
+  const regionById = new Map(targetList.map((e) => [e.sourceId, e.region]));
   let existingEvents = [];
   let prevRequests = 0;
 
-  if (onlyMissing) {
+  if (onlyMissing || historical) {
     try {
-      const prev = JSON.parse(await fs.readFile(OUTPUT_PATH, 'utf8'));
+      const prev = JSON.parse(await fs.readFile(outputPath, 'utf8'));
       existingEvents = (prev.events ?? []).map((ev) => ({
         ...ev,
         region: ev.region ?? regionById.get(ev.sourceId) ?? 'EU',
@@ -291,8 +313,8 @@ async function run() {
       .map((e) => e.sourceId),
   );
   const pool = onlyMissing
-    ? CURATED_EVENTS.filter((e) => !existingIds.has(e.sourceId))
-    : CURATED_EVENTS;
+    ? targetList.filter((e) => !existingIds.has(e.sourceId))
+    : targetList;
   const targets = pool.slice(0, limit);
   let requestCount = 0;
 
@@ -407,8 +429,8 @@ async function run() {
         },
         events,
       };
-      await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-      await fs.writeFile(OUTPUT_PATH, JSON.stringify(cpPayload, null, 2) + '\n', 'utf8');
+      await fs.mkdir(path.dirname(outputPath), { recursive: true });
+      await fs.writeFile(outputPath, JSON.stringify(cpPayload, null, 2) + '\n', 'utf8');
       console.log(`  ↳ checkpoint saved (${events.length} total events, ${requestCount} new requests)`);
     }
   }
@@ -436,10 +458,10 @@ async function run() {
     events,
   };
 
-  if (onlyMissing || limit === CURATED_EVENTS.length) {
-    await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-    await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-    console.log(`\nSaved ${events.length} events (${requestCount} new requests, ${prevRequests + requestCount} total) to ${OUTPUT_PATH}`);
+  if (onlyMissing || historical || limit >= targetList.length) {
+    await fs.mkdir(path.dirname(outputPath), { recursive: true });
+    await fs.writeFile(outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    console.log(`\nSaved ${events.length} events (${requestCount} new requests, ${prevRequests + requestCount} total) to ${outputPath}`);
   } else {
     console.log('\nDry test result (not overwriting production file):');
     console.log(JSON.stringify(payload, null, 2));

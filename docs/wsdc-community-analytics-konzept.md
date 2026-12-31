@@ -138,11 +138,11 @@ Um die echte Hürde **Prelim → Semi → Finale** (inkl. `Leader vs. Follower`-
 ```
 *Wenn später nach einem Gespräch mit Andreas mehr Events dazukommen, bleibt das Schema unverändert — nur `collectionMode` wechselt auf `"partner-export-v1"` und `sampleScope` wächst mit.*
 
-**Backlog – Vorher-/Nachher-Vergleich vor Corona (vorgemerkt am 31.12.2026):**
-* Optional für eine spätere Story (z. B. nach Gespräch mit Andreas / Marc Heldt): gezieltes Vergleichspaar **Budafest 2020** ([`25`](https://scoring.dance/events/25/results/), Jan 2020, direkt vor der Event-Pause) vs. **Budafest 2026** ([`354`](https://scoring.dance/events/354/results/), bereits in `wsdc-round-funnels.json`) sowie optional **Bavarian Open 2019** ([`23`](https://scoring.dance/events/23/results/)). Nur ~`15–20` Anfragen extra — beantwortet anschaulich, wie sich Novice-Feldgröße und Finale-Hürde über 6 Jahre verändert haben.
+**Abgeschlossen – Vorher-/Nachher-Vergleich vor Corona (`31.12.2026`, `9` Events in `public/data/wsdc-round-funnels-historical.json`):**
+* **`8` exakte Vergleichspaare (`2019/2020 → 2026`)** + *Bavarian Open 2019* (`23`): **`1.003` Novice-Starter:innen (`22,1 %` Finale) → `1.600` (`14,9 %` Finale) = `+59,5 %` Wachstum!** Besonders stark in den USA (*US Open* `+124 %`, *Capital Swing* `+102 %`, *DCSX* `+101 %`, *MADjam* `+79 %`, *ASC* `+58 %`, *Philly* `0 %`) gegenüber Europa (*Budafest* `256 → 349`, `+36 %`; *West in Lyon* `127 → 165`, `+30 %`). Sauber getrennt von `wsdc-round-funnels.json`, damit Story #2/#3 unverfälscht `2025–2026` bleiben.
 
-**Erweiterung für Data Insights Teil 3 (`31.12.2026`, `68` Events):**
-* `public/data/wsdc-round-funnels.json` umfasst inzwischen **`68` Zero-PII-Events (`2025–2026`)**: **`53`** aus `scoring.dance` (`36` EU über `20` Länder, `13` NA, `4` APAC `SG/KR/MY`) plus **`15` US-Events** aus `eepro.com` ([`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)) über alle 4 US-Subregionen. Vollständige Hypothesen-Matrix & Ergebnisse: [`docs/data-insights-3-wcs-regions.md`](./data-insights-3-wcs-regions.md).
+**Erweiterung für Data Insights Teil 3 (`31.12.2026`, `79` Events):**
+* `public/data/wsdc-round-funnels.json` umfasst inzwischen **`79` Zero-PII-Events (`2025–2026`)**: **`61`** aus `scoring.dance` (`43` EU über `20` Länder, `14` NA inkl. Ostkanada *BTO Open*, `4` APAC `SG/KR/MY`) plus **`18`** aus `eepro.com` (`17` US über alle 4 Subregionen + *Paris Swing Classic 2026* `FR`, [`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)). Vollständige Hypothesen-Matrix & Ergebnisse: [`docs/data-insights-3-wcs-regions.md`](./data-insights-3-wcs-regions.md).
 
 ---
 

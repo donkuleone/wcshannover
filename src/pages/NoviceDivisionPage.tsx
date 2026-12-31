@@ -372,6 +372,7 @@ export function NoviceDivisionPage() {
 
           {/* Top 4 Headline KPIs */}
           <section
+            id="overview-kpis"
             aria-label={pickPublic({ de: 'Wichtigste Kennzahlen', en: 'Key numbers', fr: 'Chiffres clés', pl: 'Najważniejsze liczby' }, pubLocale)}
             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
           >
@@ -458,8 +459,9 @@ export function NoviceDivisionPage() {
 
           {/* TL;DR Takeaway */}
           <section
+            id="tldr"
             aria-label={pickPublic({ de: 'Kurzantwort', en: 'TL;DR', fr: 'En bref', pl: 'W skrócie' }, pubLocale)}
-            class="rounded-3xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/30 p-6 sm:p-7 space-y-2.5"
+            class="rounded-3xl bg-teal-500/10 dark:bg-teal-500/15 border border-teal-500/30 p-6 sm:p-7 space-y-3"
           >
             <p class="text-xs font-semibold text-teal-800 dark:text-teal-300">
               {pickPublic(
@@ -472,17 +474,85 @@ export function NoviceDivisionPage() {
                 pubLocale,
               )}
             </p>
-            <p class="text-sm sm:text-base text-wcsNavy-900 dark:text-slate-100 leading-relaxed">
-              {pickPublic(
-                {
-                  de: 'Als unfaire Sackgasse? Nein — die Hälfte der Aufsteiger:innen ist in 16 Monaten und 5 Punkte-Finals durch, und jede höhere Stufe dauert länger. Auch beim Follower-Mythos liegen beide Rollen fast gleichauf: In den Punktedaten genau 16 vs. 16 Monate (obwohl mehr Follower aufsteigen: 3.141 vs. 2.640), und selbst in den Vorrunden (12-Event-Stichprobe, scoring.dance) erreichen 17,1 % der Leader und 15,5 % der Follower das Finale. Aber gefühlt? Ja, sehr — fast jeder Fünfte braucht über drei Jahre, und die Turnier-Frequenz verändert den Kalender am stärksten (9 vs. 40 Monate). Ehrliche Grenze: Einzelne punktelose Vorrunden über mehrere Jahre sehen wir noch nicht.',
-                  en: 'As a dead end? No — half of graduates clear Novice in 16 months and 5 scoring finals, and every division above takes even longer. On the Follower myth, both roles are nearly tied too: 16 vs. 16 months in the registry (even with more Follower graduates: 3,141 vs. 2,640), and even in prelims (12-event EU sample, scoring.dance) 17.1% of Leaders vs. 15.5% of Followers reach the final. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, and how often you compete swings the clock most (9 vs. 40 months). Honest limit: individual multi-year 0-point prelims are still not tracked.',
-                  fr: 'Comme impasse injuste ? Non — la moitié des promus passe en 16 mois et 5 finales primées, et chaque niveau supérieur prend plus de temps. Sur le mythe des Followers, l’écart reste faible aussi : 16 vs. 16 mois dans le registre (3 141 Followers vs. 2 640 Leaders promus), et en préliminaires (échantillon de 12 événements, scoring.dance) 17,1 % des Leaders et 15,5 % des Followers atteignent la finale. Comme ressenti ? Oui — près d’un sur cinq met plus de 3 ans, et la fréquence change tout (9 vs. 40 mois). Limite honnête : les préliminaires individuelles sans points sur plusieurs années ne sont pas encore visibles.',
-                  pl: 'Jako ślepa uliczka? Nie — połowa przechodzi Novice w 16 miesięcy i 5 punktowanych finałów, a każdy wyższy poziom trwa dłużej. W micie o Followerach różnica też jest mała: 16 vs. 16 miesięcy w rejestrze (3 141 vs. 2 640 awansów), a w eliminacjach (próba 12 eventów, scoring.dance) 17,1% Leaderów i 15,5% Followerów trafia do finału. Jako uczucie? Tak — prawie co piąty potrzebuje ponad 3 lat, a częstotliwość startów zmienia wszystko (9 vs. 40 mies.). Uczciwe zastrzeżenie: wieloletnie indywidualne eliminacje bez punktów nie są jeszcze widoczne.',
-                },
-                pubLocale,
-              )}
-            </p>
+            <ul class="space-y-2 text-sm sm:text-base text-wcsNavy-900 dark:text-slate-100 leading-relaxed list-disc pl-5 marker:text-teal-600 dark:marker:text-teal-400">
+              <li>
+                <strong class="font-semibold">
+                  {pickPublic(
+                    {
+                      de: 'Als unfaire Sackgasse? Nein: ',
+                      en: 'As a dead end? No: ',
+                      fr: 'Comme impasse injuste ? Non : ',
+                      pl: 'Jako ślepa uliczka? Nie: ',
+                    },
+                    pubLocale,
+                  )}
+                </strong>
+                {pickPublic(
+                  {
+                    de: 'Die Hälfte ist in 16 Monaten und 5 Punkte-Finals durch, und jede höhere Stufe dauert länger.',
+                    en: 'Half of graduates clear Novice in 16 months and 5 scoring finals, and every division above takes longer.',
+                    fr: 'La moitié des promus passe en 16 mois et 5 finales primées, et chaque niveau supérieur prend plus de temps.',
+                    pl: 'Połowa przechodzi Novice w 16 miesięcy i 5 punktowanych finałów, a każdy wyższy poziom trwa dłużej.',
+                  },
+                  pubLocale,
+                )}
+              </li>
+              <li>
+                <strong class="font-semibold">
+                  {pickPublic(
+                    {
+                      de: 'Als Follower schwerer? In Europa kaum: ',
+                      en: 'Harder for Followers? Barely in Europe: ',
+                      fr: 'Plus dur en Follower ? À peine en Europe : ',
+                      pl: 'Trudniej dla Followerów? W Europie nieznacznie: ',
+                    },
+                    pubLocale,
+                  )}
+                </strong>
+                {pickPublic(
+                  {
+                    de: 'Im Register liegen beide bei exakt 16 vs. 16 Monaten (3.141 Follower vs. 2.640 Leader), und in den Vorrunden (12-Event-EU-Stichprobe, scoring.dance) erreichen 17,1 % der Leader vs. 15,5 % der Follower das Finale.',
+                    en: 'Both roles share a 16-month median in the registry (3,141 Followers vs. 2,640 Leaders), and in prelims (12-event EU sample, scoring.dance) 17.1% of Leaders vs. 15.5% of Followers reach the final.',
+                    fr: 'Les deux rôles partagent exactement 16 mois en médiane (3 141 Followers vs. 2 640 Leaders), et en préliminaires (12 événements européens, scoring.dance) 17,1 % des Leaders vs. 15,5 % des Followers atteignent la finale.',
+                    pl: 'Obie role mają identyczną medianę 16 miesięcy w rejestrze (3 141 Followerów vs. 2 640 Leaderów), a w eliminacjach (12 eventów z Europy, scoring.dance) 17,1% Leaderów vs. 15,5% Followerów trafia do finału.',
+                  },
+                  pubLocale,
+                )}
+              </li>
+              <li>
+                <strong class="font-semibold">
+                  {pickPublic(
+                    {
+                      de: 'Als Gefühl? Sehr wohl: ',
+                      en: 'As a feeling? Very much so: ',
+                      fr: 'Comme ressenti ? Tout à fait : ',
+                      pl: 'Jako uczucie? Zdecydowanie: ',
+                    },
+                    pubLocale,
+                  )}
+                </strong>
+                {pickPublic(
+                  {
+                    de: 'Fast jeder Fünfte braucht über 3 Jahre, und wie oft du antrittst, entscheidet am meisten (9 vs. 40 Monate). ',
+                    en: 'Nearly 1 in 5 takes over 3 years, and how often you compete swings the clock most (9 vs. 40 months). ',
+                    fr: 'Près d’un sur cinq met plus de 3 ans, et la fréquence change tout (9 vs. 40 mois). ',
+                    pl: 'Prawie co piąty potrzebuje ponad 3 lat, a częstotliwość startów zmienia wszystko (9 vs. 40 mies.). ',
+                  },
+                  pubLocale,
+                )}
+                <span class="text-wcsNavy-600 dark:text-slate-300">
+                  {pickPublic(
+                    {
+                      de: '(Einzelne Fehlversuche über Jahre messen wir noch nicht.)',
+                      en: '(Individual multi-year 0-point prelims are not tracked yet.)',
+                      fr: '(Les préliminaires individuelles sans points sur plusieurs années ne sont pas encore visibles.)',
+                      pl: '(Wieloletnie indywidualne eliminacje bez punktów nie są jeszcze widoczne.)',
+                    },
+                    pubLocale,
+                  )}
+                </span>
+              </li>
+            </ul>
           </section>
 
           {/* Current Division Stack (Static Snapshot – 5 Main Divisions) */}
@@ -493,7 +563,7 @@ export function NoviceDivisionPage() {
             const allTotal = mainTotal + newcomerCount;
             const noviceMainPct = ((stack.NOV ?? 0) / mainTotal) * 100;
             return (
-              <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-5">
+              <section id="division-stack" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-5">
                 <div class="space-y-1.5 max-w-3xl">
                   <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                     {pickPublic(
@@ -587,7 +657,7 @@ export function NoviceDivisionPage() {
           })()}
 
           {/* Distribution & Plain-Language Milestones */}
-          <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-6">
+          <section id="distribution" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-6">
             <div class="space-y-2 max-w-3xl">
               <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                 {pickPublic(
@@ -708,7 +778,7 @@ export function NoviceDivisionPage() {
                 </div>
 
                 {/* Rule of Thirds plain-language summary */}
-                <div class="rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/60 p-4 sm:p-5 space-y-3.5">
+                <div id="rule-of-thirds" class="rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/60 p-4 sm:p-5 space-y-3.5">
                   <div class="space-y-1">
                     <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
                       {pickPublic(
@@ -799,8 +869,8 @@ export function NoviceDivisionPage() {
           </section>
 
           {/* Leader vs Follower + Mature Cohort Outcomes */}
-          <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
+          <section id="roles-and-class" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div id="roles-card" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
               <div class="space-y-1.5">
                 <h2 class="text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                   {pickPublic(
@@ -859,7 +929,7 @@ export function NoviceDivisionPage() {
               )}
 
               {noviceFunnel && (
-                <div class="pt-4 border-t border-wcsNavy-150 dark:border-slate-700/70 space-y-3">
+                <div id="novice-prelims" class="pt-4 border-t border-wcsNavy-150 dark:border-slate-700/70 space-y-3">
                   <div class="space-y-1">
                     <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
                       {pickPublic(
@@ -965,7 +1035,7 @@ export function NoviceDivisionPage() {
               )}
             </div>
 
-            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
+            <div id="mature-class-card" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
               <div class="space-y-1.5">
                 <h2 class="text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                   {pickPublic(
@@ -1060,8 +1130,8 @@ export function NoviceDivisionPage() {
           </section>
 
           {/* All Transitions + Frequency Effect */}
-          <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
+          <section id="steps-and-frequency" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div id="steps-card" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
               <div class="space-y-1.5">
                 <h2 class="text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                   {pickPublic(
@@ -1108,7 +1178,7 @@ export function NoviceDivisionPage() {
               </div>
             </div>
 
-            <div class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
+            <div id="frequency-card" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 shadow-sm space-y-5">
               <div class="space-y-1.5">
                 <h2 class="text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                   {pickPublic(
@@ -1164,7 +1234,7 @@ export function NoviceDivisionPage() {
 
           {/* Cohorts */}
           {cohorts.length > 0 && (
-            <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-4">
+            <section id="cohorts" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-4">
               <div class="space-y-1.5 max-w-3xl">
                 <h2 class="text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                   {pickPublic(
@@ -1272,8 +1342,9 @@ export function NoviceDivisionPage() {
           )}
 
           {/* Collapsible Methodology Box */}
-          <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 overflow-hidden shadow-sm">
+          <section id="methodology" class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 overflow-hidden shadow-sm">
             <button
+              id="methodology-toggle"
               type="button"
               onClick={() => setMethodologyOpen((prev) => !prev)}
               aria-expanded={methodologyOpen}
@@ -1352,7 +1423,7 @@ export function NoviceDivisionPage() {
           </section>
 
           {/* Footer Links */}
-          <section class="flex flex-wrap items-center gap-3 text-sm font-semibold">
+          <section id="explore-more" class="flex flex-wrap items-center gap-3 text-sm font-semibold">
             <a
               href={story1Href}
               class="px-4 py-2 rounded-full bg-white dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700 hover:border-wcsPink-500 transition-colors"

@@ -9,6 +9,7 @@ export type AdminTab =
   | 'inventory'
   | 'seeding'
   | 'automations'
+  | 'tournaments'
   | 'edits'
   | 'pros'
   | 'proRequests'
@@ -99,6 +100,7 @@ export function buildAdminAreas(counts: AdminNavCounts): NavArea[] {
       mobileLabel: ta('Betrieb'),
       items: [
         { tab: 'inventory', label: ta('Datenbestand') },
+        { tab: 'tournaments', label: ta('Turnierdaten') },
         { tab: 'seeding', label: ta('Seeding & Karte') },
         { tab: 'automations', label: ta('Automations'), count: counts.automations },
       ],

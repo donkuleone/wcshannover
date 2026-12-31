@@ -23,6 +23,7 @@
     "diff:wsdc": "node scripts/diff-wsdc-events.mjs",
     "sync:wsdc-points:dry": "node scripts/sync-wsdc-points.mjs --dry-run",
     "sync:wsdc-analytics:dry": "node scripts/sync-wsdc-analytics.mjs --dry-run --batch=20",
+    "build:wsdc-insights:dry": "node scripts/build-wsdc-insights.mjs --dry-run",
     "audit:pro-videos": "node scripts/fetch-pro-youtube-highlights.mjs --audit-only",
     "sync:pro-videos:dry": "node scripts/fetch-pro-youtube-highlights.mjs --dry-run",
     "test": "vitest run",

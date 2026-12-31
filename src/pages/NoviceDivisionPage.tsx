@@ -49,6 +49,7 @@ function formatYearsFromMonths(months: number, locale: PublicLocale): string {
 }
 
 const DIV_KEYS = ['NEW', 'NOV', 'INT', 'ADV', 'ALS', 'CHMP'] as const;
+const MAIN_DIV_KEYS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'] as const;
 type DivKey = (typeof DIV_KEYS)[number];
 
 const DIV_META: Record<DivKey, { label: string; bar: string; badge: string }> = {
@@ -405,10 +406,13 @@ export function NoviceDivisionPage() {
             </p>
           </section>
 
-          {/* Current Division Stack (Static Snapshot) */}
+          {/* Current Division Stack (Static Snapshot – 5 Main Divisions) */}
           {data && (() => {
             const stack = data.overview.currentDivisionStack;
-            const totalStack = DIV_KEYS.reduce((sum, key) => sum + (stack[key] ?? 0), 0) || data.overview.totalDancers;
+            const newcomerCount = stack.NEW ?? 0;
+            const mainTotal = MAIN_DIV_KEYS.reduce((sum, key) => sum + (stack[key] ?? 0), 0) || data.overview.totalDancers;
+            const allTotal = mainTotal + newcomerCount;
+            const noviceMainPct = ((stack.NOV ?? 0) / mainTotal) * 100;
             return (
               <section class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-5">
                 <div class="space-y-1.5 max-w-3xl">
@@ -426,10 +430,10 @@ export function NoviceDivisionPage() {
                   <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                     {pickPublic(
                       {
-                        de: `Warum ist das wichtig? Weil „die größte Division der Welt“ schnell wie ein Slogan klingt. Hier siehst du alle ${formatInteger(totalStack, pubLocale)} registrierten Tänzer:innen nach ihrer aktuellen WSDC-Pflichtdivision.`,
-                        en: `Why does this matter? Because “the biggest room in West Coast Swing” can sound like a slogan. Here are all ${formatInteger(totalStack, pubLocale)} registered dancers grouped by their current WSDC required division.`,
-                        fr: `Pourquoi c’est important ? Parce que « la plus grande division du monde » peut sembler être un slogan. Voici les ${formatInteger(totalStack, pubLocale)} danseurs inscrits selon leur division WSDC actuelle.`,
-                        pl: `Dlaczego to ważne? Bo „największa dywizja na świecie” łatwo brzmi jak hasło. Poniżej wszyscy ${formatInteger(totalStack, pubLocale)} zarejestrowani tancerze według aktualnej dywizji WSDC.`,
+                        de: `Warum ist das wichtig? Weil „die größte Division der Welt“ schnell wie ein Slogan klingt. Hier siehst du die ${formatInteger(mainTotal, pubLocale)} Tänzer:innen der fünf regulären WSDC-Divisionen (Novice bis Champion) nach ihrer aktuellen Pflichtdivision.`,
+                        en: `Why does this matter? Because “the biggest room in West Coast Swing” can sound like a slogan. Here are the ${formatInteger(mainTotal, pubLocale)} dancers across the five regular WSDC divisions (Novice to Champion) grouped by their current required division.`,
+                        fr: `Pourquoi c’est important ? Parce que « la plus grande division du monde » peut sembler être un slogan. Voici les ${formatInteger(mainTotal, pubLocale)} danseurs des cinq divisions WSDC régulières (Novice à Champion) selon leur division actuelle.`,
+                        pl: `Dlaczego to ważne? Bo „największa dywizja na świecie” łatwo brzmi jak hasło. Poniżej ${formatInteger(mainTotal, pubLocale)} tancerzy z pięciu regularnych dywizji WSDC (od Novice do Champion) według aktualnej dywizji.`,
                       },
                       pubLocale,
                     )}
@@ -437,9 +441,9 @@ export function NoviceDivisionPage() {
                 </div>
 
                 <div class="space-y-3">
-                  {DIV_KEYS.map((key) => {
+                  {MAIN_DIV_KEYS.map((key) => {
                     const count = stack[key] ?? 0;
-                    const pct = (count / totalStack) * 100;
+                    const pct = (count / mainTotal) * 100;
                     return (
                       <div key={key} class="space-y-1">
                         <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
@@ -479,10 +483,10 @@ export function NoviceDivisionPage() {
                     </strong>
                     {pickPublic(
                       {
-                        de: 'Knapp zwei von drei registrierten Tänzer:innen weltweit stehen in Novice (64,2 %). Dass sich das Feld dort voll anfühlt, ist also kein Zufall — sondern schlicht die Realität der größten Stufe im ganzen System.',
-                        en: 'Nearly two out of three registered dancers worldwide sit in Novice (64.2%). So if the room feels crowded, it’s not your imagination — it’s simply the widest stage in the entire system.',
-                        fr: 'Près de deux danseurs inscrits sur trois dans le monde se trouvent en Novice (64,2 %). Si la division paraît dense, ce n’est pas une impression : c’est simplement la plus vaste du système.',
-                        pl: 'Prawie dwóch na trzech zarejestrowanych tancerzy na świecie jest w Novice (64,2%). Jeśli czujesz tam tłok, to nie złudzenie — to po prostu największy poziom w całym systemie.',
+                        de: `Gut zwei von drei Tänzer:innen der fünf Haupt-Divisionen stehen in Novice (${formatPct(noviceMainPct, pubLocale)}). Dass sich das Feld dort voll anfühlt, ist also kein Zufall — sondern schlicht die Realität der größten Stufe im ganzen System.`,
+                        en: `Roughly two out of three dancers across the five main divisions sit in Novice (${formatPct(noviceMainPct, pubLocale)}). So if the room feels crowded, it’s not your imagination — it’s simply the widest stage in the entire system.`,
+                        fr: `Environ deux danseurs sur trois des cinq divisions principales se trouvent en Novice (${formatPct(noviceMainPct, pubLocale)}). Si la division paraît dense, ce n’est pas une impression : c’est simplement la plus vaste du système.`,
+                        pl: `Około dwóch na trzech tancerzy w pięciu głównych dywizjach jest w Novice (${formatPct(noviceMainPct, pubLocale)}). Jeśli czujesz tam tłok, to nie złudzenie — to po prostu największy poziom w całym systemie.`,
                       },
                       pubLocale,
                     )}
@@ -490,10 +494,10 @@ export function NoviceDivisionPage() {
                   <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                     {pickPublic(
                       {
-                        de: 'Hinweis zu Newcomer: Dort landen Einträge, bei denen die WSDC-Registry als Pflicht-Startdivision noch „Newcomer“ führt (z. B. ältere Regelstände oder Sonderfälle).',
-                        en: 'Note on Newcomer: this reflects profiles where the WSDC registry still lists “Newcomer” as the required division (for example legacy entries or special cases).',
-                        fr: 'Note sur Newcomer : il s’agit des profils où le registre WSDC indique encore « Newcomer » comme division requise (ex. anciens dossiers ou cas particuliers).',
-                        pl: 'Uwaga do Newcomer: obejmuje profile, w których rejestr WSDC nadal wskazuje „Newcomer” jako wymaganą dywizję (np. starsze wpisy lub przypadki szczególne).',
+                        de: `Nicht im Diagramm: ${formatInteger(newcomerCount, pubLocale)} ältere bzw. Sonder-Einträge, bei denen die WSDC-Registry noch „Newcomer“ führt (alle Einträge gesamt: ${formatInteger(allTotal, pubLocale)}; bezogen darauf liegt Novice bei ${formatPct(data.overview.noviceShareAllPct, pubLocale)}).`,
+                        en: `Not shown: ${formatInteger(newcomerCount, pubLocale)} legacy or special entries where the WSDC registry still lists “Newcomer” (all profiles combined: ${formatInteger(allTotal, pubLocale)}; Novice is ${formatPct(data.overview.noviceShareAllPct, pubLocale)} of that total).`,
+                        fr: `Non affichés : ${formatInteger(newcomerCount, pubLocale)} anciens dossiers ou cas particuliers où le registre WSDC indique encore « Newcomer » (total : ${formatInteger(allTotal, pubLocale)} ; Novice représente ${formatPct(data.overview.noviceShareAllPct, pubLocale)} de ce total).`,
+                        pl: `Poza wykresem: ${formatInteger(newcomerCount, pubLocale)} starszych lub szczególnych wpisów, w których rejestr WSDC nadal wskazuje „Newcomer” (łącznie: ${formatInteger(allTotal, pubLocale)}; Novice to ${formatPct(data.overview.noviceShareAllPct, pubLocale)} całości).`,
                       },
                       pubLocale,
                     )}

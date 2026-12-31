@@ -125,6 +125,12 @@
     "query": "2781 Packard Rd, Ann Arbor, MI 48108, USA",
     "updatedAt": "2026-12-29"
   },
+  "arnhem|cadansia centro de dança, hoogstraat 17a, 6811 gz arnhem": {
+    "lat": 51.984257,
+    "lng": 5.910857,
+    "query": "Arnhem (NL)",
+    "updatedAt": "2026-12-31"
+  },
   "asheville|asia house asheville, 119 coxe ave, asheville, nc 28801, usa": {
     "lat": 35.590293,
     "lng": -82.555202,
@@ -2201,11 +2207,23 @@
     "query": "Avenue des Boveresses 44, 1010 Lausanne, Lausanne (CH)",
     "updatedAt": "2026-12-18"
   },
+  "leeuwarden|dansstudio sicora, ouddeelstraat 7a, 8936 az leeuwarden": {
+    "lat": 53.200594,
+    "lng": 5.791855,
+    "query": "Leeuwarden (NL)",
+    "updatedAt": "2026-12-31"
+  },
   "leeuwarden|k&b business center, ouddeelstraat 7a, 8936 az leeuwarden": {
     "lat": null,
     "lng": null,
     "query": "Ouddeelstraat 7A, 8936 AZ Leeuwarden, Leeuwarden (NL)",
     "updatedAt": "2026-12-18"
+  },
+  "leiden|leidse ballet en theaterschool, caeciliastraat 18, 2312 xb leiden": {
+    "lat": 52.161945,
+    "lng": 4.488325,
+    "query": "Caeciliastraat 18, 2312 XB Leiden (NL)",
+    "updatedAt": "2026-12-31"
   },
   "leipzig|tanzschule traumtänzer, windmühlenstraße 24, 04107 leipzig": {
     "lat": 51.331634,
@@ -4450,6 +4468,12 @@
     "lng": 4.91357,
     "query": "26000 Valence (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "valkenburg|kloosterkerk valkenburg, oosterweg 1, 6301 px valkenburg": {
+    "lat": 50.865722,
+    "lng": 5.835948,
+    "query": "Oosterweg 1, 6301 PX Valkenburg (NL)",
+    "updatedAt": "2026-12-31"
   },
   "valkenburg|kloosterkerk valkenburg, oosterweg 1, valkenburg": {
     "lat": 50.865722,

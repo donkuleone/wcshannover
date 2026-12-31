@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-31T01:12:09.816Z",
-  "count": 598,
+  "generatedAt": "2026-12-31T03:18:50.249Z",
+  "count": 606,
   "translations": {
     "at-kurs-baden-salsaysol-level2": {
       "beschreibung": "Four to five-week intermediate West Coast Swing course (Level 2) at Salsa y Sol in Kolpinghaus Baden. Geared toward dancers with prior experience; singles and couples are welcome. Starts upon reaching sufficient pre-registrations.",
@@ -705,6 +705,10 @@
       "beschreibung": "Advanced weekly West Coast Swing Club 2 by CIRCULO Dance School Munich at Tanzsportclub Savoy. The focus is on sophisticated technique, individual styling, musicality, more complex partnerwork, and pattern variations within a fixed group. Registration and participation strictly in couples.",
       "preis": "Monthly club fee (see website)"
     },
+    "de-kurs-muenchen-hepcat-schueler-jan27": {
+      "beschreibung": "Eight-week beginner course designed specifically for teens and high school students aged 15 to 19 at the Munich studio of Hep Cat Club. Covers essential basic steps and patterns to current pop and chart hits. Solo registration is welcome; partners rotate freely throughout the class. The studio is located in the courtyard at Tumblingerstraße 34a, close to Goetheplatz U-Bahn station (U3/U6).",
+      "preis": "€119 (8 sessions of 60 min.)"
+    },
     "de-kurs-muenchen-hepcat-socialclub-di": {
       "beschreibung": "Ongoing club format for experienced Westies at the Munich studio of Hep Cat Club. Deepening social dance skills, musicality, connection, and current scene trends with flexible content. U-Bahn stations Goetheplatz and Poccistraße are just a few minutes' walk away."
     },
@@ -758,6 +762,11 @@
       "beschreibung": "Advanced Level 3 class (Springclass I) by Super Secret Moves at Willstätter Gymnasium in Nuremberg. In-depth work on musicality, connection, and more complex patterns with continuous partner rotation. Accessible via U2/U3 Rathenauplatz or Bus 36 stop Innerer Laufer Platz.",
       "mitgliedschaft": "€28/month reduced (students/trainees up to age 25), €40/month regular; monthly flat rate for all classes; cancelable monthly at the end of the month; free trial class"
     },
+    "de-kurs-nuernberg-ssm-level4-mo": {
+      "beschreibung": "Ongoing club-level course (minimum one year of WCS experience) by the dance club Super Secret Moves at Willstätter Gymnasium in Nuremberg's Old Town. Content includes challenging pattern variations, flow, technique, and musical accents with regular partner rotation. Travel from Hauptbahnhof via U3 to Rathenauplatz and Bus 36 to Innerer Laufer Platz takes approx. 6 minutes; gym access via the schoolyard.",
+      "mitgliedschaft": "Monthly fee €28 for school/university students/trainees (up to 25 years), €40 regular as a flat-rate club membership for all level courses and parties; cancelable at any month-end",
+      "preis": "from €28 / month (club membership: €28 trainees/students/under 25, €40 regular)"
+    },
     "de-kurs-regensburg-danceimperial-aufbau": {
       "beschreibung": "Ongoing Improver Club (AufbauClub) at DANCEIMPERIAL Regensburg following the beginner course. In alternating blocks, new patterns and technique are taught across three weekly sessions (Mon 18:20, Thu 19:30, Sun 13:10). Taster class (€15) can be booked at any time.",
       "preis": "from €14.90 / week (taster class €15)"
@@ -804,6 +813,36 @@
     "de-kurs-stuttgart-tanzloft-start-so": {
       "beschreibung": "Sunday session of the one-month West Coast Swing START course at Tanzloft Stuttgart (Hall 1). Without any previous experience, you will learn basic steps, the slot, rhythm, and introductory connection fundamentals; joining is possible every month. Thanks to regular partner rotation, you can easily attend on your own.",
       "preis": "From €10 (depending on duration, 50% discount for members)"
+    },
+    "de-kurs-tuebingen-olafs-anf-feb27": {
+      "beschreibung": "Eight-week West Coast Swing beginner course by ADTV Tanzschule Olaf S. in Tübingen. Covers the essential basic steps, the slot concept, lead and follow, and initial pattern combinations to modern music ranging from R&B to pop. Suitable for couples and singles. The venue is located directly at Tübingen Hauptbahnhof and ZOB (Europaplatz), ideally reached by train and all local bus lines.",
+      "mitgliedschaft": "Course fee €124 for 8 sessions of 60 minutes each; optional subsequent scene dance club membership from €44 to €78 per month",
+      "preis": "€124 / person (8 × 60 minutes)"
+    },
+    "de-kurs-tuebingen-olafs-club-so": {
+      "beschreibung": "Biweekly West Coast Swing club for advanced dancers at ADTV Tanzschule Olaf S. in Tübingen. The focus is on smooth dance flow, challenging pattern variations, and refining lead-follow connection and musical interpretation as a couple. Joining is possible upon request. Located right next to Tübingen Hauptbahnhof and ZOB Europaplatz with excellent public transit connections.",
+      "mitgliedschaft": "Biweekly club membership: €22 (12 months), €29 (4 months), or €39 (1 month) per month; joining upon request",
+      "preis": "from €22 / month (biweekly club membership, €22–39/month)"
+    },
+    "de-kurs-ulm-hiptwist-l1-mo": {
+      "beschreibung": "Monday beginner course for West Coast Swing at Tanzstudio Hip-Twist in Ulm-Söflingen. Teaches the foundational building blocks of slotted dancing (sugar push, passes, rhythm, and basic connection) in 90-minute classes. For singles and couples with continuous partner rotation in class. A few minutes' walk from Blautalcenter with tram and bus connections, free parking right outside.",
+      "mitgliedschaft": "Monthly fee €69 (12 months), €79 (6 months), or €89 (3 months), Wellpass €49/month; free parking, level switches, and multiple sessions per week included",
+      "preis": "from €69 / month (membership from €69–89/month, Wellpass €49/month)"
+    },
+    "de-kurs-ulm-hiptwist-l1-so": {
+      "beschreibung": "Sunday beginner course for West Coast Swing at Tanzstudio Hip-Twist in Ulm-Söflingen. In 90-minute classes, beginners learn basics such as lead & follow, moving within the slot, and basic patterns to current pop and chart music. For singles and couples with regular partner rotation. A short walk from Blautalcenter, free parking right at the studio.",
+      "mitgliedschaft": "Monthly fee €69 (12 months), €79 (6 months), or €89 (3 months), Wellpass €49/month; free parking, level switches, and multiple sessions per week included",
+      "preis": "from €69 / month (membership from €69–89/month, Wellpass €49/month)"
+    },
+    "de-kurs-ulm-hiptwist-l2-so": {
+      "beschreibung": "Ongoing Level 2 improver course at Tanzstudio Hip-Twist in Ulm-Söflingen. Building on basic patterns, the focus is on footwork variations, musical accents, and refined connection. Followed by a 15-minute Relax & Dance practice session. For singles and couples with partner rotation. Good public transit access via the Magirusstraße / Blautalcenter stop, free on-site parking.",
+      "mitgliedschaft": "Monthly fee €69 (12 months), €79 (6 months), or €89 (3 months), Wellpass €49/month; free parking, level switches, and multiple sessions per week included",
+      "preis": "from €69 / month (membership from €69–89/month, Wellpass €49/month)"
+    },
+    "de-kurs-ulm-hiptwist-l3-so": {
+      "beschreibung": "Advanced Level 3 course for experienced dancers at Tanzstudio Hip-Twist in Ulm-Söflingen. Topics include challenging pattern combinations, individual styling, deeper musicality, and smooth social leading. Followed by 15 minutes of open dancing in the studio. Open to singles and couples with continuous partner rotation. Free parking at the building, public transit via Blautalcenter.",
+      "mitgliedschaft": "Monthly fee €69 (12 months), €79 (6 months), or €89 (3 months), Wellpass €49/month; free parking, level switches, and multiple sessions per week included",
+      "preis": "from €69 / month (membership from €69–89/month, Wellpass €49/month)"
     },
     "de-kurs-wiesbaden-weber-basic": {
       "beschreibung": "Four-week course (4 × 90 minutes) at ADTV-Tanzschule Weber on Wilhelmstraße in Wiesbaden. Starting 15 Jan 2027, covering West Coast Swing basics and first variations for couples.",

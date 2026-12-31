@@ -12,8 +12,23 @@ import {
   type PublicLocale,
 } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
+import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatInteger } from '../lib/wsdcInsights.ts';
 import type { WsdcCommunityInsightsPayload } from '../lib/wsdcCommunityInsights.ts';
+
+const NOVICE_STORY_YOUTUBE_ID = '29SVQn-B0A4';
+const NOVICE_STORY_YOUTUBE_URL = `https://youtu.be/${NOVICE_STORY_YOUTUBE_ID}`;
+const NOVICE_DE_R2_BASE = 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-novice-hell-v1-de';
+const NOVICE_DE_VIDEO = {
+  src: `${NOVICE_DE_R2_BASE}.mp4`,
+  poster: `${NOVICE_DE_R2_BASE}-poster.webp`,
+  subtitles: {
+    de: `${NOVICE_DE_R2_BASE}.de.vtt`,
+    en: `${NOVICE_DE_R2_BASE}.en.vtt`,
+    fr: `${NOVICE_DE_R2_BASE}.fr.vtt`,
+    pl: `${NOVICE_DE_R2_BASE}.pl.vtt`,
+  },
+} as const;
 
 function formatMonths(months: number, locale: PublicLocale): string {
   const num = Number.isInteger(months)
@@ -228,6 +243,7 @@ export function NoviceDivisionPage() {
   const { data, failed } = useCommunityInsights();
   const noviceFunnel = useNoviceRoundFunnel();
   const [methodologyOpen, setMethodologyOpen] = useState(false);
+  const [videoLoaded, setVideoLoaded] = useState(false);
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -351,6 +367,39 @@ export function NoviceDivisionPage() {
                   pubLocale,
                 )}
               </p>
+
+              <div class="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold">
+                <a
+                  href="#story-video"
+                  onClick={() => {
+                    trackUmamiEvent('Teaser-Video öffnen', {
+                      position: 'Novice Story Hero',
+                      video: 'novice-hell-v1',
+                    });
+                  }}
+                  class="inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-extrabold bg-white dark:bg-wcsNavy-800 text-wcsNavy-900 dark:text-white border border-wcsPink-500/60 dark:border-wcsPink-500/55 hover:border-wcsPink-500 hover:text-wcsPink-600 dark:hover:text-wcsPink-400 shadow-xs transition-all"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="w-5 h-5 rounded-full bg-wcsPink-500 text-white inline-flex items-center justify-center pl-0.5 shrink-0"
+                  >
+                    <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5.14v14l11-7-11-7Z" />
+                    </svg>
+                  </span>
+                  <span>
+                    {pickPublic(
+                      {
+                        de: 'Video ansehen (4:36)',
+                        en: 'Watch video (4:34)',
+                        fr: 'Voir la vidéo (4:34 · sous-titres FR)',
+                        pl: 'Obejrzyj wideo (4:34 · napisy PL)',
+                      },
+                      pubLocale,
+                    )}
+                  </span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -553,6 +602,162 @@ export function NoviceDivisionPage() {
                 </span>
               </li>
             </ul>
+          </section>
+
+          {/* Data Story #2 Video (DE: native R2 HTML5 · EN/FR/PL: 2-click youtube-nocookie.com) */}
+          <section
+            id="story-video"
+            aria-label={pickPublic(
+              {
+                de: 'Video-Zusammenfassung: Gibt es „Novice Hell“ wirklich?',
+                en: 'Video walkthrough: Is “Novice Hell” really real?',
+                fr: 'Vidéo : le « Novice Hell » existe-t-il vraiment ?',
+                pl: 'Wideo: czy „Novice Hell” naprawdę istnieje?',
+              },
+              pubLocale,
+            )}
+            class="rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 p-5 sm:p-7 shadow-sm space-y-4"
+            data-youtube-two-click={pubLocale === 'de' ? undefined : videoLoaded ? 'loaded' : 'idle'}
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="space-y-0.5">
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+                  {pickPublic(
+                    {
+                      de: 'Die ganze Story als ruhiges Video (4:36 Min.)',
+                      en: 'Watch the calm video walkthrough (4:34)',
+                      fr: 'Voir la vidéo récapitulative (4:34)',
+                      pl: 'Obejrzyj spokojne podsumowanie wideo (4:34)',
+                    },
+                    pubLocale,
+                  )}
+                </h2>
+                <p class="text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300">
+                  {pickPublic(
+                    {
+                      de: 'Deutsche Tonspur (100 % cookie-frei direkt über uns) · Untertitel DE / EN / FR / PL.',
+                      en: 'English audio with English, German, Polish & French subtitles.',
+                      fr: 'Audio en anglais avec sous-titres FR, EN, DE et PL.',
+                      pl: 'Angielski lektor z napisami PL, EN, DE i FR.',
+                    },
+                    pubLocale,
+                  )}
+                </p>
+              </div>
+              <a
+                href={NOVICE_STORY_YOUTUBE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-xs font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline shrink-0"
+              >
+                <span>
+                  {pickPublic(
+                    {
+                      de: 'Englische Fassung auf YouTube',
+                      en: 'Open on YouTube',
+                      fr: 'Ouvrir sur YouTube',
+                      pl: 'Otwórz na YouTube',
+                    },
+                    pubLocale,
+                  )}
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            {pubLocale === 'de' ? (
+              <div class="relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-950 border border-wcsNavy-200/70 dark:border-slate-700/80">
+                <video
+                  controls
+                  preload="none"
+                  playsInline
+                  crossOrigin="anonymous"
+                  poster={NOVICE_DE_VIDEO.poster}
+                  onPlay={() => {
+                    trackUmamiEvent('Data-Story-Video', {
+                      story: 'novice-division',
+                      action: 'play-r2-de',
+                    });
+                  }}
+                  class="w-full h-full object-cover"
+                >
+                  <source src={NOVICE_DE_VIDEO.src} type="video/mp4" />
+                  <track kind="subtitles" srcLang="de" label="Deutsch" src={NOVICE_DE_VIDEO.subtitles.de} />
+                  <track kind="subtitles" srcLang="en" label="English" src={NOVICE_DE_VIDEO.subtitles.en} />
+                  <track kind="subtitles" srcLang="fr" label="Français" src={NOVICE_DE_VIDEO.subtitles.fr} />
+                  <track kind="subtitles" srcLang="pl" label="Polski" src={NOVICE_DE_VIDEO.subtitles.pl} />
+                </video>
+              </div>
+            ) : (
+              <div class="relative aspect-video w-full overflow-hidden rounded-2xl bg-gradient-to-br from-wcsNavy-900 via-wcsNavy-950 to-teal-950 border border-wcsNavy-200/70 dark:border-slate-700/80">
+                {videoLoaded ? (
+                  <iframe
+                    class="w-full h-full border-0"
+                    src={`https://www.youtube-nocookie.com/embed/${NOVICE_STORY_YOUTUBE_ID}?autoplay=1&rel=0`}
+                    title="Is “Novice Hell” Real? 28,476 WCS Dancers Analyzed"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVideoLoaded(true);
+                      trackUmamiEvent('Data-Story-Video', {
+                        story: 'novice-division',
+                        action: 'play',
+                      });
+                    }}
+                    class="w-full h-full flex flex-col items-center justify-center gap-3 px-6 text-center text-white hover:bg-white/5 transition-colors cursor-pointer group"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-wcsPink-500 text-white shadow-lg group-hover:scale-105 transition-transform"
+                    >
+                      <svg viewBox="0 0 24 24" class="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </span>
+                    <span class="text-sm sm:text-lg font-extrabold leading-snug max-w-xl">
+                      {pickPublic(
+                        {
+                          de: 'Gibt es „Novice Hell“ wirklich? 28.476 WCS-Tänzer analysiert',
+                          en: 'Is “Novice Hell” Real? 28,476 WCS Dancers Analyzed',
+                          fr: 'Le « Novice Hell » existe-t-il ? 28 476 danseurs WCS analysés',
+                          pl: 'Czy „Novice Hell” istnieje? Analiza 28 476 tancerzy WCS',
+                        },
+                        pubLocale,
+                      )}
+                    </span>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1 text-xs font-semibold text-white/90">
+                      <span>
+                        {pickPublic(
+                          {
+                            de: 'Video laden (YouTube · 4:34)',
+                            en: 'Load video (YouTube · 4:34)',
+                            fr: 'Charger la vidéo (YouTube · 4:34)',
+                            pl: 'Załaduj wideo (YouTube · 4:34)',
+                          },
+                          pubLocale,
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+              {pickPublic(
+                {
+                  de: '100 % cookie-frei: Die deutsche Fassung läuft direkt über unseren Speicher (Cloudflare R2) ohne Drittanbieter-Verbindung.',
+                  en: 'Note: A connection to YouTube (youtube-nocookie.com) is only established after clicking the video.',
+                  fr: 'Remarque : la connexion à YouTube (youtube-nocookie.com) n’est établie qu’après un clic sur la vidéo.',
+                  pl: 'Uwaga: połączenie z YouTube (youtube-nocookie.com) jest nawiązywane dopiero po kliknięciu wideo.',
+                },
+                pubLocale,
+              )}
+            </p>
           </section>
 
           {/* Current Division Stack (Static Snapshot – 5 Main Divisions) */}

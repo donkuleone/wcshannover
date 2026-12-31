@@ -30,6 +30,7 @@ export interface TeaserVideoVariant {
   poster: string;
   durationStamp?: string;
   subtitles?: Partial<Record<'de' | 'en' | 'fr' | 'pl', string>>;
+  youtubeId?: string;
 }
 
 export interface TeaserVideoConfig {

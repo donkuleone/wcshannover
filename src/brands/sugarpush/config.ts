@@ -68,6 +68,7 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
         poster:
           'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en-poster.webp',
         durationStamp: '1:46',
+        youtubeId: 'XGo4N7nsulI',
         subtitles: {
           en: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.en.vtt',
           de: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-youtube-trailer-v10-en.de.vtt',

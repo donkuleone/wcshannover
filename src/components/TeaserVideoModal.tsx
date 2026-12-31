@@ -22,6 +22,7 @@ function resolveTeaserVariant(
   durationStamp: string;
   subtitles: Partial<Record<'de' | 'en' | 'fr' | 'pl', string>>;
   hasAudioSwitch: boolean;
+  youtubeId?: string;
 } {
   const hasDe = Boolean(video.variants?.de);
   const hasEn = Boolean(video.variants?.en);
@@ -41,6 +42,7 @@ function resolveTeaserVariant(
     durationStamp: variant?.durationStamp ?? video.durationStamp,
     subtitles: variant?.subtitles ?? (video.subtitlesEn ? { en: video.subtitlesEn } : {}),
     hasAudioSwitch: hasDe && hasEn,
+    youtubeId: variant?.youtubeId,
   };
 }
 
@@ -154,15 +156,25 @@ export function TeaserVideoModal({
                 )}
               </span>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-wcsNavy-100 dark:bg-wcsNavy-800 text-wcsNavy-700 dark:text-slate-300 border border-wcsNavy-200/80 dark:border-slate-700">
-                {pickPublic(
-                  {
-                    de: '100 % cookie-frei · HTML5',
-                    en: '100% cookie-free · HTML5',
-                    fr: '100 % sans cookies · HTML5',
-                    pl: '100% bez ciasteczek · HTML5',
-                  },
-                  pubLocale,
-                )}
+                {resolved.youtubeId
+                  ? pickPublic(
+                      {
+                        de: 'YouTube · ohne Cookies vor Klick',
+                        en: 'YouTube · no cookies before click',
+                        fr: 'YouTube · sans cookies avant clic',
+                        pl: 'YouTube · bez ciasteczek przed kliknięciem',
+                      },
+                      pubLocale,
+                    )
+                  : pickPublic(
+                      {
+                        de: '100 % cookie-frei · HTML5',
+                        en: '100% cookie-free · HTML5',
+                        fr: '100 % sans cookies · HTML5',
+                        pl: '100% bez ciasteczek · HTML5',
+                      },
+                      pubLocale,
+                    )}
               </span>
               {Object.keys(resolved.subtitles).length > 0 && (
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/12 text-sky-700 dark:text-sky-300">
@@ -253,7 +265,22 @@ export function TeaserVideoModal({
         {/* HTML5-Video-Player (auf iPhone Direkt-Play-Link statt eingebettetem <video>) */}
         <div class="p-4 sm:p-6 space-y-4">
           <div class="relative rounded-2xl overflow-hidden bg-slate-950 shadow-lg ring-1 ring-black/10 dark:ring-white/10">
-            {isIphone ? (
+            {resolved.youtubeId ? (
+              <div
+                class="relative w-full aspect-video bg-slate-950"
+                data-youtube-two-click="loaded"
+              >
+                <iframe
+                  id="teaser-video-player"
+                  key={resolved.youtubeId}
+                  class="w-full h-full border-0"
+                  src={`https://www.youtube-nocookie.com/embed/${resolved.youtubeId}?autoplay=1&rel=0`}
+                  title={video.titleEn ?? ACTIVE_BRAND.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : isIphone ? (
               <a
                 id="teaser-video-player"
                 href={resolved.src}

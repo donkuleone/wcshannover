@@ -171,6 +171,24 @@ export function NoviceDivisionPage() {
   const maxHistPct = overall
     ? Math.max(...overall.histogram.map((h) => h.pct), 1)
     : 35;
+  const histByKey = overall
+    ? Object.fromEntries(overall.histogram.map((h) => [h.key, h]))
+    : null;
+  const under1yPct = histByKey
+    ? (histByKey.lt6m?.pct ?? 0) + (histByKey['6to12m']?.pct ?? 0)
+    : 32.2;
+  const under1yCount = histByKey
+    ? (histByKey.lt6m?.count ?? 0) + (histByKey['6to12m']?.count ?? 0)
+    : 1863;
+  const oneTo2yPct = histByKey?.['1to2y']?.pct ?? 33.6;
+  const oneTo2yCount = histByKey?.['1to2y']?.count ?? 1943;
+  const over2yPct = histByKey
+    ? (histByKey['2to3y']?.pct ?? 0) + (histByKey['3yPlus']?.pct ?? 0)
+    : 34.1;
+  const over2yCount = histByKey
+    ? (histByKey['2to3y']?.count ?? 0) + (histByKey['3yPlus']?.count ?? 0)
+    : 1975;
+  const thirdsTotal = Math.max(under1yPct + oneTo2yPct + over2yPct, 1);
   const maxTransitionMonths = transitions.length
     ? Math.max(...transitions.map((t) => t.medianMonths), 1)
     : 40;
@@ -452,30 +470,148 @@ export function NoviceDivisionPage() {
                 </div>
 
                 <div class="space-y-3 pt-2">
-                  {overall.histogram.map((bin) => (
-                    <div key={bin.key} class="space-y-1">
-                      <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
-                        <span class="text-wcsNavy-800 dark:text-slate-200">
-                          {HIST_LABELS[bin.key][pubLocale]}
-                        </span>
-                        <span class="tabular-nums text-wcsNavy-600 dark:text-slate-300">
-                          {formatPct(bin.pct, pubLocale)} · {formatInteger(bin.count, pubLocale)}
-                        </span>
+                  {overall.histogram.map((bin) => {
+                    const isLargest = bin.pct === maxHistPct;
+                    return (
+                      <div key={bin.key} class="space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-x-2 text-xs sm:text-sm font-semibold">
+                          <span class="text-wcsNavy-800 dark:text-slate-200">
+                            {HIST_LABELS[bin.key][pubLocale]}
+                            {isLargest && (
+                              <span class="font-medium text-wcsPink-600 dark:text-wcsPink-400">
+                                {pickPublic(
+                                  {
+                                    de: ' · größte Gruppe',
+                                    en: ' · largest group',
+                                    fr: ' · plus grand groupe',
+                                    pl: ' · największa grupa',
+                                  },
+                                  pubLocale,
+                                )}
+                              </span>
+                            )}
+                          </span>
+                          <span class="tabular-nums text-wcsNavy-600 dark:text-slate-300">
+                            {formatPct(bin.pct, pubLocale)} · {formatInteger(bin.count, pubLocale)}
+                          </span>
+                        </div>
+                        <div class="relative h-3.5 rounded-full bg-wcsNavy-150 dark:bg-wcsNavy-900 overflow-hidden">
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <div
+                            class={`relative h-full rounded-full transition-all ${
+                              bin.key === '3yPlus'
+                                ? 'bg-amber-500 dark:bg-amber-400'
+                                : bin.key === '1to2y'
+                                  ? 'bg-wcsPink-500 dark:bg-wcsPink-400'
+                                  : 'bg-emerald-500 dark:bg-emerald-400'
+                            }`}
+                            style={{ width: `${Math.max(1.5, Math.min(100, bin.pct))}%` }}
+                          />
+                        </div>
                       </div>
-                      <div class="h-3.5 rounded-full bg-wcsNavy-150 dark:bg-wcsNavy-900 overflow-hidden">
-                        <div
-                          class={`h-full rounded-full transition-all ${
-                            bin.key === '3yPlus'
-                              ? 'bg-amber-500 dark:bg-amber-400'
-                              : bin.key === '1to2y'
-                                ? 'bg-wcsPink-500 dark:bg-wcsPink-400'
-                                : 'bg-emerald-500 dark:bg-emerald-400'
-                          }`}
-                          style={{ width: `${Math.max(2, (bin.pct / maxHistPct) * 100)}%` }}
-                        />
+                    );
+                  })}
+
+                  <div
+                    aria-hidden="true"
+                    class="flex items-center justify-between pt-0.5 text-[11px] font-medium tabular-nums text-wcsNavy-400 dark:text-slate-500"
+                  >
+                    <span>0%</span>
+                    <span>25%</span>
+                    <span>50%</span>
+                    <span>75%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+
+                {/* Rule of Thirds plain-language summary */}
+                <div class="rounded-2xl bg-wcsNavy-100/80 dark:bg-wcsNavy-900/70 border border-wcsNavy-200/80 dark:border-slate-700/60 p-4 sm:p-5 space-y-3.5">
+                  <div class="space-y-1">
+                    <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
+                      {pickPublic(
+                        {
+                          de: 'Einfach gemerkt · Die Drittel-Regel',
+                          en: 'Easy to remember · The rule of thirds',
+                          fr: 'À retenir · La règle des trois tiers',
+                          pl: 'Łatwe do zapamiętania · Reguła trzech części',
+                        },
+                        pubLocale,
+                      )}
+                    </p>
+                    <p class="text-xs sm:text-sm text-wcsNavy-700 dark:text-slate-200 leading-relaxed">
+                      {pickPublic(
+                        {
+                          de: `Fast exakt eine Drittel-Regel: rund ein Drittel schafft es in unter einem Jahr (${formatPct(under1yPct, pubLocale)}), ein Drittel braucht 1 bis 2 Jahre (${formatPct(oneTo2yPct, pubLocale)}) und ein gutes Drittel über 2 Jahre (${formatPct(over2yPct, pubLocale)}) — davon fast jeder Fünfte über 3 Jahre.`,
+                          en: `It splits almost evenly into thirds: about a third move up in under a year (${formatPct(under1yPct, pubLocale)}), a third take 1–2 years (${formatPct(oneTo2yPct, pubLocale)}), and just over a third take more than 2 years (${formatPct(over2yPct, pubLocale)}) — including nearly 1 in 5 over 3 years.`,
+                          fr: `La répartition forme presque trois tiers égaux : environ un tiers passe en moins d’un an (${formatPct(under1yPct, pubLocale)}), un tiers en 1 à 2 ans (${formatPct(oneTo2yPct, pubLocale)}) et un bon tiers en plus de 2 ans (${formatPct(over2yPct, pubLocale)}), dont près d’un sur cinq en plus de 3 ans.`,
+                          pl: `Rozkład układa się niemal równo w trzy części: około jedna trzecia awansuje w mniej niż rok (${formatPct(under1yPct, pubLocale)}), jedna trzecia w 1–2 lata (${formatPct(oneTo2yPct, pubLocale)}), a nieco ponad jedna trzecia potrzebuje ponad 2 lat (${formatPct(over2yPct, pubLocale)}) — w tym prawie co piąty ponad 3 lat.`,
+                        },
+                        pubLocale,
+                      )}
+                    </p>
+                  </div>
+
+                  <div class="flex h-3 w-full overflow-hidden rounded-full bg-wcsNavy-200 dark:bg-slate-800 gap-0.5">
+                    <div
+                      class="h-full bg-emerald-500 dark:bg-emerald-400"
+                      style={{ width: `${(under1yPct / thirdsTotal) * 100}%` }}
+                    />
+                    <div
+                      class="h-full bg-wcsPink-500 dark:bg-wcsPink-400"
+                      style={{ width: `${(oneTo2yPct / thirdsTotal) * 100}%` }}
+                    />
+                    <div
+                      class="h-full bg-amber-500 dark:bg-amber-400"
+                      style={{ width: `${(over2yPct / thirdsTotal) * 100}%` }}
+                    />
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="flex items-start gap-2">
+                      <span aria-hidden="true" class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+                      <div>
+                        <p class="font-semibold text-wcsNavy-900 dark:text-slate-100">
+                          {pickPublic(
+                            { de: 'Unter 1 Jahr', en: 'Under 1 year', fr: 'Moins d’un an', pl: 'Poniżej 1 roku' },
+                            pubLocale,
+                          )}
+                        </p>
+                        <p class="tabular-nums text-wcsNavy-600 dark:text-slate-300">
+                          {formatPct(under1yPct, pubLocale)} · {formatInteger(under1yCount, pubLocale)}
+                        </p>
                       </div>
                     </div>
-                  ))}
+                    <div class="flex items-start gap-2">
+                      <span aria-hidden="true" class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-wcsPink-500 dark:bg-wcsPink-400" />
+                      <div>
+                        <p class="font-semibold text-wcsNavy-900 dark:text-slate-100">
+                          {pickPublic(
+                            { de: '1–2 Jahre', en: '1–2 years', fr: '1–2 ans', pl: '1–2 lata' },
+                            pubLocale,
+                          )}
+                        </p>
+                        <p class="tabular-nums text-wcsNavy-600 dark:text-slate-300">
+                          {formatPct(oneTo2yPct, pubLocale)} · {formatInteger(oneTo2yCount, pubLocale)}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span aria-hidden="true" class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500 dark:bg-amber-400" />
+                      <div>
+                        <p class="font-semibold text-wcsNavy-900 dark:text-slate-100">
+                          {pickPublic(
+                            { de: 'Über 2 Jahre', en: 'Over 2 years', fr: 'Plus de 2 ans', pl: 'Ponad 2 lata' },
+                            pubLocale,
+                          )}
+                        </p>
+                        <p class="tabular-nums text-wcsNavy-600 dark:text-slate-300">
+                          {formatPct(over2yPct, pubLocale)} · {formatInteger(over2yCount, pubLocale)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </>
             )}

@@ -761,6 +761,11 @@ export function buildNoviceDivisionStaticHtml(
   const p75Mo = overall ? String(overall.p75Months) : '29';
   const p90Mo = overall ? String(overall.p90Months) : '51';
   const medFinals = overall ? String(overall.medianFinals) : '5';
+  const histByKey = overall ? Object.fromEntries(overall.histogram.map((h) => [h.key, h.pct])) : null;
+  const dec = locale === 'en' ? '.' : ',';
+  const under1yPct = ((histByKey ? (histByKey.lt6m ?? 0) + (histByKey['6to12m'] ?? 0) : 32.2)).toFixed(1).replace('.', dec);
+  const oneTo2yPct = ((histByKey?.['1to2y'] ?? 33.6)).toFixed(1).replace('.', dec);
+  const over2yPct = ((histByKey ? (histByKey['2to3y'] ?? 0) + (histByKey['3yPlus'] ?? 0) : 34.1)).toFixed(1).replace('.', dec);
   const leaderMo = leader ? String(leader.medianMonths) : '16';
   const followerMo = follower ? String(follower.medianMonths) : '16';
   const matN = mature ? formatInteger(mature.n, locale) : '4480';
@@ -796,6 +801,7 @@ export function buildNoviceDivisionStaticHtml(
     <section>
       <h2>Die wichtigsten Zahlen von Novice nach Intermediate</h2>
       <p>Gemessen vom ersten Novice-Punkt bis zum ersten Intermediate-Punkt bei ${nGrad} Aufsteiger:innen braucht jeder Zweite (Median) rund ${medMo} Monate und ${medFinals} Punkte-Finals. Das schnellste Viertel schafft den Sprung in maximal ${p25Mo} Monaten, drei von vier in bis zu ${p75Mo} Monaten, und jeder Zehnte braucht ${p90Mo} Monate oder länger.</p>
+      <p>Einfach gemerkt — fast exakt eine Drittel-Regel: rund ein Drittel schafft es in unter einem Jahr (${under1yPct} %), ein Drittel braucht 1 bis 2 Jahre (${oneTo2yPct} %, größte Gruppe) und ein gutes Drittel über 2 Jahre (${over2yPct} %), davon fast jeder Fünfte über 3 Jahre.</p>
       <p>Im Vergleich von Leader (${leaderMo} Monate) und Follower (${followerMo} Monate) zeigt sich praktisch kein Unterschied — beide Rollen liegen auf den Monat genau gleichauf.</p>
     </section>
     <section>
@@ -833,6 +839,7 @@ export function buildNoviceDivisionStaticHtml(
     <section>
       <h2>Les chiffres clés entre Novice et Intermediate</h2>
       <p>Du premier point Novice au premier point Intermediate chez ${nGrad} danseurs promus, un danseur sur deux (médiane) met ${medMo} mois et ${medFinals} finales primées. Le quart le plus rapide atteint Intermediate en ${p25Mo} mois maximum, trois sur quatre en ${p75Mo} mois, et un sur dix met ${p90Mo} mois ou plus.</p>
+      <p>À retenir — presque trois tiers égaux : environ un tiers passe en moins d’un an (${under1yPct} %), un tiers en 1 à 2 ans (${oneTo2yPct} %, plus grand groupe) et un bon tiers en plus de 2 ans (${over2yPct} %), dont près d’un sur cinq en plus de 3 ans.</p>
       <p>La comparaison entre Leader (${leaderMo} mois) et Follower (${followerMo} mois) ne montre quasiment aucune différence : les deux rôles progressent exactement au même rythme médian.</p>
     </section>
     <section>
@@ -870,6 +877,7 @@ export function buildNoviceDivisionStaticHtml(
     <section>
       <h2>Najważniejsze liczby od Novice do Intermediate</h2>
       <p>Od pierwszego punktu Novice do pierwszego punktu Intermediate wśród ${nGrad} awansujących tancerzy połowa (mediana) potrzebuje ${medMo} miesięcy i ${medFinals} punktowanych finałów. Najszybsza czwarta część awansuje w maksymalnie ${p25Mo} miesięcy, trzech na czterech w ${p75Mo} miesięcy, a co dziesiąty potrzebuje ${p90Mo} miesięcy lub dłużej.</p>
+      <p>Łatwe do zapamiętania — niemal równe trzy części: około jedna trzecia awansuje w mniej niż rok (${under1yPct}%), jedna trzecia w 1–2 lata (${oneTo2yPct}%, największa grupa), a nieco ponad jedna trzecia potrzebuje ponad 2 lat (${over2yPct}%) — w tym prawie co piąty ponad 3 lat.</p>
       <p>Porównanie Leaderów (${leaderMo} mies.) i Followerów (${followerMo} mies.) pokazuje praktycznie brak różnicy — obie role idą identycznym tempem.</p>
     </section>
     <section>
@@ -910,6 +918,7 @@ export function buildNoviceDivisionStaticHtml(
     <section>
       <h2>Key numbers from Novice to Intermediate</h2>
       <p>Measured from the first Novice point to the first Intermediate point across ${nGrad} graduates, half of dancers (median) take ${medMo} months and ${medFinals} scoring finals. The fastest quarter moves up within ${p25Mo} months, three out of four within ${p75Mo} months, and one in ten takes ${p90Mo} months or longer.</p>
+      <p>Easy to remember — it splits almost evenly into thirds: about a third move up in under a year (${under1yPct}%), a third take 1–2 years (${oneTo2yPct}%, largest group), and just over a third take more than 2 years (${over2yPct}%) — including nearly 1 in 5 over 3 years.</p>
       <p>Comparing Leaders (${leaderMo} months) and Followers (${followerMo} months) shows virtually no difference — both roles move at the exact same median pace.</p>
     </section>
     <section>

@@ -14,7 +14,9 @@
  * das Modul identisch importieren können.
  */
 import {
+  getRegionForCountryCode,
   inferEventTierFromResult,
+  isLargeTierTop5Result,
   type UsSubRegion,
   type WsdcAnalyticsEventEntry,
   type WsdcAnalyticsRow,
@@ -117,12 +119,37 @@ export interface YearlyDivisionStackPoint {
   dualRoleSharePct: number;
 }
 
+export interface RegionalCohortSlice {
+  n: number;
+  medianMonths: number;
+  medianFinals: number;
+}
+
+export interface RegionalDrivers {
+  n: number;
+  medianFinalsPerYear: number;
+  meanFinalsPerYear: number;
+  activeFinalsPerActiveYear: number;
+  awayCountryPct: number;
+  awaySubRegionPct: number | null;
+  multiCountryDancersPct: number;
+  avgDistinctEventsNovToInt: number;
+  pandemicCohortSharePct: number;
+  prePandemicNovToInt: RegionalCohortSlice | null;
+  postPandemicNovToInt: RegionalCohortSlice | null;
+  avgPointsPerNoviceFinal: number;
+  medianPointsPerNoviceFinal: number;
+  top5SharePct: number;
+  largeTierTop5SharePct: number | null;
+}
+
 export interface RegionalProgressionEntry {
   key: WsdcGeoRegion;
   activeDancers: number;
   noviceToInt: SimpleProgressionStats | null;
   toAdv: SimpleProgressionStats | null;
   toAls: SimpleProgressionStats | null;
+  drivers?: RegionalDrivers | null;
 }
 
 export interface UsSubRegionProgressionEntry {
@@ -131,6 +158,7 @@ export interface UsSubRegionProgressionEntry {
   noviceToInt: SimpleProgressionStats | null;
   toAdv: SimpleProgressionStats | null;
   toAls: SimpleProgressionStats | null;
+  drivers?: RegionalDrivers | null;
 }
 
 export interface CountryProgressionEntry {
@@ -140,6 +168,7 @@ export interface CountryProgressionEntry {
   noviceToInt: SimpleProgressionStats | null;
   toAdv: SimpleProgressionStats | null;
   toAls: SimpleProgressionStats | null;
+  drivers?: RegionalDrivers | null;
 }
 
 export interface TierBucketStat {
@@ -347,14 +376,20 @@ function inferHomeGeo(
     const ev = events[String(rows[i][1])];
     if (!ev) continue;
     const [cc, reg, , usReg] = ev;
+    const resolvedReg = cc ? getRegionForCountryCode(cc) : reg;
     if (cc) countryCounts.set(cc, (countryCounts.get(cc) ?? 0) + 1);
-    if (reg) regionCounts.set(reg, (regionCounts.get(reg) ?? 0) + 1);
+    if (resolvedReg) regionCounts.set(resolvedReg, (regionCounts.get(resolvedReg) ?? 0) + 1);
     if (usReg) usCounts.set(usReg, (usCounts.get(usReg) ?? 0) + 1);
   }
 
+  const countryCode = modalString(countryCounts) ?? '';
+  const region = countryCode
+    ? getRegionForCountryCode(countryCode)
+    : (modalString(regionCounts) ?? 'OTHER');
+
   return {
-    countryCode: modalString(countryCounts) ?? '',
-    region: modalString(regionCounts) ?? 'OTHER',
+    countryCode,
+    region,
     usRegion: modalString(usCounts) ?? '',
   };
 }
@@ -531,16 +566,205 @@ const US_SUB_REGIONS: ReadonlyArray<Exclude<UsSubRegion, ''>> = [
   'US_SOUTH',
 ];
 
+interface RegionalDriverSample {
+  months: number;
+  finals: number;
+  finalsPerYear: number;
+  startYear: number;
+  distinctEvents: number;
+  distinctCountries: number;
+  knownCountryFinals: number;
+  awayCountryFinals: number;
+  knownSubRegionFinals: number;
+  awaySubRegionFinals: number;
+  novicePoints: number[];
+  top5Count: number;
+  largeTierTop5Count: number;
+  knownTop5Count: number;
+}
+
+interface RegionalAccumulator {
+  active: number;
+  novToInt: DurationSample[];
+  toAdv: DurationSample[];
+  toAls: DurationSample[];
+  activeFinalsPerYear: number[];
+  driverSamples: RegionalDriverSample[];
+}
+
+function buildRegionalDriverSample(
+  sample: DurationSample,
+  primaryRows: WsdcAnalyticsRow[],
+  novStartIdx: number,
+  intStartIdx: number,
+  geo: { countryCode: string; region: WsdcGeoRegion; usRegion: UsSubRegion },
+  events: Record<string, WsdcAnalyticsEventEntry>,
+): RegionalDriverSample {
+  const slice = primaryRows.slice(novStartIdx, intStartIdx + 1);
+  const eventIds = new Set<number>();
+  const countries = new Set<string>();
+  let knownCountryFinals = 0;
+  let awayCountryFinals = 0;
+  let knownSubRegionFinals = 0;
+  let awaySubRegionFinals = 0;
+
+  for (let i = 0; i < slice.length; i++) {
+    const evId = slice[i][1];
+    eventIds.add(evId);
+    const ev = events[String(evId)];
+    if (!ev) continue;
+    const [cc, , , usReg] = ev;
+    if (cc) {
+      countries.add(cc);
+      if (geo.countryCode) {
+        knownCountryFinals++;
+        if (cc !== geo.countryCode) awayCountryFinals++;
+      }
+    }
+    if (usReg && geo.usRegion) {
+      knownSubRegionFinals++;
+      if (usReg !== geo.usRegion) awaySubRegionFinals++;
+    }
+  }
+
+  const novRows =
+    intStartIdx > novStartIdx
+      ? primaryRows.slice(novStartIdx, intStartIdx)
+      : primaryRows.slice(novStartIdx, novStartIdx + 1);
+  const novicePoints: number[] = [];
+  let top5Count = 0;
+  let largeTierTop5Count = 0;
+  let knownTop5Count = 0;
+
+  for (let i = 0; i < novRows.length; i++) {
+    const r = novRows[i];
+    const pts = Number(r[5]) || 0;
+    if (pts > 0) novicePoints.push(pts);
+    const isLarge = isLargeTierTop5Result(r[4], pts);
+    if (isLarge !== null) {
+      top5Count++;
+      knownTop5Count++;
+      if (isLarge) largeTierTop5Count++;
+    }
+  }
+
+  return {
+    months: sample.months,
+    finals: sample.finals,
+    finalsPerYear: sample.finalsPerYear,
+    startYear: sample.startYear,
+    distinctEvents: eventIds.size,
+    distinctCountries: countries.size,
+    knownCountryFinals,
+    awayCountryFinals,
+    knownSubRegionFinals,
+    awaySubRegionFinals,
+    novicePoints,
+    top5Count,
+    largeTierTop5Count,
+    knownTop5Count,
+  };
+}
+
+function summarizeCohortSlice(
+  samples: RegionalDriverSample[],
+  minK: number,
+): RegionalCohortSlice | null {
+  if (samples.length < minK) return null;
+  const durations = samples.map((s) => s.months).sort((a, b) => a - b);
+  const finals = samples.map((s) => s.finals).sort((a, b) => a - b);
+  return {
+    n: samples.length,
+    medianMonths: round1(quantile(durations, 0.5)),
+    medianFinals: round1(quantile(finals, 0.5)),
+  };
+}
+
+function summarizeRegionalDrivers(
+  samples: RegionalDriverSample[],
+  activeFinalsPerYearValues: number[],
+  includeSubRegionAway: boolean,
+  minK: number,
+): RegionalDrivers | null {
+  if (samples.length < minK) return null;
+
+  const fpy = samples.map((s) => s.finalsPerYear).sort((a, b) => a - b);
+  let knownCountryFinals = 0;
+  let awayCountryFinals = 0;
+  let knownSubRegionFinals = 0;
+  let awaySubRegionFinals = 0;
+  let multiCountryDancers = 0;
+  let distinctEventsSum = 0;
+  let pandemicCohortCount = 0;
+  const prePandemic: RegionalDriverSample[] = [];
+  const postPandemic: RegionalDriverSample[] = [];
+  const allNovPts: number[] = [];
+  let totalNovFinals = 0;
+  let totalTop5 = 0;
+  let totalKnownTop5 = 0;
+  let totalLargeTop5 = 0;
+
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    knownCountryFinals += s.knownCountryFinals;
+    awayCountryFinals += s.awayCountryFinals;
+    knownSubRegionFinals += s.knownSubRegionFinals;
+    awaySubRegionFinals += s.awaySubRegionFinals;
+    if (s.distinctCountries >= 2) multiCountryDancers++;
+    distinctEventsSum += s.distinctEvents;
+    if (s.startYear >= 2016 && s.startYear <= 2021) pandemicCohortCount++;
+    if (s.startYear >= 2012 && s.startYear <= 2015) prePandemic.push(s);
+    if (s.startYear >= 2022 && s.startYear <= 2025) postPandemic.push(s);
+    for (let j = 0; j < s.novicePoints.length; j++) {
+      allNovPts.push(s.novicePoints[j]);
+    }
+    totalNovFinals += s.novicePoints.length;
+    totalTop5 += s.top5Count;
+    totalKnownTop5 += s.knownTop5Count;
+    totalLargeTop5 += s.largeTierTop5Count;
+  }
+
+  allNovPts.sort((a, b) => a - b);
+  const activeFpy =
+    activeFinalsPerYearValues.length > 0 ? round2(mean(activeFinalsPerYearValues)) : 0;
+
+  return {
+    n: samples.length,
+    medianFinalsPerYear: round2(quantile(fpy, 0.5)),
+    meanFinalsPerYear: round2(mean(fpy)),
+    activeFinalsPerActiveYear: activeFpy,
+    awayCountryPct: pct(awayCountryFinals, knownCountryFinals),
+    awaySubRegionPct:
+      includeSubRegionAway && knownSubRegionFinals >= minK
+        ? pct(awaySubRegionFinals, knownSubRegionFinals)
+        : null,
+    multiCountryDancersPct: pct(multiCountryDancers, samples.length),
+    avgDistinctEventsNovToInt: round2(distinctEventsSum / samples.length),
+    pandemicCohortSharePct: pct(pandemicCohortCount, samples.length),
+    prePandemicNovToInt: summarizeCohortSlice(prePandemic, minK),
+    postPandemicNovToInt: summarizeCohortSlice(postPandemic, minK),
+    avgPointsPerNoviceFinal: allNovPts.length > 0 ? round2(mean(allNovPts)) : 0,
+    medianPointsPerNoviceFinal: allNovPts.length > 0 ? round1(quantile(allNovPts, 0.5)) : 0,
+    top5SharePct: pct(totalTop5, totalNovFinals),
+    largeTierTop5SharePct:
+      totalKnownTop5 >= minK ? pct(totalLargeTop5, totalKnownTop5) : null,
+  };
+}
+
 function getOrCreateRegionalLists<K extends string>(
-  map: Map<
-    K,
-    { active: number; novToInt: DurationSample[]; toAdv: DurationSample[]; toAls: DurationSample[] }
-  >,
+  map: Map<K, RegionalAccumulator>,
   key: K,
-) {
+): RegionalAccumulator {
   let entry = map.get(key);
   if (!entry) {
-    entry = { active: 0, novToInt: [], toAdv: [], toAls: [] };
+    entry = {
+      active: 0,
+      novToInt: [],
+      toAdv: [],
+      toAls: [],
+      activeFinalsPerYear: [],
+      driverSamples: [],
+    };
     map.set(key, entry);
   }
   return entry;
@@ -613,24 +837,9 @@ export function buildWsdcCommunityInsights(
     ALS: [],
   };
 
-  const macroMap = new Map<
-    WsdcGeoRegion,
-    { active: number; novToInt: DurationSample[]; toAdv: DurationSample[]; toAls: DurationSample[] }
-  >();
-  const usMap = new Map<
-    Exclude<UsSubRegion, ''>,
-    { active: number; novToInt: DurationSample[]; toAdv: DurationSample[]; toAls: DurationSample[] }
-  >();
-  const countryMap = new Map<
-    string,
-    {
-      region: WsdcGeoRegion;
-      active: number;
-      novToInt: DurationSample[];
-      toAdv: DurationSample[];
-      toAls: DurationSample[];
-    }
-  >();
+  const macroMap = new Map<WsdcGeoRegion, RegionalAccumulator>();
+  const usMap = new Map<Exclude<UsSubRegion, ''>, RegionalAccumulator>();
+  const countryMap = new Map<string, RegionalAccumulator & { region: WsdcGeoRegion }>();
 
   for (const dancer of Object.values(snapshot.dancers)) {
     totalDancers++;
@@ -655,7 +864,15 @@ export function buildWsdcCommunityInsights(
     const usEntry = geo.usRegion ? getOrCreateRegionalLists(usMap, geo.usRegion) : null;
     let countryEntry = geo.countryCode ? countryMap.get(geo.countryCode) : undefined;
     if (geo.countryCode && !countryEntry) {
-      countryEntry = { region: geo.region, active: 0, novToInt: [], toAdv: [], toAls: [] };
+      countryEntry = {
+        region: getRegionForCountryCode(geo.countryCode),
+        active: 0,
+        novToInt: [],
+        toAdv: [],
+        toAls: [],
+        activeFinalsPerYear: [],
+        driverSamples: [],
+      };
       countryMap.set(geo.countryCode, countryEntry);
     }
 
@@ -663,6 +880,24 @@ export function buildWsdcCommunityInsights(
       macroEntry.active++;
       if (usEntry) usEntry.active++;
       if (countryEntry) countryEntry.active++;
+
+      let recentFinals = 0;
+      const recentYears = new Set<number>();
+      for (let i = 0; i < rows.length; i++) {
+        const ym = rows[i][0];
+        if (ym <= 0) continue;
+        const y = Math.floor(ym / 100);
+        if (y >= activeThresholdYear && y <= nowYear) {
+          recentFinals++;
+          recentYears.add(y);
+        }
+      }
+      if (recentFinals > 0 && recentYears.size > 0) {
+        const fpyActive = recentFinals / recentYears.size;
+        macroEntry.activeFinalsPerYear.push(fpyActive);
+        if (usEntry) usEntry.activeFinalsPerYear.push(fpyActive);
+        if (countryEntry) countryEntry.activeFinalsPerYear.push(fpyActive);
+      }
     }
 
     // Track per-year activity (finals + active dancer + division-at-time + dual-role)
@@ -749,6 +984,17 @@ export function buildWsdcCommunityInsights(
         macroEntry.novToInt.push(sample);
         if (usEntry) usEntry.novToInt.push(sample);
         if (countryEntry) countryEntry.novToInt.push(sample);
+        const driverSample = buildRegionalDriverSample(
+          sample,
+          primaryRows,
+          novStartIdx,
+          intStartIdx,
+          geo,
+          snapshot.events,
+        );
+        macroEntry.driverSamples.push(driverSample);
+        if (usEntry) usEntry.driverSamples.push(driverSample);
+        if (countryEntry) countryEntry.driverSamples.push(driverSample);
         cumSamples.INT.push(sample);
 
         for (const cDef of COHORT_DEFS) {
@@ -864,6 +1110,12 @@ export function buildWsdcCommunityInsights(
       noviceToInt: summarizeSimple(entry.novToInt, minK),
       toAdv: summarizeSimple(entry.toAdv, minK),
       toAls: summarizeSimple(entry.toAls, minK),
+      drivers: summarizeRegionalDrivers(
+        entry.driverSamples,
+        entry.activeFinalsPerYear,
+        reg === 'NA',
+        minK,
+      ),
     });
   }
 
@@ -877,6 +1129,12 @@ export function buildWsdcCommunityInsights(
       noviceToInt: summarizeSimple(entry.novToInt, minK),
       toAdv: summarizeSimple(entry.toAdv, minK),
       toAls: summarizeSimple(entry.toAls, minK),
+      drivers: summarizeRegionalDrivers(
+        entry.driverSamples,
+        entry.activeFinalsPerYear,
+        true,
+        minK,
+      ),
     });
   }
 
@@ -890,6 +1148,12 @@ export function buildWsdcCommunityInsights(
       noviceToInt: summarizeSimple(entry.novToInt, minK),
       toAdv: summarizeSimple(entry.toAdv, minK),
       toAls: summarizeSimple(entry.toAls, minK),
+      drivers: summarizeRegionalDrivers(
+        entry.driverSamples,
+        entry.activeFinalsPerYear,
+        countryCode === 'US',
+        minK,
+      ),
     });
   }
   byCountry.sort((a, b) => b.activeDancers - a.activeDancers || a.countryCode.localeCompare(b.countryCode));

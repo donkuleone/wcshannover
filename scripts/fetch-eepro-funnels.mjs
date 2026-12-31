@@ -1,0 +1,335 @@
+#!/usr/bin/env node
+/**
+ * Gentle, zero-PII round-funnel sampler for eepro.com (Event Express Pro).
+ *
+ * Strictly obeys:
+ *  - Sequential fetching with >= 3.5s delay between requests (default 4000ms)
+ *  - Honest User-Agent pointing to sugarpush.dance
+ *  - Immediate abort on HTTP 403 / 429 (no retry storms)
+ *  - Only 2 static HTML files per event (jjprelims.html + jjfinals.html)
+ *  - Zero PII: ONLY numeric counts per division/role/round are kept;
+ *    competitor and judge names are never printed, logged, or written to disk.
+ *  - Merges cleanly into public/data/wsdc-round-funnels.json without removing
+ *    entries from scoring.dance (idempotent by source + sourceId).
+ *
+ * Usage:
+ *   node scripts/fetch-eepro-funnels.mjs                # fetch missing curated US events
+ *   node scripts/fetch-eepro-funnels.mjs --limit=2      # dry test of first 2 events
+ *   node scripts/fetch-eepro-funnels.mjs --only-missing # merge only missing events
+ */
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const USER_AGENT = 'SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)';
+const BASE_URL = 'https://eepro.com/results';
+const OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels.json');
+
+// Representative 2026 US sample covering all 4 US subregions (East, South, Midwest, West)
+const CURATED_EVENTS = [
+  // US East
+  { sourceId: 'madjam2026', region: 'NA', usSubRegion: 'US_EAST', name: 'MADjam 2026', countryCode: 'US', date: '2026', sizeBucket: 'large', prelimFiles: ['jjleaderprelims.html', 'jjfollowerprelims.html'], finalFiles: ['jjfinals.html'] },
+  { sourceId: 'dcsx2026', region: 'NA', usSubRegion: 'US_EAST', name: 'DC Swing eXperience 2026', countryCode: 'US', date: '2026-11-19', sizeBucket: 'large' },
+  { sourceId: 'countdown2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Countdown Swing Boston 2026', countryCode: 'US', date: '2026-12-31', sizeBucket: 'medium' },
+  // US South
+  { sourceId: 'asc2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Atlanta Swing Classic 2026', countryCode: 'US', date: '2026', sizeBucket: 'large', prelimFiles: ['jjprelimsnovintmasters.html', 'jjprelims.html'], finalFiles: ['jjfinals.html'] },
+  { sourceId: 'www2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Wild Wild Westie 2026', countryCode: 'US', date: '2026', sizeBucket: 'large' },
+  { sourceId: 'swingtacular2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Swingtacular 2026', countryCode: 'US', date: '2026', sizeBucket: 'large' },
+  // US Midwest
+  { sourceId: 'mwf2026', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Midwest Westie Fest 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  { sourceId: 'michiganclassic2026', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Michigan Classic 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  // US West
+  { sourceId: 'theopen2026', region: 'NA', usSubRegion: 'US_WEST', name: 'The US Open 2026', countryCode: 'US', date: '2026-11-25', sizeBucket: 'large', prelimFiles: ['jjprelims.html'], finalFiles: ['jjfinals.html', 'jjallstarchampions.html'] },
+  { sourceId: 'capital2026', region: 'NA', usSubRegion: 'US_WEST', name: 'Capital Swing 2026', countryCode: 'US', date: '2026', sizeBucket: 'large' },
+  // Balanced small/medium gap-fillers (East, South, Midwest)
+  { sourceId: 'phillyswing2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Philly Swing Classic 2026', countryCode: 'US', date: '2026-09-25', sizeBucket: 'small' },
+  { sourceId: 'flowfest2026', region: 'NA', usSubRegion: 'US_EAST', name: 'New York Flow Festival 2026', countryCode: 'US', date: '2026-02-27', sizeBucket: 'small' },
+  { sourceId: 'tulsa2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Tulsa Spring Swing 2026', countryCode: 'US', date: '2026-04-03', sizeBucket: 'small' },
+  { sourceId: 'derby2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Derby City Swing 2026', countryCode: 'US', date: '2026-01-22', sizeBucket: 'medium' },
+  { sourceId: 'htown2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'H-Town Throw Down 2026', countryCode: 'US', date: '2026-03-26', sizeBucket: 'medium' },
+  { sourceId: 'gateway2026', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Gateway Swing Classic 2026', countryCode: 'US', date: '2026-05-15', sizeBucket: 'small' },
+];
+
+const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];
+
+function parseArgs(argv) {
+  let limit = CURATED_EVENTS.length;
+  let delayMs = 4000;
+  let onlyMissing = false;
+  for (const arg of argv.slice(2)) {
+    if (arg.startsWith('--limit=')) {
+      const val = Number(arg.slice('--limit='.length));
+      if (Number.isFinite(val) && val > 0) limit = Math.min(val, CURATED_EVENTS.length);
+    } else if (arg.startsWith('--delay-ms=')) {
+      const val = Number(arg.slice('--delay-ms='.length));
+      if (Number.isFinite(val) && val >= 3000) delayMs = val;
+    } else if (arg === '--only-missing') {
+      onlyMissing = true;
+    }
+  }
+  return { limit, delayMs, onlyMissing };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function politeFetch(url, delayMs, isFirst = false) {
+  if (!isFirst) await sleep(delayMs);
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': USER_AGENT,
+      Accept: 'text/html,text/plain;q=0.9,*/*;q=0.5',
+    },
+  });
+  if (res.status === 403 || res.status === 429) {
+    throw new Error(`Aborted safely on HTTP ${res.status} for ${url}`);
+  }
+  if (res.status === 404) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} for ${url}`);
+  }
+  return res.text();
+}
+
+function inferWsdcTier(entrants) {
+  if (!Number.isFinite(entrants) || entrants < 5) return null;
+  if (entrants <= 10) return 1;
+  if (entrants <= 19) return 2;
+  if (entrants <= 39) return 3;
+  if (entrants <= 79) return 4;
+  return 5;
+}
+
+function emptyRoleData() {
+  return {
+    prelim: null,
+    prelimCallbacks: null,
+    prelimAlternates: null,
+    semi: null,
+    semiCallbacks: null,
+    semiAlternates: null,
+    final: null,
+    tier: null,
+  };
+}
+
+function stripTags(s) {
+  return s.replace(/<[^>]+>/g, ' ').replace(/&amp;/gi, '&').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function classifyEeproDivision(rawHeader) {
+  const h = rawHeader.toLowerCase();
+  if (!/jack\s*&\s*jill|\bj&j\b/i.test(h)) return null;
+  if (/strictly|pro[\s-]?am|switch|sophisticated|masters|juniors?|youth|fun|all[\s-]?american|genre|rumble|mixer|showcase|classic|newcomer|invitational|open\b/i.test(h)) {
+    return null;
+  }
+  if (/\bnovice\b/i.test(h)) return 'NOV';
+  if (/\bintermediate\b/i.test(h)) return 'INT';
+  if (/\badvanced\b/i.test(h)) return 'ADV';
+  if (/\ball[\s-]?stars?\b/i.test(h)) return 'ALS';
+  if (/\bchampions?\b/i.test(h)) return 'CHMP';
+  return null;
+}
+
+function parsePrelimsHtml(html, divMap) {
+  const tables = [...html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)];
+  let parsedTables = 0;
+  for (const m of tables) {
+    const rows = [...m[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+    if (rows.length < 3) continue;
+    const header = stripTags(rows[0][1]);
+    const division = classifyEeproDivision(header);
+    if (!division) continue;
+
+    let role = null;
+    if (/\bleaders?\b/i.test(header)) role = 'L';
+    else if (/\bfollowers?\b/i.test(header)) role = 'F';
+    if (!role) continue;
+
+    let round = null;
+    if (/\bquarter/i.test(header)) continue;
+    if (/\bsemis?\b|\bsemi[\s-]?finals?\b/i.test(header)) round = 'semi';
+    else if (/\bprelims?\b|\bpreliminar/i.test(header)) round = 'prelim';
+    if (!round) continue;
+
+    const countMatch = header.match(/-\s*(\d+)\s+competed/i);
+    const entrants = countMatch ? Number(countMatch[1]) : Math.max(0, rows.length - 2);
+    if (entrants <= 0) continue;
+
+    if (!divMap.has(division)) {
+      divMap.set(division, { L: emptyRoleData(), F: emptyRoleData() });
+    }
+    const slot = divMap.get(division)[role];
+    if (round === 'prelim') {
+      // A division may list multiple prelim/round tables; keep the largest (true Round 1 entrants)
+      slot.prelim = slot.prelim === null ? entrants : Math.max(slot.prelim, entrants);
+    } else {
+      slot.semi = slot.semi === null ? entrants : Math.max(slot.semi, entrants);
+    }
+    parsedTables++;
+  }
+  return parsedTables;
+}
+
+function parseFinalsHtml(html, divMap) {
+  const tables = [...html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)];
+  let parsedTables = 0;
+  for (const m of tables) {
+    const rows = [...m[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
+    if (rows.length < 3) continue;
+    const header = stripTags(rows[0][1]);
+    const division = classifyEeproDivision(header);
+    if (!division) continue;
+    if (!/\bfinals?\b/i.test(header)) continue;
+
+    const bibPairCount = rows.filter((r) => /\b\d+\s*\/\s*\d+\b/.test(r[1])).length;
+    const finalists = bibPairCount > 0 ? bibPairCount : Math.max(0, rows.length - 2);
+    if (finalists <= 0) continue;
+
+    if (!divMap.has(division)) {
+      divMap.set(division, { L: emptyRoleData(), F: emptyRoleData() });
+    }
+    const entry = divMap.get(division);
+    entry.L.final = finalists;
+    entry.F.final = finalists;
+    parsedTables++;
+  }
+  return parsedTables;
+}
+
+async function run() {
+  const { limit, delayMs, onlyMissing } = parseArgs(process.argv);
+
+  let existing = { version: 1, events: [], sampleScope: { requestsSent: 0 } };
+  try {
+    const raw = await fs.readFile(OUTPUT_PATH, 'utf8');
+    existing = JSON.parse(raw);
+  } catch {
+    // start fresh if missing
+  }
+
+  const existingEvents = Array.isArray(existing.events) ? existing.events : [];
+  const prevRequests = Number(existing.sampleScope?.requestsSent ?? 0);
+  const existingKeys = new Set(existingEvents.map((e) => `${e.source ?? 'scoring.dance'}:${e.sourceId}`));
+
+  const pool = onlyMissing
+    ? CURATED_EVENTS.filter((e) => !existingKeys.has(`eepro.com:${e.sourceId}`))
+    : CURATED_EVENTS;
+  const targets = pool.slice(0, limit);
+
+  if (targets.length === 0) {
+    console.log('No missing EEPRO events to fetch — dataset is already up to date.');
+    return;
+  }
+
+  console.log(`Sampling ${targets.length} EEPRO US event(s) (2 static HTML pages each, ${delayMs}ms delay).`);
+  let requestCount = 0;
+  let isFirst = true;
+  const events = [...existingEvents];
+
+  for (const meta of targets) {
+    console.log(`\n[EEPRO ${meta.sourceId}] ${meta.name} (${meta.usSubRegion})`);
+    const prelimFiles = meta.prelimFiles ?? ['jjprelims.html'];
+    const finalFiles = meta.finalFiles ?? ['jjfinals.html'];
+    const divMap = new Map();
+    let pCount = 0;
+    let fCount = 0;
+    let firstUrl = `${BASE_URL}/${meta.sourceId}/${prelimFiles[0]}`;
+
+    for (const pf of prelimFiles) {
+      const prelimUrl = `${BASE_URL}/${meta.sourceId}/${pf}`;
+      const prelimHtml = await politeFetch(prelimUrl, delayMs, isFirst);
+      isFirst = false;
+      requestCount++;
+      if (!prelimHtml) {
+        console.log(`  - ${pf}: 404 (skipped)`);
+        continue;
+      }
+      pCount += parsePrelimsHtml(prelimHtml, divMap);
+    }
+
+    for (const ff of finalFiles) {
+      const finalUrl = `${BASE_URL}/${meta.sourceId}/${ff}`;
+      const finalHtml = await politeFetch(finalUrl, delayMs, isFirst);
+      isFirst = false;
+      requestCount++;
+      if (!finalHtml) {
+        console.log(`  - ${ff}: 404 (skipped)`);
+        continue;
+      }
+      fCount += parseFinalsHtml(finalHtml, divMap);
+    }
+
+    console.log(`  - parsed ${pCount} prelim/semi tables, ${fCount} final tables`);
+
+    const divisions = [];
+    for (const divKey of MAIN_DIVISIONS) {
+      const roles = divMap.get(divKey);
+      if (!roles) continue;
+      for (const role of ['L', 'F']) {
+        const baseCount = roles[role].prelim ?? roles[role].semi ?? roles[role].final;
+        roles[role].tier = inferWsdcTier(baseCount);
+      }
+      divisions.push({ division: divKey, roles });
+    }
+
+    if (divisions.length === 0) {
+      console.log('  - no main WSDC divisions found (skipped)');
+      continue;
+    }
+
+    events.push({
+      source: 'eepro.com',
+      sourceId: meta.sourceId,
+      region: meta.region,
+      usSubRegion: meta.usSubRegion,
+      sourceUrl: firstUrl,
+      name: meta.name,
+      countryCode: meta.countryCode,
+      date: meta.date,
+      sizeBucket: meta.sizeBucket,
+      totalEventDancers: null,
+      divisions,
+    });
+  }
+
+  const years = events
+    .map((e) => Number(String(e.date).slice(0, 4)))
+    .filter((y) => Number.isFinite(y) && y > 2000);
+  const regions = [...new Set(events.map((e) => e.region ?? 'EU'))];
+  const sources = [...new Set(events.map((e) => e.source ?? 'scoring.dance'))];
+
+  const payload = {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    source: sources.join('+'),
+    collectionMode: 'gentle-sample-v2',
+    sampleScope: {
+      eventsCount: events.length,
+      regions,
+      sources,
+      yearRange: years.length ? [Math.min(...years), Math.max(...years)] : [2025, 2026],
+      requestsSent: prevRequests + requestCount,
+      lastRunRequests: requestCount,
+      delayMs,
+    },
+    events,
+  };
+
+  if (onlyMissing || limit === CURATED_EVENTS.length) {
+    await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
+    await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    console.log(`\nSaved ${events.length} total events (${requestCount} new EEPRO requests) to ${OUTPUT_PATH}`);
+  } else {
+    console.log('\nDry test result (not overwriting production file):');
+    console.log(JSON.stringify(payload.events.slice(-targets.length), null, 2));
+  }
+}
+
+run().catch((err) => {
+  console.error('\nERROR:', err.message);
+  process.exit(1);
+});

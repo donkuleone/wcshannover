@@ -1,21 +1,25 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T11:38:25.032Z",
-  "source": "scoring.dance",
-  "collectionMode": "gentle-sample-v1",
+  "generatedAt": "2026-12-31T17:29:49.578Z",
+  "source": "scoring.dance+eepro.com",
+  "collectionMode": "gentle-sample-v2",
   "sampleScope": {
-    "eventsCount": 20,
+    "eventsCount": 43,
     "regions": [
       "EU",
       "NA",
       "APAC"
     ],
+    "sources": [
+      "scoring.dance",
+      "eepro.com"
+    ],
     "yearRange": [
       2025,
       2026
     ],
-    "requestsSent": 224,
-    "lastRunRequests": 84,
+    "requestsSent": 373,
+    "lastRunRequests": 14,
     "delayMs": 4000
   },
   "events": [
@@ -2277,8 +2281,8 @@
       "region": "APAC",
       "sourceUrl": "https://scoring.dance/events/333/results/",
       "name": "Asia WCS Open 2026",
-      "countryCode": "KR",
-      "date": "2026",
+      "countryCode": "SG",
+      "date": "2026-04-16",
       "sizeBucket": "medium",
       "totalEventDancers": 485,
       "divisions": [
@@ -2379,6 +2383,2862 @@
               "semiAlternates": null,
               "final": 10,
               "tier": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "272",
+      "region": "NA",
+      "sourceUrl": "https://scoring.dance/events/272/results/",
+      "name": "Monterey Swingfest 2026",
+      "countryCode": "US",
+      "date": "2026-01-15",
+      "sizeBucket": "large",
+      "totalEventDancers": 466,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 71,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 2,
+              "semi": 44,
+              "semiCallbacks": 17,
+              "semiAlternates": 2,
+              "final": 17,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 84,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 2,
+              "semi": 44,
+              "semiCallbacks": 17,
+              "semiAlternates": 2,
+              "final": 17,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 50,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 2,
+              "semi": 36,
+              "semiCallbacks": 14,
+              "semiAlternates": 2,
+              "final": 14,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 62,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 2,
+              "semi": 36,
+              "semiCallbacks": 14,
+              "semiAlternates": 2,
+              "final": 14,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 39,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 41,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 23,
+              "prelimCallbacks": 11,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 25,
+              "prelimCallbacks": 11,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 13,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "297",
+      "region": "NA",
+      "sourceUrl": "https://scoring.dance/events/297/results/",
+      "name": "Rose City Swing 2026",
+      "countryCode": "US",
+      "date": "2026-02-26",
+      "sizeBucket": "medium",
+      "totalEventDancers": 425,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 79,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 2,
+              "semi": 36,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 90,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 3,
+              "semi": 36,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 44,
+              "prelimCallbacks": 28,
+              "prelimAlternates": 3,
+              "semi": 28,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 59,
+              "prelimCallbacks": 28,
+              "prelimAlternates": 3,
+              "semi": 28,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 31,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 34,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 22,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 28,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "327",
+      "region": "NA",
+      "sourceUrl": "https://scoring.dance/events/327/results/",
+      "name": "Easter Swing 2026",
+      "countryCode": "US",
+      "date": "2026-04-02",
+      "sizeBucket": "large",
+      "totalEventDancers": 622,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 113,
+              "prelimCallbacks": 49,
+              "prelimAlternates": 2,
+              "semi": 25,
+              "semiCallbacks": 17,
+              "semiAlternates": 2,
+              "final": 17,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 105,
+              "prelimCallbacks": 49,
+              "prelimAlternates": 2,
+              "semi": 25,
+              "semiCallbacks": 17,
+              "semiAlternates": 2,
+              "final": 17,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 66,
+              "prelimCallbacks": 27,
+              "prelimAlternates": 2,
+              "semi": 27,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 87,
+              "prelimCallbacks": 27,
+              "prelimAlternates": 2,
+              "semi": 27,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 43,
+              "prelimCallbacks": 24,
+              "prelimAlternates": 2,
+              "semi": 24,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 70,
+              "prelimCallbacks": 24,
+              "prelimAlternates": 2,
+              "semi": 24,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 34,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 39,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 6,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 13,
+              "prelimCallbacks": 6,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "332",
+      "region": "NA",
+      "sourceUrl": "https://scoring.dance/events/332/results/",
+      "name": "SOswing Convention 2026",
+      "countryCode": "US",
+      "date": "2026-05-14",
+      "sizeBucket": "medium",
+      "totalEventDancers": 345,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 65,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 2,
+              "semi": 36,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 80,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 2,
+              "semi": 36,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 46,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 2,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 45,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 2,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 29,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 17,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "406",
+      "region": "NA",
+      "sourceUrl": "https://scoring.dance/events/406/results/",
+      "name": "Sea to Sky 2026",
+      "countryCode": "US",
+      "date": "2026-11-05",
+      "sizeBucket": "medium",
+      "totalEventDancers": 272,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 50,
+              "prelimCallbacks": 25,
+              "prelimAlternates": 2,
+              "semi": 25,
+              "semiCallbacks": 14,
+              "semiAlternates": 2,
+              "final": 14,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 59,
+              "prelimCallbacks": 25,
+              "prelimAlternates": 2,
+              "semi": 25,
+              "semiCallbacks": 14,
+              "semiAlternates": 2,
+              "final": 14,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 29,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 33,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 18,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 29,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 12,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "414",
+      "region": "NA",
+      "sourceUrl": "https://scoring.dance/events/414/results/",
+      "name": "Calgary Town Open 2026",
+      "countryCode": "CA",
+      "date": "2026-09-24",
+      "sizeBucket": "small",
+      "totalEventDancers": 149,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 27,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 37,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 6,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 12,
+              "prelimCallbacks": 6,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "340",
+      "region": "APAC",
+      "sourceUrl": "https://scoring.dance/events/340/results/",
+      "name": "Korean Open 2026",
+      "countryCode": "KR",
+      "date": "2026-04-09",
+      "sizeBucket": "medium",
+      "totalEventDancers": 332,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 48,
+              "prelimCallbacks": 28,
+              "prelimAlternates": 2,
+              "semi": 28,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 61,
+              "prelimCallbacks": 28,
+              "prelimAlternates": 1,
+              "semi": 28,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 38,
+              "prelimCallbacks": 25,
+              "prelimAlternates": 2,
+              "semi": 25,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 56,
+              "prelimCallbacks": 25,
+              "prelimAlternates": 3,
+              "semi": 25,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 34,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 37,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 21,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 19,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "sourceId": "410",
+      "region": "APAC",
+      "sourceUrl": "https://scoring.dance/events/410/results/",
+      "name": "My Swing 2026",
+      "countryCode": "MY",
+      "date": "2026-07-09",
+      "sizeBucket": "small",
+      "totalEventDancers": 367,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 68,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 3,
+              "semi": 44,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 89,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 2,
+              "semi": 44,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 36,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 37,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 23,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 24,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 10,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "madjam2026",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/madjam2026/jjleaderprelims.html",
+      "name": "MADjam 2026",
+      "countryCode": "US",
+      "date": "2026",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 129,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 17,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 155,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 17,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 90,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 117,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 73,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 86,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 46,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 47,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 24,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 20,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "dcsx2026",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/dcsx2026/jjprelims.html",
+      "name": "DC Swing eXperience 2026",
+      "countryCode": "US",
+      "date": "2026-11-19",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 89,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 36,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 110,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 34,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 69,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 80,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 48,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 25,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 61,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 25,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 38,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 32,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "asc2026",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/asc2026/jjprelimsnovintmasters.html",
+      "name": "Atlanta Swing Classic 2026",
+      "countryCode": "US",
+      "date": "2026",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 107,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 127,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 67,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 34,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 90,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 33,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 55,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 23,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 57,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 26,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 41,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 15,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "www2026",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/www2026/jjprelims.html",
+      "name": "Wild Wild Westie 2026",
+      "countryCode": "US",
+      "date": "2026",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 104,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 28,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 110,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 75,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 40,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 14,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 104,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 40,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 14,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 55,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 32,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 79,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 31,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 44,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 46,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 21,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "swingtacular2026",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/swingtacular2026/jjprelims.html",
+      "name": "Swingtacular 2026",
+      "countryCode": "US",
+      "date": "2026",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 135,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 29,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 167,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 29,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 82,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 49,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 92,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 49,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 50,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 66,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 29,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 42,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 44,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "mwf2026",
+      "region": "NA",
+      "usSubRegion": "US_MIDWEST",
+      "sourceUrl": "https://eepro.com/results/mwf2026/jjprelims.html",
+      "name": "Midwest Westie Fest 2026",
+      "countryCode": "US",
+      "date": "2026",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 74,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 40,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 93,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 42,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 37,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 18,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 31,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 20,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 26,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 8,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "michiganclassic2026",
+      "region": "NA",
+      "usSubRegion": "US_MIDWEST",
+      "sourceUrl": "https://eepro.com/results/michiganclassic2026/jjprelims.html",
+      "name": "Michigan Classic 2026",
+      "countryCode": "US",
+      "date": "2026",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 47,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 23,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 62,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 26,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 34,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 18,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 18,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 9,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "theopen2026",
+      "region": "NA",
+      "usSubRegion": "US_WEST",
+      "sourceUrl": "https://eepro.com/results/theopen2026/jjprelims.html",
+      "name": "The US Open 2026",
+      "countryCode": "US",
+      "date": "2026-11-25",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 55,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 57,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 48,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 67,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 58,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 79,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "capital2026",
+      "region": "NA",
+      "usSubRegion": "US_WEST",
+      "sourceUrl": "https://eepro.com/results/capital2026/jjprelims.html",
+      "name": "Capital Swing 2026",
+      "countryCode": "US",
+      "date": "2026",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 79,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 37,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 14,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 105,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 38,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 14,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 54,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 25,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 56,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 25,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 35,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 25,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 51,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 25,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 29,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 40,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "phillyswing2026",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/phillyswing2026/jjprelims.html",
+      "name": "Philly Swing Classic 2026",
+      "countryCode": "US",
+      "date": "2026-09-25",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 35,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 38,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 21,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 27,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 22,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "flowfest2026",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/flowfest2026/jjprelims.html",
+      "name": "New York Flow Festival 2026",
+      "countryCode": "US",
+      "date": "2026-02-27",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 36,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 38,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 23,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 39,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 25,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 26,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 11,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 12,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "tulsa2026",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/tulsa2026/jjprelims.html",
+      "name": "Tulsa Spring Swing 2026",
+      "countryCode": "US",
+      "date": "2026-04-03",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 46,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 46,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 29,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "derby2026",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/derby2026/jjprelims.html",
+      "name": "Derby City Swing 2026",
+      "countryCode": "US",
+      "date": "2026-01-22",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 44,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 41,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 22,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 22,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 10,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 15,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "htown2026",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/htown2026/jjprelims.html",
+      "name": "H-Town Throw Down 2026",
+      "countryCode": "US",
+      "date": "2026-03-26",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 60,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 29,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 72,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 29,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 31,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 36,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 27,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 35,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 24,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "gateway2026",
+      "region": "NA",
+      "usSubRegion": "US_MIDWEST",
+      "sourceUrl": "https://eepro.com/results/gateway2026/jjprelims.html",
+      "name": "Gateway Swing Classic 2026",
+      "countryCode": "US",
+      "date": "2026-05-15",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 54,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 28,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 54,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 28,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 13,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 33,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 28,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 21,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 10,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 12,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
             }
           }
         }

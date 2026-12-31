@@ -47,7 +47,16 @@ const CURATED_EVENTS = [
   { sourceId: '190', region: 'NA', name: 'SwingCouver 2025', countryCode: 'US', date: '2025-01-02', sizeBucket: 'large', totalEventDancers: 405 },
   { sourceId: '408', region: 'NA', name: 'Boogie By the Bay 2026', countryCode: 'US', date: '2026-10-08', sizeBucket: 'large', totalEventDancers: 577 },
   { sourceId: '405', region: 'NA', name: 'Nanaimo Dance Fusion 2026', countryCode: 'CA', date: '2026-05-28', sizeBucket: 'medium', totalEventDancers: null },
-  { sourceId: '333', region: 'APAC', name: 'Asia WCS Open 2026', countryCode: 'KR', date: '2026', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '333', region: 'APAC', name: 'Asia WCS Open 2026', countryCode: 'SG', date: '2026-04-16', sizeBucket: 'medium', totalEventDancers: null },
+  // Additional North America (5 US + 1 CA) & APAC (2) events (2026)
+  { sourceId: '272', region: 'NA', name: 'Monterey Swingfest 2026', countryCode: 'US', date: '2026-01-15', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '297', region: 'NA', name: 'Rose City Swing 2026', countryCode: 'US', date: '2026-02-26', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '327', region: 'NA', name: 'Easter Swing 2026', countryCode: 'US', date: '2026-04-02', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '332', region: 'NA', name: 'SOswing Convention 2026', countryCode: 'US', date: '2026-05-14', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '406', region: 'NA', name: 'Sea to Sky 2026', countryCode: 'US', date: '2026-11-05', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '414', region: 'NA', name: 'Calgary Town Open 2026', countryCode: 'CA', date: '2026-09-24', sizeBucket: 'small', totalEventDancers: 149 },
+  { sourceId: '340', region: 'APAC', name: 'Korean Open 2026', countryCode: 'KR', date: '2026-04-09', sizeBucket: 'medium', totalEventDancers: 332 },
+  { sourceId: '410', region: 'APAC', name: 'My Swing 2026', countryCode: 'MY', date: '2026-07-09', sizeBucket: 'small', totalEventDancers: null },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];

@@ -6,7 +6,9 @@ import {
   createEmptySnapshot,
   createInitialState,
   extractAnonymousDancerRecord,
+  getRegionForCountryCode,
   inferEventTierFromResult,
+  isLargeTierTop5Result,
   planRollingIds,
 } from './wsdcAnalytics.ts';
 
@@ -206,6 +208,29 @@ describe('wsdcAnalytics', () => {
     expect(inferEventTierFromResult('F', 4)).toBe(5);
     expect(inferEventTierFromResult('1', 99)).toBeNull();
     expect(inferEventTierFromResult('X', 10)).toBeNull();
+  });
+
+  it('normalizes macro-regions (BE→EU) and classifies Tier 4+ top-5 results', () => {
+    expect(getRegionForCountryCode('BE')).toBe('EU');
+    expect(getRegionForCountryCode('be')).toBe('EU');
+    expect(getRegionForCountryCode('US')).toBe('NA');
+    expect(getRegionForCountryCode('AU')).toBe('APAC');
+    expect(getRegionForCountryCode('XX')).toBe('OTHER');
+    expect(getRegionForCountryCode('')).toBe('OTHER');
+
+    expect(isLargeTierTop5Result('1', 10)).toBe(false);
+    expect(isLargeTierTop5Result('1', 15)).toBe(true);
+    expect(isLargeTierTop5Result('1', 25)).toBe(true);
+    expect(isLargeTierTop5Result('2', 8)).toBe(false);
+    expect(isLargeTierTop5Result('2', 12)).toBe(true);
+    expect(isLargeTierTop5Result('3', 6)).toBe(false);
+    expect(isLargeTierTop5Result('3', 10)).toBe(true);
+    expect(isLargeTierTop5Result('4', 4)).toBe(false);
+    expect(isLargeTierTop5Result('4', 8)).toBe(true);
+    expect(isLargeTierTop5Result('5', 2)).toBe(false);
+    expect(isLargeTierTop5Result('5', 6)).toBe(true);
+    expect(isLargeTierTop5Result('F', 1)).toBeNull();
+    expect(isLargeTierTop5Result('1', 0)).toBeNull();
   });
 
   it('advances contiguous cursor without skipping gaps', () => {

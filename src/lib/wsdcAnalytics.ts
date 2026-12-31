@@ -385,6 +385,37 @@ export function classifyEventLocation(locationRaw: string): WsdcAnalyticsEventEn
   return [countryCode, region, cleaned, usRegion];
 }
 
+/**
+ * Liefert die kanonische Makroregion für einen ISO-Ländercode (z. B. `BE` → `EU`).
+ * Wird in der Aggregation auch genutzt, um ältere Snapshot-Eventeinträge konsistent zuzuordnen.
+ */
+export function getRegionForCountryCode(countryCode: string): WsdcGeoRegion {
+  const cc = String(countryCode || '').trim().toUpperCase();
+  return cc ? (COUNTRY_TO_REGION[cc] ?? 'OTHER') : 'OTHER';
+}
+
+const LARGE_TIER_TOP5_MIN_POINTS: Readonly<Record<string, number>> = {
+  '1': 15, // Tier 4+: 15/20/25 vs. Tier 1–3: 3/5/6/10
+  '2': 12, // Tier 4+: 12/16/20 vs. Tier 1–3: 2/4/6/8
+  '3': 10, // Tier 4+: 10/14/18 vs. Tier 1–3: 1/3/4/6
+  '4': 8,  // Tier 4+: 8/12/16 vs. Tier 1–3: 2/3/4
+  '5': 6,  // Tier 4+: 6/10/14 vs. Tier 1–3: 1/2
+};
+
+/**
+ * Klassifiziert eine eindeutige Top-5-Platzierung (`'1'..'5'`) anhand der echten
+ * WSDC-Punktetabelle als Großevent (`Tier 4+`, `true`) oder kleiner/mittel (`Tier 1–3`, `false`).
+ * Für `'F'` (Finalist ohne Top-5) oder ungültige Werte wird `null` zurückgegeben.
+ */
+export function isLargeTierTop5Result(place: string, points: number): boolean | null {
+  const p = String(place || '').trim().toUpperCase();
+  const threshold = LARGE_TIER_TOP5_MIN_POINTS[p];
+  if (threshold === undefined) return null;
+  const pts = Number(points);
+  if (!Number.isFinite(pts) || pts <= 0) return null;
+  return pts >= threshold;
+}
+
 function parseYmToInt(ym: string): number {
   const match = /^(\d{4})-(\d{2})$/.exec(String(ym || '').trim());
   if (!match) return 0;

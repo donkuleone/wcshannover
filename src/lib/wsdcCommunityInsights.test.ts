@@ -177,4 +177,55 @@ describe('wsdcCommunityInsights', () => {
       assertInsightsPrivacyAndSampleFloor(tamperedKey, MIN_MEDIAN_SAMPLE_SIZE),
     ).toThrow(/Verbotener Schlüssel "wsdc_id"/);
   });
+
+  it('computes H5–H8 regional drivers and fixes stale BE→EU snapshot region labels', () => {
+    const snap = buildSyntheticSnapshot();
+    // Simulate legacy snapshot event where BE was stored with region OTHER
+    snap.events['5'] = ['BE', 'OTHER', 'Brussels, Belgium', ''];
+    for (let i = 0; i < 12; i++) {
+      snap.dancers[String(200 + i)] = {
+        r: 'L',
+        req: 'INT',
+        ry: 2026,
+        c: [
+          [202301, 5, 'NOV', 'L', '1', 15], // Tier 4+
+          [202306, 3, 'NOV', 'L', '2', 8],  // Away in DE, Tier 1–3
+          [202401, 5, 'INT', 'L', 'F', 1],
+        ],
+      };
+    }
+    snap.dancerCount = Object.keys(snap.dancers).length;
+
+    const out = buildWsdcCommunityInsights(snap, { nowYear: 2026 });
+    expect(() => assertInsightsPrivacyAndSampleFloor(out, MIN_MEDIAN_SAMPLE_SIZE)).not.toThrow();
+
+    const be = out.regionalAllStarAndProgression.byCountry.find((c) => c.countryCode === 'BE')!;
+    expect(be.region).toBe('EU');
+    expect(be.drivers).not.toBeNull();
+    expect(be.drivers!.n).toBe(12);
+    expect(be.drivers!.awayCountryPct).toBeCloseTo(33.3, 1);
+    expect(be.drivers!.multiCountryDancersPct).toBe(100);
+    expect(be.drivers!.largeTierTop5SharePct).toBe(50);
+    expect(be.drivers!.postPandemicNovToInt).not.toBeNull();
+    expect(be.drivers!.prePandemicNovToInt).toBeNull();
+
+    // US West: small Tier 1–3 events (10 & 8 pts -> 0% large-tier top-5)
+    const usWest = out.regionalAllStarAndProgression.byUsSubRegion.find(
+      (s) => s.key === 'US_WEST',
+    )!;
+    expect(usWest.drivers).not.toBeNull();
+    expect(usWest.drivers!.largeTierTop5SharePct).toBe(0);
+    expect(usWest.drivers!.avgPointsPerNoviceFinal).toBe(9);
+
+    // US East: Tier 4+ event (25 pts -> 100% large-tier top-5)
+    const usEast = out.regionalAllStarAndProgression.byUsSubRegion.find(
+      (s) => s.key === 'US_EAST',
+    )!;
+    expect(usEast.drivers).not.toBeNull();
+    expect(usEast.drivers!.largeTierTop5SharePct).toBe(100);
+
+    // JP has only 3 dancers (< 10) -> drivers stays null
+    const jp = out.regionalAllStarAndProgression.byCountry.find((c) => c.countryCode === 'JP')!;
+    expect(jp.drivers).toBeNull();
+  });
 });

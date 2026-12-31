@@ -141,6 +141,9 @@ Um die echte Hürde **Prelim → Semi → Finale** (inkl. `Leader vs. Follower`-
 **Backlog – Vorher-/Nachher-Vergleich vor Corona (vorgemerkt am 31.12.2026):**
 * Optional für eine spätere Story (z. B. nach Gespräch mit Andreas / Marc Heldt): gezieltes Vergleichspaar **Budafest 2020** ([`25`](https://scoring.dance/events/25/results/), Jan 2020, direkt vor der Event-Pause) vs. **Budafest 2026** ([`354`](https://scoring.dance/events/354/results/), bereits in `wsdc-round-funnels.json`) sowie optional **Bavarian Open 2019** ([`23`](https://scoring.dance/events/23/results/)). Nur ~`15–20` Anfragen extra — beantwortet anschaulich, wie sich Novice-Feldgröße und Finale-Hürde über 6 Jahre verändert haben.
 
+**Erweiterung für Data Insights Teil 3 (`31.12.2026`, `43` Events):**
+* `public/data/wsdc-round-funnels.json` umfasst inzwischen **`43` Zero-PII-Events (`2025–2026`)**: **`28`** aus `scoring.dance` (`12` EU, `13` NA, `3` APAC) plus **`15` US-Events** aus `eepro.com` ([`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)) über alle 4 US-Subregionen. Vollständige Hypothesen-Matrix & Ergebnisse: [`docs/data-insights-3-wcs-regions.md`](./data-insights-3-wcs-regions.md).
+
 ---
 
 ## 4. Minimales Datenmodell (Zeitdimension als Kern)

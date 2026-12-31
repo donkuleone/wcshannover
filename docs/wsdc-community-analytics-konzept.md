@@ -1,7 +1,7 @@
 # Design Doc: Anonymisierte WSDC-Community-Analytics & Zeitreihen-Datenbasis („Unser Datenschatz“)
 
-> **Status:** Living Doc / Konzept — **Freigegeben am 30.12.2026 (`WCA-E1`–`WCA-E6` ✅; `WCA-E7` optional)**  
-> **Stand:** 30.12.2026  
+> **Status:** Living Doc / Konzept — **Backfill abgeschlossen & Phase 2 live (31.12.2026)**  
+> **Stand:** 31.12.2026  
 > **Scope:** Aufbau einer 100 % anonymen, zeitreihenfähigen WSDC-Forschungsdatenbasis im privaten Cloudflare-R2-Bucket (`wcs-private`) als Fundament für publikumstaugliche **WCS Data Stories** auf `https://sugarpush.dance/insights/*` und YouTube ([`@sugarpushdance`](https://www.youtube.com/@sugarpushdance))  
 > **Verwandte Dokumente:** [`docs/wsdc-points-konzept.md`](./wsdc-points-konzept.md) · [`docs/cloudflare-r2.md`](./cloudflare-r2.md) · [`docs/cloudflare-d1.md`](./cloudflare-d1.md) · [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) · [`docs/backlog.md`](./backlog.md) · [`GEMINI.md`](../GEMINI.md)
 
@@ -19,7 +19,19 @@ Bereits eine kleine geschichtete Zufallsstichprobe (`600` IDs, `575` gültige Pr
 * Bei Aufsteiger:innen liegt die typische Mitte ab dem **1. Novice-Punkt bis Intermediate** bei nur **`12,0 Monaten`** (vs. `10,0 Monaten` bei unseren Pros) – praktisch gleichauf zwischen Leader (`11,5`), Follower (`12,0`), Europa (`12,0`) und Nordamerika (`12,0`).
 * In der Kohorte **`2015–2019`** sind jedoch **`32,7 %`** mit einem Median von nur **`2 Punkten`** inaktiv geworden – und jeder Zehnte braucht über **`3,4 Jahre`**.
 
-Mit dem vollständigen, anonymen Zeitreihen-Datenschatz ersetzen wir Stichproben-Rauschen durch belastbare **Jahreskurven (`2010–2026`)**, Länder-/Kontinent-Schnitte und saubere Kohorten-Vergleiche.
+### Verifizierte Vollbestand-Erkenntnisse (31.12.2026, `n = 28.476`)
+Nach dem erfolgreichen Komplett-Backfill (Welle 1 `run 52926845828` + Welle 2 `run 52931785961`, `0` Fehler, automatisch in Phase `rolling` bei `maxKnownId = 29.736`) hat `mode=build-insights` (`run 52936480703`, `1,3 s`) die erste vollständige Aggregat-Datei **`public/data/wsdc-community-insights.json`** (`20,6 KB`, Commit `3dbaf88`) erzeugt:
+* **Snapshot- & Dateigrößen:** Privates R2-Objekt `wcs-private/wsdc-analytics/snapshot.json.gz` = **`965,8 KB` gezippt** / **`6,83 MB` ungezippt** (~7× Kompression) · **28.476** Tänzer:innen (`11.353` aktiv in den letzten 3 Jahren) · **202.931** Punkte-Finals · **367** Events.
+* **Aktueller Division-Stack:** Newcomer `1.454` · **Novice `18.272` (`64,2 %`)** · Intermediate `4.627` · Advanced `2.798` · All-Star `1.129` · Champion `196`.
+* **Novice → Intermediate („Novice Hell“, `n = 5.781` Aufsteiger:innen):** Median **`16 Monate`** & **`5` Punkte-Finals** (Mittelwert `23,5 Mon.`) · schnellstes Viertel ≤ **`9 Mon.`** · oberes Viertel **`29 Mon.`** · jeder Zehnte ≥ **`51 Mon.`** (`39,7 %` in ≤ 4 Finals; `19,2 %` über 3 Jahre). **Leader vs. Follower deckungsgleich:** beide Median `16 Mon.` (`n = 2.640` / `3.141`, über 3 J.: `20,1 %` vs. `18,5 %`).
+* **Reife Kohorte `2015–2019` (`n = 4.480`):** **`46,2 %`** aufgestiegen · **`7,5 %`** weiterhin aktiv in Novice · **`46,4 %`** in Novice pausiert/aufgehört *(Median **`5 Punkte`** aus **`2 Finals`**)* — Leader (`45,8 %` / `7,8 %` / `46,4 %`) und Follower (`46,5 %` / `7,2 %` / `46,3 %`) nahezu identisch.
+* **Startjahrgänge (Kontext beobachten!):** `2012–2015` Median **`18 Mon.`** (`19,3 %` > 3 J.) · `2016–2019` **`19 Mon.`** (`31,3 %` > 3 J., Pandemie-Pause) · `2020–2021` **`23 Mon.`** (`30,5 %` > 3 J.) · `2022–2023` **`15 Mon.`** · `2024–2025` **`11 Mon.`** *(junge Kohorten zeigen bislang nur die bereits Aufgestiegenen – Langsamere laufen noch)*.
+* **Alle Divisions-Übergänge (Median-Dauer / Median-Finals):** `NEW→NOV` **12 Mon.** / 2 Finals (`n=4.732`) · `NOV→INT` **16 Mon.** / 5 (`n=5.742`) · `INT→ADV` **20 Mon.** / 9 (`n=2.461`) · `ADV→ALS` **26 Mon.** / 14 (`n=826`) · `ALS→CHMP` **40 Mon.** / 32,5 (`n=112`).
+* **Dual-Role-Welle (`yearlyDivisionStack`):** `2012`: `1` Person (`0,0 %`) → `2019`: `32` (`0,7 %`) → `2022`: `200` (`6,3 %`) → `2025`: `608` (`9,5 %`) → `2026`: **`666` (`9,7 %`)** bei `6.868` aktiven Tänzer:innen!
+* **Regionen & US-Subregionen (`NOV→INT` / bis `ALS`):** **Nordamerika** (`5.240` aktiv) `15` / `54 Mon.` · **Europa** (`5.136` aktiv — fast gleich groß!) `18` / `67 Mon.` · **APAC** (`713` aktiv) `22` / `86 Mon.`. In den USA: **US South** `14` / `52` · **US West** `15` / `58` · **US East** `15` / `60` · **US Midwest** `18` / `62 Mon.`. Top-Länder (`NOV→INT`): HU/US `14` · DE `15` · PL `16` · FR `17` · SE `18` · RU `19` · AU `20` · GB `21` · CA `24 Mon.`.
+* **Frequenz vs. Event-Größe (`eventSizeAndFrequency`):**
+  * **Turnier-Frequenz (`byFrequency`, Punkte-Finals/Jahr auf dem Weg `NOV→INT`):** Alle drei Gruppen brauchen im Median **`5` Punkte-Finals** — aber **selten** (`< 2,5`/J., Ø `1,6`, `n=1.389`) dauert **`40 Mon.`**, **normal** (`2,5–4,5`/J., Ø `3,4`, `n=1.450`) **`18 Mon.`** und **sehr häufig** (`≥ 4,5`/J., Ø `6,8`, `n=2.034`) nur **`9 Mon.`**. *(Analog bis `ALS`: `120` vs. `82` vs. `44 Mon.` bei `21–25` Finals.)*
+  * **Event-Größe (`byAvgTier`, Ø-WSDC-Tier der Events):** In der aktuellen Schwellenwert-Definition (`≤ 2,2` small / `2,2–3,2` mixed / `> 3,2` large) landen **`96,2 %`** in `small` (Ø-Tier `1,40`) und nur **`3,8 %`** in `mixed` (Ø-Tier `2,46`); **vor Phase 3 nachkalibrieren**, falls Small- vs. Large-Tiers als eigene Grafik erscheinen sollen.
 
 ---
 

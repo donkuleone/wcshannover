@@ -141,6 +141,82 @@ function useCommunityInsights(): { data: WsdcCommunityInsightsPayload | null; fa
   return { data, failed };
 }
 
+interface RoundFunnelRoleData {
+  prelim: number | null;
+  final: number | null;
+}
+
+interface RoundFunnelPayload {
+  source: string;
+  sampleScope: { eventsCount: number };
+  events: Array<{
+    divisions: Array<{
+      division: string;
+      roles: { L: RoundFunnelRoleData; F: RoundFunnelRoleData };
+    }>;
+  }>;
+}
+
+interface NoviceFunnelSummary {
+  eventsCount: number;
+  leaderPrelim: number;
+  leaderFinal: number;
+  leaderPct: number;
+  followerPrelim: number;
+  followerFinal: number;
+  followerPct: number;
+  extraFollowerPct: number;
+}
+
+function useNoviceRoundFunnel(): NoviceFunnelSummary | null {
+  const [summary, setSummary] = useState<NoviceFunnelSummary | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/data/wsdc-round-funnels.json')
+      .then((res) => (res.ok ? (res.json() as Promise<RoundFunnelPayload>) : null))
+      .then((payload) => {
+        if (!active || !payload || !Array.isArray(payload.events)) return;
+        let lPre = 0;
+        let lFin = 0;
+        let fPre = 0;
+        let fFin = 0;
+        let eventsCount = 0;
+        for (const ev of payload.events) {
+          const nov = ev.divisions?.find((d) => d.division === 'NOV');
+          if (!nov) continue;
+          const L = nov.roles?.L;
+          const F = nov.roles?.F;
+          if (!L || !F || L.prelim == null || F.prelim == null || L.final == null || F.final == null) continue;
+          lPre += L.prelim;
+          lFin += L.final;
+          fPre += F.prelim;
+          fFin += F.final;
+          eventsCount++;
+        }
+        if (eventsCount === 0 || lPre === 0 || fPre === 0) return;
+        setSummary({
+          eventsCount,
+          leaderPrelim: lPre,
+          leaderFinal: lFin,
+          leaderPct: (lFin / lPre) * 100,
+          followerPrelim: fPre,
+          followerFinal: fFin,
+          followerPct: (fFin / fPre) * 100,
+          extraFollowerPct: ((fPre / lPre) - 1) * 100,
+        });
+      })
+      .catch(() => {
+        // Optional enrichment: silently skip if unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return summary;
+}
+
 export function NoviceDivisionPage() {
   const locale = getCurrentLocale();
   const pubLocale = getCurrentPublicLocale();
@@ -148,6 +224,7 @@ export function NoviceDivisionPage() {
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const { data, failed } = useCommunityInsights();
+  const noviceFunnel = useNoviceRoundFunnel();
   const [methodologyOpen, setMethodologyOpen] = useState(false);
 
   useEffect(() => {
@@ -396,10 +473,10 @@ export function NoviceDivisionPage() {
             <p class="text-sm sm:text-base text-wcsNavy-900 dark:text-slate-100 leading-relaxed">
               {pickPublic(
                 {
-                  de: 'Als unfaire Sackgasse? Nein — die Hälfte der Aufsteiger:innen ist in 16 Monaten und 5 Punkte-Finals durch, und jede höhere Stufe dauert länger. Auch beim Follower-Mythos zeigt die Punktedatei Gleichstand: Obwohl mehr Follower (3.141) als Leader (2.640) aufsteigen, liegen beide mit 16 vs. 16 Monaten im Median gleichauf. Aber gefühlt? Ja, sehr — fast jeder Fünfte braucht über drei Jahre, und wie oft du antrittst, macht den größten Unterschied (9 vs. 40 Monate). Wichtig für die ehrliche Einordnung: Punktelose Vorrunden (Prelims) sieht das WSDC-Register noch nicht — genau dort könnte sich ein Teil des gefühlten Unterschieds bei größeren Follower-Feldern verstecken.',
-                  en: 'As a dead end? No — half of graduates clear Novice in 16 months and 5 scoring finals, and every division above takes even longer. On the Follower myth, the registry shows a tie too: even though more Followers (3,141) than Leaders (2,640) move up, both share the exact same 16-month median. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, and how often you compete swings the clock dramatically (9 vs. 40 months). One honest limit: the WSDC registry does not record 0-point prelims yet — and part of the felt difference in larger Follower fields could live right there.',
-                  fr: 'Comme impasse injuste ? Non — la moitié des promus passe en 16 mois et 5 finales primées, et chaque niveau supérieur prend plus de temps. Sur le mythe des Followers, le registre montre aussi une égalité : même si plus de Followers (3 141) que de Leaders (2 640) montent, les deux affichent exactement 16 mois en médiane. Comme ressenti ? Oui — près d’un sur cinq met plus de 3 ans, et la fréquence change tout (9 vs. 40 mois). Limite honnête : le registre WSDC ne voit pas les préliminaires sans points — c’est peut-être là que se cache une partie du ressenti dans les grands tableaux Followers.',
-                  pl: 'Jako ślepa uliczka? Nie — połowa przechodzi Novice w 16 miesięcy i 5 punktowanych finałów, a każdy wyższy poziom trwa dłużej. W micie o Followerach rejestr też pokazuje remis: choć awansuje więcej Followerów (3 141) niż Leaderów (2 640), obie role mają identyczną medianę 16 miesięcy. Jako uczucie? Tak — prawie co piąty potrzebuje ponad 3 lat, a częstotliwość startów robi ogromną różnicę (9 vs. 40 mies.). Uczciwe zastrzeżenie: rejestr WSDC nie pokazuje jeszcze bezpunktowych eliminacji — a właśnie tam może kryć się część odczuwalnej różnicy przy większych polach Followerów.',
+                  de: 'Als unfaire Sackgasse? Nein — die Hälfte der Aufsteiger:innen ist in 16 Monaten und 5 Punkte-Finals durch, und jede höhere Stufe dauert länger. Auch beim Follower-Mythos liegen beide Rollen fast gleichauf: In den Punktedaten genau 16 vs. 16 Monate (obwohl mehr Follower aufsteigen: 3.141 vs. 2.640), und selbst in den Vorrunden (12-Event-Stichprobe, scoring.dance) erreichen 17,1 % der Leader und 15,5 % der Follower das Finale. Aber gefühlt? Ja, sehr — fast jeder Fünfte braucht über drei Jahre, und die Turnier-Frequenz verändert den Kalender am stärksten (9 vs. 40 Monate). Ehrliche Grenze: Einzelne punktelose Vorrunden über mehrere Jahre sehen wir noch nicht.',
+                  en: 'As a dead end? No — half of graduates clear Novice in 16 months and 5 scoring finals, and every division above takes even longer. On the Follower myth, both roles are nearly tied too: 16 vs. 16 months in the registry (even with more Follower graduates: 3,141 vs. 2,640), and even in prelims (12-event EU sample, scoring.dance) 17.1% of Leaders vs. 15.5% of Followers reach the final. As a feeling? Very much so — nearly 1 in 5 takes over 3 years, and how often you compete swings the clock most (9 vs. 40 months). Honest limit: individual multi-year 0-point prelims are still not tracked.',
+                  fr: 'Comme impasse injuste ? Non — la moitié des promus passe en 16 mois et 5 finales primées, et chaque niveau supérieur prend plus de temps. Sur le mythe des Followers, l’écart reste faible aussi : 16 vs. 16 mois dans le registre (3 141 Followers vs. 2 640 Leaders promus), et en préliminaires (échantillon de 12 événements, scoring.dance) 17,1 % des Leaders et 15,5 % des Followers atteignent la finale. Comme ressenti ? Oui — près d’un sur cinq met plus de 3 ans, et la fréquence change tout (9 vs. 40 mois). Limite honnête : les préliminaires individuelles sans points sur plusieurs années ne sont pas encore visibles.',
+                  pl: 'Jako ślepa uliczka? Nie — połowa przechodzi Novice w 16 miesięcy i 5 punktowanych finałów, a każdy wyższy poziom trwa dłużej. W micie o Followerach różnica też jest mała: 16 vs. 16 miesięcy w rejestrze (3 141 vs. 2 640 awansów), a w eliminacjach (próba 12 eventów, scoring.dance) 17,1% Leaderów i 15,5% Followerów trafia do finału. Jako uczucie? Tak — prawie co piąty potrzebuje ponad 3 lat, a częstotliwość startów zmienia wszystko (9 vs. 40 mies.). Uczciwe zastrzeżenie: wieloletnie indywidualne eliminacje bez punktów nie są jeszcze widoczne.',
                 },
                 pubLocale,
               )}
@@ -776,6 +853,112 @@ export function NoviceDivisionPage() {
                       </ul>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {noviceFunnel && (
+                <div class="pt-4 border-t border-wcsNavy-150 dark:border-slate-700/70 space-y-3">
+                  <div class="space-y-1">
+                    <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
+                      {pickPublic(
+                        {
+                          de: `Und in den Vorrunden? (${noviceFunnel.eventsCount}-Event-Stichprobe · Novice)`,
+                          en: `And in the prelims? (${noviceFunnel.eventsCount}-event EU sample · Novice)`,
+                          fr: `Et en préliminaires ? (échantillon de ${noviceFunnel.eventsCount} événements · Novice)`,
+                          pl: `A w eliminacjach? (próba ${noviceFunnel.eventsCount} eventów · Novice)`,
+                        },
+                        pubLocale,
+                      )}
+                    </p>
+                    <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                      {pickPublic(
+                        {
+                          de: `Warum ist das wichtig? Weil das WSDC-Register keine Vorrunden zeigt. In ${noviceFunnel.eventsCount} europäischen WSDC-Events standen +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} mehr Follower am Start — die Finale-Quote liegt trotzdem nah beieinander:`,
+                          en: `Why does this matter? Because the WSDC registry skips prelims. Across ${noviceFunnel.eventsCount} European WSDC events, +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} more Followers started — yet the odds of reaching the final are closer than many expect:`,
+                          fr: `Pourquoi c’est important ? Parce que le registre WSDC ne montre pas les préliminaires. Sur ${noviceFunnel.eventsCount} événements européens, +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} de Followers étaient au départ — mais l’accès à la finale reste proche :`,
+                          pl: `Dlaczego to ważne? Bo rejestr WSDC nie pokazuje eliminacji. W ${noviceFunnel.eventsCount} europejskich eventach wystartowało o +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} więcej Followerów — a szansa na finał jest bliższa, niż wielu myśli:`,
+                        },
+                        pubLocale,
+                      )}
+                    </p>
+                  </div>
+
+                  <div class="space-y-2.5">
+                    {[
+                      {
+                        label: 'Leader',
+                        pre: noviceFunnel.leaderPrelim,
+                        fin: noviceFunnel.leaderFinal,
+                        pct: noviceFunnel.leaderPct,
+                        bar: 'bg-sky-500 dark:bg-sky-400',
+                      },
+                      {
+                        label: 'Follower',
+                        pre: noviceFunnel.followerPrelim,
+                        fin: noviceFunnel.followerFinal,
+                        pct: noviceFunnel.followerPct,
+                        bar: 'bg-wcsPink-500 dark:bg-wcsPink-400',
+                      },
+                    ].map((row) => (
+                      <div key={row.label} class="space-y-1">
+                        <div class="flex items-center justify-between text-xs font-semibold">
+                          <span class="text-wcsNavy-800 dark:text-slate-200">{row.label}</span>
+                          <span class="tabular-nums text-wcsNavy-600 dark:text-slate-300">
+                            {formatPct(row.pct, pubLocale)} · {formatInteger(row.fin, pubLocale)} / {formatInteger(row.pre, pubLocale)}
+                          </span>
+                        </div>
+                        <div class="relative h-2.5 rounded-full bg-wcsNavy-150 dark:bg-wcsNavy-900 overflow-hidden">
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-1/4 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-3/4 w-px bg-wcsNavy-300/60 dark:bg-slate-700/70" />
+                          <div
+                            class={`relative h-full rounded-full ${row.bar}`}
+                            style={{ width: `${Math.max(1.5, Math.min(100, row.pct))}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                    <div
+                      aria-hidden="true"
+                      class="flex items-center justify-between text-[10px] font-medium tabular-nums text-wcsNavy-400 dark:text-slate-500"
+                    >
+                      <span>0%</span>
+                      <span>25%</span>
+                      <span>50%</span>
+                      <span>75%</span>
+                      <span>100%</span>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                    <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                      {pickPublic({ de: 'Key Message: ', en: 'Key takeaway: ', fr: 'À retenir : ', pl: 'Wniosek: ' }, pubLocale)}
+                    </strong>
+                    {pickPublic(
+                      {
+                        de: 'Der Flaschenhals ist eher Novice selbst als „unfair für Follower“ — im Schnitt schafft es nur etwa jeder Sechste ins Finale. Wie sehr die Event-Größe diese Chance verändert und in welcher Division die Rollen-Lücke größer ist, zeigen wir in einer eigenen Story.',
+                        en: 'The bottleneck is Novice itself rather than an unfair Follower gap — on average, only about 1 in 6 reaches the final. How strongly event size shifts those odds — and which division actually has the wider role gap — gets its own story.',
+                        fr: 'Le goulot d’étranglement vient surtout de Novice elle-même : environ 1 danseur sur 6 atteint la finale. L’impact de la taille des événements — et la division où l’écart est plus marqué — feront l’objet d’une prochaine story.',
+                        pl: 'Wąskim gardłem jest samo Novice, nie „niesprawiedliwość wobec Followerów” — średnio tylko ok. 1 na 6 trafia do finału. Jak bardzo wielkość eventu zmienia te szanse i gdzie różnica ról jest większa, pokażemy w osobnej historii.',
+                      },
+                      pubLocale,
+                    )}
+                  </p>
+                  <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+                    {pickPublic({ de: 'Stichproben-Quelle: ', en: 'Sample source: ', fr: 'Source : ', pl: 'Źródło próby: ' }, pubLocale)}
+                    <a
+                      href="https://scoring.dance/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="underline decoration-dotted hover:text-wcsPink-500 transition-colors"
+                    >
+                      scoring.dance
+                    </a>
+                    {pickPublic(
+                      { de: ' (nur anonyme Rundenzahlen, null Namen)', en: ' (aggregate round counts only, zero names)', fr: ' (comptages agrégés uniquement, aucun nom)', pl: ' (wyłącznie zbiorcze liczby, bez nazwisk)' },
+                      pubLocale,
+                    )}
+                  </p>
                 </div>
               )}
             </div>

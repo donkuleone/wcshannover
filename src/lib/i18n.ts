@@ -22,6 +22,7 @@ export type RouteKey =
   | 'pros'
   | 'insights'
   | 'wsdcProgression'
+  | 'noviceDivision'
   | 'bpm'
   | 'melden'
   | 'veranstalter'
@@ -77,6 +78,7 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'pros', de: '/de/pros/', en: '/pros/', changefreq: 'weekly', priority: '0.85' },
   { key: 'insights', de: '/de/insights/', en: '/insights/', changefreq: 'weekly', priority: '0.8' },
   { key: 'wsdcProgression', de: '/de/insights/wsdc-progression/', en: '/insights/wsdc-progression/', changefreq: 'weekly', priority: '0.8' },
+  { key: 'noviceDivision', de: '/de/insights/novice-division/', en: '/insights/novice-division/', changefreq: 'weekly', priority: '0.85' },
   { key: 'bpm', de: '/de/bpm/', en: '/bpm/', changefreq: 'monthly', priority: '0.8' },
   { key: 'melden', de: '/de/melden/', en: '/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
@@ -2033,6 +2035,7 @@ export const SUGARPUSH_MULTILANG_ROUTE_SLUGS: Partial<
   pros: { fr: '/fr/pros/', pl: '/pl/pros/' },
   insights: { fr: '/fr/insights/', pl: '/pl/insights/' },
   wsdcProgression: { fr: '/fr/insights/wsdc-progression/', pl: '/pl/insights/wsdc-progression/' },
+  noviceDivision: { fr: '/fr/insights/novice-division/', pl: '/pl/insights/novice-division/' },
   bpm: { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   about: { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   forOrganizers: { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },

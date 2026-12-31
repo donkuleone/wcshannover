@@ -58,6 +58,7 @@ export function InsightsHubPage() {
 
   const homeHref = getLocalizedRoute('home', locale);
   const storyHref = getLocalizedRoute('wsdcProgression', locale);
+  const noviceHref = getLocalizedRoute('noviceDivision', locale);
   const prosHref = getLocalizedRoute('pros', locale);
   const wsdcHref = getLocalizedRoute('wsdc', locale);
   const worldMapHref = getLocalizedRoute('worldMap', locale);
@@ -324,6 +325,76 @@ export function InsightsHubPage() {
                       pubLocale,
                     )}
                   </p>
+                </div>
+              </div>
+            </a>
+          </section>
+
+          {/* Featured Data Story #3: Novice Hell */}
+          <section aria-labelledby="featured-novice-heading">
+            <a
+              href={noviceHref}
+              onClick={() => trackUmamiEvent('Insights-Link', { quelle: 'Hub-Featured', ziel: 'novice-division' })}
+              class="group block rounded-3xl bg-white dark:bg-wcsNavy-800/90 border border-wcsNavy-200 dark:border-slate-700/80 shadow-sm hover:border-wcsPink-500/60 dark:hover:border-wcsPink-400/60 hover:shadow-md transition-all p-6 sm:p-8"
+            >
+              <div class="space-y-4">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+                    Data Story #3 · {pickPublic({ de: 'Neu', en: 'New', fr: 'Nouveau', pl: 'Nowość' }, pubLocale)}
+                  </span>
+                  <span class="text-wcsNavy-500 dark:text-slate-400">
+                    {pickPublic(
+                      {
+                        de: 'Gesamte WSDC-Registry · 28.476 Tänzer:innen',
+                        en: 'Full WSDC Registry · 28,476 dancers',
+                        fr: 'Registre WSDC complet · 28 476 danseurs',
+                        pl: 'Pełny rejestr WSDC · 28 476 tancerzy',
+                      },
+                      pubLocale,
+                    )}
+                  </span>
+                </div>
+
+                <h2
+                  id="featured-novice-heading"
+                  class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white group-hover:text-wcsPink-600 dark:group-hover:text-wcsPink-400 transition-colors leading-snug"
+                >
+                  {pickPublic(
+                    {
+                      de: 'Novice Hell: Wie lange dauert Novice wirklich?',
+                      en: 'Novice Hell: How Long Does Novice Really Take?',
+                      fr: 'Novice Hell : combien de temps dure vraiment Novice ?',
+                      pl: 'Novice Hell: ile naprawdę trwa droga przez Novice?',
+                    },
+                    pubLocale,
+                  )}
+                </h2>
+
+                <p class="text-sm sm:text-base text-wcsNavy-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+                  {pickPublic(
+                    {
+                      de: '64,2 % aller registrierten Tänzer:innen stehen in Novice. Im Median dauert der Sprung nach Intermediate 16 Monate und 5 Punkte-Finals — auf den Monat gleich für Leader und Follower. Mit interaktivem Jahres-Slider (2012–2026) und dem Dual-Role-Boom.',
+                      en: '64.2% of registered dancers sit in Novice. Moving up to Intermediate takes a median of 16 months and 5 scoring finals — identical for Leaders and Followers. Includes an interactive 2012–2026 slider and the dual-role surge.',
+                      fr: '64,2 % des danseurs inscrits sont en Novice. Le passage vers Intermediate prend 16 mois et 5 finales primées en médiane — identique pour Leaders et Followers. Avec curseur 2012–2026.',
+                      pl: '64,2% zarejestrowanych tancerzy jest w Novice. Awans do Intermediate zajmuje średnio 16 miesięcy i 5 punktowanych finałów — tyle samo dla Leaderów i Followerów.',
+                    },
+                    pubLocale,
+                  )}
+                </p>
+
+                <div class="flex flex-wrap gap-2 text-xs font-semibold tabular-nums">
+                  <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+                    64.2% Novice
+                  </span>
+                  <span class="px-3 py-1.5 rounded-xl bg-wcsPink-500/15 text-wcsPink-700 dark:text-wcsPink-300">
+                    {pickPublic({ de: '16 Mon. Median', en: '16 mo median', fr: '16 mois méd.', pl: '16 mies. med.' }, pubLocale)}
+                  </span>
+                  <span class="px-3 py-1.5 rounded-xl bg-wcsNavy-100 dark:bg-wcsNavy-900/80 text-wcsNavy-800 dark:text-slate-200">
+                    Leader 16 = Follower 16
+                  </span>
+                  <span class="px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-800 dark:text-sky-300">
+                    Dual-Role 9.7% (2026)
+                  </span>
                 </div>
               </div>
             </a>

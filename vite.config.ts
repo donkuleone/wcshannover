@@ -93,10 +93,13 @@ import {
   computeWsdcProgressionInsights,
   type WsdcProgressionInsights,
 } from './src/lib/wsdcInsights.ts';
+import type { WsdcCommunityInsightsPayload } from './src/lib/wsdcCommunityInsights.ts';
 import {
   INSIGHTS_SEO_META,
   buildInsightsHubJsonLd,
   buildInsightsHubStaticHtml,
+  buildNoviceDivisionJsonLd,
+  buildNoviceDivisionStaticHtml,
   buildWsdcProgressionJsonLd,
   buildWsdcProgressionStaticHtml,
 } from './src/lib/insightsSsg.ts';
@@ -118,6 +121,26 @@ function loadCachedWsdcInsights(): WsdcProgressionInsights | null {
   } catch (err) {
     console.warn('⚠ Konnte pro-wsdc-history.json für Insights-SSG nicht lesen:', err);
     cachedWsdcInsights = null;
+    return null;
+  }
+}
+
+let cachedWsdcCommunityInsightsPayload: WsdcCommunityInsightsPayload | null | undefined;
+function loadCachedWsdcCommunityInsightsPayload(): WsdcCommunityInsightsPayload | null {
+  if (cachedWsdcCommunityInsightsPayload !== undefined) return cachedWsdcCommunityInsightsPayload;
+  const filePath = path.resolve(process.cwd(), 'public/data/wsdc-community-insights.json');
+  if (!fs.existsSync(filePath)) {
+    cachedWsdcCommunityInsightsPayload = null;
+    return null;
+  }
+  try {
+    cachedWsdcCommunityInsightsPayload = JSON.parse(
+      fs.readFileSync(filePath, 'utf8'),
+    ) as WsdcCommunityInsightsPayload;
+    return cachedWsdcCommunityInsightsPayload;
+  } catch (err) {
+    console.warn('⚠ Konnte wsdc-community-insights.json für Novice-SSG nicht lesen:', err);
+    cachedWsdcCommunityInsightsPayload = null;
     return null;
   }
 }
@@ -588,6 +611,8 @@ function injectStaticSeoSnapshot(): Plugin {
       const enInsightsIndex = path.resolve(process.cwd(), 'en/insights/index.html');
       const wsdcProgressionIndex = path.resolve(process.cwd(), 'insights/wsdc-progression/index.html');
       const enWsdcProgressionIndex = path.resolve(process.cwd(), 'en/insights/wsdc-progression/index.html');
+      const noviceDivisionIndex = path.resolve(process.cwd(), 'insights/novice-division/index.html');
+      const enNoviceDivisionIndex = path.resolve(process.cwd(), 'en/insights/novice-division/index.html');
       const resolvedFile = ctx.filename ? path.resolve(ctx.filename) : '';
       const isInsightsHub =
         ACTIVE_BRAND.id === 'sugarpush' &&
@@ -595,6 +620,27 @@ function injectStaticSeoSnapshot(): Plugin {
       const isWsdcProgression =
         ACTIVE_BRAND.id === 'sugarpush' &&
         (resolvedFile === wsdcProgressionIndex || resolvedFile === enWsdcProgressionIndex);
+      const isNoviceDivision =
+        ACTIVE_BRAND.id === 'sugarpush' &&
+        (resolvedFile === noviceDivisionIndex || resolvedFile === enNoviceDivisionIndex);
+      if (isNoviceDivision) {
+        const community = loadCachedWsdcCommunityInsightsPayload();
+        if (!community) return html;
+        const insLocale: PublicLocale = resolvedFile === enNoviceDivisionIndex ? 'en' : 'de';
+        const jsonLd = buildNoviceDivisionJsonLd(community, insLocale);
+        let nextHtml = html.replace(
+          /<script type="application\/ld\+json" id="dynamic-insights-jsonld">[\s\S]*?<\/script>/,
+          `<script type="application/ld+json" id="dynamic-insights-jsonld">${jsonLd}</script>`,
+        );
+        if (ctx.bundle) {
+          const snapshot = buildNoviceDivisionStaticHtml(community, insLocale);
+          nextHtml = nextHtml.replace(
+            /<div id="app">[\s\S]*?<\/div>/,
+            `<div id="app">\n${snapshot}\n    </div>`,
+          );
+        }
+        return nextHtml;
+      }
       if (isInsightsHub || isWsdcProgression) {
         const insights = loadCachedWsdcInsights();
         if (!insights) return html;
@@ -810,6 +856,12 @@ function applyBrandHtmlTransform(): Plugin {
           enNew: '/insights/wsdc-progression/',
         },
         {
+          deOld: '/insights/novice-division/',
+          enOld: '/en/insights/novice-division/',
+          deNew: '/de/insights/novice-division/',
+          enNew: '/insights/novice-division/',
+        },
+        {
           deOld: '/insights/',
           enOld: '/en/insights/',
           deNew: '/de/insights/',
@@ -895,6 +947,8 @@ function applyBrandHtmlTransform(): Plugin {
         { file: path.resolve(process.cwd(), 'en/insights/index.html'), key: 'insights' },
         { file: path.resolve(process.cwd(), 'insights/wsdc-progression/index.html'), key: 'wsdcProgression' },
         { file: path.resolve(process.cwd(), 'en/insights/wsdc-progression/index.html'), key: 'wsdcProgression' },
+        { file: path.resolve(process.cwd(), 'insights/novice-division/index.html'), key: 'noviceDivision' },
+        { file: path.resolve(process.cwd(), 'en/insights/novice-division/index.html'), key: 'noviceDivision' },
         { file: path.resolve(process.cwd(), 'bpm/index.html'), key: 'bpm' },
         { file: path.resolve(process.cwd(), 'en/bpm/index.html'), key: 'bpm' },
         { file: path.resolve(process.cwd(), 'about/index.html'), key: 'about' },
@@ -1151,6 +1205,12 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       deTo: 'de/insights/wsdc-progression/index.html',
       enFrom: 'en/insights/wsdc-progression/index.html',
       enTo: 'insights/wsdc-progression/index.html',
+    },
+    {
+      deFrom: 'insights/novice-division/index.html',
+      deTo: 'de/insights/novice-division/index.html',
+      enFrom: 'en/insights/novice-division/index.html',
+      enTo: 'insights/novice-division/index.html',
     },
     {
       deFrom: 'bpm/index.html',
@@ -1783,6 +1843,12 @@ function generateEventDetailPages(): Plugin {
                 ogLocale: INSIGHTS_SEO_META.wsdcProgression.fr.ogLocale,
                 ogImage: INSIGHTS_SEO_META.wsdcProgression.fr.ogImage,
               },
+              noviceDivision: {
+                title: INSIGHTS_SEO_META.noviceDivision.fr.title,
+                description: INSIGHTS_SEO_META.noviceDivision.fr.description,
+                ogLocale: INSIGHTS_SEO_META.noviceDivision.fr.ogLocale,
+                ogImage: INSIGHTS_SEO_META.noviceDivision.fr.ogImage,
+              },
               bpm: {
                 title: 'Compteur BPM WCS – Sugar Push',
                 description:
@@ -1873,6 +1939,12 @@ function generateEventDetailPages(): Plugin {
                 description: INSIGHTS_SEO_META.wsdcProgression.pl.description,
                 ogLocale: INSIGHTS_SEO_META.wsdcProgression.pl.ogLocale,
                 ogImage: INSIGHTS_SEO_META.wsdcProgression.pl.ogImage,
+              },
+              noviceDivision: {
+                title: INSIGHTS_SEO_META.noviceDivision.pl.title,
+                description: INSIGHTS_SEO_META.noviceDivision.pl.description,
+                ogLocale: INSIGHTS_SEO_META.noviceDivision.pl.ogLocale,
+                ogImage: INSIGHTS_SEO_META.noviceDivision.pl.ogImage,
               },
               bpm: {
                 title: 'Licznik BPM WCS – Sugar Push',
@@ -1992,6 +2064,26 @@ function generateEventDetailPages(): Plugin {
                     /(<meta name="twitter:card" content="[^"]*"\s*\/?>)/i,
                     `$1\n${missingTwitter.join('\n')}`,
                   );
+                }
+                if (routeKey === 'noviceDivision') {
+                  const community = loadCachedWsdcCommunityInsightsPayload();
+                  if (community) {
+                    const insJsonLd = buildNoviceDivisionJsonLd(community, extraLoc);
+                    const insHtml = buildNoviceDivisionStaticHtml(community, extraLoc);
+                    html = html
+                      .replace(
+                        /<script type="application\/ld\+json" id="dynamic-insights-jsonld">[\s\S]*?<\/script>/,
+                        `<script type="application/ld+json" id="dynamic-insights-jsonld">${insJsonLd}</script>`,
+                      )
+                      .replace(
+                        /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+                        `<meta property="og:image:alt" content="${escapeAttr(INSIGHTS_SEO_META.noviceDivision[extraLoc].imageAlt)}" />`,
+                      )
+                      .replace(
+                        /<div id="app">[\s\S]*?<\/div>/,
+                        `<div id="app">\n${insHtml}\n    </div>`,
+                      );
+                  }
                 }
                 if (routeKey === 'insights' || routeKey === 'wsdcProgression') {
                   const insights = loadCachedWsdcInsights();
@@ -2750,6 +2842,7 @@ export default defineConfig({
         pros: path.resolve(process.cwd(), 'pros/index.html'),
         insights: path.resolve(process.cwd(), 'insights/index.html'),
         insightsWsdcProgression: path.resolve(process.cwd(), 'insights/wsdc-progression/index.html'),
+        insightsNoviceDivision: path.resolve(process.cwd(), 'insights/novice-division/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
         about: path.resolve(process.cwd(), 'about/index.html'),
@@ -2770,6 +2863,7 @@ export default defineConfig({
         enPros: path.resolve(process.cwd(), 'en/pros/index.html'),
         enInsights: path.resolve(process.cwd(), 'en/insights/index.html'),
         enInsightsWsdcProgression: path.resolve(process.cwd(), 'en/insights/wsdc-progression/index.html'),
+        enInsightsNoviceDivision: path.resolve(process.cwd(), 'en/insights/novice-division/index.html'),
         enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
         enAbout: path.resolve(process.cwd(), 'en/about/index.html'),
         enForOrganizers: path.resolve(process.cwd(), 'en/for-organizers/index.html'),

@@ -31,6 +31,7 @@ const CORE_ROUTES_EN_TO_LOCAL = {
   '/pros/': { fr: '/fr/pros/', pl: '/pl/pros/' },
   '/insights/': { fr: '/fr/insights/', pl: '/pl/insights/' },
   '/insights/wsdc-progression/': { fr: '/fr/insights/wsdc-progression/', pl: '/pl/insights/wsdc-progression/' },
+  '/insights/novice-division/': { fr: '/fr/insights/novice-division/', pl: '/pl/insights/novice-division/' },
   '/bpm/': { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   '/about/': { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   '/for-organizers/': { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },

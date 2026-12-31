@@ -16,7 +16,9 @@ import {
   type WsdcProgressionInsights,
 } from './wsdcInsights.ts';
 
-export type InsightsPageKey = 'insights' | 'wsdcProgression';
+import type { WsdcCommunityInsightsPayload } from './wsdcCommunityInsights.ts';
+
+export type InsightsPageKey = 'insights' | 'wsdcProgression' | 'noviceDivision';
 
 export interface InsightsSeoMetaEntry {
   title: string;
@@ -130,6 +132,56 @@ export const INSIGHTS_SEO_META: Record<
       ogLocale: 'pl_PL',
       ogImage: 'https://sugarpush.dance/og/wsdc-progression.png',
       imageAlt: 'Ile zajmuje Prosom WCS droga do All-Star? – Sugar Push',
+      inLanguage: 'pl-PL',
+    },
+  },
+  noviceDivision: {
+    en: {
+      title: 'Novice Hell: How Long Does Novice Really Take? | Sugar Push',
+      description:
+        'Analysis of all 28,476 WSDC dancers: 64% in Novice, 16-month median to Intermediate, Leader vs. Follower, and the 2012–2026 division shift.',
+      ogTitle: 'Novice Hell: How Long Does Novice Really Take? | Sugar Push',
+      ogDescription:
+        'Analysis of all 28,476 WSDC dancers: 64% in Novice, 16-month median to Intermediate, Leader vs. Follower, and the 2012–2026 division shift.',
+      ogLocale: 'en_US',
+      ogImage: 'https://sugarpush.dance/og/novice-division.png',
+      imageAlt: 'Novice Hell: How Long Does Novice Really Take? – Sugar Push',
+      inLanguage: 'en-GB',
+    },
+    de: {
+      title: 'Novice Hell: Wie lange dauert Novice wirklich? | Sugar Push',
+      description:
+        'Datenanalyse aller 28.476 WSDC-Tänzer:innen: 64 % in Novice, 16 Monate Median bis Intermediate, Leader vs. Follower und Jahresverlauf 2012–2026.',
+      ogTitle: 'Novice Hell: Wie lange dauert Novice wirklich? | Sugar Push',
+      ogDescription:
+        'Datenanalyse aller 28.476 WSDC-Tänzer:innen: 64 % in Novice, 16 Monate Median bis Intermediate, Leader vs. Follower und Jahresverlauf 2012–2026.',
+      ogLocale: 'de_DE',
+      ogImage: 'https://sugarpush.dance/og/novice-division.png',
+      imageAlt: 'Novice Hell: Wie lange dauert Novice wirklich? – Sugar Push',
+      inLanguage: 'de-DE',
+    },
+    fr: {
+      title: 'Novice Hell : combien de temps dure Novice ? | Sugar Push',
+      description:
+        'Analyse de 28 476 danseurs WSDC : 64 % en Novice, médiane de 16 mois vers Intermediate, Leader vs. Follower et évolution 2012–2026.',
+      ogTitle: 'Novice Hell : combien de temps dure Novice ? | Sugar Push',
+      ogDescription:
+        'Analyse de 28 476 danseurs WSDC : 64 % en Novice, médiane de 16 mois vers Intermediate, Leader vs. Follower et évolution 2012–2026.',
+      ogLocale: 'fr_FR',
+      ogImage: 'https://sugarpush.dance/og/novice-division.png',
+      imageAlt: 'Novice Hell : combien de temps dure Novice ? – Sugar Push',
+      inLanguage: 'fr-FR',
+    },
+    pl: {
+      title: 'Novice Hell: ile naprawdę trwa Novice? | Sugar Push',
+      description:
+        'Analiza 28 476 tancerzy WSDC: 64% w Novice, mediana 16 miesięcy do Intermediate, Leader vs. Follower i zmiany z lat 2012–2026.',
+      ogTitle: 'Novice Hell: ile naprawdę trwa Novice? | Sugar Push',
+      ogDescription:
+        'Analiza 28 476 tancerzy WSDC: 64% w Novice, mediana 16 miesięcy do Intermediate, Leader vs. Follower i zmiany z lat 2012–2026.',
+      ogLocale: 'pl_PL',
+      ogImage: 'https://sugarpush.dance/og/novice-division.png',
+      imageAlt: 'Novice Hell: ile naprawdę trwa Novice? – Sugar Push',
       inLanguage: 'pl-PL',
     },
   },
@@ -658,6 +710,273 @@ export function buildWsdcProgressionJsonLd(
             '@type': 'ListItem',
             position: 3,
             name: storyLabel,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
+  };
+
+  return JSON.stringify(graph);
+}
+
+export function buildNoviceDivisionStaticHtml(
+  data: WsdcCommunityInsightsPayload,
+  locale: PublicLocale,
+): string {
+  const paths = getInsightsPaths(locale);
+  const noviceStoryPath = `${locale === 'en' ? '' : `/${locale}`}/insights/novice-division/`;
+  const totalDancers = formatInteger(data.overview.totalDancers, locale);
+  const activeRecent = formatInteger(data.overview.activeDancersRecent, locale);
+  const noviceCount = formatInteger(data.overview.noviceCountAll, locale);
+  const noviceShare = data.overview.noviceShareAllPct.toFixed(1).replace('.', locale === 'en' ? '.' : ',');
+  const overall = data.noviceProgression.overall;
+  const leader = data.noviceProgression.byRole.leader;
+  const follower = data.noviceProgression.byRole.follower;
+  const mature = data.noviceProgression.matureCohortOutcomes.overall;
+  const nGrad = overall ? formatInteger(overall.n, locale) : '0';
+  const medMo = overall ? String(overall.medianMonths) : '16';
+  const p25Mo = overall ? String(overall.p25Months) : '9';
+  const p75Mo = overall ? String(overall.p75Months) : '29';
+  const p90Mo = overall ? String(overall.p90Months) : '51';
+  const medFinals = overall ? String(overall.medianFinals) : '5';
+  const leaderMo = leader ? String(leader.medianMonths) : '16';
+  const followerMo = follower ? String(follower.medianMonths) : '16';
+  const matN = mature ? formatInteger(mature.n, locale) : '4480';
+  const matGrad = mature ? String(mature.graduatedPct) : '46.2';
+  const matActive = mature ? String(mature.stillActiveNovicePct) : '7.5';
+  const matStopped = mature ? String(mature.stoppedInNovicePct) : '46.4';
+  const matStopPts = mature ? String(mature.stoppedMedianPoints) : '5';
+  const latestYear = data.yearlyDivisionStack[data.yearlyDivisionStack.length - 1];
+  const dualLatestPct = latestYear ? String(latestYear.dualRoleSharePct) : '9.7';
+  const dualLatestCount = latestYear ? formatInteger(latestYear.dualRoleCount, locale) : '666';
+  const novToIntFreq = data.eventSizeAndFrequency.find((m) => m.milestone === 'INT')?.byFrequency ?? [];
+  const freqLow = novToIntFreq.find((f) => f.key === 'low');
+  const freqMod = novToIntFreq.find((f) => f.key === 'moderate');
+  const freqHigh = novToIntFreq.find((f) => f.key === 'high');
+
+  const transitionRows = data.allDivisionTransitions
+    .map(
+      (t) =>
+        `<tr><td>${escapeHtml(DIV_LABELS[t.from])} → ${escapeHtml(DIV_LABELS[t.to])}</td><td>${escapeHtml(formatInteger(t.n, locale))}</td><td>${escapeHtml(String(t.medianMonths))}</td><td>${escapeHtml(String(t.medianFinals))}</td></tr>`,
+    )
+    .join('\n          ');
+
+  const title = INSIGHTS_SEO_META.noviceDivision[locale].title.replace(/\s*\|\s*Sugar Push$/, '');
+
+  if (locale === 'de') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Breadcrumb"><a href="${paths.home}">Startseite</a> / <a href="${paths.insights}">Daten-Insights</a> / <a href="${noviceStoryPath}">Novice Hell</a></nav>
+    <header>
+      <h1>${escapeHtml(title)}</h1>
+      <p>Die häufigste Frage aus der West Coast Swing Community — ruhig und ehrlich beantwortet auf Basis der anonymen Punkthistorien aller ${totalDancers} registrierten WSDC-Tänzer:innen (${activeRecent} aktiv in den letzten drei Jahren). ${noviceCount} Personen (${noviceShare} %) stehen aktuell in Novice.</p>
+    </header>
+    <section>
+      <h2>Die wichtigsten Zahlen von Novice nach Intermediate</h2>
+      <p>Gemessen vom ersten Novice-Punkt bis zum ersten Intermediate-Punkt bei ${nGrad} Aufsteiger:innen braucht jeder Zweite (Median) rund ${medMo} Monate und ${medFinals} Punkte-Finals. Das schnellste Viertel schafft den Sprung in maximal ${p25Mo} Monaten, drei von vier in bis zu ${p75Mo} Monaten, und jeder Zehnte braucht ${p90Mo} Monate oder länger.</p>
+      <p>Im Vergleich von Leader (${leaderMo} Monate) und Follower (${followerMo} Monate) zeigt sich praktisch kein Unterschied — beide Rollen liegen auf den Monat genau gleichauf.</p>
+    </section>
+    <section>
+      <h2>Was wurde aus dem Novice-Jahrgang 2015–2019?</h2>
+      <p>Betrachtet man alle ${matN} Tänzer:innen, die zwischen 2015 und 2019 ihren ersten Novice-Punkt geholt haben, sind ${matGrad} % nach Intermediate oder höher aufgestiegen, ${matActive} % tanzen heute noch aktiv in Novice und ${matStopped} % haben pausiert oder aufgehört (typischerweise mit ${matStopPts} Punkten aus zwei Finals).</p>
+    </section>
+    <section>
+      <h2>Turnier-Frequenz &amp; Dual-Role-Trend</h2>
+      <p>Alle Gruppen brauchen im Median dieselben ${medFinals} Punkte-Finals, aber die Kalenderzeit hängt stark davon ab, wie oft man ins Finale kommt: selten (${freqLow ? freqLow.medianMonths : 40} Monate), normal (${freqMod ? freqMod.medianMonths : 18} Monate) und sehr häufig (${freqHigh ? freqHigh.medianMonths : 9} Monate). Gleichzeitig wächst der Dual-Role-Anteil kräftig auf ${dualLatestPct} % (${dualLatestCount} Tänzer:innen im jüngsten Jahr).</p>
+    </section>
+    <section>
+      <h2>Alle Divisions-Übergänge im Überblick</h2>
+      <table>
+        <thead><tr><th>Übergang</th><th>Anzahl</th><th>Median (Mon.)</th><th>Median-Finals</th></tr></thead>
+        <tbody>
+          ${transitionRows}
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Methodik &amp; ehrliche Datengrenze</h2>
+      <p>Die offizielle WSDC Registry speichert ausschließlich punktende Jack-&amp;-Jill-Finals; punktelose Vorrunden (Prelims) davor sind nicht enthalten. Die öffentliche Auswertung enthält null Namen und null WSDC-IDs. Reine Zählungen werden offen gezeigt, Mediane und Verteilungen ab mindestens 10 Personen (n ≥ 10). WSDC-Tier- und Punktegrenzen haben sich über die Jahre verändert; junge Jahrgänge zeigen bislang nur die schnelleren Aufstiege.</p>
+      <p><a href="${paths.story}">Data Story #1: Wie lange brauchen WCS-Pros bis All-Star?</a> · <a href="${paths.insights}">Alle Daten-Insights</a> · <a href="${paths.pros}">Pro-Radar</a></p>
+    </section>
+  </main>`;
+  }
+
+  if (locale === 'fr') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Fil d'Ariane"><a href="${paths.home}">Accueil</a> / <a href="${paths.insights}">Insights</a> / <a href="${noviceStoryPath}">Novice Hell</a></nav>
+    <header>
+      <h1>${escapeHtml(title)}</h1>
+      <p>La question la plus posée dans la communauté West Coast Swing — analysée calmement à partir des historiques anonymisés des ${totalDancers} danseurs inscrits au registre WSDC (${activeRecent} actifs ces trois dernières années). ${noviceCount} danseurs (${noviceShare} %) se trouvent actuellement en Novice.</p>
+    </header>
+    <section>
+      <h2>Les chiffres clés entre Novice et Intermediate</h2>
+      <p>Du premier point Novice au premier point Intermediate chez ${nGrad} danseurs promus, un danseur sur deux (médiane) met ${medMo} mois et ${medFinals} finales primées. Le quart le plus rapide atteint Intermediate en ${p25Mo} mois maximum, trois sur quatre en ${p75Mo} mois, et un sur dix met ${p90Mo} mois ou plus.</p>
+      <p>La comparaison entre Leader (${leaderMo} mois) et Follower (${followerMo} mois) ne montre quasiment aucune différence : les deux rôles progressent exactement au même rythme médian.</p>
+    </section>
+    <section>
+      <h2>Que devient la promotion Novice 2015–2019 ?</h2>
+      <p>Parmi les ${matN} danseurs ayant obtenu leur premier point Novice entre 2015 et 2019, ${matGrad} % sont montés en Intermediate ou plus, ${matActive} % dansent encore activement en Novice et ${matStopped} % sont en pause ou ont arrêté (typiquement avec ${matStopPts} points en deux finales).</p>
+    </section>
+    <section>
+      <h2>Fréquence de compétition et double rôle</h2>
+      <p>Tous les groupes ont besoin des mêmes ${medFinals} finales primées, mais le temps écoulé varie nettement selon la fréquence : occasionnel (${freqLow ? freqLow.medianMonths : 40} mois), régulier (${freqMod ? freqMod.medianMonths : 18} mois) et très actif (${freqHigh ? freqHigh.medianMonths : 9} mois). Parallèlement, la part du double rôle atteint ${dualLatestPct} % (${dualLatestCount} danseurs).</p>
+    </section>
+    <section>
+      <h2>Tous les passages de division</h2>
+      <table>
+        <thead><tr><th>Transition</th><th>Nombre</th><th>Médiane (mois)</th><th>Finales médianes</th></tr></thead>
+        <tbody>
+          ${transitionRows}
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Méthodologie et limites honnêtes</h2>
+      <p>Le registre officiel WSDC n’enregistre que les finales primées ; les tours préliminaires sans points ne figurent pas dans cette analyse. Le fichier public ne contient aucun nom ni identifiant WSDC. Les comptages bruts sont ouverts et les médianes exigent au moins 10 danseurs (n ≥ 10). Les règles et seuils WSDC ont évolué dans le temps.</p>
+      <p><a href="${paths.story}">Data Story #1 : Combien de temps pour devenir All-Star ?</a> · <a href="${paths.insights}">Tous les insights</a> · <a href="${paths.pros}">Radar Pros</a></p>
+    </section>
+  </main>`;
+  }
+
+  if (locale === 'pl') {
+    return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Okruchy"><a href="${paths.home}">Strona główna</a> / <a href="${paths.insights}">Analizy</a> / <a href="${noviceStoryPath}">Novice Hell</a></nav>
+    <header>
+      <h1>${escapeHtml(title)}</h1>
+      <p>Najczęściej zadawane pytanie w społeczności West Coast Swing — sprawdzone na zanonimizowanych historiach wszystkich ${totalDancers} tancerzy z rejestru WSDC (${activeRecent} aktywnych w ostatnich trzech latach). ${noviceCount} osób (${noviceShare}%) znajduje się obecnie w Novice.</p>
+    </header>
+    <section>
+      <h2>Najważniejsze liczby od Novice do Intermediate</h2>
+      <p>Od pierwszego punktu Novice do pierwszego punktu Intermediate wśród ${nGrad} awansujących tancerzy połowa (mediana) potrzebuje ${medMo} miesięcy i ${medFinals} punktowanych finałów. Najszybsza czwarta część awansuje w maksymalnie ${p25Mo} miesięcy, trzech na czterech w ${p75Mo} miesięcy, a co dziesiąty potrzebuje ${p90Mo} miesięcy lub dłużej.</p>
+      <p>Porównanie Leaderów (${leaderMo} mies.) i Followerów (${followerMo} mies.) pokazuje praktycznie brak różnicy — obie role idą identycznym tempem.</p>
+    </section>
+    <section>
+      <h2>Co stało się z rocznikiem Novice 2015–2019?</h2>
+      <p>Spośród ${matN} tancerzy, którzy zdobyli pierwszy punkt Novice w latach 2015–2019, ${matGrad}% awansowało do Intermediate lub wyżej, ${matActive}% nadal aktywnie startuje w Novice, a ${matStopped}% zrobiło przerwę lub zakończyło starty (typowo z ${matStopPts} punktami z dwóch finałów).</p>
+    </section>
+    <section>
+      <h2>Częstotliwość startów i podwójna rola</h2>
+      <p>Wszystkie grupy potrzebują tych samych ${medFinals} punktowanych finałów, ale czas zależy od częstotliwości: rzadko (${freqLow ? freqLow.medianMonths : 40} mies.), regularnie (${freqMod ? freqMod.medianMonths : 18} mies.) i bardzo często (${freqHigh ? freqHigh.medianMonths : 9} mies.). Udział tancerzy w obu rolach sięga już ${dualLatestPct}% (${dualLatestCount} osób).</p>
+    </section>
+    <section>
+      <h2>Wszystkie przejścia między dywizjami</h2>
+      <table>
+        <thead><tr><th>Przejście</th><th>Liczba</th><th>Mediana (mies.)</th><th>Mediana finałów</th></tr></thead>
+        <tbody>
+          ${transitionRows}
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Metodologia i ograniczenia danych</h2>
+      <p>Oficjalny rejestr WSDC zapisuje wyłącznie punktowane finały Jack &amp; Jill; eliminacje bez punktów nie są w nim widoczne. Publiczny plik nie zawiera żadnych nazwisk ani identyfikatorów WSDC. Liczby ogólne są jawne, a mediany wymagają co najmniej 10 tancerzy (n ≥ 10). Zasady i progi WSDC zmieniały się w czasie.</p>
+      <p><a href="${paths.story}">Data Story #1: Ile trwa droga Prosów do All-Star?</a> · <a href="${paths.insights}">Wszystkie analizy</a> · <a href="${paths.pros}">Radar Prosów</a></p>
+    </section>
+  </main>`;
+  }
+
+  return `<main class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+    <nav aria-label="Breadcrumb"><a href="${paths.home}">Home</a> / <a href="${paths.insights}">Insights</a> / <a href="${noviceStoryPath}">Novice Hell</a></nav>
+    <header>
+      <h1>${escapeHtml(title)}</h1>
+      <p>The #1 question in the West Coast Swing community — answered calmly and honestly using the anonymized point histories of all ${totalDancers} dancers in the WSDC registry (${activeRecent} active in the last three years). ${noviceCount} dancers (${noviceShare}%) currently sit in Novice.</p>
+    </header>
+    <section>
+      <h2>Key numbers from Novice to Intermediate</h2>
+      <p>Measured from the first Novice point to the first Intermediate point across ${nGrad} graduates, half of dancers (median) take ${medMo} months and ${medFinals} scoring finals. The fastest quarter moves up within ${p25Mo} months, three out of four within ${p75Mo} months, and one in ten takes ${p90Mo} months or longer.</p>
+      <p>Comparing Leaders (${leaderMo} months) and Followers (${followerMo} months) shows virtually no difference — both roles move at the exact same median pace.</p>
+    </section>
+    <section>
+      <h2>What happened to the 2015–2019 Novice class?</h2>
+      <p>Looking at all ${matN} dancers who earned their first Novice point between 2015 and 2019, ${matGrad}% moved up to Intermediate or higher, ${matActive}% are still actively competing in Novice, and ${matStopped}% paused or stopped (typically with ${matStopPts} points across two scoring finals).</p>
+    </section>
+    <section>
+      <h2>Competition frequency and dual-role growth</h2>
+      <p>Every group needs the same median of ${medFinals} scoring finals, yet calendar time swings widely by frequency: occasional (${freqLow ? freqLow.medianMonths : 40} months), steady (${freqMod ? freqMod.medianMonths : 18} months), and frequent (${freqHigh ? freqHigh.medianMonths : 9} months). At the same time, dual-role competing has climbed to ${dualLatestPct}% (${dualLatestCount} dancers in the latest year).</p>
+    </section>
+    <section>
+      <h2>Every division step compared</h2>
+      <table>
+        <thead><tr><th>Step</th><th>Count</th><th>Median (mo)</th><th>Median finals</th></tr></thead>
+        <tbody>
+          ${transitionRows}
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>Methodology and honest data limits</h2>
+      <p>The official WSDC Registry records scoring Jack &amp; Jill finals only; zero-point prelims are not included. This public dataset contains zero names and zero WSDC IDs. Pure counts are shown openly, while medians and distributions require at least 10 dancers (n ≥ 10). WSDC tier and point rules have evolved over time, and very recent classes only reflect faster graduates so far.</p>
+      <p><a href="${paths.story}">Data Story #1: How Long Does It Take WCS Pros to Reach All-Star?</a> · <a href="${paths.insights}">All Data Insights</a> · <a href="${paths.pros}">Pro Radar</a></p>
+    </section>
+  </main>`;
+}
+
+export function buildNoviceDivisionJsonLd(
+  data: WsdcCommunityInsightsPayload,
+  locale: PublicLocale,
+): string {
+  const origin = 'https://sugarpush.dance';
+  const paths = getInsightsPaths(locale);
+  const noviceStoryPath = `${locale === 'en' ? '' : `/${locale}`}/insights/novice-division/`;
+  const canonicalUrl = `${origin}${noviceStoryPath}`;
+  const meta = INSIGHTS_SEO_META.noviceDivision[locale];
+  const homeLabel =
+    locale === 'de'
+      ? 'Startseite'
+      : locale === 'fr'
+        ? 'Accueil'
+        : locale === 'pl'
+          ? 'Strona główna'
+          : 'Home';
+  const hubLabel =
+    locale === 'de' ? 'Daten-Insights' : locale === 'pl' ? 'Analizy' : 'Insights';
+  const dateModified = /^\d{4}-\d{2}-\d{2}/.test(data.generatedAt)
+    ? data.generatedAt.slice(0, 10)
+    : '2026-12-31';
+
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: meta.title.replace(/\s*\|\s*Sugar Push$/, ''),
+        description: meta.description,
+        url: canonicalUrl,
+        mainEntityOfPage: canonicalUrl,
+        inLanguage: meta.inLanguage,
+        datePublished: '2026-12-31',
+        dateModified,
+        image: meta.ogImage,
+        author: {
+          '@type': 'Organization',
+          name: 'sugarpush.dance',
+          url: `${origin}/`,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'sugarpush.dance',
+          url: `${origin}/`,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: homeLabel,
+            item: `${origin}${paths.home}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: hubLabel,
+            item: `${origin}${paths.insights}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: 'Novice Hell',
             item: canonicalUrl,
           },
         ],

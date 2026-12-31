@@ -320,6 +320,21 @@ const CARDS = [
         <div class="mini-row"><span class="dot amber"></span><span>→ Champion · 53 finals</span><span class="tag amber-tag">7.3 yrs</span></div>
       </div>`,
   },
+  {
+    file: 'novice-division.png',
+    kicker: 'Data Story #3 · Full WSDC Registry',
+    title: 'Novice Hell: How Long Does Novice Really Take?',
+    subtitle: '28,476 WSDC dancers analyzed: 64.2% sit in Novice, 16-month median to Intermediate, identical for Leaders & Followers.',
+    pills: ['28,476 Dancers', '16 mo Median', '5 Finals', 'Leader = Follower'],
+    url: 'sugarpush.dance/insights/novice-division/',
+    visual: `
+      <div class="visual-card">
+        <div class="mini-row"><span class="dot teal"></span><span>Novice share (all registry)</span><span class="tag teal-tag">64.2%</span></div>
+        <div class="mini-row"><span class="dot blue"></span><span>Half move up in (5 finals)</span><span class="tag">16 mo</span></div>
+        <div class="mini-row"><span class="dot blue" style="background:#6366f1"></span><span>Leader vs. Follower median</span><span class="tag">16 vs 16</span></div>
+        <div class="mini-row"><span class="dot amber"></span><span>2015–19 class · paused</span><span class="tag amber-tag">46.4%</span></div>
+      </div>`,
+  },
 ];
 
 function renderCardHtml(card) {

@@ -27,9 +27,9 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
   * Metro Detroit / Ann Arbor / Grand Rapids: `https://www.dancefanatics.com/` (Mi Beg & Int @ The Dance Scene, Center Line), `https://www.miwcs.com/` (2nd Sat Workshops Detroit/Ann Arbor), Ann Arbor Rec&Ed, Western Michigan Westies Grand Rapids (`https://www.westernmiwesties.com/`, Di).
   * Indianapolis & Fort Wayne: `https://www.indysfinest.dance/` (Mi & Sa 16–20 Uhr Intensive), Dance for All Fort Wayne (`https://fwwesties.com/`).
 * **Ohio & Kentucky (`US-MW-OH-KY`):**
-  * Columbus: `https://www.crystalballroomcolumbus.com/schedule-general` (Do Community Class & monatlich Fr), Columbus Northwest Dance Studio, *Jammin In July* (Juli Pro-Workshop-Weekend).
-  * Cincinnati / Louisville / Lexington (`KY`): `https://www.swingncincy.com/classes` (Di Newcomer/Novice/Int), `https://dancelouisville.com/west-coast-swing/` (Louisville), `https://ballroomeast.com/event/beginner-west-coast-swing-group-class/` (Do Louisville), `https://www.bluegrassballroom.com/` (Lexington).
-  * Cleveland / Akron: `https://www.vivadancestudio.com/` (L1 & L2 Monatszyklen), `https://cashdanceclub.org/`.
+  * Columbus: `https://www.crystalballroomcolumbus.com/schedule-general` (Do Community Class & monatlich Fr), Columbus Northwest Dance Studio (`https://columbusnorthwestdancestudio.com/dance-styles`, offizielle Domain statt Verzeichnisseiten), *Jammin In July* (Juli Pro-Workshop-Weekend).
+  * Cincinnati / Louisville / Lexington (`KY`): `https://www.swingncincy.com/classes` (Di Newcomer/Novice/Int), D&E Dance WCS Cincinnati (`https://dandedancewcs.com/`), `https://dancelouisville.com/west-coast-swing/` (Louisville), `https://ballroomeast.com/event/beginner-west-coast-swing-group-class/` (Do Louisville), `https://www.bluegrassballroom.com/` (Lexington).
+  * Cleveland / Akron / Medina: `https://www.vivadancestudio.com/` (L1 & L2 Monatszyklen), Cleveland Ballet Theatre Warrensville Heights (`https://clevelandballettheatre.org/`), Dance d Elegance Medina (`https://dancedelegance.com/classes-lessons/`), `https://cashdanceclub.org/`.
 * **Missouri / Kansas / Nebraska (`US-MW-MO-KS-NE`):**
   * St. Louis: `https://www.stl-wcs.com/lessons`, `https://www.stldestinationswing.com/`.
   * Kansas City & Wichita (`KS`): C.A.S.T. KC Overland Park KS (`https://castkc.com/`, Di Kurse & Mini Privates), Kindred Dance & Events (Mi Lessons), A Step Ahead Dance Studio Wichita (Do).

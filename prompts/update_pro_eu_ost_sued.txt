@@ -15,7 +15,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * Prüfe bestehende Pro-Events im Cluster auf Termin-/URL-Änderungen oder Absagen (`noinfo`; `status = manuell` niemals anfassen).
    * **Verifizierte Anker-Quellen zuerst prüfen:**
      * **PL:** `https://www.westlove.pl/` (Wrocław: *Westowy Karnawał* & *Summer Chillout*)
-     * **HU:** `https://www.freeswing.hu/`, `https://wcshirek.hu/tag/tabor/`
+     * **HU:** `https://www.freeswing.hu/`, `https://wcshirek.hu/tag/tabor/`, `https://goldance.hu/wcs-technical-camp` (jährliches *Goldance WCS Technical Camp* in Eger)
      * **IT:** `https://dancevibestudio.it/west-coast-swing-bootcamp/`, `https://www.westcoastswingmilan.com/`, `https://swingfever.it/festival-swing/`
      * **SI:** `https://wcs.kinesisrei.si/` (u. a. *Winter Westie Weekend*, `https://winterwestieweekend.dance/`)
      * **SK:** `https://wcs.sk/`, `https://hapsy.co/sk/o/west-coast-swing-slovakia-100092672945367`, `https://danceevents.sk/wcs`

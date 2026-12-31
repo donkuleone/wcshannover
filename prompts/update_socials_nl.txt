@@ -10,6 +10,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende `party`-Eintr�
 1. **Bekannte Veranstalter aus `Events` live prüfen (Priorität 1):**
    * Prüfe bekannte Veranstalter-URLs (Spalten `L`/`Q`) aus bestehenden oder jüngst abgelaufenen `party`-Zeilen in `NL` (max. 15–20 Quellen pro Lauf) **direkt live vom Server** (`curl -sL` oder Live-Browser, niemals nur Such-Cache).
    * Erfasse neue oder geänderte **offene WCS-Socials, Partys, Tanzabende und offene Practice-Abende** sowie **substanzielle Non-Pro-Workshops** (`kategorie = workshop`, ≥ 2–3 h) und **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = festival`, `wsdc = false`, `pro = false`) (nächste 6 Monate bei Einzelterminen bzw. laufend mit Spalte `V` `wiederholung` bei festen Reihen wie `Freitags`, `Jeden 1. Samstag im Monat`).
+   * **Sommerzeit-Warnung (`westiesocials.nl`):** Ab April (MESZ) zeigt `westiesocials.nl/en/` Uhrzeiten teils um 1 Stunde zu früh an — Sommerzeit-Termine daher niemals ungeprüft von `westiesocials.nl` übernehmen, sondern immer live auf der direkten Veranstalterseite gegenprüfen.
 2. **Gezielte Discovery-Suche (Priorität 2, 2–3 Websuchen):**
    * **Landessprachliche Suche (Pflicht):** Suche sowohl auf Niederländisch als auch Englisch nach neu angekündigten WCS-Socials/Partys und noch nicht erfassten Veranstaltern in den Niederlanden:
      * **NL:** `West Coast Swing (dansavond OR oefenavond OR feest OR social OR party OR practice) Amsterdam Utrecht Rotterdam "Den Haag" Eindhoven Groningen Nijmegen`

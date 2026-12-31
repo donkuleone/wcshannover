@@ -27,9 +27,9 @@ Berechne zu Beginn `isoWeek % 5` (z. B. via `date +%V`):
   * Michigan: `https://www.dancefanatics.com/` (Detroit Mi), `https://www.miwcs.com/` (Ann Arbor 1. Mi Cobblestone Farm & 2. Sa), `https://westernmiwesties.com/events/` (Grand Rapids Fr *Swing 'n' Things*), Marquette MI Ore Dock Brewing WCS.
   * Indiana: `https://www.indysfinest.dance/` (Indianapolis Mi), `https://fwwesties.com/about/` (Fort Wayne Westies).
 * **Ohio & Kentucky (`US-MW-OH-KY`):**
-  * Columbus & Dayton: `https://www.crystalballroomcolumbus.com/schedule-general` (monatlich Fr WCS Class & Party), *614 WCS After Hours* (Ballroom Avenue Fr), `https://www.daytonballroom.org/` (Dayton Mo).
-  * Cincinnati / Louisville / Northern KY: `https://www.swingncincy.com/classes` (Di Newport KY), `https://dancelouisville.com/west-coast-swing/` (Louisville KY).
-  * Cleveland / Akron: `https://cashdanceclub.org/` (C.A.S.H. Club).
+  * Columbus & Dayton: `https://www.crystalballroomcolumbus.com/schedule-general` (monatlich Fr WCS Class & Party), *614 WCS After Hours* (EA Dance Art, 3732 Fishinger Blvd, Hilliard, OH 43026; Eventbrite), `https://www.daytonballroom.org/` (Dayton Mo).
+  * Cincinnati / Louisville / Lexington / Northern KY: `https://www.swingncincy.com/classes` (Di Newport KY) & `https://www.swingncincy.com/events` (monatlich 3. Sa + Intensives), `https://dandedancewcs.setmore.com/` (Hoffner Lodge Mi & Sa), `https://dancelouisville.com/west-coast-swing/` (Louisville KY), `https://www.derbycitybop.org/` (Louisville Di), `https://www.bluegrassballroom.com/` (Lexington Mo).
+  * Cleveland / Akron: `https://cashdanceclub.org/` (C.A.S.H. Club, 2. Sa @ Cleveland Dance Project, 5505 Valley Belt Rd, Ste B, Independence/Brooklyn Heights, OH), `https://www.clevelandwestcoastswing.com/social-dances-parties` (Viva Dance Studio Mo).
 * **Missouri / Kansas / Nebraska (`US-MW-MO-KS-NE`):**
   * St. Louis: `https://www.stldestinationswing.com/`, `https://www.stl-wcs.com/lessons` (2. & 4. Fr @ Just Dancing Studio, Manchester MO).
   * Kansas City & Omaha: C.A.S.T. KC Overland Park KS (`https://castkc.com/`, Do), Ballroom KC Overland Park (4th Fri), El Torreon Kansas City MO (Mo WCS), `https://allevents.in/kansas-city/west-coast-swing-wednesdays/100002005548693129` (Kindred Mi), `https://www.westcoastomaha.org/` (Omaha Mo @ Candlelight).

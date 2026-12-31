@@ -62,7 +62,7 @@
 * `small` (`< 120`): EU **`24,7 %`** (`n = 17`, Ø `98`) vs. NA **`27,6 %`** (`n = 13`, Ø `89`)
 * `medium` (`120–179`): EU **`18,8 %`** (`n = 12`, Ø `144`) vs. NA **`19,9 %`** (`n = 7`, Ø `149`)
 * `large` (`≥ 180`): EU **`12,2 %`** (`n = 7`, Ø `253`) vs. NA **`13,4 %`** (`n = 8`, Ø `231`)
-* *Tier-4-Sweet-Spot-Befund für Story #5 (`31.12.2026`, `36` EU-Events):* Bereits ab ~`80–110` Novice-Starter:innen (`40+` pro Rolle) liegt **Tier 4** an — mit **`24–30 %` Finalchance** gegenüber **`9,6–14,9 %`** auf Tier-5-Großfestivals (`200–350` Novice), obwohl reine Finalplätze (6–10) identisch `1` Punkt bringen. *Fairness-Leitplanke:* Öffentlich nur das Prinzip erklären (inkl. Hinweis *Feldstärke ≠ Feldgröße*), **keine** „Hier holst du leicht Punkte“-Event-Tippliste veröffentlichen.
+* *Untere-Tier-Kante-Sweet-Spot für Story #5 (`31.12.2026`, `36` EU-Events, WSDC Chart 5 Jan. 2026):* Bereits ab `40–79`/Rolle liegt **Tier 4** an (`15/12/10/8/6` + `1` Pkt. bis Platz 12; **`24–30 %` Finalchance**). **Tier 5** (`80–129`/Rolle: `20/16/14/12/10` + **`2` Pkt.** bis Platz 15) und **Tier 6** (`130+`/Rolle: `25/22/18/15/12` + **`2` Pkt.** bis Platz 15) vergeben zwar höhere Punkte, senken die Finalchance aber auf **`9,6–14,9 %`**. Rechnerisch stark ist jeweils der untere Rand einer Stufe (~`40–55`/Rolle in Tier 4, ~`80–90`/Rolle in Tier 5). *Fairness-Leitplanke:* Öffentlich nur das Prinzip erklären (inkl. Hinweis *Feldstärke ≠ Feldgröße*), **keine** „Hier holst du leicht Punkte“-Event-Tippliste veröffentlichen.
 
 **Innerhalb Europas (`NOV`, `36` Events nach Subregion — Einordnung für H4):**
 

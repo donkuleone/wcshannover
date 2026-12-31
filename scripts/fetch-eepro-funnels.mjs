@@ -74,6 +74,20 @@ const CURATED_EVENTS = [
   { sourceId: 'tulsa2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Tulsa Spring Swing 2025', countryCode: 'US', date: '2025', sizeBucket: 'small' },
   { sourceId: 'capital2025', region: 'NA', usSubRegion: 'US_WEST', name: 'Capital Swing 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
   { sourceId: 'phoenix2025', region: 'NA', usSubRegion: 'US_WEST', name: 'Phoenix 4th Of July 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  // Wave 8 (events.json WSDC catalog scan): 13 additional 2025-2026 US events
+  { sourceId: 'derby2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Derby City Swing 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'grandnationals2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Grand Nationals Dance Championship 2025', countryCode: 'US', date: '2025', sizeBucket: 'large', prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
+  { sourceId: 'swingcrush2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Crush 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  { sourceId: 'swingcrush2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Crush 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'westieweekend2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Westie Weekend 2026', countryCode: 'US', date: '2026', sizeBucket: 'small' },
+  { sourceId: 'westieweekend2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Westie Weekend 2025', countryCode: 'US', date: '2025', sizeBucket: 'small' },
+  { sourceId: 'orangeblossom2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Orange Blossom Dance Festival 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  { sourceId: 'orangeblossom2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Orange Blossom Dance Festival 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'summerhummer2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Summer Hummer 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  { sourceId: 'summerhummer2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Summer Hummer 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'swingtime2026', region: 'NA', usSubRegion: 'US_WEST', name: 'SwingTime 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  { sourceId: 'swingtime2025', region: 'NA', usSubRegion: 'US_WEST', name: 'SwingTime 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'retaliation2026', region: 'NA', usSubRegion: 'US_WEST', name: 'Retaliation Swing 2026', countryCode: 'US', date: '2026', sizeBucket: 'small' },
 ];
 
 // Wave 1 Historical Pre-COVID 2019 pairs (saved to wsdc-round-funnels-historical.json)
@@ -111,6 +125,14 @@ const HISTORICAL_EVENTS = [
   { sourceId: 'swingover2024', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2024', countryCode: 'US', date: '2024', sizeBucket: 'small' },
   { sourceId: 'swingover2023', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2023', countryCode: 'US', date: '2023', sizeBucket: 'small' },
   { sourceId: 'swingover2022', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2022', countryCode: 'US', date: '2022', sizeBucket: 'small' },
+  // Wave 8 (events.json WSDC catalog scan): 7 additional 2021-2024 US events
+  { sourceId: 'derby2024', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Derby City Swing 2024', countryCode: 'US', date: '2024', sizeBucket: 'medium' },
+  { sourceId: 'derby2023', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Derby City Swing 2023', countryCode: 'US', date: '2023', sizeBucket: 'medium' },
+  { sourceId: 'madjam2024', region: 'NA', usSubRegion: 'US_EAST', name: 'MADjam 2024', countryCode: 'US', date: '2024', sizeBucket: 'large', prelimFiles: ['jjleaderprelims.html', 'jjfollowerprelims.html'], finalFiles: ['jjfinals.html'] },
+  { sourceId: 'madjam2023', region: 'NA', usSubRegion: 'US_EAST', name: 'MADjam 2023', countryCode: 'US', date: '2023', sizeBucket: 'large', prelimFiles: ['jjleaderprelims.html', 'jjfollowerprelims.html'], finalFiles: ['jjfinals.html'] },
+  { sourceId: 'michiganclassic2024', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Michigan Classic 2024', countryCode: 'US', date: '2024', sizeBucket: 'medium', prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
+  { sourceId: 'countdown2021', region: 'NA', usSubRegion: 'US_EAST', name: 'Countdown Swing Boston 2021', countryCode: 'US', date: '2021', sizeBucket: 'medium' },
+  { sourceId: 'phillyswing2021', region: 'NA', usSubRegion: 'US_EAST', name: 'Philly Swing Classic 2021', countryCode: 'US', date: '2021', sizeBucket: 'small' },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];

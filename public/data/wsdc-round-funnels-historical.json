@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T22:34:54.196Z",
+  "generatedAt": "2026-12-31T22:46:01.420Z",
   "source": "eepro.com+scoring.dance",
   "collectionMode": "gentle-sample-v2",
   "sampleScope": {
-    "eventsCount": 182,
+    "eventsCount": 189,
     "regions": [
       "NA",
       "EU"
@@ -17,8 +17,8 @@
       2018,
       2024
     ],
-    "requestsSent": 1223,
-    "lastRunRequests": 6,
+    "requestsSent": 1239,
+    "lastRunRequests": 16,
     "delayMs": 2000
   },
   "events": [
@@ -16781,6 +16781,854 @@
               "semiAlternates": null,
               "final": null,
               "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "derby2024",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/derby2024/jjprelims.html",
+      "name": "Derby City Swing 2024",
+      "countryCode": "US",
+      "date": "2024",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 50,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 54,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 30,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 35,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 12,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "derby2023",
+      "region": "NA",
+      "usSubRegion": "US_SOUTH",
+      "sourceUrl": "https://eepro.com/results/derby2023/jjprelims.html",
+      "name": "Derby City Swing 2023",
+      "countryCode": "US",
+      "date": "2023",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 60,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 59,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 33,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 24,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 39,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "madjam2024",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/madjam2024/jjleaderprelims.html",
+      "name": "MADjam 2024",
+      "countryCode": "US",
+      "date": "2024",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 114,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 133,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 34,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 90,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 37,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 106,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 39,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 71,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 35,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 84,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 35,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 58,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 32,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 56,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 32,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 21,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 19,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "madjam2023",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/madjam2023/jjleaderprelims.html",
+      "name": "MADjam 2023",
+      "countryCode": "US",
+      "date": "2023",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 101,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 33,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 111,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 33,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 92,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 29,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 104,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 70,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 34,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 74,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 35,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 35,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 49,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 26,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 18,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 17,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": null,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "michiganclassic2024",
+      "region": "NA",
+      "usSubRegion": "US_MIDWEST",
+      "sourceUrl": "https://eepro.com/results/michiganclassic2024/swingjjprelims.html",
+      "name": "Michigan Classic 2024",
+      "countryCode": "US",
+      "date": "2024",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 37,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 70,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 30,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 16,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 24,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 38,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 24,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 18,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 12,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 7,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "countdown2021",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/countdown2021/jjprelims.html",
+      "name": "Countdown Swing Boston 2021",
+      "countryCode": "US",
+      "date": "2021",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 19,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 18,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 18,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 19,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 28,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 14,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 15,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "eepro.com",
+      "sourceId": "phillyswing2021",
+      "region": "NA",
+      "usSubRegion": "US_EAST",
+      "sourceUrl": "https://eepro.com/results/phillyswing2021/jjprelims.html",
+      "name": "Philly Swing Classic 2021",
+      "countryCode": "US",
+      "date": "2021",
+      "sizeBucket": "small",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 29,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 49,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 22,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 31,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 30,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 15,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 16,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 20,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 12,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 9,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 1
             }
           }
         }

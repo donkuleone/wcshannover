@@ -890,13 +890,13 @@ export function NoviceDivisionPage() {
                     pubLocale,
                   )}
                 </h2>
-                <p class="text-sm text-wcsNavy-600 dark:text-slate-300">
+                <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                   {pickPublic(
                     {
-                      de: 'Im Pandemie-Knick (2016–2021) sprang der Anteil der über 3 Jahre wartenden Aufsteiger:innen auf über 30 %. Bei ganz jungen Jahrgängen (2024–2025) sind naturgemäß erst die schnelleren Aufstiege abgeschlossen.',
-                      en: 'During the pandemic gap (2016–2021), the share taking over 3 years jumped past 30%. Very recent classes (2024–2025) naturally only reflect faster graduates so far.',
-                      fr: 'Avec la pause pandémique (2016–2021), la part dépassant 3 ans a grimpé au-delà de 30 %. Les promotions récentes (2024–2025) ne montrent logiquement que les progressions les plus rapides.',
-                      pl: 'Przez przerwę pandemiczną (2016–2021) odsetek przekraczający 3 lata wzrósł ponad 30%. Najnowsze roczniki (2024–2025) obejmują na razie tylko szybsze awanse.',
+                      de: 'In der Community hört man oft, Novice würde heute viel länger dauern. Die Tabelle prüft genau das nach Startjahrgang: Die Jahrgänge 2016–2019 sind vor Corona gestartet und wurden von der Event-Pause 2020–2021 mitten auf dem Weg ausgebremst — deshalb stieg ihr Anteil über 3 Jahre auf über 30 %.',
+                      en: 'You often hear in the community that Novice takes much longer than it used to. This table checks by starting class: dancers who started in 2016–2019 were already underway when the 2020–2021 event pause hit — which pushed their over-3-year share past 30%.',
+                      fr: 'On entend souvent dire que Novice prend plus de temps qu’avant. Ce tableau vérifie par promotion : les danseurs partis en 2016–2019 ont été freinés en plein parcours par la pause des événements en 2020–2021, faisant grimper la part au-delà de 3 ans à plus de 30 %.',
+                      pl: 'W społeczności często słychać, że Novice trwa dziś dłużej niż kiedyś. Tabela sprawdza to według rocznika startu: osoby z lat 2016–2019 zostały zatrzymane w połowie drogi przez przerwę w turniejach 2020–2021, co podbiło udział powyżej 3 lat ponad 30%.',
                     },
                     pubLocale,
                   )}
@@ -916,6 +916,7 @@ export function NoviceDivisionPage() {
                   <tbody class="divide-y divide-wcsNavy-150 dark:divide-slate-800 tabular-nums">
                     {cohorts.map((c) => {
                       if (!c.stats) return null;
+                      const cannotReach3yYet = c.startYear >= 2024;
                       return (
                         <tr key={c.key}>
                           <td class="py-2.5 pr-4 font-semibold text-wcsNavy-900 dark:text-white">{c.key}</td>
@@ -924,12 +925,61 @@ export function NoviceDivisionPage() {
                             {formatMonths(c.stats.medianMonths, pubLocale)}
                           </td>
                           <td class="py-2.5 pr-4 text-right">≥ {formatMonths(c.stats.p90Months, pubLocale)}</td>
-                          <td class="py-2.5 text-right">{formatPct(c.stats.pctOver3Years, pubLocale)}</td>
+                          <td class="py-2.5 text-right">
+                            {cannotReach3yYet ? (
+                              <span
+                                class="text-wcsNavy-400 dark:text-slate-500"
+                                title={pickPublic(
+                                  {
+                                    de: 'Dieser Jahrgang ist noch keine 3 Jahre unterwegs.',
+                                    en: 'This class has not had 3 full years yet.',
+                                    fr: 'Cette promotion n’a pas encore 3 ans de recul.',
+                                    pl: 'Ten rocznik nie ma jeszcze pełnych 3 lat.',
+                                  },
+                                  pubLocale,
+                                )}
+                              >
+                                —*
+                              </span>
+                            ) : (
+                              formatPct(c.stats.pctOver3Years, pubLocale)
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
+              </div>
+              <div class="pt-3 border-t border-wcsNavy-150 dark:border-slate-700/70 space-y-1.5 text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                <p>
+                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                    {pickPublic(
+                      { de: 'Key Message: ', en: 'Key takeaway: ', fr: 'À retenir : ', pl: 'Wniosek: ' },
+                      pubLocale,
+                    )}
+                  </strong>
+                  {pickPublic(
+                    {
+                      de: 'Bisher gibt es keinen Beweis, dass Novice grundsätzlich länger dauert als früher. Der große Sprung auf über 30 % erklärt sich durch die zwei fehlenden Turnierjahre 2020–2021, die alle unterwegs erwischt haben. Ob es nach Corona wirklich schneller oder langsamer geht, sehen wir erst fair, wenn auch 2022–2025 ein paar Jahre Reifezeit hatten.',
+                      en: 'So far, there is no proof that Novice fundamentally takes longer than before. The jump past 30% comes from the two missing event years in 2020–2021 slowing down dancers already underway. Whether post-pandemic progression is truly faster or slower will only be clear once 2022–2025 have a few more years to mature.',
+                      fr: 'Pour l’instant, rien ne prouve que Novice soit devenue plus longue qu’avant. Le bond au-delà de 30 % s’explique surtout par les deux années sans événements (2020–2021) qui ont freiné les danseurs déjà en route. Il faudra encore quelques années pour juger équitablement les promotions 2022–2025.',
+                      pl: 'Na razie nie ma dowodów, że Novice trwa z zasady dłużej niż kiedyś. Skok ponad 30% wynika z dwóch straconych sezonów turniejowych 2020–2021, które zatrzymały osoby już w trakcie drogi. To, czy po pandemii jest szybciej czy wolniej, ocenimy uczciwie dopiero za kilka lat.',
+                    },
+                    pubLocale,
+                  )}
+                </p>
+                <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                  {pickPublic(
+                    {
+                      de: '* 2024–2025 hat rechnerisch noch keine 3 vollen Jahre seit dem ersten Punkt und zeigt bisher erst die schnelleren Aufstiege.',
+                      en: '* 2024–2025 cannot mathematically have 3 full years yet and only reflects faster graduates so far.',
+                      fr: '* La promotion 2024–2025 n’a pas encore 3 ans de recul et ne reflète donc que les progressions rapides.',
+                      pl: '* Rocznik 2024–2025 nie ma jeszcze pełnych 3 lat i pokazuje na razie tylko szybsze awanse.',
+                    },
+                    pubLocale,
+                  )}
+                </p>
               </div>
             </section>
           )}

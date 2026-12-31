@@ -426,10 +426,10 @@ export function NoviceDivisionPage() {
                   <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                     {pickPublic(
                       {
-                        de: `Warum ist das wichtig? Weil „die größte Division der Welt“ schnell wie ein Slogan klingt. Hier siehst du alle ${formatInteger(totalStack, pubLocale)} registrierten Tänzer:innen nach ihrer höchsten Division.`,
-                        en: `Why does this matter? Because “the biggest room in West Coast Swing” can sound like a slogan. Here are all ${formatInteger(totalStack, pubLocale)} registered dancers grouped by their highest division.`,
-                        fr: `Pourquoi c’est important ? Parce que « la plus grande division du monde » peut sembler être un slogan. Voici les ${formatInteger(totalStack, pubLocale)} danseurs inscrits selon leur division la plus élevée.`,
-                        pl: `Dlaczego to ważne? Bo „największa dywizja na świecie” łatwo brzmi jak hasło. Poniżej wszyscy ${formatInteger(totalStack, pubLocale)} zarejestrowani tancerze według najwyższej dywizji.`,
+                        de: `Warum ist das wichtig? Weil „die größte Division der Welt“ schnell wie ein Slogan klingt. Hier siehst du alle ${formatInteger(totalStack, pubLocale)} registrierten Tänzer:innen nach ihrer aktuellen WSDC-Pflichtdivision.`,
+                        en: `Why does this matter? Because “the biggest room in West Coast Swing” can sound like a slogan. Here are all ${formatInteger(totalStack, pubLocale)} registered dancers grouped by their current WSDC required division.`,
+                        fr: `Pourquoi c’est important ? Parce que « la plus grande division du monde » peut sembler être un slogan. Voici les ${formatInteger(totalStack, pubLocale)} danseurs inscrits selon leur division WSDC actuelle.`,
+                        pl: `Dlaczego to ważne? Bo „największa dywizja na świecie” łatwo brzmi jak hasło. Poniżej wszyscy ${formatInteger(totalStack, pubLocale)} zarejestrowani tancerze według aktualnej dywizji WSDC.`,
                       },
                       pubLocale,
                     )}
@@ -472,20 +472,33 @@ export function NoviceDivisionPage() {
                   </div>
                 </div>
 
-                <p class="pt-3 border-t border-wcsNavy-150 dark:border-slate-700/70 text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-                  <strong class="font-semibold text-wcsNavy-900 dark:text-white">
-                    {pickPublic({ de: 'Key Message: ', en: 'Key takeaway: ', fr: 'À retenir : ', pl: 'Wniosek: ' }, pubLocale)}
-                  </strong>
-                  {pickPublic(
-                    {
-                      de: 'Knapp zwei von drei registrierten Tänzer:innen weltweit stehen in Novice (64,2 %). Dass sich das Feld dort voll anfühlt, ist also kein Zufall — sondern schlicht die Realität der größten Stufe im ganzen System.',
-                      en: 'Nearly two out of three registered dancers worldwide sit in Novice (64.2%). So if the room feels crowded, it’s not your imagination — it’s simply the widest stage in the entire system.',
-                      fr: 'Près de deux danseurs inscrits sur trois dans le monde se trouvent en Novice (64,2 %). Si la division paraît dense, ce n’est pas une impression : c’est simplement la plus vaste du système.',
-                      pl: 'Prawie dwóch na trzech zarejestrowanych tancerzy na świecie jest w Novice (64,2%). Jeśli czujesz tam tłok, to nie złudzenie — to po prostu największy poziom w całym systemie.',
-                    },
-                    pubLocale,
-                  )}
-                </p>
+                <div class="pt-3 border-t border-wcsNavy-150 dark:border-slate-700/70 space-y-1.5 text-xs sm:text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
+                  <p>
+                    <strong class="font-semibold text-wcsNavy-900 dark:text-white">
+                      {pickPublic({ de: 'Key Message: ', en: 'Key takeaway: ', fr: 'À retenir : ', pl: 'Wniosek: ' }, pubLocale)}
+                    </strong>
+                    {pickPublic(
+                      {
+                        de: 'Knapp zwei von drei registrierten Tänzer:innen weltweit stehen in Novice (64,2 %). Dass sich das Feld dort voll anfühlt, ist also kein Zufall — sondern schlicht die Realität der größten Stufe im ganzen System.',
+                        en: 'Nearly two out of three registered dancers worldwide sit in Novice (64.2%). So if the room feels crowded, it’s not your imagination — it’s simply the widest stage in the entire system.',
+                        fr: 'Près de deux danseurs inscrits sur trois dans le monde se trouvent en Novice (64,2 %). Si la division paraît dense, ce n’est pas une impression : c’est simplement la plus vaste du système.',
+                        pl: 'Prawie dwóch na trzech zarejestrowanych tancerzy na świecie jest w Novice (64,2%). Jeśli czujesz tam tłok, to nie złudzenie — to po prostu największy poziom w całym systemie.',
+                      },
+                      pubLocale,
+                    )}
+                  </p>
+                  <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
+                    {pickPublic(
+                      {
+                        de: 'Hinweis zu Newcomer: Dort landen Einträge, bei denen die WSDC-Registry als Pflicht-Startdivision noch „Newcomer“ führt (z. B. ältere Regelstände oder Sonderfälle).',
+                        en: 'Note on Newcomer: this reflects profiles where the WSDC registry still lists “Newcomer” as the required division (for example legacy entries or special cases).',
+                        fr: 'Note sur Newcomer : il s’agit des profils où le registre WSDC indique encore « Newcomer » comme division requise (ex. anciens dossiers ou cas particuliers).',
+                        pl: 'Uwaga do Newcomer: obejmuje profile, w których rejestr WSDC nadal wskazuje „Newcomer” jako wymaganą dywizję (np. starsze wpisy lub przypadki szczególne).',
+                      },
+                      pubLocale,
+                    )}
+                  </p>
+                </div>
               </section>
             );
           })()}

@@ -148,6 +148,12 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 | `Left-Censoring` | **„Tänzer:innen, die schon vor Beginn der digitalen Liste aktiv waren“** |
 | `Margin of error` | *(entfällt beim Vollbestand weitgehend; bei Stichproben schlicht „ungefähre Schwankung“)* |
 
+### Verbindlicher 4-Schritt-Aufbau (Guardrails für jeden Report & jede Kern-Box, 31.12.2026)
+1. **Fragestellung:** Mit einer echten, verständlichen Frage aus der Community starten (*z. B. „Dauert Novice heute länger als früher?“*).
+2. **Warum ist das wichtig?** Kurz begründen, *warum* wir genau diese Frage stellen (welches Gefühl, Gerücht oder welchen typischen Denkfehler wir prüfen).
+3. **Ehrlicher Daten-Einblick:** Zahlen ruhig und sauber einordnen — ehrliche Skalen (z. B. `0–100 %` bei Anteilsbalken), keine irreführenden `0,0 %` bei noch unreifen Jahrgängen (`—*` mit Fußnote), zeitlich exakte Abgrenzung (z. B. Startjahrgang `2016–2019` vs. Event-Pause `2020–2021`) sowie griffige Merkhilfen (*„Drittel-Regel“*, *„fast jeder Fünfte“*).
+4. **Key Message:** Jede Kern-Box schließt mit einer klaren, faktenbasierten, alltagstauglichen Kernaussage, die die Frage direkt beantwortet; ganz oben fasst eine **TL;DR-Box** das Gesamturteil zusammen.
+
 ### Verbindlicher 4-Story-Fahrplan (schlank geschnitten, 31.12.2026)
 1. **Story #3 *(live auf `/insights/novice-division/`, EN/DE/FR/PL)* — „Novice Hell – Myth or Reality?“:** Bewusst **schlank & spoilerfrei** — `64,2 %` Novice, `16 Mon.` Median / `5 Finals`, Verteilung, **Leader = Follower (`16 vs. 16`)**, reife Kohorte `2015–2019` (`46,2 %` aufgestiegen, `7,5 %` aktiv, `46,4 %` pausiert), Startjahrgänge, kompakter Stufen-Vergleich & kurzer Frequenz-Impuls (`9 vs. 18 vs. 40 Mon.`). *(Ohne Regionen-Spoiler, ohne Dual-Role-Welle, ohne Jahres-Slider.)*
 2. **Story #4 *(geplant)* — „Weltkarte des Fortschritts: US vs. Europa vs. APAC“** (`/insights/wcs-regions/`): Länder- & US-Subregionen-Split auf dem Vollbestand (`EU 5.136 ≈ NA 5.240`; `US South 14/52`, `US West 15/58`, `US East 15/60`, `US Midwest 18/62`, `EU 18/67`, `APAC 22/86 Mon.`) plus ehrlicher Hinweis zur Annäherung Heimatregion über Event-Orte.

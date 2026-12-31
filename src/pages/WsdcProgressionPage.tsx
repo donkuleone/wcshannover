@@ -7,7 +7,7 @@ import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
 import { TeaserVideoModal } from '../components/TeaserVideoModal.tsx';
 import type { TeaserVideoConfig } from '../brands/types.ts';
 import { trackUmamiEvent } from '../lib/analytics.ts';
-import { INSIGHTS_CHART_ICON_PATH, INFO_ICON_SVG } from '../lib/brandIcons.ts';
+import { INFO_ICON_SVG } from '../lib/brandIcons.ts';
 import { getCurrentLocale, getCurrentPublicLocale, getLocalizedRoute, pickPublic, type PublicLocale } from '../lib/i18n.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
 import {
@@ -499,20 +499,7 @@ export function WsdcProgressionPage() {
               <section id="milestones" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                   <div class="space-y-1.5 max-w-3xl">
-                    <div class="flex items-center gap-2.5">
-                      <svg
-                        class="w-5 h-5 text-wcsPink-500 dark:text-wcsPink-400 shrink-0"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d={INSIGHTS_CHART_ICON_PATH} />
-                      </svg>
-                      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                         {pickPublic(
                           {
                             de: 'Vom ersten WSDC-Punkt bis Champion',
@@ -523,7 +510,6 @@ export function WsdcProgressionPage() {
                           pubLocale,
                         )}
                       </h2>
-                    </div>
                     <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                       {pickPublic(
                         {
@@ -759,20 +745,7 @@ export function WsdcProgressionPage() {
               {/* Section 2: Step by Step Division Ladder */}
               <section id="step-by-step" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <div class="space-y-1.5 max-w-3xl">
-                  <div class="flex items-center gap-2.5">
-                    <svg
-                      class="w-5 h-5 text-wcsPink-500 dark:text-wcsPink-400 shrink-0"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M4 20h4v-4h4v-4h4V8h4V4" />
-                    </svg>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+                  <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                       {pickPublic(
                         {
                           de: 'Stufe für Stufe zwischen den Divisions',
@@ -783,7 +756,6 @@ export function WsdcProgressionPage() {
                         pubLocale,
                       )}
                     </h2>
-                  </div>
                   <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                     {pickPublic(
                       {
@@ -840,20 +812,7 @@ export function WsdcProgressionPage() {
               {/* Section 3: Covid-19 Dip & Comeback */}
               <section id="covid-impact" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
                 <div class="space-y-1.5 max-w-3xl">
-                  <div class="flex items-center gap-2.5">
-                    <svg
-                      class="w-5 h-5 text-wcsPink-500 dark:text-wcsPink-400 shrink-0"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 3v18h18M7 14l4-4 3 5 4-8" />
-                    </svg>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+                  <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                       {pickPublic(
                         {
                           de: 'Der Corona-Knick (2020–2021) & das Comeback',
@@ -864,7 +823,6 @@ export function WsdcProgressionPage() {
                         pubLocale,
                       )}
                     </h2>
-                  </div>
                   <p class="text-sm text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                     {pickPublic(
                       {
@@ -1096,20 +1054,7 @@ export function WsdcProgressionPage() {
 
               {/* Section 4: Leaders vs. Followers, 2020 Rule Change & Dual-Role */}
               <section id="roles-and-rules" class="scroll-mt-32 sm:scroll-mt-36 space-y-5">
-                <div class="flex items-center gap-2.5">
-                  <svg
-                    class="w-5 h-5 text-wcsPink-500 dark:text-wcsPink-400 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 3v18M3 12h18" />
-                  </svg>
-                  <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                     {pickPublic(
                       {
                         de: 'Rollen, Regeländerung 2020 & Dual-Role-Pros',
@@ -1120,7 +1065,6 @@ export function WsdcProgressionPage() {
                       pubLocale,
                     )}
                   </h2>
-                </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
                   {/* Card 1: Leader vs Follower */}
@@ -1430,10 +1374,10 @@ export function WsdcProgressionPage() {
                 href: noviceHref,
                 label: pickPublic(
                   {
-                    de: 'Data Story #3: Novice Hell',
-                    en: 'Data Story #3: Novice Hell',
-                    fr: 'Data Story #3 : Novice Hell',
-                    pl: 'Data Story #3: Novice Hell',
+                    de: 'Data Story #2: Novice Hell',
+                    en: 'Data Story #2: Novice Hell',
+                    fr: 'Data Story #2 : Novice Hell',
+                    pl: 'Data Story #2: Novice Hell',
                   },
                   pubLocale,
                 ),

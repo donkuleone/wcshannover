@@ -3,7 +3,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { BpmModal } from '../components/BpmModal.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
-import { INSIGHTS_CHART_ICON_PATH, INFO_ICON_SVG } from '../lib/brandIcons.ts';
+import { INFO_ICON_SVG } from '../lib/brandIcons.ts';
 import {
   getCurrentLocale,
   getCurrentPublicLocale,
@@ -216,26 +216,14 @@ export function NoviceDivisionPage() {
               </span>
             </nav>
 
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70">
-              <svg
-                class="w-3.5 h-3.5 text-wcsPink-600 dark:text-wcsPink-400 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d={INSIGHTS_CHART_ICON_PATH} />
-              </svg>
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/40 dark:text-wcsPink-300 border border-wcsPink-200/80 dark:border-wcsPink-800/70">
               <span>
                 {pickPublic(
                   {
-                    de: 'Data Story #3 · Gesamte WSDC-Registry',
-                    en: 'Data Story #3 · Full WSDC Registry',
-                    fr: 'Data Story #3 · Registre WSDC complet',
-                    pl: 'Data Story #3 · Pełny rejestr WSDC',
+                    de: 'Data Story #2 · Gesamte WSDC-Registry',
+                    en: 'Data Story #2 · Full WSDC Registry',
+                    fr: 'Data Story #2 · Registre WSDC complet',
+                    pl: 'Data Story #2 · Pełny rejestr WSDC',
                   },
                   pubLocale,
                 )}

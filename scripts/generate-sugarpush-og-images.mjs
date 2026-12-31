@@ -322,7 +322,7 @@ const CARDS = [
   },
   {
     file: 'novice-division.png',
-    kicker: 'Data Story #3 · Full WSDC Registry',
+    kicker: 'Data Story #2 · Full WSDC Registry',
     title: 'Novice Hell: How Long Does Novice Really Take?',
     subtitle: '28,476 WSDC dancers analyzed: 64.2% sit in Novice, 16-month median to Intermediate, identical for Leaders & Followers.',
     pills: ['28,476 Dancers', '16 mo Median', '5 Finals', 'Leader = Follower'],

@@ -252,7 +252,7 @@ export function buildInsightsHubStaticHtml(
       <p><a href="${paths.story}">Zur Daten-Story →</a></p>
     </section>
     <section>
-      <h2><a href="${paths.noviceStory}">Data Story #3: Novice Hell: Wie lange dauert Novice wirklich?</a></h2>
+      <h2><a href="${paths.noviceStory}">Data Story #2: Novice Hell: Wie lange dauert Novice wirklich?</a></h2>
       <p>Auswertung aller 28.476 registrierten WSDC-Tänzer:innen: 64,2 % stehen in Novice, jeder Zweite braucht 16 Monate und 5 Punkte-Finals bis Intermediate — auf den Monat gleich für Leader und Follower. Inklusive reifem Jahrgang 2015–2019 und Frequenz-Effekt.</p>
       <p><a href="${paths.noviceStory}">Zur Novice-Hell-Analyse →</a></p>
     </section>
@@ -284,7 +284,7 @@ export function buildInsightsHubStaticHtml(
       <p><a href="${paths.story}">Découvrir l'analyse →</a></p>
     </section>
     <section>
-      <h2><a href="${paths.noviceStory}">Data Story #3 : Novice Hell : combien de temps dure Novice ?</a></h2>
+      <h2><a href="${paths.noviceStory}">Data Story #2 : Novice Hell : combien de temps dure Novice ?</a></h2>
       <p>Analyse des 28 476 danseurs inscrits au registre WSDC : 64,2 % sont en Novice, et le passage vers Intermediate prend 16 mois et 5 finales primées en médiane — identique pour Leaders et Followers.</p>
       <p><a href="${paths.noviceStory}">Découvrir l'analyse Novice Hell →</a></p>
     </section>
@@ -316,7 +316,7 @@ export function buildInsightsHubStaticHtml(
       <p><a href="${paths.story}">Zobacz całą analizę →</a></p>
     </section>
     <section>
-      <h2><a href="${paths.noviceStory}">Data Story #3: Novice Hell: ile naprawdę trwa Novice?</a></h2>
+      <h2><a href="${paths.noviceStory}">Data Story #2: Novice Hell: ile naprawdę trwa Novice?</a></h2>
       <p>Analiza wszystkich 28 476 tancerzy WSDC: 64,2% jest w Novice, a mediana drogi do Intermediate wynosi 16 miesięcy i 5 punktowanych finałów — tyle samo dla Leaderów i Followerów.</p>
       <p><a href="${paths.noviceStory}">Zobacz analizę Novice Hell →</a></p>
     </section>
@@ -347,7 +347,7 @@ export function buildInsightsHubStaticHtml(
       <p><a href="${paths.story}">Explore the Data Story →</a></p>
     </section>
     <section>
-      <h2><a href="${paths.noviceStory}">Data Story #3: Novice Hell: How Long Does Novice Really Take?</a></h2>
+      <h2><a href="${paths.noviceStory}">Data Story #2: Novice Hell: How Long Does Novice Really Take?</a></h2>
       <p>Full-registry analysis of all 28,476 WSDC dancers: 64.2% sit in Novice, and moving up to Intermediate takes a median of 16 months and 5 scoring finals — identical for Leaders and Followers. Includes the 2015–2019 Novice class and frequency effect.</p>
       <p><a href="${paths.noviceStory}">Explore Novice Hell →</a></p>
     </section>

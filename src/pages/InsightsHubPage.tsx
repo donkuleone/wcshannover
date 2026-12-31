@@ -330,7 +330,7 @@ export function InsightsHubPage() {
             </a>
           </section>
 
-          {/* Featured Data Story #3: Novice Hell */}
+          {/* Featured Data Story #2: Novice Hell */}
           <section aria-labelledby="featured-novice-heading">
             <a
               href={noviceHref}
@@ -340,7 +340,7 @@ export function InsightsHubPage() {
               <div class="space-y-4">
                 <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
                   <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
-                    Data Story #3 · {pickPublic({ de: 'Neu', en: 'New', fr: 'Nouveau', pl: 'Nowość' }, pubLocale)}
+                    Data Story #2 · {pickPublic({ de: 'Neu', en: 'New', fr: 'Nouveau', pl: 'Nowość' }, pubLocale)}
                   </span>
                   <span class="text-wcsNavy-500 dark:text-slate-400">
                     {pickPublic(
@@ -402,20 +402,7 @@ export function InsightsHubPage() {
 
           {/* Upcoming Data Stories */}
           <section id="upcoming-stories" class="space-y-4">
-            <div class="flex items-center gap-2.5">
-              <svg
-                class="w-5 h-5 text-wcsPink-500 dark:text-wcsPink-400 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white">
                 {pickPublic(
                   {
                     de: 'Geplante weitere Daten-Stories',
@@ -426,7 +413,6 @@ export function InsightsHubPage() {
                   pubLocale,
                 )}
               </h2>
-            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
               {upcomingStories.map((story) => (

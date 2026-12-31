@@ -1,6 +1,7 @@
 # Data Insights Teil 3 – Global Map of Progression (`/insights/wcs-regions/`)
 
-> **Status:** Entwurf / Hypothesen-Prüfung (vor App-Einbau, Stand 31.12.2026)  
+> **Status:** Greenfield-Mockup freigegeben — bereit für App-Umsetzung `/insights/wcs-regions/` (Stand 31.12.2026)  
+> **Mockup-Referenz (DE/EN):** [`docs/assets/insights-mockups/data-insights-3-wcs-regions.html`](./assets/insights-mockups/data-insights-3-wcs-regions.html)  
 > **Zielroute (geplant):** `https://sugarpush.dance/insights/wcs-regions/` (`DE` `/de/insights/wcs-regions/`, `FR`, `PL`)  
 > **Verwandte Dokumente:** [`docs/wsdc-community-analytics-konzept.md`](./wsdc-community-analytics-konzept.md) · [`docs/youtube-fahrplan.md`](./youtube-fahrplan.md) · [`GEMINI.md`](../GEMINI.md)
 
@@ -30,9 +31,9 @@
 
 | Region | Aktive | `NOV → INT` (Mon. / Finals) | Bis `ADV` (Mon. / Finals) | Bis `ALS` (Mon. / Finals) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Nordamerika (`NA`)** | `5.240` | **`15` / `5`** (`n = 3.395`) | `35` / `13` | `54` / `25` |
-| **Europa (`EU`)** | `5.136` | **`18` / `5`** (`n = 2.021`) | `43` / `13` | `67` / `25` |
-| **Asien-Pazifik (`APAC`)** | `713` | **`22` / `5`** (`n = 341`) | `53` / `12` | `86` / `27` |
+| **Nordamerika (`NA`)** | `5.299` | **`15` / `5`** (`n = 3.464`) | `35` / `13` | `54` / `25` |
+| **Europa (`EU`)** | `5.138` | **`18` / `5`** (`n = 1.965`) | `43` / `13` | `67` / `25` |
+| **Asien-Pazifik (`APAC`)** | `714` | **`22` / `5`** (`n = 338`) | `53` / `12` | `83` / `27` |
 | ↳ `US_SOUTH` | `1.581` | **`14` / `5`** (`n = 991`) | `32` / `13` | `52` / `25` |
 | ↳ `US_WEST` | `2.222` | **`15` / `5`** (`n = 1.944`) | `37` / `13` | `58` / `25` |
 | ↳ `US_EAST` | `1.137` | **`15` / `5`** (`n = 793`) | `39` / `13` | `60` / `25` |
@@ -125,7 +126,14 @@
 ---
 
 ## 6. Redaktionelle & UX-Entscheidungen aus dem Review
-* **2-Ebenen-Seitenaufbau („Umgekehrte Pyramide“):** Oben kompakter 60-Sekunden-Überblick (**Fragestellung & Warum das wichtig ist** → **TL;DR-Fazit** → **Was kannst du selbst tun? Stellschrauben & Mythen-Check** → **4 KPI-Karten + Sprung-Übergang „Tiefer eintauchen“**), unten detaillierte Herleitung, Hypothesen, Vorrunden & Ländertabelle (verbindlich verankert in `GEMINI.md` & `docs/wsdc-community-analytics-konzept.md`).
+* **Greenfield-Editorial-Entscheidung (31.12.2026 — höchste Leser- & YouTube-Retention):** Der 4-Schritt-Aufbau ist **streng konzeptionell** — niemals starre, wörtliche Dashboard-Label-Boxen (*„Fragestellung:“*, *„Warum ist das wichtig?“*, *„Key Message:“*, *„TL;DR“*, *„H1–H8“*, *„Makroregion“*, *„Stratifiziert“*, *„Kohorte“*) im sichtbaren Text drucken. Referenz-Umsetzung (DE/EN, runtime-geprüft): [`docs/assets/insights-mockups/data-insights-3-wcs-regions.html`](./assets/insights-mockups/data-insights-3-wcs-regions.html).
+* **Freigegebene 6-Beat-Seitenarchitektur (2-Ebenen-„Umgekehrte Pyramide“):**
+  1. **Hero + Interaktive „Wo tanzt du?“-Szene-Auswahl (`16` Länder/Regionen)** + 3-Karten-Kurzfassung (60-Sekunden-Einstieg mit persönlichem Bezug).
+  2. **Beat 1:** Eine gemeinsame sortierte Rangliste über USA, Europa & APAC (`Novice → Intermediate` / `Bis All-Star`).
+  3. **Beat 2:** Kalender-Irrtum (`81` EU vs. `78` NA vs. `9` APAC) + visueller **„Koffer-Faktor“** (`2+ Länder`).
+  4. **Beat 3:** Interaktives **`10×10`-Punkteraster** (*„Stell dir 100 Novice-Tänzer:innen auf der Fläche vor“*) über `68` Events mit Größen-Schalter (`Alle 64` · `Klein` · `Mittel` · `Groß`) + Kurz-Einblick höhere Divisionen & Skandinavien vs. Südeuropa.
+  5. **Beat 4:** Ruhiger Links/Rechts-Kontrast **„3 Mythen, die platzen — und 3 Dinge, die wirklich zählen“** (ohne H-Nummern).
+  6. **Beat 5 & 6:** Warmes 3-Punkte-Fazit für das nächste Tanzjahr + eingeklappte sortierbare 15-Länder-Tabelle & Methodik-Box (*„Für Zahlen-Fans“*).
 * **Konkrete Alltagsantwort („Was kannst du selbst tun?“):**
   1. **Frequenz statt Wohnort:** Der größte Hebel neben besser Tanzen ist, wie oft du im Jahr antrittst (`US_SOUTH` `4,36` Finals/J. vs. `EU` `3,43` vs. `APAC` `2,55`).
   2. **Muss ich umziehen? Nein (in Zentraleuropa):** `HU 14`, `DE 15`, `PL 16`, `FR 17 Mon.` liegen auf US-Niveau (`14–15 Mon.`). In Randlagen, Nordics oder `APAC` fängt Reisen fehlende lokale Events auf.
@@ -134,5 +142,13 @@
 * **Prozentangaben immer alltagstauglich:** Statt nur „Finalquote“ immer *„Von 100 Starter:innen erreichen das Finale“* inkl. Alltagsverhältnis (`~1 von 5,4` vs. `~1 von 5,2`) und Rechenweg (`Finalplätze ÷ Starter:innen in der Vorrunde × 100`).
 * **Keine mehrdeutigen Division-Spannen:** Immer die echte Differenz pro Division nennen (`NOV` **`0,7` Punkte**, `INT` `4,2`, `ADV` `6,5`, `ALS` `7,3` Punkte — *EU vs. NA*).
 * **Keine unbewiesenen Reise-Behauptungen:** Erst auf Basis der H6-Messdaten aus dem R2-Snapshot Aussagen über Reisehäufigkeit treffen.
-* **Fester 4-Schritt-Aufbau ohne Statistik-Jargon:** Fragestellung → Warum ist das wichtig? → Daten-Einblick → Key Message (technische Details ausschließlich in der aufklappbaren Methodik-Box).
-* **Mobile UX für Reiter/Tabs:** Tab-spezifische **Key Message direkt unter den Reitern platzieren** (vor den langen Balkengrafiken), damit die Einordnung beim Umschalten ohne Scrollen sofort sichtbar ist.
+* **Mobile UX für Reiter/Tabs:** Tab-spezifische Einordnung direkt unter den Reitern platzieren (vor den langen Grafiken), damit sie beim Umschalten ohne Scrollen sichtbar ist.
+
+---
+
+## 7. Nächste Schritte beim Wiederaufsetzen (App-Umsetzung & Video)
+- [ ] Optionaler letzter Feinschliff an Texten/Grafiken im archivierten Mockup [`docs/assets/insights-mockups/data-insights-3-wcs-regions.html`](./assets/insights-mockups/data-insights-3-wcs-regions.html)
+- [ ] Live-Preact-Seite `src/pages/WcsRegionsPage.tsx` + Routing `/insights/wcs-regions/` (`EN`, `/de/insights/wcs-regions/`, `/fr/...`, `/pl/...`) — Daten dynamisch aus `wsdc-community-insights.json` & `wsdc-round-funnels.json` (`0` D1-Reads)
+- [ ] Statischer SSG-HTML-Snapshot + JSON-LD in `src/lib/insightsSsg.ts` + SEO-Check in `scripts/check-seo-integrity.mjs` + Hub-Karte auf `/insights/`
+- [ ] `1200×630` OG-Bilder per `npm run og:all` (beide Brands falls relevant) + Playwright-Smoke-Test
+- [ ] Optional danach: YouTube **WCS Data Story #4** (direkt aus den 5 visuellen Beats des Mockups ableitbar: Szene-Picker → `81 vs. 78` → `10×10`-Punkteraster → 3 Mythen vs. 3 Treiber)

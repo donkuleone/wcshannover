@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geht es in den USA wirklich schneller? · Sugar Push</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --teal: #0f766e;
+      --teal-mid: #14b8a6;
+      --teal-soft: #f0fdfa;
+      --teal-border: #99f6e4;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.14);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .brand svg { color: var(--teal); }
+    .brand span { color: var(--subtle); font-weight: 500; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--soft);
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-toggle button.active {
+      background: var(--surface);
+      color: var(--teal);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px 88px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em;
+      margin: 0;
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 12px 0 36px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--teal);
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5.2vw, 52px);
+      line-height: 1.08;
+      max-width: 760px;
+      margin: 0 auto 18px;
+    }
+    .hero-lead {
+      font-size: clamp(16.5px, 2vw, 19px);
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Interactive Scene Picker Card */
+    .picker-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 28px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .picker-prompt {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .picker-prompt svg { color: var(--teal); flex-shrink: 0; }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .scene-pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .scene-pill:hover {
+      border-color: var(--teal-mid);
+      color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .scene-pill.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(15, 118, 110, 0.45);
+    }
+
+    .spotlight {
+      background: linear-gradient(145deg, var(--teal-soft) 0%, #ffffff 70%);
+      border: 1px solid var(--teal-border);
+      border-radius: 18px;
+      padding: 22px 24px;
+    }
+    .spotlight-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .spotlight-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .spotlight-tag {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--teal);
+      background: #ccfbf1;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .spotlight-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(153, 246, 228, 0.7);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      color: var(--teal);
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 3px;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+    .spotlight-story {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Quick 3-Point Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .sum-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sum-card strong {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+    .sum-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .scroll-cue {
+      display: flex;
+      justify-content: center;
+      margin: 14px 0 56px;
+    }
+    .scroll-cue a {
+      text-decoration: none;
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      transition: background 0.15s ease;
+    }
+    .scroll-cue a:hover { background: #ccfbf1; }
+
+    /* Story Beats */
+    .beat {
+      margin-bottom: 72px;
+    }
+    .beat-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal);
+      margin-bottom: 8px;
+    }
+    .beat h2 {
+      font-size: clamp(24px, 3.6vw, 32px);
+      line-height: 1.18;
+      margin-bottom: 12px;
+    }
+    .beat-intro {
+      font-size: 16.5px;
+      color: var(--muted);
+      margin: 0 0 24px;
+      max-width: 720px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .punchline {
+      margin: 22px 0 0;
+      padding: 12px 0 12px 18px;
+      border-left: 3px solid var(--teal-mid);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Segmented Toggle */
+    .toggle {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--soft);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle button.active {
+      background: var(--surface);
+      color: var(--teal);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Unified Ranked Timeline */
+    .rank-list {
+      display: grid;
+      gap: 10px;
+    }
+    .rank-row {
+      display: grid;
+      grid-template-columns: 155px 1fr 98px;
+      align-items: center;
+      gap: 12px;
+    }
+    .rank-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-name small {
+      color: var(--subtle);
+      font-weight: 500;
+      margin-left: 4px;
+      font-size: 12px;
+    }
+    .rank-track {
+      height: 26px;
+      background: var(--soft);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    .rank-fill {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .fill-na { background: var(--blue); }
+    .fill-eu { background: var(--teal-mid); }
+    .fill-eu-dark { background: var(--teal); }
+    .fill-apac { background: var(--violet); }
+    .rank-meta {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    /* Beat 2: Calendar Trio + Suitcase Bars */
+    .trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .trio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .trio-card .region { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+    .trio-card .big {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      margin: 4px 0 6px;
+      line-height: 1.1;
+    }
+    .trio-card.eu .big { color: var(--teal); }
+    .trio-card.na .big { color: var(--blue); }
+    .trio-card.apac .big { color: var(--violet); }
+    .trio-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .suitcase-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0 0 14px;
+    }
+    .suitcase-list { display: grid; gap: 10px; }
+    .s-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 62px;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .s-name { font-weight: 600; color: var(--text); }
+    .s-track {
+      height: 20px;
+      background: var(--soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .s-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .s-val {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    /* Beat 3: 10x10 Dot-Grid Showstopper */
+    .dot-insight {
+      font-size: 15.5px;
+      color: var(--text);
+      margin: 0 0 20px;
+      padding: 12px 16px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      border-radius: 12px;
+    }
+    .dot-pair {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .dot-side {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+    .dot-side-head {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .dot-side-big {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .dot-side.eu .dot-side-big { color: var(--teal); }
+    .dot-side.na .dot-side-big { color: var(--blue); }
+    .dot-side-sub {
+      font-size: 13px;
+      color: var(--subtle);
+      margin-bottom: 16px;
+    }
+    .dot-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 7px;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+    .dot {
+      aspect-ratio: 1;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: transform 0.2s ease, background 0.25s ease;
+    }
+    .dot-side.eu .dot.lit { background: var(--teal-mid); transform: scale(1.06); }
+    .dot-side.na .dot.lit { background: var(--blue); transform: scale(1.06); }
+
+    .mini-duo {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .mini-card h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .mini-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .quiet-note {
+      margin: 16px 0 0;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+
+    /* Beat 4: Myths vs Real Drivers */
+    .contrast-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .contrast-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .contrast-col.myths { border-top: 4px solid var(--rose); }
+    .contrast-col.truths { border-top: 4px solid var(--teal); }
+    .contrast-col h3 {
+      font-size: 17px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .contrast-col.myths h3 { color: var(--rose); }
+    .contrast-col.truths h3 { color: var(--teal); }
+    .contrast-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .contrast-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .contrast-item strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .contrast-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Beat 5: Warm Closer */
+    .closer {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #f0fdfa;
+      border-radius: 24px;
+      padding: 34px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 40px;
+    }
+    .closer h2 {
+      color: #ffffff;
+      font-size: clamp(22px, 3vw, 28px);
+      margin-bottom: 20px;
+    }
+    .closer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .closer-item {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .closer-item strong {
+      display: block;
+      color: #99f6e4;
+      font-size: 14.5px;
+      margin-bottom: 6px;
+    }
+    .closer-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #ecfdf5;
+      line-height: 1.55;
+    }
+
+    /* Beat 6: Quiet Collapsible Drawers */
+    details.drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 22px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    details.drawer summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+    details.drawer summary::-webkit-details-marker { display: none; }
+    details.drawer summary span.hint {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal);
+    }
+    details.drawer[open] summary { margin-bottom: 14px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--soft);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    th:hover { color: var(--teal); }
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: 0; }
+    .tag-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .tag-eu { background: #ccfbf1; color: #115e59; }
+    .tag-na { background: #dbeafe; color: #1e40af; }
+    .tag-apac { background: #ede9fe; color: #5b21b6; }
+
+    .method-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--subtle);
+      margin-top: 28px;
+    }
+
+    @media (max-width: 720px) {
+      .spotlight-stats, .summary-strip, .trio, .dot-pair, .mini-duo, .contrast-grid, .closer-grid {
+        grid-template-columns: 1fr;
+      }
+      .rank-row { grid-template-columns: 1fr; gap: 5px; }
+      .rank-meta { text-align: left; }
+      .s-row { grid-template-columns: 125px 1fr 48px; }
+      .picker-card, .panel, .closer { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Sugar Push <span data-i18n="navSub">· Daten-Geschichte #3</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="active" data-lang="de">DE</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>
+        <span data-i18n="eyebrow">Sugar Push · WCS Data Story #3</span>
+      </div>
+      <h1 data-i18n="heroTitle">Geht es in den USA wirklich schneller?</h1>
+      <p class="hero-lead" data-i18n="heroLead">
+        Auf fast jedem europäischen Event fällt irgendwann der Satz: „In den USA wäre ich längst Intermediate.“ Wir haben 28.476 anonyme Turnierverläufe und 68 echte Vorrunden nebeneinandergelegt — das Ergebnis überrascht.
+      </p>
+    </section>
+
+    <!-- INTERACTIVE SCENE PICKER -->
+    <section class="picker-card" aria-label="Wähle deine Szene">
+      <div class="picker-prompt">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span data-i18n="pickerPrompt">Wo tanzt du? Wähle deine Szene</span>
+      </div>
+      <div class="pill-row" id="scenePills"></div>
+      <div class="spotlight" id="spotlight"></div>
+    </section>
+
+    <!-- 60-SECOND TAKEAWAY STRIP -->
+    <section class="summary-strip" id="summaryStrip"></section>
+
+    <div class="scroll-cue">
+      <a href="#beat1" data-i18n="scrollCue">↓ Weiterlesen: Die 4 größten Überraschungen aus den Daten</a>
+    </div>
+
+    <!-- BEAT 1: UNIFIED TIMELINE -->
+    <section class="beat" id="beat1">
+      <div class="beat-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span data-i18n="b1Kicker">Die erste Überraschung</span>
+      </div>
+      <h2 data-i18n="b1Title">Überall 5 Finals — warum tickt die Uhr trotzdem anders?</h2>
+      <p class="beat-intro" data-i18n="b1Intro">
+        Egal ob Texas, Berlin oder Singapur: Für den Sprung in Intermediate brauchst du in der Mitte genau 5 Punkte-Finals. Doch die Kalenderzeit dazwischen unterscheidet sich um fast ein ganzes Jahr.
+      </p>
+      <div class="panel">
+        <div class="toggle" id="timelineToggle">
+          <button type="button" class="active" data-tl="nov" data-i18n="tlNov">Novice → Intermediate</button>
+          <button type="button" data-tl="als" data-i18n="tlAls">Bis All-Star</button>
+        </div>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:var(--blue);"></span><span data-i18n="legNa">Nordamerika</span></span>
+          <span><span class="legend-dot" style="background:var(--teal-mid);"></span><span data-i18n="legEu">Europa</span></span>
+          <span><span class="legend-dot" style="background:var(--violet);"></span><span data-i18n="legApac">Asien-Pazifik</span></span>
+        </div>
+        <div class="rank-list" id="rankList"></div>
+        <p class="punchline" id="b1Punch"></p>
+      </div>
+    </section>
+
+    <!-- BEAT 2: CALENDAR + SUITCASE FACTOR -->
+    <section class="beat" id="beat2">
+      <div class="beat-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        <span data-i18n="b2Kicker">Der Kalender-Irrtum</span>
+      </div>
+      <h2 data-i18n="b2Title">Europa hat gar nicht weniger Turniere als die USA</h2>
+      <p class="beat-intro" data-i18n="b2Intro">
+        Auf der Tanzfläche hört man fast immer: „In den USA gibt es einfach viel mehr WSDC-Events.“ Ein Blick in den echten Kalender dreht das Bild komplett um.
+      </p>
+
+      <div class="trio">
+        <div class="trio-card eu">
+          <div class="region" data-i18n="trioEuLabel">Europa</div>
+          <div class="big">81 Events</div>
+          <p data-i18n="trioEuDesc">5.138 Aktive — aber verteilt über mehr als 20 verschiedene Länder.</p>
+        </div>
+        <div class="trio-card na">
+          <div class="region" data-i18n="trioNaLabel">Nordamerika</div>
+          <div class="big">78 Events</div>
+          <p data-i18n="trioNaDesc">5.299 Aktive — davon 70 Turniere allein in einem einzigen Land (USA).</p>
+        </div>
+        <div class="trio-card apac">
+          <div class="region" data-i18n="trioApacLabel">Asien-Pazifik</div>
+          <div class="big">9 Events</div>
+          <p data-i18n="trioApacDesc">714 Aktive — mit Ozeanen und langen Flügen zwischen den Szenen.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="suitcase-title" data-i18n="suitcaseTitle">Der Koffer-Faktor: Wer für Punkte über Landesgrenzen reist</h3>
+        <div class="suitcase-list" id="suitcaseList"></div>
+        <p class="punchline" data-i18n="b2Punch">
+          Europäer:innen sind nicht weniger ehrgeizig — sie müssen für denselben Turnierkalender nur viel öfter den Koffer packen und über Grenzen fahren oder fliegen.
+        </p>
+      </div>
+    </section>
+
+    <!-- BEAT 3: 10x10 DOT-GRID SHOWSTOPPER -->
+    <section class="beat" id="beat3">
+      <div class="beat-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="b3Kicker">68 echte Turnier-Vorrunden</span>
+      </div>
+      <h2 data-i18n="b3Title">Stell dir 100 Novice-Tänzer:innen auf der Fläche vor</h2>
+      <p class="beat-intro" data-i18n="b3Intro">
+        Die zweite große Theorie lautet: „In Europa sind die Felder riesig, da kommst du kaum ins Finale.“ Also haben wir 68 Turniere tatsächlich ausgezählt — 36 in Europa über 20 Länder, 28 in Nordamerika und 4 in Asien.
+      </p>
+
+      <div class="panel">
+        <div class="toggle" id="sizeToggle">
+          <button type="button" class="active" data-size="all" data-i18n="szAll">Alle 64 EU/NA-Turniere</button>
+          <button type="button" data-size="small" data-i18n="szSmall">Kleine Events (&lt; 120)</button>
+          <button type="button" data-size="medium" data-i18n="szMed">Mittlere (120–179)</button>
+          <button type="button" data-size="large" data-i18n="szLarge">Große Festivals (≥ 180)</button>
+        </div>
+
+        <p class="dot-insight" id="dotInsight"></p>
+
+        <div class="dot-pair">
+          <div class="dot-side eu">
+            <div class="dot-side-head" data-i18n="dotEuHead">Europa</div>
+            <div class="dot-side-big" id="dotEuBig">18,4 von 100</div>
+            <div class="dot-side-sub" id="dotEuSub"></div>
+            <div class="dot-grid" id="dotGridEu"></div>
+          </div>
+          <div class="dot-side na">
+            <div class="dot-side-head" data-i18n="dotNaHead">Nordamerika</div>
+            <div class="dot-side-big" id="dotNaBig">19,1 von 100</div>
+            <div class="dot-side-sub" id="dotNaSub"></div>
+            <div class="dot-grid" id="dotGridNa"></div>
+          </div>
+        </div>
+
+        <div class="mini-duo">
+          <div class="mini-card">
+            <h3 data-i18n="aboveNovTitle">Und über Novice hinaus?</h3>
+            <p data-i18n="aboveNovBody">Ab Intermediate dreht sich das Bild sogar um: In Europa sind die Felder kleiner, sodass mehr Tänzer:innen ins Finale kommen — Intermediate 29 statt 25 von 100, Advanced 35 statt 29, All-Star 44 statt 36.</p>
+          </div>
+          <div class="mini-card">
+            <h3 data-i18n="euInnerTitle">Wo in Europa ist es am engsten?</h3>
+            <p data-i18n="euInnerBody">Überraschung aus 36 Turnieren: Skandinavien hat die größten und engsten Novice-Felder (rund 168 Starter, 16 von 100 im Finale). Zentraleuropa liegt bei 18, UK &amp; Irland bei 20 und Süd-/Südosteuropa bei 22 von 100.</p>
+          </div>
+        </div>
+
+        <p class="quiet-note" data-i18n="b3Note">
+          Hinweis zu Asien &amp; Rollen: Die 4 ausgewerteten Turniere in Singapur, Südkorea und Malaysia zeigen im Schnitt 21 von 100 Novice-Starter:innen im Finale (Australien und Neuseeland sind dort noch nicht als offenes Archiv verfügbar). Auf beiden Kontinenten starten rund 54 % Follower.
+        </p>
+      </div>
+    </section>
+
+    <!-- BEAT 4: MYTHS VS REAL DRIVERS -->
+    <section class="beat" id="beat4">
+      <div class="beat-kicker">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span data-i18n="b4Kicker">Faktencheck</span>
+      </div>
+      <h2 data-i18n="b4Title">3 Mythen, die platzen — und 3 Dinge, die wirklich zählen</h2>
+      <p class="beat-intro" data-i18n="b4Intro">
+        Wenn es nicht an engeren Vorrunden und nicht an fehlenden Events liegt — was erklärt dann den Unterschied wirklich?
+      </p>
+
+      <div class="contrast-grid">
+        <div class="contrast-col myths">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+            <span data-i18n="mythColTitle">3 Mythen, die nicht stimmen</span>
+          </h3>
+          <div id="mythList"></div>
+        </div>
+        <div class="contrast-col truths">
+          <h3>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n="truthColTitle">3 Dinge, die wirklich zählen</span>
+          </h3>
+          <div id="truthList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEAT 5: WARM CLOSER -->
+    <section class="closer">
+      <h2 data-i18n="closerTitle">Was nimmst du für dein nächstes Tanzjahr mit?</h2>
+      <div class="closer-grid" id="closerGrid"></div>
+    </section>
+
+    <!-- BEAT 6: COLLAPSIBLE DEEP-DIVE DRAWERS -->
+    <details class="drawer">
+      <summary>
+        <span data-i18n="tblSummary">Alle 15 Länder im direkten Vergleich (sortierbar)</span>
+        <span class="hint" data-i18n="drawerHint">aufklappen ▾</span>
+      </summary>
+      <div class="table-wrap">
+        <table id="countryTable">
+          <thead>
+            <tr>
+              <th data-col="name" data-i18n="thCountry">Land</th>
+              <th data-col="reg" data-i18n="thRegion">Region</th>
+              <th class="num" data-col="active" data-i18n="thActive">Aktive ↕</th>
+              <th class="num" data-col="nov" data-i18n="thNov">Nov → Int (Mon.) ↕</th>
+              <th class="num" data-col="p22" data-i18n="thP22">Seit 2022 ↕</th>
+              <th class="num" data-col="als" data-i18n="thAls">All-Star ↕</th>
+              <th class="num" data-col="multiC" data-i18n="thTravel">2+ Länder ↕</th>
+            </tr>
+          </thead>
+          <tbody id="countryTbody"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <details class="drawer">
+      <summary>
+        <span data-i18n="methSummary">Für Zahlen-Fans: Datenbasis, Methodik &amp; ehrliche Grenzen</span>
+        <span class="hint" data-i18n="drawerHint2">aufklappen ▾</span>
+      </summary>
+      <ul class="method-list" id="methodList"></ul>
+    </details>
+
+    <footer data-i18n="footerNote">
+      Greenfield-Entwurf für sugarpush.dance/insights/wcs-regions/ · Echte Daten (Stand 31.12.2026) · Noch nicht in der Live-App
+    </footer>
+  </main>
+
+  <script>
+    const SCENES = [
+      {
+        id: 'DE', group: 'EU', labelDe: 'Deutschland', labelEn: 'Germany', tagDe: 'Europa · Mitte', tagEn: 'Europe · Central',
+        nov: 15, p22: 13, fpy: 4.0, travelVal: '9 von 10', travelValEn: '9 in 10', travelSubDe: 'tanzen in 2+ Ländern (88 %)', travelSubEn: 'compete in 2+ countries (88%)',
+        storyDe: 'Gute Nachricht: Du musst nicht umziehen. Mit 15 Monaten liegt Deutschland praktisch auf US-Niveau — nur packen fast 9 von 10 dafür öfter den Koffer für Turniere im Ausland.',
+        storyEn: 'Good news: you don’t need to relocate. At 15 months, Germany practically matches US pace — the main difference is that nearly 9 in 10 cross borders to do it.'
+      },
+      {
+        id: 'FR', group: 'EU', labelDe: 'Frankreich', labelEn: 'France', tagDe: 'Europa · West', tagEn: 'Europe · West',
+        nov: 17, p22: 14, fpy: 3.33, travelVal: '3 von 4', travelValEn: '3 in 4', travelSubDe: 'tanzen in 2+ Ländern (75 %)', travelSubEn: 'compete in 2+ countries (75%)',
+        storyDe: 'Mit knapp 1.000 aktiven Tänzer:innen ist Frankreich die größte Szene in Europa — und seit 2022 nur noch 3 Monate hinter dem US-Schnitt.',
+        storyEn: 'With almost 1,000 active dancers, France is Europe’s biggest scene — and since 2022 it trails the overall US pace by just 3 months.'
+      },
+      {
+        id: 'PL', group: 'EU', labelDe: 'Polen', labelEn: 'Poland', tagDe: 'Europa · Ost', tagEn: 'Europe · East',
+        nov: 16, p22: 13.5, fpy: 3.65, travelVal: '96 %', travelValEn: '96%', travelSubDe: 'tanzen in 2+ Ländern', travelSubEn: 'compete in 2+ countries',
+        storyDe: 'Fast niemand in Polen bleibt bei Heim-Events: 96 % holen ihre Punkte in mehreren Ländern. Das Ergebnis sind starke 16 Monate bis Intermediate — und über 5 Punkte pro Finale.',
+        storyEn: 'Almost nobody in Poland stays local: 96% earn points across multiple countries. The payoff is a quick 16-month climb to Intermediate and over 5 points per final.'
+      },
+      {
+        id: 'HU', group: 'EU', labelDe: 'Ungarn', labelEn: 'Hungary', tagDe: 'Europa · Mitte', tagEn: 'Europe · Central',
+        nov: 14, p22: 12, fpy: 3.8, travelVal: '9 von 10', travelValEn: '9 in 10', travelSubDe: 'tanzen in 2+ Ländern (91 %)', travelSubEn: 'compete in 2+ countries (91%)',
+        storyDe: 'Exakt so schnell wie die USA insgesamt: 14 Monate bis Intermediate. Wer in Budapest und Umgebung tanzt, kombiniert kurze Wege mit hoher Turnier-Frequenz.',
+        storyEn: 'Exactly as fast as the US overall: 14 months to Intermediate. Dancers around Budapest combine major home events with frequent travel across Europe.'
+      },
+      {
+        id: 'SE', group: 'EU', labelDe: 'Schweden', labelEn: 'Sweden', tagDe: 'Europa · Nord', tagEn: 'Europe · North',
+        nov: 18, p22: 15, fpy: 3.6, travelVal: '8 von 10', travelValEn: '8 in 10', travelSubDe: 'tanzen in 2+ Ländern (83 %)', travelSubEn: 'compete in 2+ countries (83%)',
+        storyDe: 'Skandinavien hat in unseren Vorrunden die größten und engsten Novice-Felder Europas — trotzdem erreichen Tänzer:innen in Schweden Intermediate im typischen Europa-Tempo von 18 Monaten.',
+        storyEn: 'Nordic events actually have the biggest, tightest Novice fields in Europe — yet Swedish dancers still clear Novice right at Europe’s 18-month midpoint.'
+      },
+      {
+        id: 'NO', group: 'EU', labelDe: 'Norwegen', labelEn: 'Norway', tagDe: 'Europa · Nord', tagEn: 'Europe · North',
+        nov: 18, p22: 11.5, fpy: 3.65, travelVal: '96 %', travelValEn: '96%', travelSubDe: 'tanzen in 2+ Ländern', travelSubEn: 'compete in 2+ countries',
+        storyDe: 'Weltweit mit an der Reisespitze: 96 % punkten in mehreren Ländern. Seit 2022 sind norwegische Aufsteiger:innen auf starke 11,5 Monate beschleunigt.',
+        storyEn: 'Among the biggest travelers worldwide: 96% score finals in multiple countries. Since 2022, Norwegian graduates have sped up to a brisk 11.5 months.'
+      },
+      {
+        id: 'GB', group: 'EU', labelDe: 'Großbritannien', labelEn: 'United Kingdom', tagDe: 'Europa · Insel', tagEn: 'Europe · Island',
+        nov: 21, p22: 15, fpy: 3.0, travelVal: '3 von 4', travelValEn: '3 in 4', travelSubDe: 'tanzen in 2+ Ländern (76 %)', travelSubEn: 'compete in 2+ countries (76%)',
+        storyDe: 'Auf der Insel dauert derselbe Weg etwa 6 Monate länger als in Deutschland — nicht wegen strengerer Judges, sondern weil man im Schnitt seltener startet (3 statt 4 Finals pro Jahr).',
+        storyEn: 'On the island, the same climb takes about 6 months longer than in Germany — not because of tougher judging, but because dancers average 3 finals per year instead of 4.'
+      },
+      {
+        id: 'FI', group: 'EU', labelDe: 'Finnland', labelEn: 'Finland', tagDe: 'Europa · Nord', tagEn: 'Europe · North',
+        nov: 25, p22: 17, fpy: 2.67, travelVal: '9 von 10', travelValEn: '9 in 10', travelSubDe: 'tanzen in 2+ Ländern (89 %)', travelSubEn: 'compete in 2+ countries (89%)',
+        storyDe: 'Eines der längsten Novice-Kapitel Europas (25 Monate) — schlicht weil fast jedes zweite Finale eine Auslandsreise braucht. Seit 2022 schrumpft die Zeit aber auf 17 Monate.',
+        storyEn: 'One of Europe’s longest Novice timelines (25 months) simply because almost half of finals require traveling abroad. Since 2022 it has already dropped to 17 months.'
+      },
+      {
+        id: 'US_SOUTH', group: 'NA', labelDe: 'US South', labelEn: 'US South', tagDe: 'USA · Süden', tagEn: 'US · South',
+        nov: 14, p22: 10, fpy: 4.36, travelVal: '24 %', travelValEn: '24%', travelSubDe: 'Finals außerhalb der Region', travelSubEn: 'finals outside region',
+        storyDe: 'Schnellste Region der Welt (14 Monate, seit 2022 sogar 10) — obwohl die Novice-Vorrunden dort besonders eng sind. Der ganze Vorsprung kommt vom hohen Turnier-Takt.',
+        storyEn: 'Fastest region on earth (14 months, 10 since 2022) — despite having the tightest US Novice prelims. It all comes down to competing more often.'
+      },
+      {
+        id: 'US_WEST', group: 'NA', labelDe: 'US West', labelEn: 'US West', tagDe: 'USA · Westküste', tagEn: 'US · West Coast',
+        nov: 15, p22: 12, fpy: 4.0, travelVal: '11 %', travelValEn: '11%', travelSubDe: 'Finals außerhalb der Region', travelSubEn: 'finals outside region',
+        storyDe: 'Die Heimat von West Coast Swing hat alles vor der Haustür: nur 11 % der Finals finden außerhalb der Westküste statt — so wenig Reiseaufwand gibt es sonst nirgends.',
+        storyEn: 'The birthplace of WCS has everything right next door: just 11% of finals happen outside the region, the lowest travel share anywhere in our data.'
+      },
+      {
+        id: 'US_EAST', group: 'NA', labelDe: 'US East', labelEn: 'US East', tagDe: 'USA · Ostküste', tagEn: 'US · East Coast',
+        nov: 15, p22: 12, fpy: 4.0, travelVal: '21 %', travelValEn: '21%', travelSubDe: 'Finals außerhalb der Region', travelSubEn: 'finals outside region',
+        storyDe: 'Dichte Event-Kette von Florida bis Neuengland: 4 Finals pro Jahr ohne Langstreckenflug sorgen für verlässliche 15 Monate bis Intermediate.',
+        storyEn: 'A dense string of weekends up and down the coast lets East Coast dancers log 4 finals a year with short trips, hitting Intermediate in 15 months.'
+      },
+      {
+        id: 'US_MIDWEST', group: 'NA', labelDe: 'US Midwest', labelEn: 'US Midwest', tagDe: 'USA · Mitte', tagEn: 'US · Midwest',
+        nov: 18, p22: 10, fpy: 3.8, travelVal: '28 %', travelValEn: '28%', travelSubDe: 'Finals außerhalb der Region', travelSubEn: 'finals outside region',
+        storyDe: 'Überraschung: Der Midwest braucht genau wie Europa 18 Monate — aber nicht aus Reisefaulheit. Midwest-Tänzer:innen reisen in den USA am meisten, und seit 2022 sind sie schon bei 10 Monaten.',
+        storyEn: 'Plot twist: the Midwest matches Europe at 18 months — not because people stay home. Midwest dancers actually travel the most inside the US, and post-2022 they’re down to 10 months.'
+      },
+      {
+        id: 'CA', group: 'NA', labelDe: 'Kanada', labelEn: 'Canada', tagDe: 'Nordamerika', tagEn: 'North America',
+        nov: 24, p22: 12, fpy: 2.67, travelVal: '84 %', travelValEn: '84%', travelSubDe: 'tanzen in 2+ Ländern', travelSubEn: 'compete in 2+ countries',
+        storyDe: 'Nur 8 eigene Events über ein riesiges Land verteilt — ähnlich wie in Teilen Europas. Wer seit 2022 startet, schafft es dank US-Reisen aber schon in rund 12 Monaten.',
+        storyEn: 'Just 8 home events spread across a massive country. Even so, post-2022 Canadian graduates who cross into the US have dropped the timeline to around 12 months.'
+      },
+      {
+        id: 'AU', group: 'APAC', labelDe: 'Australien', labelEn: 'Australia', tagDe: 'Asien-Pazifik', tagEn: 'Asia-Pacific',
+        nov: 20, p22: 16.5, fpy: 2.82, travelVal: '18 %', travelValEn: '18%', travelSubDe: 'Finals im Ausland', travelSubEn: 'finals abroad',
+        storyDe: 'Die größte Szene in Asien-Pazifik (275 Aktive) bleibt meistens im eigenen Land — aber mit wenigen Jahres-Events braucht man im Schnitt knapp 20 Monate bis Intermediate.',
+        storyEn: 'APAC’s largest scene (275 active dancers) mostly competes domestically — with fewer home weekends per year, the climb averages about 20 months.'
+      },
+      {
+        id: 'SG', group: 'APAC', labelDe: 'Singapur', labelEn: 'Singapore', tagDe: 'Asien-Pazifik', tagEn: 'Asia-Pacific',
+        nov: 23, p22: 21, fpy: 2.22, travelVal: '94 %', travelValEn: '94%', travelSubDe: 'tanzen in 2+ Ländern', travelSubEn: 'compete in 2+ countries',
+        storyDe: 'In Singapur holen Tänzer:innen weltweit die meisten Punkte pro Finale (fast 6 im Schnitt) — doch weil fast alle für Events fliegen müssen, zieht sich der Weg auf rund zwei Jahre.',
+        storyEn: 'Singapore dancers earn more points per final than anywhere else (nearly 6 on average) — yet because almost everyone must fly for events, the journey stretches near two years.'
+      },
+      {
+        id: 'NZ', group: 'APAC', labelDe: 'Neuseeland', labelEn: 'New Zealand', tagDe: 'Asien-Pazifik', tagEn: 'Asia-Pacific',
+        nov: 24, p22: 20.5, fpy: 2.24, travelVal: '8 von 10', travelValEn: '8 in 10', travelSubDe: 'tanzen in 2+ Ländern (79 %)', travelSubEn: 'compete in 2+ countries (79%)',
+        storyDe: 'Weite Ozeane zwischen den Turnieren: Mit gut 2 Finals pro Jahr dauert derselbe Weg von 5 Finals in Neuseeland einfach rund zwei Jahre.',
+        storyEn: 'Long flights between weekends mean just over 2 finals per year — stretching those exact same 5 Novice finals across roughly two full years.'
+      },
+    ];
+
+    const TIMELINES = {
+      nov: {
+        max: 27,
+        punchDe: 'Die Grenze verläuft nicht am Atlantik: Ungarn, Deutschland, Polen und Frankreich sind genauso schnell wie die USA — während der US Midwest exakt auf Europa-Tempo liegt.',
+        punchEn: 'The real divide isn’t the Atlantic: Hungary, Germany, Poland, and France match US speed — while the US Midwest lands right on Europe’s 18-month mark.',
+        items: [
+          { labelDe: 'US South', labelEn: 'US South', cls: 'fill-na', val: 14, unitDe: '14 Mon.', unitEn: '14 mo.', meta: '5 Finals' },
+          { labelDe: 'Ungarn', labelEn: 'Hungary', cls: 'fill-eu', val: 14, unitDe: '14 Mon.', unitEn: '14 mo.', meta: '5 Finals' },
+          { labelDe: 'Deutschland', labelEn: 'Germany', cls: 'fill-eu', val: 15, unitDe: '15 Mon.', unitEn: '15 mo.', meta: '5 Finals' },
+          { labelDe: 'US West & East', labelEn: 'US West & East', cls: 'fill-na', val: 15, unitDe: '15 Mon.', unitEn: '15 mo.', meta: '5 Finals' },
+          { labelDe: 'Polen', labelEn: 'Poland', cls: 'fill-eu', val: 16, unitDe: '16 Mon.', unitEn: '16 mo.', meta: '5 Finals' },
+          { labelDe: 'Frankreich', labelEn: 'France', cls: 'fill-eu', val: 17, unitDe: '17 Mon.', unitEn: '17 mo.', meta: '5 Finals' },
+          { labelDe: 'US Midwest', labelEn: 'US Midwest', cls: 'fill-na', val: 18, unitDe: '18 Mon.', unitEn: '18 mo.', meta: '5 Finals' },
+          { labelDe: 'Europa gesamt', labelEn: 'Europe overall', cls: 'fill-eu-dark', val: 18, unitDe: '18 Mon.', unitEn: '18 mo.', meta: '5 Finals' },
+          { labelDe: 'UK', labelEn: 'UK', cls: 'fill-eu', val: 21, unitDe: '21 Mon.', unitEn: '21 mo.', meta: '5 Finals' },
+          { labelDe: 'Asien-Pazifik', labelEn: 'Asia-Pacific', cls: 'fill-apac', val: 22, unitDe: '22 Mon.', unitEn: '22 mo.', meta: '5 Finals' },
+          { labelDe: 'Kanada & NZ', labelEn: 'Canada & NZ', cls: 'fill-na', val: 24, unitDe: '24 Mon.', unitEn: '24 mo.', meta: '5 Finals' },
+          { labelDe: 'Finnland', labelEn: 'Finland', cls: 'fill-eu', val: 25, unitDe: '25 Mon.', unitEn: '25 mo.', meta: '5 Finals' },
+        ],
+      },
+      als: {
+        max: 92,
+        punchDe: 'Bis All-Star braucht man auf allen Kontinenten rund 25 Punkte-Finals — doch zwischen US South (4,3 Jahre) und UK (7,3 Jahre) liegen drei volle Kalenderjahre.',
+        punchEn: 'Reaching All-Star takes roughly 25 scoring finals everywhere — yet three full calendar years separate US South (4.3 yrs) from the UK (7.3 yrs).',
+        items: [
+          { labelDe: 'US South', labelEn: 'US South', cls: 'fill-na', val: 52, unitDe: '4,3 J.', unitEn: '4.3 yrs', meta: '25 Finals' },
+          { labelDe: 'Nordamerika', labelEn: 'North America', cls: 'fill-na', val: 54, unitDe: '4,5 J.', unitEn: '4.5 yrs', meta: '25 Finals' },
+          { labelDe: 'US West', labelEn: 'US West', cls: 'fill-na', val: 58, unitDe: '4,8 J.', unitEn: '4.8 yrs', meta: '25 Finals' },
+          { labelDe: 'US East', labelEn: 'US East', cls: 'fill-na', val: 60, unitDe: '5,0 J.', unitEn: '5.0 yrs', meta: '25 Finals' },
+          { labelDe: 'US Midwest', labelEn: 'US Midwest', cls: 'fill-na', val: 62, unitDe: '5,2 J.', unitEn: '5.2 yrs', meta: '28 Finals' },
+          { labelDe: 'Deutschland', labelEn: 'Germany', cls: 'fill-eu', val: 62.5, unitDe: '5,2 J.', unitEn: '5.2 yrs', meta: '25 Finals' },
+          { labelDe: 'Frankreich', labelEn: 'France', cls: 'fill-eu', val: 65.5, unitDe: '5,5 J.', unitEn: '5.5 yrs', meta: '25 Finals' },
+          { labelDe: 'Europa gesamt', labelEn: 'Europe overall', cls: 'fill-eu-dark', val: 67, unitDe: '5,6 J.', unitEn: '5.6 yrs', meta: '25 Finals' },
+          { labelDe: 'Schweden', labelEn: 'Sweden', cls: 'fill-eu', val: 76, unitDe: '6,3 J.', unitEn: '6.3 yrs', meta: '25 Finals' },
+          { labelDe: 'Australien', labelEn: 'Australia', cls: 'fill-apac', val: 79.5, unitDe: '6,6 J.', unitEn: '6.6 yrs', meta: '27 Finals' },
+          { labelDe: 'Asien-Pazifik', labelEn: 'Asia-Pacific', cls: 'fill-apac', val: 83, unitDe: '6,9 J.', unitEn: '6.9 yrs', meta: '27 Finals' },
+          { labelDe: 'UK', labelEn: 'UK', cls: 'fill-eu', val: 87, unitDe: '7,3 J.', unitEn: '7.3 yrs', meta: '25 Finals' },
+        ],
+      },
+    };
+
+    const SUITCASE = [
+      { labelDe: 'Polen & Norwegen', labelEn: 'Poland & Norway', val: 96, color: 'var(--teal)' },
+      { labelDe: 'Singapur', labelEn: 'Singapore', val: 94, color: 'var(--violet)' },
+      { labelDe: 'Deutschland', labelEn: 'Germany', val: 88, color: 'var(--teal-mid)' },
+      { labelDe: 'Kanada', labelEn: 'Canada', val: 84, color: 'var(--blue)' },
+      { labelDe: 'Europa gesamt', labelEn: 'Europe overall', val: 80, color: 'var(--teal)' },
+      { labelDe: 'USA', labelEn: 'USA', val: 13, color: 'var(--blue)' },
+    ];
+
+    const DOT_DATA = {
+      all: {
+        euPct: 18.4, euLit: 18, euSubDe: '≈ 1 von 5,4 · 36 Events (Ø 143 Starter)', euSubEn: '≈ 1 in 5.4 · 36 events (avg 143)',
+        naPct: 19.1, naLit: 19, naSubDe: '≈ 1 von 5,2 · 28 Events (Ø 145 Starter)', naSubEn: '≈ 1 in 5.2 · 28 events (avg 145)',
+        msgDe: 'Fast identisch: Auf je 100 Novice-Starter:innen stehen in Europa <strong>18</strong> und in Nordamerika <strong>19</strong> im Finale — weniger als eine einzige Person Unterschied.',
+        msgEn: 'Virtually identical: out of 100 Novice starters, <strong>18</strong> reach finals in Europe and <strong>19</strong> in North America — less than a single dancer apart.',
+      },
+      small: {
+        euPct: 24.7, euLit: 25, euSubDe: '≈ 1 von 4 · 17 Events (Ø 98 Starter)', euSubEn: '≈ 1 in 4 · 17 events (avg 98)',
+        naPct: 27.6, naLit: 28, naSubDe: '≈ 1 von 3,6 · 13 Events (Ø 89 Starter)', naSubEn: '≈ 1 in 3.6 · 13 events (avg 89)',
+        msgDe: 'Auf kleineren Events lohnt es sich überall: Etwa <strong>jeder Vierte</strong> schafft den Sprung ins Novice-Finale — doppelt so viele wie bei großen Festivals.',
+        msgEn: 'Smaller events open more doors everywhere: roughly <strong>1 in 4</strong> reaches the Novice final — double the odds of a big festival.',
+      },
+      medium: {
+        euPct: 18.8, euLit: 19, euSubDe: '≈ 1 von 5,3 · 12 Events (Ø 144 Starter)', euSubEn: '≈ 1 in 5.3 · 12 events (avg 144)',
+        naPct: 19.9, naLit: 20, naSubDe: '≈ 1 von 5,0 · 7 Events (Ø 149 Starter)', naSubEn: '≈ 1 in 5.0 · 7 events (avg 149)',
+        msgDe: 'Bei mittelgroßen Turnieren mit fast exakt gleicher Feldgröße stehen hüben wie drüben <strong>19 bis 20 von 100</strong> im Finale.',
+        msgEn: 'At medium-sized tournaments with almost identical field sizes, <strong>19 to 20 out of 100</strong> dance in the final on both continents.',
+      },
+      large: {
+        euPct: 12.2, euLit: 12, euSubDe: '≈ 1 von 8,2 · 7 Events (Ø 253 Starter)', euSubEn: '≈ 1 in 8.2 · 7 events (avg 253)',
+        naPct: 13.4, naLit: 13, naSubDe: '≈ 1 von 7,4 · 8 Events (Ø 231 Starter)', naSubEn: '≈ 1 in 7.4 · 8 events (avg 231)',
+        msgDe: 'Auf den ganz großen Festivals wird die Luft überall dünn — nur noch <strong>12 bis 13 von 100</strong> schaffen es ins Finale.',
+        msgEn: 'At the biggest festivals, the funnel tightens everywhere — only <strong>12 to 13 out of 100</strong> make the final.',
+      },
+    };
+
+    const COUNTRIES = [
+      { name: 'USA', reg: 'NA', active: 4942, nov: 14, p22: 11, als: 54, multiC: 12.8 },
+      { name: 'Frankreich / France', reg: 'EU', active: 998, nov: 17, p22: 14, als: 65.5, multiC: 75.1 },
+      { name: 'Deutschland / Germany', reg: 'EU', active: 927, nov: 15, p22: 13, als: 62.5, multiC: 87.7 },
+      { name: 'Russland / Russia', reg: 'EU', active: 480, nov: 19, p22: 13, als: 63, multiC: 57.3 },
+      { name: 'Schweden / Sweden', reg: 'EU', active: 460, nov: 18, p22: 15, als: 76, multiC: 82.7 },
+      { name: 'UK', reg: 'EU', active: 435, nov: 21, p22: 15, als: 87, multiC: 75.8 },
+      { name: 'Polen / Poland', reg: 'EU', active: 395, nov: 16, p22: 13.5, als: 71.5, multiC: 95.7 },
+      { name: 'Kanada / Canada', reg: 'NA', active: 357, nov: 24, p22: 12, als: null, multiC: 84.1 },
+      { name: 'Ungarn / Hungary', reg: 'EU', active: 291, nov: 14, p22: 12, als: 62, multiC: 91.3 },
+      { name: 'Australien / Australia', reg: 'APAC', active: 275, nov: 20, p22: 16.5, als: 79.5, multiC: 48.1 },
+      { name: 'Finnland / Finland', reg: 'EU', active: 202, nov: 25, p22: 17, als: null, multiC: 88.5 },
+      { name: 'Norwegen / Norway', reg: 'EU', active: 155, nov: 18, p22: 11.5, als: null, multiC: 96.0 },
+      { name: 'Singapur / Singapore', reg: 'APAC', active: 143, nov: 23, p22: 21, als: null, multiC: 93.6 },
+      { name: 'Südkorea / South Korea', reg: 'APAC', active: 138, nov: 22, p22: 18, als: null, multiC: 85.5 },
+      { name: 'Neuseeland / New Zealand', reg: 'APAC', active: 109, nov: 24, p22: 20.5, als: null, multiC: 78.8 },
+    ];
+
+    const I18N = {
+      de: {
+        navSub: '· Daten-Geschichte #3',
+        eyebrow: 'Sugar Push · WCS Data Story #3',
+        heroTitle: 'Geht es in den USA wirklich schneller?',
+        heroLead: 'Auf fast jedem europäischen Event fällt irgendwann der Satz: „In den USA wäre ich längst Intermediate.“ Wir haben 28.476 anonyme Turnierverläufe und 68 echte Vorrunden nebeneinandergelegt — das Ergebnis überrascht.',
+        pickerPrompt: 'Wo tanzt du? Wähle deine Szene',
+        statNovLbl: 'Novice → Intermediate',
+        statNovSub: 'seit 2022: ~',
+        statFpyLbl: 'Finals pro Jahr',
+        statFpySub: 'insgesamt 5 Finals nötig',
+        statTrvLbl: 'Reise-Realität',
+        sumCards: [
+          { t: 'Überall exakt 5 Finals', p: 'Nicht der Kontinent bremst dich — sondern wie viele Monate zwischen deinen Turnieren vergehen.' },
+          { t: 'Mitteleuropa hält locker mit', p: 'Ungarn (14), Deutschland (15), Polen (16) und Frankreich (17 Mon.) tanzen längst auf US-Tempo.' },
+          { t: 'Dein größter Hebel neben Training', p: 'Regelmäßige Starts — und auf kleinen Events steht etwa 1 von 4 im Novice-Finale statt 1 von 8.' },
+        ],
+        scrollCue: '↓ Weiterlesen: Die 4 größten Überraschungen aus den Daten',
+        b1Kicker: 'Die erste Überraschung',
+        b1Title: 'Überall 5 Finals — warum tickt die Uhr trotzdem anders?',
+        b1Intro: 'Egal ob Texas, Berlin oder Singapur: Für den Sprung in Intermediate brauchst du in der Mitte genau 5 Punkte-Finals. Doch die Kalenderzeit dazwischen unterscheidet sich um fast ein ganzes Jahr.',
+        tlNov: 'Novice → Intermediate',
+        tlAls: 'Bis All-Star',
+        legNa: 'Nordamerika',
+        legEu: 'Europa',
+        legApac: 'Asien-Pazifik',
+        b2Kicker: 'Der Kalender-Irrtum',
+        b2Title: 'Europa hat gar nicht weniger Turniere als die USA',
+        b2Intro: 'Auf der Tanzfläche hört man fast immer: „In den USA gibt es einfach viel mehr WSDC-Events.“ Ein Blick in den echten Kalender dreht das Bild komplett um.',
+        trioEuLabel: 'Europa',
+        trioEuDesc: '5.138 Aktive — aber verteilt über mehr als 20 verschiedene Länder.',
+        trioNaLabel: 'Nordamerika',
+        trioNaDesc: '5.299 Aktive — davon 70 Turniere allein in einem einzigen Land (USA).',
+        trioApacLabel: 'Asien-Pazifik',
+        trioApacDesc: '714 Aktive — mit Ozeanen und langen Flügen zwischen den Szenen.',
+        suitcaseTitle: 'Der Koffer-Faktor: Wer für Punkte über Landesgrenzen reist',
+        b2Punch: 'Europäer:innen sind nicht weniger ehrgeizig — sie müssen für denselben Turnierkalender nur viel öfter den Koffer packen und über Grenzen fahren oder fliegen.',
+        b3Kicker: '68 echte Turnier-Vorrunden',
+        b3Title: 'Stell dir 100 Novice-Tänzer:innen auf der Fläche vor',
+        b3Intro: 'Die zweite große Theorie lautet: „In Europa sind die Felder riesig, da kommst du kaum ins Finale.“ Also haben wir 68 Turniere tatsächlich ausgezählt — 36 in Europa über 20 Länder, 28 in Nordamerika und 4 in Asien.',
+        szAll: 'Alle 64 EU/NA-Turniere',
+        szSmall: 'Kleine Events (< 120)',
+        szMed: 'Mittlere (120–179)',
+        szLarge: 'Große Festivals (≥ 180)',
+        dotEuHead: 'Europa',
+        dotNaHead: 'Nordamerika',
+        aboveNovTitle: 'Und über Novice hinaus?',
+        aboveNovBody: 'Ab Intermediate dreht sich das Bild sogar um: In Europa sind die Felder kleiner, sodass mehr Tänzer:innen ins Finale kommen — Intermediate 29 statt 25 von 100, Advanced 35 statt 29, All-Star 44 statt 36.',
+        euInnerTitle: 'Wo in Europa ist es am engsten?',
+        euInnerBody: 'Überraschung aus 36 Turnieren: Skandinavien hat die größten und engsten Novice-Felder (rund 168 Starter, 16 von 100 im Finale). Zentraleuropa liegt bei 18, UK & Irland bei 20 und Süd-/Südosteuropa bei 22 von 100.',
+        b3Note: 'Hinweis zu Asien & Rollen: Die 4 ausgewerteten Turniere in Singapur, Südkorea und Malaysia zeigen im Schnitt 21 von 100 Novice-Starter:innen im Finale (Australien und Neuseeland sind dort noch nicht als offenes Archiv verfügbar). Auf beiden Kontinenten starten rund 54 % Follower.',
+        b4Kicker: 'Faktencheck',
+        b4Title: '3 Mythen, die platzen — und 3 Dinge, die wirklich zählen',
+        b4Intro: 'Wenn es nicht an engeren Vorrunden und nicht an fehlenden Events liegt — was erklärt dann den Unterschied wirklich?',
+        mythColTitle: '3 Mythen, die nicht stimmen',
+        truthColTitle: '3 Dinge, die wirklich zählen',
+        myths: [
+          { t: '„In Europa ist es viel schwerer, ins Finale zu kommen“', p: 'In 68 Turnieren liegen Novice-Finals praktisch gleichauf (18 vs. 19 von 100), und ab Intermediate sind europäische Felder sogar kleiner.' },
+          { t: '„Im US Midwest geht es langsamer, weil niemand reist“', p: 'Genau umgekehrt: Midwest-Tänzer:innen reisen in den USA am meisten (28 % außerhalb ihrer Region — Westküste nur 11 %).' },
+          { t: '„Große Mega-Events bringen dich schneller hoch“', p: 'Europa (4,9 Pkt.) und Asien (5,1 Pkt.) holen sogar mehr Punkte pro Finale als Nordamerika (4,7). Trotzdem steigen häufigere Starter schneller auf.' },
+        ],
+        truths: [
+          { t: 'Wie oft du pro Jahr startest', p: 'Die perfekte Reihenfolge weltweit: US South (4,4 Finals/Jahr → 14 Mon.) über Europa (3,4 → 18) bis Asien-Pazifik (2,6 → 22).' },
+          { t: 'Wie nah deine Events liegen', p: 'In Mitteleuropa (DE, HU, PL, FR) tanzt du fast jeden Monat ohne Flug; Inseln (UK, NZ) und Randlagen (FI, CA) kosten Kalenderzeit.' },
+          { t: 'Die Corona-Pause steckt in Europa tiefer drin', p: '37 % der europäischen Aufsteiger:innen starteten in den Pandemie-Jahren 2016–2021 (vs. 28 % in Nordamerika). Seit 2022 liegen Europa (13 Mon.) und Nordamerika (11 Mon.) fast gleichauf.' },
+        ],
+        closerTitle: 'Was nimmst du für dein nächstes Tanzjahr mit?',
+        closerItems: [
+          { t: 'Vergleiche deine Uhr nicht über Kontinente', p: 'Dieselben 5 Finals können in Texas 14 Monate dauern und in Australien oder Finnland zwei Jahre.' },
+          { t: 'Rhythmus schlägt Einzel-Mega-Events', p: 'Vier bis fünf gut erreichbare Turniere im Jahr bewegen deine Punkte schneller als ein einziges Riesen-Festival.' },
+          { t: 'Nutz kleine Events bewusst', p: 'Dort steht fast jeder Vierte im Novice-Finale (≈ 25 von 100) statt nur jeder Achte (≈ 12 von 100) auf Großevents.' },
+        ],
+        tblSummary: 'Alle 15 Länder im direkten Vergleich (sortierbar)',
+        methSummary: 'Für Zahlen-Fans: Datenbasis, Methodik & ehrliche Grenzen',
+        drawerHint: 'aufklappen ▾',
+        drawerHint2: 'aufklappen ▾',
+        thCountry: 'Land',
+        thRegion: 'Region',
+        thActive: 'Aktive ↕',
+        thNov: 'Nov → Int (Mon.) ↕',
+        thP22: 'Seit 2022 ↕',
+        thAls: 'All-Star ↕',
+        thTravel: '2+ Länder ↕',
+        methodItems: [
+          '<strong>WSDC-Hauptdatensatz:</strong> 28.476 anonymisierte Profile (11.353 aktiv in den letzten 3 Jahren), 202.931 Punkte-Finals, 367 Events — ohne Namen gespeichert. Mediane erst ab n ≥ 10.',
+          '<strong>Heimatregion &amp; Reiseanteil:</strong> Da das Register keine Wohnorte speichert, bestimmen wir die Heimatregion über die häufigsten Event-Länder. Belgien (BE, 98 Aktive) ist korrekt Europa zugeordnet.',
+          '<strong>Vorrunden-Stichprobe (68 Turniere, 2025–2026):</strong> 53 Turniere aus <code>scoring.dance</code> (36 EU über 20 Länder, 13 NA, 4 APAC SG/KR/MY) + 15 US-Turniere aus <code>eepro.com</code> über alle 4 US-Regionen. Ausschließlich aggregierte Zählwerte ohne Namen.',
+          '<strong>Startpunkt der Stoppuhr:</strong> Gezählt wird ab dem ersten Novice-Punkt (wer zuvor über Newcomer kam, erlebt die gesamte Einstiegsphase etwas länger). Punktelose Vorrunden über mehrere Jahre fehlen im Register.',
+          '<strong>Ehrlich offen gelassen:</strong> Einkommen, Ticketpreise und Urlaubstage stehen nicht in den Daten — deshalb spekulieren wir hier bewusst nicht. Werte für junge Jahrgänge ab 2022 umfassen bislang nur die bereits Aufgestiegenen.',
+        ],
+        footerNote: 'Greenfield-Entwurf für sugarpush.dance/insights/wcs-regions/ · Echte Daten (Stand 31.12.2026) · Noch nicht in der Live-App',
+      },
+      en: {
+        navSub: '· Data Story #3',
+        eyebrow: 'Sugar Push · WCS Data Story #3',
+        heroTitle: 'Do You Really Move Up Faster in the US?',
+        heroLead: 'At almost every European event, someone eventually says: “If I lived in the US, I’d be Intermediate by now.” We compared 28,476 anonymous competition histories and 68 real prelims — the answer isn’t what most dancers expect.',
+        pickerPrompt: 'Where do you dance? Pick your scene',
+        statNovLbl: 'Novice → Intermediate',
+        statNovSub: 'since 2022: ~',
+        statFpyLbl: 'Finals per year',
+        statFpySub: '5 finals needed overall',
+        statTrvLbl: 'Travel reality',
+        sumCards: [
+          { t: '5 finals everywhere', p: 'It’s not the continent holding you back — it’s how many months sit between your weekends.' },
+          { t: 'Central Europe keeps pace', p: 'Hungary (14), Germany (15), Poland (16), and France (17 mo.) move right alongside the US.' },
+          { t: 'Your biggest lever off-floor', p: 'Steady frequency — and at small events roughly 1 in 4 reaches Novice finals vs. 1 in 8 at huge ones.' },
+        ],
+        scrollCue: '↓ Keep reading: The 4 biggest surprises in the data',
+        b1Kicker: 'The first surprise',
+        b1Title: '5 finals everywhere — so why does the clock run differently?',
+        b1Intro: 'Texas, Berlin, or Singapore: the middle dancer always needs 5 scoring finals to reach Intermediate. Yet calendar time stretches by almost a full year across scenes.',
+        tlNov: 'Novice → Intermediate',
+        tlAls: 'To All-Star',
+        legNa: 'North America',
+        legEu: 'Europe',
+        legApac: 'Asia-Pacific',
+        b2Kicker: 'The calendar myth',
+        b2Title: 'Europe does not have fewer tournaments than the US',
+        b2Intro: 'On the social floor you constantly hear: “The US just has way more WSDC events.” Looking at the actual calendar flips that idea on its head.',
+        trioEuLabel: 'Europe',
+        trioEuDesc: '5,138 active dancers — spread across more than 20 different countries.',
+        trioNaLabel: 'North America',
+        trioNaDesc: '5,299 active dancers — with 70 tournaments inside a single country (USA).',
+        trioApacLabel: 'Asia-Pacific',
+        trioApacDesc: '714 active dancers — with oceans and long flights between communities.',
+        suitcaseTitle: 'The suitcase factor: who crosses borders for points',
+        b2Punch: 'Europeans aren’t less motivated — they just have to pack a bag and cross a border far more often to dance the exact same calendar.',
+        b3Kicker: '68 real tournament prelims',
+        b3Title: 'Picture 100 Novice dancers on the floor',
+        b3Intro: 'The second popular theory goes: “European fields are massive, so finals are way harder.” So we counted 68 real tournaments — 36 across 20 European countries, 28 in North America, and 4 in Asia.',
+        szAll: 'All 64 EU/NA events',
+        szSmall: 'Small events (< 120)',
+        szMed: 'Medium (120–179)',
+        szLarge: 'Large festivals (≥ 180)',
+        dotEuHead: 'Europe',
+        dotNaHead: 'North America',
+        aboveNovTitle: 'And beyond Novice?',
+        aboveNovBody: 'From Intermediate up, the script flips: European fields are smaller, so more dancers make finals — Intermediate 29 vs. 25 of 100, Advanced 35 vs. 29, All-Star 44 vs. 36.',
+        euInnerTitle: 'Where in Europe is it tightest?',
+        euInnerBody: 'Surprise from 36 events: the Nordics have the largest, tightest Novice fields (avg 168 starters, 16 of 100 reach finals). Central Europe sits at 18, UK & Ireland at 20, and South/Southeast Europe at 22 of 100.',
+        b3Note: 'Note on Asia & roles: the 4 sampled events in Singapore, South Korea, and Malaysia average 21 of 100 Novice starters in finals (Australia & New Zealand aren’t in open HTML archives yet). Both continents average about 54% Followers.',
+        b4Kicker: 'Fact check',
+        b4Title: '3 myths that break — and 3 things that actually matter',
+        b4Intro: 'If it isn’t tighter prelims and it isn’t a shortage of events — what really explains the gap?',
+        mythColTitle: '3 myths that don’t hold up',
+        truthColTitle: '3 things that actually matter',
+        myths: [
+          { t: '“It’s way harder to make finals in Europe”', p: 'Across 68 events, Novice finals are practically tied (18 vs. 19 of 100), and from Intermediate up European fields are even smaller.' },
+          { t: '“The US Midwest is slower because nobody travels”', p: 'The exact opposite: Midwest dancers travel the most inside the US (28% outside their region — West Coast is just 11%).' },
+          { t: '“Mega-events move you up faster”', p: 'Europe (4.9 pts) and Asia (5.1 pts) actually earn more points per final than North America (4.7). Frequent starters still climb faster.' },
+        ],
+        truths: [
+          { t: 'How often you compete per year', p: 'An exact global ladder: US South (4.4 finals/yr → 14 mo.) down through Europe (3.4 → 18) to Asia-Pacific (2.6 → 22).' },
+          { t: 'How close your weekends are', p: 'In Central Europe (DE, HU, PL, FR) you can compete nearly every month without flying; islands (UK, NZ) and edges (FI, CA) add time.' },
+          { t: 'The pandemic pause hit Europe’s backlog harder', p: '37% of European graduates started during 2016–2021 (vs. 28% in North America). Since 2022, Europe (13 mo.) and North America (11 mo.) are nearly side by side.' },
+        ],
+        closerTitle: 'What to take into your next dance year',
+        closerItems: [
+          { t: 'Don’t compare clocks across continents', p: 'The exact same 5 finals can take 14 months in Texas and two full years in Australia or Finland.' },
+          { t: 'Rhythm beats one-off mega-events', p: 'Four or five reachable weekends a year move your points faster than saving everything for one giant festival.' },
+          { t: 'Use small events on purpose', p: 'Roughly 1 in 4 reaches the Novice final at smaller events (≈ 25 of 100) vs. 1 in 8 (≈ 12 of 100) at huge festivals.' },
+        ],
+        tblSummary: 'All 15 countries side by side (sortable)',
+        methSummary: 'For numbers fans: data sources, method & honest limits',
+        drawerHint: 'expand ▾',
+        drawerHint2: 'expand ▾',
+        thCountry: 'Country',
+        thRegion: 'Region',
+        thActive: 'Active ↕',
+        thNov: 'Nov → Int (mo.) ↕',
+        thP22: 'Since 2022 ↕',
+        thAls: 'All-Star ↕',
+        thTravel: '2+ countries ↕',
+        methodItems: [
+          '<strong>WSDC core dataset:</strong> 28,476 anonymized profiles (11,353 active in the last 3 years), 202,931 scoring finals, 367 events — zero names stored. Medians require at least n ≥ 10.',
+          '<strong>Home region &amp; travel share:</strong> Because the registry does not store addresses, home regions are inferred from most-frequent event countries. Belgium (BE, 98 active) is mapped to Europe.',
+          '<strong>Prelim sample (68 events, 2025–2026):</strong> 53 events from <code>scoring.dance</code> (36 EU across 20 countries, 13 NA, 4 APAC SG/KR/MY) + 15 US events from <code>eepro.com</code> across all 4 US regions. Aggregate counts only, zero names.',
+          '<strong>Stopwatch start:</strong> Measured from a dancer’s first Novice point (dancers starting with Newcomer points experience a slightly longer total entry phase). Multi-year zero-point prelims are not in the registry.',
+          '<strong>Honestly left open:</strong> Income, ticket costs, and vacation days are not in the data — so we don’t guess. Post-2022 timelines only reflect dancers who have already moved up so far.',
+        ],
+        footerNote: 'Greenfield draft for sugarpush.dance/insights/wcs-regions/ · Real data (Dec 31, 2026) · Not yet in the live app',
+      },
+    };
+
+    let lang = 'de';
+    let sceneId = 'DE';
+    let tlMode = 'nov';
+    let sizeMode = 'all';
+    let sortCol = 'active';
+    let sortDir = -1;
+
+    function fmtNum(v) {
+      return String(v).replace('.', lang === 'de' ? ',' : '.');
+    }
+
+    function renderScenePicker() {
+      const pills = document.getElementById('scenePills');
+      pills.innerHTML = SCENES.map(s => {
+        const lbl = lang === 'de' ? s.labelDe : s.labelEn;
+        return `<button type="button" class="scene-pill${s.id === sceneId ? ' active' : ''}" data-scene="${s.id}">${lbl}</button>`;
+      }).join('');
+      pills.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sceneId = btn.dataset.scene;
+          renderScenePicker();
+          renderSpotlight();
+        });
+      });
+    }
+
+    function renderSpotlight() {
+      const s = SCENES.find(x => x.id === sceneId) || SCENES[0];
+      const t = I18N[lang];
+      const name = lang === 'de' ? s.labelDe : s.labelEn;
+      const tag = lang === 'de' ? s.tagDe : s.tagEn;
+      const unitMo = lang === 'de' ? 'Mon.' : 'mo.';
+      const novText = lang === 'de' ? `${fmtNum(s.nov)} Monate` : `${fmtNum(s.nov)} months`;
+      const fpyText = `${fmtNum(s.fpy.toFixed(1))} ${lang === 'de' ? 'Finals/J.' : 'finals/yr'}`;
+      const trvVal = lang === 'de' ? s.travelVal : s.travelValEn;
+      const trvSub = lang === 'de' ? s.travelSubDe : s.travelSubEn;
+      const story = lang === 'de' ? s.storyDe : s.storyEn;
+      document.getElementById('spotlight').innerHTML = `
+        <div class="spotlight-head">
+          <div class="spotlight-name">${name}</div>
+          <span class="spotlight-tag">${tag}</span>
+        </div>
+        <div class="spotlight-stats">
+          <div class="stat-box">
+            <div class="stat-num">${novText}</div>
+            <div class="stat-label">${t.statNovLbl}</div>
+            <div class="stat-sub">${t.statNovSub}${fmtNum(s.p22)} ${unitMo}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">${fpyText}</div>
+            <div class="stat-label">${t.statFpyLbl}</div>
+            <div class="stat-sub">${t.statFpySub}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">${trvVal}</div>
+            <div class="stat-label">${t.statTrvLbl}</div>
+            <div class="stat-sub">${trvSub}</div>
+          </div>
+        </div>
+        <p class="spotlight-story">${story}</p>
+      `;
+    }
+
+    function renderSummaryStrip() {
+      document.getElementById('summaryStrip').innerHTML = I18N[lang].sumCards
+        .map(c => `<div class="sum-card"><strong>${c.t}</strong><p>${c.p}</p></div>`)
+        .join('');
+    }
+
+    function renderTimeline() {
+      const cfg = TIMELINES[tlMode];
+      document.getElementById('rankList').innerHTML = cfg.items.map(it => {
+        const w = Math.min(100, (it.val / cfg.max) * 100);
+        const name = lang === 'de' ? it.labelDe : it.labelEn;
+        const unit = lang === 'de' ? it.unitDe : it.unitEn;
+        return `
+          <div class="rank-row">
+            <div class="rank-name">${name}</div>
+            <div class="rank-track"><div class="rank-fill ${it.cls}" style="width:${w.toFixed(1)}%">${unit}</div></div>
+            <div class="rank-meta">${it.meta}</div>
+          </div>`;
+      }).join('');
+      document.getElementById('b1Punch').innerHTML = lang === 'de' ? cfg.punchDe : cfg.punchEn;
+    }
+
+    function renderSuitcase() {
+      document.getElementById('suitcaseList').innerHTML = SUITCASE.map(it => `
+        <div class="s-row">
+          <div class="s-name">${lang === 'de' ? it.labelDe : it.labelEn}</div>
+          <div class="s-track"><div class="s-fill" style="width:${it.val}%;background:${it.color};"></div></div>
+          <div class="s-val">${it.val}${lang === 'de' ? ' %' : '%'}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderDots() {
+      const d = DOT_DATA[sizeMode];
+      document.getElementById('dotInsight').innerHTML = lang === 'de' ? d.msgDe : d.msgEn;
+      const of100 = lang === 'de' ? 'von 100' : 'of 100';
+      document.getElementById('dotEuBig').textContent = `${fmtNum(d.euPct.toFixed(1))} ${of100}`;
+      document.getElementById('dotNaBig').textContent = `${fmtNum(d.naPct.toFixed(1))} ${of100}`;
+      document.getElementById('dotEuSub').textContent = lang === 'de' ? d.euSubDe : d.euSubEn;
+      document.getElementById('dotNaSub').textContent = lang === 'de' ? d.naSubDe : d.naSubEn;
+      const makeGrid = (litCount) => Array.from({ length: 100 }, (_, i) => `<span class="dot${i < litCount ? ' lit' : ''}"></span>`).join('');
+      document.getElementById('dotGridEu').innerHTML = makeGrid(d.euLit);
+      document.getElementById('dotGridNa').innerHTML = makeGrid(d.naLit);
+    }
+
+    function renderMythsAndCloser() {
+      const t = I18N[lang];
+      document.getElementById('mythList').innerHTML = t.myths.map(m => `<div class="contrast-item"><strong>${m.t}</strong><p>${m.p}</p></div>`).join('');
+      document.getElementById('truthList').innerHTML = t.truths.map(x => `<div class="contrast-item"><strong>${x.t}</strong><p>${x.p}</p></div>`).join('');
+      document.getElementById('closerGrid').innerHTML = t.closerItems.map(c => `<div class="closer-item"><strong>${c.t}</strong><p>${c.p}</p></div>`).join('');
+      document.getElementById('methodList').innerHTML = t.methodItems.map(m => `<li>${m}</li>`).join('');
+    }
+
+    function renderTable() {
+      const sorted = [...COUNTRIES].sort((a, b) => {
+        const av = a[sortCol], bv = b[sortCol];
+        if (av == null && bv == null) return 0;
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        if (typeof av === 'string') return av.localeCompare(bv) * sortDir;
+        return (av - bv) * sortDir;
+      });
+      document.getElementById('countryTbody').innerHTML = sorted.map(r => {
+        const cls = r.reg === 'EU' ? 'tag-eu' : r.reg === 'NA' ? 'tag-na' : 'tag-apac';
+        const val = (v) => v == null ? '<span style="color:#94a3b8;">—</span>' : fmtNum(v);
+        return `
+          <tr>
+            <td><strong>${r.name}</strong></td>
+            <td><span class="tag-pill ${cls}">${r.reg}</span></td>
+            <td class="num">${r.active.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US')}</td>
+            <td class="num">${val(r.nov)}</td>
+            <td class="num">${val(r.p22)}</td>
+            <td class="num">${val(r.als)}</td>
+            <td class="num">${fmtNum(r.multiC.toFixed(0))}${lang === 'de' ? ' %' : '%'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[k] !== undefined) el.innerHTML = t[k];
+      });
+      renderScenePicker();
+      renderSpotlight();
+      renderSummaryStrip();
+      renderTimeline();
+      renderSuitcase();
+      renderDots();
+      renderMythsAndCloser();
+      renderTable();
+    }
+
+    document.querySelectorAll('.lang-toggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        lang = btn.dataset.lang;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('#timelineToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#timelineToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tlMode = btn.dataset.tl;
+        renderTimeline();
+      });
+    });
+
+    document.querySelectorAll('#sizeToggle button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sizeToggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        sizeMode = btn.dataset.size;
+        renderDots();
+      });
+    });
+
+    document.querySelectorAll('#countryTable th[data-col]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.col;
+        if (sortCol === col) sortDir *= -1;
+        else { sortCol = col; sortDir = col === 'name' || col === 'reg' ? 1 : -1; }
+        renderTable();
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

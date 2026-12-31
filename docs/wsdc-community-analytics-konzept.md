@@ -219,10 +219,11 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 | `Margin of error` | *(entfällt beim Vollbestand weitgehend; bei Stichproben schlicht „ungefähre Schwankung“)* |
 
 ### Verbindlicher 4-Schritt-Aufbau (Guardrails für jeden Report & jede Kern-Box, 31.12.2026)
-1. **Fragestellung:** Mit einer echten, verständlichen Frage aus der Community starten (*z. B. „Dauert Novice heute länger als früher?“*).
-2. **Warum ist das wichtig?** Kurz begründen, *warum* wir genau diese Frage stellen (welches Gefühl, Gerücht oder welchen typischen Denkfehler wir prüfen).
+> *Wichtige Präzisierung (31.12.2026, Leser- & YouTube-Retention):* Die 4 Schritte sind ein **konzeptioneller Erzählbogen** — **niemals** als starre, wörtliche Template-Boxen (*„Fragestellung:“*, *„Warum ist das wichtig?“*, *„Key Message:“*, *„H1–H8“*, *„Makroregion“*, *„Stratifiziert“*) im sichtbaren Text ausgeben. Stattdessen natürlich und magazinartig schreiben (Referenz: [`docs/assets/insights-mockups/data-insights-3-wcs-regions.html`](./assets/insights-mockups/data-insights-3-wcs-regions.html)).
+1. **Fragestellung:** Mit einer echten, verständlichen Frage aus der Community starten (*z. B. „Geht es in den USA wirklich schneller?“*).
+2. **Warum ist das wichtig?** Kurz spürbar machen, *warum* wir genau diese Frage stellen (welches Gefühl, Gerücht oder welchen typischen Denkfehler wir prüfen).
 3. **Ehrlicher Daten-Einblick:** Zahlen ruhig und sauber einordnen — ehrliche Skalen (z. B. `0–100 %` bei Anteilsbalken), keine irreführenden `0,0 %` bei noch unreifen Jahrgängen (`—*` mit Fußnote), zeitlich exakte Abgrenzung (z. B. Startjahrgang `2016–2019` vs. Event-Pause `2020–2021`) sowie griffige Merkhilfen (*„Drittel-Regel“*, *„fast jeder Fünfte“*).
-4. **Key Message:** Jede Kern-Box schließt mit einer klaren, faktenbasierten, alltagstauglichen Kernaussage, die die Frage direkt beantwortet; ganz oben fasst eine **TL;DR-Box** das Gesamturteil zusammen.
+4. **Key Message:** Jedes Kapitel schließt mit einem klaren, faktenbasierten, alltagstauglichen Merksatz, der die Frage direkt beantwortet; oben fasst ein kurzer 60-Sekunden-Einstieg das Gesamturteil zusammen.
 
 ### Verbindlicher 2-Ebenen-Seitenaufbau („Umgekehrte Pyramide“, 31.12.2026)
 * **Ebene 1 — Oben: 60-Sekunden-Überblick für alle Tänzer:innen:**

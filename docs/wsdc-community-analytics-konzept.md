@@ -135,10 +135,11 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 
 ### 5+ konkrete Data Stories aus demselben Datenfundament
 1. **Der Novice-Stack & „Novice Hell“ im Zeitverlauf** *(Data Story #3, `/insights/novice-division/`)*: Wie groß ist Novice wirklich? Wächst der „Novice-Bauch“ über die Jahre? Dauert Novice heute wirklich länger als vor Corona?
-2. **Die lebendige Divisions-Pyramide (`2012 → 2026`, mit Jahres-Slider!) & echte Flaschenhälse:** Vergleich aller Übergänge (`NEW→NOV`, `NOV→INT`, `INT→ADV`, `ADV→ALS`) über *alle* Tänzer:innen – wo verweilt man wirklich am längsten?
-3. **Europa vs. Nordamerika & der globale WCS-Boom:** Wie hat sich die geografische Verteilung seit 2012 verschoben, und unterscheiden sich Regionen oder Rollen?
-4. **Die Dual-Role-Welle:** Wie stark nimmt das Tanzen in beiden Rollen über alle Divisions hinweg zu (nicht nur bei Pros)?
-5. **Turnier-Rhythmus & „Happy Social Dancers“:** Vielstarter vs. Gelegenheits-Starter – und warum es völlig normal ist, nach 1–3 Punkten einfach glücklich Social zu tanzen.
+2. **🔥 Community-Request (`r/WestCoastSwing`, 31.12.2026): Länder-/US-Regionen-Split & „Small Events / Point-Chasing vs. Large Tiers“:** Direkt aus den ersten Reaktionen auf Data Story #1 entstanden — (a) Vergleich nach Heimatregion/Land (Europa vs. US West / East / Midwest / South vs. APAC, sauber angenähert über Event-Orte inkl. US-Bundesstaaten in `location_raw`), (b) Event-Größe (Tier 1–6 direkt aus `result` + `points` abgeleitet) & Turnier-Frequenz pro Jahr (*erreichen Vielstarter bei kleinen Events wirklich schneller All-Star als Tänzer:innen auf großen Tier-4/5-Events?*). Bleibt strikt sachlich bei belegbaren Registry-Daten (keine Judging-Spekulationen; blinder Fleck 0-Punkte-Prelims bleibt offen benannt).
+3. **Die lebendige Divisions-Pyramide (`2012 → 2026`, mit Jahres-Slider!) & echte Flaschenhälse:** Vergleich aller Übergänge (`NEW→NOV`, `NOV→INT`, `INT→ADV`, `ADV→ALS`) über *alle* Tänzer:innen – wo verweilt man wirklich am längsten?
+4. **Europa vs. Nordamerika & der globale WCS-Boom:** Wie hat sich die geografische Verteilung seit 2012 verschoben, und unterscheiden sich Regionen oder Rollen?
+5. **Die Dual-Role-Welle:** Wie stark nimmt das Tanzen in beiden Rollen über alle Divisions hinweg zu (nicht nur bei Pros)?
+6. **Turnier-Rhythmus & „Happy Social Dancers“:** Vielstarter vs. Gelegenheits-Starter – und warum es völlig normal ist, nach 1–3 Punkten einfach glücklich Social zu tanzen.
 
 ---
 

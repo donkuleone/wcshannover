@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T15:15:45.875Z",
+  "updatedAt": "2026-12-31T15:22:40.866Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -2841,7 +2841,7 @@
         "euMissing": 1
       },
       "quality": {
-        "missingCoords": 8,
+        "missingCoords": 1,
         "cityFallbackCoords": 155,
         "missingDescription": 0,
         "missingLinks": 0,

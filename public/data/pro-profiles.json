@@ -8288,10 +8288,18 @@
     },
     "jan-herlitzius": {
       "name": "Jan Herlitzius",
+      "homeBase": "Germany",
+      "taglineDe": "Deutscher Workshop-Trainer für West Coast Swing und Smooth Lindy Hop.",
+      "taglineEn": "German WCS and Smooth Lindy Hop workshop instructor.",
+      "bioDe": "Jan Herlitzius ist ein deutscher Swing-Tanzlehrer, der regelmäßig West-Coast-Swing-Workshoptage sowie Smooth-Lindy-Hop-Intensives in Deutschland gibt (u. a. bei West Coast Swing Leipzig in der Tanzschule Traumtänzer). Sein Unterricht verbindet klares Triple-Step-Timing, flüssige Lead-Follow-Connection und den Brückenschlag zwischen klassischem Swing-Gefühl und moderner WCS-Musik.",
+      "bioEn": "Jan Herlitzius is a German swing dance instructor teaching West Coast Swing workshop days and Smooth Lindy Hop intensives across Germany (including recurring guest workshops at West Coast Swing Leipzig / Tanzschule Traumtänzer). His classes focus on clear triple-step rhythm, lead-follow connection, and bridging classic swing feel with modern WCS music.",
       "teachingFocus": [],
       "communityVoices": [],
-      "sources": [],
-      "updatedAt": "2026-12-30"
+      "sources": [
+        "https://wcs-leipzig.de/produkt/workshops-party-16-05/",
+        "https://www.theresa-ivanovic.de/smoothlindyhop"
+      ],
+      "updatedAt": "2026-12-31"
     },
     "jason-cheung": {
       "name": "Jason Cheung",
@@ -13044,6 +13052,11 @@
     },
     "margarita-perepelkina": {
       "name": "Margarita Perepelkina",
+      "homeBase": "Europe",
+      "taglineDe": "WSDC-Advanced-Turniertänzerin in der europäischen WCS-Szene.",
+      "taglineEn": "WSDC Advanced competitor active in European WCS divisions.",
+      "bioDe": "Margarita Perepelkina ist West-Coast-Swing-Tänzerin und WSDC-Turniertänzerin (#12767) in der Advanced-Division auf europäischen WSDC-Events (u. a. Teilnahme beim Global Grand Prix WCS).",
+      "bioEn": "Margarita Perepelkina is a West Coast Swing dancer and WSDC competitor (#12767) competing in the Advanced division across European registry events, including Intermediate/Strictly Open appearances such as Global Grand Prix WCS.",
       "teachingFocus": [],
       "communityVoices": [],
       "videoHighlights": [
@@ -13062,8 +13075,11 @@
           "duration": "3:54"
         }
       ],
-      "sources": [],
-      "updatedAt": "2026-12-30",
+      "sources": [
+        "https://scoring.dance/byDE/events/323/results/4786.html",
+        "https://scoring.dance/events/323/results/4806.html"
+      ],
+      "updatedAt": "2026-12-31",
       "wsdcDivision": "Advanced",
       "wsdcSummary": {
         "wsdcId": 12767,

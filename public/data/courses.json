@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-31T15:15:43.942Z",
+  "generatedAt": "2026-12-31T15:22:39.267Z",
   "todayIso": "2026-12-31",
   "count": 1133,
   "regionalCount": 1133,
@@ -16534,7 +16534,7 @@
       "kategorie": "kurs",
       "region": "watkinsville",
       "regionLabel": "Watkinsville",
-      "distanceKm": null,
+      "distanceKm": 7291,
       "countryCode": "US",
       "ort": "Social Dance Preserve, 1052 Moreland Heights Rd, Building 400, Watkinsville, GA 30677, USA",
       "veranstalter": "Social Dance Preserve",
@@ -16560,9 +16560,9 @@
       "website": "https://www.socialdancepreserve.com/",
       "anmeldung": "",
       "wiederholung": "Jeden 2. und 4. Dienstag im Monat",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 33.862896,
+      "lng": -83.408771,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

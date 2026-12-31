@@ -16,7 +16,7 @@ export function ImpressumSection() {
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="space-y-1">
-          <span class="text-xs font-bold uppercase tracking-wider text-wcsPink-500">
+          <span class="text-xs font-semibold text-wcsPink-500">
             {t('imprint.eyebrow', locale)}
           </span>
           <h2 class="text-2xl font-extrabold text-wcsNavy-900 dark:text-white">

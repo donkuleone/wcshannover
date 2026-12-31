@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-30T07:13:03.281Z",
-  "count": 794,
+  "generatedAt": "2026-12-31T01:12:09.816Z",
+  "count": 791,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2695,18 +2695,9 @@
       "beschreibung": "Blues Night theme event in Budapest at Club Royal Hall (Sugár Fitness) featuring over 200 m² of dance floor, air conditioning, and tailored mood lighting: A one-hour workshop runs from 19:30 to 20:30, followed by the WCS Blues Party until 23:00 with DJ Greg. No changing rooms on site; 3 hours of free parking in the Sugár underground garage with a cinema stamp. Public transit: Right at the Örs vezér tere hub (Metro M2).",
       "preis": "3,500 Ft (party only) / 4,500 Ft (incl. workshop)"
     },
-    "hu-social-budapest-europa-hajo-20261230": {
-      "beschreibung": "Large pre-New Year's Eve dance party on the Európa event boat in Budapest with a dedicated West Coast Swing floor in the Buda Hall alongside Ballroom/Latin and Boogie/Rock'n'Roll. Boarding is from 19:00 to 22:00 at the Jégverem utca pier; tickets include a welcome sparkling wine (no disembarking possible while cruising). Public transit: approx. 4 min walk from the Batthyány tér transit hub.",
-      "highlight": "Pre-New Year's Eve boat party on the Danube: Around 23:00, the Európa sets sail for an approximately one-hour sightseeing cruise through Budapest's lights, while West Coast Swing plays continuously in the Buda Hall.",
-      "preis": "9,800 Ft (at the door until 22:30, incl. 1 welcome sparkling wine)"
-    },
     "hu-social-budapest-goldance-etele": {
       "beschreibung": "Regular West Coast Swing party night by the Goldance dance school in Budapest every 1st and 3rd Friday of the month in the modern ballroom on Etele út. Dancers of all levels and visiting guests gather on the spacious parquet floor for a diverse mix of WCS music until 02:00. Easily accessible via Tram 1 (Bártfai utca / Etele út) and Metro M4 (Bikás park).",
       "preis": "2,990 Ft (party only) / 3,990 Ft (incl. workshop)"
-    },
-    "hu-social-budapest-midibuli-20261230": {
-      "beschreibung": "Pre-New Year's Eve WCS party (MIDIbuli) on December 30 at dance studio Hölgyválasz in Budapest's 6th district for local dancers and visitors. Three hours of relaxed social dancing on the studio floor as an earlier, compact evening event ahead of the turn of the year; check the WCSHírek calendar for the latest updates. Location: centrally located on Paulay Ede utca, just steps from the State Opera.",
-      "preis": "See organizer website"
     },
     "hu-social-budapest-new-year-swing-20261231": {
       "beschreibung": "Community-organized, non-profit West Coast Swing New Year's Eve party at EveryDance Táncstúdió in Budapest's Újbuda district with a Beach Party theme in the middle of winter. Open to local dancers and international guests wishing to ring in the New Year on the WCS dance floor. Easily accessible via the tram hub Etele út / Fehérvári út (lines 1, 17, 41, 47).",
@@ -2977,7 +2968,8 @@
       "preis": "€8 per person"
     },
     "party-hh-westie-wednesday": {
-      "beschreibung": "Monthly practice social on the 1st Wednesday of the month: 18:30–19:30 taster class (no prior experience required), 19:30–22:00 social for all levels. Note: Moving to the auditorium of Ilse-Löwenstein-Schule (Humboldtstraße 89, 22083 Hamburg-Nord) starting Feb 3, 2027. Public transit (current location): U-Bahn U3 (Borgweg / Stadtpark; Stadtpark also U1) as well as bus stop Elbe-Werkstätten Nord (bus 168).",
+      "beschreibung": "Monthly WCS practice party in Hamburg on the first Wednesday of the month in the auditorium of Ilse-Löwenstein-Schule: from 18:30 to 19:30 free taster class for newcomers without prior experience with Torsten & Katja, followed by open social dancing for all levels from 19:30 to 22:00. No drinks sold on site (feel free to bring your own). Public transit: U-Bahn U3 to Mundsburg or Hamburger Straße, a few minutes' walk.",
+      "highlight": "Free taster class before the party – ideal to give it a try with no commitment or partner needed",
       "preis": "€5 per person (party and/or taster class)"
     },
     "pl-pro-wroclaw-westowy-karnawal-jan27": {
@@ -3055,10 +3047,6 @@
     "pl-sonstiges-poznan-wcs-probna-20270124": {
       "beschreibung": "West Coast Swing trial lesson in an intimate group setting at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. Over an hour and a half, learn basic patterns and see if this style suits you – no partner and no prior experience needed.",
       "preis": "50 PLN"
-    },
-    "pl-sonstiges-torun-niepopalcach-practice-20261230": {
-      "beschreibung": "Holiday & New Year's Neon preparty with a West Coast Swing practice at Nie Po Palcach dance studio in Toruń (ul. Kosynierów Kościuszkowskich 4). A great opportunity for relaxed dancing, practicing, and socializing with the local WCS community.",
-      "preis": "According to studio info"
     },
     "pl-workshop-inwald-poronin2027-int-20270219": {
       "beschreibung": "West Coast Swing weekend camp XXV Poronin Winter 2027 (February 19–21, 2027) for intermediate level (2–5 years of dance experience) at ParkHotel Łysoń in Inwałd. 11 hours of workshops with Kasia and Marcin Skalski, 2.5 hours of guided practice with feedback, 2 parties, and 2 nights accommodation with board.",

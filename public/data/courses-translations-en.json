@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-29T02:12:23.870Z",
+  "generatedAt": "2026-12-31T01:12:09.816Z",
   "count": 598,
   "translations": {
     "at-kurs-baden-salsaysol-level2": {
@@ -2104,9 +2104,9 @@
       "preis": "54 € students · 67 € staff · 84 € guests (winter semester until 02.02.2027)"
     },
     "kurs-hh-htb62-wcs": {
-      "beschreibung": "Weekly club classes at HTB62 in Hamburg-Winterhude (18:30–19:20 Basics, 19:30–20:20 Level I, 20:30–21:20 Level II); on the 1st Wednesday of the month, a practice social takes place instead. Public transit: U-Bahn U3 (Borgweg / Stadtpark; Stadtpark also U1) as well as bus stop Elbe-Werkstätten Nord (bus 168).",
-      "mitgliedschaft": "Club membership dancesport adults (18+): €31/month (€25 basic fee + €6 dancesport surcharge; discounted €26/month for students, spouses/partners, or second fixed dance partners), plus a one-time €20 admission fee; payment quarterly by direct debit. Cancellation in writing with 4 weeks' notice to the end of the quarter.",
-      "preis": "Club membership / trial session (see htb62.de)"
+      "beschreibung": "Weekly club classes at HTB62 in Hamburg across three progressive levels (18:30–19:20 Basics, 19:30–20:20 Level I, 20:30–21:20 Level II) in the auditorium of Ilse-Löwenstein-Schule; on the 1st Wednesday of the month, the monthly WCS practice party with a taster class takes place there. Regular partner rotation, attending without a fixed dance partner is welcome. Public transit: U-Bahn U3 to Mundsburg or Hamburger Straße, a short walk to Humboldtstraße.",
+      "mitgliedschaft": "Club membership Dance Sport adults (18+): €31/month (€25 basic fee + €6 dance sport surcharge; reduced €26/month for students, spouses/partners, or second fixed dance partners, among others), plus a one-time €20 admission fee; payment quarterly via direct debit. Written cancellation with 4 weeks' notice to the end of the quarter.",
+      "preis": "Club membership / trial class (see htb62.de)"
     },
     "kurs-hh-sds-wcs": {
       "beschreibung": "Weekly WCS classes in a cycle system (Levels 1 to 4, registration without a partner is possible; start on the 1st Wednesday/Thursday of the month or starting January 2027). Public transit: Well connected via MetroBus line 3 from Hauptbahnhof/Rathausmarkt/S Holstenstraße to the \"Bornkampsweg\" stop.",

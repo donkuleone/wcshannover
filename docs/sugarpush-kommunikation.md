@@ -197,3 +197,61 @@ Wenn man Sugar Push selbstbewusst zeigt, kommt völlig zu Recht schnell die Frag
 * **10–25 Sek.:** „Getragen wird dieser Tanz aber von allen anderen: von Social Dancern, lokalen Organisatoren und allen, die Woche für Woche die Tanzfläche vor ihrer eigenen Haustür lebendig halten.“
 * **25–42 Sek.:** „Genau dafür gibt es sugarpush.dance – unabhängig, werbefrei, ohne Account-Zwang und nicht kommerziell. Entdecke Events weltweit, halte Infos gemeinsam aktuell, gib Tickets fair weiter oder nimm bei einer Warteliste einfach jemanden mit.“
 * **42–52 Sek.:** „You are West Coast Swing. Jede Tanzfläche zählt – vom Social vor deiner Haustür bis zu weltweiten Events. sugarpush.dance.“
+
+---
+
+## Stufe 4 – Internationale Data-Insights-Distribution: Facebook-Gruppen, Discord & Reddit-Sammelthread *(aufgenommen am 31.12.2026)*
+
+> **Kontext:** Nach dem Start auf `r/WestCoastSwing` (starke Nordamerika-Resonanz & konkrete Community-Fragen) soll die Verprobung von Data Insights, YouTube-Kanal (`@sugarpushdance`) und `sugarpush.dance` gezielt **außerhalb Deutschlands** fortgesetzt werden – ruhig, neugierig machend und ohne Werbedruck.
+
+### 4a. Strategischer Kern (Global vs. Regional)
+
+* **Globale Diskussionsgruppen:** Geeignet für überregionale Data Stories (z. B. *Pro-Progression bis All-Star*, *92 % passieren abseits der WSDC*, *Dual-Role-Pros*). Man wirkt nicht „ortsfremd“ und bekommt schnell ehrliches Feedback.
+* **Regionale/lokale Gruppen (USA, Kanada, Polen – bewusst nicht DE in der Verprobungsphase):** Nur mit **echtem regionalem/lokalem Daten-Aufhänger** posten, sonst wirken Beiträge schnell wie generische Eigenwerbung aus dem Ausland.
+* **Eigene Daten-Aufhänger (Stand 31.12.2026 aus `wsdc-community-insights.json`, `events.json`, `courses.json`, `city-landing-registry.json`):**
+  * **Kanada (`CA`):** `357` aktive WSDC-Tänzer:innen (Platz 8 weltweit), `Novice → INT` Median **24 Mon.** vs. **14 Mon.** in den USA (`→ ADV`: **72 vs. 35 Mon.**); bereits `90` Einträge (`36` Events + `54` Kurse) sowie eigene Stadtseiten für `toronto` und `montreal` (FR-UI als Extra-Plus für Montreal).
+  * **Polen (`PL`):** `395` aktive WSDC-Tänzer:innen (**Platz 7 weltweit**), `Novice → INT` Median **16 Mon.** (schneller als EU-Schnitt `18 Mon.`); `115` Einträge (`31` Events + `84` Kurse), eigene Stadtseiten (`krakow`, `gdynia`, `poznan`, `wroclaw`), komplette polnische UI (`/pl/`) und `.pl.vtt`-YouTube-Untertitel.
+  * **USA (`US`):** `4.942` aktive WSDC-Tänzer:innen mit Subregionen (`US South` 14 Mon., `West`/`East` 15 Mon., `Midwest` 18 Mon.) sowie `391` Einträgen (`265` Events + `126` Kurse). **Erwartungsmanagement:** In US-Gruppen klar über die WSDC-Daten einsteigen, da die lokale Weekly-Social-Abdeckung pro US-Großstadt noch punktuell ist.
+
+### 4b. Identifizierte Zielgruppen & Kanäle *(vor jedem Post Aktivität & Gruppenregeln prüfen)*
+
+* **Global / Überregional (Stufe 1 – bester erster Test):**
+  * **Westie Discussion of the Day (WDOTD):** Größte globale WCS-Diskussionsgruppe (hoher Nordamerika-Anteil, streng moderiert → offene Daten-Frage + 1 Chart-Bild einreichen).
+  * **Wandering Westie:** Globale Gruppe für reisende Westies → ideal für Data Story #2 (*„The WCS Iceberg: 92% Happens Away From WSDC“*) + Weltkarte (`/world-map/`).
+  * **West Coast Swing Switch and Steal** ([facebook.com/groups/westcoastswingswitchandsteal](https://www.facebook.com/groups/westcoastswingswitchandsteal/)): Ideal für den Dual-Role-Insight (**23 % der tourenden Pros punkten in beiden Rollen**, ~11 % auf ADV/ALS-Niveau).
+  * **Bewusst meiden:** Meme-/Snark-Gruppen wie *WCS Memes for Dance Challenged Teens* (rauer, ironischer Ton passt nicht zur ruhigen Sugar-Push-Tonalität).
+* **Polen (hoher Fit durch PL-UI, `.pl.vtt` & 115 Einträge):**
+  * **West Coast Swing Warsaw** ([facebook.com/groups/380981522016064](https://www.facebook.com/groups/380981522016064)).
+  * Auf Facebook direkt suchen & vorab prüfen: **West Coast Swing Polska** / Umfeld **Projekt West** sowie Stadtgruppen der 4 stark befüllten polnischen Städte (**Kraków**, **Trójmiasto / Gdańsk / Gdynia**, **Wrocław**, **Poznań**).
+* **Kanada (herzliche, dankbare Szenen):**
+  * **TOWestCoast** (Toronto, eigene Stadtseite `/toronto/`), **The Vancouver West Coast Swing Community** (Vancouver), **West Coast Swing Ottawa**, **West Coast Swing Addicts** ([facebook.com/groups/123484727669690](https://www.facebook.com/groups/123484727669690), Edmonton), **Montreal WCS / Montreal Westie Fest Community** (FR-UI als Bonus).
+  * Weitere eng vernetzte lokale Gruppen: **WCS Calgary**, **West Coast Swing Winnipeg**, **Kitchener / Waterloo West Coast Swing**.
+* **USA (gezielt 2–3 offene Hubs statt Gießkanne):**
+  * **NorCal WCS** ([facebook.com/groups/1762908341240373](https://www.facebook.com/groups/1762908341240373), Bay Area – sehr tech-/datenaffin).
+  * **Seattle West Coast Swing** ([facebook.com/groups/10155913526](https://www.facebook.com/groups/10155913526), analytische Szene, eigene Novice/Newcomer-Gruppe für späteres Feedback).
+  * **DC WCS Community** (Hollywood Ballroom / MADjam-Umfeld – stark für regionale & Mega-Event-Fragen).
+  * *Optional zweite Welle:* Greater Boston WCS, West Coast Swing San Diego, Charlotte Westies, West Coast Wednesdays (Chicago), Denver Westies.
+* **Bonus-Kanäle abseits von Facebook:**
+  * **West Coast Swing Worldwide (Discord):** Globale Community, sehr offen für Charts & ruhige Daten-Diskussionen.
+  * **Angepinnter Sammelthread auf `r/WestCoastSwing`:** [*Official/Unofficial West Coast Swing Online Resources*](https://www.reddit.com/r/WestCoastSwing/comments/1w0j1n8/officialunofficial_west_coast_swing_online/) — `sugarpush.dance` dort sachlich als Kommentar vorschlagen (explizit von Mods erwünscht, im Gegensatz zu separaten App-Promo-Posts).
+
+### 4c. Die 5 Praxis-Regeln für Facebook-Gruppen
+
+1. **1 klares Chart-Bild als Foto-Post statt externem Link-Post:** Externe Links (besonders YouTube) werden vom Facebook-Algorithmus gedrosselt und lösen Werbe-Reflex aus. Stattdessen 1 klares Chart-Bild + 5–7 ruhige Zeilen mit offener Diskussionsfrage posten; Link zur Insights-Seite & zum YouTube-Video in den **1. Kommentar** setzen.
+2. **Kurzes Admin-Okay per DM:** In streng moderierten oder kleineren lokalen Gruppen vorab kurz beim Admin nachfragen (*„Dancer from Germany, free & ad-free WSDC data breakdown, nothing to sell – okay to share one chart for discussion?“*).
+3. **Wellen-Plan passend zum Content-Stand:**
+   * **Welle 1 (sofort mit `#20` / `/insights/wsdc-progression/`):** Global (*Westie Discussion of the Day* oder *WCS Switch & Steal*) + 1 US-Tech-Hub (*NorCal WCS*).
+   * **Welle 2 (nach YouTube-Upload `#22` *WCS Iceberg*):** *Wandering Westie* + 1 polnische Gruppe (*West Coast Swing Warsaw* oder *Kraków*, mit Hinweis auf PL-UI & `.pl.vtt`).
+   * **Welle 3 (sobald 28k-Community-Insights `/insights/novice-division/` + Regionen live sind):** Kanada (**24 vs. 14 Monate!**), weitere US- & PL-Regionen.
+4. **Klein verproben, kein Cross-Post-Spam:** Maximal 2–3 Gruppen im Abstand von einigen Tagen, Kommentare/Feedback mitnehmen und Texte jeweils leicht anpassen.
+5. **Timing & Absender:** Nordamerika/Kanada ideal **19:00–22:00 Uhr MEZ** (US-Nachmittag), Polen **18:00–20:00 Uhr MEZ**; immer persönlich als Mensch Rolf auftreten.
+
+### 4d. Marktbeobachtung & Abgrenzung zu `wsdc-analytics.github.io` *(Stand 31.12.2026)*
+
+* **Was `wsdc-analytics.github.io` ist:** Unabhängiges, aktives WSDC-Wettbewerbs- & Regel-Analyse-Portal auf GitHub Pages (**EN / RU / ES**, Google Analytics mit Cookie-Banner, Disclaimer *„not an official WSDC resource“*). Bietet tiefe Text-Essays zu WSDC-Regeln/Trends (u. a. Transition-Speed, 3-Year-Rule, Second Role, Event-Porträts, Jahresrückblicke) sowie interaktive Dashboards (*Events Calendar*, *Event Trends Monitor*, *Summary Points*, *New Champions*, *Time In Division*, *Dancer's Ranking*, *Dancer Profile*).
+* **Klare Differenzierung von `sugarpush.dance`:**
+  1. **Holistischer Blick (*Every floor matters*):** Deckt bewusst die ~92 % abseits der WSDC mit ab (lokale Socials, Kurse, Workshops, Weltkarte, Pro-Radar, Pinnwand, BPM-Counter) – nicht nur Turnier-Spitze.
+  2. **Alltagssprachliches Video-Storytelling:** Ruhige 2–3-Min.-YouTube-Data-Stories (`@sugarpushdance`) in EN + DE/FR/PL-Untertiteln statt schwerer Statistik-Essays.
+  3. **Datenschutz & Haltung:** 100 % anonym (keine Einzel-Dancer-Rankings für Hobby-Tänzer:innen), werbe- und cookie-frei.
+* **Faktencheck abgeschlossen (31.12.2026) — Korrektur auf `/insights/wsdc-progression/` & bei `#20` offen:** Die Angabe **„2020“** für die Anhebung `ADV → ALS` (`45 → 60` Punkte) ist **sachlich falsch** (2020 gab es laut WSDC-Newsletter Vol. 13 den *All Star Path to Champions* ab `150` ALS-Pkt. + später den Covid-Freeze fürs 36-Monats-Fenster, keine `45 → 60`-Anhebung). Tatsächlich wurde `ADV → ALS` nach `2015` (`45`, 36 Mon.) und `2018` (`45/60` Allowed/Required, 36 Mon.) erst **2023** auf **`60/90` (lebenslang, ohne 36-Monats-Fenster)** angehoben — 2023 als Übergangs-/Bestandsschutzjahr für Tänzer:innen mit ADV-Punkten vor 2023, ab **Januar 2024** zu 100 % `≥ 60` Punkte (`wsdcInsights`-Kohorte aus `public/data/pro-wsdc-history.json`, `n = 145`: `2024–2026` mit `n = 30`, Median **`63`**, **`0`** unter `60`, ggü. `pre2024` `n = 115`, Median `49`; bei Schnitt `2023-01`: `n = 101` Median `48` → `n = 44` Median `61`). Korrektur in Code/SSG/Doku + kurzer transparenter 1-Zeilen-Hinweis in YouTube-Beschreibung/Kommentar von `#20` (`youtu.be/Uyj1_KLIoWI`) als offenes To-do vorgemerkt.
+

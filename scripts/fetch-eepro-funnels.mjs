@@ -88,6 +88,8 @@ const CURATED_EVENTS = [
   { sourceId: 'swingtime2026', region: 'NA', usSubRegion: 'US_WEST', name: 'SwingTime 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
   { sourceId: 'swingtime2025', region: 'NA', usSubRegion: 'US_WEST', name: 'SwingTime 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
   { sourceId: 'retaliation2026', region: 'NA', usSubRegion: 'US_WEST', name: 'Retaliation Swing 2026', countryCode: 'US', date: '2026', sizeBucket: 'small' },
+  // Wave 9 (405-slug alt-filename scan): 1 additional 2025 US event
+  { sourceId: 'spotlight2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Spotlight New Years 2025', countryCode: 'US', date: '2025', sizeBucket: 'small' },
 ];
 
 // Wave 1 Historical Pre-COVID 2019 pairs (saved to wsdc-round-funnels-historical.json)
@@ -133,6 +135,11 @@ const HISTORICAL_EVENTS = [
   { sourceId: 'michiganclassic2024', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Michigan Classic 2024', countryCode: 'US', date: '2024', sizeBucket: 'medium', prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
   { sourceId: 'countdown2021', region: 'NA', usSubRegion: 'US_EAST', name: 'Countdown Swing Boston 2021', countryCode: 'US', date: '2021', sizeBucket: 'medium' },
   { sourceId: 'phillyswing2021', region: 'NA', usSubRegion: 'US_EAST', name: 'Philly Swing Classic 2021', countryCode: 'US', date: '2021', sizeBucket: 'small' },
+  // Wave 9 (405-slug alt-filename scan): 4 additional 2023-2024 US events
+  { sourceId: 'swingcrush2024', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Crush 2024', countryCode: 'US', date: '2024', sizeBucket: 'medium' },
+  { sourceId: 'spotlight2024', region: 'NA', usSubRegion: 'US_EAST', name: 'Spotlight New Years 2024', countryCode: 'US', date: '2024', sizeBucket: 'small' },
+  { sourceId: 'spotlight2023', region: 'NA', usSubRegion: 'US_EAST', name: 'Spotlight New Years 2023', countryCode: 'US', date: '2023', sizeBucket: 'small' },
+  { sourceId: 'atlanta2023', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Atlanta Swing Classic 2023', countryCode: 'US', date: '2023', sizeBucket: 'large' },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];

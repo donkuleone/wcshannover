@@ -15,10 +15,10 @@
 2. **Aktiver WSDC-Eventkalender (`public/data/events.json`, inkl. GPS-Koordinaten):**
    * `169` aktive WSDC-Events: **`81` EU** (über 20+ Länder) · **`78` NA** (`70` USA + `8` Kanada) · **`9` APAC** · `1` Sonstige
 3. **Vorrunden-Stichprobe `2025–2026` (`public/data/wsdc-round-funnels.json`, Zero PII):**
-   * **`43` Turniere** aus zwei öffentlichen Scoring-Systemen:
-     * **`scoring.dance` (`28` Events):** `12` EU (`4 small / 4 medium / 4 large`), `13` NA (`US` + `CA`), `3` APAC (`SG`, `KR`, `MY`) — Skript: [`scripts/fetch-scoring-funnels.mjs`](../scripts/fetch-scoring-funnels.mjs)
+   * **`68` Turniere** aus zwei öffentlichen Scoring-Systemen:
+     * **`scoring.dance` (`53` Events):** `36` EU über **`20` Länder** (`15 small / 14 medium / 7 large`), `13` NA (`US` + `CA`), `4` APAC (`SG`, `KR`, `MY`, ohne `AU`/`NZ`) — Skript: [`scripts/fetch-scoring-funnels.mjs`](../scripts/fetch-scoring-funnels.mjs)
      * **`eepro.com` (`15` US-Events):** abdeckend über alle **4 US-Subregionen** (`US_EAST`, `US_SOUTH`, `US_MIDWEST`, `US_WEST`, inkl. kleiner & mittlerer Lückenfüller) — Skript: [`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)
-   * *Hinweis zu Story #2:* [`NoviceDivisionPage.tsx`](../src/pages/NoviceDivisionPage.tsx) filtert strikt `ev.region === 'EU'` und bleibt durch die ergänzten NA-/APAC-Events unverändert.
+   * *Hinweis zu Story #2:* [`NoviceDivisionPage.tsx`](../src/pages/NoviceDivisionPage.tsx) filtert strikt `ev.region === 'EU'` und übernimmt die erweiterten `36` EU-Events dynamisch (TL;DR-Text & SSG-Snapshot wurden synchron auf `36` Events / `20,1 %` L vs. `17,0 %` F aktualisiert).
    * *Datenfix `333`:* `Asia WCS Open 2026` wurde von `KR` auf `SG` (`2026-04-16`) korrigiert.
    * *Datenfix `BE`:* Belgien (`98` aktive Tänzer:innen) wird in `wsdcAnalytics.ts` / `wsdcCommunityInsights.ts` künftig deterministisch `EU` statt `OTHER` zugeordnet.
 
@@ -44,23 +44,36 @@
 * **Auf US-Niveau (`14–17 Mon.`):** Ungarn (`14`), USA (`14`), Deutschland (`15`), Polen (`16`), Frankreich (`17`).
 * **Langsamer (`18–25 Mon.`):** Schweden (`18`), Norwegen (`18`), Russland (`19`), Australien (`20`), Großbritannien (`21`), Südkorea (`22`), Singapur (`23`), Kanada (`24`), Neuseeland (`24`), Finnland (`25`).
 
-### 2.3 Vorrunden & Finalquoten (`43` Events, `2025–2026`)
+### 2.3 Vorrunden & Finalquoten (`68` Events, `2025–2026`)
 *Formel: `Finalplätze ÷ Starter:innen in der Vorrunde × 100` — „Von 100 Starter:innen erreichen das Finale“.*
 
-| Division | **EU (`12` Events)** | **NA (`28` Events)** | **APAC (`3` Events\*)** | Unterschied EU vs. NA |
+| Division | **EU (`36` Events, `20` Länder)** | **NA (`28` Events)** | **APAC (`4` Events\*)** | Unterschied EU vs. NA |
 | :--- | :--- | :--- | :--- | :---: |
-| **`NOV`** | Ø `163` · **`16,2 %`** *(~1 von 6)* | Ø `145` · **`19,1 %`** *(~1 von 5)* | Ø `146` · **`19,2 %`*** *(~1 von 5)* | **`2,9` Prozentpunkte** |
-| **`INT`** | Ø `85` · **`27,0 %`** *(~1 von 4)* | Ø `91` · **`25,2 %`** *(~1 von 4)* | Ø `94` · **`24,2 %`*** *(~1 von 4)* | `1,8` Prozentpunkte |
-| **`ADV`** | Ø `63` · **`30,4 %`** *(~3 von 10)* | Ø `69` · **`28,8 %`** *(~3 von 10)* | Ø `68` · **`33,5 %`*** *(~1 von 3)* | `1,6` Prozentpunkte |
-| **`ALS`** | Ø `53` · **`35,8 %`** *(~1 von 3)* | Ø `51` · **`36,2 %`** *(~1 von 3)* | Ø `40` · **`42,0 %`*** *(~4 von 10)* | `0,4` Prozentpunkte |
-| **`CHMP`** | Ø `21` · **`64,2 %`** *(~2 von 3 · 5 Ev.)* | Ø `33` · **`50,3 %`** *(~1 von 2 · 9 Ev.)* | — | `13,9` Prozentpunkte |
+| **`NOV`** | Ø `143` · **`18,4 %`** *(~1 von 5,4)* | Ø `145` · **`19,1 %`** *(~1 von 5,2)* | Ø `129` · **`20,9 %`*** *(~1 von 4,8)* | **`0,7` Prozentpunkte** |
+| **`INT`** | Ø `75` · **`29,4 %`** *(~3 von 10)* | Ø `91` · **`25,2 %`** *(~1 von 4)* | Ø `82` · **`26,8 %`*** *(~1 von 3,7)* | `4,2` Prozentpunkte |
+| **`ADV`** | Ø `51` · **`35,3 %`** *(~1 von 2,8 · 34 Ev.)* | Ø `69` · **`28,8 %`** *(~3 von 10 · 27 Ev.)* | Ø `58` · **`35,2 %`*** *(~1 von 2,8)* | `6,5` Prozentpunkte |
+| **`ALS`** | Ø `37` · **`43,5 %`** *(~4 von 9 · 24 Ev.)* | Ø `51` · **`36,2 %`** *(~1 von 2,8 · 21 Ev.)* | Ø `40` · **`42,0 %`*** *(~4 von 10 · 3 Ev.)* | `7,3` Prozentpunkte |
+| **`CHMP`** | Ø `19` · **`66,7 %`** *(~2 von 3 · 7 Ev.)* | Ø `33` · **`50,3 %`** *(~1 von 2 · 9 Ev.)* | — | `16,4` Prozentpunkte |
 
-**Stratifiziert nach Event-Größe (`NOV` EU vs. NA, nach Novice-Prelims):**
-* `small` (`< 120`): EU **`23,8 %`** (`n = 5`, Ø `101`) vs. NA **`27,6 %`** (`n = 13`, Ø `89`)
-* `medium` (`120–179`): EU **`17,3 %`** (`n = 4`, Ø `148`) vs. NA **`19,9 %`** (`n = 7`, Ø `149`)
-* `large` (`≥ 180`): EU **`11,1 %`** (`n = 3`, Ø `288`) vs. NA **`13,4 %`** (`n = 8`, Ø `231`)
+*\*Asien-Einblick (`SG`, `KR`, `MY` — ohne `AU`/`NZ`, da australische/neuseeländische Turniere bislang kein einheitliches öffentliches HTML-Archiv haben).*
 
-*Hinweis:* In `NOV` starten mehr Follower als Leader — NA `54,5 %` Follower (Finalquote L `21,0 %` vs. F `17,6 %`), EU `52,6 %` Follower (L `17,1 %` vs. F `15,5 %`).
+**Stratifiziert nach Event-Größe (`NOV` EU vs. NA, nach tatsächlichen Novice-Vorrunden-Starter:innen):**
+* `small` (`< 120`): EU **`24,7 %`** (`n = 17`, Ø `98`) vs. NA **`27,6 %`** (`n = 13`, Ø `89`)
+* `medium` (`120–179`): EU **`18,8 %`** (`n = 12`, Ø `144`) vs. NA **`19,9 %`** (`n = 7`, Ø `149`)
+* `large` (`≥ 180`): EU **`12,2 %`** (`n = 7`, Ø `253`) vs. NA **`13,4 %`** (`n = 8`, Ø `231`)
+
+**Innerhalb Europas (`NOV`, `36` Events nach Subregion — Einordnung für H4):**
+
+| EU-Subregion | Länder | Events | Ø Novice-Starter:innen | Finalquote gesamt | Leader / Follower |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Zentraleuropa** | `DE, AT, FR, NL, BE, CH, PL, HU, CZ` | `18` | `149` | **`17,7 %`** *(~1 von 5,6)* | `18,8 %` / `16,7 %` |
+| **Nordics** | `SE, NO, FI` | `6` | **`168`** | **`16,0 %`** *(~1 von 6,2)* | `18,6 %` / `14,1 %` |
+| **UK & Irland** | `GB, IE` | `4` | `130` | **`19,7 %`** *(~1 von 5,1)* | `20,8 %` / `18,7 %` |
+| **Süd- & Südosteuropa** | `ES, IT, PT, SI, BG, RO` | `8` | `120` | **`22,2 %`** *(~1 von 4,5)* | `25,0 %` / `19,9 %` |
+
+*Hinweis Leader vs. Follower (`NOV`):* EU `54,2 %` Follower (`+18,2 %` Überschuss; Finalquote L **`20,1 %`** vs. F **`17,0 %`**) — nahezu identisch zu NA `54,5 %` Follower (`+19,8 %`; L **`21,0 %`** vs. F **`17,6 %`**). APAC (`n = 4`): `54,9 %` Follower (L `23,2 %` vs. F `19,0 %`).
+
+*Stabilitäts-Check `12 → 36 EU` & `3 → 4 APAC` (`31.12.2026`):* Durch die 25 zusätzlichen Events (insb. 12 bisher fehlende EU-Länder) sank das mittlere EU-Novice-Feld von `Ø 163` auf `Ø 143` (`16,2 % → 18,4 %`, L `17,1 % → 20,1 %`, F `15,5 % → 17,0 %`), sodass EU und NA insgesamt praktisch gleichauf liegen (`0,7` Punkte Abstand). Im größenbereinigten Vergleich (`small` / `medium` / `large`) blieb das Muster stabil (`1–3` Punkte Differenz). In den höheren Divisionen (`INT`–`CHMP`) zeigen die kleineren europäischen Szenen nun spürbar höhere Finalquoten als NA (`+4,2` bis `+16,4` Punkte).
 
 ---
 
@@ -105,15 +118,21 @@
 
 ## 5. Ehrliche Datengrenzen & offene Fragen
 * **Nicht messbar:** Einkommen, Reisebudget, Ticketpreise im internationalen Vergleich und Urlaubstage sind weder in der WSDC Registry noch vollständig in `events.json` enthalten → offen als Community-Frage lassen, nicht spekulieren.
-* **APAC-Vorrunden:** Erst `n = 3` Turniere (`SG`, `KR`, `MY`) → nur als erster Einblick kennzeichnen.
+* **APAC-Vorrunden:** **`n = 4` Turniere** (`SG`, `KR`, `MY`, ohne `AU`/`NZ`) → ehrlich als *Asien-Einblick* kennzeichnen.
 * **WSDC-Regel Newcomer → Novice:** Die Stoppuhr startet ab dem *ersten Novice-Punkt* (ohne vorherige Newcomer-Phase einzurechnen).
-* **0-Punkte-Prelims:** Nicht in der offiziellen WSDC Registry enthalten (deshalb die ergänzende 43-Event-Stichprobe aus `scoring.dance` und `eepro.com`).
+* **0-Punkte-Prelims:** Nicht in der offiziellen WSDC Registry enthalten (deshalb die ergänzende `68`-Event-Stichprobe aus `scoring.dance` und `eepro.com`).
 
 ---
 
 ## 6. Redaktionelle & UX-Entscheidungen aus dem Review
-* **Prozentangaben immer alltagstauglich:** Statt nur „Finalquote“ immer *„Von 100 Starter:innen erreichen das Finale“* inkl. Alltagsverhältnis (`~1 von 6` vs. `~1 von 5`) und Rechenweg (`Finalplätze ÷ Starter:innen in der Vorrunde × 100`).
-* **Keine mehrdeutigen Division-Spannen:** Nie `(25–36 %)` als scheinbare Differenz zwischen EU und NA schreiben — immer die echte Differenz pro Division nennen (`INT 27 vs. 25 %`, `ADV 30 vs. 29 %`, `ALS 36 vs. 36 %` = **`0,4–1,8 Prozentpunkte`** vs. `NOV` **`2,9 Punkte`**).
+* **2-Ebenen-Seitenaufbau („Umgekehrte Pyramide“):** Oben kompakter 60-Sekunden-Überblick (**Fragestellung & Warum das wichtig ist** → **TL;DR-Fazit** → **Was kannst du selbst tun? Stellschrauben & Mythen-Check** → **4 KPI-Karten + Sprung-Übergang „Tiefer eintauchen“**), unten detaillierte Herleitung, Hypothesen, Vorrunden & Ländertabelle (verbindlich verankert in `GEMINI.md` & `docs/wsdc-community-analytics-konzept.md`).
+* **Konkrete Alltagsantwort („Was kannst du selbst tun?“):**
+  1. **Frequenz statt Wohnort:** Der größte Hebel neben besser Tanzen ist, wie oft du im Jahr antrittst (`US_SOUTH` `4,36` Finals/J. vs. `EU` `3,43` vs. `APAC` `2,55`).
+  2. **Muss ich umziehen? Nein (in Zentraleuropa):** `HU 14`, `DE 15`, `PL 16`, `FR 17 Mon.` liegen auf US-Niveau (`14–15 Mon.`). In Randlagen, Nordics oder `APAC` fängt Reisen fehlende lokale Events auf.
+  3. **Kleine vs. große Events:** Auf kleinen Events (`< 120` Novice) erreicht etwa **1 von 4** das Finale, auf großen (`≥ 180`) nur etwa **1 von 8**. Einzelne Mega-Events bringen mehr Punkte pro Finale — aber nicht schnelleren Aufstieg (`H8` widerlegt).
+  4. **Mythen-Check:** *„In Europa ist Novice viel schwerer“* → widerlegt (`18,4 %` vs. `19,1 %`, nur `0,7` Punkte Abstand). *„US Midwest reist weniger“* → widerlegt (`28,3 %` außerhalb der Subregion, Spitzenwert in den USA!).
+* **Prozentangaben immer alltagstauglich:** Statt nur „Finalquote“ immer *„Von 100 Starter:innen erreichen das Finale“* inkl. Alltagsverhältnis (`~1 von 5,4` vs. `~1 von 5,2`) und Rechenweg (`Finalplätze ÷ Starter:innen in der Vorrunde × 100`).
+* **Keine mehrdeutigen Division-Spannen:** Immer die echte Differenz pro Division nennen (`NOV` **`0,7` Punkte**, `INT` `4,2`, `ADV` `6,5`, `ALS` `7,3` Punkte — *EU vs. NA*).
 * **Keine unbewiesenen Reise-Behauptungen:** Erst auf Basis der H6-Messdaten aus dem R2-Snapshot Aussagen über Reisehäufigkeit treffen.
 * **Fester 4-Schritt-Aufbau ohne Statistik-Jargon:** Fragestellung → Warum ist das wichtig? → Daten-Einblick → Key Message (technische Details ausschließlich in der aufklappbaren Methodik-Box).
 * **Mobile UX für Reiter/Tabs:** Tab-spezifische **Key Message direkt unter den Reitern platzieren** (vor den langen Balkengrafiken), damit die Einordnung beim Umschalten ohne Scrollen sofort sichtbar ist.

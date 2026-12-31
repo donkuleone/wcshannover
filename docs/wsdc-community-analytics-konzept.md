@@ -141,8 +141,8 @@ Um die echte Hürde **Prelim → Semi → Finale** (inkl. `Leader vs. Follower`-
 **Backlog – Vorher-/Nachher-Vergleich vor Corona (vorgemerkt am 31.12.2026):**
 * Optional für eine spätere Story (z. B. nach Gespräch mit Andreas / Marc Heldt): gezieltes Vergleichspaar **Budafest 2020** ([`25`](https://scoring.dance/events/25/results/), Jan 2020, direkt vor der Event-Pause) vs. **Budafest 2026** ([`354`](https://scoring.dance/events/354/results/), bereits in `wsdc-round-funnels.json`) sowie optional **Bavarian Open 2019** ([`23`](https://scoring.dance/events/23/results/)). Nur ~`15–20` Anfragen extra — beantwortet anschaulich, wie sich Novice-Feldgröße und Finale-Hürde über 6 Jahre verändert haben.
 
-**Erweiterung für Data Insights Teil 3 (`31.12.2026`, `43` Events):**
-* `public/data/wsdc-round-funnels.json` umfasst inzwischen **`43` Zero-PII-Events (`2025–2026`)**: **`28`** aus `scoring.dance` (`12` EU, `13` NA, `3` APAC) plus **`15` US-Events** aus `eepro.com` ([`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)) über alle 4 US-Subregionen. Vollständige Hypothesen-Matrix & Ergebnisse: [`docs/data-insights-3-wcs-regions.md`](./data-insights-3-wcs-regions.md).
+**Erweiterung für Data Insights Teil 3 (`31.12.2026`, `68` Events):**
+* `public/data/wsdc-round-funnels.json` umfasst inzwischen **`68` Zero-PII-Events (`2025–2026`)**: **`53`** aus `scoring.dance` (`36` EU über `20` Länder, `13` NA, `4` APAC `SG/KR/MY`) plus **`15` US-Events** aus `eepro.com` ([`scripts/fetch-eepro-funnels.mjs`](../scripts/fetch-eepro-funnels.mjs)) über alle 4 US-Subregionen. Vollständige Hypothesen-Matrix & Ergebnisse: [`docs/data-insights-3-wcs-regions.md`](./data-insights-3-wcs-regions.md).
 
 ---
 
@@ -224,10 +224,20 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 3. **Ehrlicher Daten-Einblick:** Zahlen ruhig und sauber einordnen — ehrliche Skalen (z. B. `0–100 %` bei Anteilsbalken), keine irreführenden `0,0 %` bei noch unreifen Jahrgängen (`—*` mit Fußnote), zeitlich exakte Abgrenzung (z. B. Startjahrgang `2016–2019` vs. Event-Pause `2020–2021`) sowie griffige Merkhilfen (*„Drittel-Regel“*, *„fast jeder Fünfte“*).
 4. **Key Message:** Jede Kern-Box schließt mit einer klaren, faktenbasierten, alltagstauglichen Kernaussage, die die Frage direkt beantwortet; ganz oben fasst eine **TL;DR-Box** das Gesamturteil zusammen.
 
+### Verbindlicher 2-Ebenen-Seitenaufbau („Umgekehrte Pyramide“, 31.12.2026)
+* **Ebene 1 — Oben: 60-Sekunden-Überblick für alle Tänzer:innen:**
+  1. **Fragestellung & Warum ist das wichtig?** (2–3 Sätze: welches Gerücht oder Gefühl prüfen wir — und warum ist das für die eigene Planung relevant?)
+  2. **Fazit auf einen Blick (TL;DR):** 4 kurze, ehrliche Kernantworten ohne Fachsprache.
+  3. **Konkrete Stellschrauben & Mythen-Check („Was kannst du selbst tun?“):** klar und alltagstauglich beantworten (*z. B. Turnier-Frequenz, Umziehen/Reisen, kleine vs. große Events, welche Mythen stimmen / nicht stimmen*).
+  4. **4 kompakte KPI-Karten + sauberer Übergang:** *„↓ Tiefer eintauchen: So leiten wir das aus den Daten her“* (mit Sprunglinks zu den Detail-Kapiteln).
+* **Ebene 2 — Unten: Detaillierte Analyse & Herleitung für Neugierige & Daten-Fans:**
+  * Interaktive Diagramme, Hypothesen-Checks, Vorrunden-Trichter, Ländertabellen und ganz unten die aufklappbare Methodik-Box.
+  * **Mobile-UX-Regel für Reiter/Tabs:** Tab-spezifische **Key Message direkt unter den Reitern platzieren** (vor den Grafiken), damit die Einordnung beim Umschalten ohne Scrollen sichtbar ist.
+
 ### Verbindlicher 4-Story-Fahrplan (schlank geschnitten, 31.12.2026)
 1. **Story #3 *(live auf `/insights/novice-division/`, EN/DE/FR/PL)* — „Novice Hell – Myth or Reality?“:** Bewusst **schlank & spoilerfrei** — `64,2 %` Novice, `16 Mon.` Median / `5 Finals`, Verteilung, **Leader = Follower (`16 vs. 16`)**, reife Kohorte `2015–2019` (`46,2 %` aufgestiegen, `7,5 %` aktiv, `46,4 %` pausiert), Startjahrgänge, kompakter Stufen-Vergleich & kurzer Frequenz-Impuls (`9 vs. 18 vs. 40 Mon.`). *(Ohne Regionen-Spoiler, ohne Dual-Role-Welle, ohne Jahres-Slider.)*
 2. **Story #4 *(geplant)* — „Weltkarte des Fortschritts: US vs. Europa vs. APAC“** (`/insights/wcs-regions/`): Länder- & US-Subregionen-Split auf dem Vollbestand (`EU 5.136 ≈ NA 5.240`; `US South 14/52`, `US West 15/58`, `US East 15/60`, `US Midwest 18/62`, `EU 18/67`, `APAC 22/86 Mon.`) plus ehrlicher Hinweis zur Annäherung Heimatregion über Event-Orte.
-3. **Story #5 *(geplant)* — „Kleine Events vs. Mega-Events – Lohnt sich Point-Chasing?“** (`/insights/event-size/`): Statt starrem Durchschnitts-Tier (`≤ 2,2`, das 96 % in `small` bündelt) Vergleich **„überwiegend kleine Events (Tier 1–2)“ vs. „mit großen Events im Mix (mind. 1–2 Tier-3/4/5-Finals)“** neben der Turnier-Frequenz pro Jahr. **Vorarbeit:** historische WSDC-Tier-/Punkteregel-Änderungen (`2012–2026`) prüfen und konsistentes Regel-Zeitfenster (z. B. ab 2022) wählen.
+3. **Story #5 *(geplant)* — „What Actually Moves You Up Faster (Besides Dancing Better)? — Levers & Myths Checked“** (`/insights/event-size/` o. Ä.): Umfasst den Vergleich **„überwiegend kleine Events (Tier 1–2)“ vs. „mit großen Events im Mix (mind. 1–2 Tier-3/4/5-Finals)“** als einen von 6 geprüften Hebeln & Mythen neben **Frequenz**, **Standort & Reisen**, **Rolle & Dual-Role**, **Newcomer-Umweg vs. direkter Novice-Start** sowie **Saison/Collision Weekends & Konstanz** (inkl. konsistentem Regel-Zeitfenster ab `2022`).
 4. **Story #6 *(geplant · Bonus-Schatz)* — „Die Dual-Role-Welle & die lebendige Pyramide (`2012–2026`)“:** Eigene schlanke Story mit dem interaktiven **Jahres-Slider (`2012–2026`)** und dem starken Aufhänger **`0,7 %` (2019) → `9,7 %` (2026)** Dual-Role-Anteil über alle aktiven Turniertänzer:innen!
 
 ---

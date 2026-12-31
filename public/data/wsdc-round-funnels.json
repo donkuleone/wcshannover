@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T17:29:49.578Z",
+  "generatedAt": "2026-12-31T18:44:37.522Z",
   "source": "scoring.dance+eepro.com",
   "collectionMode": "gentle-sample-v2",
   "sampleScope": {
-    "eventsCount": 43,
+    "eventsCount": 68,
     "regions": [
       "EU",
       "NA",
@@ -18,8 +18,8 @@
       2025,
       2026
     ],
-    "requestsSent": 373,
-    "lastRunRequests": 14,
+    "requestsSent": 633,
+    "lastRunRequests": 65,
     "delayMs": 4000
   },
   "events": [
@@ -5239,6 +5239,2881 @@
               "semiAlternates": null,
               "final": 6,
               "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "429",
+      "region": "APAC",
+      "sourceUrl": "https://scoring.dance/events/429/results/",
+      "name": "Spooky Westie Weekend 2026",
+      "countryCode": "SG",
+      "date": "2026-10-29",
+      "sizeBucket": "small",
+      "totalEventDancers": 202,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 35,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 3,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 1,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 44,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 3,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 19,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 28,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 16,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "433",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/433/results/",
+      "name": "Scandinavian Open 2026 [SNOW]",
+      "countryCode": "SE",
+      "date": "2026-10-28",
+      "sizeBucket": "large",
+      "totalEventDancers": 632,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 116,
+              "prelimCallbacks": 73,
+              "prelimAlternates": 3,
+              "semi": 47,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 160,
+              "prelimCallbacks": 73,
+              "prelimAlternates": 3,
+              "semi": 47,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 64,
+              "prelimCallbacks": 40,
+              "prelimAlternates": 3,
+              "semi": 40,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 74,
+              "prelimCallbacks": 40,
+              "prelimAlternates": 3,
+              "semi": 40,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 52,
+              "prelimCallbacks": 37,
+              "prelimAlternates": 3,
+              "semi": 37,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 55,
+              "prelimCallbacks": 37,
+              "prelimAlternates": 3,
+              "semi": 37,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 26,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 26,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 8,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 5,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "447",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/447/results/",
+      "name": "Mooseland Swing 2026",
+      "countryCode": "SE",
+      "date": "2026-09-24",
+      "sizeBucket": "small",
+      "totalEventDancers": 235,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 51,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 3,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 65,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 3,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 28,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 31,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 10,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "443",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/443/results/",
+      "name": "Norwegian Open 2026",
+      "countryCode": "NO",
+      "date": "2026-10-01",
+      "sizeBucket": "medium",
+      "totalEventDancers": 303,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 48,
+              "prelimCallbacks": 32,
+              "prelimAlternates": 1,
+              "semi": 32,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 70,
+              "prelimCallbacks": 32,
+              "prelimAlternates": 3,
+              "semi": 32,
+              "semiCallbacks": 12,
+              "semiAlternates": 1,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 31,
+              "prelimCallbacks": 26,
+              "prelimAlternates": 3,
+              "semi": 26,
+              "semiCallbacks": 10,
+              "semiAlternates": 3,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 38,
+              "prelimCallbacks": 26,
+              "prelimAlternates": 1,
+              "semi": 26,
+              "semiCallbacks": 10,
+              "semiAlternates": 2,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 19,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 25,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 15,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 12,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "467",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/467/results/",
+      "name": "Winter White 2026",
+      "countryCode": "NO",
+      "date": "2026-12-03",
+      "sizeBucket": "small",
+      "totalEventDancers": 503,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 102,
+              "prelimCallbacks": 68,
+              "prelimAlternates": 3,
+              "semi": 32,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 116,
+              "prelimCallbacks": 68,
+              "prelimAlternates": 3,
+              "semi": 32,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 53,
+              "prelimCallbacks": 33,
+              "prelimAlternates": 3,
+              "semi": 33,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 65,
+              "prelimCallbacks": 33,
+              "prelimAlternates": 2,
+              "semi": 33,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 29,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 41,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 19,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 21,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "445",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/445/results/",
+      "name": "Finnfest 2026",
+      "countryCode": "FI",
+      "date": "2026-09-17",
+      "sizeBucket": "medium",
+      "totalEventDancers": 376,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 76,
+              "prelimCallbacks": 54,
+              "prelimAlternates": 1,
+              "semi": 54,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 107,
+              "prelimCallbacks": 54,
+              "prelimAlternates": 1,
+              "semi": 54,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 54,
+              "prelimCallbacks": 27,
+              "prelimAlternates": 2,
+              "semi": 27,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 47,
+              "prelimCallbacks": 27,
+              "prelimAlternates": 2,
+              "semi": 27,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 29,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "422",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/422/results/",
+      "name": "SaunaSwing 2026",
+      "countryCode": "FI",
+      "date": "2026-07-02",
+      "sizeBucket": "small",
+      "totalEventDancers": 189,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 43,
+              "prelimCallbacks": 27,
+              "prelimAlternates": 2,
+              "semi": 27,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 56,
+              "prelimCallbacks": 27,
+              "prelimAlternates": 3,
+              "semi": 27,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 18,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 23,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 8,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 9,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "372",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/372/results/",
+      "name": "BeeMAD 2026",
+      "countryCode": "ES",
+      "date": "2026-05-01",
+      "sizeBucket": "medium",
+      "totalEventDancers": 181,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 36,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 2,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 51,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 2,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 14,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 22,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 8,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "361",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/361/results/",
+      "name": "Arousa Westie Fest 2026",
+      "countryCode": "ES",
+      "date": "2026-02-19",
+      "sizeBucket": "small",
+      "totalEventDancers": 185,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 38,
+              "prelimCallbacks": 29,
+              "prelimAlternates": 2,
+              "semi": 29,
+              "semiCallbacks": 13,
+              "semiAlternates": 2,
+              "final": 13,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 54,
+              "prelimCallbacks": 29,
+              "prelimAlternates": 2,
+              "semi": 29,
+              "semiCallbacks": 13,
+              "semiAlternates": 2,
+              "final": 13,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 31,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 12,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "453",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/453/results/",
+      "name": "Milan Modern Swing 2026",
+      "countryCode": "IT",
+      "date": "2026-10-15",
+      "sizeBucket": "medium",
+      "totalEventDancers": 362,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 73,
+              "prelimCallbacks": 33,
+              "prelimAlternates": 3,
+              "semi": 33,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 81,
+              "prelimCallbacks": 33,
+              "prelimAlternates": 2,
+              "semi": 33,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 33,
+              "prelimCallbacks": 20,
+              "prelimAlternates": 3,
+              "semi": 20,
+              "semiCallbacks": 10,
+              "semiAlternates": 3,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 36,
+              "prelimCallbacks": 20,
+              "prelimAlternates": 3,
+              "semi": 20,
+              "semiCallbacks": 10,
+              "semiAlternates": 3,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 23,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 24,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 17,
+              "prelimCallbacks": 8,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 15,
+              "prelimCallbacks": 8,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "291",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/291/results/",
+      "name": "Swing In Capital 2026",
+      "countryCode": "IT",
+      "date": "2026-04-09",
+      "sizeBucket": "small",
+      "totalEventDancers": 287,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 60,
+              "prelimCallbacks": 35,
+              "prelimAlternates": 3,
+              "semi": 35,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 70,
+              "prelimCallbacks": 35,
+              "prelimAlternates": 3,
+              "semi": 35,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 28,
+              "prelimCallbacks": 20,
+              "prelimAlternates": 3,
+              "semi": 20,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 45,
+              "prelimCallbacks": 20,
+              "prelimAlternates": 3,
+              "semi": 20,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 14,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 18,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 10,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 9,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "476",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/476/results/",
+      "name": "Swiss Open WCS 2026",
+      "countryCode": "CH",
+      "date": "2026-12-18",
+      "sizeBucket": "medium",
+      "totalEventDancers": 222,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 43,
+              "prelimCallbacks": 28,
+              "prelimAlternates": 3,
+              "semi": 28,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 53,
+              "prelimCallbacks": 28,
+              "prelimAlternates": 3,
+              "semi": 28,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 17,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 18,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 15,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 16,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 15,
+              "prelimCallbacks": 6,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 9,
+              "prelimCallbacks": 6,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 6,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "393",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/393/results/",
+      "name": "Manneken Swing 2026",
+      "countryCode": "BE",
+      "date": "2026-08-21",
+      "sizeBucket": "medium",
+      "totalEventDancers": 221,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 45,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 3,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 48,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 3,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 22,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 25,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 13,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 9,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 5,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "357",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/357/results/",
+      "name": "Prague Alchemy Swing 2026",
+      "countryCode": "CZ",
+      "date": "2026-02-13",
+      "sizeBucket": "small",
+      "totalEventDancers": 350,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 58,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 3,
+              "semi": 44,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 90,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 3,
+              "semi": 44,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 51,
+              "prelimCallbacks": 31,
+              "prelimAlternates": 2,
+              "semi": 31,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 52,
+              "prelimCallbacks": 31,
+              "prelimAlternates": 2,
+              "semi": 31,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 25,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 33,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 8,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 12,
+              "prelimCallbacks": 8,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "360",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/360/results/",
+      "name": "Lisbon Westie Fest 2026",
+      "countryCode": "PT",
+      "date": "2026-08-01",
+      "sizeBucket": "small",
+      "totalEventDancers": 286,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 59,
+              "prelimCallbacks": 54,
+              "prelimAlternates": 3,
+              "semi": 54,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 94,
+              "prelimCallbacks": 54,
+              "prelimAlternates": 3,
+              "semi": 54,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 33,
+              "prelimCallbacks": 24,
+              "prelimAlternates": 2,
+              "semi": 24,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 41,
+              "prelimCallbacks": 24,
+              "prelimAlternates": 2,
+              "semi": 24,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 16,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 10,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "362",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/362/results/",
+      "name": "Trinity Swing 2026",
+      "countryCode": "IE",
+      "date": "2026-02-06",
+      "sizeBucket": "small",
+      "totalEventDancers": 137,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 31,
+              "prelimCallbacks": 19,
+              "prelimAlternates": 3,
+              "semi": 19,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 45,
+              "prelimCallbacks": 19,
+              "prelimAlternates": 3,
+              "semi": 19,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 11,
+              "prelimCallbacks": 11,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 23,
+              "prelimCallbacks": 11,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "404",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/404/results/",
+      "name": "Slovenian Open 2026",
+      "countryCode": "SI",
+      "date": "2026-04-23",
+      "sizeBucket": "small",
+      "totalEventDancers": 313,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 62,
+              "prelimCallbacks": 37,
+              "prelimAlternates": 2,
+              "semi": 37,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 81,
+              "prelimCallbacks": 37,
+              "prelimAlternates": 3,
+              "semi": 37,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 38,
+              "prelimCallbacks": 19,
+              "prelimAlternates": 3,
+              "semi": 19,
+              "semiCallbacks": 10,
+              "semiAlternates": 3,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 36,
+              "prelimCallbacks": 19,
+              "prelimAlternates": 3,
+              "semi": 19,
+              "semiCallbacks": 10,
+              "semiAlternates": 1,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 9,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 8,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "370",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/370/results/",
+      "name": "Grand Party Sofia 2026",
+      "countryCode": "BG",
+      "date": "2026-08-13",
+      "sizeBucket": "small",
+      "totalEventDancers": 213,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 40,
+              "prelimCallbacks": 22,
+              "prelimAlternates": 2,
+              "semi": 22,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 45,
+              "prelimCallbacks": 22,
+              "prelimAlternates": 2,
+              "semi": 22,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 28,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 18,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 23,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "396",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/396/results/",
+      "name": "Westie Joy 2026",
+      "countryCode": "RO",
+      "date": "2026-08-21",
+      "sizeBucket": "small",
+      "totalEventDancers": 260,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 56,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 2,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 56,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 3,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 26,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 32,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 18,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 26,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 9,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "425",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/425/results/",
+      "name": "German Open 2026",
+      "countryCode": "DE",
+      "date": "2026-08-05",
+      "sizeBucket": "large",
+      "totalEventDancers": 586,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 108,
+              "prelimCallbacks": 66,
+              "prelimAlternates": 3,
+              "semi": 36,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 124,
+              "prelimCallbacks": 66,
+              "prelimAlternates": 3,
+              "semi": 36,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 64,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 3,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 60,
+              "prelimCallbacks": 30,
+              "prelimAlternates": 3,
+              "semi": 30,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 28,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 34,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 20,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": 6,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 7,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "454",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/454/results/",
+      "name": "Westie Pink City 2026",
+      "countryCode": "FR",
+      "date": "2026-11-06",
+      "sizeBucket": "medium",
+      "totalEventDancers": 245,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 48,
+              "prelimCallbacks": 29,
+              "prelimAlternates": 3,
+              "semi": 29,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 54,
+              "prelimCallbacks": 29,
+              "prelimAlternates": 3,
+              "semi": 29,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 27,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 30,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 21,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 22,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 11,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 12,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "444",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/444/results/",
+      "name": "Midland Swing Open 2026",
+      "countryCode": "GB",
+      "date": "2026-09-24",
+      "sizeBucket": "medium",
+      "totalEventDancers": 294,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 63,
+              "prelimCallbacks": 35,
+              "prelimAlternates": 3,
+              "semi": 35,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 62,
+              "prelimCallbacks": 35,
+              "prelimAlternates": 3,
+              "semi": 35,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 34,
+              "prelimCallbacks": 19,
+              "prelimAlternates": 3,
+              "semi": 19,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 40,
+              "prelimCallbacks": 19,
+              "prelimAlternates": 3,
+              "semi": 19,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 17,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 28,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 12,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 19,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "CHMP",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "435",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/435/results/",
+      "name": "Warsaw Halloween Swing 2026",
+      "countryCode": "PL",
+      "date": "2026-10-29",
+      "sizeBucket": "large",
+      "totalEventDancers": 425,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 80,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 3,
+              "semi": 44,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 5
+            },
+            "F": {
+              "prelim": 78,
+              "prelimCallbacks": 44,
+              "prelimAlternates": 3,
+              "semi": 44,
+              "semiCallbacks": 15,
+              "semiAlternates": 3,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 46,
+              "prelimCallbacks": 31,
+              "prelimAlternates": 3,
+              "semi": 31,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 58,
+              "prelimCallbacks": 31,
+              "prelimAlternates": 3,
+              "semi": 31,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 32,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 3,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 40,
+              "prelimCallbacks": 23,
+              "prelimAlternates": 3,
+              "semi": 23,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 24,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 19,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "415",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/415/results/",
+      "name": "Hungarian Open 2026",
+      "countryCode": "HU",
+      "date": "2026-05-22",
+      "sizeBucket": "medium",
+      "totalEventDancers": 270,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 51,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 3,
+              "semi": 36,
+              "semiCallbacks": 12,
+              "semiAlternates": 1,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 71,
+              "prelimCallbacks": 36,
+              "prelimAlternates": 3,
+              "semi": 36,
+              "semiCallbacks": 12,
+              "semiAlternates": 1,
+              "final": 12,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 36,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 38,
+              "prelimCallbacks": 10,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 10,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 23,
+              "prelimCallbacks": 11,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 21,
+              "prelimCallbacks": 11,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 11,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 12,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 7,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "369",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/369/results/",
+      "name": "Dutch Open 2026",
+      "countryCode": "NL",
+      "date": "2026-03-12",
+      "sizeBucket": "medium",
+      "totalEventDancers": 143,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 48,
+              "prelimCallbacks": 20,
+              "prelimAlternates": 3,
+              "semi": 20,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 34,
+              "prelimCallbacks": 20,
+              "prelimAlternates": 3,
+              "semi": 20,
+              "semiCallbacks": 12,
+              "semiAlternates": 3,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 9,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 18,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 3,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
             }
           }
         }

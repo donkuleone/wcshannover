@@ -558,15 +558,22 @@ export function NoviceDivisionPage() {
                     pubLocale,
                   )}
                 </strong>
-                {pickPublic(
-                  {
-                    de: 'Im Register liegen beide bei exakt 16 vs. 16 Monaten (3.141 Follower vs. 2.640 Leader), und in den Vorrunden (12-Event-EU-Stichprobe, scoring.dance) erreichen 17,1 % der Leader vs. 15,5 % der Follower das Finale.',
-                    en: 'Both roles share a 16-month median in the registry (3,141 Followers vs. 2,640 Leaders), and in prelims (12-event EU sample, scoring.dance) 17.1% of Leaders vs. 15.5% of Followers reach the final.',
-                    fr: 'Les deux rôles partagent exactement 16 mois en médiane (3 141 Followers vs. 2 640 Leaders), et en préliminaires (12 événements européens, scoring.dance) 17,1 % des Leaders vs. 15,5 % des Followers atteignent la finale.',
-                    pl: 'Obie role mają identyczną medianę 16 miesięcy w rejestrze (3 141 Followerów vs. 2 640 Leaderów), a w eliminacjach (12 eventów z Europy, scoring.dance) 17,1% Leaderów vs. 15,5% Followerów trafia do finału.',
-                  },
-                  pubLocale,
-                )}
+                {(() => {
+                  const evN = noviceFunnel?.eventsCount ?? 36;
+                  const lStr = (noviceFunnel?.leaderPct ?? 20.1).toFixed(1);
+                  const fStr = (noviceFunnel?.followerPct ?? 17.0).toFixed(1);
+                  const lDe = lStr.replace('.', ',');
+                  const fDe = fStr.replace('.', ',');
+                  return pickPublic(
+                    {
+                      de: `Im Register liegen beide bei exakt 16 vs. 16 Monaten (3.141 Follower vs. 2.640 Leader), und in den Vorrunden (${evN}-Event-EU-Stichprobe, scoring.dance) erreichen ${lDe} % der Leader vs. ${fDe} % der Follower das Finale.`,
+                      en: `Both roles share a 16-month median in the registry (3,141 Followers vs. 2,640 Leaders), and in prelims (${evN}-event EU sample, scoring.dance) ${lStr}% of Leaders vs. ${fStr}% of Followers reach the final.`,
+                      fr: `Les deux rôles partagent exactement 16 mois en médiane (3 141 Followers vs. 2 640 Leaders), et en préliminaires (${evN} événements européens, scoring.dance) ${lDe} % des Leaders vs. ${fDe} % des Followers atteignent la finale.`,
+                      pl: `Obie role mają identyczną medianę 16 miesięcy w rejestrze (3 141 Followerów vs. 2 640 Leaderów), a w eliminacjach (${evN} eventów z Europy, scoring.dance) ${lDe}% Leaderów vs. ${fDe}% Followerów trafia do finału.`,
+                    },
+                    pubLocale,
+                  );
+                })()}
               </li>
               <li>
                 <strong class="font-semibold">

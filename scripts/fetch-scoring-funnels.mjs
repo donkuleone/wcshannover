@@ -57,6 +57,36 @@ const CURATED_EVENTS = [
   { sourceId: '414', region: 'NA', name: 'Calgary Town Open 2026', countryCode: 'CA', date: '2026-09-24', sizeBucket: 'small', totalEventDancers: 149 },
   { sourceId: '340', region: 'APAC', name: 'Korean Open 2026', countryCode: 'KR', date: '2026-04-09', sizeBucket: 'medium', totalEventDancers: 332 },
   { sourceId: '410', region: 'APAC', name: 'My Swing 2026', countryCode: 'MY', date: '2026-07-09', sizeBucket: 'small', totalEventDancers: null },
+  // 25-event expansion: full European country coverage (24 EU) + 1 APAC (SG)
+  // APAC (+1)
+  { sourceId: '429', region: 'APAC', name: 'Spooky Westie Weekend 2026', countryCode: 'SG', date: '2026-10-29', sizeBucket: 'small', totalEventDancers: null },
+  // Nordics (+6)
+  { sourceId: '433', region: 'EU', name: 'Scandinavian Open 2026 [SNOW]', countryCode: 'SE', date: '2026-10-28', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '447', region: 'EU', name: 'Mooseland Swing 2026', countryCode: 'SE', date: '2026-09-24', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '443', region: 'EU', name: 'Norwegian Open 2026', countryCode: 'NO', date: '2026-10-01', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '467', region: 'EU', name: 'Winter White 2026', countryCode: 'NO', date: '2026-12-03', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '445', region: 'EU', name: 'Finnfest 2026', countryCode: 'FI', date: '2026-09-17', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '422', region: 'EU', name: 'SaunaSwing 2026', countryCode: 'FI', date: '2026-07-02', sizeBucket: 'small', totalEventDancers: null },
+  // Missing EU countries: South / West / Central / East (+12)
+  { sourceId: '372', region: 'EU', name: 'BeeMAD 2026', countryCode: 'ES', date: '2026-05-01', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '361', region: 'EU', name: 'Arousa Westie Fest 2026', countryCode: 'ES', date: '2026-02-19', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '453', region: 'EU', name: 'Milan Modern Swing 2026', countryCode: 'IT', date: '2026-10-15', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '291', region: 'EU', name: 'Swing In Capital 2026', countryCode: 'IT', date: '2026-04-09', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '476', region: 'EU', name: 'Swiss Open WCS 2026', countryCode: 'CH', date: '2026-12-18', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '393', region: 'EU', name: 'Manneken Swing 2026', countryCode: 'BE', date: '2026-08-21', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '357', region: 'EU', name: 'Prague Alchemy Swing 2026', countryCode: 'CZ', date: '2026-02-13', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '360', region: 'EU', name: 'Lisbon Westie Fest 2026', countryCode: 'PT', date: '2026-08-01', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '362', region: 'EU', name: 'Trinity Swing 2026', countryCode: 'IE', date: '2026-02-06', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '404', region: 'EU', name: 'Slovenian Open 2026', countryCode: 'SI', date: '2026-04-23', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '370', region: 'EU', name: 'Grand Party Sofia 2026', countryCode: 'BG', date: '2026-08-13', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '396', region: 'EU', name: 'Westie Joy 2026', countryCode: 'RO', date: '2026-08-21', sizeBucket: 'small', totalEventDancers: null },
+  // Core EU country reinforcements (+6)
+  { sourceId: '425', region: 'EU', name: 'German Open 2026', countryCode: 'DE', date: '2026-08-05', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '454', region: 'EU', name: 'Westie Pink City 2026', countryCode: 'FR', date: '2026-11-06', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '444', region: 'EU', name: 'Midland Swing Open 2026', countryCode: 'GB', date: '2026-09-24', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '435', region: 'EU', name: 'Warsaw Halloween Swing 2026', countryCode: 'PL', date: '2026-10-29', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '415', region: 'EU', name: 'Hungarian Open 2026', countryCode: 'HU', date: '2026-05-22', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '369', region: 'EU', name: 'Dutch Open 2026', countryCode: 'NL', date: '2026-03-12', sizeBucket: 'medium', totalEventDancers: null },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];
@@ -255,7 +285,11 @@ async function run() {
     }
   }
 
-  const existingIds = new Set(existingEvents.map((e) => e.sourceId));
+  const existingIds = new Set(
+    existingEvents
+      .filter((e) => (e.source ?? 'scoring.dance') === 'scoring.dance')
+      .map((e) => e.sourceId),
+  );
   const pool = onlyMissing
     ? CURATED_EVENTS.filter((e) => !existingIds.has(e.sourceId))
     : CURATED_EVENTS;
@@ -339,6 +373,7 @@ async function run() {
     }
 
     events.push({
+      source: 'scoring.dance',
       sourceId: meta.sourceId,
       region: meta.region,
       sourceUrl: `${BASE_URL}/events/${meta.sourceId}/results/`,
@@ -349,21 +384,50 @@ async function run() {
       totalEventDancers: detectedTotal ?? meta.totalEventDancers,
       divisions,
     });
+
+    if (onlyMissing) {
+      const yearsCp = events
+        .map((e) => Number(String(e.date).slice(0, 4)))
+        .filter((y) => Number.isFinite(y) && y > 2000);
+      const regionsCp = [...new Set(events.map((e) => e.region ?? 'EU'))];
+      const sourcesCp = [...new Set(events.map((e) => e.source ?? 'scoring.dance'))];
+      const cpPayload = {
+        version: 1,
+        generatedAt: new Date().toISOString(),
+        source: sourcesCp.join('+'),
+        collectionMode: sourcesCp.length > 1 ? 'gentle-sample-v2' : 'gentle-sample-v1',
+        sampleScope: {
+          eventsCount: events.length,
+          regions: regionsCp,
+          sources: sourcesCp,
+          yearRange: yearsCp.length ? [Math.min(...yearsCp), Math.max(...yearsCp)] : [2025, 2026],
+          requestsSent: prevRequests + requestCount,
+          lastRunRequests: requestCount,
+          delayMs,
+        },
+        events,
+      };
+      await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
+      await fs.writeFile(OUTPUT_PATH, JSON.stringify(cpPayload, null, 2) + '\n', 'utf8');
+      console.log(`  ↳ checkpoint saved (${events.length} total events, ${requestCount} new requests)`);
+    }
   }
 
   const years = events
     .map((e) => Number(String(e.date).slice(0, 4)))
     .filter((y) => Number.isFinite(y) && y > 2000);
   const regions = [...new Set(events.map((e) => e.region ?? 'EU'))];
+  const sources = [...new Set(events.map((e) => e.source ?? 'scoring.dance'))];
 
   const payload = {
     version: 1,
     generatedAt: new Date().toISOString(),
-    source: 'scoring.dance',
-    collectionMode: 'gentle-sample-v1',
+    source: sources.join('+'),
+    collectionMode: sources.length > 1 ? 'gentle-sample-v2' : 'gentle-sample-v1',
     sampleScope: {
       eventsCount: events.length,
       regions,
+      sources,
       yearRange: years.length ? [Math.min(...years), Math.max(...years)] : [2025, 2026],
       requestsSent: prevRequests + requestCount,
       lastRunRequests: requestCount,

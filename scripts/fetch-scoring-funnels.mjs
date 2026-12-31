@@ -97,13 +97,49 @@ const CURATED_EVENTS = [
   { sourceId: '392', region: 'EU', name: 'Rolling Swing 2026', countryCode: 'FR', date: '2026-08-27', sizeBucket: 'medium', totalEventDancers: 389 },
   { sourceId: '407', region: 'EU', name: 'Nordic WCS Championships 2026', countryCode: 'SE', date: '2026-04-30', sizeBucket: 'large', totalEventDancers: 531 },
   { sourceId: '368', region: 'EU', name: 'Valentine Swing 2026', countryCode: 'SE', date: '2026-02-13', sizeBucket: 'small', totalEventDancers: 220 },
+  // Wave 4 (50-event expansion): EU counterparts & 1-event countries + NA scoring.dance
+  { sourceId: '438', region: 'EU', name: 'Bavarian Open 2026', countryCode: 'DE', date: '2026-09-10', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '280', region: 'EU', name: 'German Open 2025', countryCode: 'DE', date: '2025-08-07', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '474', region: 'EU', name: 'Berlin Swing Revolution 2026', countryCode: 'DE', date: '2026-12-10', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '412', region: 'EU', name: 'Baltic Swing 2026', countryCode: 'PL', date: '2026-06-11', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '324', region: 'EU', name: 'Warsaw Halloween Swing 2025', countryCode: 'PL', date: '2025-10-30', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '364', region: 'EU', name: 'Neverland Swing 2026', countryCode: 'NL', date: '2026-06-25', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '225', region: 'EU', name: 'Dutch Open 2025', countryCode: 'NL', date: '2025-03-13', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '268', region: 'EU', name: 'Hungarian Open 2025', countryCode: 'HU', date: '2025-05-30', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '381', region: 'EU', name: 'Westie Spring Thing 2026', countryCode: 'HU', date: '2026-03-12', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '389', region: 'EU', name: 'Detonation Dance 2026', countryCode: 'GB', date: '2026-04-23', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '382', region: 'EU', name: 'UK WCS Championships 2026', countryCode: 'GB', date: '2026-03-26', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '363', region: 'EU', name: 'Swingtzerland 2026', countryCode: 'CH', date: '2026-02-05', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '440', region: 'EU', name: 'Swingside Invitational 2026', countryCode: 'BE', date: '2026-10-23', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '267', region: 'EU', name: 'Lisbon Westie Fest 2025', countryCode: 'PT', date: '2025-08-01', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '233', region: 'EU', name: 'Slovenian Open 2025', countryCode: 'SI', date: '2025-04-10', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '276', region: 'EU', name: 'Grand Party Sofia 2025', countryCode: 'BG', date: '2025-08-15', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '376', region: 'EU', name: 'Mediterranean Open 2026', countryCode: 'ES', date: '2026-07-09', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '248', region: 'NA', name: 'Nanaimo Dance Fusion 2025', countryCode: 'CA', date: '2025-05-23', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '463', region: 'NA', name: 'Mountain Magic Dance Convention 2026', countryCode: 'US', date: '2026-11-05', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '375', region: 'NA', name: 'Aloha Open 2026', countryCode: 'US', date: '2026-09-23', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '384', region: 'NA', name: 'The Bend Connection 2026', countryCode: 'US', date: '2026-08-21', sizeBucket: 'small', totalEventDancers: null },
+  { sourceId: '293', region: 'NA', name: 'SwingTime Denver 2025', countryCode: 'US', date: '2025-08-15', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '285', region: 'NA', name: 'Retaliation Swing 2025', countryCode: 'US', date: '2025-09-18', sizeBucket: 'small', totalEventDancers: null },
 ];
 
-// Wave 1 Historical Pre-COVID 2019/2020 pairs (saved to wsdc-round-funnels-historical.json)
+// Wave 1 & Wave 4 Historical Pre-COVID 2019/2020 pairs (saved to wsdc-round-funnels-historical.json)
 const HISTORICAL_EVENTS = [
   { sourceId: '25', region: 'EU', name: 'Budafest 2020', countryCode: 'HU', date: '2020-01-02', sizeBucket: 'large', totalEventDancers: null },
   { sourceId: '23', region: 'EU', name: 'Bavarian Open 2019', countryCode: 'DE', date: '2019-09-12', sizeBucket: 'large', totalEventDancers: null },
   { sourceId: '7', region: 'EU', name: 'West in Lyon 2019', countryCode: 'FR', date: '2019-03-15', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '40', region: 'EU', name: 'German Open 2020', countryCode: 'DE', date: '2020-08-06', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '19', region: 'EU', name: 'German Open 2019', countryCode: 'DE', date: '2019-08-08', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '36', region: 'EU', name: 'NeverlandSwing 2020', countryCode: 'NL', date: '2020-06-18', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '10', region: 'EU', name: 'NeverlandSwing 2019', countryCode: 'NL', date: '2019-06-27', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '37', region: 'EU', name: 'Baltic Swing 2020', countryCode: 'PL', date: '2020-06-11', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '33', region: 'EU', name: 'Hungarian Open 2020', countryCode: 'HU', date: '2020-05-08', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '30', region: 'EU', name: 'Westie Spring Thing 2020', countryCode: 'HU', date: '2020-03-12', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '39', region: 'EU', name: 'Detonation Dance 2020', countryCode: 'GB', date: '2020-04-24', sizeBucket: 'medium', totalEventDancers: null },
+  { sourceId: '20', region: 'EU', name: 'SwingVester 2019/20', countryCode: 'AT', date: '2019-12-27', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '27', region: 'EU', name: 'Berlin Swing Revolution 2019', countryCode: 'DE', date: '2019-12-12', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '22', region: 'EU', name: 'Warsaw Halloween Swing 2019', countryCode: 'PL', date: '2019-10-31', sizeBucket: 'large', totalEventDancers: null },
+  { sourceId: '28', region: 'NA', name: 'SwingCouver 2020', countryCode: 'CA', date: '2020-01-09', sizeBucket: 'large', totalEventDancers: null },
 ];
 
 const MAIN_DIVISIONS = ['NOV', 'INT', 'ADV', 'ALS', 'CHMP'];
@@ -119,7 +155,7 @@ function parseArgs(argv) {
       if (Number.isFinite(val) && val > 0) limit = val;
     } else if (arg.startsWith('--delay-ms=')) {
       const val = Number(arg.slice('--delay-ms='.length));
-      if (Number.isFinite(val) && val >= 3000) delayMs = val;
+      if (Number.isFinite(val) && val >= 1500) delayMs = val;
     } else if (arg === '--only-missing') {
       onlyMissing = true;
     } else if (arg === '--historical') {

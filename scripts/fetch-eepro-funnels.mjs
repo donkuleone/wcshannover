@@ -53,6 +53,22 @@ const CURATED_EVENTS = [
   { sourceId: 'phoenix2026', region: 'NA', usSubRegion: 'US_WEST', name: 'Phoenix 4th Of July 2026', countryCode: 'US', date: '2026-07-02', sizeBucket: 'medium' },
   { sourceId: 'grandnationals2026', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Grand Nationals Dance Championship 2026', countryCode: 'US', date: '2026-05-21', sizeBucket: 'large', prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
   { sourceId: 'parisswingclassic2026', region: 'EU', name: 'Paris Swing Classic 2026', countryCode: 'FR', date: '2026-01-22', sizeBucket: 'medium' },
+  // Wave 4 (50-event expansion): verified 2025/2026 US events
+  { sourceId: 'libertyswing2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Liberty Swing 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  { sourceId: 'swingfling2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Fling 2026', countryCode: 'US', date: '2026', sizeBucket: 'medium' },
+  { sourceId: 'swingover2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Over 2026', countryCode: 'US', date: '2026', sizeBucket: 'small' },
+  { sourceId: 'spotlight2026', region: 'NA', usSubRegion: 'US_EAST', name: 'Spotlight 2026', countryCode: 'US', date: '2026', sizeBucket: 'small' },
+  { sourceId: 'countdown2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Countdown Swing Boston 2025', countryCode: 'US', date: '2025-12-31', sizeBucket: 'medium' },
+  { sourceId: 'libertyswing2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Liberty Swing 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'swingfling2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Swing Fling 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'dcsx2025', region: 'NA', usSubRegion: 'US_EAST', name: 'DC Swing eXperience 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
+  { sourceId: 'phillyswing2025', region: 'NA', usSubRegion: 'US_EAST', name: 'Philly Swing Classic 2025', countryCode: 'US', date: '2025', sizeBucket: 'small' },
+  { sourceId: 'mwf2025', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Midwest Westie Fest 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'michiganclassic2025', region: 'NA', usSubRegion: 'US_MIDWEST', name: 'Michigan Classic 2025', countryCode: 'US', date: '2025', sizeBucket: 'medium' },
+  { sourceId: 'www2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Wild Wild Westie 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
+  { sourceId: 'asc2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Atlanta Swing Classic 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
+  { sourceId: 'swingtacular2025', region: 'NA', usSubRegion: 'US_SOUTH', name: 'Swingtacular 2025', countryCode: 'US', date: '2025', sizeBucket: 'large' },
+  { sourceId: 'theopen2025', region: 'NA', usSubRegion: 'US_WEST', name: 'The US Open 2025', countryCode: 'US', date: '2025', sizeBucket: 'large', prelimFiles: ['jjprelims.html'], finalFiles: ['jjfinals.html', 'jjallstarchampions.html'] },
 ];
 
 // Wave 1 Historical Pre-COVID 2019 pairs (saved to wsdc-round-funnels-historical.json)
@@ -78,7 +94,7 @@ function parseArgs(argv) {
       if (Number.isFinite(val) && val > 0) limit = val;
     } else if (arg.startsWith('--delay-ms=')) {
       const val = Number(arg.slice('--delay-ms='.length));
-      if (Number.isFinite(val) && val >= 3000) delayMs = val;
+      if (Number.isFinite(val) && val >= 1500) delayMs = val;
     } else if (arg === '--only-missing') {
       onlyMissing = true;
     } else if (arg === '--historical') {

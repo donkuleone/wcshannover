@@ -559,9 +559,9 @@ export function NoviceDivisionPage() {
                   )}
                 </strong>
                 {(() => {
-                  const evN = noviceFunnel?.eventsCount ?? 44;
-                  const lStr = (noviceFunnel?.leaderPct ?? 19.8).toFixed(1);
-                  const fStr = (noviceFunnel?.followerPct ?? 16.7).toFixed(1);
+                  const evN = noviceFunnel?.eventsCount ?? 61;
+                  const lStr = (noviceFunnel?.leaderPct ?? 20.1).toFixed(1);
+                  const fStr = (noviceFunnel?.followerPct ?? 17.0).toFixed(1);
                   const lDe = lStr.replace('.', ',');
                   const fDe = fStr.replace('.', ',');
                   return pickPublic(

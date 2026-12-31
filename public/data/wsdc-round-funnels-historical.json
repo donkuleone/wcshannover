@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T20:20:31.430Z",
+  "generatedAt": "2026-12-31T20:48:32.927Z",
   "source": "eepro.com+scoring.dance",
   "collectionMode": "gentle-sample-v2",
   "sampleScope": {
-    "eventsCount": 9,
+    "eventsCount": 21,
     "regions": [
       "NA",
       "EU"
@@ -17,9 +17,9 @@
       2019,
       2020
     ],
-    "requestsSent": 48,
-    "lastRunRequests": 35,
-    "delayMs": 4000
+    "requestsSent": 92,
+    "lastRunRequests": 44,
+    "delayMs": 2000
   },
   "events": [
     {
@@ -1094,6 +1094,529 @@
           }
         }
       ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "40",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/40/results/",
+      "name": "German Open 2020",
+      "countryCode": "DE",
+      "date": "2020-08-06",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": []
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "19",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/19/results/",
+      "name": "German Open 2019",
+      "countryCode": "DE",
+      "date": "2019-08-08",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 58,
+              "prelimCallbacks": 40,
+              "prelimAlternates": 1,
+              "semi": 40,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 4
+            },
+            "F": {
+              "prelim": 64,
+              "prelimCallbacks": 40,
+              "prelimAlternates": 2,
+              "semi": 40,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 34,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 21,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 15,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 11,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 9,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "36",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/36/results/",
+      "name": "NeverlandSwing 2020",
+      "countryCode": "NL",
+      "date": "2020-06-18",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": []
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "10",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/10/results/",
+      "name": "NeverlandSwing 2019",
+      "countryCode": "NL",
+      "date": "2019-06-27",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 21,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 26,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 2,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 9,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 0,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            },
+            "F": {
+              "prelim": 14,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "37",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/37/results/",
+      "name": "Baltic Swing 2020",
+      "countryCode": "PL",
+      "date": "2020-06-11",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": []
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "33",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/33/results/",
+      "name": "Hungarian Open 2020",
+      "countryCode": "HU",
+      "date": "2020-05-08",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": []
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "30",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/30/results/",
+      "name": "Westie Spring Thing 2020",
+      "countryCode": "HU",
+      "date": "2020-03-12",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": []
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "39",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/39/results/",
+      "name": "Detonation Dance 2020",
+      "countryCode": "GB",
+      "date": "2020-04-24",
+      "sizeBucket": "medium",
+      "totalEventDancers": null,
+      "divisions": []
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "20",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/20/results/",
+      "name": "SwingVester 2019/20",
+      "countryCode": "AT",
+      "date": "2019-12-27",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": []
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "27",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/27/results/",
+      "name": "Berlin Swing Revolution 2019",
+      "countryCode": "DE",
+      "date": "2019-12-12",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": 32,
+              "prelimCallbacks": 22,
+              "prelimAlternates": 3,
+              "semi": 22,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 35,
+              "prelimCallbacks": 22,
+              "prelimAlternates": 2,
+              "semi": 22,
+              "semiCallbacks": 12,
+              "semiAlternates": 2,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 20,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 32,
+              "prelimCallbacks": 12,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 12,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 13,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 9,
+              "prelimCallbacks": 5,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 5,
+              "tier": 1
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "22",
+      "region": "EU",
+      "sourceUrl": "https://scoring.dance/events/22/results/",
+      "name": "Warsaw Halloween Swing 2019",
+      "countryCode": "PL",
+      "date": "2019-10-31",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": [
+        {
+          "division": "NOV",
+          "roles": {
+            "L": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": 15,
+              "semiAlternates": 0,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": null,
+              "prelimCallbacks": null,
+              "prelimAlternates": null,
+              "semi": 27,
+              "semiCallbacks": 15,
+              "semiAlternates": 1,
+              "final": 15,
+              "tier": 3
+            }
+          }
+        },
+        {
+          "division": "INT",
+          "roles": {
+            "L": {
+              "prelim": 35,
+              "prelimCallbacks": 26,
+              "prelimAlternates": 2,
+              "semi": 26,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 41,
+              "prelimCallbacks": 26,
+              "prelimAlternates": 2,
+              "semi": 26,
+              "semiCallbacks": 15,
+              "semiAlternates": 2,
+              "final": 15,
+              "tier": 4
+            }
+          }
+        },
+        {
+          "division": "ADV",
+          "roles": {
+            "L": {
+              "prelim": 25,
+              "prelimCallbacks": 8,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 3
+            },
+            "F": {
+              "prelim": 11,
+              "prelimCallbacks": 8,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 8,
+              "tier": 2
+            }
+          }
+        },
+        {
+          "division": "ALS",
+          "roles": {
+            "L": {
+              "prelim": 14,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 2
+            },
+            "F": {
+              "prelim": 9,
+              "prelimCallbacks": 7,
+              "prelimAlternates": 1,
+              "semi": null,
+              "semiCallbacks": null,
+              "semiAlternates": null,
+              "final": 7,
+              "tier": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "source": "scoring.dance",
+      "sourceId": "28",
+      "region": "NA",
+      "sourceUrl": "https://scoring.dance/events/28/results/",
+      "name": "SwingCouver 2020",
+      "countryCode": "CA",
+      "date": "2020-01-09",
+      "sizeBucket": "large",
+      "totalEventDancers": null,
+      "divisions": []
     }
   ]
 }

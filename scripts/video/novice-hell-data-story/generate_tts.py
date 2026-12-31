@@ -50,20 +50,26 @@ SEGMENTS = [
             "Hi, this is Rolf from Sugar Push. <short pause> "
             "If you dance West Coast Swing, you've probably heard the phrase Novice Hell – "
             "the feeling that Novice goes on forever, especially for Followers. <short pause> "
-            "Because so many dancers quietly wonder if they're stuck, we looked at the anonymized point histories "
-            "of all twenty-eight thousand four hundred seventy-six dancers in the W-S-D-C registry."
+            "Because so many dancers quietly wonder if they're stuck, we looked at over twenty-eight thousand "
+            "anonymized histories in the W-S-D-C registry. <short pause> "
+            "The short answer surprised us: Novice Hell isn't a dead end, and in the data, "
+            "Followers don't even move up slower than Leaders. <short pause> "
+            "Yet the feeling is completely real. Here's why."
         ),
         "tts_de": (
             "Hi, hier ist Rolf von Sugar Push. <short pause> "
             "Wenn du West Coast Swing tanzt, hast du sicher schon mal von Novice Hell gehört – "
             "dem Gefühl, dass Novice ewig dauert, besonders als Follower. <short pause> "
-            "Weil sich so viele fragen, ob sie feststecken, haben wir die anonymen Punkthistorien "
-            "aller achtundzwanzigtausendvierhundertsechsundsiebzig Tänzer in der W-S-D-C-Registry angeschaut."
+            "Weil sich so viele fragen, ob sie feststecken, haben wir über achtundzwanzigtausend "
+            "anonyme Historien im W-S-D-C-Register angeschaut. <short pause> "
+            "Die kurze Antwort hat uns selbst überrascht: Novice Hell ist keine Sackgasse, "
+            "und in den Daten brauchen Follower nicht einmal länger als Leader. <short pause> "
+            "Trotzdem ist das Gefühl völlig echt. Schauen wir, warum."
         ),
-        "en": "Hi, this is Rolf from Sugar Push. If you dance West Coast Swing, you've probably heard the phrase Novice Hell – the feeling that Novice goes on forever, especially for Followers. Because so many dancers quietly wonder if they're stuck, we looked at the anonymized point histories of all 28,476 dancers in the WSDC registry.",
-        "de": "Hi, hier ist Rolf von Sugar Push. Wenn du West Coast Swing tanzt, hast du sicher schon mal von Novice Hell gehört – dem Gefühl, dass Novice ewig dauert, besonders als Follower. Weil sich so viele fragen, ob sie feststecken, haben wir die anonymen Punkthistorien aller 28.476 Tänzer in der WSDC-Registry angeschaut.",
-        "pl": "Cześć, tu Rolf z Sugar Push. Jeśli tańczysz West Coast Swing, na pewno słyszałeś o Novice Hell – poczuciu, że Novice ciągnie się w nieskończoność, zwłaszcza dla Followerów. Ponieważ tak wielu tancerzy zastanawia się, czy utknęło, sprawdziliśmy zanonimizowane historie punktowe wszystkich 28 476 tancerzy z rejestru WSDC.",
-        "fr": "Salut, c'est Rolf de Sugar Push. Si tu danses le West Coast Swing, tu as sûrement déjà entendu parler du Novice Hell – ce sentiment que Novice dure une éternité, surtout pour les Followers. Parce que tant de danseurs se demandent s'ils sont bloqués, nous avons regardé les historiques anonymisés des 28 476 danseurs du registre WSDC.",
+        "en": "Hi, this is Rolf from Sugar Push. If you dance West Coast Swing, you've probably heard the phrase Novice Hell – the feeling that Novice goes on forever, especially for Followers. Because so many dancers quietly wonder if they're stuck, we looked at over 28,000 anonymized histories in the WSDC registry. The short answer surprised us: Novice Hell isn't a dead end, and in the data, Followers don't even move up slower than Leaders. Yet the feeling is completely real. Here's why.",
+        "de": "Hi, hier ist Rolf von Sugar Push. Wenn du West Coast Swing tanzt, hast du sicher schon mal von Novice Hell gehört – dem Gefühl, dass Novice ewig dauert, besonders als Follower. Weil sich so viele fragen, ob sie feststecken, haben wir über 28.000 anonyme Historien im WSDC-Register angeschaut. Die kurze Antwort hat uns selbst überrascht: Novice Hell ist keine Sackgasse, und in den Daten brauchen Follower nicht einmal länger als Leader. Trotzdem ist das Gefühl völlig echt. Schauen wir, warum.",
+        "pl": "Cześć, tu Rolf z Sugar Push. Jeśli tańczysz West Coast Swing, na pewno słyszałeś o Novice Hell – poczuciu, że Novice ciągnie się w nieskończoność, zwłaszcza dla Followerów. Ponieważ tak wielu tancerzy zastanawia się, czy utknęło, sprawdziliśmy ponad 28 000 zanonimizowanych historii z rejestru WSDC. Krótka odpowiedź nas zaskoczyła: Novice Hell nie jest ślepą uliczką, a w danych Followerzy wcale nie awansują wolniej niż Leaderzy. Mimo to to uczucie jest w pełni realne. Zobaczmy dlaczego.",
+        "fr": "Salut, c'est Rolf de Sugar Push. Si tu danses le West Coast Swing, tu as sûrement déjà entendu parler du Novice Hell – ce sentiment que Novice dure une éternité, surtout pour les Followers. Parce que tant de danseurs se demandent s'ils sont bloqués, nous avons analysé plus de 28 000 historiques anonymisés du registre WSDC. La réponse courte nous a surpris : Novice Hell n'est pas une impasse, et dans les données, les Followers ne progressent pas plus lentement que les Leaders. Pourtant, ce ressenti est bien réel. Voici pourquoi.",
     },
     {
         "id": "02_big_room_and_thirds",

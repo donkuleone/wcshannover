@@ -79,35 +79,36 @@
     }
   },
   "qa_verified": {
-    "audio_wavs_audited": "16/16",
-    "keyframes_audited": "36/36",
-    "final_outro_audio_audited": [
+    "audio_wavs_audited": "16/16 (01_intro EN/DE refreshed in-place 2026-12-31)",
+    "keyframes_audited": "36/36 (cohorts EN/DE refreshed 2026-12-31)",
+    "final_intro_and_outro_audio_audited": [
       "en",
       "de"
-    ]
+    ],
+    "vtt_overlaps": 0
   },
   "en": {
-    "duration_sec": 274.88,
-    "size_bytes": 20036368,
-    "size_mb": 19.11,
+    "duration_sec": 286.08,
+    "size_bytes": 20754925,
+    "size_mb": 19.79,
     "integrated_lufs": -16.1,
-    "lra_lu": 2.4,
-    "true_peak_dbfs": -1.3,
-    "endscreen_window": "4:29-4:35",
+    "lra_lu": 2.5,
+    "true_peak_dbfs": -1.2,
+    "endscreen_window": "4:40-4:46",
     "youtube": {
       "title": "Is “Novice Hell” Real? 28,476 WCS Dancers Analyzed",
       "title_chars": 50,
       "description_hook": "Explore every interactive chart live at https://sugarpush.dance/insights/novice-division/ — a calm look at 28,476 anonymized WSDC dancers and 12 European prelims on scoring.dance.",
       "chapters": [
         { "time": "0:00", "label": "Hi from Rolf – Is “Novice Hell” real?" },
-        { "time": "0:26", "label": "How big is Novice & the Rule of Thirds (28,476 dancers)" },
-        { "time": "1:10", "label": "Leaders vs. Followers & 12 European Prelims (scoring.dance)" },
-        { "time": "1:58", "label": "The Other Half: What happened to the 2015–2019 class?" },
-        { "time": "2:34", "label": "Division Steps & Why Event Frequency Changes Everything" },
-        { "time": "3:09", "label": "Does Novice Take Longer Today? (Starting Classes & 2020–2021)" },
-        { "time": "3:40", "label": "Honest Limits, Newcomer Rule & Open Privacy" },
-        { "time": "4:09", "label": "Not a Dead End – Every Floor Matters" },
-        { "time": "4:29", "label": "Explore & Suggest the Next Data Story" }
+        { "time": "0:37", "label": "How big is Novice & the Rule of Thirds (28,476 dancers)" },
+        { "time": "1:21", "label": "Leaders vs. Followers & 12 European Prelims (scoring.dance)" },
+        { "time": "2:09", "label": "The Other Half: What happened to the 2015–2019 class?" },
+        { "time": "2:46", "label": "Division Steps & Why Event Frequency Changes Everything" },
+        { "time": "3:20", "label": "Does Novice Take Longer Today? (Starting Classes & 2020–2021)" },
+        { "time": "3:51", "label": "Honest Limits, Newcomer Rule & Open Privacy" },
+        { "time": "4:20", "label": "Not a Dead End – Every Floor Matters" },
+        { "time": "4:40", "label": "Explore & Suggest the Next Data Story" }
       ],
       "pinned_comment": "How did Novice feel for you — fast, slow, or right in the middle? Browse every chart yourself (zero names, zero WSDC IDs, free & ad-free) here: https://sugarpush.dance/insights/novice-division/  What West Coast Swing question should we look into next?"
     },
@@ -122,28 +123,27 @@
     }
   },
   "de": {
-    "duration_sec": 275.5,
-    "timeline_sec": 275.53,
-    "size_bytes": 21207488,
-    "size_mb": 20.23,
-    "integrated_lufs": -16.2,
+    "duration_sec": 286.43,
+    "size_bytes": 21765801,
+    "size_mb": 20.76,
+    "integrated_lufs": -16.1,
     "lra_lu": 2.7,
-    "true_peak_dbfs": -1.1,
-    "endscreen_window": "4:30-4:36",
+    "true_peak_dbfs": -1.2,
+    "endscreen_window": "4:40-4:46",
     "youtube": {
       "title": "Gibt es „Novice Hell“ wirklich? 28.476 WCS-Tänzer",
       "title_chars": 49,
       "description_hook": "Alle interaktiven Diagramme live auf https://sugarpush.dance/de/insights/novice-division/ — eine ruhige Auswertung von 28.476 anonymisierten WSDC-Tänzern und 12 europäischen Vorrunden auf scoring.dance.",
       "chapters": [
         { "time": "0:00", "label": "Hi von Rolf – Gibt es „Novice Hell“ wirklich?" },
-        { "time": "0:24", "label": "Wie groß ist Novice & die Drittel-Regel (28.476 Tänzer)" },
-        { "time": "1:07", "label": "Leader vs. Follower & 12 europäische Vorrunden (scoring.dance)" },
-        { "time": "1:55", "label": "Die andere Hälfte: Was wurde aus dem Jahrgang 2015–2019?" },
-        { "time": "2:31", "label": "Alle Stufen & warum Turnier-Frequenz alles verändert" },
-        { "time": "3:06", "label": "Dauert Novice heute länger? (Startjahrgänge & Pause 2020–2021)" },
-        { "time": "3:39", "label": "Ehrliche Grenzen, Newcomer-Regel & Datenschutz" },
-        { "time": "4:07", "label": "Keine Sackgasse – Jede Tanzfläche zählt" },
-        { "time": "4:30", "label": "Stöbern & nächste Data Story vorschlagen" }
+        { "time": "0:34", "label": "Wie groß ist Novice & die Drittel-Regel (28.476 Tänzer)" },
+        { "time": "1:18", "label": "Leader vs. Follower & 12 europäische Vorrunden (scoring.dance)" },
+        { "time": "2:06", "label": "Die andere Hälfte: Was wurde aus dem Jahrgang 2015–2019?" },
+        { "time": "2:42", "label": "Alle Stufen & warum Turnier-Frequenz alles verändert" },
+        { "time": "3:17", "label": "Dauert Novice heute länger? (Startjahrgänge & Pause 2020–2021)" },
+        { "time": "3:49", "label": "Ehrliche Grenzen, Newcomer-Regel & Datenschutz" },
+        { "time": "4:18", "label": "Keine Sackgasse – Jede Tanzfläche zählt" },
+        { "time": "4:40", "label": "Stöbern & nächste Data Story vorschlagen" }
       ],
       "pinned_comment": "Wie hat sich Novice für dich angefühlt — schnell, lang oder genau dazwischen? Alle Diagramme (null Namen, null WSDC-IDs, kostenlos & werbefrei) liegen hier: https://sugarpush.dance/de/insights/novice-division/  Welche WCS-Frage sollen wir als Nächstes anschauen?"
     },
@@ -160,7 +160,7 @@
   "tts_backup_zip": {
     "file": "sugarpush-novice-hell-v1-tts-backup.zip",
     "id": "13PBKe5kiG8XU6gOcWsHjhN43x2nUsDBk",
-    "size_bytes": 18700838,
+    "size_bytes": 19387630,
     "files": 18
   }
 }

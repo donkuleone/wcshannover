@@ -1274,6 +1274,7 @@ export function NoviceDivisionPage() {
                     {cohorts.map((c) => {
                       if (!c.stats) return null;
                       const cannotReach3yYet = c.startYear >= 2024;
+                      const stillMaturing3y = c.startYear === 2022;
                       return (
                         <tr key={c.key}>
                           <td class="py-2.5 pr-4 font-semibold text-wcsNavy-900 dark:text-white">{c.key}</td>
@@ -1297,6 +1298,20 @@ export function NoviceDivisionPage() {
                                 )}
                               >
                                 —*
+                              </span>
+                            ) : stillMaturing3y ? (
+                              <span
+                                title={pickPublic(
+                                  {
+                                    de: 'Für 2023-Starter:innen reift die 3-Jahres-Marke noch nach.',
+                                    en: 'Still maturing for 2023 starters on the over-3-year mark.',
+                                    fr: 'Continue d’évoluer pour les débutants de 2023 au-delà de 3 ans.',
+                                    pl: 'Wciąż dojrzewa dla startujących w 2023 r. w progu >3 lat.',
+                                  },
+                                  pubLocale,
+                                )}
+                              >
+                                {formatPct(c.stats.pctOver3Years, pubLocale)}*
                               </span>
                             ) : (
                               formatPct(c.stats.pctOver3Years, pubLocale)
@@ -1329,10 +1344,10 @@ export function NoviceDivisionPage() {
                 <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
                   {pickPublic(
                     {
-                      de: '* 2024–2025 hat rechnerisch noch keine 3 vollen Jahre seit dem ersten Punkt und zeigt bisher erst die schnelleren Aufstiege.',
-                      en: '* 2024–2025 cannot mathematically have 3 full years yet and only reflects faster graduates so far.',
-                      fr: '* La promotion 2024–2025 n’a pas encore 3 ans de recul et ne reflète donc que les progressions rapides.',
-                      pl: '* Rocznik 2024–2025 nie ma jeszcze pełnych 3 lat i pokazuje na razie tylko szybsze awanse.',
+                      de: '* Datenstand Ende 2026: 2024–2025 hat rechnerisch noch keine 3 vollen Jahre erreicht und zeigt bisher erst schnellere Aufstiege; auch 2022–2023 (7,8 %*) reift bei den 2023-Starter:innen für > 3 Jahre noch nach. Der Startjahrgang 2026 ist noch ausgeblendet (< 1 Jahr Reifezeit), alle Aufstiege im Jahr 2026 zählen aber in den früheren Jahrgängen voll mit.',
+                      en: '* Data through end of 2026: 2024–2025 cannot mathematically have 3 full years yet and reflects faster graduates so far; 2022–2023 (7.8%*) is still maturing for 2023 starters on the >3-year mark. The 2026 starting class is not shown separately yet (<1 year of data), though all 2026 graduations count fully in earlier classes.',
+                      fr: '* Données jusqu’à fin 2026 : 2024–2025 n’a pas encore 3 ans de recul et ne reflète que les progressions rapides ; 2022–2023 (7,8 %*) continue aussi d’évoluer pour les débutants de 2023 au-delà de 3 ans. La promotion 2026 n’est pas encore affichée séparément (< 1 an), mais toutes les montées de 2026 comptent dans les promotions précédentes.',
+                      pl: '* Stan danych na koniec 2026 r.: rocznik 2024–2025 nie ma jeszcze pełnych 3 lat i pokazuje na razie szybsze awanse; 2022–2023 (7,8%*) wciąż dojrzewa dla startujących w 2023 r. w progu >3 lat. Rocznik startu 2026 nie jest jeszcze wyświetlany osobno (<1 rok danych), ale wszystkie awanse z 2026 r. wliczają się do wcześniejszych roczników.',
                     },
                     pubLocale,
                   )}
@@ -1399,10 +1414,10 @@ export function NoviceDivisionPage() {
                 <p>
                   {pickPublic(
                     {
-                      de: '3. Regel- & Kohorten-Hinweis: WSDC-Tier- und Punktegrenzen haben sich über die Jahre verändert. Außerdem zeigen ganz junge Startjahrgänge (2024–2025) naturgemäß bislang nur die schnelleren Aufstiege. Technisch entsprechen „schnellstes Viertel“, „jeder Zweite“, „drei von vier“ und „jeder Zehnte“ den Perzentilen P25, P50 (Median), P75 und P90.',
-                      en: '3. Rules & cohort note: WSDC tier and point rules have evolved over time, and very recent classes (2024–2025) only reflect faster graduates so far. Technically, “fastest quarter”, “half”, “three out of four”, and “one in ten” correspond to P25, P50 (median), P75, and P90.',
-                      fr: '3. Note sur les règles et cohortes : les seuils WSDC ont évolué dans le temps. Techniquement, nos repères correspondent aux percentiles P25, P50 (médiane), P75 et P90.',
-                      pl: '3. Uwaga o zasadach i rocznikach: progi WSDC zmieniały się w czasie. Technicznie nasze określenia odpowiadają percentylom P25, P50 (mediana), P75 i P90.',
+                      de: '3. Regel- & Kohorten-Hinweis: WSDC-Tier- und Punktegrenzen haben sich über die Jahre verändert. Außerdem zeigen ganz junge Startjahrgänge (2024–2025) naturgemäß bislang nur die schnelleren Aufstiege, und der Startjahrgang 2026 wird noch nicht als eigene Zeile gezeigt (< 1 Jahr Reifezeit; Aufstiege in 2026 zählen in früheren Jahrgängen voll mit). Technisch entsprechen „schnellstes Viertel“, „jeder Zweite“, „drei von vier“ und „jeder Zehnte“ den Perzentilen P25, P50 (Median), P75 und P90.',
+                      en: '3. Rules & cohort note: WSDC tier and point rules have evolved over time. Very recent classes (2024–2025) only reflect faster graduates so far, and the 2026 starting class is not shown separately yet (<1 year of data; 2026 graduations count fully in earlier classes). Technically, “fastest quarter”, “half”, “three out of four”, and “one in ten” correspond to P25, P50 (median), P75, and P90.',
+                      fr: '3. Note sur les règles et cohortes : les seuils WSDC ont évolué dans le temps. Les promotions très récentes (2024–2025) ne reflètent que les montées rapides, et la promotion 2026 n’est pas encore affichée séparément (< 1 an ; les montées de 2026 comptent dans les promotions précédentes). Techniquement, nos repères correspondent aux percentiles P25, P50 (médiane), P75 et P90.',
+                      pl: '3. Uwaga o zasadach i rocznikach: progi WSDC zmieniały się w czasie. Najmłodsze roczniki (2024–2025) pokazują na razie szybsze awanse, a rocznik startu 2026 nie ma jeszcze osobnego wiersza (<1 rok danych; awanse z 2026 r. wliczają się do wcześniejszych roczników). Technicznie nasze określenia odpowiadają percentylom P25, P50 (mediana), P75 i P90.',
                     },
                     pubLocale,
                   )}

@@ -103,7 +103,16 @@ Da auf `scoring.dance` keine WSDC-IDs in den Rundenlisten stehen, braucht die In
 
 ## 5. Umsetzungsschritt & Abnahmekriterien (wenn wir starten)
 
-1. **Dry-Test auf `3` EU-Events** (prüfen: Parsing-Quote, `0` Klartext-Logs, `assertNoPii()` grün).
-2. **Einmaliger Pilot-Lauf** über die `EU`-Events `2022–2026` auf `scoring.dance` (im Hintergrund, sequenziell, `>= 2000 ms` Pause).
+1. **Dry-Test auf `3` EU-Events** (kleine Generalprobe ohne volle Datenmenge): Wir lassen das Skript nur über **3 einzelne EU-Turniere** laufen (z. B. ein kleines, ein mittleres und ein großes `scoring.dance`-Event) und prüfen:
+   * Werden alle Runden und Finalist:innen sauber erkannt (*Parsing-Quote*)?
+   * Tauchen wirklich **0** Namen, Text-Snippets oder Hashes in den Logs auf?
+   * Besteht die fertige Mini-Ausgabe die automatische `assertNoPii()`-Prüfung?
+   * *(Erst wenn diese 3-Event-Generalprobe grün ist, geht es an den großen Lauf.)*
+2. **Phase 1 — Einmaliger EU-Pilot-Lauf** über die `EU`-Events `2022–2026` auf `scoring.dance` (im Hintergrund, sequenziell, `>= 2000 ms` Pause).
 3. **Qualitätsbericht prüfen:** Wie hoch war die verworfene Kollisions-/Mehrdeutigkeitsquote? Wenn `> 15 %` → Grenzen nachschärfen statt blind veröffentlichen.
-4. **Erst danach** als neue Data Story (im Referenz-Aufbau von Report 3: [`src/pages/WcsRegionsPage.tsx`](../src/pages/WcsRegionsPage.tsx)) gestalten — ohne Statistik-Jargon, mit offener Einordnung als *„ehrliche Annäherung über Europa `2023–2026`“*.
+4. **Phase 2 (optional) — Erweiterung um NA (`eepro.com` + `scoring.dance`):**
+   * Vorab kurz prüfen, ob `eepro.com` dieselben vollständigen Vorrunden-Namenslisten ohne Login liefert.
+   * Wenn ja, beide Portale im **selben In-Memory-Hash-Lauf** (selber Einmal-Salt, weiterhin *Zero PII at Rest*) zusammenführen (`120` gültige NA-Events `2022–2026`: `83` `eepro.com` + `37` `scoring.dance`).
+   * **Heimatregions-Regel (`≥ 70 %`):** Jede anonyme Hash-Laufbahn zählt zur EU-Kohorte, wenn `≥ 70 %` ihrer Starts in Europa lagen — bzw. zur NA-Kohorte bei `≥ 70 %` NA-Starts. Einzelne Urlaubs-Trips verwässern die eigene Region so nicht, werden als Start aber trotzdem mitgezählt.
+   * **Ehrliche Einordnung für NA:** Weil in Nordamerika neben `eepro.com` und `scoring.dance` weitere Tools fehlen, muss ein NA-Wert im Report immer offen als **Untergrenze** gekennzeichnet sein (*„mindestens X Starts allein bei den erfassten Turnieren“*).
+5. **Erst danach** als neue Data Story (im Referenz-Aufbau von Report 3: [`src/pages/WcsRegionsPage.tsx`](../src/pages/WcsRegionsPage.tsx)) gestalten — ohne Statistik-Jargon, mit offener Einordnung als *„ehrliche Annäherung über Europa `2023–2026`“*.

@@ -206,7 +206,11 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **NA-Subregionen (`US East`, `South`, `Midwest`, `West`, `CA`):** Analog zu den EU-Subregionen über das bereits vorhandene Feld `usSubRegion` aus `wsdc-round-funnels.json`.
 7. **Zusätzliche 0-Extra-Request-Dimensionen (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
    * **„Knapp vorbei als Alternate“ (`scoring.dance`-CSS-Klassen):** Anteil der `Alternate`-Platzierungen (`1–2` Plätze am Einzug vorbei) und Vergleich, ob *Alternates* beim **nächsten** Event deutlich öfter ins Finale kommen als klare Vorrunden-Abgänge.
-   * **Richter-Einigkeit (`Y`/`A`/`N`-Streuung, rein numerisch ohne Namen/Kürzel):** Wie stark weichen die Bewertungen im selben Panel voneinander ab — getrennt nach Division (`NOV` vs. `INT` vs. `ADV` vs. `ALS`) und Event-Größe.
+   * **Anonyme Panel- & Judging-Metriken *(strikt ohne Richter-Namen oder Kürzel — kein Cross-Event-Tracking einzelner Judges!)*:**
+     * *Paar-Einigkeit im Panel:* Wie oft geben zwei zufällige Judges im selben Panel dasselbe Urteil (`Yes` vs. `No`), getrennt nach `NOV`/`INT`/`ADV`/`ALS` und `prelim`/`final`?
+     * *Ausreißer-Judge-Check:* Wie oft weicht ein einzelner Judge im Panel deutlich vom Panel-Schnitt ab (`> 20` Pkt.) — und wie oft hätte das überhaupt ein Weiterkommen verändert?
+     * *Panel-Größe (`3` vs. `5` vs. `7` Judges):* Nimmt die Streuung bei größeren Panels messbar ab?
+     * *„Einstimmig weiter“ vs. „Knapp drin“:* Anteil der `NOV`-Finalist:innen mit einstimmigem `Yes` in der Vorrunde vs. knapper Mehrheit / Tie-Break.
    * **„Feld-Härte“ (Neulinge vs. Wiederholungstäter):** Anteil eines typischen `NOV`-Feldes aus *allerersten Starts* vs. *erfahrenen `3+`-Starter:innen*.
    * **Richtung beim Rollenwechsel (`Leader → Follower` vs. `Follower → Leader`):** Ob häufiger Follower ins Leading oder Leader ins Following wechseln — und in welcher Rolle sie dabei zuerst ins Finale kommen.
 

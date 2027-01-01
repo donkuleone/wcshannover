@@ -321,32 +321,44 @@ Heute enthält A je Event `countryCode`, `region`, `usSubRegion`, `date`, `sizeB
 
 *(Freigegeben am 01.01.2027: alle 7 Kandidaten übernommen.)*
 
-### 8b. Zuordnung aller § 7-Punkte zu Datensatz A bzw. B *(01.01.2027)*
+### 8b. Vollständige Zuordnung aller § 7-Ideen zu Datensatz A bzw. B *(01.01.2027)*
 
-**A = Event-Ebene (Delta, nur Verknüpfung innerhalb eines Events)** · **B = Verläufe über mehrere Events (Neubau)** · *A→B* = A liefert Zutat, Auswertung in B.
+Alle Ideen aus § 7 (Punkte 1–15) bleiben dort im Detail beschrieben; hier nur die Zuordnung. **A** = Event-Ebene (Delta, Verknüpfung nur innerhalb eines Events) · **B** = Verläufe über mehrere Events (Neubau). Manche Ideen haben einen Teil in beiden Dateien.
 
-| § 7 | A — Event-Ebene | B — Verläufe |
-|---|---|---|
-| 1 | — | Größen-Split & Größen-Mix nach Tempo |
-| 2 | — | Richtungs-Split `homeVsAway` |
-| 3 | Einzel-Event-Verteilung `Division × Rolle × Größe` | Perzentile, Start-Frequenz-Buckets |
-| 4 | `roundId`-Caching (Infrastruktur, 0 PII) | — |
-| 5 | EU-Subregionen (Feldstruktur) | Switcher, Dauer ab 1. Start, Wer bleibt dran, Pause-Effekt, EU-Subregionen (Tempo), `homeVsAway` inkl. Feldgröße |
-| 6 | Saison-Quartal (Final-Einzugsquote je Event), NA-Subregionen (Feldstruktur) | Härtester Sprung, Back-to-Back nach 1. Finale, Frühes Aus vs. Dranbleiben, Reise-Vielfalt, NA-Subregionen (Tempo) |
-| 7 | Panel-Einigkeit, Ausreißer-Stimme, Panel-Größe, Einstimmig vs. knapp drin | Alternate → nächstes Event, Feld-Härte, Richtung Rollenwechsel |
-| 8 | Partner-Losglück, Leader vs. Follower im Finale, Vorrunden-Dominanz → Podium, Semi-Falle, Konstanz vs. Polarisierer, Follower-Überhang | `1`-Punkt-Finals vs. Podium-Treffer, Back-to-Back-Wochenenden |
-| 9 | Kollisions-Wochenenden, Wert von `A1`/`A2`/`A3`, 1-Stimmen-Kanten im Finale | 16 vs. 30 Pkt., Doppel-Start beide Rollen (Vergleich mit Ein-Rollen-Wochenenden) |
-| 10 | Allerletztes Ticket ins Finale | Dry Streaks, Kurz-vor-dem-Ziel, 2 vs. 3 Runden (Filterwirkung auf Viel-Finalist:innen), Event-Pyramide (*A→B*: `ADV`/`ALS`-Dichte aus A) |
-| 11 | Alternate-Nachrücker, Überfüllte All-Skate-Finals, Warmstarter `Prelim → Semi → Final` | Tanz-Dialekt (Heimatland aus Verlauf), Schnell- vs. Spät-Aufsteiger |
-| 12 | Versteckter Profi *am selben Wochenende* (Quote), Chief-Judge-Spielraum, Decke/Boden im Final-Paar | Versteckter Profi *über die Saison*, Heimland vs. Nachbarland, 1. Finale als Tempo-Prädiktor |
-| 13 | Einig in Vorrunde/uneinig im Finale, Gleiches Panel am selben Wochenende | Neue vs. erfahrene Judges, Judges aus eigenem Land (falls ableitbar), Saisonverlauf der Feld-Erfahrung |
-| 14 | Sekunden-Schätzung, Augen pro Paar, Lotterie-Zone, Vorhersagekraft Vorrunde → Finale, Panel-Auslastung am Wochenende (Quote) | Judge-Erfahrung/Lernkurve/Drift, eingespielte Judge-Paare, überkontinentale Judges, Konzentration Viel-Judges, Zweite Chance, Reproduzierbarkeit |
-| 15 | Leader- vs. Follower-Panel, Alternate-Häufung | — |
-| 8a | alle 7 Kandidaten | — |
+**Datensatz A — Event-Ebene (`wsdc-round-funnels.json`):**
+* § 3: Einzel-Event-Verteilung `Division × Rolle × Event-Größe`
+* § 5 / § 6: EU- und NA-Subregionen (Feldstruktur), Saison-Quartal (Final-Einzugsquote je Event)
+* § 7: Anteil „Knapp vorbei als Alternate“, Paar-Einigkeit im Panel, Ausreißer-Stimme, Panel-Größe, „Einstimmig weiter“ vs. „Knapp drin“
+* § 8: Partner-Losglück, Wer zieht wen (Leader vs. Follower), Vorrunden-Dominanz → Podium, Semi-Final-Falle, Konstanz vs. Polarisierer, Follower-Überhang
+* § 9: Kollisions-Wochenenden, Wert von `A1`/`A2`/`A3`, Hauchdünne Kanten im Finale
+* § 10: Allerletztes Ticket ins Finale
+* § 11: Alternate-Nachrücker, Überfüllte All-Skate-Finals, Turnier-Warmstarter
+* § 12: Versteckter Profi *am selben Wochenende* (Quote), Decke des Stärkeren vs. Boden des Schwächeren, Chief-Judge-Spielraum
+* § 13: Einig in der Vorrunde/uneinig im Finale, Gleiches Panel am selben Wochenende
+* § 14: Einzelne abweichende Stimme entscheidet über Finaleinzug, Runden je Judge am selben Wochenende, Sekunden-Schätzung, Augen pro Paar, Lotterie-Zone, Vorhersagekraft Vorrunde → Finale
+* § 15: Leader- vs. Follower-Panel, Alternate-Häufung in großen Runden
+* § 8a: alle 7 zusätzlichen Feldgruppen
 
-### 8c. Vollständiger Neuaufbau von A beim nächsten B-Lauf *(beschlossen am 01.01.2027)*
+**Datensatz B — Verläufe (`wsdc-prelim-starts.json`):**
+* § 1: Größen-Split nach Event-Typ, Größen-Mix nach Tempo
+* § 2: Richtungs-Split `EU → NA` / `NA → EU`
+* § 3: Perzentile, Start-Frequenz-Buckets
+* § 5: Switcher, Echte Dauer ab 1. Start, „Wer bleibt dran?“, Pause-Effekt, EU-Subregionen (Tempo), `homeVsAway` inkl. Feldgröße
+* § 6: Härtester Sprung, Nach dem 1. Finale, Frühes Aus vs. Dranbleiben, Reise-Vielfalt, NA-Subregionen (Tempo)
+* § 7: Alternates beim nächsten Event, Feld-Härte, Richtung beim Rollenwechsel
+* § 8: `1`-Punkt-Finals vs. Podium-Treffer, Back-to-Back-Wochenenden
+* § 9: Sofort aufsteigen vs. bis `25–30` Pkt. bleiben, Doppel-Start beide Rollen (vs. Ein-Rollen-Wochenenden)
+* § 10: Pechsträhnen, Kurz-vor-dem-Ziel, 2 vs. 3 Runden, Event-Pyramide (Zutat `ADV`/`ALS`-Dichte aus A)
+* § 11: Gleicher Tanz-Dialekt (Heimatland aus Verlauf), Schnell- vs. Spät-Aufsteiger
+* § 12: Versteckter Profi *über die Saison*, Heimland vs. Nachbarland, 1. Finale als Tempo-Prädiktor
+* § 13: Neue vs. erfahrene Judges, Judges aus dem eigenen Land, Saisonverlauf der Feld-Erfahrung
+* § 14: Erfahrung & Streuung (Stufen, Lernkurve, Drift), Panel-Zusammensetzung (gemischte Panels, eingespielte Paare, überkontinentale Judges), Wertung in eigener Tanzrolle, Einigkeit Vorrunde vs. Finale je Erfahrungsstufe, Konzentration Viel-Judges, Zweite Chance, Reproduzierbarkeit
 
-* Beim nächsten Vollausbau für `wsdc-prelim-starts.json` wird **Datensatz A im selben Durchgang einmal komplett neu aufgebaut** (Backfill aller 8a-Felder, 0 Extra-Requests für die ohnehin abgerufenen Seiten). Danach läuft A wieder per Quartals-Delta weiter.
-* **Abdeckungslücke:** B umfasst `2022–2026`; A enthält zusätzlich `wsdc-round-funnels-historical.json` (`2018–2024`). Events vor `2022` behalten ihr altes `schemaVersion`, sofern sie nicht bewusst (mit zusätzlichen Requests) nachgezogen werden.
+**Infrastruktur:** § 4 `roundId`-Caching (0 PII, beiden Läufen dienlich).
+
+### 8c. Kompletter Neuschrieb von A beim nächsten B-Lauf *(beschlossen am 01.01.2027)*
+
+* Der nächste Vollausbau ruft die **Vereinigungsmenge** aller Events ab: die `2022–2026`-Events für B **plus** alle bisher in A geführten Events (inkl. `wsdc-round-funnels-historical.json`, davon `45` Events aus `2018–2021`). Damit wird **A komplett neu geschrieben** — einheitliches Schema für alle Events, keine Lücken, danach wieder Quartals-Delta.
+* Zusätzliche Requests nur für die `2018–2021`-Events, die B selbst nicht braucht; alles andere ist 0 Extra-Request.
 * **Sicherheitsnetz:** Vor dem Ersetzen alte vs. neue Basis-Zählwerte per [`scripts/check-funnel-drift.mjs`](../scripts/check-funnel-drift.mjs) vergleichen; Abweichungen erklären, bevor committet wird.
-* **Ein Parser für beide Wege:** Der A-Teil aus dem B-Lauf und der Quartals-Delta-Job müssen denselben Parser/dasselbe Schema nutzen (gemeinsames Modul), damit A nicht auseinanderläuft.
+* **Ein Parser für beide Wege:** B-Lauf und Quartals-Delta-Job nutzen dasselbe Parser-/Schema-Modul, damit A nicht auseinanderläuft.

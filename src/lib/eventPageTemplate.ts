@@ -649,12 +649,29 @@ html.dark .btn-copied, html.dark .btn-copied:hover {
 html.dark .btn-saved, html.dark .btn-saved:hover {
   background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.5); color: #fde68a;
 }
-.watchlist-link {
-  font-size: 0.78rem; font-weight: 700; color: var(--pink);
-  padding: 0.25rem 0.4rem;
+.watchlist-split {
+  display: inline-flex; align-items: stretch;
 }
-.watchlist-link:hover { text-decoration: underline; }
-.watchlist-link[hidden] { display: none; }
+.watchlist-split.has-saved .watchlist-split-main {
+  border-top-right-radius: 0; border-bottom-right-radius: 0;
+}
+.watchlist-split-count {
+  display: inline-flex; align-items: center;
+  padding: 0.55rem 0.72rem;
+  border-top-right-radius: 0.75rem; border-bottom-right-radius: 0.75rem;
+  border: 1px solid var(--border); border-left: 0;
+  background: var(--card-soft);
+  color: var(--pink);
+  font-size: 0.82rem; font-weight: 700; text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.watchlist-split-count:hover {
+  border-color: var(--pink);
+  background: var(--pink);
+  color: #ffffff;
+}
+.watchlist-split-count[hidden] { display: none; }
 .btn-primary { background: var(--pink); border-color: var(--pink); color: #ffffff; }
 .btn-primary:hover { background: var(--pink-hover); border-color: var(--pink-hover); color: #ffffff; }
 .btn-subtle { background: transparent; border-color: transparent; color: var(--muted); font-weight: 600; padding-left: 0.4rem; padding-right: 0.4rem; }
@@ -1054,6 +1071,7 @@ function buildEventDetailUiScript(locale: 'de' | 'en', isPreview = false): strin
         }
       }
 
+      var watchSplit = document.getElementById('detail-watchlist-split');
       var watchBtn = document.getElementById('detail-watchlist-btn');
       var watchLink = document.getElementById('detail-watchlist-link');
       if (watchBtn) {
@@ -1094,10 +1112,15 @@ function buildEventDetailUiScript(locale: 'de' | 'en', isPreview = false): strin
           var labelEl = watchBtn.querySelector('.watchlist-label');
           if (starEl) starEl.textContent = saved ? '★' : '☆';
           if (labelEl) labelEl.textContent = saved ? '${savedText}' : '${saveText}';
+          if (watchSplit) {
+            watchSplit.classList.toggle('has-saved', ids.length > 0);
+          }
           if (watchLink) {
             watchLink.hidden = ids.length === 0;
             if (ids.length > 0) {
-              watchLink.textContent = '${watchlistText} (' + ids.length + ') →';
+              watchLink.textContent = ids.length + ' →';
+              watchLink.setAttribute('aria-label', '${watchlistText} (' + ids.length + ')');
+              watchLink.title = '${watchlistText} (' + ids.length + ')';
             }
           }
         }
@@ -2016,8 +2039,10 @@ export function renderStaticEventDetailHtml(
       </div>
 
       <div class="actions">
-        <button type="button" id="detail-watchlist-btn" class="btn" data-watchlist-id="${escapeHtml(ev.id)}" aria-pressed="false" aria-label="${locale === 'en' ? 'Save event to watchlist' : 'Veranstaltung zur Merkliste hinzufügen'}"><span class="watchlist-star" aria-hidden="true">☆</span><span class="watchlist-label">${locale === 'en' ? 'Save' : 'Merken'}</span></button>
-        <a id="detail-watchlist-link" class="watchlist-link" href="${escapeHtml(`${getLocalizedRoute('planer', locale)}?saved=mine`)}" rel="nofollow" hidden>${locale === 'en' ? 'View watchlist →' : 'Merkliste ansehen →'}</a>
+        <div class="watchlist-split" id="detail-watchlist-split">
+          <button type="button" id="detail-watchlist-btn" class="btn watchlist-split-main" data-watchlist-id="${escapeHtml(ev.id)}" aria-pressed="false" aria-label="${locale === 'en' ? 'Save event to watchlist' : 'Veranstaltung zur Merkliste hinzufügen'}"><span class="watchlist-star" aria-hidden="true">☆</span><span class="watchlist-label">${locale === 'en' ? 'Save' : 'Merken'}</span></button>
+          <a id="detail-watchlist-link" class="watchlist-split-count" href="${escapeHtml(`${getLocalizedRoute('planer', locale)}?saved=mine`)}" rel="nofollow" hidden aria-label="${locale === 'en' ? 'View watchlist' : 'Merkliste ansehen'}">0 →</a>
+        </div>
         <button type="button" id="share-event-btn" class="btn" data-share-title="${escapeHtml(sharePayload.title)}" data-share-text="${escapeHtml(sharePayload.text)}" data-share-url="${escapeHtml(sharePayload.url)}" aria-label="${L.shareAria}"><svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path stroke-linecap="round" d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></svg><span>${L.share}</span></button>
         ${
           isDated

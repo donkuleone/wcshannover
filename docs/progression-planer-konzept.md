@@ -5,6 +5,9 @@
 **Arbeits- & SEO-Name:** **`WCS Season Planner`** *(DE: **`WCS Saison-Planer`**)*
 * **Ziel-URLs** *(bewusst getrennt vom 301-Redirect `/planner/` → `/events/`)*: `/season-planner/` (EN-Root auf `sugarpush.dance`) · `/de/saison-planer/`
 * **`<title>`-Vorlagen:** EN `WCS Season Planner – Plan Your Next 12 Months | Sugar Push` *(58 Zeichen)* · DE `WCS Saison-Planer – Deine nächsten 12 Monate | Sugar Push` *(57 Zeichen)*
+* **`meta description`-Vorlagen („Smart Progression“):**
+  * EN: *Plan your next 12 months of West Coast Swing for smart progression — tailored to your travel radius, role, favorite countries, and real event data.* *(147 Zeichen)*
+  * DE: *Plane deine nächsten 12 Monate West Coast Swing für Smart Progression — abgestimmt auf Umkreis, Rolle, Wunschländer und echte Turnier-Erfahrungswerte.* *(147 Zeichen)*
 
 ---
 

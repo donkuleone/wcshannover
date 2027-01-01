@@ -86,12 +86,19 @@ function makePoliteFetcher(domainLabel, delayMs) {
       if (wait > 0) await sleep(wait);
       lastFetchAt = Date.now();
       requestsSent++;
-      const res = await fetch(url, {
-        headers: {
-          'User-Agent': USER_AGENT,
-          Accept: 'text/html,text/plain;q=0.9,*/*;q=0.5',
-        },
-      });
+      let res;
+      try {
+        res = await fetch(url, {
+          headers: {
+            'User-Agent': USER_AGENT,
+            Accept: 'text/html,text/plain;q=0.9,*/*;q=0.5',
+          },
+          signal: AbortSignal.timeout(20000),
+        });
+      } catch (err) {
+        console.log(`[${domainLabel}] fetch skip (${err?.name || 'error'}): ${url}`);
+        return null;
+      }
       if (res.status === 403 || res.status === 429) {
         throw new Error(`[${domainLabel}] Aborted politely: received HTTP ${res.status}`);
       }

@@ -598,8 +598,8 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
 
   let multiDivJudges = 0;
   for (const set of judgeDivisions.values()) if (set.size > 1) multiDivJudges++;
-  // Double starts are neutral facts: "dancing up" one division and dancing both
-  // roles are both allowed — never label these as hidden pros.
+  // Double starts are neutral facts: WSDC points are tracked separately per role,
+  // so e.g. Intermediate as leader + Novice as follower is regular — never label these as hidden pros.
   let doubleStarters = 0;
   let bothRolesSameDivision = 0;
   let noviceAlsoInHigherDivision = 0;

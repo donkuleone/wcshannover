@@ -18,7 +18,7 @@
  */
 import crypto from 'node:crypto';
 
-export const PARSER_VERSION = '2.2.0';
+export const PARSER_VERSION = '2.3.0';
 export const EVENT_SCHEMA_VERSION = 2;
 
 const VOTE_WEIGHTS = { Y: 10, A1: 4.5, A2: 4.3, A3: 4.2, N: 0 };
@@ -247,6 +247,7 @@ function eeproHeaderIndices(headerCells) {
 export function parseEeproCallbackFile(html, hasher) {
   const rounds = [];
   const labels = [];
+  const sideCounts = {};
   for (const t of tables(html)) {
     const rows = rowsOf(t.body);
     if (rows.length < 3) continue;
@@ -254,7 +255,16 @@ export function parseEeproCallbackFile(html, hasher) {
     labels.push(title);
     const division = classifyMainDivision(title);
     const round = classifyRound(title);
-    if (!division || !round || round === 'final') continue;
+    if (!division) {
+      // Side division starter count is free in eepro files (already in the HTML).
+      const sideFlags = detectSideDivisions([title]);
+      const dataRows = Math.max(0, rows.length - 2);
+      for (const [k, hit] of Object.entries(sideFlags)) {
+        if (hit) sideCounts[k] = (sideCounts[k] || 0) + dataRows;
+      }
+      continue;
+    }
+    if (!round || round === 'final') continue;
     if (!/jack\s*&\s*jill|\bj&j\b/i.test(title)) continue;
     const role = /\bleaders?\b/i.test(title) ? 'L' : /\bfollowers?\b/i.test(title) ? 'F' : null;
     if (!role) continue;
@@ -280,7 +290,7 @@ export function parseEeproCallbackFile(html, hasher) {
     }
     rounds.push({ source: 'eepro.com', division, round, kind: 'callback', tables: [table], unparsedRows: unparsed });
   }
-  return { rounds: mergeRoleTables(rounds), labels };
+  return { rounds: mergeRoleTables(rounds), labels, sideCounts };
 }
 
 /** Parse an eepro finals file (one table per division). */
@@ -427,6 +437,27 @@ export function callbackTableMetrics(table) {
       }
     }
   }
+  // anonymous per-judge yes-rate spread (no judge IDs/names)
+  const judgeYesRates = [];
+  for (const idx of votingIdx) {
+    let y = 0;
+    let total = 0;
+    for (const r of table.rows) {
+      const v = r.votes[idx];
+      if (!v) continue;
+      total++;
+      if (v === 'Y') y++;
+    }
+    if (total > 0) judgeYesRates.push(y / total);
+  }
+  const judgeYesRateSpread = judgeYesRates.length
+    ? {
+      min: Number(Math.min(...judgeYesRates).toFixed(4)),
+      max: Number(Math.max(...judgeYesRates).toFixed(4)),
+      range: Number((Math.max(...judgeYesRates) - Math.min(...judgeYesRates)).toFixed(4)),
+    }
+    : null;
+  const avgYesPerJudge = voting > 0 ? Number((voteCounts.Y / voting).toFixed(2)) : null;
   return {
     n,
     callbacks: cb.length,
@@ -438,6 +469,8 @@ export function callbackTableMetrics(table) {
     chiefJudgeActive: chiefJudgeActiveCount > 0,
     chiefJudgeActiveCount,
     missingVotesCount,
+    judgeYesRateSpread,
+    avgYesPerJudge,
     voteCounts,
     altVoteOutcomes,
     yanHistogram,
@@ -526,6 +559,44 @@ export function finalTableMetrics(table) {
       if (wp.filter((x) => x <= k).length >= majority) { winnerMajorityRank = k; break; }
     }
   }
+  const winnerUnanimous = wp.length > 0 && firsts === wp.length;
+  const medianOf = (arr) => {
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  const groupSums = { top3: [0, 0], mid: [0, 0], bottom: [0, 0] };
+  let extremeOutlierMarks = 0;
+  for (const r of rows) {
+    const p = judgeIdx.map((i) => r.placements[i]);
+    if (!p.length) continue;
+    const spread = Math.max(...p) - Math.min(...p);
+    const place = r.place ?? 99;
+    const grp = place <= 3 ? 'top3' : place >= Math.max(4, couples - 2) ? 'bottom' : 'mid';
+    groupSums[grp][0] += spread;
+    groupSums[grp][1]++;
+    if (p.length >= 3) {
+      for (let i = 0; i < p.length; i++) {
+        const others = p.filter((_, j) => j !== i);
+        if (Math.abs(p[i] - medianOf(others)) >= 4) extremeOutlierMarks++;
+      }
+    }
+  }
+  const spreadByPlaceGroup = {
+    top3: groupSums.top3[1] ? Number((groupSums.top3[0] / groupSums.top3[1]).toFixed(2)) : null,
+    mid: groupSums.mid[1] ? Number((groupSums.mid[0] / groupSums.mid[1]).toFixed(2)) : null,
+    bottom: groupSums.bottom[1] ? Number((groupSums.bottom[0] / groupSums.bottom[1]).toFixed(2)) : null,
+  };
+  let skatingVsMeanRankDiff = null;
+  if (judgeIdx.length && couples >= 3) {
+    const officialTop3 = rows.slice(0, 3).map((r) => `${r.lKey}|${r.fKey}`);
+    const byMean = [...rows]
+      .map((r) => ({ id: `${r.lKey}|${r.fKey}`, mean: judgeIdx.reduce((s, i) => s + r.placements[i], 0) / judgeIdx.length, place: r.place ?? 99 }))
+      .sort((a, b) => a.mean - b.mean || a.place - b.place)
+      .slice(0, 3)
+      .map((x) => x.id);
+    skatingVsMeanRankDiff = officialTop3.some((id, i) => byMean[i] !== id);
+  }
   const headToHead = {};
   for (const [a, b] of [[1, 2], [3, 4], [5, 6]]) {
     const ra = rows.find((r) => r.place === a);
@@ -550,12 +621,16 @@ export function finalTableMetrics(table) {
     chiefJudgeActiveInFinal: chiefJudgeActiveCount > 0,
     chiefJudgeActiveCount,
     spreadBuckets,
+    spreadByPlaceGroup,
     meanSpread: spreadCount ? Number((spreadSum / spreadCount).toFixed(2)) : null,
     maxSpread: spreadCount ? maxSpread : null,
+    extremeOutlierMarks,
     polarizers,
     podiumWithoutFirst,
     couplesWithMajorityFirst,
     decidedByTieBreak,
+    skatingVsMeanRankDiff,
+    winnerUnanimous,
     winnerMajorityFirsts: wp.length ? firsts > wp.length / 2 : null,
     winnerWithoutAnyFirst: wp.length ? firsts === 0 : null,
     winnerMajorityRank,
@@ -654,7 +729,7 @@ function judgeSetOverlap(setA, setB) {
  * Build the Dataset-A record for one event from parsed rounds.
  * Returns ONLY aggregates (counts/flags), keyed by division → role → round.
  */
-export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Date().toISOString(), meta = null } = {}) {
+export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Date().toISOString(), meta = null, sideDivisionCounts = null } = {}) {
   const byDiv = {};
   for (const r of rounds) (byDiv[r.division] ||= []).push(r);
   const divisions = [];
@@ -756,23 +831,31 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
         },
         lastTicketToFinal: 0,
         warmStartersToPodium: 0,
+        cbNoShows: 0,
+        bypassedPrelimCount: 0,
         prelimToSemiRho: null,
       };
       if (firstTable) stats.unanimousFirstRound = firstTable.rows.filter((row) => prelimBucket({ ...row, votes: votingOnly(firstTable, row) }, minYcb) === 'unanimous').length;
-      // alternates that appear in the next round (plus per-altRank breakdown for eepro X+ALTn check)
+      const seenLater = new Set();
+      // alternates that appear in the next round, CB no-shows, and per-altRank breakdown
       for (let i = 0; i + 1 < list.length; i++) {
         const cur = list[i].tables.find((t) => t.role === role);
         if (!cur || list[i].kind !== 'callback') continue;
         const nextKeys = new Set(list[i + 1].kind === 'final'
           ? list[i + 1].tables.flatMap((t) => t.rows.map((row) => (role === 'L' ? row.lKey : row.fKey)))
           : (list[i + 1].tables.find((t) => t.role === role)?.rows || []).map((row) => row.key));
+        for (const k of nextKeys) seenLater.add(k);
         stats.alternateCallups += cur.rows.filter((row) => row.state === 'ALT' && nextKeys.has(row.key)).length;
+        stats.cbNoShows += cur.rows.filter((row) => row.state === 'CB' && !nextKeys.has(row.key)).length;
         for (const row of cur.rows) {
           if (row.altRank && stats.altRankOutcomes[String(row.altRank)]) {
             stats.altRankOutcomes[String(row.altRank)].seen++;
             if (nextKeys.has(row.key)) stats.altRankOutcomes[String(row.altRank)].nextRound++;
           }
         }
+      }
+      if (firstTable) {
+        for (const k of seenLater) if (!firstMap.has(k)) stats.bypassedPrelimCount++;
       }
       if (callbackRounds.length >= 2 && firstTable) {
         const later = callbackRounds[callbackRounds.length - 1].tables.find((t) => t.role === role);
@@ -894,15 +977,24 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
   const roundsPerJudgeMean = judgeCounts.length ? Number((judgeCounts.reduce((s, c) => s + c, 0) / judgeCounts.length).toFixed(2)) : 0;
   // Double starts are neutral facts: WSDC points are tracked separately per role,
   // so e.g. Intermediate as leader + Novice as follower is regular — never label these as hidden pros.
+  const DIV_RANK = { NOV: 0, INT: 1, ADV: 2, ALS: 3, CHMP: 4 };
   let doubleStarters = 0;
   let bothRolesSameDivision = 0;
   let noviceAlsoInHigherDivision = 0;
+  const crossDivOverlaps = {};
   for (const set of nameDivRoles.values()) {
     if (set.size > 1) doubleStarters++;
     const arr = [...set];
     const divs = arr.map((x) => x.split('|')[0]);
-    if (divs.length !== new Set(divs).size) bothRolesSameDivision++;
-    if (divs.includes('NOV') && divs.some((d) => /^(INT|ADV|ALS|CHMP)$/.test(d))) noviceAlsoInHigherDivision++;
+    const uniqDivs = [...new Set(divs)].sort((a, b) => (DIV_RANK[a] ?? 9) - (DIV_RANK[b] ?? 9));
+    if (divs.length !== uniqDivs.length) bothRolesSameDivision++;
+    if (uniqDivs.includes('NOV') && uniqDivs.some((d) => /^(INT|ADV|ALS|CHMP)$/.test(d))) noviceAlsoInHigherDivision++;
+    for (let i = 0; i < uniqDivs.length; i++) {
+      for (let j = i + 1; j < uniqDivs.length; j++) {
+        const pairKey = `${uniqDivs[i]}+${uniqDivs[j]}`;
+        crossDivOverlaps[pairKey] = (crossDivOverlaps[pairKey] || 0) + 1;
+      }
+    }
   }
   const unparsedRows = rounds.reduce((s, r) => s + (r.unparsedRows || 0), 0);
   const totalWithUnparsed = totalRowsParsed + unparsedRows;
@@ -924,6 +1016,7 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
       },
     } : {}),
     sideDivisions: detectSideDivisions(labels),
+    ...(sideDivisionCounts && Object.keys(sideDivisionCounts).length ? { sideDivisionCounts } : {}),
     judgesTotal: judgeDivisions.size,
     judgesInMultipleDivisions: multiDivJudges,
     judgePanelCount,
@@ -932,6 +1025,7 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
     doubleStarters,
     bothRolesSameDivision,
     noviceAlsoInHigherDivision,
+    crossDivOverlaps,
     totalRowsParsed,
     unparsedRows,
     unparsedPct: totalWithUnparsed > 0 ? Number(((unparsedRows / totalWithUnparsed) * 100).toFixed(2)) : 0,

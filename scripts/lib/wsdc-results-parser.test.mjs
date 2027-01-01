@@ -243,6 +243,10 @@ describe('scoring.dance parsing', () => {
     expect(sm.missingVotesCount).toBe(1);
     expect(sm.voteCounts.Y + sm.voteCounts.N).toBe(8); // 3*3 - 1 missing; chief excluded
     expect(rec.divisions[0].roles.L.paths.prelimToSemiRho).toBeCloseTo(0.866, 3);
+    expect(sm.judgeYesRateSpread.range).toBeGreaterThanOrEqual(0);
+    expect(typeof sm.avgYesPerJudge).toBe('number');
+    expect(rec.divisions[0].roles.L.paths.cbNoShows).toBe(0);
+    expect(rec.divisions[0].roles.L.paths.bypassedPrelimCount).toBe(0);
   });
 });
 
@@ -256,14 +260,24 @@ describe('eepro.com parsing', () => {
     expect(cb.rounds[0].tables.map((t) => t.role)).toEqual(['L', 'F']);
     expect(cb.rounds[0].tables[0].rows.map((r) => r.state)).toEqual(['CB', 'CB', 'CB', 'CB', 'ALT', 'OUT']);
     expect(cb.labels.some((l) => /Masters/.test(l))).toBe(true);
+    expect(cb.sideCounts.masters).toBe(6);
   });
 
   it('parses finals couples and builds the same aggregates as scoring.dance', () => {
     expect(fin.rounds[0].tables[0].rows).toHaveLength(4);
-    const rec = buildEventLevelRecord([...cb.rounds, ...fin.rounds], { labels: [...cb.labels, ...fin.labels] });
+    const rec = buildEventLevelRecord([...cb.rounds, ...fin.rounds], {
+      labels: [...cb.labels, ...fin.labels],
+      sideDivisionCounts: cb.sideCounts,
+    });
     expect(() => assertEventLevelAnonymous(rec)).not.toThrow();
+    expect(rec.sideDivisionCounts.masters).toBe(6);
     expect(rec.divisions[0].roles.F.rounds.prelim.callbacks).toBe(4);
     expect(rec.divisions[0].roles.L.paths.alternateCallups).toBe(1);
+    expect(typeof rec.divisions[0].final.winnerUnanimous).toBe('boolean');
+    expect(rec.divisions[0].final.spreadByPlaceGroup).toHaveProperty('top3');
+    expect(typeof rec.divisions[0].final.extremeOutlierMarks).toBe('number');
+    expect(typeof rec.divisions[0].final.skatingVsMeanRankDiff).toBe('boolean');
+    expect(rec.crossDivOverlaps).toEqual({});
   });
 
   it('counts eepro alternates marked ALTn even when Promote is X', () => {

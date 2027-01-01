@@ -114,7 +114,7 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **Ein** frischer Einmal-Salt im RAM für alle `354` Events zusammen → jede Kontinent-Reise wird sauber mitgezählt.
    * **Heimatregions-Regel (`≥ 70 %`):** `≥ 70 %` EU-Starts → EU-Kohorte; `≥ 70 %` NA-Starts → NA-Kohorte (einzelne Urlaubs-Trips verwässern nichts).
    * **Ehrliche Einordnung:**
-     * **EU** (`230` Events): Hauptwert (praktisch lückenlos auf `scoring.dance`).
+     * **EU** (`230` Events): Hauptwert (praktisch lückenlos auf `scoring.dance`; Abdeckungs-Vorbehalt siehe § 11).
      * **NA** (`120` Events): immer offen als **Untergrenze** markiert (*„mindestens X Starts allein bei den erfassten Turnieren“*).
      * **APAC** (`4` Events, nur `2026`): **kein** eigener Report-Wert (zu dünn), läuft nur als Reise-Abgleich mit.
 3. **Getrennter Qualitätscheck am Laufende:** Kollisions-/Mehrdeutigkeitsquote getrennt für EU und NA prüfen. Liegt ein Block über `15 %`, wird er nicht blind veröffentlicht.
@@ -434,3 +434,26 @@ Alle Ideen aus § 7 (Punkte 1–15) bleiben dort im Detail beschrieben; hier nur
 
 * **Reihenfolge im Quartals-Sync:** neue Events abrufen (v1 + `--v2`) → Summary neu bauen (`--check`) → Drift-Check gegen die Summary → Baseline auffrischen → v1, v2, Summary und Baseline committen.
 * **Offen:** `build-insights` für die Community-Aggregate hat keinen Zeitplan; das Konzept nennt „monatlich oder bei neuen Data Stories“.
+
+
+---
+
+## 11. Abdeckungs-Vorbehalt für Datei B *(01.01.2027)*
+
+**„Lückenlos“ gilt nur für Events, die auf `scoring.dance` bzw. `eepro.com` liegen — nicht gegenüber allen WSDC-Events.** Viele Events nutzen andere Systeme (z. B. `worlddanceregistry.com`), früher und in den USA besonders häufig.
+
+| Jahr | WSDC-Events in der Registry *(Untergrenze, nur aus unserer Pro-Historie `pro-wsdc-history.json`)* | Funnel-Events (`scoring.dance` + `eepro.com`) | Anteil *(Obergrenze)* |
+|---|---:|---:|---:|
+| 2019 | 131 | 13 | 10 % |
+| 2020 | 29 | 3 | 10 % |
+| 2021 | 18 | 5 | 28 % |
+| 2022 | 76 | 28 | 37 % |
+| 2023 | 102 | 41 | 40 % |
+| 2024 | 122 | 70 | 57 % |
+| 2025 | 147 | 97 | 66 % |
+| 2026 | 151 | 118 | 78 % |
+
+* **Lesart:** Die Registry-Spalte zählt nur Events, bei denen mindestens eine Person aus unserer Pro-Datenbank Punkte geholt hat. Die echte Zahl liegt höher, der tatsächliche Anteil der Funnel-Events also niedriger. Die Tabelle zeigt nur den **Trend**: Die Abdeckung wächst jedes Jahr.
+* **Konsequenz für `cohortByStartYear` (Datei B):** Starts bis zum 5. Finale (Median `10` für 2023, `9` für 2024, `8` für 2025) sind zwischen den Jahrgängen **nicht sauber vergleichbar**, weil bei früheren Jahrgängen mehr Starts und Finals nicht erfasst wurden. Die Richtung der Verzerrung ist **nicht geprüft**. In Reports nie als „es wird schneller/langsamer“ erzählen, höchstens mit diesem Vorbehalt.
+* **Konsequenz für Regionen:** Die NA-Kohorte bleibt als **Untergrenze** gekennzeichnet. Auch „EU = Hauptwert“ gilt nur für die auf `scoring.dance` erfassten Events (§ 5).
+* **Offene Prüfung:** Abdeckung je Region (EU/NA) und je Jahr getrennt zählen, sobald die Registry-Events mit Land/Region versehen sind.

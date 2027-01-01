@@ -41,6 +41,12 @@ import {
   translateRecurrence,
   translateRegistrationMode,
 } from '../lib/i18n.ts';
+import {
+  getEventScoringLink,
+  getResultsLinkLabel,
+  isEventPast,
+  TROPHY_ICON_PATH,
+} from '../lib/scoringResults.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
 import { buildEventPermalink, shareEvent } from '../lib/share.ts';
 import { getProRadarUrl, parseProGroups } from '../lib/pros';
@@ -1176,46 +1182,85 @@ export function EventCard({
           )}
         </div>
 
-        {(links.website || links.anmeldung) && (
-          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            {links.website && (
-              <a
-                href={links.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackUmamiEvent('Event-Link', {
-                    typ: 'website',
-                    bereich: 'Liste',
-                    wsdc: wsdcFlag,
-                    pro: proFlag,
-                  })
-                }
-                class="px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
-              >
-                {t('common.website', locale)} ↗
-              </a>
-            )}
-            {links.anmeldung && (
-              <a
-                href={links.anmeldung}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackUmamiEvent('Event-Link', {
-                    typ: 'anmeldung',
-                    bereich: 'Liste',
-                    wsdc: wsdcFlag,
-                    pro: proFlag,
-                  })
-                }
-                class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
-              >
-                {getRegistrationLinkLabel(links.anmeldung, getCurrentPublicLocale())} ↗
-              </a>
-            )}
-          </div>
-        )}
+        {(() => {
+          const scoringLink = getEventScoringLink(canonicalEvent.id);
+          const eventIsPast = isEventPast(event);
+          const showResultsAsPrimary = Boolean(scoringLink && eventIsPast);
+          if (!links.website && !links.anmeldung && !showResultsAsPrimary) return null;
+          return (
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              {links.website && (
+                <a
+                  href={links.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackUmamiEvent('Event-Link', {
+                      typ: 'website',
+                      bereich: 'Liste',
+                      wsdc: wsdcFlag,
+                      pro: proFlag,
+                    })
+                  }
+                  class="px-2.5 py-1 rounded-lg border border-wcsNavy-200 dark:border-slate-600 bg-wcsNavy-100/80 dark:bg-wcsNavy-900 text-wcsNavy-800 dark:text-slate-100 hover:border-wcsPink-500 hover:text-wcsPink-600 transition-colors"
+                >
+                  {t('common.website', locale)} ↗
+                </a>
+              )}
+              {showResultsAsPrimary && scoringLink ? (
+                <a
+                  href={scoringLink.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-event-scoring-link="true"
+                  onClick={() =>
+                    trackUmamiEvent('Event-Link', {
+                      typ: 'ergebnisse',
+                      bereich: 'Liste',
+                      wsdc: wsdcFlag,
+                      pro: proFlag,
+                    })
+                  }
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
+                >
+                  <svg
+                    class="w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d={TROPHY_ICON_PATH} />
+                  </svg>
+                  <span>{getResultsLinkLabel(getCurrentPublicLocale())}</span> ↗
+                </a>
+              ) : (
+                links.anmeldung && (
+                  <a
+                    href={links.anmeldung}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackUmamiEvent('Event-Link', {
+                        typ: 'anmeldung',
+                        bereich: 'Liste',
+                        wsdc: wsdcFlag,
+                        pro: proFlag,
+                      })
+                    }
+                    class="px-2.5 py-1 rounded-lg bg-wcsPink-500 hover:bg-wcsPink-600 text-white shadow-sm transition-colors"
+                  >
+                    {getRegistrationLinkLabel(links.anmeldung, getCurrentPublicLocale())} ↗
+                  </a>
+                )
+              )}
+            </div>
+          );
+        })()}
       </div>
     </article>
   );

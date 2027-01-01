@@ -26,6 +26,12 @@ import {
 } from './calendar.ts';
 import { SUGARPUSH_BRAND_CONFIG } from '../brands/index.ts';
 import {
+  getEventScoringLink,
+  getResultsBlockCopy,
+  isEventPast,
+  TROPHY_ICON_PATH,
+} from './scoringResults.ts';
+import {
   ACTIVE_BRAND,
   CATEGORY_COLORS,
   LOGO_URL_CANDIDATES,
@@ -2037,13 +2043,33 @@ export function renderStaticEventDetailHtml(
             ? `<a class="btn" href="${escapeHtml(links.website)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="website" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">Website ↗</a>`
             : ''
         }
-        ${
-          links.anmeldung
-            ? `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung, locale))} ↗</a>`
-            : ''
-        }
+        ${(() => {
+          const scoringLink = getEventScoringLink(ev.id);
+          const eventIsPast = isEventPast(ev);
+          if (links.anmeldung && !(scoringLink && eventIsPast)) {
+            return `<a class="btn btn-primary" href="${escapeHtml(links.anmeldung)}" target="_blank" rel="noopener noreferrer" data-umami-event="Event-Link" data-umami-event-typ="anmeldung" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(getRegistrationLinkLabel(links.anmeldung, locale))} ↗</a>`;
+          }
+          return '';
+        })()}
         <a class="btn btn-subtle" href="${escapeHtml(`${getLocalizedRoute('melden', locale)}?${new URLSearchParams({ mode: 'change', eventId: ev.id, intent: 'change', url: canonicalUrl }).toString()}`)}" rel="nofollow" aria-label="${L.reportChangeAria}" data-report-change-link="true" data-umami-event="Änderung melden" data-umami-event-titel="${escapeHtml(ev.titel)}" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${L.reportChange}</a>
       </div>
+
+      ${(() => {
+        const scoringLink = getEventScoringLink(ev.id);
+        if (!scoringLink) return '';
+        const eventIsPast = isEventPast(ev);
+        const copy = getResultsBlockCopy(locale, scoringLink.source, eventIsPast);
+        return `<div class="scoring-results-box" data-event-scoring-block="true" style="margin:14px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--pink);background:var(--surface-soft,var(--surface));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--pink-text,var(--pink))" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex-shrink:0;"><path d="${TROPHY_ICON_PATH}"/></svg>
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:0.95rem;color:var(--text);">${escapeHtml(copy.title)}</div>
+            <div style="font-size:0.84rem;color:var(--muted);line-height:1.4;">${escapeHtml(copy.subtitle)}</div>
+          </div>
+        </div>
+        <a class="btn btn-primary" href="${escapeHtml(scoringLink.url)}" target="_blank" rel="noopener noreferrer" data-event-scoring-link="true" data-umami-event="Event-Link" data-umami-event-typ="ergebnisse" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(copy.cta)} ↗</a>
+      </div>`;
+      })()}
 
       ${ev.beschreibung ? `<p class="desc">${escapeHtml(ev.beschreibung)}</p>${isEn && !hasEnTranslation ? `<p class="desc-german-hint" data-german-desc-hint="true">${L.germanDescHint}</p>` : ''}` : ''}
 

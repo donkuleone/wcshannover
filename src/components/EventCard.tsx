@@ -45,6 +45,7 @@ import {
   getEventScoringLink,
   getResultsLinkLabel,
   isEventPast,
+  resolveScoringUrl,
   TROPHY_ICON_PATH,
 } from '../lib/scoringResults.ts';
 import { getEventDetailPath } from '../lib/seo.ts';
@@ -1209,7 +1210,7 @@ export function EventCard({
               )}
               {showResultsAsPrimary && scoringLink ? (
                 <a
-                  href={scoringLink.url}
+                  href={resolveScoringUrl(scoringLink, eventIsPast)}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-event-scoring-link="true"

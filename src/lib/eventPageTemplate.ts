@@ -29,6 +29,7 @@ import {
   getEventScoringLink,
   getResultsBlockCopy,
   isEventPast,
+  resolveScoringUrl,
   TROPHY_ICON_PATH,
 } from './scoringResults.ts';
 import {
@@ -2067,7 +2068,7 @@ export function renderStaticEventDetailHtml(
             <div style="font-size:0.84rem;color:var(--muted);line-height:1.4;">${escapeHtml(copy.subtitle)}</div>
           </div>
         </div>
-        <a class="btn btn-primary" href="${escapeHtml(scoringLink.url)}" target="_blank" rel="noopener noreferrer" data-event-scoring-link="true" data-umami-event="Event-Link" data-umami-event-typ="ergebnisse" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(copy.cta)} ↗</a>
+        <a class="btn btn-primary" href="${escapeHtml(resolveScoringUrl(scoringLink, eventIsPast))}" target="_blank" rel="noopener noreferrer" data-event-scoring-link="true" data-umami-event="Event-Link" data-umami-event-typ="ergebnisse" data-umami-event-bereich="Detailseite" data-umami-event-wsdc="${wsdcFlag}" data-umami-event-pro="${proFlag}">${escapeHtml(copy.cta)} ↗</a>
       </div>`;
       })()}
 

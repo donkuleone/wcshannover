@@ -19,6 +19,19 @@ export function getEventScoringLink(eventId: string | undefined | null): EventSc
   return entry;
 }
 
+/**
+ * Normalizes a scoring.dance URL for display:
+ * - past events -> .../events/<id>/results/
+ * - upcoming events -> .../events/<id>/
+ */
+export function resolveScoringUrl(link: EventScoringLink, past: boolean): string {
+  const url = String(link.url || '').trim();
+  if (link.source !== 'scoring.dance') return url;
+  const match = url.match(/^(https:\/\/scoring\.dance\/events\/\d+)(?:\/results)?\/?$/i);
+  if (!match) return url;
+  return past ? `${match[1]}/results/` : `${match[1]}/`;
+}
+
 export function isEventPast(
   ev: { datum?: string | null; datumBis?: string | null },
   referenceDateIso?: string,

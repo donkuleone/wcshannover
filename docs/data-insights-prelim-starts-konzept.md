@@ -309,7 +309,7 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 ### 8a. Zusätzliche Felder für Datensatz A (Kandidaten, *gesammelt am 01.01.2027*)
 
 Heute enthält A je Event `countryCode`, `region`, `usSubRegion`, `date`, `sizeBucket`, `totalEventDancers` und je Division × Rolle `prelim`, `prelimCallbacks`, `prelimAlternates`, `semi`, `semiCallbacks`, `semiAlternates`, `final`, `tier`. Kandidaten zur Ergänzung:
-*(Status: Vorschläge, Freigabe durch Projektleitung ausstehend.)*
+*(Status: freigegeben am 01.01.2027.)*
 
 1. **Event-Rahmen:** Anzahl Wettkampftage, Wochentag der Vorrunden/Finals, Edition des Events (aus eigener Historie ableitbar), vorhandene Divisionen inkl. `NEW`, `MAS`/`SOPH`, `JUN`, `Strictly`, `Routines`, `Pro-Am`, `Invitational` (reine Ja/Nein- bzw. Teilnehmerzahlen).
 2. **Rundenstruktur:** Anzahl Runden je Division (inkl. Quarterfinal), Callback-Quote je Runde, Finalgröße vs. Vorrundengröße (Chief-Judge-Spielraum), Anzahl tatsächlich nachgerückter Alternates (innerhalb des Events verknüpft, nur als Zahl).
@@ -318,3 +318,35 @@ Heute enthält A je Event `countryCode`, `region`, `usSubRegion`, `date`, `sizeB
 5. **Wertungsverteilung Finale:** Verteilung der Judge-Streuung je Paar (Spannweite der Plätze), Anzahl Paare mit Mehrheit schon beim 1. Platz, Anzahl Entscheidungen per Tie-Break, „Sieger ohne Mehrheit der 1. Plätze“ (Ja/Nein).
 6. **Innerhalb-Event-Pfade (nur Aggregat):** Vorrunden-Perzentil-Bucket der späteren Finalist:innen bzw. Podiumsplätze, Anzahl Finalist:innen, die in der Vorrunde nur knapp bzw. als Alternate weiterkamen, Doppelstarter:innen (zwei Divisionen/Rollen am selben Event) als Zahl.
 7. **Datenqualität & Nachvollziehbarkeit:** `fetchedAt`, `parserVersion`, `schemaVersion`, Parse-Status/Format-Variante, Anteil nicht parsebarer Zeilen — Voraussetzung für gezielten Backfill.
+
+*(Freigegeben am 01.01.2027: alle 7 Kandidaten übernommen.)*
+
+### 8b. Zuordnung aller § 7-Punkte zu Datensatz A bzw. B *(01.01.2027)*
+
+**A = Event-Ebene (Delta, nur Verknüpfung innerhalb eines Events)** · **B = Verläufe über mehrere Events (Neubau)** · *A→B* = A liefert Zutat, Auswertung in B.
+
+| § 7 | A — Event-Ebene | B — Verläufe |
+|---|---|---|
+| 1 | — | Größen-Split & Größen-Mix nach Tempo |
+| 2 | — | Richtungs-Split `homeVsAway` |
+| 3 | Einzel-Event-Verteilung `Division × Rolle × Größe` | Perzentile, Start-Frequenz-Buckets |
+| 4 | `roundId`-Caching (Infrastruktur, 0 PII) | — |
+| 5 | EU-Subregionen (Feldstruktur) | Switcher, Dauer ab 1. Start, Wer bleibt dran, Pause-Effekt, EU-Subregionen (Tempo), `homeVsAway` inkl. Feldgröße |
+| 6 | Saison-Quartal (Final-Einzugsquote je Event), NA-Subregionen (Feldstruktur) | Härtester Sprung, Back-to-Back nach 1. Finale, Frühes Aus vs. Dranbleiben, Reise-Vielfalt, NA-Subregionen (Tempo) |
+| 7 | Panel-Einigkeit, Ausreißer-Stimme, Panel-Größe, Einstimmig vs. knapp drin | Alternate → nächstes Event, Feld-Härte, Richtung Rollenwechsel |
+| 8 | Partner-Losglück, Leader vs. Follower im Finale, Vorrunden-Dominanz → Podium, Semi-Falle, Konstanz vs. Polarisierer, Follower-Überhang | `1`-Punkt-Finals vs. Podium-Treffer, Back-to-Back-Wochenenden |
+| 9 | Kollisions-Wochenenden, Wert von `A1`/`A2`/`A3`, 1-Stimmen-Kanten im Finale | 16 vs. 30 Pkt., Doppel-Start beide Rollen (Vergleich mit Ein-Rollen-Wochenenden) |
+| 10 | Allerletztes Ticket ins Finale | Dry Streaks, Kurz-vor-dem-Ziel, 2 vs. 3 Runden (Filterwirkung auf Viel-Finalist:innen), Event-Pyramide (*A→B*: `ADV`/`ALS`-Dichte aus A) |
+| 11 | Alternate-Nachrücker, Überfüllte All-Skate-Finals, Warmstarter `Prelim → Semi → Final` | Tanz-Dialekt (Heimatland aus Verlauf), Schnell- vs. Spät-Aufsteiger |
+| 12 | Versteckter Profi *am selben Wochenende* (Quote), Chief-Judge-Spielraum, Decke/Boden im Final-Paar | Versteckter Profi *über die Saison*, Heimland vs. Nachbarland, 1. Finale als Tempo-Prädiktor |
+| 13 | Einig in Vorrunde/uneinig im Finale, Gleiches Panel am selben Wochenende | Neue vs. erfahrene Judges, Judges aus eigenem Land (falls ableitbar), Saisonverlauf der Feld-Erfahrung |
+| 14 | Sekunden-Schätzung, Augen pro Paar, Lotterie-Zone, Vorhersagekraft Vorrunde → Finale, Panel-Auslastung am Wochenende (Quote) | Judge-Erfahrung/Lernkurve/Drift, eingespielte Judge-Paare, überkontinentale Judges, Konzentration Viel-Judges, Zweite Chance, Reproduzierbarkeit |
+| 15 | Leader- vs. Follower-Panel, Alternate-Häufung | — |
+| 8a | alle 7 Kandidaten | — |
+
+### 8c. Vollständiger Neuaufbau von A beim nächsten B-Lauf *(beschlossen am 01.01.2027)*
+
+* Beim nächsten Vollausbau für `wsdc-prelim-starts.json` wird **Datensatz A im selben Durchgang einmal komplett neu aufgebaut** (Backfill aller 8a-Felder, 0 Extra-Requests für die ohnehin abgerufenen Seiten). Danach läuft A wieder per Quartals-Delta weiter.
+* **Abdeckungslücke:** B umfasst `2022–2026`; A enthält zusätzlich `wsdc-round-funnels-historical.json` (`2018–2024`). Events vor `2022` behalten ihr altes `schemaVersion`, sofern sie nicht bewusst (mit zusätzlichen Requests) nachgezogen werden.
+* **Sicherheitsnetz:** Vor dem Ersetzen alte vs. neue Basis-Zählwerte per [`scripts/check-funnel-drift.mjs`](../scripts/check-funnel-drift.mjs) vergleichen; Abweichungen erklären, bevor committet wird.
+* **Ein Parser für beide Wege:** Der A-Teil aus dem B-Lauf und der Quartals-Delta-Job müssen denselben Parser/dasselbe Schema nutzen (gemeinsames Modul), damit A nicht auseinanderläuft.

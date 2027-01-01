@@ -187,6 +187,9 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **Perzentile** (`P25`, `Median`, `P75`) zusätzlich zu Buckets (in Reports in Alltagssprache als *„schnellstes Viertel“*, *„jeder Zweite“*, *„drei von vier“*).
    * **Start-Frequenz-Buckets** (*`1–2` Starts/Jahr*, *`3–4`*, *`5+`*) vs. Starts bis zum 5. Finale.
    * **Einzel-Event-Verteilung** nach `Division × Rolle × Event-Größe` als direkte Plausibilitätsprüfung gegen `wsdc-round-funnels.json`.
+4. **`scoring.dance` `roundId`-Caching (eingebaut am 01.01.2027):**
+   * Reines Struktur-Mapping `eventId → [{ roundId, division, round }]` (0 PII) in `public/data/wsdc-scoring-round-ids.json`.
+   * Beim **nächsten** Vollausbau-Lauf spart das direkt **`270` Event-Index-Requests** (`~2.311` statt `2.581` Requests bei vollem Funktionsumfang über alle 5 Divisionen).
 
 
 

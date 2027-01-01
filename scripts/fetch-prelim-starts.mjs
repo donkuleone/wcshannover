@@ -36,6 +36,7 @@ const MIN_BUCKET_N = 10;
 const FUNNELS_CUR_PATH = path.resolve('public/data/wsdc-round-funnels.json');
 const FUNNELS_HIST_PATH = path.resolve('public/data/wsdc-round-funnels-historical.json');
 const OUTPUT_PATH = path.resolve('public/data/wsdc-prelim-starts.json');
+const ROUND_IDS_CACHE_PATH = path.resolve('public/data/wsdc-scoring-round-ids.json');
 
 // Representative dry-test sets (small / medium / large per portal)
 const DRY_SCORING_IDS = new Set(['330', '268', '318']);
@@ -623,28 +624,58 @@ async function run() {
     return { matched, checked };
   }
 
+  let roundIdCache = {};
+  let roundIdCacheDirty = false;
+  try {
+    roundIdCache = JSON.parse(await fs.readFile(ROUND_IDS_CACHE_PATH, 'utf8'));
+    if (!roundIdCache || typeof roundIdCache !== 'object') roundIdCache = {};
+  } catch {
+    roundIdCache = {};
+  }
+  const cachedHits = scoringEvents.filter((e) => Array.isArray(roundIdCache[e.sourceId]) && roundIdCache[e.sourceId].length > 0).length;
+  console.log(`Round-ID cache loaded: ${cachedHits}/${scoringEvents.length} scoring.dance events cached (saves ${cachedHits} index requests).`);
+
   async function processScoringDance() {
     for (const ev of scoringEvents) {
-      const indexHtml = await sdFetcher.fetchText(`${SCORING_BASE}/enUS/events/${ev.sourceId}/results/`);
-      if (!indexHtml) {
-        console.log(`[SD ${ev.sourceId}] (${ev.region}, ${ev.year}) index: SKIP`);
-        continue;
-      }
+      let rounds = [];
+      const cached = roundIdCache[ev.sourceId];
+      if (Array.isArray(cached) && cached.length > 0) {
+        rounds = cached.map((entry) => ({
+          roundId: String(entry.roundId),
+          division: entry.division,
+          round: entry.round,
+          url: `${SCORING_BASE}/enUS/events/${ev.sourceId}/results/${entry.roundId}.html`,
+        }));
+      } else {
+        const indexHtml = await sdFetcher.fetchText(`${SCORING_BASE}/enUS/events/${ev.sourceId}/results/`);
+        if (!indexHtml) {
+          console.log(`[SD ${ev.sourceId}] (${ev.region}, ${ev.year}) index: SKIP`);
+          continue;
+        }
 
-      const linkMatches = [...indexHtml.matchAll(/<a[^>]+href="([^"]*\/results\/(\d+)\.html)"[^>]*>([\s\S]*?)<\/a>/gi)];
-      const seenRoundIds = new Set();
-      const rounds = [];
-      for (const m of linkMatches) {
-        const roundId = m[2];
-        if (seenRoundIds.has(roundId)) continue;
-        const label = stripTags(m[3]);
-        const cls = classifyScoringLabel(label);
-        if (!cls) continue;
-        // Full (Vollausbau): ALL 5 divisions (NOV prelim/semi-fallback/final + INT/ADV/ALS/CHMP prelim/final)
-        if (cls.division !== 'NOV' && cls.round === 'semi') continue;
-        seenRoundIds.add(roundId);
-        const url = m[1].startsWith('http') ? m[1] : `${SCORING_BASE}${m[1]}`;
-        rounds.push({ roundId, url, ...cls });
+        const linkMatches = [...indexHtml.matchAll(/<a[^>]+href="([^"]*\/results\/(\d+)\.html)"[^>]*>([\s\S]*?)<\/a>/gi)];
+        const seenRoundIds = new Set();
+        for (const m of linkMatches) {
+          const roundId = m[2];
+          if (seenRoundIds.has(roundId)) continue;
+          const label = stripTags(m[3]);
+          const cls = classifyScoringLabel(label);
+          if (!cls) continue;
+          // Full (Vollausbau): ALL 5 divisions (NOV prelim/semi-fallback/final + INT/ADV/ALS/CHMP prelim/final)
+          if (cls.division !== 'NOV' && cls.round === 'semi') continue;
+          seenRoundIds.add(roundId);
+          const url = m[1].startsWith('http') ? m[1] : `${SCORING_BASE}${m[1]}`;
+          rounds.push({ roundId, url, ...cls });
+        }
+
+        if (rounds.length > 0) {
+          roundIdCache[ev.sourceId] = rounds.map((r) => ({
+            roundId: r.roundId,
+            division: r.division,
+            round: r.round,
+          }));
+          roundIdCacheDirty = true;
+        }
       }
 
       const novPrelim = emptyDivRoles();
@@ -973,6 +1004,14 @@ async function run() {
     await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
     await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
     console.log(`\nSaved aggregate JSON to ${OUTPUT_PATH}`);
+    if (roundIdCacheDirty) {
+      const sortedCache = {};
+      for (const k of Object.keys(roundIdCache).sort((a, b) => Number(a) - Number(b))) {
+        sortedCache[k] = roundIdCache[k];
+      }
+      await fs.writeFile(ROUND_IDS_CACHE_PATH, JSON.stringify(sortedCache, null, 2) + '\n', 'utf8');
+      console.log(`Saved non-PII round-ID cache (${Object.keys(sortedCache).length} events) to ${ROUND_IDS_CACHE_PATH}`);
+    }
   }
 }
 

@@ -6,6 +6,8 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Erledigte Kurz-To-Dos
 
+- ☑ **Datenschutzerklärung: Hinweis zur Turnierergebnis-Statistik (`sugarpush.dance`, alle 4 Sprachen) & Datenschutzkonzept angelegt** *(umgesetzt am 01.01.2027; **Archiv-Option verworfen — es bleibt bei `Zero PII at Rest`**)* — Eigenes Brand-Flag `features.tournamentInsights` (`sugarpush: true`, `hannover: false`) in [`src/brands/types.ts`](../src/brands/types.ts), bedingte Anzeige in [`ImpressumSection.tsx`](../src/components/ImpressumSection.tsx) (DE/EN/FR/PL) mit minimalem, nicht-technischem Art.-14-Hinweis (`eepro.com`, `scoring.dance`, keine Speicherung von Einzeldatensätzen/Namen, nur aggregierte Kennzahlen, Rechtsgrundlage Art. 6 Abs. 1 lit. f i. V. m. Art. 89 DSGVO, Widerspruch per Kontaktformular). Auf `wcs-hannover.de` bewusst ausgeblendet, da dort keine entsprechenden Kennzahlen gezeigt werden. Konzept: [`docs/datenschutzkonzept-turnierstatistik.md`](./datenschutzkonzept-turnierstatistik.md) · Technischer Kontext: [`docs/data-insights-prelim-starts-konzept.md`](./data-insights-prelim-starts-konzept.md) § 7.
+
 - ☑ **Sugar-Push-Hero: Debüt-Trailer (`v10`) & Data Story #1 (`v1`) live auf R2 eingebunden** *(30.12.2026)* — alle 24 R2-Dateien `HTTP 200`, `v10` im Hero-Pill (`#open-teaser-video-hero`), `#kurz-tour`-Banner & Modal; `Data Story #1` auf `/insights/wsdc-progression/` (`#open-data-story-video`), beide mit EN/DE-Tonspur & 4 `.vtt`-Spuren (Details in [`docs/cloudflare-r2.md`](./cloudflare-r2.md)).
 
 - ☑ **GitHub Repository Secret `ADMIN_API_TOKEN` einrichten** *(erledigt & getestet am 20.12.2026; übernommen aus dem aufgelösten `docs/todo.md`)*

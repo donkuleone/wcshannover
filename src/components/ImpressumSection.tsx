@@ -6,6 +6,7 @@ export function ImpressumSection() {
   const locale = getCurrentLocale();
   const usesUmami = Boolean(ACTIVE_BRAND.umamiWebsiteId);
   const hasWhatsappJoin = ACTIVE_BRAND.features.whatsappJoin;
+  const hasTournamentInsights = ACTIVE_BRAND.features.tournamentInsights;
 
   const legalNoticeEn = t('imprint.legalNoticeEn', locale);
 
@@ -82,6 +83,14 @@ export function ImpressumSection() {
                   </strong>{' '}
                   {t('imprint.privacyMapsBody', locale)}
                 </p>
+                {hasTournamentInsights && (
+                  <p>
+                    <strong class="text-wcsNavy-900 dark:text-slate-200">
+                      {t('imprint.privacyResultsLabel', locale)}
+                    </strong>{' '}
+                    {t('imprint.privacyResultsBody', locale)}
+                  </p>
+                )}
                 {legalNoticeEn && (
                   <p class="pt-1 text-[11px] italic text-wcsNavy-500 dark:text-slate-400">
                     {legalNoticeEn}

@@ -405,6 +405,9 @@ export const FR_DICT: Record<string, string> = {
   'imprint.privacyMapsLabel': 'Carte interactive & Google Maps :',
   'imprint.privacyMapsBody':
     'Les tuiles cartographiques sont chargées via OpenStreetMap. Cliquer sur « Google Maps » ou « Itinéraire » quitte ce site et ouvre directement Google Maps.',
+  'imprint.privacyResultsLabel': 'Analyses statistiques de résultats de compétitions publics :',
+  'imprint.privacyResultsBody':
+    'Pour les contenus et fonctionnalités statistiques de ce site, nous analysons des résultats de compétitions accessibles au public sur des plateformes tierces telles que eepro.com et scoring.dance. Les données sont traitées brièvement et de manière automatisée afin de calculer des indicateurs agrégés, comme des moyennes ou des répartitions. Nous ne conservons aucun enregistrement individuel, et encore moins de noms. Seuls des chiffres ne permettant pas d’identifier des personnes individuelles sont publiés. La base juridique est notre intérêt légitime à fournir des informations statistiques à la communauté West Coast Swing (art. 6, par. 1, point f du RGPD en lien avec l’art. 89 du RGPD). Si vous souhaitez vous opposer à ce traitement, un court message via notre formulaire de contact suffit.',
   'imprint.legalNoticeEn':
     'Remarque : ce résumé français est fourni par commodité ; la version allemande fait juridiquement foi.',
   'imprint.contactTitle': 'Envoyer un message direct',

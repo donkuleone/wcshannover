@@ -7,6 +7,8 @@ export interface BrandFeatures {
   spotifyPlaylist: boolean;
   hannoverHistory: boolean;
   organizersDirectory: boolean;
+  /** Zeigt Kennzahlen aus öffentlichen Turnierergebnissen (eepro.com, scoring.dance) → eigener Datenschutz-Absatz im Impressum. */
+  tournamentInsights: boolean;
 }
 
 export interface BrandSeoConfig {

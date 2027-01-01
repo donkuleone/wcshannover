@@ -59,6 +59,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     expect(impressumText).toContain('Passweg 3');
     expect(impressumText).toContain('30659 Hannover');
     expect(impressumText).not.toContain('Kuhlemann');
+    expect(impressumText).not.toContain('scoring.dance');
 
     // Tabu-Prüfungen
     const bodyHtml = await page.content();

@@ -27,6 +27,7 @@ export const HANNOVER_BRAND_CONFIG: BrandConfig = {
     spotifyPlaylist: true,
     hannoverHistory: true,
     organizersDirectory: true,
+    tournamentInsights: false,
   },
   seo: {
     partnerDomain: 'sugarpush.dance',

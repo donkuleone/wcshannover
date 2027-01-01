@@ -1149,6 +1149,9 @@ const DE_DICT = {
   'imprint.privacyMapsLabel': 'Interaktive Karte & Google Maps:',
   'imprint.privacyMapsBody':
     'Zur Anzeige der interaktiven Veranstaltungskarte werden Kartenkacheln über OpenStreetMap geladen. Über die Schaltflächen „Google Maps“ bzw. „Route“ verlässt du diese Webseite und wechselst direkt zum externen Dienst Google Maps.',
+  'imprint.privacyResultsLabel': 'Statistische Auswertungen aus öffentlichen Turnierergebnissen:',
+  'imprint.privacyResultsBody':
+    'Für statistische Inhalte und Funktionen auf dieser Website werten wir öffentlich zugängliche Wettbewerbsergebnisse von Drittplattformen aus, zum Beispiel eepro.com und scoring.dance. Die Daten verarbeiten wir nur kurz und automatisiert, um daraus zusammengefasste Kennzahlen zu berechnen, etwa Durchschnittswerte oder Verteilungen. Einzelne Datensätze speichern wir dabei nicht, und schon gar keine Namen. Veröffentlicht werden nur Kennzahlen, die keine Rückschlüsse auf einzelne Personen zulassen. Rechtsgrundlage ist unser berechtigtes Interesse an statistischen Informationen für die West-Coast-Swing-Community (Art. 6 Abs. 1 lit. f DSGVO in Verbindung mit Art. 89 DSGVO). Wenn du dieser Verarbeitung widersprechen möchtest, genügt eine kurze Nachricht über unser Kontaktformular.',
   'imprint.legalNoticeEn': '',
   'imprint.contactTitle': 'Direkte Nachricht senden',
   'imprint.contactSub':
@@ -1702,6 +1705,9 @@ const EN_DICT: Record<TranslationKey, string> = {
   'imprint.privacyMapsLabel': 'Interactive map & Google Maps:',
   'imprint.privacyMapsBody':
     'Map tiles are loaded via OpenStreetMap to display the interactive event map. Clicking “Google Maps” or “Directions” leaves this website and opens the external Google Maps service directly.',
+  'imprint.privacyResultsLabel': 'Statistical analysis of public competition results:',
+  'imprint.privacyResultsBody':
+    'For statistical content and features on this website, we analyse publicly available competition results from third-party platforms such as eepro.com and scoring.dance. The data is processed only briefly and automatically to calculate aggregated figures, such as averages or distributions. We do not store individual records, and certainly no names. We only publish figures that cannot be traced back to individual people. The legal basis is our legitimate interest in providing statistical information to the West Coast Swing community (Art. 6(1)(f) GDPR in conjunction with Art. 89 GDPR). If you want to object to this processing, a short message via our contact form is enough.',
   'imprint.legalNoticeEn':
     'Note: This English summary is provided for convenience; the German version is legally binding.',
   'imprint.contactTitle': 'Send a direct message',

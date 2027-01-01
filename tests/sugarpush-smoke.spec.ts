@@ -76,6 +76,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     // Verify Sugar Push imprint/privacy mentions Umami Analytics (not WhatsApp join)
     await expect(page.locator('#impressum')).toContainText('Umami Analytics');
     await expect(page.locator('#impressum')).not.toContainText('WhatsApp join');
+    await expect(page.locator('#impressum')).toContainText('eepro.com and scoring.dance');
 
     // Verify Subscribe to Calendar modal shows Sugar Push international feeds (WSDC Europe recommended first)
     await page.locator('#open-calendar-subscribe-hero').click();
@@ -113,6 +114,7 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
     await expect(page.locator('#impressum')).toContainText('Umami Analytics');
     await expect(page.locator('#impressum')).not.toContainText('WhatsApp-Beitritt');
+    await expect(page.locator('#impressum')).toContainText('eepro.com und scoring.dance');
   });
 
   test('shows dismissible German language banner on / when browser prefers German', async ({

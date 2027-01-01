@@ -27,6 +27,7 @@ export const SUGARPUSH_BRAND_CONFIG: BrandConfig = {
     spotifyPlaylist: false,
     hannoverHistory: false,
     organizersDirectory: false,
+    tournamentInsights: true,
   },
   seo: {
     partnerDomain: 'www.wcs-hannover.de',

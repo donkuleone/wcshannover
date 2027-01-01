@@ -179,14 +179,70 @@ describe('scoring.dance parsing', () => {
     expect(div.final.couplesWithMajorityFirst).toBeGreaterThanOrEqual(0);
     expect(typeof div.final.decidedByTieBreak).toBe('number');
     expect(typeof div.final.meanSpread).toBe('number');
+    expect(div.final.chiefJudgeActiveInFinal).toBe(false);
+    expect(div.final.winnerMajorityRank).toBe(1);
     const lp = div.roles.L.rounds.prelim;
     expect(lp.callbackRate).toBeCloseTo(4 / 6, 3);
+    expect(lp.missingVotesCount).toBe(0);
+    expect(lp.chiefJudgeActive).toBe(false);
     expect(lp.voteCounts.Y + lp.voteCounts.N + lp.voteCounts.A1 + lp.voteCounts.A2 + lp.voteCounts.A3).toBe(24);
     expect(lp.altVoteOutcomes.A1).toBeDefined();
     expect(typeof lp.inLotteryZone).toBe('number');
     expect(typeof lp.singleJudgeSwingCount).toBe('number');
     expect(div.roles.L.paths.altRankOutcomes['1']).toEqual({ seen: 0, nextRound: 0 });
     expect(typeof div.roles.L.paths.lastTicketToFinal).toBe('number');
+    expect(div.roles.L.paths.prelimToSemiRho).toBeNull();
+  });
+
+  it('tracks chief judge tie-break entries without distorting voting panel math and counts missing votes', () => {
+    const semi = {
+      source: 'scoring.dance',
+      division: 'NOV',
+      round: 'semi',
+      kind: 'callback',
+      tables: [{
+        role: 'L',
+        judges: [
+          { key: 'j1', isChief: false },
+          { key: 'j2', isChief: false },
+          { key: 'j3', isChief: false },
+          { key: 'cj', isChief: true },
+        ],
+        rows: [
+          { key: 'a', nameKey: 'na', votes: ['Y', 'Y', 'Y', null], sum: 30, state: 'CB' },
+          { key: 'b', nameKey: 'nb', votes: ['Y', 'Y', null, 'Y'], sum: 20, state: 'CB' }, // 1 missing voting vote + 1 chief tie-break
+          { key: 'c', nameKey: 'nc', votes: ['N', 'N', 'N', 'N'], sum: 0, state: 'OUT' },
+        ],
+      }],
+      unparsedRows: 0,
+    };
+    const rec = buildEventLevelRecord([
+      {
+        source: 'scoring.dance',
+        division: 'NOV',
+        round: 'prelim',
+        kind: 'callback',
+        tables: [{
+          role: 'L',
+          judges: semi.tables[0].judges,
+          rows: [
+            { key: 'a', nameKey: 'na', votes: ['Y', 'Y', 'Y', null], sum: 30, state: 'CB' },
+            { key: 'b', nameKey: 'nb', votes: ['Y', 'Y', 'N', null], sum: 20, state: 'CB' },
+            { key: 'c', nameKey: 'nc', votes: ['N', 'N', 'N', null], sum: 0, state: 'CB' },
+          ],
+        }],
+        unparsedRows: 0,
+      },
+      semi,
+    ]);
+    expect(() => assertEventLevelAnonymous(rec)).not.toThrow();
+    const sm = rec.divisions[0].roles.L.rounds.semi;
+    expect(sm.votingJudges).toBe(3);
+    expect(sm.chiefJudgeActive).toBe(true);
+    expect(sm.chiefJudgeActiveCount).toBe(2);
+    expect(sm.missingVotesCount).toBe(1);
+    expect(sm.voteCounts.Y + sm.voteCounts.N).toBe(8); // 3*3 - 1 missing; chief excluded
+    expect(rec.divisions[0].roles.L.paths.prelimToSemiRho).toBe(1);
   });
 });
 

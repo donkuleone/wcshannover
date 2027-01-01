@@ -18,7 +18,7 @@
  */
 import crypto from 'node:crypto';
 
-export const PARSER_VERSION = '2.1.0';
+export const PARSER_VERSION = '2.2.0';
 export const EVENT_SCHEMA_VERSION = 2;
 
 const VOTE_WEIGHTS = { Y: 10, A1: 4.5, A2: 4.3, A3: 4.2, N: 0 };
@@ -191,7 +191,7 @@ export function parseScoringRound(html, meta, hasher) {
       const lKey = hasher('L', cells[1]?.html || '');
       const fKey = hasher('F', cells[2]?.html || '');
       if (!lKey || !fKey) { out.unparsedRows++; continue; }
-      const placements = hdr.judges.map((j) => (j.isChief ? null : toNum(cells[j.idx]?.text)));
+      const placements = hdr.judges.map((j) => toNum(cells[j.idx]?.text));
       const rowNum = toNum((r.attrs.match(/data-rownum="(\d+)"/) || [])[1]);
       const resCell = cells.find((c, i) => i > 2 && /text-right/.test(c.attrs));
       const place = toNum(resCell?.text) ?? rowNum;
@@ -214,7 +214,7 @@ export function parseScoringRound(html, meta, hasher) {
       const cells = cellsOf(r.body);
       const key = hasher(role, cells[1]?.html || '');
       if (!key) { out.unparsedRows++; continue; }
-      const votes = hdr.judges.map((j) => (j.isChief ? null : normalizeVote(cells[j.idx]?.text)));
+      const votes = hdr.judges.map((j) => normalizeVote(cells[j.idx]?.text));
       const cls = (r.attrs.match(/class="([^"]*)"/) || [])[1] || '';
       const state = /callback/i.test(cls) ? 'CB' : /alternate/i.test(cls) ? 'ALT' : 'OUT';
       const sum = hdr.sumIdx >= 0 ? toNum(cells[hdr.sumIdx]?.text) : null;
@@ -347,8 +347,17 @@ function countN(votes) { return votes.filter((v) => v === 'N').length; }
 function activeVotes(votes) { return votes.filter((v) => v !== null); }
 
 export function callbackTableMetrics(table) {
-  const voting = table.judges.filter((j) => !j.isChief).length;
-  const rows = table.rows.map((r) => ({ ...r, v: activeVotes(r.votes) }));
+  const votingIdx = table.judges.map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
+  const chiefIdx = table.judges.map((j, i) => (j.isChief ? i : -1)).filter((i) => i >= 0);
+  const voting = votingIdx.length;
+  let missingVotesCount = 0;
+  let chiefJudgeActiveCount = 0;
+  const rows = table.rows.map((r) => {
+    const votingVotes = votingIdx.map((i) => r.votes[i]);
+    for (const v of votingVotes) if (v === null || v === undefined) missingVotesCount++;
+    for (const i of chiefIdx) if (r.votes[i] !== null && r.votes[i] !== undefined) chiefJudgeActiveCount++;
+    return { ...r, v: activeVotes(votingVotes) };
+  });
   const n = rows.length;
   const cb = rows.filter((r) => r.state === 'CB');
   const alt = rows.filter((r) => r.state === 'ALT' || r.altRank);
@@ -407,12 +416,11 @@ export function callbackTableMetrics(table) {
   // pairwise agreement (Y vs not-Y) — sufficient statistics for pooling
   let agree = 0;
   let pairs = 0;
-  const idxs = table.judges.map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
-  for (let a = 0; a < idxs.length; a++) {
-    for (let b = a + 1; b < idxs.length; b++) {
+  for (let a = 0; a < votingIdx.length; a++) {
+    for (let b = a + 1; b < votingIdx.length; b++) {
       for (const r of table.rows) {
-        const va = r.votes[idxs[a]];
-        const vb = r.votes[idxs[b]];
+        const va = r.votes[votingIdx[a]];
+        const vb = r.votes[votingIdx[b]];
         if (!va || !vb) continue;
         pairs++;
         if ((va === 'Y') === (vb === 'Y')) agree++;
@@ -426,7 +434,10 @@ export function callbackTableMetrics(table) {
     alternates: alt.length,
     alternatesMarkedPromoted,
     votingJudges: voting,
-    chiefJudgePresent: table.judges.some((j) => j.isChief),
+    chiefJudgePresent: chiefIdx.length > 0,
+    chiefJudgeActive: chiefJudgeActiveCount > 0,
+    chiefJudgeActiveCount,
+    missingVotesCount,
     voteCounts,
     altVoteOutcomes,
     yanHistogram,
@@ -499,9 +510,22 @@ export function finalTableMetrics(table) {
       if (rankA !== null && rankB !== null && rankA === rankB) decidedByTieBreak++;
     }
   }
+  const chiefIdx = table.judges.map((j, i) => (j.isChief ? i : -1)).filter((i) => i >= 0);
+  let chiefJudgeActiveCount = 0;
+  for (const r of rows) {
+    for (const i of chiefIdx) {
+      if (r.placements[i] !== null && r.placements[i] !== undefined) chiefJudgeActiveCount++;
+    }
+  }
   const winner = rows[0];
   const wp = winner ? judgeIdx.map((i) => winner.placements[i]) : [];
   const firsts = wp.filter((x) => x === 1).length;
+  let winnerMajorityRank = null;
+  if (majority && wp.length) {
+    for (let k = 1; k <= couples; k++) {
+      if (wp.filter((x) => x <= k).length >= majority) { winnerMajorityRank = k; break; }
+    }
+  }
   const headToHead = {};
   for (const [a, b] of [[1, 2], [3, 4], [5, 6]]) {
     const ra = rows.find((r) => r.place === a);
@@ -522,7 +546,9 @@ export function finalTableMetrics(table) {
   return {
     couples,
     votingJudges: judgeIdx.length,
-    chiefJudgePresent: table.judges.some((j) => j.isChief),
+    chiefJudgePresent: chiefIdx.length > 0,
+    chiefJudgeActiveInFinal: chiefJudgeActiveCount > 0,
+    chiefJudgeActiveCount,
     spreadBuckets,
     meanSpread: spreadCount ? Number((spreadSum / spreadCount).toFixed(2)) : null,
     maxSpread: spreadCount ? maxSpread : null,
@@ -532,6 +558,7 @@ export function finalTableMetrics(table) {
     decidedByTieBreak,
     winnerMajorityFirsts: wp.length ? firsts > wp.length / 2 : null,
     winnerWithoutAnyFirst: wp.length ? firsts === 0 : null,
+    winnerMajorityRank,
     headToHead,
     judgePairRhoSum: Number(rhoSum.toFixed(4)),
     judgePairCount: rhoPairs,
@@ -702,14 +729,19 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
     const firstCb = callbackRounds[0];
     const lastCb = callbackRounds[callbackRounds.length - 1];
     const pathStats = {};
+    const votingOnly = (tbl, row) => {
+      if (!tbl || !row) return [];
+      const vIdx = tbl.judges.map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
+      return activeVotes(vIdx.map((i) => row.votes[i]));
+    };
     for (const role of ['L', 'F']) {
       const firstTable = firstCb?.tables.find((t) => t.role === role);
       const lastCbTable = lastCb?.tables.find((t) => t.role === role);
       const firstMap = new Map((firstTable?.rows || []).map((row) => [row.key, row]));
       const firstCbRows = (firstTable?.rows || []).filter((x) => x.state === 'CB');
-      const minYcb = firstCbRows.length ? Math.min(...firstCbRows.map((x) => countY(activeVotes(x.votes)))) : null;
+      const minYcb = firstCbRows.length ? Math.min(...firstCbRows.map((x) => countY(votingOnly(firstTable, x)))) : null;
       const lastCbRows = (lastCbTable?.rows || []).filter((x) => x.state === 'CB');
-      const minYcbLast = lastCbRows.length ? Math.min(...lastCbRows.map((x) => countY(activeVotes(x.votes)))) : null;
+      const minYcbLast = lastCbRows.length ? Math.min(...lastCbRows.map((x) => countY(votingOnly(lastCbTable, x)))) : null;
       const lastCbMap = new Map((lastCbTable?.rows || []).map((row) => [row.key, row]));
       const stats = {
         finalistsByFirstRound: emptyBucketCounts(),
@@ -724,8 +756,9 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
         },
         lastTicketToFinal: 0,
         warmStartersToPodium: 0,
+        prelimToSemiRho: null,
       };
-      if (firstTable) stats.unanimousFirstRound = firstTable.rows.filter((row) => prelimBucket(row, minYcb) === 'unanimous').length;
+      if (firstTable) stats.unanimousFirstRound = firstTable.rows.filter((row) => prelimBucket({ ...row, votes: votingOnly(firstTable, row) }, minYcb) === 'unanimous').length;
       // alternates that appear in the next round (plus per-altRank breakdown for eepro X+ALTn check)
       for (let i = 0; i + 1 < list.length; i++) {
         const cur = list[i].tables.find((t) => t.role === role);
@@ -744,19 +777,34 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
       if (callbackRounds.length >= 2 && firstTable) {
         const later = callbackRounds[callbackRounds.length - 1].tables.find((t) => t.role === role);
         const laterMap = new Map((later?.rows || []).map((row) => [row.key, row]));
+        const semiX = [];
+        const semiY = [];
         for (const row of firstTable.rows) {
-          if (prelimBucket(row, minYcb) !== 'unanimous') continue;
+          const fv = votingOnly(firstTable, row);
+          if (prelimBucket({ ...row, votes: fv }, minYcb) === 'unanimous') {
+            const lr = laterMap.get(row.key);
+            if (lr && lr.state !== 'CB') stats.unanimousOutInLaterRound++;
+          }
           const lr = laterMap.get(row.key);
-          if (lr && lr.state !== 'CB') stats.unanimousOutInLaterRound++;
+          if (lr && later) {
+            const lv = votingOnly(later, lr);
+            if (fv.length && lv.length) {
+              semiX.push(countY(fv) / fv.length);
+              semiY.push(countY(lv) / lv.length);
+            }
+          }
         }
+        stats.prelimToSemiRho = spearmanWithTies(semiX, semiY);
       }
       if (finalRound) {
         for (const row of finalRound.tables[0]?.rows || []) {
           const key = role === 'L' ? row.lKey : row.fKey;
-          const b = prelimBucket(firstMap.get(key), minYcb);
+          const fr = firstMap.get(key);
+          const b = prelimBucket(fr ? { ...fr, votes: votingOnly(firstTable, fr) } : undefined, minYcb);
           const bucket = b === 'out' ? 'none' : b;
           stats.finalistsByFirstRound[bucket]++;
-          if (lastCbTable && prelimBucket(lastCbMap.get(key), minYcbLast) === 'lastTicket') stats.lastTicketToFinal++;
+          const lr = lastCbMap.get(key);
+          if (lastCbTable && lr && prelimBucket({ ...lr, votes: votingOnly(lastCbTable, lr) }, minYcbLast) === 'lastTicket') stats.lastTicketToFinal++;
           if ((row.place ?? 99) <= 3) {
             stats.podiumByFirstRound[bucket]++;
             if (bucket === 'lastTicket' || bucket === 'alternate') stats.warmStartersToPodium++;
@@ -778,7 +826,7 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
         const t = firstCb?.tables.find((x) => x.role === role);
         const row = t?.rows.find((x) => x.key === key);
         if (!row) return null;
-        const v = activeVotes(row.votes);
+        const v = votingOnly(t, row);
         return v.length ? countY(v) / v.length : null;
       };
       const strength = (role, key) => {

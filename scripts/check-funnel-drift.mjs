@@ -18,8 +18,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const FUNNELS_PATH = path.resolve('public/data/wsdc-round-funnels.json');
-const HIST_PATH = path.resolve('public/data/wsdc-round-funnels-historical.json');
+const SUMMARY_PATH = path.resolve('public/data/wsdc-round-funnels-summary.json');
 const DEFAULT_BASELINE_PATH = path.resolve('public/data/wsdc-round-funnels-baseline.json');
 
 const PCT_THRESHOLD = 1.5;
@@ -277,9 +276,11 @@ ${rows}
 
 async function main() {
   const { baselinePath, reportOut, writeBaseline } = parseArgs(process.argv);
-  const cur = JSON.parse(await fs.readFile(FUNNELS_PATH, 'utf8'));
-  const hist = JSON.parse(await fs.readFile(HIST_PATH, 'utf8'));
-  const next = computeMetrics(cur.events || [], hist.events || []);
+  const summary = JSON.parse(await fs.readFile(SUMMARY_PATH, 'utf8'));
+  const allEvents = summary.events || [];
+  const curEvents = allEvents.filter((e) => Number(String(e.date || '').slice(0, 4)) >= 2025);
+  const histEvents = allEvents.filter((e) => Number(String(e.date || '').slice(0, 4)) < 2025);
+  const next = computeMetrics(curEvents, histEvents);
 
   if (writeBaseline) {
     await fs.writeFile(baselinePath, JSON.stringify(next, null, 2) + '\n', 'utf8');

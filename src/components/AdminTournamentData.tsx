@@ -77,7 +77,7 @@ export function AdminTournamentData() {
     setLoading(true);
     setError(null);
     Promise.all([
-      fetch('/data/wsdc-round-funnels.json').then((r) => (r.ok ? (r.json() as Promise<RoundFunnelsPayload>) : null)),
+      fetch('/data/wsdc-round-funnels-summary.json').then((r) => (r.ok ? (r.json() as Promise<RoundFunnelsPayload>) : null)),
       fetch('/data/wsdc-community-insights.json').then((r) => (r.ok ? (r.json() as Promise<WsdcCommunityInsightsPayload>) : null)),
     ])
       .then(([funnelData, insightsData]) => {
@@ -189,9 +189,9 @@ export function AdminTournamentData() {
                 {ta('Runden-Trichter (Prelim → Finale)')}
               </h3>
               <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                <code>public/data/wsdc-round-funnels.json</code> · {events.length} {ta('Events')} · {ta('Stand')}: {formatDateTime(funnels.generatedAt)}
-                {funnels.sampleScope.requestsSent ? ` · ${funnels.sampleScope.requestsSent} ${ta('Abrufe gesamt')}` : ''}
-                {` · ${funnels.collectionMode}`}
+                <code>public/data/wsdc-round-funnels-summary.json</code> · {events.length} {ta('Events')} · {ta('Stand')}: {formatDateTime(funnels.generatedAt)}
+                {funnels.sampleScope?.requestsSent ? ` · ${funnels.sampleScope.requestsSent} ${ta('Abrufe gesamt')}` : ''}
+                {funnels.collectionMode ? ` · ${funnels.collectionMode}` : ''}
               </p>
             </div>
 
@@ -266,14 +266,16 @@ export function AdminTournamentData() {
                         {ev.divisions.map((d) => d.division).join(', ')}
                       </td>
                       <td class="py-2.5 text-right whitespace-nowrap">
-                        <a
-                          href={ev.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
-                        >
-                          scoring.dance ↗
-                        </a>
+                        {ev.sourceUrl ? (
+                          <a
+                            href={ev.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="font-semibold text-wcsPink-600 dark:text-wcsPink-400 hover:underline"
+                          >
+                            {(ev as { source?: string }).source === 'eepro.com' ? 'eepro.com ↗' : 'scoring.dance ↗'}
+                          </a>
+                        ) : '—'}
                       </td>
                     </tr>
                   );

@@ -488,14 +488,13 @@ export function WcsRegionsPage() {
       if (lE + fE <= 0 || lF + fF <= 0) return null;
       return { totE: lE + fE, totF: lF + fF };
     };
-    Promise.all([
-      fetch('/data/wsdc-round-funnels.json').then((r) => (r.ok ? r.json() : null)),
-      fetch('/data/wsdc-round-funnels-historical.json').then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([curJson, histJson]) => {
-        if (!alive || !curJson?.events) return;
-        const cur: RawEv[] = curJson.events;
-        const hist: RawEv[] = histJson?.events || [];
+    fetch('/data/wsdc-round-funnels-summary.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((summaryJson) => {
+        if (!alive || !summaryJson?.events) return;
+        const allEvents: RawEv[] = summaryJson.events;
+        const cur: RawEv[] = allEvents.filter((ev) => Number(String(ev.date || '').slice(0, 4)) >= 2025);
+        const hist: RawEv[] = allEvents.filter((ev) => Number(String(ev.date || '').slice(0, 4)) < 2025);
 
         const calcBucket = (fn: (totE: number) => boolean): FunnelStats => {
           let euN = 0, euE = 0, euF = 0, naN = 0, naE = 0, naF = 0;

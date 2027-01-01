@@ -189,7 +189,7 @@ function useNoviceRoundFunnel(): NoviceFunnelSummary | null {
 
   useEffect(() => {
     let active = true;
-    fetch('/data/wsdc-round-funnels.json')
+    fetch('/data/wsdc-round-funnels-summary.json')
       .then((res) => (res.ok ? (res.json() as Promise<RoundFunnelPayload>) : null))
       .then((payload) => {
         if (!active || !payload || !Array.isArray(payload.events)) return;
@@ -199,6 +199,8 @@ function useNoviceRoundFunnel(): NoviceFunnelSummary | null {
         let fFin = 0;
         let eventsCount = 0;
         for (const ev of payload.events) {
+          const yr = Number(String((ev as { date?: string }).date || '').slice(0, 4));
+          if (yr < 2025) continue;
           if (ev.region && ev.region !== 'EU') continue;
           const nov = ev.divisions?.find((d) => d.division === 'NOV');
           if (!nov) continue;

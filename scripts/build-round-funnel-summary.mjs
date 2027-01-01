@@ -85,9 +85,18 @@ export async function buildRoundFunnelSummary({ checkOnly = false } = {}) {
       };
     });
 
+    const source = ev.source || 'unknown';
+    const sourceId = String(ev.sourceId);
+    const sourceUrl = source === 'scoring.dance'
+      ? `https://scoring.dance/events/${sourceId}/results/`
+      : source === 'eepro.com'
+        ? `https://eepro.com/results/${sourceId}/`
+        : null;
+
     return {
-      source: ev.source || 'unknown',
-      sourceId: String(ev.sourceId),
+      source,
+      sourceId,
+      sourceUrl,
       name: ev.name ?? null,
       date: ev.date ?? null,
       countryCode: ef.countryCode ?? null,

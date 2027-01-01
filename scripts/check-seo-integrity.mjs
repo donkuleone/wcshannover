@@ -114,8 +114,8 @@ function getThinContentRule(rel) {
   if (/^(?:de\/|en\/|fr\/|pl\/)?wsdc\/[^/]+\/$/.test(p)) {
     return { type: 'wsdc-country-landing', minWords: 120, hard: true };
   }
-  // Single interactive tool/info SPA shells: warn until Punkt 3 static intros are added
-  return { type: 'tool-or-info', minWords: 60, hard: false };
+  // Single interactive tool/info pages must also ship meaningful static HTML intros
+  return { type: 'tool-or-info', minWords: 60, hard: true };
 }
 
 function walkFiles(dir, out = []) {
@@ -433,6 +433,7 @@ console.log(
 if (warnings.length > 0) {
   console.warn(`⚠️  ${warnings.length} warning(s):`);
   for (const w of warnings.slice(0, 20)) console.warn(`  - ${w}`);
+  if (warnings.length > 20) console.warn(`  ... (+${warnings.length - 20} more)`);
 }
 
 if (errors.length > 0) {

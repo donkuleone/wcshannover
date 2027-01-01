@@ -10,6 +10,7 @@ import {
   parseEventQueryFilters,
 } from '../../../src/lib/d1.ts';
 import {
+  applyAutoVerification,
   normalizeAdminEventInput,
   resolveStableEventSlugForUpsert,
 } from '../../../src/lib/d1Admin.ts';
@@ -122,6 +123,7 @@ async function handleUpsert(
 
   try {
     const runCtx = await resolveRunContext(context, db, auth.identity.method);
+    normalized.row = applyAutoVerification(normalized.row, { isCreate: !requireExistingId, runId: runCtx.runId });
     const existing = await loadExistingEvent(db, normalized.row.id);
     const slugResolution = resolveStableEventSlugForUpsert(
       existing,

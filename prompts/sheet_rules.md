@@ -92,6 +92,7 @@ Für alle Kurse (`kategorie = kurs`) zusätzlich zu den Freitextfeldern nach Mö
 Diese Felder gelten **nicht nur für Kurse**, sondern für **alle Kategorien** (`party`, `kurs`, `workshop`, `festival`, `sonstiges`):
 
 * `lastVerifiedAt` / `last_verified_at`: `YYYY-MM-DD` (Datum der letzten Live-Prüfung) — **Pflicht bei jeder Neuanlage und jeder Live-Prüfung eines bestehenden Eintrags**: Sobald eine offizielle Event-, Veranstalter-, Ticket- oder WSDC-Quelle live geprüft und der Eintrag bestätigt oder aktualisiert wurde, auf das heutige Datum setzen. Niemals blind ohne Live-Prüfung setzen.
+  * *Server-Sicherheitsnetz (01.01.2027):* `POST /api/admin/events` (Neuanlage) setzt bei vorhandener Lauf-ID (`X-Run-Id`) fehlendes `lastVerifiedAt`/`verifyStatus` automatisch auf heute/`ok` (`applyAutoVerification` in `src/lib/d1Admin.ts`). Das ersetzt die Pflicht nicht — bei Updates (`PUT`) und Bestätigungen bestehender Einträge musst du die Felder weiterhin selbst mitsenden.
 * `verifyStatus` / `verify_status`: `ok` (live bestätigt), `stale` (Quelle unklar/veraltet), `archived` (beendet/archiviert). Bei live bestätigten aktiven Einträgen immer `"ok"` mitsenden.
 * `sourceLang` / `source_lang` *(Migration 029)*: ISO-Code der Originalsprache von `beschreibung` (Standard für bestehende/deutschsprachige Einträge: `de`; ab **`v5.0.0`** für neue lokale Socials/Kurse in Frankreich/Romandie/Wallonie `fr`, in Polen `pl`, im übrigen nicht-DACH-Ausland `en`).
 

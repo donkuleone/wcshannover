@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  applyAutoVerification,
   checkAdminAccess,
   clearAccessJwksCache,
   parseAccessConfig,
@@ -352,6 +353,32 @@ describe('Cloudflare D1 admin helpers', () => {
       oldSlug: onEditLegacy.slug,
       newSlug: '2027-05-01-spring-swing-hannover-custom1',
       eventId: 'ev-new-1',
+    });
+  });
+  describe('applyAutoVerification (Automations-Neuanlagen)', () => {
+    const base = (extra: Record<string, unknown> = {}) => {
+      const res = normalizeAdminEventInput({ titel: 'Test Social', datum: '2027-02-01', kategorie: 'party', ort: 'Hannover', ...extra });
+      if (!res.ok) throw new Error(res.error);
+      return res.row;
+    };
+
+    it('setzt Prüfdatum + ok bei Neuanlage mit Lauf-ID', () => {
+      const row = applyAutoVerification(base(), { isCreate: true, runId: 'run-1', today: '2027-01-01' });
+      expect(row.last_verified_at).toBe('2027-01-01');
+      expect(row.verify_status).toBe('ok');
+    });
+
+    it('lässt manuelle Einträge (ohne Lauf-ID) und Updates unberührt', () => {
+      expect(applyAutoVerification(base(), { isCreate: true, runId: null, today: '2027-01-01' }).last_verified_at).toBeFalsy();
+      expect(applyAutoVerification(base(), { isCreate: false, runId: 'run-1', today: '2027-01-01' }).last_verified_at).toBeFalsy();
+    });
+
+    it('überschreibt keine gesetzten Werte', () => {
+      const row = applyAutoVerification(
+        base({ lastVerifiedAt: '2026-12-20', verifyStatus: 'ok' }),
+        { isCreate: true, runId: 'run-1', today: '2027-01-01' },
+      );
+      expect(row.last_verified_at).toBe('2026-12-20');
     });
   });
 });

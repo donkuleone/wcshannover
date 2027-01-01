@@ -343,6 +343,25 @@ function isValidIsoOrEmpty(value: string): boolean {
 }
 
 /**
+ * Automations legen Events nur nach Live-Prüfung an (prompts/sheet_rules.md §1/§2c). Vergessen sie
+ * `lastVerifiedAt`, setzt die API es bei einer **Neuanlage mit Lauf-ID** (`X-Run-Id`) automatisch auf
+ * das heutige Datum + `verifyStatus = "ok"`. Manuelle Admin-Einträge (ohne Lauf-ID), Updates (PUT)
+ * und bereits gesetzte Werte bleiben unberührt.
+ */
+export function applyAutoVerification(
+  row: D1EventRow,
+  options: { isCreate: boolean; runId: string | null; today?: string },
+): D1EventRow {
+  if (!options.isCreate || !options.runId) return row;
+  if (String(row.last_verified_at ?? '').trim()) return row;
+  return {
+    ...row,
+    last_verified_at: options.today ?? new Date().toISOString().slice(0, 10),
+    verify_status: String(row.verify_status ?? '').trim() || 'ok',
+  };
+}
+
+/**
  * Validiert und normalisiert ein Admin-Event-Objekt für POST/PUT /api/admin/events.
  */
 export function normalizeAdminEventInput(

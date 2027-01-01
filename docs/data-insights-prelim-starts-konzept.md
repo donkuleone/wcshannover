@@ -228,6 +228,12 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **Echter Wert von `A1`/`A2`/`A3`-Stimmen in Prelims/Semis:** Wie oft gibt erst eine `Alternate`-Markierung eines Judges den Ausschlag im Tie-Break fürs Weiterkommen vs. reine Anzahl harter `Yes`-Stimmen?
    * **Hauchdünne Kanten im Finale („Um 1 Richterstimme entschieden“):** Anteil der Finals, bei denen Sieg (`1. vs. 2.`), Podium (`3. vs. 4.`) oder höhere Punktestufe (`5. vs. 6.`) durch eine einzige Richterstimme entschieden werden.
    * **Doppel-Start am *selben* Festival-Wochenende (beide Rollen parallel):** Schneiden Switcher an Wochenenden mit Start in beiden Rollen in ihrer Hauptrolle besser (*Flow*) oder schlechter (*geteilte Energie*) ab als an Ein-Rollen-Wochenenden?
+10. **Turnier-Psychologie & Format-Effekte (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+    * **Normale Pechsträhnen bei späteren Aufsteigern:** Längste Serie an Vorrunden-Abschieden am Stück (*Max Dry Streak*) innerhalb der erfolgreich Aufgestiegenen (`≥ 5 Finals`).
+    * **Das „allerletzte Ticket ins Finale“:** Wie oft landen Tänzer:innen, die auf dem letzten Callback-Platz gerade noch ins Finale rutschen, am Ende in den **Top 5 oder auf dem Podium**?
+    * **„Kurz-vor-dem-Ziel“-Effekt:** Knickt die persönliche Final-Quote direkt vor dem Aufstieg (`4. → 5.` Finale bzw. `14–15` Punkte) durch Nervosität ein oder zieht sie weiter an?
+    * **2 Runden (`Prelim → Final`) vs. 3 Runden (`Prelim → Semi → Final`) — *kontrolliert auf gleiche Feldgröße*:** Filtert ein Semifinale konstante Viel-Finalist:innen stärker nach oben als ein direkter Finaleinzug?
+    * **Event-Pyramide („Breiten-Festival“ vs. „All-Star-Magnet“) — *kontrolliert auf gleiche `NOV`-Feldgröße*:** Sind gleich große `NOV`-Felder auf Events mit hoher `ADV`/`ALS`-Dichte messbar stärker mit erfahrenen `3+`-Novice-Reisenden besetzt (direkter Faktor für den **`WCS Season Planner`**)?
 
 
 

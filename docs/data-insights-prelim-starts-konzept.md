@@ -275,7 +275,7 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
       * *Zweite Chance:* Wie oft erreichen in **großen** Vorrunden ausgeschiedene Tänzer:innen beim nächsten Event ein Finale — verglichen mit Ausgeschiedenen aus **kleinen** Vorrunden (Hinweis auf Zufall statt Niveau)?
       * *Reproduzierbarkeit:* Schwanken die Ergebnisse derselben Person bei zwei zeitnahen Events stärker, wenn die Felder groß sind?
       * *Vorhersagekraft:* Sagt die Vorrunden-Stärke das Final-Ergebnis in großen Feldern schlechter voraus als in kleinen?
-      * **Heat-Einteilung:** Laut Community sind die Heats bei **scoring.dance** sichtbar (Stichprobe 01.01.2027: nicht in den Ergebnis-HTMLs `results/<id>.html` enthalten — vermutlich separate, per JS geladene Heat-Listen; Quelle vor dem Lauf verifizieren, ≥ 2000 ms, `robots.txt` erlaubt). Bei **eepro.com** unbekannt → dort ggf. Rundengröße je Panel als Näherung, offen in der Methodik-Box benannt.
+      * **Heat-Einteilung:** In den archivierten Ergebnissen von scoring.dance und eepro.com nicht enthalten (Prüfbefund → Punkt 15) → Rundengröße je Panel als Näherung, offen in der Methodik-Box benannt.
       * **Kernbotschaft & Nutzwert:** *„In großen Vorrunden bist du nicht schlechter — du wirst nur seltener gesehen.“* Ableitbarer Tipp für den **`WCS Season Planner`**: für die ersten Punkte gezielt kleinere Felder bzw. Heats wählen.
       * **Verbindliche Sprachregel:** Alle Momentaufnahme-Stories folgen § 6d (unabhängige App-Wertung, Abweichung = „anders gesehen“, nie Taktik; Feldgröße als Zufallsfaktor).
 15. **Heat-Effekte & getrennte Leader-/Follower-Panels (`n ≥ 10`, *aufgenommen am 01.01.2027*):**

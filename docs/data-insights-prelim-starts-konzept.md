@@ -240,6 +240,12 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
     * **Überfüllte All-Skate-Finals (`≤ 10` Paare vs. `15+` Paare):** Steigt die Richter-Streuung pro Paar in sehr großen All-Skate-Finals messbar gegenüber kompakten `10er`-Finals?
     * **„Schnell-Durchmarschierer“ vs. „Spätzünder“ beim Sprung nach `Intermediate`:** Halten `5–7`-Start-Aufsteiger ihr Tempo in den ersten 3 `INT`-Starts, oder starten `12+`-Start-Aufsteiger dort mit stabilerem Fundament?
     * **„Turnier-Warmstarter“ vs. „Prelim-Sprinter“ (`Prelim → Semi → Final`):** Wie oft drehen Tänzer:innen, die in der ersten Vorrunde nur knapp weiterkamen, erst im Semifinale auf und landen am Ende noch auf dem Podium?
+12. **Versteckte Profis, Nachbarländer, Paar-Balance, Chief-Judge-Spielraum & Final-Tempo (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+    * **„Versteckter Profi“ in `Novice`:** Wie viele `NOV`-Starter:innen tanzen am selben Wochenende/Saison in der anderen Rolle bereits `INT`/`ADV`/`ALS` (reiner Namens-Hash nur im RAM)? Deckt auch scheinbare „5-aus-5“-Newcomer auf — nur als Aggregat-Quote.
+    * **Heimland vs. Nachbarland innerhalb der EU *(kontrolliert auf Event-Größe)*:** Trennt Szene-/Vertrautheitseffekt von Reise-/Jetlag-Effekt in § 6b.
+    * **„Decke des Stärkeren“ vs. „Boden des Schwächeren“:** Bei Final-Paaren mit gleichem Vorrunden-Durchschnitt — bestimmt eher die stärkere oder die schwächere Hälfte die Platzierung?
+    * **Chief-Judge-Spielraum (`10er` vs. `15er`-Finale bei gleicher Vorrundengröße):** Regionale Varianz der Finalgröße als Faktor „Finalchance“ für den **`WCS Season Planner`**.
+    * **1. Finale = Podium vs. Platz 10+ als Tempo-Prädiktor:** Erreichen Tänzer:innen mit Podium im ersten Finale das Punkte-Ziel in messbar weniger Starts?
 
 
 

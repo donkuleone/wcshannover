@@ -1503,67 +1503,109 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                         )
                       : copy.emptyText}
                   </p>
-                  {!hasPostsInPreset && (
-                    <div
-                      class="max-w-md mx-auto text-left rounded-xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-4"
-                      data-board-example
-                    >
-                      <span class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-wcsNavy-200 dark:bg-wcsNavy-700 text-wcsNavy-700 dark:text-slate-200">
-                        {pickPublic(
-                          {
-                            de: 'So sieht dein Eintrag aus · fiktiv',
-                            en: 'Example · fictional',
-                            fr: 'Exemple · fictif',
-                            pl: 'Przykład · fikcyjny',
-                          },
-                          publicLocale,
-                        )}
-                      </span>
-                      <p class="mt-2 text-sm font-bold text-wcsNavy-900 dark:text-white">
-                        {preset === 'partner'
-                          ? pickPublic(
+                  {!hasPostsInPreset && (() => {
+                    const examplePost: BoardPostPublic =
+                      preset === 'partner'
+                        ? {
+                            id: 'example-partner',
+                            eventId: 'example',
+                            boardType: 'pairup',
+                            direction: 'seek',
+                            ticketKind: 'any',
+                            role: 'follower',
+                            level: 'novice',
+                            pairupPurposes: ['registration', 'strictly'],
+                            price: '',
+                            note: '',
+                            displayName: 'Alex',
+                            createdAt: new Date().toISOString(),
+                          }
+                        : {
+                            id: 'example-ticket',
+                            eventId: 'example',
+                            boardType: 'ticket',
+                            direction: 'offer',
+                            ticketKind: 'fullpass',
+                            role: 'follower',
+                            level: '',
+                            price: '140 €',
+                            note: '',
+                            displayName: 'Sam',
+                            createdAt: new Date().toISOString(),
+                          };
+                    return (
+                      <div
+                        class="max-w-md mx-auto text-left rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-dashed border-wcsNavy-300 dark:border-slate-600 p-4 sm:p-5 space-y-2.5"
+                        data-board-example
+                      >
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-wcsNavy-150 dark:bg-wcsNavy-700 text-wcsNavy-700 dark:text-slate-200">
+                            {pickPublic(
                               {
-                                de: 'Sucht Novice Leader für Strictly & Anmeldung',
-                                en: 'Looking for a Novice Leader for Strictly & registration',
-                                fr: 'Recherche un Leader Novice pour Strictly & inscription',
-                                pl: 'Szuka Leadera Novice na Strictly i rejestrację',
-                              },
-                              publicLocale,
-                            )
-                          : pickPublic(
-                              {
-                                de: 'Ticket-Angebot · Follower',
-                                en: 'Ticket offer · Follower',
-                                fr: 'Offre de billet · Follower',
-                                pl: 'Oferta biletu · Follower',
-                              },
-                              publicLocale,
-                            )}
-                      </p>
-                      <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
-                        Midnight Swing ·{' '}
-                        {preset === 'partner'
-                          ? pickPublic(
-                              {
-                                de: 'Smooth Whip · ohne Account, E-Mail bleibt privat',
-                                en: 'Smooth Whip · no account, e-mail stays private',
-                                fr: 'Smooth Whip · sans compte, e-mail privé',
-                                pl: 'Smooth Whip · bez konta, e-mail prywatny',
-                              },
-                              publicLocale,
-                            )
-                          : pickPublic(
-                              {
-                                de: 'Fullpass · ohne Account, E-Mail bleibt privat',
-                                en: 'Full pass · no account, e-mail stays private',
-                                fr: 'Full Pass · sans compte, e-mail privé',
-                                pl: 'Full Pass · bez konta, e-mail prywatny',
+                                de: 'Beispiel · fiktiver Eintrag',
+                                en: 'Example · fictional post',
+                                fr: 'Exemple · annonce fictive',
+                                pl: 'Przykład · fikcyjne ogłoszenie',
                               },
                               publicLocale,
                             )}
-                      </p>
-                    </div>
-                  )}
+                          </span>
+                          <span class="text-xs text-wcsNavy-500 dark:text-slate-400 shrink-0">
+                            Hamburg, DE
+                          </span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300">
+                            {getBoardPostBadgeLabel(examplePost, locale)}
+                          </span>
+                          {examplePost.boardType === 'pairup' &&
+                            (examplePost.pairupPurposes || []).map((purpose) => (
+                              <span
+                                key={purpose}
+                                class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border bg-slate-100 text-wcsNavy-700 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700"
+                              >
+                                {formatBoardPairupPurposeLabel(purpose, locale)}
+                              </span>
+                            ))}
+                        </div>
+                        <p class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+                          Midnight Swing
+                          <span class="block text-xs font-normal text-wcsNavy-500 dark:text-slate-400">
+                            14.–16. Mai · WSDC
+                          </span>
+                        </p>
+                        <div class="flex items-start gap-3">
+                          <span
+                            class="shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-full [&_svg]:w-full [&_svg]:h-full"
+                            dangerouslySetInnerHTML={{ __html: renderBoardAvatarSvg(examplePost) }}
+                          />
+                          <div class="min-w-0 flex-1">
+                            <p class="text-xs text-wcsNavy-600 dark:text-slate-300">
+                              {examplePost.displayName}
+                              {examplePost.price ? ` · ${examplePost.price}` : ''}
+                            </p>
+                            <p class="mt-1 text-sm text-wcsNavy-700 dark:text-slate-300">
+                              {formatBoardPostSummary(examplePost, locale)}
+                            </p>
+                          </div>
+                        </div>
+                        <span
+                          aria-disabled="true"
+                          class="inline-flex text-sm font-semibold text-wcsPink-700/60 dark:text-wcsPink-300/60 select-none"
+                        >
+                          {pickPublic(
+                            {
+                              de: 'Nachricht schreiben →',
+                              en: 'Send a message →',
+                              fr: 'Envoyer un message →',
+                              pl: 'Napisz wiadomość →',
+                            },
+                            publicLocale,
+                          )}
+                        </span>
+                      </div>
+                    );
+                  })()}
                   <button
                     type="button"
                     class={btnPrimary}

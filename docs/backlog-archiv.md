@@ -16,6 +16,8 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Content & Datenqualität
 
+* **Ergebnis-Links zu `scoring.dance` / `eepro.com` auf Event-Seiten *(Option 1 umgesetzt am 01.01.2027)*:** Statischer Matcher [`scripts/build-event-scoring-links.mjs`](../scripts/build-event-scoring-links.mjs) → [`public/data/event-scoring-links.json`](../public/data/event-scoring-links.json) (0 D1-Reads, Zero PII) sowie gemeinsamer Helfer [`src/lib/scoringResults.ts`](../src/lib/scoringResults.ts) (DE/EN/FR/PL, Inline-SVG in Markenfarbe, `rel="noopener noreferrer"`). Auf **Eventkarten** (`EventCard.tsx`) ersetzt `Ergebnisse ↗` nach Event-Ende den `Anmeldung ↗`-Button (kein extra Footer-Button); auf **Event-Detailseiten** (`eventPageTemplate.ts`) erscheint ein eigener ruhiger Ergebnisse-Baustein (nach Event-Ende ohne zusätzlichen `Anmeldung ↗`-Button). Aktuell `0` Treffer, weil `events.json` ab `2026-12-18` startet und `wsdc-round-funnels.json` bis `2026-12-18` reicht — die Links erscheinen automatisch, sobald abgeschlossene Events in beiden Dateien liegen.
+
 * **Stabile Event-Slugs, automatische 301-Redirects & Stadt-Landingpage-Hysterese *(✅ Erledigt am 30.12.2026)*:**
   * **Auslöser (GSC-Audit 30.12.2026):** `buildEventSlug()` (`src/lib/seo.ts`) berechnete Slugs bislang dynamisch aus `datum`, `titel` und `regionLabel`. Das `region_label`-Cleanup am 24.12.2026 (`acdbba8`/`fbb3a37`) sowie einzelne Datums-/ID-Korrekturen änderten Slugs aktiver 2027-Events auf beiden Domains ohne 301-Redirect → harte `404`s. Zudem fiel `/events/amsterdam/` aus dem festen Top-10-Cap (`SUGARPUSH_CITY_MAX_PAGES = 10`) heraus.
   * **Umgesetzt am 30.12.2026:**

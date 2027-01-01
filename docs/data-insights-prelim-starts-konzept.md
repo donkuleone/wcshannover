@@ -204,6 +204,11 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **Reise-Vielfalt in Europa (`1` Land vs. `2–3` Länder vs. `4+` Länder):** Wie viele verschiedene Länder bereisen `NOV`-Tänzer:innen bis zu den 5 Finals — und unterscheidet sich die benötigte Start-Zahl zwischen *Heim-Tänzer:innen* und *Vielreisenden*?
    * **Saison-Quartal (`Q1`–`Q4`):** Final-Einzugsquote nach Jahreszeit (*Winter / Frühjahr / Sommer / Herbst*).
    * **NA-Subregionen (`US East`, `South`, `Midwest`, `West`, `CA`):** Analog zu den EU-Subregionen über das bereits vorhandene Feld `usSubRegion` aus `wsdc-round-funnels.json`.
+7. **Zusätzliche 0-Extra-Request-Dimensionen (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+   * **„Knapp vorbei als Alternate“ (`scoring.dance`-CSS-Klassen):** Anteil der `Alternate`-Platzierungen (`1–2` Plätze am Einzug vorbei) und Vergleich, ob *Alternates* beim **nächsten** Event deutlich öfter ins Finale kommen als klare Vorrunden-Abgänge.
+   * **Richter-Einigkeit (`Y`/`A`/`N`-Streuung, rein numerisch ohne Namen/Kürzel):** Wie stark weichen die Bewertungen im selben Panel voneinander ab — getrennt nach Division (`NOV` vs. `INT` vs. `ADV` vs. `ALS`) und Event-Größe.
+   * **„Feld-Härte“ (Neulinge vs. Wiederholungstäter):** Anteil eines typischen `NOV`-Feldes aus *allerersten Starts* vs. *erfahrenen `3+`-Starter:innen*.
+   * **Richtung beim Rollenwechsel (`Leader → Follower` vs. `Follower → Leader`):** Ob häufiger Follower ins Leading oder Leader ins Following wechseln — und in welcher Rolle sie dabei zuerst ins Finale kommen.
 
 
 

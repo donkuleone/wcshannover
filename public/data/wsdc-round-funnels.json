@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T22:57:56.873Z",
+  "generatedAt": "2027-01-01T13:03:08.266Z",
   "source": "scoring.dance+eepro.com",
   "collectionMode": "gentle-sample-v2",
   "sampleScope": {
@@ -18,8 +18,8 @@
       2025,
       2026
     ],
-    "requestsSent": 1870,
-    "lastRunRequests": 6,
+    "requestsSent": 1874,
+    "lastRunRequests": 4,
     "delayMs": 2000
   },
   "events": [

@@ -440,7 +440,7 @@ async function run() {
         sideDivisionCounts: Object.keys(v2SideCounts).length ? v2SideCounts : null,
       });
       assertEventLevelAnonymous(recV2);
-      v2Records.push({ source: 'eepro.com', sourceId: meta.sourceId, name: meta.name, date: meta.date, sizeBucket: meta.sizeBucket, ...recV2 });
+      v2Records.push({ sourceId: meta.sourceId, name: meta.name, date: meta.date, sizeBucket: meta.sizeBucket, ...recV2, source: 'eepro.com' });
     }
   }
 

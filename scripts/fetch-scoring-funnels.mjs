@@ -701,7 +701,7 @@ async function run() {
       );
       const recV2 = buildEventLevelRecord(v2Rounds, { labels: v2Labels, meta: evMeta });
       assertEventLevelAnonymous(recV2);
-      v2Records.push({ source: 'scoring.dance', sourceId: meta.sourceId, name: meta.name, date: meta.date, sizeBucket: meta.sizeBucket, ...recV2 });
+      v2Records.push({ sourceId: meta.sourceId, name: meta.name, date: meta.date, sizeBucket: meta.sizeBucket, ...recV2, source: 'scoring.dance' });
     }
 
     const editions = computeEventEditions(events);

@@ -417,3 +417,20 @@ Alle Ideen aus § 7 (Punkte 1–15) bleiben dort im Detail beschrieben; hier nur
   * Erststarter-Retention (`2023–2024`, `n=4.678`): **`69,0 %`** machen einen 2. Start, **`42,8 %`** schaffen mindestens ein Finale; Erst-Aus schreckt nicht ab (`70,3 %` Rückkehr vs. `62,8 %` nach sofortigem Finale).
   * `2` vs. `3` Runden bei kleinen Feldern (`< 40`): Direkt-Finale liefert durchgängig höhere Finalquoten (`ALS`: **`46,7 %`** vs. **`36,5 %`**).
   * Herbst-Effekt: im `Q4` sind **`61,5 %`** eines `NOV`-Feldes erfahrene `3+`-Starter:innen (vs. `55,7 %` im `Q1`).
+
+
+---
+
+## 10. Datei-Landkarte: Wer lädt, wer erzeugt, wann *(01.01.2027)*
+
+| Datei | Wer lädt sie | Wer erzeugt sie | Wann |
+|---|---|---|---|
+| [`pro-wsdc-history.json`](../public/data/pro-wsdc-history.json) | Report 1 (`WsdcProgressionPage.tsx`), Insights-Hub, Pro-Profile (`ProWsdcSection.tsx`) | [`sync-wsdc-points.yml`](../.github/workflows/sync-wsdc-points.yml) → `scripts/sync-wsdc-points.mjs` (WSDC Points Registry) | wöchentlich, mittwochs 04:00 UTC |
+| [`wsdc-community-insights.json`](../public/data/wsdc-community-insights.json) | Novice-Report (`NoviceDivisionPage.tsx`), Admin-Panel | [`sync-wsdc-analytics.yml`](../.github/workflows/sync-wsdc-analytics.yml), Modus `build-insights` → `scripts/build-wsdc-insights.mjs`; der anonyme R2-Snapshot dahinter entsteht im selben Workflow jede Nacht 02:15 UTC | nur manuell ausgelöst |
+| [`wsdc-round-funnels-summary.json`](../public/data/wsdc-round-funnels-summary.json) | Novice-Report, Report 3 (`WcsRegionsPage.tsx`), Admin-Panel, `check-funnel-drift.mjs` | `scripts/build-round-funnel-summary.mjs` (aus dem v2-Archiv) | im Quartals-Sync [`sync-round-funnels.yml`](../.github/workflows/sync-round-funnels.yml) (1. Jan/Apr/Jul/Okt, 04:30 UTC) und bei jedem `fetch-prelim-starts.mjs --write-funnels` |
+| [`wsdc-round-funnels-v2.json`](../public/data/wsdc-round-funnels-v2.json) *(Archiv, minifiziert)* | niemand im Browser | Quartals-Sync (`fetch-scoring-funnels.mjs` / `fetch-eepro-funnels.mjs` mit `--v2`, `--only-missing`) und `fetch-prelim-starts.mjs --write-funnels` (Vollneuschrieb) | quartalsweise bzw. manuell |
+| [`wsdc-prelim-starts.json`](../public/data/wsdc-prelim-starts.json) | noch keine Seite | `scripts/fetch-prelim-starts.mjs --combined` (Vollausbau, RAM-only) | manuell |
+| `wsdc-round-funnels.json` / `-historical.json` *(v1)* | nur noch `sync-round-funnels.mjs` | `fetch-scoring-funnels.mjs` / `fetch-eepro-funnels.mjs` | quartalsweise (Sync-Workflow) |
+
+* **Reihenfolge im Quartals-Sync:** neue Events abrufen (v1 + `--v2`) → Summary neu bauen (`--check`) → Drift-Check gegen die Summary → Baseline auffrischen → v1, v2, Summary und Baseline committen.
+* **Offen:** `build-insights` für die Community-Aggregate hat keinen Zeitplan; das Konzept nennt „monatlich oder bei neuen Data Stories“.

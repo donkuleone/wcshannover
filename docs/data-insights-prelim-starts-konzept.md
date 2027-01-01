@@ -161,3 +161,14 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 
 * **Einordnung (Guardrail):** In `INT`, `ADV` und `ALS` liegt die Final-Einzugsquote in der Heimatregion messbar über der Auswärtsquote (`+5,5` bis `+9,1` Prozentpunkte). In künftigen Data Stories sauber als **Korrelation** einordnen — ohne unbelegte Behauptungen zu Staff, Aussehen, Kleidung oder Charme.
 
+### 6c. Hypothesen zum Heimvorteil vs. Auswärts-Effekt *(Diskussionsstand 01.01.2027)*
+
+| Hypothese | Erklärung | Testbar ohne neues Scraping? |
+|---|---|---|
+| **H1 — Reise-Magneten (Event-Größe)** | Wer interkontinental fliegt, wählt überproportional große Prestige-Events (z. B. US Open, MADjam, Budafest, French Open, SNOW) mit härterer Konkurrenz für *alle*. | **Ja** (Feldgröße & Finalquote großer Reise-Events vs. Durchschnitt in `wsdc-round-funnels.json`) |
+| **H2 — Strukturunterschied EU ↔ NA (Richtungs-Effekt)** | In unseren Funnel-Daten sind höhere Divisionen in der EU offener (`INT` `30,0 %` vs. `25,9 %`, `ADV` `37,2 %` vs. `30,7 %`, `ALS` `45,0 %` vs. `37,0 %`). Wenn mehr Europäer:innen in die USA fliegen als umgekehrt, wirkt die NA-Quote im Mix wie ein „Auswärts-Malus“. | **Teilweise** (über WSDC-Register-Auswertung *EU→NA* vs. *NA→EU* nachprüfbar; im aktuellen `homeVsAway`-Aggregat sind beide Richtungen zusammengezogen) |
+| **H3 — `CHMP`-Ausnahme (`n = 55`)** | Kleine Stichprobe (`130` Auswärts-Starts) plus umgekehrter Struktur-Effekt: viele US-Champions reisen nach Europa, wo `CHMP`-Felder oft kleiner/offener sind (`65,7 %` EU vs. `53,8 %` NA Finalquote). | **Ja** (Strukturquote bereits in `wsdc-round-funnels.json` belegt) |
+| **H4 — Reise-Belastung** | Jetlag, ungewohnte Musik, fremder Boden und weniger Schlaf nach Langstreckenflug drücken die Leistung. | **Nein** (nur als plausible Alltagserklärung nennen) |
+| **H5 — Bekanntheit / Heim-Publikum / Staff (`Obsidian`-These)** | Heimische Tänzer:innen haben mehr Publikumsrückhalt oder sind der lokalen Jury vertrauter. | **Nein** (aus anonymen Ergebnislisten nicht beweis- oder widerlegbar) |
+
+

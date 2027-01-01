@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "pl",
-  "generatedAt": "2027-01-01T03:09:32.202Z",
-  "count": 283,
+  "generatedAt": "2027-01-01T05:08:21.295Z",
+  "count": 285,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Trzydniowy weekend West Coast Swing (poza WSDC) w Alpach Tyrolskich, organizowany przez DER TANZBOGEN (Wiedeń) we współpracy z Alpine Westies. Pięcioro tancerzy WSDC All-Star – Chris Piffel & Stella Noldin, Joscha Brick oraz Attila Kobori & Rahel Greiner – poprowadzi zajęcia na sześciu poziomach zaawansowania z możliwością wyboru profilu: Trainings-Camp (przygotowanie turniejowe) lub Social-Camp (muzykalność, kreatywność i styling), uzupełnione o trzy sociale i dwa pokazy.\n\nMiejscem wydarzenia jest Duża Sala w centrum kultury Kulturhaus VIER UND EINZIG (Hallerstraße 41), dostępna bezpośrednio z dworca głównego w Innsbrucku liniami autobusowymi 502/504 do przystanku „Ferdinand-Weyrer-Straße / VIER UND EINZIG”. Wśród pobliskich hoteli organizator poleca Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck oraz ibis Innsbruck przy dworcu głównym.",
@@ -1163,6 +1163,14 @@
     "pl-social-warschau-wsc-sonntag": {
       "beschreibung": "Niedzielny, otwarty praktis WCS z DJ-em Robertem w Sali 3 Warsaw Salsa Club dla wszystkich poziomów zaawansowania bez stałego partnera (akceptowane są również popularne karty sportowe, takie jak MultiSport; ponieważ poszczególne niedziele mogą się różnić, warto sprawdzić aktualny grafik na warsawsalsaclub.pl/grafik/). Komunikacja miejska: tramwaje 10, 14, 15, 17, 33 lub autobus 174 do przystanku Nowowiejska, alternatywnie ok. 15 minut pieszo od stacji metra M1 Politechnika.",
       "preis": "wg cennika klubu / karty sportowe"
+    },
+    "pt-pro-lissabon-wcs-evolution-mar27": {
+      "beschreibung": "Dwudniowa, marcowa edycja cyklu warsztatów i imprez Lisbon WCS Evolution organizowana przez West Coast Swing Portugal z udziałem hiszpańskiego instruktora WSDC All-Star, Frana Vidala (Galicja). W planie są dwa dni warsztatów tematycznych z jasno określonymi wymaganiami poziomów oraz dwie imprezy socialowe dla lokalnej i międzynarodowej społeczności Westie w Lizbonie.\n\nDokładna lokalizacja w Lizbonie, grafik zajęć oraz ceny biletów zostaną wkrótce opublikowane na stronie westcoastswingportugal.com. Dla gości zagranicznych zaleca się przylot na lotnisko w Lizbonie (LIS) z bezpośrednim połączeniem metrem do centrum miasta oraz rezerwację noclegów w centralnych dzielnicach, takich jak Chiado, Baixa czy Marquês de Pombal.",
+      "preis": "Zostanie podana wkrótce"
+    },
+    "pt-pro-lissabon-wcs-evolution-may27": {
+      "beschreibung": "Dwudniowa, majowa edycja Lisbon WCS Evolution organizowana przez West Coast Swing Portugal z międzynarodową tancerką i instruktorką WSDC All-Star Heejung Jung (Korea Południowa, 144 punkty All-Star). Weekend łączy dwa dni pogłębionych warsztatów z dwoma imprezami socialowymi w swobodnej atmosferze – to idealne przygotowanie do europejskiego sezonu letniego.\n\nLokalizacja, szczegółowy grafik oraz ceny biletów zostaną wkrótce opublikowane na stronie West Coast Swing Portugal. Lizbona jest łatwo dostępna z lotniska Humberto Delgado (LIS) metrem i koleją; ze względu na termin pod koniec maja zaleca się wczesną rezerwację noclegu w centrum.",
+      "preis": "Zostanie podana wkrótce"
     },
     "se-pro-motala-wayne-aggi-powell-mar27": {
       "beschreibung": "Wiosenny weekend warsztatowy w Östergötland z Agnieszką „Aggi” Powell (WSDC All-Star) i Wayne'em Powellem (WSDC Advanced). W sobotnim harmonogramie przewidziano przedpołudniowy blok Basic+, popołudniowe trzy warsztaty dla poziomu Improver/Intermediate oraz otwarty social do północy (wejście drop-in 100 SEK), uzupełnione 90-minutowymi zajęciami z techniki solo w niedzielę rano w języku angielskim.\n\nWarsztaty odbędą się w sali klubu SDK Wetternbuggarna przy Södra allén 23C w centrum Motala (w przerwach szwedzka fika). Stacja Motala Station znajduje się zaledwie 430 metrów dalej (około sześć minut pieszo; na pobliskim przystanku Södra Allén zatrzymują się także autobusy Östgötatrafiken linii 303, 305, 520, 612 i 613); na nocleg sprawdzi się m.in. Hotell Nostalgi w porcie nad jeziorem Wetter.",

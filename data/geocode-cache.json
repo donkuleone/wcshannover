@@ -305,6 +305,12 @@
     "query": "2605 Lord Baltimore Dr, Windsor Mill, MD 21244, USA",
     "updatedAt": "2026-12-29"
   },
+  "barcelona|la iguana cafè teatre, carrer de rosés 46, sants, 08028 barcelona": {
+    "lat": 41.37811,
+    "lng": 2.132577,
+    "query": "Carrer de Rosés 46, Sants, 08028 Barcelona (ES)",
+    "updatedAt": "2027-01-01"
+  },
   "barcelona|swing maniacs, c/ roger de flor 293, gràcia, barcelona": {
     "lat": 41.404549,
     "lng": 2.164817,
@@ -700,6 +706,12 @@
     "lng": 153.039266,
     "query": "30 Wellington Road, Woolloongabba, Brisbane, QLD (AU)",
     "updatedAt": "2026-12-29"
+  },
+  "bristol|the oatley hall, st monica trust, cote lane, bristol bs9 3un": {
+    "lat": 51.48455,
+    "lng": -2.617779,
+    "query": "Cote Lane, Bristol BS9 3UN (GB)",
+    "updatedAt": "2027-01-01"
   },
   "brno|body rockers, zvonařka 541/8, 617 00 brno": {
     "lat": 49.186751,
@@ -1420,6 +1432,12 @@
     "lng": -123.095051,
     "query": "Eugene, Oregon, USA",
     "updatedAt": "2026-12-29"
+  },
+  "exeter|clyst st mary village hall, clyst st mary, exeter ex5 1aa": {
+    "lat": 50.709417,
+    "lng": -3.450788,
+    "query": "Clyst St Mary, Exeter EX5 1AA (GB)",
+    "updatedAt": "2027-01-01"
   },
   "fabregues|l'atelier danses, 20 avenue du général de gaulle, 34690 fabrègues": {
     "lat": 43.557763,
@@ -2387,6 +2405,12 @@
     "query": "Av. Brasília 254, 1200 Lissabon, Lissabon (PT)",
     "updatedAt": "2026-12-18"
   },
+  "lissabon|lissabon (venue wird noch bekanntgegeben)": {
+    "lat": 38.707751,
+    "lng": -9.136592,
+    "query": "Lissabon (PT)",
+    "updatedAt": "2027-01-01"
+  },
   "lissabon|rua serpa pinto 19, chiado, lissabon": {
     "lat": 38.709886,
     "lng": -9.141518,
@@ -2416,6 +2440,12 @@
     "lng": -92.289627,
     "query": "Little Rock, Arkansas, USA",
     "updatedAt": "2026-12-29"
+  },
+  "liverpool|arts bar studios, 22 hope street, liverpool l1 9by": {
+    "lat": 53.402647,
+    "lng": -2.970022,
+    "query": "22 Hope Street, Liverpool L1 9BY (GB)",
+    "updatedAt": "2027-01-01"
   },
   "ljubljana|cesta na poljane 6, ljubljana": {
     "lat": 46.091523,
@@ -2788,6 +2818,12 @@
     "lng": -74.644315,
     "query": "NY 11747, USA (US)",
     "updatedAt": "2026-12-29"
+  },
+  "meopham|meopham village hall, wrotham road, meopham, gravesend da13 0at": {
+    "lat": 51.364907,
+    "lng": 0.358713,
+    "query": "Meopham Village Hall, Wrotham Road, Meopham, Gravesend DA13 0AT (GB)",
+    "updatedAt": "2027-01-01"
   },
   "miltonkeynes|chrysalis theatre, japonica lane, milton keynes, mk15 9jy": {
     "lat": 52.057683,
@@ -3328,6 +3364,12 @@
     "lng": null,
     "query": "Double Tree by Hilton, Overland Park, Kansas, Overland Park (US)",
     "updatedAt": "2026-12-17"
+  },
+  "oxford|collinwood road urc church, collinwood rd, headington, oxford ox3 8hw": {
+    "lat": 51.760167,
+    "lng": -1.210928,
+    "query": "Headington, Oxford OX3 8HW (GB)",
+    "updatedAt": "2027-01-01"
   },
   "oxford|collinwood road urc church, collinwood rd, headington, oxford, ox3 8hw": {
     "lat": 51.751408,

@@ -259,10 +259,15 @@ function parseScoringFinal(html) {
   return result;
 }
 
+function emptyDivRoles() {
+  return { L: new Set(), F: new Set() };
+}
+
 function parseEeproPrelims(html) {
-  const novPrelim = { L: new Set(), F: new Set() };
-  const novSemiFallback = { L: new Set(), F: new Set() };
+  const novPrelim = emptyDivRoles();
+  const novSemiFallback = emptyDivRoles();
   const higherDivHashes = [];
+  const higherByDiv = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
   let novPrelimRows = 0;
 
   for (const m of html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)) {
@@ -292,15 +297,17 @@ function parseEeproPrelims(html) {
         }
       } else {
         higherDivHashes.push(h);
+        if (isPrelim && higherByDiv[div]) higherByDiv[div][role].add(h);
       }
     }
   }
-  return { novPrelim, novSemiFallback, higherDivHashes, novPrelimRows };
+  return { novPrelim, novSemiFallback, higherDivHashes, higherByDiv, novPrelimRows };
 }
 
 function parseEeproFinals(html) {
-  const novFinal = { L: new Set(), F: new Set() };
+  const novFinal = emptyDivRoles();
   const higherDivHashes = [];
+  const higherByDiv = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
   let novFinalRows = 0;
 
   for (const m of html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)) {
@@ -322,12 +329,12 @@ function parseEeproFinals(html) {
         if (hL) { novFinal.L.add(hL); novFinalRows++; }
         if (hF) { novFinal.F.add(hF); novFinalRows++; }
       } else {
-        if (hL) higherDivHashes.push(hL);
-        if (hF) higherDivHashes.push(hF);
+        if (hL) { higherDivHashes.push(hL); if (higherByDiv[div]) higherByDiv[div].L.add(hL); }
+        if (hF) { higherDivHashes.push(hF); if (higherByDiv[div]) higherByDiv[div].F.add(hF); }
       }
     }
   }
-  return { novFinal, higherDivHashes, novFinalRows };
+  return { novFinal, higherDivHashes, higherByDiv, novFinalRows };
 }
 
 function parseDateMeta(dateStr) {
@@ -371,6 +378,7 @@ const ALLOWED_ROOT_KEYS = new Set([
   'methodology',
   'sources',
   'cohorts',
+  'homeVsAway',
 ]);
 const ALLOWED_LONG_STRING_KEYS = new Set(['scope', 'methodology', 'note']);
 
@@ -549,6 +557,12 @@ async function run() {
   // Single shared RAM-only tracking maps across ALL events & BOTH domains
   const novHistory = new Map(); // hash -> [{ source, eventId, region, year, dateMs, isYearOnly, role, madeFinal }]
   const higherDivSeen = new Map(); // hash -> earliest known { dateMs, isYearOnly, year }
+  const higherDivHistory = {
+    INT: new Map(),
+    ADV: new Map(),
+    ALS: new Map(),
+    CHMP: new Map(),
+  };
 
   const sdStats = { eventsOk: 0, roundPagesParsed: 0, prelimRows: 0, finalRows: 0, finalistsMatched: 0, finalistsChecked: 0, higherRefs: 0 };
   const eeStats = { eventsOk: 0, filesParsed: 0, prelimRows: 0, finalRows: 0, finalistsMatched: 0, finalistsChecked: 0, higherRefs: 0 };
@@ -557,6 +571,17 @@ async function run() {
     const prev = higherDivSeen.get(hash);
     if (!prev || ev.dateMs < prev.dateMs) {
       higherDivSeen.set(hash, { dateMs: ev.dateMs, isYearOnly: ev.isYearOnly, year: ev.year });
+    }
+  }
+
+  function recordHigherDivEvent(ev, div, prelimRoles, finalRoles) {
+    const map = higherDivHistory[div];
+    if (!map) return;
+    for (const role of ['L', 'F']) {
+      for (const h of prelimRoles[role]) {
+        if (!map.has(h)) map.set(h, []);
+        map.get(h).push({ region: ev.region, madeFinal: finalRoles[role].has(h) });
+      }
     }
   }
 
@@ -615,9 +640,11 @@ async function run() {
         rounds.push({ roundId, url, ...cls });
       }
 
-      const novPrelim = { L: new Set(), F: new Set() };
-      const novSemiFallback = { L: new Set(), F: new Set() };
-      const novFinal = { L: new Set(), F: new Set() };
+      const novPrelim = emptyDivRoles();
+      const novSemiFallback = emptyDivRoles();
+      const novFinal = emptyDivRoles();
+      const higherPrelim = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
+      const higherFinal = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
       let hasNovPrelim = false;
       let evHigher = 0;
 
@@ -643,9 +670,11 @@ async function run() {
           sdStats.finalRows += parsed.rowsParsed;
         } else {
           const parsed = r.round === 'final' ? parseScoringFinal(html) : parseScoringPrelimOrSemi(html);
+          const targetMap = r.round === 'final' ? higherFinal[r.division] : higherPrelim[r.division];
           for (const role of ['L', 'F']) {
             for (const h of parsed[role]) {
               recordHigherDiv(h, ev);
+              if (targetMap) targetMap[role].add(h);
               sdStats.higherRefs++;
               evHigher++;
             }
@@ -657,6 +686,10 @@ async function run() {
         novSemiFallback.L.forEach((h) => novPrelim.L.add(h));
         novSemiFallback.F.forEach((h) => novPrelim.F.add(h));
         sdStats.prelimRows += novSemiFallback.L.size + novSemiFallback.F.size;
+      }
+
+      for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
+        recordHigherDivEvent(ev, div, higherPrelim[div], higherFinal[div]);
       }
 
       const { matched, checked } = recordNovEvent(ev, novPrelim, novFinal, sdStats);
@@ -674,9 +707,11 @@ async function run() {
       const prelimFiles = ov.prelimFiles || ['jjprelims.html'];
       const finalFiles = ov.finalFiles || ['jjfinals.html'];
 
-      const novPrelim = { L: new Set(), F: new Set() };
-      const novSemiFallback = { L: new Set(), F: new Set() };
-      const novFinal = { L: new Set(), F: new Set() };
+      const novPrelim = emptyDivRoles();
+      const novSemiFallback = emptyDivRoles();
+      const novFinal = emptyDivRoles();
+      const higherPrelim = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
+      const higherFinal = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
       let evHigher = 0;
 
       for (const pf of prelimFiles) {
@@ -689,6 +724,10 @@ async function run() {
         parsed.novSemiFallback.L.forEach((h) => novSemiFallback.L.add(h));
         parsed.novSemiFallback.F.forEach((h) => novSemiFallback.F.add(h));
         eeStats.prelimRows += parsed.novPrelimRows;
+        for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
+          parsed.higherByDiv[div].L.forEach((h) => higherPrelim[div].L.add(h));
+          parsed.higherByDiv[div].F.forEach((h) => higherPrelim[div].F.add(h));
+        }
         for (const h of parsed.higherDivHashes) {
           recordHigherDiv(h, ev);
           eeStats.higherRefs++;
@@ -710,11 +749,19 @@ async function run() {
         parsed.novFinal.L.forEach((h) => novFinal.L.add(h));
         parsed.novFinal.F.forEach((h) => novFinal.F.add(h));
         eeStats.finalRows += parsed.novFinalRows;
+        for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
+          parsed.higherByDiv[div].L.forEach((h) => higherFinal[div].L.add(h));
+          parsed.higherByDiv[div].F.forEach((h) => higherFinal[div].F.add(h));
+        }
         for (const h of parsed.higherDivHashes) {
           recordHigherDiv(h, ev);
           eeStats.higherRefs++;
           evHigher++;
         }
+      }
+
+      for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
+        recordHigherDivEvent(ev, div, higherPrelim[div], higherFinal[div]);
       }
 
       const { matched, checked } = recordNovEvent(ev, novPrelim, novFinal, eeStats);
@@ -814,14 +861,55 @@ async function run() {
     }
   }
 
+  // Compute anonymous Home vs. Away final-reach rates for INT, ADV, ALS, CHMP
+  // Includes dancers with >= 60% starts in one home region AND >= 1 start in another region.
+  const homeVsAway = {};
+  for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
+    let dancersCount = 0;
+    let homeStarts = 0;
+    let homeFinals = 0;
+    let awayStarts = 0;
+    let awayFinals = 0;
+    for (const entries of higherDivHistory[div].values()) {
+      if (entries.length < 2) continue;
+      const regCounts = {};
+      for (const e of entries) regCounts[e.region] = (regCounts[e.region] || 0) + 1;
+      const sorted = Object.entries(regCounts).sort((a, b) => b[1] - a[1]);
+      const [homeReg, homeN] = sorted[0];
+      if (homeN / entries.length < 0.6) continue;
+      if (homeN === entries.length) continue; // no away start
+      dancersCount++;
+      for (const e of entries) {
+        if (e.region === homeReg) {
+          homeStarts++;
+          if (e.madeFinal) homeFinals++;
+        } else {
+          awayStarts++;
+          if (e.madeFinal) awayFinals++;
+        }
+      }
+    }
+    homeVsAway[div] = {
+      dancers: dancersCount >= MIN_BUCKET_N ? dancersCount : null,
+      homeStarts: dancersCount >= MIN_BUCKET_N ? homeStarts : null,
+      homeFinalPct: dancersCount >= MIN_BUCKET_N && homeStarts >= MIN_BUCKET_N
+        ? Number(((homeFinals / homeStarts) * 100).toFixed(1))
+        : null,
+      awayStarts: dancersCount >= MIN_BUCKET_N ? awayStarts : null,
+      awayFinalPct: dancersCount >= MIN_BUCKET_N && awayStarts >= MIN_BUCKET_N
+        ? Number(((awayFinals / awayStarts) * 100).toFixed(1))
+        : null,
+    };
+  }
+
   const payload = {
     version: 1,
     generatedAt: new Date().toISOString().slice(0, 10),
     mode: dryTest ? 'dry-test' : 'combined-full-pass',
     scope: dryTest
       ? 'Dry-test: 3 scoring.dance EU + 3 eepro.com NA events (no write)'
-      : 'Combined full pass (2022–2026): scoring.dance EU/NA/4 APAC + eepro.com NA/EU; all 5 divisions for collision checks.',
-    methodology: 'Single ephemeral RAM-only HMAC-SHA256 salt across both portals; >=70% home-region rule; zero names/IDs/hashes stored.',
+      : 'Combined full pass (2022–2026): scoring.dance EU/NA/4 APAC + eepro.com NA/EU; all 5 divisions tracked.',
+    methodology: 'Single ephemeral RAM-only HMAC-SHA256 salt across both portals; >=70% home-region rule for NOV, >=60% home vs away for INT/ADV/ALS/CHMP; zero names/IDs/hashes stored.',
     sources: {
       scoringDance: {
         eventsScanned: sdStats.eventsOk,
@@ -865,6 +953,7 @@ async function run() {
         note: 'Cross-continent travelers without >=70% share in EU or NA (excluded from regional averages).',
       },
     },
+    homeVsAway,
   };
 
   assertNoPii(payload);

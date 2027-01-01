@@ -123,9 +123,9 @@ function readStoredFocusCountry(): string {
 }
 
 function detectPresetFromPath(pathname: string, fallback: BoardLandingPreset): BoardLandingPreset {
-  if (pathname.includes('/ticket-swap')) return 'tickets';
-  if (pathname.includes('/partner-search')) return 'partner';
-  if (pathname.includes('/swap-board')) return 'all';
+  if (/\/(ticket-swap|ticket-tausch|revente-billets|wymiana-biletow)\b/.test(pathname)) return 'tickets';
+  if (/\/(partner-search|partnersuche|recherche-partenaire|szukaj-partnera)\b/.test(pathname)) return 'partner';
+  if (/\/(swap-board|pinnwand|tableau|tablica)\b/.test(pathname)) return 'all';
   return fallback;
 }
 
@@ -328,7 +328,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
       matchMode: next === 'tickets' ? 'rank' : prev.matchMode,
     }));
     if (typeof window !== 'undefined') {
-      const nextPath = getBoardLandingPath(next, locale);
+      const nextPath = getBoardLandingPath(next, publicLocale);
       const nextUrl = `${nextPath}${window.location.search}`;
       window.history.pushState(null, '', nextUrl);
       const canonical = document.querySelector('link[rel="canonical"]');
@@ -632,7 +632,7 @@ export function BoardLandingPage({ preset: initialPreset }: BoardLandingPageProp
                       {BOARD_LANDING_PRESETS.map((p) => (
                         <a
                           key={p}
-                          href={getBoardLandingPath(p, locale)}
+                          href={getBoardLandingPath(p, publicLocale)}
                           aria-current={p === preset ? 'page' : undefined}
                           data-switch={p}
                           onClick={(e) => switchPreset(p, e as unknown as MouseEvent)}

@@ -2,9 +2,9 @@
  * Pinnwand-Landingpages (nur sugarpush.dance): ein Hub und zwei Themenseiten teilen sich
  * dieselbe Komponente und unterscheiden sich nur über ein Filter-Preset.
  *
- *   /swap-board/      (DE: /de/swap-board/)      → Preset `all`      (Hub)
- *   /ticket-swap/     (DE: /de/ticket-swap/)     → Preset `tickets`
- *   /partner-search/  (DE: /de/partner-search/)  → Preset `partner`
+ *   /swap-board/      (DE: /de/pinnwand/, FR: /fr/tableau/, PL: /pl/tablica/)                       → Preset `all`      (Hub)
+ *   /ticket-swap/     (DE: /de/ticket-tausch/, FR: /fr/revente-billets/, PL: /pl/wymiana-biletow/)  → Preset `tickets`
+ *   /partner-search/  (DE: /de/partnersuche/, FR: /fr/recherche-partenaire/, PL: /pl/szukaj-partnera/) → Preset `partner`
  *
  * Leitplanken (docs/backlog.md → „Eigene Pinnwand-Landingpages“):
  *  - Einträge werden nur client-seitig geladen (kein veralteter Inhalt im Index).
@@ -13,7 +13,7 @@
  */
 import { WSDC_LEVELS, type BoardPostPublic } from './board.ts';
 import { calculateHaversineKm } from './geo.ts';
-import type { Locale } from './i18n.ts';
+import type { Locale, PublicLocale } from './i18n.ts';
 import type { WcsEvent } from './types.ts';
 
 export type BoardLandingPreset = 'all' | 'tickets' | 'partner';
@@ -40,10 +40,20 @@ export const BOARD_LANDING_ROUTE_KEYS = {
   partner: 'partnerSearch',
 } as const satisfies Record<BoardLandingPreset, string>;
 
-export const BOARD_LANDING_PATHS: Record<BoardLandingPreset, { en: string; de: string }> = {
-  all: { en: '/swap-board/', de: '/de/pinnwand/' },
-  tickets: { en: '/ticket-swap/', de: '/de/ticket-tausch/' },
-  partner: { en: '/partner-search/', de: '/de/partnersuche/' },
+export const BOARD_LANDING_PATHS: Record<BoardLandingPreset, Record<PublicLocale, string>> = {
+  all: { en: '/swap-board/', de: '/de/pinnwand/', fr: '/fr/tableau/', pl: '/pl/tablica/' },
+  tickets: {
+    en: '/ticket-swap/',
+    de: '/de/ticket-tausch/',
+    fr: '/fr/revente-billets/',
+    pl: '/pl/wymiana-biletow/',
+  },
+  partner: {
+    en: '/partner-search/',
+    de: '/de/partnersuche/',
+    fr: '/fr/recherche-partenaire/',
+    pl: '/pl/szukaj-partnera/',
+  },
 };
 
 export const BOARD_LANDING_ORIGIN = 'https://sugarpush.dance';
@@ -52,12 +62,15 @@ export function normalizeBoardLandingPreset(value: unknown): BoardLandingPreset 
   return value === 'tickets' || value === 'partner' ? value : 'all';
 }
 
-export function getBoardLandingPath(preset: BoardLandingPreset, locale: Locale): string {
-  return BOARD_LANDING_PATHS[preset][locale === 'de' ? 'de' : 'en'];
+export function getBoardLandingPath(preset: BoardLandingPreset, locale: PublicLocale): string {
+  return BOARD_LANDING_PATHS[preset][locale] ?? BOARD_LANDING_PATHS[preset].en;
 }
 
 /** Kanonische, parameterlose URL einer Landingpage. */
-export function getBoardLandingCanonicalUrl(preset: BoardLandingPreset, locale: Locale): string {
+export function getBoardLandingCanonicalUrl(
+  preset: BoardLandingPreset,
+  locale: PublicLocale,
+): string {
   return `${BOARD_LANDING_ORIGIN}${getBoardLandingPath(preset, locale)}`;
 }
 

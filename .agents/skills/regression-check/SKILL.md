@@ -9,7 +9,7 @@ Führe diese Checkliste nach jeder Änderung an `src/`, `index.html` oder `publi
 
 ## 0. Automatisierte Tests (v2, zuerst ausführen)
 
-`npm run test:all` – Vitest (Unit), Build (`tsc --noEmit && vite build`) und Playwright (`tests/regression.spec.ts`, Desktop + Mobil) müssen grün sein. Neue Invarianten aus `GEMINI.md` bei Bedarf als Playwright-/Vitest-Test ergänzen. Die folgenden manuellen Punkte gelten sinngemäß für die v2-Module unter `src/` (statt `index.html`) und werden mit `npm run preview` (Port 4173) geprüft.
+`npm run test:all` – Vitest (Unit, inkl. `scripts/**/*.test.mjs`, z. B. der anonyme WSDC-Ergebnis-Parser mit synthetischen Fixtures), Build (`tsc --noEmit && vite build`) und Playwright (`tests/regression.spec.ts`, Desktop + Mobil) müssen grün sein. Neue Invarianten aus `GEMINI.md` bei Bedarf als Playwright-/Vitest-Test ergänzen. Die folgenden manuellen Punkte gelten sinngemäß für die v2-Module unter `src/` (statt `index.html`) und werden mit `npm run preview` (Port 4173) geprüft.
 
 ## 1. Statischer Code- & Diff-Check (`git diff`)
 

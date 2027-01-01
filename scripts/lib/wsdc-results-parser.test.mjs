@@ -1,0 +1,190 @@
+import { describe, it, expect } from 'vitest';
+import {
+  createEphemeralHasher,
+  parseScoringRound,
+  parseEeproCallbackFile,
+  parseEeproFinalsFile,
+  buildEventLevelRecord,
+  assertEventLevelAnonymous,
+  extractPersonEventFeatures,
+  normalizeVote,
+  classifyRound,
+  classifyMainDivision,
+  callbackTableMetrics,
+} from './wsdc-results-parser.mjs';
+
+// ---------------------------------------------------------------------------
+// Synthetic fixtures: real HTML *structure* (scoring.dance / eepro.com),
+// fully invented content (Dancer Lead Alpha, Judge Bravo …; letters only, because
+// normalizeName() strips digits). No real names, bibs or votes.
+// ---------------------------------------------------------------------------
+
+const JUDGES = ['Judge Alpha', 'Judge Bravo', 'Judge Charlie', 'Judge Delta'];
+const CHIEF = 'Judge Echo (Chiefjudge)';
+const VOTE_LABEL = { Y: 'Yes', N: 'No', A1: 'Alt1', A2: 'Alt2', A3: 'Alt3' };
+
+function scoringHead(judgeNames, chief) {
+  const th = judgeNames.map((n) => `<th class="text-center" TITLE="${n}" data-tooltipenabled="true">${n.split(' ')[1].slice(0, 2).toUpperCase()}</th>`).join('');
+  return `<thead class="thead-dark"><tr><th class="d-none d-md-table-cell text-center"><img src="x"></th><th></th><th></th>${th}<th class="text-center" TITLE="${chief}" data-tooltipenabled="true">EC<i class="far fa-crown"></i></th><th class="text-right">&#931;</th><th></th><th class="text-center;"><i class="fal fa-info"></i></th></tr></thead>`;
+}
+
+function scoringCallbackTable(role, rows) {
+  const body = rows.map((r, i) => {
+    const cls = r.state === 'CB' ? 'callback ' : r.state === 'ALT' ? ' alternate ' : '  ';
+    const votes = r.votes.map((v, j) => `<td class="text-center" TITLE="${JUDGES[j]}" data-tooltipenabled="true">${v === 'Y' ? '<span>Yes</span>' : VOTE_LABEL[v]}</td>`).join('');
+    const sum = r.votes.reduce((s, v) => s + ({ Y: 10, A1: 4.5, A2: 4.3, A3: 4.2, N: 0 })[v], 0);
+    return `<tr class="${cls}" data-state="${r.state === 'CB' ? 'CB' : ''}" data-rownum="${i + 1}"><td class="text-center d-none d-md-table-cell">${900 + i}</td><td><a href="#">${r.name}</a></td><td class=""></td>${votes}<td class="text-center" TITLE="${CHIEF}" data-tooltipenabled="true"></td><td class="text-right pr-0"><b>${sum}</b></td><td class="pl-0"></td><td class="text-center"></td></tr>`;
+  }).join('');
+  return `<h4>${role === 'L' ? 'Leader' : 'Follower'}</h4><table class="table w-100 mb-4 border-no-print">${scoringHead(JUDGES, CHIEF)}<tbody>${body}</tbody></table>`;
+}
+
+function scoringFinalTable(rows) {
+  const body = rows.map((r, i) => {
+    const pl = r.placements.map((p, j) => `<td class="text-center" TITLE="${JUDGES[j]}" data-tooltipenabled="true">${p}</td>`).join('');
+    return `<tr class=" " data-state="" data-rownum="${i + 1}"><td class="text-center d-none d-md-table-cell">${900 + i}</td><td><a href="#">${r.l}</a></td><td class=""><a href="#">${r.f}</a></td>${pl}<td class="text-center" TITLE="${CHIEF}" data-tooltipenabled="true"></td><td class="text-right"><b>${i + 1}.</b></td><td class="text-center"></td></tr>`;
+  }).join('');
+  return `<table class="table w-100 mb-4 border-no-print">${scoringHead(JUDGES, CHIEF)}<tbody>${body}</tbody></table>`;
+}
+
+// Novice: 6 leaders / 6 followers in prelim, 4 callbacks + 1 alternate each, final with 4 couples
+const L_PRELIM = [
+  { name: 'Dancer Lead Alpha', votes: ['Y', 'Y', 'Y', 'Y'], state: 'CB' },
+  { name: 'Dancer Lead Bravo', votes: ['Y', 'Y', 'Y', 'N'], state: 'CB' },
+  { name: 'Dancer Lead Charlie', votes: ['Y', 'Y', 'N', 'A1'], state: 'CB' },
+  { name: 'Dancer Lead Delta', votes: ['Y', 'Y', 'N', 'N'], state: 'CB' },
+  { name: 'Dancer Lead Echo', votes: ['Y', 'Y', 'N', 'N'], state: 'ALT' },
+  { name: 'Dancer Lead Foxtrot', votes: ['N', 'N', 'N', 'N'], state: 'OUT' },
+];
+const F_PRELIM = [
+  { name: 'Dancer Follow Alpha', votes: ['Y', 'Y', 'Y', 'Y'], state: 'CB' },
+  { name: 'Dancer Follow Bravo', votes: ['Y', 'Y', 'Y', 'Y'], state: 'CB' },
+  { name: 'Dancer Follow Charlie', votes: ['Y', 'Y', 'Y', 'N'], state: 'CB' },
+  { name: 'Dancer Follow Delta', votes: ['Y', 'N', 'Y', 'N'], state: 'CB' },
+  { name: 'Dancer Follow Echo', votes: ['N', 'Y', 'N', 'A2'], state: 'ALT' },
+  { name: 'Dancer Follow Foxtrot', votes: ['N', 'N', 'N', 'Y'], state: 'OUT' },
+];
+const FINAL = [
+  { l: 'Dancer Lead Delta', f: 'Dancer Follow Alpha', placements: [1, 1, 2, 1] },
+  { l: 'Dancer Lead Alpha', f: 'Dancer Follow Charlie', placements: [2, 2, 1, 2] },
+  { l: 'Dancer Lead Bravo', f: 'Dancer Follow Bravo', placements: [3, 4, 3, 4] },
+  { l: 'Dancer Lead Echo', f: 'Dancer Follow Delta', placements: [4, 3, 4, 3] }, // alternate L05 called up
+];
+
+const scoringPrelimHtml = `<html><body>${scoringCallbackTable('L', L_PRELIM)}${scoringCallbackTable('F', F_PRELIM)}</body></html>`;
+const scoringFinalHtml = `<html><body>${scoringFinalTable(FINAL)}</body></html>`;
+
+// eepro: one prelim file with L + F tables, one finals file
+function eeproCallbackTable(title, rows) {
+  const head = `<tr bgcolor='#ffae5e'><td colspan = '13'>${title}</td></tr><tr><td><em><strong>Count</strong></em></td><td width="400"><em><strong>Competitor</strong></em></td>${JUDGES.map((j) => `<td><em><strong>${j}</strong></em></td>`).join('')}<td><em><strong>BIB</strong></em></td><td><em><strong>Counts (Y-A-N)</strong></em></td><td><em><strong>Sum</strong></em></td><td><em><strong>Promote</strong></em></td><td><em><strong>Alt</strong></em></td></tr>`;
+  const body = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.name}</td>${r.votes.map((v) => `<td>${v}</td>`).join('')}<td>${700 + i}</td><td>x</td><td>0</td><td>${r.state === 'CB' ? 'X' : ''}</td><td>${r.state === 'ALT' ? 'ALT1' : ''}</td></tr>`).join('');
+  return `<table border="1" cellspacing="1" cellpadding="2" align="center">${head}${body}</table>`;
+}
+const eeproPrelimHtml = `<html>${eeproCallbackTable('Novice Jack &amp; Jill Leaders Prelims', L_PRELIM)}${eeproCallbackTable('Novice Jack &amp; Jill Followers Prelims', F_PRELIM)}${eeproCallbackTable('Masters Jack &amp; Jill Leaders Prelims', L_PRELIM)}</html>`;
+const eeproFinalHtml = `<html><table border="1"><tr bgcolor='#ffae5e'><td colspan = '15'>Novice Jack &amp; Jill Finals</td></tr><tr><td><em><strong>Place</strong></em></td><td><em><strong>Competitor</strong></em></td>${JUDGES.map((j) => `<td><em><strong>${j}</strong></em></td>`).join('')}<td><em><strong>BIB</strong></em></td></tr>${FINAL.map((r, i) => `<tr><td>${i + 1}</td><td width='400'>${r.l} and ${r.f}</td>${r.placements.map((p) => `<td>${p}</td>`).join('')}<td>1/2</td></tr>`).join('')}</table></html>`;
+
+describe('wsdc-results-parser helpers', () => {
+  it('normalizes votes and classifies labels', () => {
+    expect(normalizeVote('Yes')).toBe('Y');
+    expect(normalizeVote('Alt2')).toBe('A2');
+    expect(normalizeVote('A3')).toBe('A3');
+    expect(normalizeVote('')).toBeNull();
+    expect(classifyRound('Novice Jack&Jill semi')).toBe('semi');
+    expect(classifyMainDivision('Advanced /All Star Jack&Jill final')).toBe('ADV');
+    expect(classifyMainDivision('Newcomer Jack&Jill prelim')).toBeNull();
+  });
+});
+
+describe('scoring.dance parsing', () => {
+  const hasher = createEphemeralHasher();
+  const prelim = parseScoringRound(scoringPrelimHtml, { division: 'NOV', round: 'prelim' }, hasher);
+  const final = parseScoringRound(scoringFinalHtml, { division: 'NOV', round: 'final' }, hasher);
+
+  it('reads both role tables, judges, chief judge and states', () => {
+    expect(prelim.tables.map((t) => t.role)).toEqual(['L', 'F']);
+    expect(prelim.tables[0].judges).toHaveLength(5);
+    expect(prelim.tables[0].judges.filter((j) => j.isChief)).toHaveLength(1);
+    expect(prelim.tables[0].rows.map((r) => r.state)).toEqual(['CB', 'CB', 'CB', 'CB', 'ALT', 'OUT']);
+    expect(prelim.tables[0].rows[2].sum).toBe(24.5);
+  });
+
+  it('reads final placements and places', () => {
+    expect(final.tables[0].rows).toHaveLength(4);
+    expect(final.tables[0].rows[0].place).toBe(1);
+    expect(final.tables[0].rows[0].placements.slice(0, 4)).toEqual([1, 1, 2, 1]);
+  });
+
+  it('never exposes raw names', () => {
+    const json = JSON.stringify([prelim, final]);
+    expect(json).not.toMatch(/Dancer|Judge/);
+  });
+
+  it('builds an anonymous Dataset-A record with within-event paths', () => {
+    const rec = buildEventLevelRecord([prelim, final], { labels: ['Novice Jack&Jill prelim', 'Masters Jack&Jill final'], fetchedAt: '2027-01-01T00:00:00Z' });
+    expect(() => assertEventLevelAnonymous(rec)).not.toThrow();
+    expect(rec.sideDivisions.masters).toBe(true);
+    const nov = rec.divisions[0];
+    const lp = nov.roles.L.rounds.prelim;
+    expect(lp).toMatchObject({ n: 6, callbacks: 4, alternates: 1, votingJudges: 4, chiefJudgePresent: true, unanimousYes: 1, unanimousNo: 1 });
+    expect(lp.yanHistogram['2-0-2']).toBe(2);
+    expect(lp.nearCutIn).toBe(2); // L03 & L04 with 2 Yes
+    expect(lp.decidedByAltVotes).toBe(2); // L05 also has 2 Yes but is out
+    expect(nov.roles.L.paths.alternateCallups).toBe(1);
+    expect(nov.roles.L.paths.finalistsByFirstRound).toMatchObject({ unanimous: 1, lastTicket: 1, alternate: 1, clear: 1 });
+    expect(nov.roles.L.paths.warmStartersToPodium).toBe(1); // L04 won from last ticket
+    expect(nov.final.couples).toBe(4);
+    expect(nov.final.winnerMajorityFirsts).toBe(true);
+    expect(nov.final.headToHead['3v4'].decidedByOneJudge).toBe(true);
+    expect(rec.judgesTotal).toBe(5);
+  });
+
+  it('extracts RAM-only person features for Dataset B', () => {
+    const people = extractPersonEventFeatures([prelim, final]);
+    const reachedFinal = [...people.values()].filter((p) => p.reached === 'final');
+    expect(reachedFinal).toHaveLength(8);
+    const winnerLeader = [...people.values()].find((p) => p.role === 'L' && p.finalPlace === 1);
+    expect(winnerLeader.firstRoundYShare).toBe(0.5);
+    expect(winnerLeader.partnerFirstRoundYShare).toBe(1);
+  });
+});
+
+describe('eepro.com parsing', () => {
+  const hasher = createEphemeralHasher();
+  const cb = parseEeproCallbackFile(eeproPrelimHtml, hasher);
+  const fin = parseEeproFinalsFile(eeproFinalHtml, hasher);
+
+  it('merges leader/follower tables and skips side divisions', () => {
+    expect(cb.rounds).toHaveLength(1);
+    expect(cb.rounds[0].tables.map((t) => t.role)).toEqual(['L', 'F']);
+    expect(cb.rounds[0].tables[0].rows.map((r) => r.state)).toEqual(['CB', 'CB', 'CB', 'CB', 'ALT', 'OUT']);
+    expect(cb.labels.some((l) => /Masters/.test(l))).toBe(true);
+  });
+
+  it('parses finals couples and builds the same aggregates as scoring.dance', () => {
+    expect(fin.rounds[0].tables[0].rows).toHaveLength(4);
+    const rec = buildEventLevelRecord([...cb.rounds, ...fin.rounds], { labels: [...cb.labels, ...fin.labels] });
+    expect(() => assertEventLevelAnonymous(rec)).not.toThrow();
+    expect(rec.divisions[0].roles.F.rounds.prelim.callbacks).toBe(4);
+    expect(rec.divisions[0].roles.L.paths.alternateCallups).toBe(1);
+  });
+
+  it('counts eepro alternates marked ALTn even when Promote is X', () => {
+    const html = `<html>${eeproCallbackTable('Novice Jack &amp; Jill Leaders Prelims', L_PRELIM)}</html>`
+      .replace(/<td><\/td><td>ALT1<\/td>/, '<td>X</td><td>ALT2</td>');
+    const parsed = parseEeproCallbackFile(html, createEphemeralHasher());
+    const rows = parsed.rounds[0].tables[0].rows;
+    expect(rows.map((r) => r.altRank)).toEqual([null, null, null, null, 2, null]);
+    const m = callbackTableMetrics(parsed.rounds[0].tables[0]);
+    expect(m.callbacks).toBe(5); // Promote X stays the callback signal (baseline-compatible)
+    expect(m.alternates).toBe(1);
+    expect(m.alternatesMarkedPromoted).toBe(1);
+  });
+});
+
+describe('Dataset-A guard', () => {
+  it('rejects person-level rows, keys and hex tokens', () => {
+    expect(() => assertEventLevelAnonymous({ divisions: [{ rows: [] }] })).toThrow(/forbidden field/);
+    expect(() => assertEventLevelAnonymous({ x: { key: 'a' } })).toThrow(/forbidden field/);
+    expect(() => assertEventLevelAnonymous({ x: 'deadbeefdeadbeefdeadbeef' })).toThrow(/hex-like/);
+    expect(() => assertEventLevelAnonymous({ x: [1, 2] })).toThrow(/unexpected array/);
+  });
+});

@@ -48,3 +48,9 @@
    * Aus unseren vorhandenen Mehrjahresdaten (`wsdc-round-funnels-historical.json` + `wsdc-round-funnels.json`, `2018–2026`) eine einfache **Stabilitäts-Einstufung** ableiten (*„stabil kompakt“* vs. *„wachsend“* vs. *„stark schwankend“*).
    * Wo bekannt (optional), **Venue-/Cap-Hinweis** pflegen (*„erfahrungsgemäß limitiert“*), ohne falsche Sicherheit zu versprechen.
    * Im UI ehrlich formulieren: *„Einschätzung auf Basis der letzten Editionen — echte Teilnehmerzahlen variieren jährlich.“*
+8. **Reise- & Kostenaufwand grob einschätzen *(schlank, ohne Live-Preis-APIs)*:** Keine komplexe Flug-/Hotel-/Airbnb-Suche bauen (zu wartungsintensiv, widerspricht 0-€-/API-Key-frei-Architektur). Stattdessen:
+   * **Grobes Aufwands-Label aus der Entfernung** (dynamisch via `calculateHaversineKm`): z. B. `€` *(lokal/Tagesausflug, `≤ 150 km`)* · `€€` *(Bahn/Auto + Wochenende, `≤ 450 km`)* · `€€€` *(Kurzflug/weite Reise, `> 450 km`)*.
+   * Optional ein einfacher Filter **Reiseart** (*egal* / *ohne Flug* / *nur lokal*) statt feingranularer Unterkunfts-Einstellungen.
+9. **Division-Auswahl (`Novice` → `Intermediate` → `Advanced` → `All-Star`):** Passt ideal zum zeitlosen SEO-Namen **`WCS Season Planner`**.
+   * **MVP:** Start mit **`Novice → Intermediate`** (stärkste Datenbasis aus `wsdc-prelim-starts.json`).
+   * **Ausbaustufe 2:** Dropdown für **`Intermediate → Advanced`** und **`Advanced → All-Star`** direkt über die bereits vorhandenen Funnel-Quoten (`INT`, `ADV`, `ALS` in `wsdc-round-funnels.json`) und `wsdc-community-insights.json`.

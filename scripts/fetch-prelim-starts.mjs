@@ -54,6 +54,7 @@ import {
   buildEventMeta,
 } from './lib/wsdc-event-meta.mjs';
 import { createDatasetBAggregator } from './lib/wsdc-dataset-b-aggregator.mjs';
+import { buildRoundFunnelSummary } from './build-round-funnel-summary.mjs';
 
 const USER_AGENT = 'SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)';
 const SCORING_BASE = 'https://scoring.dance';
@@ -521,12 +522,12 @@ async function run() {
     assertEventLevelAnonymous(eventRecord);
     if (writeFunnels) {
       datasetARecords.push({
-        source: ev.source,
         sourceId: ev.sourceId,
         name: ev.name,
         date: ev.date,
         sizeBucket: ev.sizeBucket,
         ...eventRecord,
+        source: eventRecord.source === 'unknown' ? ev.source : eventRecord.source,
       });
     }
 
@@ -955,6 +956,7 @@ async function run() {
       };
       await fs.writeFile(FUNNELS_V2_OUTPUT_PATH, JSON.stringify(funnelsPayload) + '\n', 'utf8');
       console.log(`Saved Dataset-A v2 staging JSON (${datasetARecords.length} events) to ${FUNNELS_V2_OUTPUT_PATH}`);
+      await buildRoundFunnelSummary();
     }
     if (roundIdCacheDirty) {
       const count = await flushRoundIdCache();

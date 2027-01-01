@@ -109,33 +109,52 @@ function sleep(ms) {
 function makePoliteFetcher(domainLabel, delayMs) {
   let lastFetchAt = 0;
   let requestsSent = 0;
+  let skippedRequests = 0;
   return {
     get count() {
       return requestsSent;
     },
+    get skipped() {
+      return skippedRequests;
+    },
     async fetchText(url) {
-      const wait = lastFetchAt + delayMs - Date.now();
-      if (wait > 0) await sleep(wait);
-      lastFetchAt = Date.now();
-      requestsSent++;
-      let res;
-      try {
-        res = await fetch(url, {
-          headers: {
-            'User-Agent': USER_AGENT,
-            Accept: 'text/html,text/plain;q=0.9,*/*;q=0.5',
-          },
-          signal: AbortSignal.timeout(20000),
-        });
-      } catch (err) {
-        console.log(`[${domainLabel}] fetch skip (${err?.name || 'error'}): ${url}`);
-        return null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const wait = attempt === 0 ? (lastFetchAt + delayMs - Date.now()) : 5000;
+        if (wait > 0) await sleep(wait);
+        lastFetchAt = Date.now();
+        requestsSent++;
+        let res;
+        try {
+          res = await fetch(url, {
+            headers: {
+              'User-Agent': USER_AGENT,
+              Accept: 'text/html,text/plain;q=0.9,*/*;q=0.5',
+            },
+            signal: AbortSignal.timeout(20000),
+          });
+        } catch (err) {
+          if (attempt === 0) {
+            console.log(`[${domainLabel}] retry in 5s (${err?.name || 'error'}): ${url}`);
+            continue;
+          }
+          skippedRequests++;
+          console.log(`[${domainLabel}] fetch skip (${err?.name || 'error'}): ${url}`);
+          return null;
+        }
+        if (res.status === 403 || res.status === 429) {
+          throw new Error(`[${domainLabel}] Aborted politely: received HTTP ${res.status}`);
+        }
+        if (res.status >= 500 && res.status < 600 && attempt === 0) {
+          console.log(`[${domainLabel}] retry in 5s (HTTP ${res.status}): ${url}`);
+          continue;
+        }
+        if (!res.ok) {
+          if (res.status >= 500) skippedRequests++;
+          return null;
+        }
+        return res.text();
       }
-      if (res.status === 403 || res.status === 429) {
-        throw new Error(`[${domainLabel}] Aborted politely: received HTTP ${res.status}`);
-      }
-      if (!res.ok) return null;
-      return res.text();
+      return null;
     },
   };
 }
@@ -572,11 +591,23 @@ async function run() {
 
   let roundIdCache = {};
   let roundIdCacheDirty = false;
+  let newCacheEntriesSinceFlush = 0;
   try {
     roundIdCache = JSON.parse(await fs.readFile(ROUND_IDS_CACHE_PATH, 'utf8'));
     if (!roundIdCache || typeof roundIdCache !== 'object') roundIdCache = {};
   } catch {
     roundIdCache = {};
+  }
+  async function flushRoundIdCache() {
+    const sortedCache = {};
+    for (const k of Object.keys(roundIdCache).sort((a, b) => Number(a) - Number(b))) {
+      sortedCache[k] = roundIdCache[k];
+    }
+    await fs.mkdir(path.dirname(ROUND_IDS_CACHE_PATH), { recursive: true });
+    await fs.writeFile(ROUND_IDS_CACHE_PATH, JSON.stringify(sortedCache, null, 2) + '\n', 'utf8');
+    roundIdCacheDirty = false;
+    newCacheEntriesSinceFlush = 0;
+    return Object.keys(sortedCache).length;
   }
   const cachedHits = scoringEvents.filter((e) => Array.isArray(roundIdCache[e.sourceId]) && roundIdCache[e.sourceId].length > 0).length;
   console.log(`Round-ID cache loaded: ${cachedHits}/${scoringEvents.length} scoring.dance events cached (saves ${cachedHits} index requests).`);
@@ -622,6 +653,11 @@ async function run() {
             round: r.round,
           }));
           roundIdCacheDirty = true;
+          newCacheEntriesSinceFlush++;
+          if (!dryTest && newCacheEntriesSinceFlush >= 10) {
+            const count = await flushRoundIdCache();
+            console.log(`  ↳ round-ID cache checkpoint saved (${count} events)`);
+          }
         }
       }
 
@@ -824,6 +860,7 @@ async function run() {
         eventsScanned: sdStats.eventsOk,
         roundPagesParsed: sdStats.roundPagesParsed,
         requestsSent: sdFetcher.count,
+        skippedRequests: sdFetcher.skipped,
         prelimRows: sdStats.prelimRows,
         finalRows: sdStats.finalRows,
         higherDivRefs: sdStats.higherRefs,
@@ -835,6 +872,7 @@ async function run() {
         eventsScanned: eeStats.eventsOk,
         filesParsed: eeStats.filesParsed,
         requestsSent: eeFetcher.count,
+        skippedRequests: eeFetcher.skipped,
         prelimRows: eeStats.prelimRows,
         finalRows: eeStats.finalRows,
         higherDivRefs: eeStats.higherRefs,
@@ -897,12 +935,8 @@ async function run() {
       console.log(`Saved Dataset-A v2 staging JSON (${datasetARecords.length} events) to ${FUNNELS_V2_OUTPUT_PATH}`);
     }
     if (roundIdCacheDirty) {
-      const sortedCache = {};
-      for (const k of Object.keys(roundIdCache).sort((a, b) => Number(a) - Number(b))) {
-        sortedCache[k] = roundIdCache[k];
-      }
-      await fs.writeFile(ROUND_IDS_CACHE_PATH, JSON.stringify(sortedCache, null, 2) + '\n', 'utf8');
-      console.log(`Saved non-PII round-ID cache (${Object.keys(sortedCache).length} events) to ${ROUND_IDS_CACHE_PATH}`);
+      const count = await flushRoundIdCache();
+      console.log(`Saved non-PII round-ID cache (${count} events) to ${ROUND_IDS_CACHE_PATH}`);
     }
   }
 }

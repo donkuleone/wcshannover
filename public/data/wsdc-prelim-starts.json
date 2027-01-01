@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "generatedAt": "2027-01-01",
+  "mode": "combined-full-pass",
+  "scope": "Combined full pass (2022–2026): scoring.dance EU/NA/4 APAC + eepro.com NA/EU; all 5 divisions tracked.",
+  "methodology": "Single ephemeral RAM-only HMAC-SHA256 salt across both portals; >=70% home-region rule for NOV, >=60% home vs away for INT/ADV/ALS/CHMP; zero names/IDs/hashes stored.",
+  "sources": {
+    "scoringDance": {
+      "eventsScanned": 270,
+      "roundPagesParsed": 2310,
+      "requestsSent": 2581,
+      "prelimRows": 33566,
+      "finalRows": 7332,
+      "higherDivRefs": 51121,
+      "finalistMatchPct": 98.8
+    },
+    "eepro": {
+      "eventsScanned": 84,
+      "filesParsed": 172,
+      "requestsSent": 175,
+      "prelimRows": 11867,
+      "finalRows": 2312,
+      "higherDivRefs": 30471,
+      "finalistMatchPct": 99.6
+    },
+    "apacTravelMatches": 349
+  },
+  "cohorts": {
+    "EU": {
+      "label": "EU (>=70% EU starts)",
+      "note": "Primary estimate based on nearly complete scoring.dance EU coverage (2022 lead-in excluded).",
+      "totalTracks": 6734,
+      "excludedLeadIn2022": 968,
+      "quality": {
+        "ambiguousSameWeekend": 0,
+        "ambiguousHigherBeforeNov": 81,
+        "ambiguousPct": 1.2,
+        "gatePassed": true
+      },
+      "noviceStartsToFirstFinal": {
+        "n": 1549,
+        "median": 2,
+        "buckets": {
+          "1": 535,
+          "2to3": 506,
+          "4to6": 336,
+          "7plus": 172
+        }
+      },
+      "noviceStartsToFiveFinals": {
+        "n": 205,
+        "median": 9,
+        "buckets": {
+          "5": 15,
+          "6to8": 71,
+          "9to12": 68,
+          "13to20": 44,
+          "20plus": null
+        },
+        "byRole": {
+          "L": {
+            "n": 109,
+            "median": 9
+          },
+          "F": {
+            "n": 96,
+            "median": 10
+          }
+        }
+      }
+    },
+    "NA": {
+      "label": "NA (>=70% NA starts — lower bound)",
+      "note": "Lower bound only: other US portals outside eepro.com and scoring.dance are not included.",
+      "totalTracks": 5456,
+      "excludedLeadIn2022": 486,
+      "quality": {
+        "ambiguousSameWeekend": 0,
+        "ambiguousHigherBeforeNov": 55,
+        "ambiguousPct": 1,
+        "gatePassed": true
+      },
+      "noviceStartsToFirstFinal": {
+        "n": 1307,
+        "median": 2,
+        "buckets": {
+          "1": 615,
+          "2to3": 452,
+          "4to6": 190,
+          "7plus": 50
+        }
+      },
+      "noviceStartsToFiveFinals": {
+        "n": 39,
+        "median": 9,
+        "buckets": {
+          "5": null,
+          "6to8": 14,
+          "9to12": 14,
+          "13to20": null,
+          "20plus": null
+        },
+        "byRole": {
+          "L": {
+            "n": 23,
+            "median": 10
+          },
+          "F": {
+            "n": 16,
+            "median": 8
+          }
+        }
+      }
+    },
+    "mixedTravelers": {
+      "totalTracks": 448,
+      "note": "Cross-continent travelers without >=70% share in EU or NA (excluded from regional averages)."
+    }
+  },
+  "homeVsAway": {
+    "INT": {
+      "dancers": 345,
+      "homeStarts": 3311,
+      "homeFinalPct": 29.1,
+      "awayStarts": 537,
+      "awayFinalPct": 23.6
+    },
+    "ADV": {
+      "dancers": 306,
+      "homeStarts": 4159,
+      "homeFinalPct": 35,
+      "awayStarts": 567,
+      "awayFinalPct": 25.9
+    },
+    "ALS": {
+      "dancers": 219,
+      "homeStarts": 3804,
+      "homeFinalPct": 51,
+      "awayStarts": 557,
+      "awayFinalPct": 42.9
+    },
+    "CHMP": {
+      "dancers": 55,
+      "homeStarts": 485,
+      "homeFinalPct": 52.8,
+      "awayStarts": 130,
+      "awayFinalPct": 66.2
+    }
+  }
+}

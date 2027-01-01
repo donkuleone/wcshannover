@@ -254,6 +254,20 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
     * **Einig in der Vorrunde, uneinig im Finale:** Bleibt ein in der Vorrunde einiges Panel auch im Finale einig?
     * **Gleiches Panel am selben Wochenende:** Mehr Podien für Doppelstarter:innen (`NOV` + `INT`), wenn dieselben Judges beide Divisionen werten?
     * **Saisonverlauf:** Sind `NOV`-Felder im Herbst erfahrener (mehr `3+`-Finalisten) als im Frühjahr? Timing-Faktor für den **`WCS Season Planner`**.
+14. **Richter-Erfahrung über Events & „Momentaufnahme“-Effekt (`n ≥ 10`, nur Aggregate über anonyme Laufzeit-IDs gemäß Punkt 13, *aufgenommen am 01.01.2027*):**
+    * **Fachlicher Rahmen (verbindlich für die Interpretation):** Judges stehen gemeinsam auf der Fläche und werten **unabhängig voneinander per App relativ** (Callbacks bzw. Reihung), die Plätze berechnet das System automatisch. Es gibt daher **kein bewusstes „Gegen-das-Panel-Werten“** — Einigkeit ist echte unabhängige Übereinstimmung, Abweichung bedeutet „anders gesehen“ (Blickwinkel, Moment, Stil-Geschmack), nie Taktik. Jede Story muss das so formulieren.
+    * **Erfahrung & Streuung:** (a) Liegen Judges mit `20+` Einsätzen näher am restlichen Panel als Judges mit `< 5` (Stufen `1–4` / `5–19` / `20+`)? (b) Lernkurve: durchschnittliche Panel-Nähe vom 1. bis 10. Einsatz. (c) Stabilität über Saisons (Verteilung der Drift, nie einzelne Judges).
+    * **Panel-Zusammensetzung:** (a) Gemischte Panels (Neulinge + Routiniers) vs. reine Neulings-Panels. (b) „Eingespielte Paare“: Sind sich oft gemeinsam wertende Judges ähnlicher? (c) Überkontinentale Judges (z. B. NA-Judges auf EU-Events), nur falls Herkunft ableitbar.
+    * **Einfluss auf Tänzer:innen:** (a) Wie oft entscheidet eine einzelne abweichende Stimme über den Finaleinzug? (b) Optional: Werten Judges in ihrer eigenen Tanzrolle anders (nur falls Judge-Rolle ableitbar). (c) Einigkeit Vorrunde (Callbacks) vs. Finale (Reihung) je Erfahrungsstufe.
+    * **Auslastung:** (a) Sinkt die Panel-Nähe, je mehr Runden ein Judge am selben Wochenende schon gewertet hat? (b) Konzentration: Anteil aller Wertungen einer Region, der von den `10 %` einsatzstärksten Judges stammt (ohne Namen).
+    * **„Momentaufnahme“-Effekt (Kern-Story):** Judges sehen jedes Paar nur kurz; je voller die Fläche, desto zufälliger, ob ein starker Moment oder ein Fehler gerade gesehen wird.
+      * *„Wie viele Sekunden sieht dich ein Judge?“* — Illustrative Schätzung aus Runden-/Heat-Größe und üblicher Songlänge (klar als Modellrechnung gekennzeichnet).
+      * *Augen pro Paar:* Verhältnis Panel-Größe zu Paaren auf der Fläche vs. Panel-Einigkeit.
+      * *Lotterie-Zone:* Anteil der Callback-Entscheidungen mit `1` Stimme Vorsprung bzw. Rückstand in Abhängigkeit von der Feldgröße; wächst das „knappe Mittelfeld“ mit der Zahl der Paare?
+      * *Zweite Chance:* Wie oft erreichen in **großen** Vorrunden ausgeschiedene Tänzer:innen beim nächsten Event ein Finale — verglichen mit Ausgeschiedenen aus **kleinen** Vorrunden (Hinweis auf Zufall statt Niveau)?
+      * *Reproduzierbarkeit:* Schwanken die Ergebnisse derselben Person bei zwei zeitnahen Events stärker, wenn die Felder groß sind?
+      * *Vorhersagekraft:* Sagt die Vorrunden-Stärke das Final-Ergebnis in großen Feldern schlechter voraus als in kleinen?
+      * Heat-Einteilung ist auf den Ergebnisseiten ggf. nicht sichtbar → dann Rundengröße je Panel als Näherung, offen in der Methodik-Box benannt.
 
 
 

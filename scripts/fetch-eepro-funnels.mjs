@@ -167,8 +167,15 @@ function parseArgs(argv) {
   let onlyMissing = false;
   let historical = false;
   let writeV2 = false;
+  let v2Only = false;
+  let ids = null;
   for (const arg of argv.slice(2)) {
-    if (arg.startsWith('--limit=')) {
+    if (arg.startsWith('--ids=')) {
+      ids = new Set(arg.slice('--ids='.length).split(',').map((s) => s.trim()).filter(Boolean));
+    } else if (arg === '--v2-only') {
+      v2Only = true;
+      writeV2 = true;
+    } else if (arg.startsWith('--limit=')) {
       const val = Number(arg.slice('--limit='.length));
       if (Number.isFinite(val) && val > 0) limit = val;
     } else if (arg.startsWith('--delay-ms=')) {
@@ -182,7 +189,7 @@ function parseArgs(argv) {
       writeV2 = true;
     }
   }
-  return { limit, delayMs, onlyMissing, historical, writeV2 };
+  return { limit, delayMs, onlyMissing, historical, writeV2, v2Only, ids };
 }
 
 function sleep(ms) {
@@ -316,7 +323,7 @@ function parseFinalsHtml(html, divMap) {
 }
 
 async function run() {
-  const { limit, delayMs, onlyMissing, historical, writeV2 } = parseArgs(process.argv);
+  const { limit, delayMs, onlyMissing, historical, writeV2, v2Only, ids } = parseArgs(process.argv);
   const v2Hasher = writeV2 ? createEphemeralHasher() : null;
   const v2Records = [];
   const targetList = historical ? HISTORICAL_EVENTS : CURATED_EVENTS;
@@ -334,9 +341,9 @@ async function run() {
   const prevRequests = Number(existing.sampleScope?.requestsSent ?? 0);
   const existingKeys = new Set(existingEvents.map((e) => `${e.source ?? 'scoring.dance'}:${e.sourceId}`));
 
-  const pool = onlyMissing
+  const pool = (onlyMissing
     ? targetList.filter((e) => !existingKeys.has(`eepro.com:${e.sourceId}`))
-    : targetList;
+    : targetList).filter((e) => !ids || ids.has(e.sourceId));
   const targets = pool.slice(0, limit);
 
   if (targets.length === 0) {
@@ -497,7 +504,11 @@ async function run() {
       existingV2 = [];
     }
     const mergedMap = new Map(existingV2.map((e) => [`${e.source}:${e.sourceId}`, e]));
-    for (const r of v2Records) mergedMap.set(`${r.source}:${r.sourceId}`, r);
+    for (const r of v2Records) {
+      // Replace stale placeholder rows (e.g. source 'unknown' from events that once parsed 0 rounds)
+      mergedMap.delete(`unknown:${r.sourceId}`);
+      mergedMap.set(`${r.source}:${r.sourceId}`, r);
+    }
     const merged = [...mergedMap.values()];
     await fs.mkdir(path.dirname(V2_OUTPUT_PATH), { recursive: true });
     await fs.writeFile(V2_OUTPUT_PATH, JSON.stringify({
@@ -510,6 +521,8 @@ async function run() {
     }) + '\n', 'utf8');
     console.log(`Merged ${v2Records.length} Dataset-A v2 event(s) into ${V2_OUTPUT_PATH} (${merged.length} total).`);
   }
+
+  if (v2Only) return; // never touch the v1 files in --v2-only mode
 
   if (onlyMissing || historical || limit >= targetList.length) {
     await fs.mkdir(path.dirname(outputPath), { recursive: true });

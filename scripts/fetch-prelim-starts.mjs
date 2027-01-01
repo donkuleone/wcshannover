@@ -83,6 +83,13 @@ const EEPRO_FILE_OVERRIDES = {
   grandnationals2026: { prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
   grandnationals2025: { prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
   michiganclassic2024: { prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
+  // Pre-COVID 2019 historical events (synced with HISTORICAL_EVENTS in fetch-eepro-funnels.mjs)
+  madjam2019: { prelimFiles: ['jackandjillprelims.html'], finalFiles: ['jackandjillfinals.html'] },
+  dcsx2019: { prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
+  asc2019: { prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
+  theopen2019: { prelimFiles: ['jackjillswingprelimssemis.html', 'jackjillswingprelimssemisallstar.html'], finalFiles: ['jackjillswingfinals.html'] },
+  phillyswing2019: { prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
+  capitalswing2019: { prelimFiles: ['jackandjillprelimssemis.html'], finalFiles: ['jackandjillfinals.html'] },
 };
 
 // Single ephemeral HMAC hasher lives strictly in RAM for the duration of this process.

@@ -13,6 +13,7 @@ import {
   type OrganizerMockupId,
 } from '../components/OrganizerSiteMockups';
 import { SubmitEventModal } from '../components/SubmitEventModal';
+import { FOR_ORGANIZERS_COPY } from '../lib/forOrganizersCopy.ts';
 import { getCurrentPublicLocale, pickPublic } from '../lib/i18n.ts';
 import type { NudgeShow, PreviewDataMode } from '../lib/organizerEmbed.ts';
 import { applyTheme, getInitialTheme, type ThemeMode } from '../lib/theme.ts';
@@ -53,28 +54,13 @@ export function ForOrganizersPage() {
         {/* Hero */}
         <section class="text-center space-y-3 max-w-3xl mx-auto">
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-wcsPink-100 text-wcsPink-700 dark:bg-wcsPink-900/50 dark:text-wcsPink-300 border border-wcsPink-200 dark:border-wcsPink-800">
-            {pickPublic({
-              de: 'Für Event-Veranstalter:innen · Kostenlos & ohne Lock-in',
-              en: 'For event organizers · Free & no lock-in',
-              fr: 'Pour les organisateurs · Gratuit & sans engagement',
-              pl: 'Dla organizatorów · Bezpłatnie i bez zobowiązań',
-            }, locale)}
+            {FOR_ORGANIZERS_COPY[pubLocale].badge}
           </span>
           <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-wcsNavy-900 dark:text-white leading-tight">
-            {pickPublic({
-              de: 'Warteliste & Tickets auf eurer Website einbinden',
-              en: 'Add the Waitlist & Tickets Board to your website',
-              fr: 'Intégrez le tableau Liste d’attente & Billets sur votre site',
-              pl: 'Dodaj tablicę List oczekujących i Biletów na swoją stronę',
-            }, locale)}
+            {FOR_ORGANIZERS_COPY[pubLocale].h1}
           </h1>
           <p class="text-sm sm:text-base text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
-            {pickPublic({
-              de: 'Bezahlung, Role-Balance und Namensänderung bleiben zu 100 % bei euch. Wählt den Weg, der zu eurer Website passt – vom schnellen Link über den kompakten Nudge bis zur eingebetteten Live-Liste – und seht sofort, wie es aussieht.',
-              en: 'Payment, role balance, and name transfers stay 100% with you. Pick what fits your website – from a simple link to a compact nudge or an inline live list – and see instantly how it looks.',
-              fr: 'Paiement, équilibre des rôles et changements de nom restent à 100 % entre vos mains. Choisissez le format adapté à votre site – du simple lien au rappel compact ou à la liste intégrée en direct – et voyez immédiatement le rendu.',
-              pl: 'Płatności, balans ról i zmiany nazwisk w 100% zostają u was. Wybierzcie formę pasującą do waszej strony – od prostego linku, przez zwięzłą wskazówkę, po osadzoną listę na żywo – i od razu zobaczcie podgląd.',
-            }, locale)}
+            {FOR_ORGANIZERS_COPY[pubLocale].intro}
           </p>
         </section>
 
@@ -90,20 +76,10 @@ export function ForOrganizersPage() {
         <section class="space-y-4">
           <div class="text-center space-y-1">
             <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-wcsNavy-900 dark:text-white">
-              {pickPublic({
-                de: 'So könnte es auf eurer Website aussehen',
-                en: 'How it can look on your website',
-                fr: 'Aperçu sur votre site web',
-                pl: 'Tak może to wyglądać na waszej stronie',
-              }, locale)}
+              {FOR_ORGANIZERS_COPY[pubLocale].examplesHeading}
             </h2>
             <p class="text-xs sm:text-sm text-wcsNavy-500 dark:text-slate-400">
-              {pickPublic({
-                de: 'Zwei fiktive Beispiel-Websites in der Gesamtansicht. Klickt auf ein Bild zum Vergrößern.',
-                en: 'Two fictional full event websites. Click either preview to enlarge.',
-                fr: 'Deux sites d’événements fictifs en vue complète. Cliquez sur un aperçu pour l’agrandir.',
-                pl: 'Dwie przykładowe, fikcyjne strony wydarzeń. Kliknij podgląd, aby powiększyć.',
-              }, locale)}
+              {FOR_ORGANIZERS_COPY[pubLocale].examplesSubtitle}
             </p>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -143,33 +119,14 @@ export function ForOrganizersPage() {
         </section>
 
         <section class="rounded-2xl bg-wcsNavy-50/80 dark:bg-wcsNavy-800/60 border border-wcsNavy-200 dark:border-slate-700/80 p-5 text-xs text-wcsNavy-600 dark:text-slate-300 space-y-1.5">
-          <p>
-            {pickPublic({
-              de: 'Die Pinnwand-Liste ist bewusst nur lesend (sicher & spamfrei): „Eintrag erstellen“ und „Nachricht“ öffnen eure Event-Seite auf sugarpush.dance.',
-              en: 'The board list is read-only by design (safe & spam-proof): “New post” and “Message” open your event page on sugarpush.dance.',
-              fr: 'La liste du tableau est volontairement en lecture seule (sûre & sans spam) : « Nouvelle annonce » et « Message » ouvrent votre page d’événement sur sugarpush.dance.',
-              pl: 'Lista na tablicy jest celowo tylko do odczytu (bezpieczna i bez spamu): „Dodaj ogłoszenie” oraz „Wiadomość” otwierają stronę wydarzenia na sugarpush.dance.',
-            }, locale)}
-          </p>
-          <p>
-            {pickPublic({
-              de: 'Datenschutz: Das Embed zählt ausschließlich anonyme Tagesaufrufe und Klicks pro Domain und Darstellungsform (Liste oder Nudge) – ohne Cookies, IP-Adressen oder Seitenpfade. Links tragen UTM-Parameter (utm_source=embed).',
-              en: 'Privacy: the embed only records anonymous daily load and click counts per domain and format (list or nudge) – no cookies, IP addresses, or page paths. Outgoing links carry UTM tags (utm_source=embed).',
-              fr: 'Confidentialité : le widget ne compte que des affichages et clics journaliers anonymes par domaine et format (liste ou rappel) – sans cookies, adresses IP ni chemins de page. Les liens sortants portent un paramètre UTM (utm_source=embed).',
-              pl: 'Prywatność: widget zlicza wyłącznie anonimowe dzienne wyświetlenia i kliknięcia dla domeny i formatu (lista lub wskazówka) – bez cookies, adresów IP i ścieżek stron. Linki wychodzące zawierają tag UTM (utm_source=embed).',
-            }, locale)}
-          </p>
+          <p>{FOR_ORGANIZERS_COPY[pubLocale].readOnlyNote}</p>
+          <p>{FOR_ORGANIZERS_COPY[pubLocale].privacyNote}</p>
         </section>
 
         {/* Attribute table */}
         <section class="rounded-2xl bg-wcsNavy-50 dark:bg-wcsNavy-800 border border-wcsNavy-200 dark:border-slate-700/80 p-6 space-y-3">
           <h2 class="text-base font-bold text-wcsNavy-900 dark:text-white">
-            {pickPublic({
-              de: 'Verfügbare Attribute',
-              en: 'Available attributes',
-              fr: 'Attributs disponibles',
-              pl: 'Dostępne atrybuty',
-            }, locale)}
+            {FOR_ORGANIZERS_COPY[pubLocale].attributesHeading}
           </h2>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs sm:text-sm border-collapse">

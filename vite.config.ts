@@ -19,8 +19,15 @@ import {
   getEventDetailSharedScript,
   renderStaticEventDetailHtml,
 } from './src/lib/eventPageTemplate.ts';
+import { renderAboutStaticMainHtml } from './src/lib/aboutCopy.ts';
+import {
+  buildBoardLandingFaqJsonLd,
+  renderBoardLandingStaticMainHtml,
+} from './src/lib/boardLandingCopy.ts';
 import { isRegionalEvent } from './src/lib/filter.ts';
-import { getLocalizedRoute, type Locale, type PublicLocale } from './src/lib/i18n.ts';
+import { renderForOrganizersStaticMainHtml } from './src/lib/forOrganizersCopy.ts';
+import { getLocalizedRoute, t, type Locale, type PublicLocale } from './src/lib/i18n.ts';
+import { groupNetworkLinksBySection, NETWORK_LINKS } from './src/lib/network.ts';
 import { aggregateRegionalOrganizers } from './src/lib/organizers.ts';
 import {
   aggregatePros,
@@ -1150,6 +1157,68 @@ function applyBrandHtmlTransform(): Plugin {
           .replace(/<a href="\/wsdc\/">/g, '<a href="/de/wsdc/">');
       }
 
+      // Single-Source-of-Truth pre-hydration HTML injection (DE/EN)
+      const boardPresetByFile: Array<{ file: string; preset: 'all' | 'tickets' | 'partner'; locale: 'de' | 'en' }> = [
+        { file: path.resolve(process.cwd(), 'swap-board/index.html'), preset: 'all', locale: 'de' },
+        { file: path.resolve(process.cwd(), 'en/swap-board/index.html'), preset: 'all', locale: 'en' },
+        { file: path.resolve(process.cwd(), 'ticket-swap/index.html'), preset: 'tickets', locale: 'de' },
+        { file: path.resolve(process.cwd(), 'en/ticket-swap/index.html'), preset: 'tickets', locale: 'en' },
+        { file: path.resolve(process.cwd(), 'partner-search/index.html'), preset: 'partner', locale: 'de' },
+        { file: path.resolve(process.cwd(), 'en/partner-search/index.html'), preset: 'partner', locale: 'en' },
+      ];
+      const matchedBoard = boardPresetByFile.find((entry) => entry.file === resolvedFile);
+      if (matchedBoard) {
+        const boardMain = renderBoardLandingStaticMainHtml(matchedBoard.preset, matchedBoard.locale);
+        next = next.replace(/<main\b[^>]*>[\s\S]*?<\/main>/i, boardMain);
+        if (!/<script[^>]*type="application\/ld\+json"[^>]*>/i.test(next)) {
+          const faqJsonLd = JSON.stringify(
+            buildBoardLandingFaqJsonLd(matchedBoard.preset, matchedBoard.locale),
+            null,
+            2,
+          );
+          next = next.replace(
+            /<\/head>/i,
+            `    <script type="application/ld+json">\n${faqJsonLd}\n    </script>\n</head>`,
+          );
+        }
+      } else if (
+        resolvedFile === path.resolve(process.cwd(), 'about/index.html') ||
+        resolvedFile === path.resolve(process.cwd(), 'en/about/index.html')
+      ) {
+        next = next.replace(
+          /<main\b[^>]*>[\s\S]*?<\/main>/i,
+          renderAboutStaticMainHtml(isEn ? 'en' : 'de'),
+        );
+      } else if (
+        resolvedFile === path.resolve(process.cwd(), 'for-organizers/index.html') ||
+        resolvedFile === path.resolve(process.cwd(), 'en/for-organizers/index.html')
+      ) {
+        next = next.replace(
+          /<main\b[^>]*>[\s\S]*?<\/main>/i,
+          renderForOrganizersStaticMainHtml(isEn ? 'en' : 'de'),
+        );
+      } else if (
+        resolvedFile === path.resolve(process.cwd(), 'netzwerk/index.html') ||
+        resolvedFile === path.resolve(process.cwd(), 'en/network/index.html')
+      ) {
+        const netLocale: Locale = isEn ? 'en' : 'de';
+        const groups = groupNetworkLinksBySection(NETWORK_LINKS, netLocale);
+        const homeHref = getLocalizedRoute('home', netLocale);
+        const netSections = groups
+          .map(
+            ({ section, items }) =>
+              `<section><h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.subtitle)}</p><ul>${items
+                .map(
+                  (item) =>
+                    `<li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a> (${escapeHtml(item.scopeLabel)}) – ${escapeHtml(item.description)}</li>`,
+                )
+                .join('')}</ul></section>`,
+          )
+          .join('');
+        const netMain = `<main><h1>${escapeHtml(t('network.heading', netLocale))}</h1><p>${escapeHtml(t('network.lead', netLocale))}</p>${netSections}<section><h2>${escapeHtml(t('network.ctaHeading', netLocale))}</h2><p>${escapeHtml(t('network.ctaBody', netLocale))}</p></section><p><a href="${escapeHtml(homeHref)}">${escapeHtml(t('common.home', netLocale))}</a>${ACTIVE_BRAND.features.organizersDirectory ? ` · <a href="/veranstalter/">${escapeHtml(t('network.ctaOrganizers', netLocale))}</a>` : ''}</p></main>`;
+        next = next.replace(/<main\b[^>]*>[\s\S]*?<\/main>/i, netMain);
+      }
+
       next = next.replace(/learn global\. share local\./g, getLocalizedClaim(isEn ? 'en' : 'de'));
       return next;
     },
@@ -2181,16 +2250,16 @@ function generateEventDetailPages(): Plugin {
                         kalender: '<main><h1>Calendrier mensuel West Coast Swing</h1><p>Retrouvez toutes les soirées, cours réguliers, workshops Pro et festivals WSDC West Coast Swing à venir dans une grille mensuelle claire. Filtrez par ville, catégorie ou mois, consultez les détails en un clic et exportez vos dates ou flux calendrier vers Apple, Google ou Outlook.</p><section><h2>Pensé pour planifier vos week-ends rapidement</h2><p>Passez librement du calendrier mensuel à la carte interactive et à la liste complète. Les événements passés sont automatiquement masqués pour repérer en un instant vos prochains week-ends libres.</p></section><p><a href="/fr/">Accueil</a> · <a href="/fr/carte/">Carte des événements</a> · <a href="/fr/bpm/">Compteur BPM</a></p></main>',
                         karte: '<main><h1>Carte des événements West Coast Swing</h1><p>Explorez les soirées, cours réguliers, workshops Pro et festivals WSDC West Coast Swing à venir sur une carte interactive. Choisissez une ville de départ ou votre position, filtrez par rayon, période et catégorie, et préparez votre trajet avec itinéraire et export calendrier.</p><section><h2>Trouvez votre prochaine piste plus vite</h2><p>Chaque repère affiche l’essentiel d’un coup d’œil : date, ville, type d’événement et lien direct vers la fiche détaillée. Basculez à tout moment vers le calendrier mensuel ou la liste.</p></section><p><a href="/fr/">Accueil</a> · <a href="/fr/calendrier/">Calendrier mensuel</a> · <a href="/fr/bpm/">Compteur BPM</a></p></main>',
                         worldMap: '<main><h1>Carte mondiale West Coast Swing</h1><p>Carte mondiale interactive des festivals WSDC Registry, événements Pro, soirées et workshops West Coast Swing. Comparez les régions, découvrez de nouvelles villes et repérez les week-ends à venir partout dans le monde.</p><section><h2>Explorer à l’échelle mondiale, filtrer avec précision</h2><p>Combinez les filtres par continent, pays et période avec les catégories WSDC, Pro et soirées locales. Chaque repère renvoie vers la fiche complète de l’événement – gratuitement et sans compte.</p></section><p><a href="/fr/">Accueil</a> · <a href="/fr/wsdc/">Festivals WSDC</a> · <a href="/fr/evenements/">Tous les événements</a> · <a href="/fr/calendrier/">Calendrier mensuel</a></p></main>',
-                        about: '<main><h1>You are West Coast Swing</h1><p>Every floor matters – from your hometown to global events. Projet communautaire indépendant dédié au West Coast Swing : sans publicité, sans frais et sans compte. Nous réunissons soirées, cours réguliers, workshops, événements Pro et festivals WSDC dans un espace calme et rapide.</p><section><h2>Ouvert, indépendant et entretenu par la communauté</h2><p>Danseuses, danseurs et organisateurs peuvent proposer un nouvel événement via un simple lien ou signaler une mise à jour. Toutes les dates sont consultables sur la carte et en flux calendrier.</p></section><p><a href="/fr/">Accueil</a> · <a href="/fr/evenements/">Tous les événements</a> · <a href="/fr/wsdc/">Festivals WSDC</a> · <a href="/fr/bpm/">Compteur BPM</a></p></main>',
-                        forOrganizers: '<main><h1>Intégrez le tableau Liste d’attente &amp; Billets sur votre site</h1><p>Pour les organisateurs · Gratuit &amp; sans engagement. Paiement, équilibre des rôles et changements de nom restent à 100 % entre vos mains. Choisissez le format adapté à votre site – du simple lien au rappel compact ou à la liste intégrée en direct – et voyez immédiatement le rendu.</p><section><h2>Trois options d’intégration simples</h2><p>Créez un lien direct vers #board, affichez une carte d’information légère sur votre page d’inscription ou intégrez la liste en lecture seule via Web Component ou DIV + JS – sans frais et sans compte.</p></section><p><a href="/fr/">Accueil</a> · <a href="/fr/evenements/">Tous les événements</a></p></main>',
+                        about: renderAboutStaticMainHtml('fr'),
+                        forOrganizers: renderForOrganizersStaticMainHtml('fr'),
                       },
                       pl: {
                         bpm: '<main><h1>Licznik BPM West Coast Swing</h1><p>Zmierz tempo dowolnego utworu w kilka sekund przez dotyk, kliknięcie lub spację – bezpośrednio w przeglądarce, bezpłatnie i bez konta. Licznik wylicza średnią kroczącą, wygładza nierówne uderzenia i przypisuje piosenkę do typowych stref tempa West Coast Swing.</p><section><h2>Typowe strefy tempa w West Coast Swing</h2><ul><li>Wolne (poniżej 88 BPM): ballady, R&amp;B i utwory akustyczne dające przestrzeń na połączenie.</li><li>Klasyczny groove WCS (88–108 BPM): idealny zakres na sociale, zajęcia i większość rund turniejowych.</li><li>Up-tempo (109–120 BPM): szybsze utwory pop i funk wymagające bardziej zwartej pracy stóp.</li><li>Bardzo szybkie (powyżej 120 BPM): energiczne piosenki do precyzyjnego tańca.</li></ul></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/mapa/">Mapa wydarzeń</a> · <a href="/pl/kalendarz/">Kalendarz miesięczny</a></p></main>',
                         kalender: '<main><h1>Kalendarz miesięczny West Coast Swing</h1><p>Wszystkie nadchodzące sociale, regularne zajęcia, warsztaty Pro i festiwale WSDC West Coast Swing w przejrzystej siatce miesięcznej. Filtruj według miasta, kategorii lub miesiąca, otwieraj szczegóły jednym kliknięciem i eksportuj terminy lub subskrybowane kalendarze do Apple, Google i Outlook.</p><section><h2>Wygodne planowanie weekendów</h2><p>Przełączaj się płynnie między kalendarzem miesięcznym, interaktywną mapą i listą wydarzeń. Minione terminy są automatycznie ukrywane, aby łatwiej znaleźć wolne weekendy i pobliskie imprezy.</p></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/mapa/">Mapa wydarzeń</a> · <a href="/pl/bpm/">Licznik BPM</a></p></main>',
                         karte: '<main><h1>Mapa wydarzeń West Coast Swing</h1><p>Odkrywaj nadchodzące sociale, regularne zajęcia, warsztaty Pro i festiwale WSDC West Coast Swing na interaktywnej mapie. Wybierz miasto startowe lub swoją lokalizację, filtruj według promienia, terminu i kategorii oraz planuj wyjazd z trasą dojazdu i eksportem do kalendarza.</p><section><h2>Szybciej na kolejny parkiet</h2><p>Każdy znacznik na mapie pokazuje najważniejsze dane: datę, miasto, typ wydarzenia oraz bezpośredni link do pełnej strony wydarzenia. W każdej chwili przejdziesz do kalendarza miesięcznego lub listy.</p></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/kalendarz/">Kalendarz miesięczny</a> · <a href="/pl/bpm/">Licznik BPM</a></p></main>',
                         worldMap: '<main><h1>Mapa świata West Coast Swing</h1><p>Interaktywna mapa świata festiwali WSDC Registry, wydarzeń Pro, sociali i warsztatów West Coast Swing. Porównuj regiony, odkrywaj nowe miasta taneczne i sprawdzaj nadchodzące weekendowe wydarzenia na całym świecie.</p><section><h2>Odkrywaj globalnie, filtruj precyzyjnie</h2><p>Łącz filtry kontynentów, krajów i dat z kategoriami WSDC, Pro oraz lokalnymi socialami. Każdy znacznik prowadzi prosto do strony wydarzenia z terminami, miejscem i oficjalnymi linkami – bezpłatnie i bez konta.</p></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/wsdc/">Festiwale WSDC</a> · <a href="/pl/wydarzenia/">Wszystkie wydarzenia</a> · <a href="/pl/kalendarz/">Kalendarz miesięczny</a></p></main>',
-                        about: '<main><h1>You are West Coast Swing</h1><p>Every floor matters – from your hometown to global events. Niezależny projekt społecznościowy West Coast Swing: bez reklam, bez opłat i bez konta. Łączymy sociale, regularne zajęcia, warsztaty, wydarzenia Pro i festiwale WSDC w jednym spokojnym, szybkim miejscu.</p><section><h2>Otwarte, niezależne i współtworzone przez społeczność</h2><p>Tancerze i organizatorzy mogą zgłosić nowe wydarzenie prostym linkiem lub przesłać poprawki w dowolnym momencie. Wszystkie terminy są dostępne na mapie oraz w subskrybowanych kalendarzach.</p></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/wydarzenia/">Wszystkie wydarzenia</a> · <a href="/pl/wsdc/">Festiwale WSDC</a> · <a href="/pl/bpm/">Licznik BPM</a></p></main>',
-                        forOrganizers: '<main><h1>Dodaj tablicę List oczekujących i Biletów na swoją stronę</h1><p>Dla organizatorów · Bezpłatnie i bez zobowiązań. Płatności, balans ról i zmiany nazwisk w 100% zostają u was. Wybierzcie formę pasującą do waszej strony – od prostego linku, przez zwięzłą wskazówkę, po osadzoną listę na żywo – i od razu zobaczcie podgląd.</p><section><h2>Trzy proste sposoby integracji</h2><p>Linkujcie bezpośrednio do #board, pokażcie lekką kartę informacyjną na stronie rejestracji albo osadźcie listę tylko do odczytu przez Web Component lub DIV + JS – bez opłat i bez wymaganego konta.</p></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/wydarzenia/">Wszystkie wydarzenia</a></p></main>',
+                        about: renderAboutStaticMainHtml('pl'),
+                        forOrganizers: renderForOrganizersStaticMainHtml('pl'),
                       },
                     };
                     const localMain = localizedMainMap[extraLoc][routeKey];

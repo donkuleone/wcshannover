@@ -1,31 +1,59 @@
 #!/usr/bin/env node
 /**
- * Zero-PII-at-Rest combined prelim-starts sampler (FULL / Vollausbau):
+ * Zero-PII-at-Rest combined prelim-starts & Dataset-A/B runner (FULL / Vollausbau):
  *   - scoring.dance (EU + NA + 4 APAC travel cross-check, 2022–2026)
  *   - eepro.com     (NA + 1 EU, 2022–2026)
  *
- * Full division tracking (NOV + INT + ADV + ALS + CHMP) for maximum
- * collision & progression-plausibility accuracy in a SINGLE combined pass.
+ * Uses the shared parser (`scripts/lib/wsdc-results-parser.mjs`, v2.6.0) and
+ * cross-event metadata helper (`scripts/lib/wsdc-event-meta.mjs`) so BOTH:
+ *   - Dataset A (`buildEventLevelRecord` + `eventFrame`: edition, quarter,
+ *     daysCount, weekday, advAlsCount/Share, collisionEventsCount)
+ *   - Dataset B (`extractPersonEventFeatures` + `extractJudgeRoundRecords`,
+ *     RAM-only, aggregated strictly with n >= 10)
+ * receive all populated fields in a single combined pass.
  *
- * Implements all guardrails from docs/data-insights-prelim-starts-konzept.md:
- *  - Single ephemeral HMAC-SHA256 salt generated strictly in RAM (crypto.randomBytes(32))
- *  - Plaintext competitor names are hashed and discarded on the same line
+ * Privacy guardrails (verbindlich, docs/data-insights-prelim-starts-konzept.md):
+ *  - Single ephemeral HMAC-SHA256 salt generated strictly in RAM (`createEphemeralHasher`)
+ *  - Plaintext competitor/judge names are hashed and discarded immediately
  *  - No raw HTML cached to disk (not even /tmp)
  *  - Zero-PII logging: only event IDs, portal, round types, HTTP status, integer counts
- *  - Programmatic assertNoPii() allowlist check before any JSON output
+ *  - Programmatic assertNoPii() / assertEventLevelAnonymous() before any JSON output
  *  - k-anonymity (n >= 10) for every published aggregate cell
  *  - robots.txt check, transparent User-Agent, >= 2000ms sequential pacing per domain
  *  - Immediate abort on HTTP 403 / 429
  *
  * Usage:
  *   node scripts/fetch-prelim-starts.mjs --dry-test       # 3 scoring.dance + 3 eepro.com (no write)
- *   node scripts/fetch-prelim-starts.mjs --combined       # Full 354-event combined pass (2022–2026)
+ *   node scripts/fetch-prelim-starts.mjs --combined       # Full 2022–2026 combined pass
+ *   node scripts/fetch-prelim-starts.mjs --combined --write-funnels  # Also writes staging Dataset-A JSON
  *   node scripts/fetch-prelim-starts.mjs --combined --delay-ms=2000
  */
 
-import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {
+  PARSER_VERSION,
+  EVENT_SCHEMA_VERSION,
+  createEphemeralHasher,
+  stripTags,
+  classifyMainDivision,
+  classifyRound,
+  parseScoringRound,
+  parseEeproCallbackFile,
+  parseEeproFinalsFile,
+  buildEventLevelRecord,
+  assertEventLevelAnonymous,
+  extractPersonEventFeatures,
+  extractJudgeRoundRecords,
+} from './lib/wsdc-results-parser.mjs';
+import {
+  parseEventDate,
+  computeEventEditions,
+  computeCollisionCounts,
+  computeAdvAlsPyramid,
+  buildEventMeta,
+} from './lib/wsdc-event-meta.mjs';
+import { createDatasetBAggregator } from './lib/wsdc-dataset-b-aggregator.mjs';
 
 const USER_AGENT = 'SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)';
 const SCORING_BASE = 'https://scoring.dance';
@@ -35,6 +63,7 @@ const MIN_BUCKET_N = 10;
 
 const FUNNELS_CUR_PATH = path.resolve('public/data/wsdc-round-funnels.json');
 const FUNNELS_HIST_PATH = path.resolve('public/data/wsdc-round-funnels-historical.json');
+const FUNNELS_V2_OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels-v2.json');
 const OUTPUT_PATH = path.resolve('public/data/wsdc-prelim-starts.json');
 const ROUND_IDS_CACHE_PATH = path.resolve('public/data/wsdc-scoring-round-ids.json');
 
@@ -55,11 +84,13 @@ const EEPRO_FILE_OVERRIDES = {
   michiganclassic2024: { prelimFiles: ['swingjjprelims.html'], finalFiles: ['swingjjfinals.html'] },
 };
 
-// Ephemeral salt lives strictly in RAM for the duration of this single process.
-const EPHEMERAL_SALT = crypto.randomBytes(32);
+// Single ephemeral HMAC hasher lives strictly in RAM for the duration of this process.
+const hasher = createEphemeralHasher();
 
 function parseArgs(argv) {
   const combined = argv.includes('--combined');
+  const writeFunnels = argv.includes('--write-funnels');
+  const includeHistoricalA = argv.includes('--include-historical-a') || writeFunnels;
   const dryTest = argv.includes('--dry-test') || !combined;
   let delayMs = MIN_DELAY_MS;
   for (const arg of argv) {
@@ -68,7 +99,7 @@ function parseArgs(argv) {
       if (Number.isFinite(n) && n >= MIN_DELAY_MS) delayMs = n;
     }
   }
-  return { dryTest: combined ? false : dryTest, combined, delayMs };
+  return { dryTest: combined ? false : dryTest, combined, writeFunnels, includeHistoricalA, delayMs };
 }
 
 function sleep(ms) {
@@ -133,236 +164,16 @@ async function checkRobotsAllowed(origin, disallowedPaths, fetcher) {
   }
 }
 
-function decodeBasicEntities(s) {
-  return s
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
-}
-
-function stripTags(s) {
-  return decodeBasicEntities(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-}
-
-function normalizeName(rawHtmlCell) {
-  return stripTags(rawHtmlCell)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z\s'-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function hashParticipant(role, rawHtmlCell) {
-  const norm = normalizeName(rawHtmlCell);
-  if (!norm || norm.length < 2) return null;
-  return crypto
-    .createHmac('sha256', EPHEMERAL_SALT)
-    .update(`${role}|${norm}`)
-    .digest('hex');
-}
-
 function classifyScoringLabel(label) {
-  const lower = label.toLowerCase();
-  if (/\b(masters?|sophisticated|newcomer|strictly|pro[\s-]?am|rising star|showcase|classic|routine|juniors?|switch|open|generat|team)\b/.test(lower)) {
-    return null;
-  }
-  let division = null;
-  if (/\bnovice\b/.test(lower)) division = 'NOV';
-  else if (/\bintermediate\b/.test(lower)) division = 'INT';
-  else if (/\badvanced\b/.test(lower)) division = 'ADV';
-  else if (/\ball[\s-]?stars?\b/.test(lower)) division = 'ALS';
-  else if (/\bchampions?\b/.test(lower)) division = 'CHMP';
+  const division = classifyMainDivision(label);
   if (!division) return null;
-
-  let round = null;
-  if (/\bprelims?\b|\bpreliminar/.test(lower)) round = 'prelim';
-  else if (/\bsemi[\s-]?finals?\b|\bsemi\b/.test(lower)) round = 'semi';
-  else if (/\bfinals?\b/.test(lower)) round = 'final';
+  const round = classifyRound(label);
   if (!round) return null;
-
   return { division, round };
-}
-
-function classifyEeproDivision(rawHeader) {
-  const h = rawHeader.toLowerCase();
-  if (!/jack\s*&\s*jill|\bj&j\b/i.test(h)) return null;
-  if (/strictly|pro[\s-]?am|switch|sophisticated|masters|juniors?|youth|fun|all[\s-]?american|genre|rumble|mixer|showcase|classic|newcomer|invitational|open\b/i.test(h)) {
-    return null;
-  }
-  if (/\bnovice\b/i.test(h)) return 'NOV';
-  if (/\bintermediate\b/i.test(h)) return 'INT';
-  if (/\badvanced\b/i.test(h)) return 'ADV';
-  if (/\ball[\s-]?stars?\b/i.test(h)) return 'ALS';
-  if (/\bchampions?\b/i.test(h)) return 'CHMP';
-  return null;
-}
-
-function detectRoleFromContext(contextText) {
-  const snippet = contextText.slice(-300).toLowerCase();
-  const lIdx = Math.max(snippet.lastIndexOf('leader'), snippet.lastIndexOf('lead'));
-  const fIdx = Math.max(snippet.lastIndexOf('follower'), snippet.lastIndexOf('follow'));
-  if (lIdx === -1 && fIdx === -1) return null;
-  return lIdx > fIdx ? 'L' : 'F';
-}
-
-function extractTds(rowHtml) {
-  return [...rowHtml.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => m[1]);
-}
-
-function extractDataRows(tableHtml) {
-  return [...tableHtml.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)]
-    .filter((r) => !/<th\b/i.test(r[1]) && /<td\b/i.test(r[1]))
-    .map((r) => extractTds(r[1]));
-}
-
-function parseScoringPrelimOrSemi(html) {
-  const tables = [...html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)];
-  if (tables.length < 2) {
-    return { L: new Set(), F: new Set(), rowsParsed: 0 };
-  }
-  const ctx0 = html.slice(Math.max(0, tables[0].index - 400), tables[0].index).replace(/<[^>]+>/g, ' ');
-  const ctx1 = html.slice(Math.max(0, tables[1].index - 400), tables[1].index).replace(/<[^>]+>/g, ' ');
-  const r0 = detectRoleFromContext(ctx0);
-  const r1 = detectRoleFromContext(ctx1);
-  const role0 = r0 && r1 && r0 !== r1 ? r0 : 'L';
-  const role1 = role0 === 'L' ? 'F' : 'L';
-
-  const result = { L: new Set(), F: new Set(), rowsParsed: 0 };
-  for (const [idx, role] of [[0, role0], [1, role1]]) {
-    for (const tds of extractDataRows(tables[idx][1])) {
-      if (tds.length < 2) continue;
-      const hash = hashParticipant(role, tds[1]);
-      if (hash) {
-        result[role].add(hash);
-        result.rowsParsed++;
-      }
-    }
-  }
-  return result;
-}
-
-function parseScoringFinal(html) {
-  const tables = [...html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)];
-  if (tables.length === 0) return { L: new Set(), F: new Set(), rowsParsed: 0 };
-  const result = { L: new Set(), F: new Set(), rowsParsed: 0 };
-  for (const tds of extractDataRows(tables[0][1])) {
-    if (tds.length < 3) continue;
-    const hL = hashParticipant('L', tds[1]);
-    const hF = hashParticipant('F', tds[2]);
-    if (hL) {
-      result.L.add(hL);
-      result.rowsParsed++;
-    }
-    if (hF) {
-      result.F.add(hF);
-      result.rowsParsed++;
-    }
-  }
-  return result;
 }
 
 function emptyDivRoles() {
   return { L: new Set(), F: new Set() };
-}
-
-function parseEeproPrelims(html) {
-  const novPrelim = emptyDivRoles();
-  const novSemiFallback = emptyDivRoles();
-  const higherDivHashes = [];
-  const higherByDiv = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
-  let novPrelimRows = 0;
-
-  for (const m of html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)) {
-    const rows = [...m[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
-    if (rows.length < 3) continue;
-    const header = stripTags(rows[0][1]);
-    const div = classifyEeproDivision(header);
-    if (!div) continue;
-    if (/\bquarter/i.test(header)) continue;
-    const isSemi = /\bsemis?\b|\bsemi[\s-]?finals?\b/i.test(header);
-    const isPrelim = !isSemi && /\bprelims?\b|\bpreliminar/i.test(header);
-    if (!isPrelim && !isSemi) continue;
-    const role = /\bleaders?\b/i.test(header) ? 'L' : (/\bfollowers?\b/i.test(header) ? 'F' : null);
-    if (!role) continue;
-
-    for (let i = 2; i < rows.length; i++) {
-      const tds = extractTds(rows[i][1]);
-      if (tds.length < 2) continue;
-      const h = hashParticipant(role, tds[1]);
-      if (!h) continue;
-      if (div === 'NOV') {
-        if (isPrelim) {
-          novPrelim[role].add(h);
-          novPrelimRows++;
-        } else {
-          novSemiFallback[role].add(h);
-        }
-      } else {
-        higherDivHashes.push(h);
-        if (isPrelim && higherByDiv[div]) higherByDiv[div][role].add(h);
-      }
-    }
-  }
-  return { novPrelim, novSemiFallback, higherDivHashes, higherByDiv, novPrelimRows };
-}
-
-function parseEeproFinals(html) {
-  const novFinal = emptyDivRoles();
-  const higherDivHashes = [];
-  const higherByDiv = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
-  let novFinalRows = 0;
-
-  for (const m of html.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/gi)) {
-    const rows = [...m[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)];
-    if (rows.length < 3) continue;
-    const header = stripTags(rows[0][1]);
-    const div = classifyEeproDivision(header);
-    if (!div || !/\bfinals?\b/i.test(header)) continue;
-
-    for (let i = 2; i < rows.length; i++) {
-      const tds = extractTds(rows[i][1]);
-      if (tds.length < 2) continue;
-      const couple = stripTags(tds[1]);
-      const parts = couple.split(/\s*(?:\band\b|&|\/)\s*/i);
-      if (parts.length !== 2) continue;
-      const hL = hashParticipant('L', parts[0]);
-      const hF = hashParticipant('F', parts[1]);
-      if (div === 'NOV') {
-        if (hL) { novFinal.L.add(hL); novFinalRows++; }
-        if (hF) { novFinal.F.add(hF); novFinalRows++; }
-      } else {
-        if (hL) { higherDivHashes.push(hL); if (higherByDiv[div]) higherByDiv[div].L.add(hL); }
-        if (hF) { higherDivHashes.push(hF); if (higherByDiv[div]) higherByDiv[div].F.add(hF); }
-      }
-    }
-  }
-  return { novFinal, higherDivHashes, higherByDiv, novFinalRows };
-}
-
-function parseDateMeta(dateStr) {
-  const s = String(dateStr || '');
-  const full = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (full) {
-    return {
-      year: Number(full[1]),
-      dateMs: Date.UTC(Number(full[1]), Number(full[2]) - 1, Number(full[3])),
-      isYearOnly: false,
-    };
-  }
-  const yr = s.match(/^(\d{4})/);
-  const year = yr ? Number(yr[1]) : 0;
-  return {
-    year,
-    // Place year-only events mid-year so ordering is stable and skip same-weekend check
-    dateMs: year ? Date.UTC(year, 5, 15) : 0,
-    isYearOnly: true,
-  };
 }
 
 function median(arr) {
@@ -380,6 +191,7 @@ function isHexToken(str) {
 
 const ALLOWED_ROOT_KEYS = new Set([
   'version',
+  'parserVersion',
   'generatedAt',
   'mode',
   'scope',
@@ -387,6 +199,9 @@ const ALLOWED_ROOT_KEYS = new Set([
   'sources',
   'cohorts',
   'homeVsAway',
+  'judgePanelsSummary',
+  'eventFrameSummary',
+  'insights',
 ]);
 const ALLOWED_LONG_STRING_KEYS = new Set(['scope', 'methodology', 'note']);
 
@@ -424,10 +239,14 @@ function assertNoPii(obj) {
   walk(obj, '');
 }
 
-async function loadEvents({ dryTest }) {
+async function loadEvents({ dryTest, includeHistoricalA = false }) {
   const cur = JSON.parse(await fs.readFile(FUNNELS_CUR_PATH, 'utf8'));
   const hist = JSON.parse(await fs.readFile(FUNNELS_HIST_PATH, 'utf8'));
   const all = [...(cur.events || []), ...(hist.events || [])];
+
+  // Compute cross-event metadata across the FULL known event union (not just dry-test slice)
+  const editions = computeEventEditions(all);
+  const collisions = computeCollisionCounts(all);
 
   const seen = new Set();
   const scoringEvents = [];
@@ -441,8 +260,9 @@ async function loadEvents({ dryTest }) {
     const divs = Array.isArray(e.divisions) ? e.divisions : [];
     if (!divs.length) continue;
 
-    const { year, dateMs, isYearOnly } = parseDateMeta(e.date);
-    if (year < 2022 || year > 2026) continue;
+    const { year, dateMs, isYearOnly } = parseEventDate(e.date);
+    const minYear = includeHistoricalA ? 2018 : 2022;
+    if (year < minYear || year > 2026) continue;
 
     if (dryTest) {
       if (source === 'scoring.dance' && !DRY_SCORING_IDS.has(sourceId)) continue;
@@ -453,11 +273,18 @@ async function loadEvents({ dryTest }) {
     const rec = {
       source,
       sourceId,
+      name: e.name ?? null,
+      countryCode: e.countryCode ?? null,
       region: e.region || (source === 'eepro.com' ? 'NA' : 'EU'),
+      usSubRegion: e.usSubRegion ?? null,
+      date: e.date ?? null,
+      endDate: e.endDate ?? null,
+      daysCount: e.daysCount ?? null,
       year,
       dateMs,
       isYearOnly,
       sizeBucket: e.sizeBucket || 'unknown',
+      includeInB: year >= 2022 && year <= 2026,
     };
     if (source === 'scoring.dance') scoringEvents.push(rec);
     else if (source === 'eepro.com') eeproEvents.push(rec);
@@ -465,7 +292,7 @@ async function loadEvents({ dryTest }) {
 
   scoringEvents.sort((a, b) => a.dateMs - b.dateMs);
   eeproEvents.sort((a, b) => a.dateMs - b.dateMs);
-  return { scoringEvents, eeproEvents };
+  return { scoringEvents, eeproEvents, editions, collisions };
 }
 
 function buildCohortStats(label, note, tracks, stats) {
@@ -546,10 +373,11 @@ function emptyCohortAccumulator() {
 }
 
 async function run() {
-  const { dryTest, delayMs } = parseArgs(process.argv);
-  const { scoringEvents, eeproEvents } = await loadEvents({ dryTest });
+  const { dryTest, writeFunnels, includeHistoricalA, delayMs } = parseArgs(process.argv);
+  const { scoringEvents, eeproEvents, editions, collisions } = await loadEvents({ dryTest, includeHistoricalA });
 
-  console.log(`Mode: ${dryTest ? 'DRY-TEST (3 scoring.dance + 3 eepro.com, no write)' : 'COMBINED FULL PASS (Vollausbau, 2022–2026)'}`);
+  console.log(`Mode: ${dryTest ? 'DRY-TEST (3 scoring.dance + 3 eepro.com, no write)' : `COMBINED FULL PASS (${includeHistoricalA ? '2018–2026 incl. historical A' : '2022–2026'})`}`);
+  console.log(`Parser: wsdc-results-parser v${PARSER_VERSION} (Dataset-A schema v${EVENT_SCHEMA_VERSION})`);
   console.log(`Queued: scoring.dance=${scoringEvents.length} | eepro.com=${eeproEvents.length} | delayMs=${delayMs}/domain`);
 
   const sdFetcher = makePoliteFetcher('scoring.dance', delayMs);
@@ -563,14 +391,24 @@ async function run() {
   console.log('robots.txt checks complete.');
 
   // Single shared RAM-only tracking maps across ALL events & BOTH domains
-  const novHistory = new Map(); // hash -> [{ source, eventId, region, year, dateMs, isYearOnly, role, madeFinal }]
-  const higherDivSeen = new Map(); // hash -> earliest known { dateMs, isYearOnly, year }
-  const higherDivHistory = {
-    INT: new Map(),
-    ADV: new Map(),
-    ALS: new Map(),
-    CHMP: new Map(),
+  const novHistory = new Map();
+  const higherDivSeen = new Map();
+  const higherDivHistory = { INT: new Map(), ADV: new Map(), ALS: new Map(), CHMP: new Map() };
+  const judgePanelStats = {
+    callbackPanels: 0,
+    finalPanels: 0,
+    chiefActivePanels: 0,
+    uniqueJudgeKeys: new Set(),
+    personEventRecords: 0,
   };
+  const eventFrameStats = {
+    eventsWithSeasonQuarter: 0,
+    eventsWithEdition: 0,
+    eventsWithAdvAlsShare: 0,
+    eventsWithCollisions: 0,
+  };
+  const datasetARecords = [];
+  const datasetBAgg = createDatasetBAggregator({ minN: MIN_BUCKET_N });
 
   const sdStats = { eventsOk: 0, roundPagesParsed: 0, prelimRows: 0, finalRows: 0, finalistsMatched: 0, finalistsChecked: 0, higherRefs: 0 };
   const eeStats = { eventsOk: 0, filesParsed: 0, prelimRows: 0, finalRows: 0, finalistsMatched: 0, finalistsChecked: 0, higherRefs: 0 };
@@ -624,6 +462,114 @@ async function run() {
     return { matched, checked };
   }
 
+  function ingestParsedEvent(ev, parsedRounds, labels, sideCounts, sourceStats) {
+    const { advAlsCount, advAlsShare } = computeAdvAlsPyramid(parsedRounds);
+    const meta = buildEventMeta(ev, { editions, collisions, advAlsCount, advAlsShare });
+
+    if (meta.seasonQuarter) eventFrameStats.eventsWithSeasonQuarter++;
+    if (meta.edition !== null) eventFrameStats.eventsWithEdition++;
+    if (meta.advAlsShare !== null) eventFrameStats.eventsWithAdvAlsShare++;
+    if (meta.collisionEventsCount !== null && meta.collisionEventsCount > 0) eventFrameStats.eventsWithCollisions++;
+
+    // Dataset A (strictly anonymous event-level record)
+    const eventRecord = buildEventLevelRecord(parsedRounds, {
+      labels,
+      meta,
+      sideDivisionCounts: sideCounts,
+    });
+    assertEventLevelAnonymous(eventRecord);
+    if (writeFunnels) {
+      datasetARecords.push({
+        source: ev.source,
+        sourceId: ev.sourceId,
+        name: ev.name,
+        date: ev.date,
+        sizeBucket: ev.sizeBucket,
+        ...eventRecord,
+      });
+    }
+
+    // 2018-2021 historical events feed Dataset A only (keep Dataset B strictly 2022-2026).
+    if (!ev.includeInB) {
+      return { novPrelim: emptyDivRoles(), novFinal: emptyDivRoles(), matched: 0, checked: 0, evHigher: 0 };
+    }
+
+    // Dataset B (RAM-only per-person & deduplicated judge-round records)
+    const personFeatures = extractPersonEventFeatures(parsedRounds, meta);
+    judgePanelStats.personEventRecords += personFeatures.size;
+    const judgeRecords = extractJudgeRoundRecords(parsedRounds, meta);
+    datasetBAgg.ingestEvent(personFeatures, judgeRecords);
+    for (const jr of judgeRecords) {
+      if (jr.kind === 'callback') judgePanelStats.callbackPanels++;
+      else judgePanelStats.finalPanels++;
+      if (jr.chiefJudgeActive) judgePanelStats.chiefActivePanels++;
+      for (const jk of jr.votingJudgeKeys) judgePanelStats.uniqueJudgeKeys.add(jk);
+    }
+
+    // Populate NOV & higher-division tracking maps directly from parsedRounds
+    const novPrelim = emptyDivRoles();
+    const novSemiFallback = emptyDivRoles();
+    const novFinal = emptyDivRoles();
+    const higherPrelim = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
+    const higherFinal = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
+    let hasNovPrelim = false;
+    let evHigher = 0;
+
+    for (const r of parsedRounds) {
+      for (const t of r.tables || []) {
+        if (r.kind === 'callback') {
+          for (const row of t.rows || []) {
+            if (!row.key) continue;
+            if (r.division === 'NOV') {
+              if (r.round === 'prelim') {
+                novPrelim[t.role]?.add(row.key);
+                sourceStats.prelimRows++;
+                hasNovPrelim = true;
+              } else if (r.round === 'semi') {
+                novSemiFallback[t.role]?.add(row.key);
+              }
+            } else {
+              recordHigherDiv(row.key, ev);
+              if (r.round === 'prelim' && higherPrelim[r.division]) {
+                higherPrelim[r.division][t.role]?.add(row.key);
+              }
+              sourceStats.higherRefs++;
+              evHigher++;
+            }
+          }
+        } else {
+          for (const row of t.rows || []) {
+            for (const [role, k] of [['L', row.lKey], ['F', row.fKey]]) {
+              if (!k) continue;
+              if (r.division === 'NOV') {
+                novFinal[role].add(k);
+                sourceStats.finalRows++;
+              } else {
+                recordHigherDiv(k, ev);
+                if (higherFinal[r.division]) higherFinal[r.division][role].add(k);
+                sourceStats.higherRefs++;
+                evHigher++;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (!hasNovPrelim && (novSemiFallback.L.size > 0 || novSemiFallback.F.size > 0)) {
+      novSemiFallback.L.forEach((h) => novPrelim.L.add(h));
+      novSemiFallback.F.forEach((h) => novPrelim.F.add(h));
+      sourceStats.prelimRows += novSemiFallback.L.size + novSemiFallback.F.size;
+    }
+
+    for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
+      recordHigherDivEvent(ev, div, higherPrelim[div], higherFinal[div]);
+    }
+
+    const { matched, checked } = recordNovEvent(ev, novPrelim, novFinal, sourceStats);
+    return { novPrelim, novFinal, matched, checked, evHigher };
+  }
+
   let roundIdCache = {};
   let roundIdCacheDirty = false;
   try {
@@ -638,6 +584,7 @@ async function run() {
   async function processScoringDance() {
     for (const ev of scoringEvents) {
       let rounds = [];
+      let allLabels = [];
       const cached = roundIdCache[ev.sourceId];
       if (Array.isArray(cached) && cached.length > 0) {
         rounds = cached.map((entry) => ({
@@ -659,10 +606,10 @@ async function run() {
           const roundId = m[2];
           if (seenRoundIds.has(roundId)) continue;
           const label = stripTags(m[3]);
+          allLabels.push(label);
           const cls = classifyScoringLabel(label);
           if (!cls) continue;
-          // Full (Vollausbau): ALL 5 divisions (NOV prelim/semi-fallback/final + INT/ADV/ALS/CHMP prelim/final)
-          if (cls.division !== 'NOV' && cls.round === 'semi') continue;
+          // Full (Vollausbau): ALL 5 divisions & ALL rounds (prelim, quarter, semi, final)
           seenRoundIds.add(roundId);
           const url = m[1].startsWith('http') ? m[1] : `${SCORING_BASE}${m[1]}`;
           rounds.push({ roundId, url, ...cls });
@@ -678,63 +625,25 @@ async function run() {
         }
       }
 
-      const novPrelim = emptyDivRoles();
-      const novSemiFallback = emptyDivRoles();
-      const novFinal = emptyDivRoles();
-      const higherPrelim = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
-      const higherFinal = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
-      let hasNovPrelim = false;
-      let evHigher = 0;
-
+      const parsedRounds = [];
       for (const r of rounds) {
         const html = await sdFetcher.fetchText(r.url);
         if (!html) continue;
         sdStats.roundPagesParsed++;
-
-        if (r.division === 'NOV' && r.round === 'prelim') {
-          const parsed = parseScoringPrelimOrSemi(html);
-          parsed.L.forEach((h) => novPrelim.L.add(h));
-          parsed.F.forEach((h) => novPrelim.F.add(h));
-          sdStats.prelimRows += parsed.rowsParsed;
-          if (parsed.rowsParsed > 0) hasNovPrelim = true;
-        } else if (r.division === 'NOV' && r.round === 'semi') {
-          const parsed = parseScoringPrelimOrSemi(html);
-          parsed.L.forEach((h) => novSemiFallback.L.add(h));
-          parsed.F.forEach((h) => novSemiFallback.F.add(h));
-        } else if (r.division === 'NOV' && r.round === 'final') {
-          const parsed = parseScoringFinal(html);
-          parsed.L.forEach((h) => novFinal.L.add(h));
-          parsed.F.forEach((h) => novFinal.F.add(h));
-          sdStats.finalRows += parsed.rowsParsed;
-        } else {
-          const parsed = r.round === 'final' ? parseScoringFinal(html) : parseScoringPrelimOrSemi(html);
-          const targetMap = r.round === 'final' ? higherFinal[r.division] : higherPrelim[r.division];
-          for (const role of ['L', 'F']) {
-            for (const h of parsed[role]) {
-              recordHigherDiv(h, ev);
-              if (targetMap) targetMap[role].add(h);
-              sdStats.higherRefs++;
-              evHigher++;
-            }
-          }
-        }
+        parsedRounds.push(parseScoringRound(html, { division: r.division, round: r.round }, hasher));
       }
 
-      if (!hasNovPrelim && (novSemiFallback.L.size > 0 || novSemiFallback.F.size > 0)) {
-        novSemiFallback.L.forEach((h) => novPrelim.L.add(h));
-        novSemiFallback.F.forEach((h) => novPrelim.F.add(h));
-        sdStats.prelimRows += novSemiFallback.L.size + novSemiFallback.F.size;
-      }
-
-      for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
-        recordHigherDivEvent(ev, div, higherPrelim[div], higherFinal[div]);
-      }
-
-      const { matched, checked } = recordNovEvent(ev, novPrelim, novFinal, sdStats);
+      const { novPrelim, novFinal, matched, checked, evHigher } = ingestParsedEvent(
+        ev,
+        parsedRounds,
+        allLabels,
+        null,
+        sdStats,
+      );
       sdStats.eventsOk++;
       const pct = checked > 0 ? `${Math.round((matched / checked) * 100)}%` : 'n/a';
       console.log(
-        `[SD ${ev.sourceId}] (${ev.region}, ${ev.year}) | NOV P=${novPrelim.L.size}/${novPrelim.F.size} F=${novFinal.L.size}/${novFinal.F.size} | match=${pct} | higher=${evHigher}`
+        `[SD ${ev.sourceId}] (${ev.region}, ${ev.year}) | NOV P=${novPrelim.L.size}/${novPrelim.F.size} F=${novFinal.L.size}/${novFinal.F.size} | match=${pct} | higher=${evHigher}`,
       );
     }
   }
@@ -745,73 +654,46 @@ async function run() {
       const prelimFiles = ov.prelimFiles || ['jjprelims.html'];
       const finalFiles = ov.finalFiles || ['jjfinals.html'];
 
-      const novPrelim = emptyDivRoles();
-      const novSemiFallback = emptyDivRoles();
-      const novFinal = emptyDivRoles();
-      const higherPrelim = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
-      const higherFinal = { INT: emptyDivRoles(), ADV: emptyDivRoles(), ALS: emptyDivRoles(), CHMP: emptyDivRoles() };
-      let evHigher = 0;
+      const parsedRounds = [];
+      const labels = [];
+      const sideCounts = {};
 
       for (const pf of prelimFiles) {
         const html = await eeFetcher.fetchText(`${EEPRO_BASE}/${ev.sourceId}/${pf}`);
         if (!html) continue;
         eeStats.filesParsed++;
-        const parsed = parseEeproPrelims(html);
-        parsed.novPrelim.L.forEach((h) => novPrelim.L.add(h));
-        parsed.novPrelim.F.forEach((h) => novPrelim.F.add(h));
-        parsed.novSemiFallback.L.forEach((h) => novSemiFallback.L.add(h));
-        parsed.novSemiFallback.F.forEach((h) => novSemiFallback.F.add(h));
-        eeStats.prelimRows += parsed.novPrelimRows;
-        for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
-          parsed.higherByDiv[div].L.forEach((h) => higherPrelim[div].L.add(h));
-          parsed.higherByDiv[div].F.forEach((h) => higherPrelim[div].F.add(h));
+        const parsed = parseEeproCallbackFile(html, hasher);
+        parsedRounds.push(...parsed.rounds);
+        labels.push(...parsed.labels);
+        for (const [k, cnt] of Object.entries(parsed.sideCounts || {})) {
+          sideCounts[k] = (sideCounts[k] || 0) + cnt;
         }
-        for (const h of parsed.higherDivHashes) {
-          recordHigherDiv(h, ev);
-          eeStats.higherRefs++;
-          evHigher++;
-        }
-      }
-
-      if (novPrelim.L.size === 0 && novPrelim.F.size === 0 && (novSemiFallback.L.size > 0 || novSemiFallback.F.size > 0)) {
-        novSemiFallback.L.forEach((h) => novPrelim.L.add(h));
-        novSemiFallback.F.forEach((h) => novPrelim.F.add(h));
-        eeStats.prelimRows += novSemiFallback.L.size + novSemiFallback.F.size;
       }
 
       for (const ff of finalFiles) {
         const html = await eeFetcher.fetchText(`${EEPRO_BASE}/${ev.sourceId}/${ff}`);
         if (!html) continue;
         eeStats.filesParsed++;
-        const parsed = parseEeproFinals(html);
-        parsed.novFinal.L.forEach((h) => novFinal.L.add(h));
-        parsed.novFinal.F.forEach((h) => novFinal.F.add(h));
-        eeStats.finalRows += parsed.novFinalRows;
-        for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
-          parsed.higherByDiv[div].L.forEach((h) => higherFinal[div].L.add(h));
-          parsed.higherByDiv[div].F.forEach((h) => higherFinal[div].F.add(h));
-        }
-        for (const h of parsed.higherDivHashes) {
-          recordHigherDiv(h, ev);
-          eeStats.higherRefs++;
-          evHigher++;
-        }
+        const parsed = parseEeproFinalsFile(html, hasher);
+        parsedRounds.push(...parsed.rounds);
+        labels.push(...parsed.labels);
       }
 
-      for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
-        recordHigherDivEvent(ev, div, higherPrelim[div], higherFinal[div]);
-      }
-
-      const { matched, checked } = recordNovEvent(ev, novPrelim, novFinal, eeStats);
+      const { novPrelim, novFinal, matched, checked, evHigher } = ingestParsedEvent(
+        ev,
+        parsedRounds,
+        labels,
+        Object.keys(sideCounts).length ? sideCounts : null,
+        eeStats,
+      );
       eeStats.eventsOk++;
       const pct = checked > 0 ? `${Math.round((matched / checked) * 100)}%` : 'n/a';
       console.log(
-        `[EE ${ev.sourceId}] (${ev.region}, ${ev.year}) | NOV P=${novPrelim.L.size}/${novPrelim.F.size} F=${novFinal.L.size}/${novFinal.F.size} | match=${pct} | higher=${evHigher}`
+        `[EE ${ev.sourceId}] (${ev.region}, ${ev.year}) | NOV P=${novPrelim.L.size}/${novPrelim.F.size} F=${novFinal.L.size}/${novFinal.F.size} | match=${pct} | higher=${evHigher}`,
       );
     }
   }
 
-  // Run the two separate domains in parallel (each strictly sequential with >= delayMs pacing)
   await Promise.all([processScoringDance(), processEepro()]);
 
   // Classify every anonymous hash track into EU (>=70%), NA (>=70%), or mixedTravelers
@@ -827,23 +709,18 @@ async function run() {
   for (const [h, entries] of novHistory.entries()) {
     entries.sort((a, b) => a.dateMs - b.dateMs);
 
-    const hasApac = entries.some((e) => e.region === 'APAC');
-    if (hasApac) apacTravelMatches++;
+    if (entries.some((e) => e.region === 'APAC')) apacTravelMatches++;
 
     const euCount = entries.filter((e) => e.region === 'EU').length;
     const naCount = entries.filter((e) => e.region === 'NA').length;
     const total = entries.length;
-    const euShare = total > 0 ? euCount / total : 0;
-    const naShare = total > 0 ? naCount / total : 0;
-
     let cohortKey = 'mixed';
-    if (euShare >= 0.7) cohortKey = 'EU';
-    else if (naShare >= 0.7) cohortKey = 'NA';
+    if (total > 0 && euCount / total >= 0.7) cohortKey = 'EU';
+    else if (total > 0 && naCount / total >= 0.7) cohortKey = 'NA';
 
     const acc = cohortsAcc[cohortKey];
     acc.stats.totalTracks++;
 
-    // Same-weekend collision check (only between exact-date events)
     let weekendCollision = false;
     for (let i = 1; i < entries.length; i++) {
       const a = entries[i - 1];
@@ -859,7 +736,6 @@ async function run() {
       continue;
     }
 
-    // Higher-division before NOV check (strict year check when year-only dates are involved)
     const earliestHigher = higherDivSeen.get(h);
     if (earliestHigher) {
       const impossibleReturn = entries.some((e) => {
@@ -872,13 +748,10 @@ async function run() {
       }
     }
 
-    // Exclude returning dancers who already appeared in the 2022 lead-in year
     if (entries[0].year === 2022) {
       acc.stats.excludedLeadIn2022++;
       continue;
     }
-
-    // Keep 2023–2025 starter cohort for uncensored progression counts
     if (entries[0].year < 2023 || entries[0].year > 2025) continue;
 
     let finalsCount = 0;
@@ -899,8 +772,6 @@ async function run() {
     }
   }
 
-  // Compute anonymous Home vs. Away final-reach rates for INT, ADV, ALS, CHMP
-  // Includes dancers with >= 60% starts in one home region AND >= 1 start in another region.
   const homeVsAway = {};
   for (const div of ['INT', 'ADV', 'ALS', 'CHMP']) {
     let dancersCount = 0;
@@ -914,8 +785,7 @@ async function run() {
       for (const e of entries) regCounts[e.region] = (regCounts[e.region] || 0) + 1;
       const sorted = Object.entries(regCounts).sort((a, b) => b[1] - a[1]);
       const [homeReg, homeN] = sorted[0];
-      if (homeN / entries.length < 0.6) continue;
-      if (homeN === entries.length) continue; // no away start
+      if (homeN / entries.length < 0.6 || homeN === entries.length) continue;
       dancersCount++;
       for (const e of entries) {
         if (e.region === homeReg) {
@@ -941,13 +811,14 @@ async function run() {
   }
 
   const payload = {
-    version: 1,
+    version: 2,
+    parserVersion: PARSER_VERSION,
     generatedAt: new Date().toISOString().slice(0, 10),
     mode: dryTest ? 'dry-test' : 'combined-full-pass',
     scope: dryTest
       ? 'Dry-test: 3 scoring.dance EU + 3 eepro.com NA events (no write)'
-      : 'Combined full pass (2022–2026): scoring.dance EU/NA/4 APAC + eepro.com NA/EU; all 5 divisions tracked.',
-    methodology: 'Single ephemeral RAM-only HMAC-SHA256 salt across both portals; >=70% home-region rule for NOV, >=60% home vs away for INT/ADV/ALS/CHMP; zero names/IDs/hashes stored.',
+      : 'Combined full pass (2022–2026): scoring.dance EU/NA/4 APAC + eepro.com NA/EU; all 5 divisions and all rounds tracked.',
+    methodology: 'Shared wsdc-results-parser with single ephemeral RAM-only HMAC-SHA256 salt across both portals; >=70% home-region rule for NOV, >=60% home vs away for INT/ADV/ALS/CHMP; zero names/IDs/hashes stored.',
     sources: {
       scoringDance: {
         eventsScanned: sdStats.eventsOk,
@@ -973,6 +844,14 @@ async function run() {
       },
       apacTravelMatches,
     },
+    eventFrameSummary: eventFrameStats,
+    judgePanelsSummary: {
+      callbackPanels: judgePanelStats.callbackPanels,
+      finalPanels: judgePanelStats.finalPanels,
+      chiefActivePanels: judgePanelStats.chiefActivePanels,
+      uniqueJudgeKeysSeen: judgePanelStats.uniqueJudgeKeys.size,
+      personEventRecordsProcessed: judgePanelStats.personEventRecords,
+    },
     cohorts: {
       EU: buildCohortStats(
         'EU (>=70% EU starts)',
@@ -992,6 +871,7 @@ async function run() {
       },
     },
     homeVsAway,
+    insights: datasetBAgg.finalize(),
   };
 
   assertNoPii(payload);
@@ -1004,6 +884,18 @@ async function run() {
     await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
     await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + '\n', 'utf8');
     console.log(`\nSaved aggregate JSON to ${OUTPUT_PATH}`);
+    if (writeFunnels && datasetARecords.length > 0) {
+      const funnelsPayload = {
+        version: EVENT_SCHEMA_VERSION,
+        parserVersion: PARSER_VERSION,
+        generatedAt: new Date().toISOString(),
+        source: 'scoring.dance+eepro.com',
+        eventsCount: datasetARecords.length,
+        events: datasetARecords,
+      };
+      await fs.writeFile(FUNNELS_V2_OUTPUT_PATH, JSON.stringify(funnelsPayload, null, 2) + '\n', 'utf8');
+      console.log(`Saved Dataset-A v2 staging JSON (${datasetARecords.length} events) to ${FUNNELS_V2_OUTPUT_PATH}`);
+    }
     if (roundIdCacheDirty) {
       const sortedCache = {};
       for (const k of Object.keys(roundIdCache).sort((a, b) => Number(a) - Number(b))) {

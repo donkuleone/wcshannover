@@ -18,6 +18,22 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {
+  computeEventEditions,
+  computeCollisionCounts,
+  computeAdvAlsPyramid,
+  buildEventMeta,
+} from './lib/wsdc-event-meta.mjs';
+import {
+  PARSER_VERSION,
+  EVENT_SCHEMA_VERSION,
+  createEphemeralHasher,
+  parseScoringRound,
+  buildEventLevelRecord,
+  assertEventLevelAnonymous,
+} from './lib/wsdc-results-parser.mjs';
+
+const V2_OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels-v2.json');
 
 const USER_AGENT = 'SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)';
 const BASE_URL = 'https://scoring.dance';
@@ -372,6 +388,7 @@ function parseArgs(argv) {
   let delayMs = 4000;
   let onlyMissing = false;
   let historical = false;
+  let writeV2 = false;
   for (const arg of argv.slice(2)) {
     if (arg.startsWith('--limit=')) {
       const val = Number(arg.slice('--limit='.length));
@@ -383,9 +400,11 @@ function parseArgs(argv) {
       onlyMissing = true;
     } else if (arg === '--historical') {
       historical = true;
+    } else if (arg === '--v2') {
+      writeV2 = true;
     }
   }
-  return { limit, delayMs, onlyMissing, historical };
+  return { limit, delayMs, onlyMissing, historical, writeV2 };
 }
 
 function sleep(ms) {
@@ -546,7 +565,9 @@ function emptyRoleData() {
 }
 
 async function run() {
-  const { limit, delayMs, onlyMissing, historical } = parseArgs(process.argv);
+  const { limit, delayMs, onlyMissing, historical, writeV2 } = parseArgs(process.argv);
+  const v2Hasher = writeV2 ? createEphemeralHasher() : null;
+  const v2Records = [];
   const targetList = historical ? HISTORICAL_EVENTS : CURATED_EVENTS;
   const outputPath = historical ? HISTORICAL_OUTPUT_PATH : OUTPUT_PATH;
   const regionById = new Map(targetList.map((e) => [e.sourceId, e.region]));
@@ -614,9 +635,15 @@ async function run() {
     }
 
     const divMap = new Map();
+    const v2Rounds = [];
+    const v2Labels = [];
     for (const r of roundsToFetch) {
       const html = await politeFetch(r.url, delayMs);
       requestCount++;
+      if (writeV2 && v2Hasher) {
+        v2Rounds.push(parseScoringRound(html, { division: r.division, round: r.round }, v2Hasher));
+        v2Labels.push(`${r.division} ${r.round}`);
+      }
       const parsed = parseRoundPage(html, r.round);
       if (!parsed) continue;
 
@@ -666,19 +693,52 @@ async function run() {
       divisions,
     });
 
+    if (writeV2) {
+      const { advAlsCount, advAlsShare } = computeAdvAlsPyramid(v2Rounds);
+      const evMeta = buildEventMeta(
+        { source: 'scoring.dance', ...meta },
+        { editions: computeEventEditions(events), collisions: computeCollisionCounts(events), advAlsCount, advAlsShare },
+      );
+      const recV2 = buildEventLevelRecord(v2Rounds, { labels: v2Labels, meta: evMeta });
+      assertEventLevelAnonymous(recV2);
+      v2Records.push({ source: 'scoring.dance', sourceId: meta.sourceId, name: meta.name, date: meta.date, sizeBucket: meta.sizeBucket, ...recV2 });
+    }
+
+    const editions = computeEventEditions(events);
+    const collisions = computeCollisionCounts(events);
+    const enrichedEvents = events.map((ev) => {
+      const { advAlsCount, advAlsShare } = computeAdvAlsPyramid(ev.divisions);
+      const m = buildEventMeta(ev, { editions, collisions, advAlsCount, advAlsShare });
+      return {
+        ...ev,
+        eventFrame: {
+          daysCount: m.daysCount,
+          weekday: m.weekday,
+          seasonQuarter: m.seasonQuarter,
+          edition: m.edition,
+          countryCode: m.countryCode,
+          region: m.region,
+          usSubRegion: m.usSubRegion,
+          advAlsCount: m.advAlsCount,
+          advAlsShare: m.advAlsShare,
+          collisionEventsCount: m.collisionEventsCount,
+        },
+      };
+    });
+
     if (onlyMissing) {
-      const yearsCp = events
+      const yearsCp = enrichedEvents
         .map((e) => Number(String(e.date).slice(0, 4)))
         .filter((y) => Number.isFinite(y) && y > 2000);
-      const regionsCp = [...new Set(events.map((e) => e.region ?? 'EU'))];
-      const sourcesCp = [...new Set(events.map((e) => e.source ?? 'scoring.dance'))];
+      const regionsCp = [...new Set(enrichedEvents.map((e) => e.region ?? 'EU'))];
+      const sourcesCp = [...new Set(enrichedEvents.map((e) => e.source ?? 'scoring.dance'))];
       const cpPayload = {
         version: 1,
         generatedAt: new Date().toISOString(),
         source: sourcesCp.join('+'),
         collectionMode: sourcesCp.length > 1 ? 'gentle-sample-v2' : 'gentle-sample-v1',
         sampleScope: {
-          eventsCount: events.length,
+          eventsCount: enrichedEvents.length,
           regions: regionsCp,
           sources: sourcesCp,
           yearRange: yearsCp.length ? [Math.min(...yearsCp), Math.max(...yearsCp)] : [2025, 2026],
@@ -686,19 +746,41 @@ async function run() {
           lastRunRequests: requestCount,
           delayMs,
         },
-        events,
+        events: enrichedEvents,
       };
       await fs.mkdir(path.dirname(outputPath), { recursive: true });
       await fs.writeFile(outputPath, JSON.stringify(cpPayload, null, 2) + '\n', 'utf8');
-      console.log(`  ↳ checkpoint saved (${events.length} total events, ${requestCount} new requests)`);
+      console.log(`  ↳ checkpoint saved (${enrichedEvents.length} total events, ${requestCount} new requests)`);
     }
   }
 
-  const years = events
+  const finalEditions = computeEventEditions(events);
+  const finalCollisions = computeCollisionCounts(events);
+  const finalEvents = events.map((ev) => {
+    const { advAlsCount, advAlsShare } = computeAdvAlsPyramid(ev.divisions);
+    const m = buildEventMeta(ev, { editions: finalEditions, collisions: finalCollisions, advAlsCount, advAlsShare });
+    return {
+      ...ev,
+      eventFrame: {
+        daysCount: m.daysCount,
+        weekday: m.weekday,
+        seasonQuarter: m.seasonQuarter,
+        edition: m.edition,
+        countryCode: m.countryCode,
+        region: m.region,
+        usSubRegion: m.usSubRegion,
+        advAlsCount: m.advAlsCount,
+        advAlsShare: m.advAlsShare,
+        collisionEventsCount: m.collisionEventsCount,
+      },
+    };
+  });
+
+  const years = finalEvents
     .map((e) => Number(String(e.date).slice(0, 4)))
     .filter((y) => Number.isFinite(y) && y > 2000);
-  const regions = [...new Set(events.map((e) => e.region ?? 'EU'))];
-  const sources = [...new Set(events.map((e) => e.source ?? 'scoring.dance'))];
+  const regions = [...new Set(finalEvents.map((e) => e.region ?? 'EU'))];
+  const sources = [...new Set(finalEvents.map((e) => e.source ?? 'scoring.dance'))];
 
   const payload = {
     version: 1,
@@ -706,7 +788,7 @@ async function run() {
     source: sources.join('+'),
     collectionMode: sources.length > 1 ? 'gentle-sample-v2' : 'gentle-sample-v1',
     sampleScope: {
-      eventsCount: events.length,
+      eventsCount: finalEvents.length,
       regions,
       sources,
       yearRange: years.length ? [Math.min(...years), Math.max(...years)] : [2025, 2026],
@@ -714,8 +796,30 @@ async function run() {
       lastRunRequests: requestCount,
       delayMs,
     },
-    events,
+    events: finalEvents,
   };
+
+  if (writeV2 && v2Records.length > 0) {
+    let existingV2 = [];
+    try {
+      existingV2 = JSON.parse(await fs.readFile(V2_OUTPUT_PATH, 'utf8')).events || [];
+    } catch {
+      existingV2 = [];
+    }
+    const mergedMap = new Map(existingV2.map((e) => [`${e.source}:${e.sourceId}`, e]));
+    for (const r of v2Records) mergedMap.set(`${r.source}:${r.sourceId}`, r);
+    const merged = [...mergedMap.values()];
+    await fs.mkdir(path.dirname(V2_OUTPUT_PATH), { recursive: true });
+    await fs.writeFile(V2_OUTPUT_PATH, JSON.stringify({
+      version: EVENT_SCHEMA_VERSION,
+      parserVersion: PARSER_VERSION,
+      generatedAt: new Date().toISOString(),
+      source: 'scoring.dance+eepro.com',
+      eventsCount: merged.length,
+      events: merged,
+    }, null, 2) + '\n', 'utf8');
+    console.log(`Merged ${v2Records.length} Dataset-A v2 event(s) into ${V2_OUTPUT_PATH} (${merged.length} total).`);
+  }
 
   if (onlyMissing || historical || limit >= targetList.length) {
     await fs.mkdir(path.dirname(outputPath), { recursive: true });

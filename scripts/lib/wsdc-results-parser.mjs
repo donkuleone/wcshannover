@@ -18,7 +18,7 @@
  */
 import crypto from 'node:crypto';
 
-export const PARSER_VERSION = '2.5.0';
+export const PARSER_VERSION = '2.7.0';
 export const EVENT_SCHEMA_VERSION = 2;
 
 const VOTE_WEIGHTS = { Y: 10, A1: 4.5, A2: 4.3, A3: 4.2, N: 0 };
@@ -965,6 +965,33 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
     const hasSemi = list.some((r) => r.round === 'semi');
     const firstKey = firstCb?.round;
 
+    const finalCouples = finalMetrics?.couples ?? null;
+    const finalSizeBucket = finalCouples === null
+      ? null
+      : finalCouples <= 6 ? '<=6'
+        : finalCouples <= 10 ? '7-10'
+          : finalCouples <= 12 ? '11-12'
+            : finalCouples <= 15 ? '13-15'
+              : '16+';
+
+    const panelDelta = {};
+    for (const rk of ['prelim', 'quarter', 'semi']) {
+      const mL = roles.L.rounds[rk];
+      const mF = roles.F.rounds[rk];
+      if (!mL || !mF) continue;
+      panelDelta[rk] = {
+        callbackRateDiff: mL.callbackRate !== null && mF.callbackRate !== null
+          ? Number((mL.callbackRate - mF.callbackRate).toFixed(4))
+          : null,
+        yesRateSpreadDiff: mL.judgeYesRateSpread?.range !== undefined && mF.judgeYesRateSpread?.range !== undefined
+          ? Number((mL.judgeYesRateSpread.range - mF.judgeYesRateSpread.range).toFixed(4))
+          : null,
+        avgYesPerJudgeDiff: mL.avgYesPerJudge !== null && mF.avgYesPerJudge !== null
+          ? Number((mL.avgYesPerJudge - mF.avgYesPerJudge).toFixed(2))
+          : null,
+      };
+    }
+
     divisions.push({
       division,
       roundsCount: list.length,
@@ -972,10 +999,12 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
       hasSemi,
       directToFinal: !hasQuarter && !hasSemi && Boolean(finalRound),
       allSkateFinal: Boolean(finalMetrics && !hasSemi && finalMetrics.couples > 10),
+      finalSizeBucket,
       followerSurplus: prelimL !== null && prelimF !== null ? prelimF - prelimL : null,
       followerToLeaderRatio: prelimL && prelimF !== null ? Number((prelimF / prelimL).toFixed(3)) : null,
       finalRatioVsPrelim: finalMetrics && maxPrelim ? Number((finalMetrics.couples / maxPrelim).toFixed(4)) : null,
       roundPanels,
+      panelDelta,
       sharedPanelPrelimToSemi: firstKey && panelKeysByRound.semi ? judgeSetOverlap(panelKeysByRound[firstKey], panelKeysByRound.semi) : null,
       sharedPanelPrelimToFinal: firstKey && panelKeysByRound.final ? judgeSetOverlap(panelKeysByRound[firstKey], panelKeysByRound.final) : null,
       prelimToFinalRho,
@@ -1030,6 +1059,9 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
         countryCode: meta.countryCode ?? null,
         region: meta.region ?? null,
         usSubRegion: meta.usSubRegion ?? null,
+        advAlsCount: meta.advAlsCount ?? null,
+        advAlsShare: meta.advAlsShare ?? null,
+        collisionEventsCount: meta.collisionEventsCount ?? null,
       },
     } : {}),
     sideDivisions: detectSideDivisions(labels),
@@ -1113,19 +1145,28 @@ export function extractPersonEventFeatures(rounds, meta = null) {
         finalVoteSpread: null,
         partnerKey: null,
         partnerFirstRoundYShare: null,
-        panelJudgeKeys: { first: [], final: [] },
+        panelJudgeKeys: { first: [], final: [], byRound: {} },
         firstVotesByJudge: {},
+        votesByJudgeByRound: {},
         finalMarksByJudge: {},
+        chiefJudgeActiveByRound: {},
         alsoStartedDivisions: [],
         ...(meta ? {
           eventMeta: {
             eventId: meta.eventId ?? null,
             eventDate: meta.eventDate ?? null,
             weekendKey: meta.weekendKey ?? null,
+            daysCount: meta.daysCount ?? null,
+            weekday: meta.weekday ?? null,
+            seasonQuarter: meta.seasonQuarter ?? null,
+            edition: meta.edition ?? null,
             countryCode: meta.countryCode ?? null,
             region: meta.region ?? null,
             subRegion: meta.subRegion ?? null,
             eventSize: meta.eventSize ?? null,
+            advAlsCount: meta.advAlsCount ?? null,
+            advAlsShare: meta.advAlsShare ?? null,
+            collisionEventsCount: meta.collisionEventsCount ?? null,
           },
         } : {}),
       });
@@ -1152,6 +1193,7 @@ export function extractPersonEventFeatures(rounds, meta = null) {
       if (r.kind === 'callback') {
         for (const t of r.tables) {
           const votingIdx = t.judges.map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
+          const chiefIdx = t.judges.map((j, i) => (j.isChief ? i : -1)).filter((i) => i >= 0);
           const votingJudgeKeys = votingIdx.map((i) => t.judges[i].key).filter(Boolean);
           for (const row of t.rows) {
             const f = get(row.key, t.role, division, row.nameKey || null);
@@ -1161,19 +1203,22 @@ export function extractPersonEventFeatures(rounds, meta = null) {
             f.roundsCount = list.length;
             f.roundStates[r.round] = row.state;
             if (yShare !== null) f.roundYShares[r.round] = yShare;
+            f.panelJudgeKeys.byRound[r.round] = votingJudgeKeys;
+            const roundVotesByJudge = {};
+            for (const i of votingIdx) {
+              const jKey = t.judges[i].key;
+              const jVote = row.votes[i];
+              if (jKey && jVote) roundVotesByJudge[jKey] = jVote;
+            }
+            f.votesByJudgeByRound[r.round] = roundVotesByJudge;
+            f.chiefJudgeActiveByRound[r.round] = chiefIdx.some((i) => row.votes[i] !== null && row.votes[i] !== undefined);
             if (r === first) {
               f.fieldSize = firstFieldSize[t.role] ?? null;
               f.firstRoundYShare = yShare;
               f.firstRoundState = row.state;
               f.firstRoundAltRank = row.altRank ?? null;
               f.panelJudgeKeys.first = votingJudgeKeys;
-              const votesByJudge = {};
-              for (const i of votingIdx) {
-                const jKey = t.judges[i].key;
-                const jVote = row.votes[i];
-                if (jKey && jVote) votesByJudge[jKey] = jVote;
-              }
-              f.firstVotesByJudge = votesByJudge;
+              f.firstVotesByJudge = { ...roundVotesByJudge };
               f.estimatedTier = estimateWsdcTier(firstFieldSize[t.role]);
               shareOf.set(row.key, f.firstRoundYShare);
             }
@@ -1184,6 +1229,7 @@ export function extractPersonEventFeatures(rounds, meta = null) {
         const finalTable = r.tables[0];
         const finalRows = finalTable?.rows || [];
         const finalJudgeIdx = (finalTable?.judges || []).map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
+        const finalChiefIdx = (finalTable?.judges || []).map((j, i) => (j.isChief ? i : -1)).filter((i) => i >= 0);
         const finalJudgeKeys = finalJudgeIdx.map((i) => finalTable.judges[i].key).filter(Boolean);
         for (const row of finalRows) {
           const l = get(row.lKey, 'L', division, row.lNameKey || null);
@@ -1196,6 +1242,7 @@ export function extractPersonEventFeatures(rounds, meta = null) {
             const mark = row.placements?.[i];
             if (jKey && typeof mark === 'number') marksByJudge[jKey] = mark;
           }
+          const chiefActive = finalChiefIdx.some((i) => row.placements?.[i] !== null && row.placements?.[i] !== undefined);
           l.roundsCount = list.length; f.roundsCount = list.length;
           l.reached = 'final'; f.reached = 'final';
           l.roundStates.final = 'FINAL'; f.roundStates.final = 'FINAL';
@@ -1207,8 +1254,12 @@ export function extractPersonEventFeatures(rounds, meta = null) {
           f.partnerFirstRoundYShare = shareOf.get(row.lKey) ?? null;
           l.panelJudgeKeys.final = finalJudgeKeys;
           f.panelJudgeKeys.final = finalJudgeKeys;
+          l.panelJudgeKeys.byRound.final = finalJudgeKeys;
+          f.panelJudgeKeys.byRound.final = finalJudgeKeys;
           l.finalMarksByJudge = { ...marksByJudge };
           f.finalMarksByJudge = { ...marksByJudge };
+          l.chiefJudgeActiveByRound.final = chiefActive;
+          f.chiefJudgeActiveByRound.final = chiefActive;
           const tierL = l.estimatedTier ?? estimateWsdcTier(finalRows.length);
           const tierF = f.estimatedTier ?? estimateWsdcTier(finalRows.length);
           l.estimatedTier = tierL;
@@ -1228,4 +1279,162 @@ export function extractPersonEventFeatures(rounds, meta = null) {
     }
   }
   return people;
+}
+
+/**
+ * Returns deduplicated RAM-only judge/panel records per (division, round, role)
+ * for Dataset B (§ 7.13 / § 7.14: experience, learning curve, drift, mixed
+ * panels, frequent pairs, workload concentration, Leader vs. Follower panels).
+ *
+ * Chief Judges are tracked separately via `chiefJudgePresent` / `chiefJudgeActive`
+ * and excluded from regular `votingJudgeKeys` and agreement stats.
+ */
+export function extractJudgeRoundRecords(rounds, meta = null) {
+  const records = [];
+  for (const r of rounds) {
+    for (const t of r.tables || []) {
+      const votingIdx = t.judges.map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
+      const chiefIdx = t.judges.map((j, i) => (j.isChief ? i : -1)).filter((i) => i >= 0);
+      const votingJudgeKeys = votingIdx.map((i) => t.judges[i].key).filter(Boolean);
+      const rows = t.rows || [];
+
+      if (r.kind === 'callback') {
+        const chiefJudgeActive = rows.some((row) => chiefIdx.some((i) => row.votes?.[i] !== null && row.votes?.[i] !== undefined));
+        let pairAgree = 0;
+        let pairTotal = 0;
+        for (let a = 0; a < votingIdx.length; a++) {
+          for (let b = a + 1; b < votingIdx.length; b++) {
+            for (const row of rows) {
+              const va = row.votes?.[votingIdx[a]];
+              const vb = row.votes?.[votingIdx[b]];
+              if (!va || !vb) continue;
+              pairTotal++;
+              if ((va === 'Y') === (vb === 'Y')) pairAgree++;
+            }
+          }
+        }
+        const byJudge = {};
+        for (const i of votingIdx) {
+          const jKey = t.judges[i].key;
+          if (!jKey) continue;
+          let y = 0;
+          let total = 0;
+          let agreeWithRest = 0;
+          let comparedWithRest = 0;
+          for (const row of rows) {
+            const v = row.votes?.[i];
+            if (!v) continue;
+            total++;
+            if (v === 'Y') y++;
+            for (const o of votingIdx) {
+              if (o === i) continue;
+              const ov = row.votes?.[o];
+              if (!ov) continue;
+              comparedWithRest++;
+              if ((v === 'Y') === (ov === 'Y')) agreeWithRest++;
+            }
+          }
+          byJudge[jKey] = {
+            yesRate: total ? Number((y / total).toFixed(4)) : null,
+            agreeWithRestRate: comparedWithRest ? Number((agreeWithRest / comparedWithRest).toFixed(4)) : null,
+            rowsScored: total,
+          };
+        }
+        records.push({
+          division: r.division,
+          round: r.round,
+          role: t.role,
+          kind: 'callback',
+          fieldSize: rows.length,
+          votingJudgeKeys,
+          chiefJudgePresent: chiefIdx.length > 0,
+          chiefJudgeActive,
+          panelAgreement: { agree: pairAgree, total: pairTotal },
+          byJudge,
+          ...(meta ? {
+            eventMeta: {
+              eventId: meta.eventId ?? null,
+              eventDate: meta.eventDate ?? null,
+              weekendKey: meta.weekendKey ?? null,
+              seasonQuarter: meta.seasonQuarter ?? null,
+              countryCode: meta.countryCode ?? null,
+              region: meta.region ?? null,
+              subRegion: meta.subRegion ?? null,
+              eventSize: meta.eventSize ?? null,
+            },
+          } : {}),
+        });
+      } else {
+        const chiefJudgeActive = rows.some((row) => chiefIdx.some((i) => row.placements?.[i] !== null && row.placements?.[i] !== undefined));
+        const completeIdx = votingIdx.filter((i) => rows.every((row) => typeof row.placements?.[i] === 'number'));
+        let rhoSum = 0;
+        let rhoPairs = 0;
+        const pairRhos = {};
+        for (let a = 0; a < completeIdx.length; a++) {
+          for (let b = a + 1; b < completeIdx.length; b++) {
+            const ia = completeIdx[a];
+            const ib = completeIdx[b];
+            const rho = spearmanWithTies(rows.map((row) => row.placements[ia]), rows.map((row) => row.placements[ib]));
+            if (rho !== null) {
+              rhoSum += rho;
+              rhoPairs++;
+              pairRhos[`${ia}:${ib}`] = rho;
+            }
+          }
+        }
+        const byJudge = {};
+        for (const i of completeIdx) {
+          const jKey = t.judges[i].key;
+          if (!jKey) continue;
+          let rSum = 0;
+          let rCnt = 0;
+          for (const o of completeIdx) {
+            if (o === i) continue;
+            const k = i < o ? `${i}:${o}` : `${o}:${i}`;
+            if (typeof pairRhos[k] === 'number') { rSum += pairRhos[k]; rCnt++; }
+          }
+          let diffSum = 0;
+          let diffCnt = 0;
+          for (const row of rows) {
+            const others = completeIdx.filter((o) => o !== i).map((o) => row.placements[o]).sort((x, y) => x - y);
+            if (!others.length) continue;
+            const mid = Math.floor(others.length / 2);
+            const med = others.length % 2 ? others[mid] : (others[mid - 1] + others[mid]) / 2;
+            diffSum += Math.abs(row.placements[i] - med);
+            diffCnt++;
+          }
+          byJudge[jKey] = {
+            spearmanWithRest: rCnt ? Number((rSum / rCnt).toFixed(4)) : null,
+            meanAbsDiffFromMedian: diffCnt ? Number((diffSum / diffCnt).toFixed(4)) : null,
+            rowsScored: rows.length,
+          };
+        }
+        records.push({
+          division: r.division,
+          round: r.round,
+          role: t.role,
+          kind: 'final',
+          fieldSize: rows.length,
+          votingJudgeKeys: completeIdx.map((i) => t.judges[i].key).filter(Boolean),
+          chiefJudgePresent: chiefIdx.length > 0,
+          chiefJudgeActive,
+          panelAgreement: { rhoSum: Number(rhoSum.toFixed(4)), rhoPairs },
+          byJudge,
+          ...(meta ? {
+            eventMeta: {
+              eventId: meta.eventId ?? null,
+              eventDate: meta.eventDate ?? null,
+              weekendKey: meta.weekendKey ?? null,
+              seasonQuarter: meta.seasonQuarter ?? null,
+              countryCode: meta.countryCode ?? null,
+              region: meta.region ?? null,
+              subRegion: meta.subRegion ?? null,
+              eventSize: meta.eventSize ?? null,
+            },
+          } : {}),
+        });
+      }
+    }
+  }
+  return records;
 }

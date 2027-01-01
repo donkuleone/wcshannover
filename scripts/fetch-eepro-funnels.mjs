@@ -20,6 +20,23 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {
+  computeEventEditions,
+  computeCollisionCounts,
+  computeAdvAlsPyramid,
+  buildEventMeta,
+} from './lib/wsdc-event-meta.mjs';
+import {
+  PARSER_VERSION,
+  EVENT_SCHEMA_VERSION,
+  createEphemeralHasher,
+  parseEeproCallbackFile,
+  parseEeproFinalsFile,
+  buildEventLevelRecord,
+  assertEventLevelAnonymous,
+} from './lib/wsdc-results-parser.mjs';
+
+const V2_OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels-v2.json');
 
 const USER_AGENT = 'SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)';
 const BASE_URL = 'https://eepro.com/results';
@@ -149,6 +166,7 @@ function parseArgs(argv) {
   let delayMs = 4000;
   let onlyMissing = false;
   let historical = false;
+  let writeV2 = false;
   for (const arg of argv.slice(2)) {
     if (arg.startsWith('--limit=')) {
       const val = Number(arg.slice('--limit='.length));
@@ -160,9 +178,11 @@ function parseArgs(argv) {
       onlyMissing = true;
     } else if (arg === '--historical') {
       historical = true;
+    } else if (arg === '--v2') {
+      writeV2 = true;
     }
   }
-  return { limit, delayMs, onlyMissing, historical };
+  return { limit, delayMs, onlyMissing, historical, writeV2 };
 }
 
 function sleep(ms) {
@@ -296,7 +316,9 @@ function parseFinalsHtml(html, divMap) {
 }
 
 async function run() {
-  const { limit, delayMs, onlyMissing, historical } = parseArgs(process.argv);
+  const { limit, delayMs, onlyMissing, historical, writeV2 } = parseArgs(process.argv);
+  const v2Hasher = writeV2 ? createEphemeralHasher() : null;
+  const v2Records = [];
   const targetList = historical ? HISTORICAL_EVENTS : CURATED_EVENTS;
   const outputPath = historical ? HISTORICAL_OUTPUT_PATH : OUTPUT_PATH;
 
@@ -332,6 +354,9 @@ async function run() {
     const prelimFiles = meta.prelimFiles ?? ['jjprelims.html'];
     const finalFiles = meta.finalFiles ?? ['jjfinals.html'];
     const divMap = new Map();
+    const v2Rounds = [];
+    const v2Labels = [];
+    const v2SideCounts = {};
     let pCount = 0;
     let fCount = 0;
     let firstUrl = `${BASE_URL}/${meta.sourceId}/${prelimFiles[0]}`;
@@ -345,6 +370,12 @@ async function run() {
         console.log(`  - ${pf}: 404 (skipped)`);
         continue;
       }
+      if (writeV2 && v2Hasher) {
+        const parsedV2 = parseEeproCallbackFile(prelimHtml, v2Hasher);
+        v2Rounds.push(...parsedV2.rounds);
+        v2Labels.push(...parsedV2.labels);
+        for (const [k, cnt] of Object.entries(parsedV2.sideCounts || {})) v2SideCounts[k] = (v2SideCounts[k] || 0) + cnt;
+      }
       pCount += parsePrelimsHtml(prelimHtml, divMap);
     }
 
@@ -356,6 +387,11 @@ async function run() {
       if (!finalHtml) {
         console.log(`  - ${ff}: 404 (skipped)`);
         continue;
+      }
+      if (writeV2 && v2Hasher) {
+        const parsedV2 = parseEeproFinalsFile(finalHtml, v2Hasher);
+        v2Rounds.push(...parsedV2.rounds);
+        v2Labels.push(...parsedV2.labels);
       }
       fCount += parseFinalsHtml(finalHtml, divMap);
     }
@@ -391,13 +427,50 @@ async function run() {
       totalEventDancers: null,
       divisions,
     });
+
+    if (writeV2) {
+      const { advAlsCount, advAlsShare } = computeAdvAlsPyramid(v2Rounds);
+      const evMeta = buildEventMeta(
+        { source: 'eepro.com', ...meta },
+        { editions: computeEventEditions(events), collisions: computeCollisionCounts(events), advAlsCount, advAlsShare },
+      );
+      const recV2 = buildEventLevelRecord(v2Rounds, {
+        labels: v2Labels,
+        meta: evMeta,
+        sideDivisionCounts: Object.keys(v2SideCounts).length ? v2SideCounts : null,
+      });
+      assertEventLevelAnonymous(recV2);
+      v2Records.push({ source: 'eepro.com', sourceId: meta.sourceId, name: meta.name, date: meta.date, sizeBucket: meta.sizeBucket, ...recV2 });
+    }
   }
 
-  const years = events
+  const finalEditions = computeEventEditions(events);
+  const finalCollisions = computeCollisionCounts(events);
+  const finalEvents = events.map((ev) => {
+    const { advAlsCount, advAlsShare } = computeAdvAlsPyramid(ev.divisions);
+    const m = buildEventMeta(ev, { editions: finalEditions, collisions: finalCollisions, advAlsCount, advAlsShare });
+    return {
+      ...ev,
+      eventFrame: {
+        daysCount: m.daysCount,
+        weekday: m.weekday,
+        seasonQuarter: m.seasonQuarter,
+        edition: m.edition,
+        countryCode: m.countryCode,
+        region: m.region,
+        usSubRegion: m.usSubRegion,
+        advAlsCount: m.advAlsCount,
+        advAlsShare: m.advAlsShare,
+        collisionEventsCount: m.collisionEventsCount,
+      },
+    };
+  });
+
+  const years = finalEvents
     .map((e) => Number(String(e.date).slice(0, 4)))
     .filter((y) => Number.isFinite(y) && y > 2000);
-  const regions = [...new Set(events.map((e) => e.region ?? 'EU'))];
-  const sources = [...new Set(events.map((e) => e.source ?? 'scoring.dance'))];
+  const regions = [...new Set(finalEvents.map((e) => e.region ?? 'EU'))];
+  const sources = [...new Set(finalEvents.map((e) => e.source ?? 'scoring.dance'))];
 
   const payload = {
     version: 1,
@@ -405,7 +478,7 @@ async function run() {
     source: sources.join('+'),
     collectionMode: 'gentle-sample-v2',
     sampleScope: {
-      eventsCount: events.length,
+      eventsCount: finalEvents.length,
       regions,
       sources,
       yearRange: years.length ? [Math.min(...years), Math.max(...years)] : [2025, 2026],
@@ -413,8 +486,30 @@ async function run() {
       lastRunRequests: requestCount,
       delayMs,
     },
-    events,
+    events: finalEvents,
   };
+
+  if (writeV2 && v2Records.length > 0) {
+    let existingV2 = [];
+    try {
+      existingV2 = JSON.parse(await fs.readFile(V2_OUTPUT_PATH, 'utf8')).events || [];
+    } catch {
+      existingV2 = [];
+    }
+    const mergedMap = new Map(existingV2.map((e) => [`${e.source}:${e.sourceId}`, e]));
+    for (const r of v2Records) mergedMap.set(`${r.source}:${r.sourceId}`, r);
+    const merged = [...mergedMap.values()];
+    await fs.mkdir(path.dirname(V2_OUTPUT_PATH), { recursive: true });
+    await fs.writeFile(V2_OUTPUT_PATH, JSON.stringify({
+      version: EVENT_SCHEMA_VERSION,
+      parserVersion: PARSER_VERSION,
+      generatedAt: new Date().toISOString(),
+      source: 'scoring.dance+eepro.com',
+      eventsCount: merged.length,
+      events: merged,
+    }, null, 2) + '\n', 'utf8');
+    console.log(`Merged ${v2Records.length} Dataset-A v2 event(s) into ${V2_OUTPUT_PATH} (${merged.length} total).`);
+  }
 
   if (onlyMissing || historical || limit >= targetList.length) {
     await fs.mkdir(path.dirname(outputPath), { recursive: true });

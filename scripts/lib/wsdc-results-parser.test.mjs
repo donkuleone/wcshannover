@@ -7,6 +7,7 @@ import {
   buildEventLevelRecord,
   assertEventLevelAnonymous,
   extractPersonEventFeatures,
+  extractJudgeRoundRecords,
   normalizeVote,
   classifyRound,
   classifyMainDivision,
@@ -138,7 +139,20 @@ describe('scoring.dance parsing', () => {
   });
 
   it('extracts RAM-only person features for Dataset B', () => {
-    const people = extractPersonEventFeatures([prelim, final], { eventId: 'evt-330', eventDate: '2026-03-01', weekendKey: '2026-W09', countryCode: 'DE', region: 'EU' });
+    const people = extractPersonEventFeatures([prelim, final], {
+      eventId: 'evt-330',
+      eventDate: '2026-03-01',
+      weekendKey: '2026-W09',
+      seasonQuarter: 'Q1',
+      daysCount: 3,
+      weekday: 'Sat',
+      edition: 10,
+      countryCode: 'DE',
+      region: 'EU',
+      advAlsCount: 28,
+      advAlsShare: 0.22,
+      collisionEventsCount: 2,
+    });
     const reachedFinal = [...people.values()].filter((p) => p.reached === 'final');
     expect(reachedFinal).toHaveLength(8);
     const winnerLeader = [...people.values()].find((p) => p.role === 'L' && p.finalPlace === 1);
@@ -156,19 +170,55 @@ describe('scoring.dance parsing', () => {
     expect(typeof winnerLeader.finalVoteSpread).toBe('number');
     expect(winnerLeader.panelJudgeKeys.first).toHaveLength(4);
     expect(winnerLeader.panelJudgeKeys.final).toHaveLength(4);
+    expect(winnerLeader.panelJudgeKeys.byRound.prelim).toHaveLength(4);
+    expect(winnerLeader.panelJudgeKeys.byRound.final).toHaveLength(4);
     expect(Object.keys(winnerLeader.firstVotesByJudge)).toHaveLength(4);
+    expect(Object.keys(winnerLeader.votesByJudgeByRound.prelim)).toHaveLength(4);
     expect(Object.keys(winnerLeader.finalMarksByJudge)).toHaveLength(4);
+    expect(winnerLeader.chiefJudgeActiveByRound).toEqual({ prelim: false, final: false });
     expect(winnerLeader.eventMeta.eventId).toBe('evt-330');
     expect(winnerLeader.eventMeta.countryCode).toBe('DE');
+    expect(winnerLeader.eventMeta.seasonQuarter).toBe('Q1');
+    expect(winnerLeader.eventMeta.advAlsCount).toBe(28);
+    expect(winnerLeader.eventMeta.advAlsShare).toBe(0.22);
+    expect(winnerLeader.eventMeta.collisionEventsCount).toBe(2);
+  });
+
+  it('extracts deduplicated RAM-only judge round records excluding chief judge from panel math', () => {
+    const judgeRecords = extractJudgeRoundRecords([prelim, final], {
+      eventId: 'evt-330',
+      eventDate: '2026-03-01',
+      weekendKey: '2026-W09',
+      seasonQuarter: 'Q1',
+      countryCode: 'DE',
+      region: 'EU',
+    });
+    expect(judgeRecords).toHaveLength(3); // L prelim, F prelim, couple final
+    const lPrelim = judgeRecords.find((x) => x.kind === 'callback' && x.role === 'L');
+    expect(lPrelim.votingJudgeKeys).toHaveLength(4);
+    expect(lPrelim.chiefJudgePresent).toBe(true);
+    expect(lPrelim.chiefJudgeActive).toBe(false);
+    expect(lPrelim.fieldSize).toBe(6);
+    expect(lPrelim.panelAgreement.total).toBeGreaterThan(0);
+    expect(Object.keys(lPrelim.byJudge)).toHaveLength(4);
+    const finRec = judgeRecords.find((x) => x.kind === 'final');
+    expect(finRec.votingJudgeKeys).toHaveLength(4);
+    expect(finRec.chiefJudgePresent).toBe(true);
+    expect(finRec.chiefJudgeActive).toBe(false);
+    expect(finRec.panelAgreement.rhoPairs).toBe(6); // C(4,2)
+    expect(Object.keys(finRec.byJudge)).toHaveLength(4);
   });
 
   it('computes extended Dataset-A funnel metrics', () => {
     const rec = buildEventLevelRecord([prelim, final], {
-      meta: { daysCount: 3, weekday: 'Sat', seasonQuarter: 'Q1', edition: 10, countryCode: 'DE', region: 'EU' },
+      meta: { daysCount: 3, weekday: 'Sat', seasonQuarter: 'Q1', edition: 10, countryCode: 'DE', region: 'EU', advAlsCount: 28, advAlsShare: 0.22, collisionEventsCount: 2 },
     });
     expect(() => assertEventLevelAnonymous(rec)).not.toThrow();
     expect(rec.source).toBe('scoring.dance');
     expect(rec.eventFrame.daysCount).toBe(3);
+    expect(rec.eventFrame.advAlsCount).toBe(28);
+    expect(rec.eventFrame.advAlsShare).toBe(0.22);
+    expect(rec.eventFrame.collisionEventsCount).toBe(2);
     expect(rec.unparsedPct).toBe(0);
     expect(rec.hasAnyVotes).toBe(true);
     expect(rec.hasAnyPlacements).toBe(true);
@@ -177,6 +227,10 @@ describe('scoring.dance parsing', () => {
     const div = rec.divisions[0];
     expect(div.directToFinal).toBe(true);
     expect(div.allSkateFinal).toBe(false);
+    expect(div.finalSizeBucket).toBe('<=6');
+    expect(div.panelDelta.prelim.callbackRateDiff).toBe(0);
+    expect(typeof div.panelDelta.prelim.yesRateSpreadDiff).toBe('number');
+    expect(typeof div.panelDelta.prelim.avgYesPerJudgeDiff).toBe('number');
     expect(div.followerSurplus).toBe(0);
     expect(div.followerToLeaderRatio).toBe(1);
     expect(div.roundPanels.prelim.samePanelBothRoles).toBe(true);

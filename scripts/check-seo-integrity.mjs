@@ -239,6 +239,22 @@ for (const file of htmlFiles) {
   }
   if (isNoindex && /<link[^>]*rel="alternate"[^>]*hreflang="/i.test(html)) {
     addError('hreflang', `hreflang tags present on noindex page: ${rel}`);
+  } else if (!isNoindex) {
+    for (const m of html.matchAll(/<link[^>]*rel="alternate"[^>]*hreflang="([^"]+)"[^>]*href="([^"]+)"/gi)) {
+      const [, altLang, altHref] = m;
+      if (!altHref.startsWith(origin)) continue;
+      let targetPath;
+      try {
+        targetPath = new URL(altHref).pathname;
+      } catch {
+        addError('hreflang', `Invalid HTML hreflang URL on ${rel} (${altLang}): ${altHref}`);
+        continue;
+      }
+      const targetFile = path.join(distDir, targetPath.replace(/^\/+/, ''), 'index.html');
+      if (!fs.existsSync(targetFile)) {
+        addError('hreflang', `Broken HTML hreflang target on ${rel} -> ${altLang} (${altHref})`);
+      }
+    }
   }
 
   // SEO Metadata Quality Invariant for all indexable self-canonical pages

@@ -49,6 +49,7 @@ export const EXTRA_SEO_CORE_ROUTES: readonly RouteKey[] = [
   'pros',
   'insights',
   'wsdcProgression',
+  'noviceDivision',
   'bpm',
   'about',
   'forOrganizers',

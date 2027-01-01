@@ -138,12 +138,55 @@ describe('scoring.dance parsing', () => {
   });
 
   it('extracts RAM-only person features for Dataset B', () => {
-    const people = extractPersonEventFeatures([prelim, final]);
+    const people = extractPersonEventFeatures([prelim, final], { eventDate: '2026-03-01', weekendKey: '2026-W09', countryCode: 'DE', region: 'EU' });
     const reachedFinal = [...people.values()].filter((p) => p.reached === 'final');
     expect(reachedFinal).toHaveLength(8);
     const winnerLeader = [...people.values()].find((p) => p.role === 'L' && p.finalPlace === 1);
     expect(winnerLeader.firstRoundYShare).toBe(0.5);
     expect(winnerLeader.partnerFirstRoundYShare).toBe(1);
+    expect(winnerLeader.nameKey).toMatch(/^[0-9a-f]{64}$/);
+    expect(winnerLeader.partnerKey).toMatch(/^[0-9a-f]{64}$/);
+    expect(winnerLeader.roundStates).toEqual({ prelim: 'CB', final: 'FINAL' });
+    expect(winnerLeader.roundYShares.prelim).toBe(0.5);
+    expect(winnerLeader.finalCouples).toBe(4);
+    expect(winnerLeader.estimatedTier).toBe(1);
+    expect(winnerLeader.estimatedPoints).toBe(3);
+    expect(typeof winnerLeader.finalVoteSpread).toBe('number');
+    expect(winnerLeader.panelJudgeKeys.first).toHaveLength(4);
+    expect(winnerLeader.panelJudgeKeys.final).toHaveLength(4);
+    expect(winnerLeader.eventMeta.countryCode).toBe('DE');
+  });
+
+  it('computes extended Dataset-A funnel metrics', () => {
+    const rec = buildEventLevelRecord([prelim, final], {
+      meta: { daysCount: 3, weekday: 'Sat', seasonQuarter: 'Q1', edition: 10, countryCode: 'DE', region: 'EU' },
+    });
+    expect(() => assertEventLevelAnonymous(rec)).not.toThrow();
+    expect(rec.source).toBe('scoring.dance');
+    expect(rec.eventFrame.daysCount).toBe(3);
+    expect(rec.unparsedPct).toBe(0);
+    expect(rec.hasAnyVotes).toBe(true);
+    expect(rec.hasAnyPlacements).toBe(true);
+    expect(rec.roundsPerJudgeMax).toBeGreaterThanOrEqual(2);
+    expect(rec.judgePanelCount).toBe(3); // L prelim, F prelim, final
+    const div = rec.divisions[0];
+    expect(div.directToFinal).toBe(true);
+    expect(div.allSkateFinal).toBe(false);
+    expect(div.followerSurplus).toBe(0);
+    expect(div.followerToLeaderRatio).toBe(1);
+    expect(div.roundPanels.prelim.samePanelBothRoles).toBe(true);
+    expect(div.sharedPanelPrelimToFinal).toBe(5); // 4 voting + 1 chief judge
+    expect(div.final.couplesWithMajorityFirst).toBeGreaterThanOrEqual(0);
+    expect(typeof div.final.decidedByTieBreak).toBe('number');
+    expect(typeof div.final.meanSpread).toBe('number');
+    const lp = div.roles.L.rounds.prelim;
+    expect(lp.callbackRate).toBeCloseTo(4 / 6, 3);
+    expect(lp.voteCounts.Y + lp.voteCounts.N + lp.voteCounts.A1 + lp.voteCounts.A2 + lp.voteCounts.A3).toBe(24);
+    expect(lp.altVoteOutcomes.A1).toBeDefined();
+    expect(typeof lp.inLotteryZone).toBe('number');
+    expect(typeof lp.singleJudgeSwingCount).toBe('number');
+    expect(div.roles.L.paths.altRankOutcomes['1']).toEqual({ seen: 0, nextRound: 0 });
+    expect(typeof div.roles.L.paths.lastTicketToFinal).toBe('number');
   });
 });
 

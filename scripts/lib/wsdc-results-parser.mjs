@@ -18,7 +18,7 @@
  */
 import crypto from 'node:crypto';
 
-export const PARSER_VERSION = '2.0.0';
+export const PARSER_VERSION = '2.1.0';
 export const EVENT_SCHEMA_VERSION = 2;
 
 const VOTE_WEIGHTS = { Y: 10, A1: 4.5, A2: 4.3, A3: 4.2, N: 0 };
@@ -354,9 +354,19 @@ export function callbackTableMetrics(table) {
   const alt = rows.filter((r) => r.state === 'ALT' || r.altRank);
   const alternatesMarkedPromoted = rows.filter((r) => r.state === 'CB' && r.altRank).length;
   const yanHistogram = {};
+  const sumHistogram = {};
+  const voteCounts = { Y: 0, A1: 0, A2: 0, A3: 0, N: 0 };
+  const altVoteOutcomes = {
+    A1: { count: 0, cb: 0, alt: 0, out: 0 },
+    A2: { count: 0, cb: 0, alt: 0, out: 0 },
+    A3: { count: 0, cb: 0, alt: 0, out: 0 },
+  };
   let unanimousYes = 0;
   let unanimousNo = 0;
   let loneDissent = 0;
+  let sumMin = null;
+  let sumMax = null;
+  let missingSumRows = 0;
   for (const r of rows) {
     const key = `${countY(r.v)}-${countA(r.v)}-${countN(r.v)}`;
     yanHistogram[key] = (yanHistogram[key] || 0) + 1;
@@ -364,13 +374,36 @@ export function callbackTableMetrics(table) {
     if (r.v.length && countN(r.v) === r.v.length) unanimousNo++;
     const y = countY(r.v);
     if (r.v.length >= 3 && (y === r.v.length - 1 || y === 1)) loneDissent++;
+    for (const v of r.v) if (v in voteCounts) voteCounts[v]++;
+    for (const ak of ['A1', 'A2', 'A3']) {
+      if (r.v.includes(ak)) {
+        altVoteOutcomes[ak].count++;
+        if (r.state === 'CB') altVoteOutcomes[ak].cb++;
+        else if (r.state === 'ALT' || r.altRank) altVoteOutcomes[ak].alt++;
+        else altVoteOutcomes[ak].out++;
+      }
+    }
+    if (typeof r.sum === 'number' && Number.isFinite(r.sum)) {
+      const sk = String(Math.round(r.sum * 2) / 2);
+      sumHistogram[sk] = (sumHistogram[sk] || 0) + 1;
+      if (sumMin === null || r.sum < sumMin) sumMin = r.sum;
+      if (sumMax === null || r.sum > sumMax) sumMax = r.sum;
+    } else {
+      missingSumRows++;
+    }
   }
   const minYcb = cb.length ? Math.min(...cb.map((r) => countY(r.v))) : null;
+  const nonCb = rows.filter((r) => r.state !== 'CB');
+  const maxYOut = nonCb.length ? Math.max(...nonCb.map((r) => countY(r.v))) : null;
   const minSumCb = cb.length && cb.every((r) => r.sum !== null) ? Math.min(...cb.map((r) => r.sum)) : null;
   const nearCutIn = minYcb === null ? 0 : cb.filter((r) => countY(r.v) === minYcb).length;
-  const nearCutOut = minYcb === null ? 0 : rows.filter((r) => r.state !== 'CB' && countY(r.v) >= minYcb - 1).length;
-  const decidedByAltVotes = minYcb === null ? 0 : cb.filter((r) => countY(r.v) === minYcb && rows.some((o) => o.state !== 'CB' && countY(o.v) === minYcb)).length;
-  const tiesAtCut = minSumCb === null ? 0 : rows.filter((r) => r.state !== 'CB' && r.sum === minSumCb).length;
+  const nearCutOut = minYcb === null ? 0 : nonCb.filter((r) => countY(r.v) >= minYcb - 1).length;
+  const decidedByAltVotes = minYcb === null ? 0 : cb.filter((r) => countY(r.v) === minYcb && nonCb.some((o) => countY(o.v) === minYcb)).length;
+  const tiesAtCut = minSumCb === null ? 0 : nonCb.filter((r) => r.sum === minSumCb).length;
+  const inLotteryZone = minYcb !== null && maxYOut !== null && maxYOut >= minYcb
+    ? rows.filter((r) => countY(r.v) >= minYcb && countY(r.v) <= maxYOut).length
+    : 0;
+  const singleJudgeSwingCount = minYcb === null ? 0 : cb.filter((r) => countY(r.v) === minYcb).length;
   // pairwise agreement (Y vs not-Y) — sufficient statistics for pooling
   let agree = 0;
   let pairs = 0;
@@ -389,14 +422,24 @@ export function callbackTableMetrics(table) {
   return {
     n,
     callbacks: cb.length,
+    callbackRate: n > 0 ? Number((cb.length / n).toFixed(4)) : null,
     alternates: alt.length,
     alternatesMarkedPromoted,
     votingJudges: voting,
     chiefJudgePresent: table.judges.some((j) => j.isChief),
+    voteCounts,
+    altVoteOutcomes,
     yanHistogram,
+    sumHistogram,
+    sumRange: sumMin !== null ? { min: sumMin, max: sumMax } : null,
+    missingSumRows,
     unanimousYes,
     unanimousNo,
     loneDissent,
+    minYcb,
+    maxYOut,
+    inLotteryZone,
+    singleJudgeSwingCount,
     nearCutIn,
     nearCutOut,
     decidedByAltVotes,
@@ -421,15 +464,40 @@ export function finalTableMetrics(table) {
     .filter((i) => rows.every((r) => r.placements[i] !== null && r.placements[i] !== undefined));
   const couples = rows.length;
   const spreadBuckets = { '0-2': 0, '3-5': 0, '6+': 0 };
+  let spreadSum = 0;
+  let spreadCount = 0;
+  let maxSpread = 0;
   let polarizers = 0;
   let podiumWithoutFirst = 0;
+  let couplesWithMajorityFirst = 0;
+  const majority = judgeIdx.length ? Math.floor(judgeIdx.length / 2) + 1 : 0;
   for (const r of rows) {
     const p = judgeIdx.map((i) => r.placements[i]);
     if (!p.length) continue;
     const spread = Math.max(...p) - Math.min(...p);
+    spreadSum += spread;
+    spreadCount++;
+    if (spread > maxSpread) maxSpread = spread;
     spreadBuckets[spread <= 2 ? '0-2' : spread <= 5 ? '3-5' : '6+']++;
     if (Math.min(...p) <= 2 && Math.max(...p) >= couples - 1) polarizers++;
     if ((r.place ?? 99) <= 3 && !p.includes(1)) podiumWithoutFirst++;
+    if (majority && p.filter((x) => x === 1).length >= majority) couplesWithMajorityFirst++;
+  }
+  // Simplified Relative-Placement tie-break proxy: adjacent placed couples where
+  // both reached majority by the same cut-off rank (count <= k equal or both >= majority).
+  let decidedByTieBreak = 0;
+  if (majority && rows.length >= 2) {
+    for (let i = 0; i + 1 < rows.length; i++) {
+      const pa = judgeIdx.map((j) => rows[i].placements[j]);
+      const pb = judgeIdx.map((j) => rows[i + 1].placements[j]);
+      let rankA = null;
+      let rankB = null;
+      for (let k = 1; k <= couples; k++) {
+        if (rankA === null && pa.filter((x) => x <= k).length >= majority) rankA = k;
+        if (rankB === null && pb.filter((x) => x <= k).length >= majority) rankB = k;
+      }
+      if (rankA !== null && rankB !== null && rankA === rankB) decidedByTieBreak++;
+    }
   }
   const winner = rows[0];
   const wp = winner ? judgeIdx.map((i) => winner.placements[i]) : [];
@@ -440,7 +508,8 @@ export function finalTableMetrics(table) {
     const rb = rows.find((r) => r.place === b);
     if (!ra || !rb || !judgeIdx.length) continue;
     const prefer = judgeIdx.filter((i) => ra.placements[i] < rb.placements[i]).length;
-    headToHead[`${a}v${b}`] = { judgesPreferringUpper: prefer, judges: judgeIdx.length, decidedByOneJudge: Math.abs(prefer - (judgeIdx.length - prefer)) <= 1 };
+    const margin = Math.abs(prefer - (judgeIdx.length - prefer));
+    headToHead[`${a}v${b}`] = { judgesPreferringUpper: prefer, judges: judgeIdx.length, margin, decidedByOneJudge: margin <= 1 };
   }
   let rhoSum = 0;
   let rhoPairs = 0;
@@ -455,8 +524,12 @@ export function finalTableMetrics(table) {
     votingJudges: judgeIdx.length,
     chiefJudgePresent: table.judges.some((j) => j.isChief),
     spreadBuckets,
+    meanSpread: spreadCount ? Number((spreadSum / spreadCount).toFixed(2)) : null,
+    maxSpread: spreadCount ? maxSpread : null,
     polarizers,
     podiumWithoutFirst,
+    couplesWithMajorityFirst,
+    decidedByTieBreak,
     winnerMajorityFirsts: wp.length ? firsts > wp.length / 2 : null,
     winnerWithoutAnyFirst: wp.length ? firsts === 0 : null,
     headToHead,
@@ -483,28 +556,124 @@ function emptyBucketCounts() {
   return { unanimous: 0, clear: 0, lastTicket: 0, alternate: 0, none: 0 };
 }
 
+function averageRanks(values) {
+  const indexed = values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+  const ranks = new Array(values.length);
+  for (let i = 0; i < indexed.length; ) {
+    let j = i;
+    while (j + 1 < indexed.length && indexed[j + 1].v === indexed[i].v) j++;
+    const avg = (i + j) / 2 + 1;
+    for (let k = i; k <= j; k++) ranks[indexed[k].i] = avg;
+    i = j + 1;
+  }
+  return ranks;
+}
+
+function spearmanWithTies(a, b) {
+  const n = a.length;
+  if (n < 3 || n !== b.length) return null;
+  const ra = averageRanks(a);
+  const rb = averageRanks(b);
+  const ma = ra.reduce((s, x) => s + x, 0) / n;
+  const mb = rb.reduce((s, x) => s + x, 0) / n;
+  let num = 0;
+  let da = 0;
+  let db = 0;
+  for (let i = 0; i < n; i++) {
+    const xa = ra[i] - ma;
+    const xb = rb[i] - mb;
+    num += xa * xb;
+    da += xa * xa;
+    db += xb * xb;
+  }
+  if (!da || !db) return null;
+  return Number((num / Math.sqrt(da * db)).toFixed(4));
+}
+
+function estimateWsdcTier(n) {
+  if (!n || n < 5) return null;
+  if (n < 15) return 1;
+  if (n < 30) return 2;
+  if (n < 60) return 3;
+  if (n < 100) return 4;
+  if (n < 150) return 5;
+  return 6;
+}
+
+function estimateWsdcPoints(tier, place) {
+  if (!tier || !place || place < 1) return 0;
+  // Simplified WSDC placement points table (approximation only — no WSDC registry lookup).
+  const table = {
+    1: [3, 2, 1],
+    2: [6, 4, 2, 1],
+    3: [10, 8, 6, 4, 2, 1],
+    4: [15, 12, 10, 8, 6, 4, 2, 1],
+    5: [20, 16, 14, 12, 10, 8, 6, 4, 2, 1],
+    6: [25, 22, 18, 15, 12, 10, 8, 6, 4, 2],
+  };
+  const row = table[tier] || [];
+  if (place <= row.length) return row[place - 1];
+  return 1; // finalist floor approximation
+}
+
+function judgeSetOverlap(setA, setB) {
+  if (!setA || !setB || !setA.size || !setB.size) return 0;
+  let shared = 0;
+  for (const k of setA) if (setB.has(k)) shared++;
+  return shared;
+}
+
 /**
  * Build the Dataset-A record for one event from parsed rounds.
  * Returns ONLY aggregates (counts/flags), keyed by division → role → round.
  */
-export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Date().toISOString() } = {}) {
+export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Date().toISOString(), meta = null } = {}) {
   const byDiv = {};
   for (const r of rounds) (byDiv[r.division] ||= []).push(r);
   const divisions = [];
   const judgeDivisions = new Map();
+  const judgeRoundCount = new Map();
   const nameDivRoles = new Map();
+  const sources = new Set();
+  let totalRowsParsed = 0;
+  let hasAnyVotes = false;
+  let hasAnySums = false;
+  let hasAnyPlacements = false;
+  let judgePanelCount = 0;
 
   for (const [division, list] of Object.entries(byDiv)) {
     list.sort((a, b) => ROUND_ORDER[a.round] - ROUND_ORDER[b.round]);
     const roles = { L: { rounds: {} }, F: { rounds: {} } };
     const callbackRounds = list.filter((r) => r.kind === 'callback');
     const finalRound = list.find((r) => r.kind === 'final');
+    const roundPanels = {};
+    const panelKeysByRound = {};
 
     for (const r of list) {
-      for (const t of r.tables) for (const j of t.judges) {
-        if (!j.key) continue;
-        if (!judgeDivisions.has(j.key)) judgeDivisions.set(j.key, new Set());
-        judgeDivisions.get(j.key).add(division);
+      if (r.source) sources.add(r.source);
+      const roleJudgeSets = {};
+      const roundDistinct = new Set();
+      for (const t of r.tables) {
+        judgePanelCount++;
+        const jSet = new Set();
+        for (const j of t.judges) {
+          if (!j.key) continue;
+          jSet.add(j.key);
+          roundDistinct.add(j.key);
+          if (!judgeDivisions.has(j.key)) judgeDivisions.set(j.key, new Set());
+          judgeDivisions.get(j.key).add(division);
+          judgeRoundCount.set(j.key, (judgeRoundCount.get(j.key) || 0) + 1);
+        }
+        roleJudgeSets[t.role] = jSet;
+      }
+      panelKeysByRound[r.round] = roundDistinct;
+      if (roleJudgeSets.L && roleJudgeSets.F) {
+        const shared = judgeSetOverlap(roleJudgeSets.L, roleJudgeSets.F);
+        roundPanels[r.round] = {
+          samePanelBothRoles: shared === roleJudgeSets.L.size && shared === roleJudgeSets.F.size && shared > 0,
+          sharedPanelJudges: shared,
+          distinctJudgesInRound: roundDistinct.size,
+        };
       }
     }
 
@@ -512,25 +681,52 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
       for (const t of r.tables) {
         if (!roles[t.role]) continue;
         roles[t.role].rounds[r.round] = callbackTableMetrics(t);
+        totalRowsParsed += t.rows.length;
         for (const row of t.rows) {
+          if (activeVotes(row.votes).length) hasAnyVotes = true;
+          if (typeof row.sum === 'number' && Number.isFinite(row.sum)) hasAnySums = true;
           if (!row.nameKey) continue;
           if (!nameDivRoles.has(row.nameKey)) nameDivRoles.set(row.nameKey, new Set());
           nameDivRoles.get(row.nameKey).add(`${division}|${t.role}`);
         }
       }
     }
+    if (finalRound?.tables[0]) {
+      totalRowsParsed += finalRound.tables[0].rows.length;
+      if (finalRound.tables[0].rows.some((row) => row.placements?.some((p) => p !== null && p !== undefined))) {
+        hasAnyPlacements = true;
+      }
+    }
 
     // within-event paths
     const firstCb = callbackRounds[0];
+    const lastCb = callbackRounds[callbackRounds.length - 1];
     const pathStats = {};
     for (const role of ['L', 'F']) {
       const firstTable = firstCb?.tables.find((t) => t.role === role);
+      const lastCbTable = lastCb?.tables.find((t) => t.role === role);
       const firstMap = new Map((firstTable?.rows || []).map((row) => [row.key, row]));
       const firstCbRows = (firstTable?.rows || []).filter((x) => x.state === 'CB');
       const minYcb = firstCbRows.length ? Math.min(...firstCbRows.map((x) => countY(activeVotes(x.votes)))) : null;
-      const stats = { finalistsByFirstRound: emptyBucketCounts(), podiumByFirstRound: emptyBucketCounts(), unanimousOutInLaterRound: 0, unanimousFirstRound: 0, alternateCallups: 0, warmStartersToPodium: 0 };
+      const lastCbRows = (lastCbTable?.rows || []).filter((x) => x.state === 'CB');
+      const minYcbLast = lastCbRows.length ? Math.min(...lastCbRows.map((x) => countY(activeVotes(x.votes)))) : null;
+      const lastCbMap = new Map((lastCbTable?.rows || []).map((row) => [row.key, row]));
+      const stats = {
+        finalistsByFirstRound: emptyBucketCounts(),
+        podiumByFirstRound: emptyBucketCounts(),
+        unanimousOutInLaterRound: 0,
+        unanimousFirstRound: 0,
+        alternateCallups: 0,
+        altRankOutcomes: {
+          '1': { seen: 0, nextRound: 0 },
+          '2': { seen: 0, nextRound: 0 },
+          '3': { seen: 0, nextRound: 0 },
+        },
+        lastTicketToFinal: 0,
+        warmStartersToPodium: 0,
+      };
       if (firstTable) stats.unanimousFirstRound = firstTable.rows.filter((row) => prelimBucket(row, minYcb) === 'unanimous').length;
-      // alternates that appear in the next round
+      // alternates that appear in the next round (plus per-altRank breakdown for eepro X+ALTn check)
       for (let i = 0; i + 1 < list.length; i++) {
         const cur = list[i].tables.find((t) => t.role === role);
         if (!cur || list[i].kind !== 'callback') continue;
@@ -538,6 +734,12 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
           ? list[i + 1].tables.flatMap((t) => t.rows.map((row) => (role === 'L' ? row.lKey : row.fKey)))
           : (list[i + 1].tables.find((t) => t.role === role)?.rows || []).map((row) => row.key));
         stats.alternateCallups += cur.rows.filter((row) => row.state === 'ALT' && nextKeys.has(row.key)).length;
+        for (const row of cur.rows) {
+          if (row.altRank && stats.altRankOutcomes[String(row.altRank)]) {
+            stats.altRankOutcomes[String(row.altRank)].seen++;
+            if (nextKeys.has(row.key)) stats.altRankOutcomes[String(row.altRank)].nextRound++;
+          }
+        }
       }
       if (callbackRounds.length >= 2 && firstTable) {
         const later = callbackRounds[callbackRounds.length - 1].tables.find((t) => t.role === role);
@@ -554,6 +756,7 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
           const b = prelimBucket(firstMap.get(key), minYcb);
           const bucket = b === 'out' ? 'none' : b;
           stats.finalistsByFirstRound[bucket]++;
+          if (lastCbTable && prelimBucket(lastCbMap.get(key), minYcbLast) === 'lastTicket') stats.lastTicketToFinal++;
           if ((row.place ?? 99) <= 3) {
             stats.podiumByFirstRound[bucket]++;
             if (bucket === 'lastTicket' || bucket === 'alternate') stats.warmStartersToPodium++;
@@ -566,30 +769,70 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
     // partner luck: leader vs follower first-round strength → place (sums for pooling)
     const partnerMatrix = {};
     let finalMetrics = null;
+    let prelimToFinalRho = null;
+    let weakLinkPlaceRho = null;
+    let strongLinkPlaceRho = null;
     if (finalRound?.tables[0]) {
       finalMetrics = finalTableMetrics(finalRound.tables[0]);
-      const strength = (role, key) => {
+      const shareOf = (role, key) => {
         const t = firstCb?.tables.find((x) => x.role === role);
         const row = t?.rows.find((x) => x.key === key);
-        if (!row) return 'na';
+        if (!row) return null;
         const v = activeVotes(row.votes);
-        const share = v.length ? countY(v) / v.length : 0;
+        return v.length ? countY(v) / v.length : null;
+      };
+      const strength = (role, key) => {
+        const share = shareOf(role, key);
+        if (share === null) return 'na';
         return share >= 0.8 ? 'high' : share >= 0.5 ? 'mid' : 'low';
       };
+      const avgShares = [];
+      const minShares = [];
+      const maxShares = [];
+      const places = [];
       for (const row of finalRound.tables[0].rows) {
+        const sl = shareOf('L', row.lKey);
+        const sf = shareOf('F', row.fKey);
         const k = `L${strength('L', row.lKey)}_F${strength('F', row.fKey)}`;
         partnerMatrix[k] ||= { couples: 0, placeSum: 0, podium: 0 };
         partnerMatrix[k].couples++;
         partnerMatrix[k].placeSum += row.place ?? 0;
         if ((row.place ?? 99) <= 3) partnerMatrix[k].podium++;
+        if (sl !== null && sf !== null && typeof row.place === 'number') {
+          avgShares.push((sl + sf) / 2);
+          minShares.push(Math.min(sl, sf));
+          maxShares.push(Math.max(sl, sf));
+          places.push(row.place);
+        }
       }
+      prelimToFinalRho = spearmanWithTies(avgShares, places);
+      weakLinkPlaceRho = spearmanWithTies(minShares, places);
+      strongLinkPlaceRho = spearmanWithTies(maxShares, places);
     }
+
+    const prelimL = roles.L.rounds.prelim?.n ?? null;
+    const prelimF = roles.F.rounds.prelim?.n ?? null;
+    const maxPrelim = Math.max(prelimL ?? 0, prelimF ?? 0) || null;
+    const hasQuarter = list.some((r) => r.round === 'quarter');
+    const hasSemi = list.some((r) => r.round === 'semi');
+    const firstKey = firstCb?.round;
 
     divisions.push({
       division,
       roundsCount: list.length,
-      hasQuarter: list.some((r) => r.round === 'quarter'),
-      hasSemi: list.some((r) => r.round === 'semi'),
+      hasQuarter,
+      hasSemi,
+      directToFinal: !hasQuarter && !hasSemi && Boolean(finalRound),
+      allSkateFinal: Boolean(finalMetrics && !hasSemi && finalMetrics.couples > 10),
+      followerSurplus: prelimL !== null && prelimF !== null ? prelimF - prelimL : null,
+      followerToLeaderRatio: prelimL && prelimF !== null ? Number((prelimF / prelimL).toFixed(3)) : null,
+      finalRatioVsPrelim: finalMetrics && maxPrelim ? Number((finalMetrics.couples / maxPrelim).toFixed(4)) : null,
+      roundPanels,
+      sharedPanelPrelimToSemi: firstKey && panelKeysByRound.semi ? judgeSetOverlap(panelKeysByRound[firstKey], panelKeysByRound.semi) : null,
+      sharedPanelPrelimToFinal: firstKey && panelKeysByRound.final ? judgeSetOverlap(panelKeysByRound[firstKey], panelKeysByRound.final) : null,
+      prelimToFinalRho,
+      weakLinkPlaceRho,
+      strongLinkPlaceRho,
       roles: { L: { ...roles.L, paths: pathStats.L }, F: { ...roles.F, paths: pathStats.F } },
       final: finalMetrics,
       partnerMatrix,
@@ -598,6 +841,9 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
 
   let multiDivJudges = 0;
   for (const set of judgeDivisions.values()) if (set.size > 1) multiDivJudges++;
+  const judgeCounts = [...judgeRoundCount.values()];
+  const roundsPerJudgeMax = judgeCounts.length ? Math.max(...judgeCounts) : 0;
+  const roundsPerJudgeMean = judgeCounts.length ? Number((judgeCounts.reduce((s, c) => s + c, 0) / judgeCounts.length).toFixed(2)) : 0;
   // Double starts are neutral facts: WSDC points are tracked separately per role,
   // so e.g. Intermediate as leader + Novice as follower is regular — never label these as hidden pros.
   let doubleStarters = 0;
@@ -610,18 +856,40 @@ export function buildEventLevelRecord(rounds, { labels = [], fetchedAt = new Dat
     if (divs.length !== new Set(divs).size) bothRolesSameDivision++;
     if (divs.includes('NOV') && divs.some((d) => /^(INT|ADV|ALS|CHMP)$/.test(d))) noviceAlsoInHigherDivision++;
   }
+  const unparsedRows = rounds.reduce((s, r) => s + (r.unparsedRows || 0), 0);
+  const totalWithUnparsed = totalRowsParsed + unparsedRows;
 
   return {
     schemaVersion: EVENT_SCHEMA_VERSION,
     parserVersion: PARSER_VERSION,
     fetchedAt,
+    source: sources.size === 1 ? [...sources][0] : sources.size > 1 ? 'mixed' : 'unknown',
+    ...(meta ? {
+      eventFrame: {
+        daysCount: meta.daysCount ?? null,
+        weekday: meta.weekday ?? null,
+        seasonQuarter: meta.seasonQuarter ?? null,
+        edition: meta.edition ?? null,
+        countryCode: meta.countryCode ?? null,
+        region: meta.region ?? null,
+        usSubRegion: meta.usSubRegion ?? null,
+      },
+    } : {}),
     sideDivisions: detectSideDivisions(labels),
     judgesTotal: judgeDivisions.size,
     judgesInMultipleDivisions: multiDivJudges,
+    judgePanelCount,
+    roundsPerJudgeMax,
+    roundsPerJudgeMean,
     doubleStarters,
     bothRolesSameDivision,
     noviceAlsoInHigherDivision,
-    unparsedRows: rounds.reduce((s, r) => s + (r.unparsedRows || 0), 0),
+    totalRowsParsed,
+    unparsedRows,
+    unparsedPct: totalWithUnparsed > 0 ? Number(((unparsedRows / totalWithUnparsed) * 100).toFixed(2)) : 0,
+    hasAnyVotes,
+    hasAnySums,
+    hasAnyPlacements,
     divisions,
   };
 }
@@ -661,11 +929,49 @@ export function assertEventLevelAnonymous(record) {
  * Returns Map<personKey, feature> for trajectory aggregation (Dataset B).
  * RAM ONLY — callers must aggregate and discard; never serialize.
  */
-export function extractPersonEventFeatures(rounds) {
+export function extractPersonEventFeatures(rounds, meta = null) {
   const people = new Map();
-  const get = (key, role, division) => {
+  const byNameKey = new Map(); // nameKey -> Set of "division|role"
+  const get = (key, role, division, nameKey = null) => {
     const id = `${key}`;
-    if (!people.has(id)) people.set(id, { role, division, firstRoundYShare: null, firstRoundState: null, reached: 'prelim', finalPlace: null, partnerFirstRoundYShare: null });
+    if (!people.has(id)) {
+      people.set(id, {
+        role,
+        division,
+        nameKey: nameKey || null,
+        firstRoundYShare: null,
+        firstRoundState: null,
+        firstRoundAltRank: null,
+        roundStates: {},
+        roundYShares: {},
+        reached: 'prelim',
+        finalPlace: null,
+        finalCouples: null,
+        estimatedTier: null,
+        estimatedPoints: 0,
+        finalVoteSpread: null,
+        partnerKey: null,
+        partnerFirstRoundYShare: null,
+        panelJudgeKeys: { first: [], final: [] },
+        alsoStartedDivisions: [],
+        ...(meta ? {
+          eventMeta: {
+            eventDate: meta.eventDate ?? null,
+            weekendKey: meta.weekendKey ?? null,
+            countryCode: meta.countryCode ?? null,
+            region: meta.region ?? null,
+            subRegion: meta.subRegion ?? null,
+            eventSize: meta.eventSize ?? null,
+          },
+        } : {}),
+      });
+    } else if (nameKey && !people.get(id).nameKey) {
+      people.get(id).nameKey = nameKey;
+    }
+    if (nameKey) {
+      if (!byNameKey.has(nameKey)) byNameKey.set(nameKey, new Set());
+      byNameKey.get(nameKey).add(`${division}|${role}`);
+    }
     return people.get(id);
   };
   const byDiv = {};
@@ -674,28 +980,67 @@ export function extractPersonEventFeatures(rounds) {
     list.sort((a, b) => ROUND_ORDER[a.round] - ROUND_ORDER[b.round]);
     const first = list.find((r) => r.kind === 'callback');
     const shareOf = new Map();
+    const firstFieldSize = {};
+    if (first) {
+      for (const t of first.tables) firstFieldSize[t.role] = t.rows.length;
+    }
     for (const r of list) {
       if (r.kind === 'callback') {
-        for (const t of r.tables) for (const row of t.rows) {
-          const f = get(row.key, t.role, division);
-          if (r === first) {
+        for (const t of r.tables) {
+          const votingJudgeKeys = t.judges.filter((j) => !j.isChief && j.key).map((j) => j.key);
+          for (const row of t.rows) {
+            const f = get(row.key, t.role, division, row.nameKey || null);
             const v = activeVotes(row.votes);
-            f.firstRoundYShare = v.length ? Number((countY(v) / v.length).toFixed(2)) : null;
-            f.firstRoundState = row.state;
-            shareOf.set(row.key, f.firstRoundYShare);
+            const yShare = v.length ? Number((countY(v) / v.length).toFixed(2)) : null;
+            f.roundStates[r.round] = row.state;
+            if (yShare !== null) f.roundYShares[r.round] = yShare;
+            if (r === first) {
+              f.firstRoundYShare = yShare;
+              f.firstRoundState = row.state;
+              f.firstRoundAltRank = row.altRank ?? null;
+              f.panelJudgeKeys.first = votingJudgeKeys;
+              f.estimatedTier = estimateWsdcTier(firstFieldSize[t.role]);
+              shareOf.set(row.key, f.firstRoundYShare);
+            }
+            if (ROUND_ORDER[r.round] > ROUND_ORDER[f.reached]) f.reached = r.round;
           }
-          if (ROUND_ORDER[r.round] > ROUND_ORDER[f.reached]) f.reached = r.round;
         }
       } else {
-        for (const row of r.tables[0]?.rows || []) {
-          const l = get(row.lKey, 'L', division);
-          const f = get(row.fKey, 'F', division);
+        const finalTable = r.tables[0];
+        const finalRows = finalTable?.rows || [];
+        const finalJudgeIdx = (finalTable?.judges || []).map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
+        const finalJudgeKeys = finalJudgeIdx.map((i) => finalTable.judges[i].key).filter(Boolean);
+        for (const row of finalRows) {
+          const l = get(row.lKey, 'L', division, row.lNameKey || null);
+          const f = get(row.fKey, 'F', division, row.fNameKey || null);
+          const pVals = finalJudgeIdx.map((i) => row.placements?.[i]).filter((x) => typeof x === 'number');
+          const spread = pVals.length >= 2 ? Math.max(...pVals) - Math.min(...pVals) : null;
           l.reached = 'final'; f.reached = 'final';
+          l.roundStates.final = 'FINAL'; f.roundStates.final = 'FINAL';
           l.finalPlace = row.place; f.finalPlace = row.place;
+          l.finalCouples = finalRows.length; f.finalCouples = finalRows.length;
+          l.finalVoteSpread = spread; f.finalVoteSpread = spread;
+          l.partnerKey = row.fKey; f.partnerKey = row.lKey;
           l.partnerFirstRoundYShare = shareOf.get(row.fKey) ?? null;
           f.partnerFirstRoundYShare = shareOf.get(row.lKey) ?? null;
+          l.panelJudgeKeys.final = finalJudgeKeys;
+          f.panelJudgeKeys.final = finalJudgeKeys;
+          const tierL = l.estimatedTier ?? estimateWsdcTier(finalRows.length);
+          const tierF = f.estimatedTier ?? estimateWsdcTier(finalRows.length);
+          l.estimatedTier = tierL;
+          f.estimatedTier = tierF;
+          l.estimatedPoints = estimateWsdcPoints(tierL, row.place);
+          f.estimatedPoints = estimateWsdcPoints(tierF, row.place);
         }
       }
+    }
+  }
+  for (const f of people.values()) {
+    if (!f.nameKey) continue;
+    const all = byNameKey.get(f.nameKey);
+    if (all && all.size > 1) {
+      const self = `${f.division}|${f.role}`;
+      f.alsoStartedDivisions = [...all].filter((x) => x !== self);
     }
   }
   return people;

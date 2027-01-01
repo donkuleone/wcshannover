@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-31T03:18:50.249Z",
-  "count": 606,
+  "generatedAt": "2027-01-01T02:11:44.009Z",
+  "count": 609,
   "translations": {
     "at-kurs-baden-salsaysol-level2": {
       "beschreibung": "Four to five-week intermediate West Coast Swing course (Level 2) at Salsa y Sol in Kolpinghaus Baden. Geared toward dancers with prior experience; singles and couples are welcome. Starts upon reaching sufficient pre-registrations.",
@@ -722,6 +722,18 @@
     "de-kurs-muenchen-hepcat-wcs3-mi": {
       "beschreibung": "Advanced Level 3 class at Hep Cat Club Munich (Tumblingerstraße). Complex patterns, musical accents, and refinement of technique and connection across rotating themed blocks. Fast public transit access via U-Bahn Goetheplatz / Poccistraße (U3/U6)."
     },
+    "de-kurs-muenchen-tws-club-level2-do": {
+      "beschreibung": "Ongoing West Coast Swing Level 2 club class at Tanzschule TWS in Deutsches Theater München. Solid knowledge of the basic patterns (Sugar Push, Passes, Whip) is required. The focus is on musical interpretation, styling, smooth variations, and dance practice. Course location in Deutsches Theater (Schwanthalerstraße 13) near Karlsplatz/Stachus.",
+      "preis": "€69/month per person (minimum term 3 months)"
+    },
+    "de-kurs-muenchen-tws-einsteiger-teil-c-feb27": {
+      "beschreibung": "Three-week beginner course (Part C module) at Tanzschule TWS in Deutsches Theater München for beginners and refreshers. The curriculum covers the Underarm Turn (Right Pass) and Whip fundamentals, as well as clean connection and musicality in West Coast Swing. Centrally accessible via Karlsplatz/Stachus and Sendlinger Tor in the heart of Munich.",
+      "preis": "€104 per person (3 × 60 min)"
+    },
+    "de-kurs-muenchen-tws-einsteiger-teil-s-jan27": {
+      "beschreibung": "Three-week West Coast Swing beginner course (Part S module) for beginners with no prior experience at Tanzschule TWS in Deutsches Theater München. Covers Sugar Push, Left Side Pass, basic footwork, and leading & following to modern pop and R&B music. Classes in Studio 3; centrally located between Karlsplatz/Stachus and Sendlinger Tor with direct U-Bahn and S-Bahn connections.",
+      "preis": "€104 per person (3 × 60 min)"
+    },
     "de-kurs-neunkirchen-zentz-l1-jan27": {
       "beschreibung": "Level 1 beginner course at Tanzschule Zentz in Neunkirchen (Saar) with instructor Benny and guest pros. Covers all WCS basics, clean connection, and fluid dancing to modern pop, R&B, and acoustic music. Frequent partner rotation in class; sign-up is possible solo or as a couple. Public transit: Wiebelskirchen train station (RB 73/74) or a few bus minutes from Neunkirchen Hbf.",
       "preis": "59 € / month (cancelable monthly, free taster class)"
@@ -1178,9 +1190,9 @@
       "preis": "From €59 / month (membership)"
     },
     "ev-ol-beyer-einst-feb27": {
-      "beschreibung": "6-week West Coast Swing beginner course (75 minutes per session) on Tuesday evenings at ADTV-Tanzschule Ralf Beyer in Oldenburg. With no prior experience required, participants learn the basic patterns, rhythm, and lead/follow of this modern swing dance step by step – easily accessible at the studio at Hansa-Ring 48.",
-      "mitgliedschaft": "Special Club membership (SPC, incl. WCS): 45 €/month per person (up to 2×/week) or dance flat rate 65 €/month per person (entire program); open-ended contract with a 3-month minimum term, cancelable monthly thereafter. Beginner courses (6 × 75 min, 90 € per person) also available without a subscription; trial lesson 15 €.",
-      "preis": "90 € per person (6 × 75 min)"
+      "beschreibung": "6-week West Coast Swing beginner course (75 min per session) on Tuesday evenings at ADTV-Tanzschule Ralf Beyer in Oldenburg. With no prior experience required, participants learn the basic patterns, rhythm, and lead-follow of this modern swing dance step by step – easily accessible at the studio on Hansa-Ring 48. Public transit: VWG bus lines 304, 311, and 315 to Buschhagenweg (approx. 3 min walk) or Sandkamp (approx. 6 min walk); approx. 15 min walk from Oldenburg (Oldb) train station.",
+      "mitgliedschaft": "Special Club membership (SPC, incl. WCS): €45/month per person (up to 2×/week) or dance flat rate €65/month per person (entire program); open-ended contract with a 3-month minimum term, cancellable monthly thereafter. Beginner courses (6 × 75 min, €90 per person) also available without a subscription; trial lesson €15.",
+      "preis": "€90 per person (6 × 75 min)"
     },
     "ev-osnabrueck-hull-wcs-jan27": {
       "beschreibung": "Start date for West Coast Swing classes (Level 1–3) at Tanzschule Hull in downtown Osnabrück (Hasestraße 6–7). New enrolments and free trial lessons in the ongoing courses are possible on the 1st of each month. Public transit: centrally located near the bus stops \"Hasetor/Bahnhof Altstadt\" and \"Neumarkt\" (including bus line M5).",
@@ -1235,11 +1247,11 @@
       "preis": "First trial class free"
     },
     "fr-kurs-aix-rockcaliente-me-n4": {
-      "beschreibung": "Weekly Level 4 West Coast Swing class (Advanced) at Rock'Caliente (Centre Sportif Z5, Aix-en-Provence) with Jérôme & Audrey G.",
-      "preis": "First trial class free"
+      "beschreibung": "Weekly Advanced West Coast Swing class (Level 4) with Rock'Caliente at Centre Sportif Z5 in Aix-en-Provence, taught by Jérôme & Audrey G. This regular class focuses on body control, connection, and creativity on the dance floor, featuring partner rotation and a free trial class.",
+      "preis": "1st trial class free"
     },
     "fr-kurs-aix-rockcaliente-me-n5": {
-      "beschreibung": "Weekly Expert West Coast Swing class (Level 5) at Rock'Caliente at Centre Sportif Z5 in Aix-en-Provence with Jérôme & Audrey G.",
+      "beschreibung": "Weekly Expert (Level 5) West Coast Swing class at Rock'Caliente at Centre Sportif Z5 in Aix-en-Provence with Jérôme & Audrey G. A technical and musical session designed for advanced dancers, featuring partner rotation and a free trial class upon request.",
       "preis": "First trial class free"
     },
     "fr-kurs-aix-virevolte-ve-deb": {
@@ -1267,7 +1279,7 @@
       "preis": "See Instant Danse pricing"
     },
     "fr-kurs-avignon-amar-lu-adv": {
-      "beschreibung": "Weekly advanced West Coast Swing class at Centre de Danse Amar in Avignon (studio 1, 1 Rue Alphonse Peillard). 2026–2027 season.",
+      "beschreibung": "Weekly Advanced West Coast Swing class at Centre de Danse Amar in Avignon (Studio 1) for the 2026–2027 season. Designed for experienced dancers looking to refine connection, timing, and musical interpretation with partner rotation.",
       "preis": "See Centre Amar pricing"
     },
     "fr-kurs-avignon-amar-lu-deb": {
@@ -1335,11 +1347,11 @@
       "preis": "See RockSwing06 pricing"
     },
     "fr-kurs-cannes-rockswing06-je-inter": {
-      "beschreibung": "Weekly intermediate West Coast Swing class with RockSwing06 at Gymnase Thales in Cannes (allée des Mouettes). 2026–2027 season.",
+      "beschreibung": "Weekly intermediate West Coast Swing class with RockSwing06 at Gymnase Thales in Cannes (Ten-Dances) for the 2026–2027 season. Ideal after gaining initial experience with the basics, this class develops fluidity, variations, and musicality with regular partner rotation.",
       "preis": "See RockSwing06 pricing"
     },
     "fr-kurs-cannes-tendances-je-adv": {
-      "beschreibung": "Weekly advanced West Coast Swing class at Ten-Dances in Cannes (CSE Thales Alenia Space sports complex). 2026–2027 season.",
+      "beschreibung": "Weekly Advanced West Coast Swing class at Ten-Dances in Cannes (CSE Thales Alenia Space sports complex) for the 2026–2027 season. The focus is on technical mastery, advanced variations, and musicality, in a regular class setting with partner rotation.",
       "preis": "See Ten-Dances pricing"
     },
     "fr-kurs-cannes-tendances-je-inter": {
@@ -1371,11 +1383,11 @@
       "preis": "See Latina Way pricing"
     },
     "fr-kurs-gap-ricochet-lu-adv": {
-      "beschreibung": "Weekly West Coast Swing advanced class at Ricochet Danse in Gap (Centre social des Pléiades, 20 Avenue de Bure). 2026–2027 season.",
+      "beschreibung": "Weekly Advanced West Coast Swing class offered by Ricochet Danse in Gap (Centre social des Pléiades) for the 2026–2027 season. Designed for experienced dancers to hone their technique, musicality, and connection with regular partner rotation.",
       "preis": "See Ricochet Danse pricing"
     },
     "fr-kurs-gap-ricochet-me-deb": {
-      "beschreibung": "Weekly West Coast Swing beginner class at Ricochet Danse in Gap (Centre social des Pléiades, 20 Avenue de Bure). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class organized by Ricochet Danse in Gap (Centre social des Pléiades) for the 2026–2027 season. Designed for a smooth introduction to the dance, covering fundamental patterns, groove, and partner communication with partner rotation.",
       "preis": "See Ricochet Danse pricing"
     },
     "fr-kurs-hyeres-asptt-me-inter": {
@@ -1391,7 +1403,7 @@
       "preis": "See Minniti pricing"
     },
     "fr-kurs-hyeres-minniti-je-inter": {
-      "beschreibung": "Weekly intermediate West Coast Swing class at École de danse Viviane Minniti (Room 2, Hyères). 2026–2027 season.",
+      "beschreibung": "Weekly intermediate West Coast Swing class at École de danse Viviane Minniti (Room 2, Hyères) for the 2026–2027 season. Designed for dancers who already have a solid grasp of the basics, the class explores connection, flow, and variations with partner rotation.",
       "preis": "See Minniti pricing"
     },
     "fr-kurs-lacollesurloup-purdanse-je-deb": {
@@ -1415,7 +1427,7 @@
       "preis": "See Rock and Swing Var pricing"
     },
     "fr-kurs-laseyne-rsv-lu-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class with Rock and Swing Var at Espace Dance (La Seyne-sur-Mer, near Toulon). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class with the Rock and Swing Var association at Espace Dance in La Seyne-sur-Mer (near Toulon) for the 2026–2027 season. This class covers slot fundamentals, rhythm, and lead-follow in a welcoming community atmosphere with partner rotation.",
       "preis": "See Rock and Swing Var pricing"
     },
     "fr-kurs-laseyne-rsv-me-adv": {
@@ -1667,7 +1679,7 @@
       "preis": "See school pricing"
     },
     "fr-kurs-nimes-feelit-lu-deb": {
-      "beschreibung": "Weekly West Coast Swing beginner class with Sandrine at Feel it Dance Studio in Nîmes (161 Cours Jean Monnet). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class taught by Sandrine at Feel it Dance Studio in Nîmes during the 2026–2027 season. Ideal for learning basic patterns, rhythm, and lead-follow in a friendly atmosphere with partner rotation—no partner required.",
       "preis": "See Feel it Dance Studio pricing"
     },
     "fr-kurs-nimes-feelit-lu-inter": {
@@ -1691,8 +1703,8 @@
       "preis": "See Ramirez Danse pricing"
     },
     "fr-kurs-paris-swingspirit-je-deb-2027": {
-      "beschreibung": "New weekly beginner West Coast Swing class from January to June 2027 (excluding school holidays) with Paris Swing Spirit at Centre de la Sourdière (Paris 1st arrondissement). Discounted rate of €190 before January 2027, then €220.",
-      "preis": "€190 (before Jan. 2027) / €220"
+      "beschreibung": "New weekly beginner West Coast Swing class from January to June 2027 (excluding school holidays) with Paris Swing Spirit at Centre de la Sourdière (Paris 1st arr.). Early Bird rate of €190 before January 2027, then €220.",
+      "preis": "€220 (from Jan. 2027; €190 before Jan. 2027)"
     },
     "fr-kurs-paris-swingspirit-me-deb": {
       "beschreibung": "Weekly beginner West Coast Swing class with Paris Swing Spirit at Centre de la Sourdière in the 1st arrondissement of Paris. Friendly, technique-focused learning of the basics with partner rotation (currently full).",
@@ -1951,7 +1963,7 @@
       "preis": "See Dansons à Saint-Cyr pricing"
     },
     "fr-kurs-saintcyr-dansons-ve-practice": {
-      "beschreibung": "All-levels West Coast Swing and Kizomba practice on the 2nd and 4th Friday of the month at Capitainerie de la Madrague (Saint-Cyr-sur-Mer).",
+      "beschreibung": "All-levels West Coast Swing and Kizomba practice session organized by Dansons à Saint-Cyr on the 2nd and 4th Fridays of the month at Capitainerie de la Madrague. A friendly open practice session to review what you've learned, dance with others, and progress with partner rotation.",
       "preis": "See Dansons à Saint-Cyr pricing"
     },
     "fr-kurs-salvetat-klc-me-adv": {
@@ -1995,7 +2007,7 @@
       "preis": "From €85 / season"
     },
     "fr-kurs-toulouse-pasorock-ma-deb": {
-      "beschreibung": "Weekly beginner West Coast Swing class with Club PasoRock in Toulouse (Maison de quartier de Rangueil, Room 2). 2026–2027 season.",
+      "beschreibung": "Weekly beginner West Coast Swing class led by Club PasoRock in Toulouse (Maison de quartier de Rangueil, Room 2) for the 2026–2027 season. An accessible slot to learn basic patterns, rhythm, and lead-follow smoothly with regular partner rotation.",
       "preis": "See Club PasoRock pricing"
     },
     "fr-kurs-toulouse-pasorock-ma-inter": {
@@ -2039,7 +2051,7 @@
       "preis": "See Provitera pricing"
     },
     "fr-kurs-valbonne-culturedanse-me-adv": {
-      "beschreibung": "Weekly advanced West Coast Swing class at Culture Danse in Valbonne (salle Île Verte, 2555 Route de Biot). 2026–2027 season.",
+      "beschreibung": "Weekly Advanced West Coast Swing class at Culture Danse in Valbonne (Salle Île Verte) for the 2026–2027 season. Geared toward dancers comfortable with standard basics and variations, focusing on lead-follow precision, musical play, and partner rotation.",
       "preis": "See Culture Danse pricing"
     },
     "fr-kurs-valbonne-culturedanse-me-deb": {
@@ -2174,8 +2186,8 @@
       "preis": "Hochschulsport Münster (also for non-students, no partner required)"
     },
     "kurs-ol-beyer-club": {
-      "beschreibung": "Ongoing West Coast Swing dance club (75 min) on Tuesday evenings at ADTV-Tanzschule Ralf Beyer in Oldenburg for graduates of the beginner course. Weekly training refines technique, connection, and new pattern ideas in a sociable setting at the dance studio at Hansa-Ring 48.",
-      "mitgliedschaft": "Special Club Membership (SPC, incl. WCS): €45/month per person (up to 2×/week) or dance flatrate €65/month per person (full program); open-ended contract with a 3-month minimum term, cancellable monthly thereafter. Beginner courses (6 × 75 min, €90 per person) also available without subscription; trial lesson €15.",
+      "beschreibung": "Ongoing West Coast Swing dance club (75 min) on Tuesday evenings at ADTV-Tanzschule Ralf Beyer in Oldenburg for beginner course graduates. Weekly training deepens technique, connection, and new pattern ideas in a social atmosphere at the dance studio on Hansa-Ring 48. Public transit: VWG bus lines 304, 311, and 315 to Buschhagenweg (approx. 3 min walk) or Sandkamp (approx. 6 min walk); approx. 15 min walk from Oldenburg (Oldb) train station.",
+      "mitgliedschaft": "Special Club membership (SPC, incl. WCS): €45/month per person (up to 2×/week) or dance flat rate €65/month per person (entire program); open-ended contract with a 3-month minimum term, cancellable monthly thereafter. Beginner courses (6 × 75 min, €90 per person) also available without a subscription; trial lesson €15.",
       "preis": "€45 / month (SPC Club, min. 3 months)"
     },
     "kurs-paderborn-westie-l1": {
@@ -2405,7 +2417,7 @@
       "preis": "According to WCS Poznań price list"
     },
     "pl-kurs-poznan-wcs-sr-p1-int-19": {
-      "beschreibung": "Intensive 90-minute West Coast Swing P1 group (Wednesday 19:00–20:30) at the Poznań Westie Team studio (os. Oświecenia 59). Taught by Grzegorz W.",
+      "beschreibung": "Intensive 90-minute West Coast Swing P1 level group at the Poznań Westie Team studio (os. Oświecenia 59, entrance from ul. Piłsudskiego), taught by Grzegorz W. The extended class time allows you to thoroughly solidify fundamentals, movement flow, rhythm, and partner connection with regular partner rotation.",
       "preis": "According to WCS Poznań price list"
     },
     "pl-kurs-poznan-wcs-wt-p1-19": {

@@ -30,7 +30,7 @@ Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
 
 ## Pflichtfelder bei jedem Kurs/Workshop
 * `kategorie = "kurs"` bzw. `"workshop"`, `countryCode = "US"`, `wsdc = false`, `pro = false`, `sourceLang = "en"`.
-* `id`: `us-kurs-<stadt>-<kurzname>` bzw. `us-ws-<stadt>-<kurzname>-<jjjjmmtt>`.
+* `id`: `us-kurs-<stadt>-<kurzname>` bzw. `us-ws-<stadt>-<kurzname>-<jjjjmmtt>`. **Vor jeder `us-ws-*`-Neuanlage** den Cross-Radar-Duplikatschutz aus `prompts/sheet_rules.md` §1 anwenden (Abgleich gegen aktive `wsdc=true`-/`pro=true`-Einträge nach Stadt, Datum ±3 Tage & Titel) — bekannte Fälle: Three Rivers Swing, Swingover, Swingin' Into Spring, Westie Weekend, SoSwing.
 * `regionLabel`: reiner Ortsname ohne `· ~… km` und ohne Bundesstaatenkürzel.
 * `ort`: Pflichtfeld — Studio/Halle + Straße + Stadt + Bundesstaat + ZIP + USA.
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Level, Progression/Drop-in, Partnerregel, Preis).

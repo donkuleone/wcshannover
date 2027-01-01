@@ -33,6 +33,8 @@ Offene Punkte zum späteren Anschauen und Priorisieren.
 
 ## Content & Datenqualität
 
+* **Nominatim aus der Automations-Sandbox per DNS nicht erreichbar *(notiert am 01.01.2027 aus Run-Feedback #61, offen)*:** Der QA-Lauf (`prompts/update_qa_enrichment.txt`, Pflicht-Scan Koordinaten) konnte `nominatim.openstreetmap.org` nicht auflösen und hat deshalb keine `lat`/`lng` ergänzt (korrekt: nicht geraten). Aus der interaktiven Chat-VM funktioniert Nominatim; der betroffene Einzelfall `nl-social-leeuwarden-sicora-20270227` wurde dort manuell nachgetragen. **Zu klären:** (a) Netzwerk-Allowlist der Automations-Umgebung um `nominatim.openstreetmap.org` erweitern, oder (b) Geocoding für Einträge ohne Koordinaten zentral im 4h-Sync (`sync-events.yml`, max. 1 Req/s, nur `lat IS NULL`, D1-sparsam) erledigen. Bis dahin fehlende Koordinaten im nächsten gemeinsamen Chat-Triage-Lauf nachziehen.
+
 * **Länderkennung auf den ersten Blick bei sprachübergreifenden Events (z. B. DE-Events in der FR-Ansicht) *(notiert am 29.12.2026, offen)*:**
   * **Beobachtung (Rolf):** Wenn man z. B. auf **Französisch (`/fr/`)** arbeitet und dabei **deutsche Events** (oder Events aus anderen Ländern über Europa-/Welt-/Nachbarland-Filter) in der Ergebnisliste hat, erkennt man **nicht auf den ersten Blick**, dass diese Events aus Deutschland (bzw. welchem Land) stammen.
   * **Technischer Ist-Stand (Kurzdiagnose 29.12.2026):**

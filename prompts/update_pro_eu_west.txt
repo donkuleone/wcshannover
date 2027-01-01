@@ -21,7 +21,9 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
      * `West In Nougat 2027` (`FR`, 10.–12.09.2027, Montélimar, `https://westinnougat.com/` — sobald das 2027er Lineup `All-Star`/`Champion` bestätigt, mit `pro = ja` aufnehmen).
      * `Love and Swing 2027` (`FR`, 12.–14.02.2027, Mérignac/Bordeaux, `https://www.viensonswing.fr/fr/registration/1845/Love+and+Swing+2027` — Niveau-5-Track WSDC Advanced+, offizielles Trainer-Lineup verifizieren).
      * `West In Grenoble` (`FR`, ab 30.04.2027, `https://www.ecolededansegiannone.fr` — prüfen, ob Gast-Pros `All-Star`/`Champion`).
-     * `Lisbon WCS Evolution` (`PT`, `https://westcoastswingportugal.com/` — prüfen, sobald 2027er Termin/Lineup veröffentlicht ist).
+     * `Lisbon WCS Evolution` (`PT`, `https://westcoastswingportugal.com/lisbon-wcs-evolution-next/` — prüfen, sobald 2027er Termin/Lineup veröffentlicht ist).
+     * `West Duck Swing 2027` (`FR`, 14.–17.05.2027, Toulouse, `https://westduckswing.fr`) und `Westy Welsh 2027` (`FR`, 18.–20.06.2027, Lille, `https://westinlille.odoo.com`) — bereits als Non-WSDC-Festivals erfasst; bei bestätigtem `All-Star`/`Champion`-Lineup per `PUT` auf `pro = ja` inkl. 2-Absatz-Beschreibung upgraden (keine Neuanlage).
+     * `West Caen Swing 2027` (`FR`, 12.–14.02.2027, Giberville/Caen, Trainer laut Ankündigung Teddy Sanchez & Dianéva Poirson) — WSDC-Division der Trainer verifizieren; nur bei `All-Star`/`Champion` als Pro-Event aufnehmen.
    * **Tanzstil-Check (Pflicht bei Aggregatoren wie `socialswing.blog` / `thedanceatlas.com` / `agendadanse.com`):** Immer live prüfen, dass es sich wirklich um **West Coast Swing** handelt (keine Lindy-Hop-/Balboa-/Solo-Jazz-Weekender übernehmen).
    * **Landessprachliche Suche (Pflicht — niemals nur auf Englisch suchen!):** Führe je Lauf **pro Sprachraum** mindestens eine eigene Suche mit **landesüblichen Begriffen und Ticketing-Portalen** durch (nicht nur `weekender intensive workshop`):
      * **FR:** `"West Coast Swing" (stage OR "week-end" OR weekend OR camp OR intensive) 2027 (site:helloasso.com OR site:billetweb.fr OR site:weezevent.com OR France)`

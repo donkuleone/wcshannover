@@ -101,18 +101,32 @@ Da auf `scoring.dance` keine WSDC-IDs in den Rundenlisten stehen, braucht die In
 
 ---
 
-## 5. Umsetzungsschritt & Abnahmekriterien (wenn wir starten)
+## 5. Festgelegter Fahrplan: **Ein gemeinsamer Gesamtlauf** (Stand: 01.01.2027)
 
-1. **Dry-Test auf `3` EU-Events** (kleine Generalprobe ohne volle Datenmenge): Wir lassen das Skript nur über **3 einzelne EU-Turniere** laufen (z. B. ein kleines, ein mittleres und ein großes `scoring.dance`-Event) und prüfen:
-   * Werden alle Runden und Finalist:innen sauber erkannt (*Parsing-Quote*)?
-   * Tauchen wirklich **0** Namen, Text-Snippets oder Hashes in den Logs auf?
-   * Besteht die fertige Mini-Ausgabe die automatische `assertNoPii()`-Prüfung?
-   * *(Erst wenn diese 3-Event-Generalprobe grün ist, geht es an den großen Lauf.)*
-2. **Phase 1 — Einmaliger EU-Pilot-Lauf** über die `EU`-Events `2022–2026` auf `scoring.dance` (im Hintergrund, sequenziell, `>= 2000 ms` Pause).
-3. **Qualitätsbericht prüfen:** Wie hoch war die verworfene Kollisions-/Mehrdeutigkeitsquote? Wenn `> 15 %` → Grenzen nachschärfen statt blind veröffentlichen.
-4. **Phase 2 (optional) — Erweiterung um NA (`eepro.com` + `scoring.dance`):**
-   * Vorab kurz prüfen, ob `eepro.com` dieselben vollständigen Vorrunden-Namenslisten ohne Login liefert.
-   * Wenn ja, beide Portale im **selben In-Memory-Hash-Lauf** (selber Einmal-Salt, weiterhin *Zero PII at Rest*) zusammenführen (`120` gültige NA-Events `2022–2026`: `83` `eepro.com` + `37` `scoring.dance`).
-   * **Heimatregions-Regel (`≥ 70 %`):** Jede anonyme Hash-Laufbahn zählt zur EU-Kohorte, wenn `≥ 70 %` ihrer Starts in Europa lagen — bzw. zur NA-Kohorte bei `≥ 70 %` NA-Starts. Einzelne Urlaubs-Trips verwässern die eigene Region so nicht, werden als Start aber trotzdem mitgezählt.
-   * **Ehrliche Einordnung für NA:** Weil in Nordamerika neben `eepro.com` und `scoring.dance` weitere Tools fehlen, muss ein NA-Wert im Report immer offen als **Untergrenze** gekennzeichnet sein (*„mindestens X Starts allein bei den erfassten Turnieren“*).
-5. **Erst danach** als neue Data Story (im Referenz-Aufbau von Report 3: [`src/pages/WcsRegionsPage.tsx`](../src/pages/WcsRegionsPage.tsx)) gestalten — ohne Statistik-Jargon, mit offener Einordnung als *„ehrliche Annäherung über Europa `2023–2026`“*.
+Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-Salt nach jedem Lauf vernichtet wird), verzichten wir auf einen isolierten EU-Vorablauf und fahren stattdessen **genau einen kombinierten Gesamtlauf** (`354` gültige Events `2022–2026`):
+
+1. **Dry-Tests *(abgeschlossen — beide `100 %` grün)*:**
+   * **`scoring.dance`** (`330`, `268`, `318`): `30` Requests, **`74 / 74` Finalist:innen wiedergefunden (`100 %`)**, `0` Kollisionen, `assertNoPii(): PASSED`.
+   * **`eepro.com`** (`madjam2026`, `michiganclassic2026`, `phillyswing2026`): `7` Requests, **`82 / 82` Finalist:innen wiedergefunden (`100 %`)**, `0` Klartext-Logs.
+2. **Kombinierter Gesamtlauf (`scripts/fetch-prelim-starts.mjs` — `eepro.com` noch einbauen):**
+   * **`scoring.dance`:** `229` EU + `37` NA + **`4` APAC (`2026`, nur Reise-Abgleich)** = **`270` Events**
+   * **`eepro.com`:** `83` NA + `1` EU (`parisswingclassic2026`) = **`84` Events**
+   * **Ein** frischer Einmal-Salt im RAM für alle `354` Events zusammen → jede Kontinent-Reise wird sauber mitgezählt.
+   * **Heimatregions-Regel (`≥ 70 %`):** `≥ 70 %` EU-Starts → EU-Kohorte; `≥ 70 %` NA-Starts → NA-Kohorte (einzelne Urlaubs-Trips verwässern nichts).
+   * **Ehrliche Einordnung:**
+     * **EU** (`230` Events): Hauptwert (praktisch lückenlos auf `scoring.dance`).
+     * **NA** (`120` Events): immer offen als **Untergrenze** markiert (*„mindestens X Starts allein bei den erfassten Turnieren“*).
+     * **APAC** (`4` Events, nur `2026`): **kein** eigener Report-Wert (zu dünn), läuft nur als Reise-Abgleich mit.
+3. **Getrennter Qualitätscheck am Laufende:** Kollisions-/Mehrdeutigkeitsquote getrennt für EU und NA prüfen. Liegt ein Block über `15 %`, wird er nicht blind veröffentlicht.
+4. **Erst danach** als neue Data Story (im Referenz-Aufbau von Report 3: [`src/pages/WcsRegionsPage.tsx`](../src/pages/WcsRegionsPage.tsx)) gestalten — ohne Statistik-Jargon.
+
+### Geschätzter Traffic & Laufzeit (`≥ 2000 ms` Pause pro Request)
+
+| Quelle / Variante | Events (`2022–2026`) | Geschätzte Requests | Laufzeit bei `2 s` Pause |
+|---|---:|---:|---:|
+| **`eepro.com`** *(alle Divisionen in 2–3 Dateien)* | `84` | **`~171`** | **~6 Min.** |
+| **`scoring.dance` — Vollausbau** *(`NOV` + `INT` + `ADV` + `ALS` + `CHMP`)* | `270` | **`~2.684`** | **~90–100 Min.** |
+| **`scoring.dance` — schlank** *(nur `NOV prelim/final` + `INT prelim` für Kollision)* | `270` | **`~1.135`** | **~40–45 Min.** |
+| **Gesamtlauf (beide Domains getrennt, parallel je 1 Req/2 s)** | **`354`** | **`~1.306` *(schlank)* / `~2.855` *(voll)*** | **~40–45 Min. *(schlank)* / ~90–100 Min. *(voll)*** |
+
+> **Empfehlung:** Schlanke Variante (`NOV prelim/final` + `INT prelim`) spart **> 55 % Traffic & Zeit** auf `scoring.dance` (~40–45 Min. statt ~95 Min.), während `eepro.com` ohnehin komplett in ~6 Min. nebenher mitläuft.

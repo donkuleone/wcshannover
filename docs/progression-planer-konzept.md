@@ -1,7 +1,10 @@
-# Progression-Planer (MVP) — Konzept & Iterations-Notizen
+# WCS Season Planner (MVP) — Konzept & Iterations-Notizen
 
 **Status:** Klickbares MVP-Mockup erstellt (01.01.2027) — **noch kein Produktiv-Code / noch nicht in der App verlinkt.**
 **Mockup:** [`docs/assets/insights-mockups/progression-planer-mock.html`](./assets/insights-mockups/progression-planer-mock.html)
+**Arbeits- & SEO-Name:** **`WCS Season Planner`** *(DE: **`WCS Saison-Planer`**)*
+* **Ziel-URLs** *(bewusst getrennt vom 301-Redirect `/planner/` → `/events/`)*: `/season-planner/` (EN-Root auf `sugarpush.dance`) · `/de/saison-planer/`
+* **`<title>`-Vorlagen:** EN `WCS Season Planner – Plan Your Next 12 Months | Sugar Push` *(58 Zeichen)* · DE `WCS Saison-Planer – Deine nächsten 12 Monate | Sugar Push` *(57 Zeichen)*
 
 ---
 

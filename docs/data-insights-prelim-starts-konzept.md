@@ -171,4 +171,21 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 | **H4 — Reise-Belastung** | Jetlag, ungewohnte Musik, fremder Boden und weniger Schlaf nach Langstreckenflug drücken die Leistung. | **Nein** (nur als plausible Alltagserklärung nennen) |
 | **H5 — Bekanntheit / Heim-Publikum / Staff (`Obsidian`-These)** | Heimische Tänzer:innen haben mehr Publikumsrückhalt oder sind der lokalen Jury vertrauter. | **Nein** (aus anonymen Ergebnislisten nicht beweis- oder widerlegbar) |
 
+---
+
+## 7. Erweiterungs-Wünsche für den nächsten Lauf *(geplant z. B. in ~1 Woche; weiterhin `Zero PII at Rest`)*
+
+**Grundprinzip:** Bei einem künftigen Lauf von [`scripts/fetch-prelim-starts.mjs`](../scripts/fetch-prelim-starts.mjs) nach Möglichkeit **alle sinnvollen anonymen Aggregate/Metadaten behalten** (nichts unnötig im RAM verwerfen, solange `assertNoPii()` grün und `n ≥ 10` eingehalten bleibt):
+
+1. **Event-Größen-Split (`small` / `medium` / `large`):**
+   * *Starts bis zum 1. Finale* und *Starts bis zum 5. Finale* getrennt nach typischer Event-Größe ausweisen (*meist/nur kleine Events*, *gemischt*, *meist/nur große Events* — auf Basis von `sizeBucket` bzw. realer `NOV`-Vorrundengröße).
+   * Prüfen, ob die höhere Einzel-Event-Chance bei kleinen Events sich auch in **weniger Gesamt-Antritten** bis zum 1. bzw. 5. Finale niederschlägt.
+2. **Richtungs-Split bei `homeVsAway`:**
+   * Zusätzlich zu `INT` / `ADV` / `ALS` / `CHMP` gesamt auch die Richtung **`EU → NA`** vs. **`NA → EU`** getrennt aggregieren (um **H2** direkt sauber zu prüfen).
+3. **Weitere nützliche Aggregate (`n ≥ 10`):**
+   * **Perzentile** (`P25`, `Median`, `P75`) zusätzlich zu Buckets (in Reports in Alltagssprache als *„schnellstes Viertel“*, *„jeder Zweite“*, *„drei von vier“*).
+   * **Start-Frequenz-Buckets** (*`1–2` Starts/Jahr*, *`3–4`*, *`5+`*) vs. Starts bis zum 5. Finale.
+   * **Einzel-Event-Verteilung** nach `Division × Rolle × Event-Größe` als direkte Plausibilitätsprüfung gegen `wsdc-round-funnels.json`.
+
+
 

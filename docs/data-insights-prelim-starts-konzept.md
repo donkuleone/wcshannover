@@ -190,6 +190,14 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 4. **`scoring.dance` `roundId`-Caching (eingebaut am 01.01.2027):**
    * Reines Struktur-Mapping `eventId → [{ roundId, division, round }]` (0 PII) in `public/data/wsdc-scoring-round-ids.json`.
    * Beim **nächsten** Vollausbau-Lauf spart das direkt **`270` Event-Index-Requests** (`~2.311` statt `2.581` Requests bei vollem Funktionsumfang über alle 5 Divisionen).
+5. **Weitere 0-Extra-Request-Verknüpfungen im selben RAM-Lauf (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+   * **Doppel-Rolle / Switcher (`Leader` & `Follower`):** Temporärer `name`-only-Hash ausschließlich im RAM (sofort verworfen) → Anteil der `NOV`-Doppelstarter:innen & Vergleich, ob Switcher weniger Starts bis zum 1. bzw. 5. Finale brauchen.
+   * **Echte Dauer *ab dem 1. Start* (Monate + Starts nebeneinander):** Zusätzlich zu den Start-Zahlen auch vergangene **Kalendermonate** (`P25`/`Median`/`P75`) ab dem ersten sichtbaren `0`-Punkte-Start bis zum 1. bzw. 5. Finale ausgeben (schließt die Lücke des WSDC-Registers *vor* dem ersten Punkt).
+   * **Abbruch-/Rückkehr-Kurve („Wer bleibt dran?“):** Anteil aller `2023–2024`-Erststarter:innen, die einen **2. Start**, einen **3. Start**, das **1. Finale** und das **5. Finale** erreichen.
+   * **Pause-Effekt:** Final-Einzugsquote beim nächsten Event getrennt nach Abstand zum vorherigen Start (**`≤ 2 Mon.`**, **`3–6 Mon.`**, **`> 6 Mon.`**).
+   * **EU-Subregionen (`Nordics`, `Central`, `UK/IE`, `South/SE`):** Gruppierung über `countryCode` aus `wsdc-round-funnels.json`, um zu prüfen, ob offenere Felder (z. B. `UK/IE`) sich auch in weniger Gesamt-Starts bis zu 5 Finals zeigen.
+   * **`homeVsAway` inkl. Ø Feldgröße (H1-Test):** Für jede Division mitschreiben, ob die besuchten **Auswärts-Events im Schnitt größer** waren als die Heim-Events (prüft Hypothese **H1 *Reise-Magneten*** direkt im selben Lauf).
+
 
 
 

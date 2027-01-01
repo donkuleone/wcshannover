@@ -234,6 +234,7 @@ Die öffentlichen Aggregat-JSONs (`public/data/wsdc-community-insights.json`) we
 * **Ebene 2 — Unten: Detaillierte Analyse & Herleitung für Neugierige & Daten-Fans:**
   * Interaktive Diagramme, Hypothesen-Checks, Vorrunden-Trichter, Ländertabellen und ganz unten die aufklappbare Methodik-Box.
   * **Mobile-UX-Regel für Reiter/Tabs:** Tab-spezifische **Key Message direkt unter den Reitern platzieren** (vor den Grafiken), damit die Einordnung beim Umschalten ohne Scrollen sichtbar ist.
+  * **Referenz-Vorlage für künftige Reports *(Rolf-Freigabe 01.01.2027)*:** Der Aufbau und die ruhige, magazinartige Optik von **Report 3** ([`src/pages/WcsRegionsPage.tsx`](../src/pages/WcsRegionsPage.tsx) — persönlicher Einstieg / *„Wo tanzt du?“*, schlanke Erzähl-Beats mit starken Visuals wie `10×10`-Punkteraster & Balken, `Mythen vs. echte Treiber`, und erst ganz unten der **aufklappbare Daten-Deep-Dive + Methodik**) gelten ab sofort als **bevorzugte Stil-Referenz** für alle kommenden `/insights/*`-Reports.
 
 ### Verbindlicher 4-Story-Fahrplan (schlank geschnitten, 31.12.2026)
 1. **Story #3 *(live auf `/insights/novice-division/`, EN/DE/FR/PL)* — „Novice Hell – Myth or Reality?“:** Bewusst **schlank & spoilerfrei** — `64,2 %` Novice, `16 Mon.` Median / `5 Finals`, Verteilung, **Leader = Follower (`16 vs. 16`)**, reife Kohorte `2015–2019` (`46,2 %` aufgestiegen, `7,5 %` aktiv, `46,4 %` pausiert), Startjahrgänge, kompakter Stufen-Vergleich & kurzer Frequenz-Impuls (`9 vs. 18 vs. 40 Mon.`). *(Ohne Regionen-Spoiler, ohne Dual-Role-Welle, ohne Jahres-Slider.)*

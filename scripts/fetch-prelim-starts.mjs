@@ -20,7 +20,7 @@
  *  - Programmatic assertNoPii() / assertEventLevelAnonymous() before any JSON output
  *  - k-anonymity (n >= 10) for every published aggregate cell
  *  - robots.txt check, transparent User-Agent, >= 2000ms sequential pacing per domain
- *  - Immediate abort on HTTP 403 / 429
+ *  - Immediate abort on HTTP 403; respectful 429 backoff (Retry-After or 30s -> 2m -> 5m, adaptive delay, max 3 retries)
  *
  * Usage:
  *   node scripts/fetch-prelim-starts.mjs --dry-test       # 3 scoring.dance + 3 eepro.com (no write)
@@ -106,10 +106,12 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function makePoliteFetcher(domainLabel, delayMs) {
+function makePoliteFetcher(domainLabel, initialDelayMs) {
   let lastFetchAt = 0;
+  let currentDelayMs = initialDelayMs;
   let requestsSent = 0;
   let skippedRequests = 0;
+  const BACKOFF_429_MS = [30000, 120000, 300000];
   return {
     get count() {
       return requestsSent;
@@ -118,8 +120,10 @@ function makePoliteFetcher(domainLabel, delayMs) {
       return skippedRequests;
     },
     async fetchText(url) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const wait = attempt === 0 ? (lastFetchAt + delayMs - Date.now()) : 5000;
+      let retries429 = 0;
+      let retries5xx = 0;
+      while (true) {
+        const wait = lastFetchAt + currentDelayMs - Date.now();
         if (wait > 0) await sleep(wait);
         lastFetchAt = Date.now();
         requestsSent++;
@@ -133,19 +137,38 @@ function makePoliteFetcher(domainLabel, delayMs) {
             signal: AbortSignal.timeout(20000),
           });
         } catch (err) {
-          if (attempt === 0) {
+          if (retries5xx === 0) {
+            retries5xx++;
             console.log(`[${domainLabel}] retry in 5s (${err?.name || 'error'}): ${url}`);
+            await sleep(5000);
             continue;
           }
           skippedRequests++;
           console.log(`[${domainLabel}] fetch skip (${err?.name || 'error'}): ${url}`);
           return null;
         }
-        if (res.status === 403 || res.status === 429) {
-          throw new Error(`[${domainLabel}] Aborted politely: received HTTP ${res.status}`);
+        if (res.status === 403) {
+          throw new Error(`[${domainLabel}] Aborted politely: received HTTP 403`);
         }
-        if (res.status >= 500 && res.status < 600 && attempt === 0) {
+        if (res.status === 429) {
+          if (retries429 >= BACKOFF_429_MS.length) {
+            throw new Error(`[${domainLabel}] Aborted politely: persistent HTTP 429 after ${retries429} backoff retries`);
+          }
+          const ra = res.headers.get('retry-after');
+          const parsedSec = ra && /^\d+$/.test(ra.trim()) ? Number(ra.trim()) : null;
+          const cooldownMs = parsedSec !== null
+            ? Math.min(Math.max(parsedSec * 1000, 5000), 600000)
+            : BACKOFF_429_MS[retries429];
+          retries429++;
+          currentDelayMs = Math.min(Math.round(currentDelayMs * 1.5), 10000);
+          console.log(`[${domainLabel}] HTTP 429: cooling down ${Math.round(cooldownMs / 1000)}s (retry ${retries429}/3, next delayMs=${currentDelayMs})`);
+          await sleep(cooldownMs);
+          continue;
+        }
+        if (res.status >= 500 && res.status < 600 && retries5xx === 0) {
+          retries5xx++;
           console.log(`[${domainLabel}] retry in 5s (HTTP ${res.status}): ${url}`);
+          await sleep(5000);
           continue;
         }
         if (!res.ok) {
@@ -154,7 +177,6 @@ function makePoliteFetcher(domainLabel, delayMs) {
         }
         return res.text();
       }
-      return null;
     },
   };
 }

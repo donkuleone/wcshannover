@@ -81,7 +81,7 @@
    * Vorab `robots.txt` prüfen
    * Transparenter `User-Agent` (`SugarPushCommunityInsights/1.0 (+https://sugarpush.dance/about/)`)
    * Strikt sequenziell, `>= 2000 ms` Pause zwischen Requests
-   * Sofortiger Abbruch bei HTTP `403` / `429` (keine Retry-Stürme)
+   * Sofortiger Abbruch bei HTTP `403`; bei HTTP `429` respektvolles Abkühlen (`Retry-After` oder gestaffelt `30 s` → `2 Min.` → `5 Min.`, Grundpause adaptive ×`1,5` bis max. `10 s`, Abbruch nach `3` Fehlversuchen — keine Retry-Stürme)
    * Einmaliger Forschungs-Lauf (kein häufiger Cron-Job)
 8. **Transparenz & Option zur Kooperation:** Das fertige Skript ist so sauber und klein, dass die Methodik (und ggf. ein späteres Gegenprüfen gegen echte WSDC-IDs) jederzeit offen mit `scoring.dance` geteilt werden kann.
 

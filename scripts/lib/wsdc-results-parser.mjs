@@ -18,7 +18,7 @@
  */
 import crypto from 'node:crypto';
 
-export const PARSER_VERSION = '2.4.0';
+export const PARSER_VERSION = '2.5.0';
 export const EVENT_SCHEMA_VERSION = 2;
 
 const VOTE_WEIGHTS = { Y: 10, A1: 4.5, A2: 4.3, A3: 4.2, N: 0 };
@@ -1103,6 +1103,8 @@ export function extractPersonEventFeatures(rounds, meta = null) {
         firstRoundAltRank: null,
         roundStates: {},
         roundYShares: {},
+        roundsCount: null,
+        fieldSize: null,
         reached: 'prelim',
         finalPlace: null,
         finalCouples: null,
@@ -1112,9 +1114,12 @@ export function extractPersonEventFeatures(rounds, meta = null) {
         partnerKey: null,
         partnerFirstRoundYShare: null,
         panelJudgeKeys: { first: [], final: [] },
+        firstVotesByJudge: {},
+        finalMarksByJudge: {},
         alsoStartedDivisions: [],
         ...(meta ? {
           eventMeta: {
+            eventId: meta.eventId ?? null,
             eventDate: meta.eventDate ?? null,
             weekendKey: meta.weekendKey ?? null,
             countryCode: meta.countryCode ?? null,
@@ -1146,18 +1151,29 @@ export function extractPersonEventFeatures(rounds, meta = null) {
     for (const r of list) {
       if (r.kind === 'callback') {
         for (const t of r.tables) {
-          const votingJudgeKeys = t.judges.filter((j) => !j.isChief && j.key).map((j) => j.key);
+          const votingIdx = t.judges.map((j, i) => (j.isChief ? -1 : i)).filter((i) => i >= 0);
+          const votingJudgeKeys = votingIdx.map((i) => t.judges[i].key).filter(Boolean);
           for (const row of t.rows) {
             const f = get(row.key, t.role, division, row.nameKey || null);
-            const v = activeVotes(row.votes);
+            const votingVotes = votingIdx.map((i) => row.votes[i]);
+            const v = activeVotes(votingVotes);
             const yShare = v.length ? Number((countY(v) / v.length).toFixed(2)) : null;
+            f.roundsCount = list.length;
             f.roundStates[r.round] = row.state;
             if (yShare !== null) f.roundYShares[r.round] = yShare;
             if (r === first) {
+              f.fieldSize = firstFieldSize[t.role] ?? null;
               f.firstRoundYShare = yShare;
               f.firstRoundState = row.state;
               f.firstRoundAltRank = row.altRank ?? null;
               f.panelJudgeKeys.first = votingJudgeKeys;
+              const votesByJudge = {};
+              for (const i of votingIdx) {
+                const jKey = t.judges[i].key;
+                const jVote = row.votes[i];
+                if (jKey && jVote) votesByJudge[jKey] = jVote;
+              }
+              f.firstVotesByJudge = votesByJudge;
               f.estimatedTier = estimateWsdcTier(firstFieldSize[t.role]);
               shareOf.set(row.key, f.firstRoundYShare);
             }
@@ -1174,6 +1190,13 @@ export function extractPersonEventFeatures(rounds, meta = null) {
           const f = get(row.fKey, 'F', division, row.fNameKey || null);
           const pVals = finalJudgeIdx.map((i) => row.placements?.[i]).filter((x) => typeof x === 'number');
           const spread = pVals.length >= 2 ? Math.max(...pVals) - Math.min(...pVals) : null;
+          const marksByJudge = {};
+          for (const i of finalJudgeIdx) {
+            const jKey = finalTable.judges[i].key;
+            const mark = row.placements?.[i];
+            if (jKey && typeof mark === 'number') marksByJudge[jKey] = mark;
+          }
+          l.roundsCount = list.length; f.roundsCount = list.length;
           l.reached = 'final'; f.reached = 'final';
           l.roundStates.final = 'FINAL'; f.roundStates.final = 'FINAL';
           l.finalPlace = row.place; f.finalPlace = row.place;
@@ -1184,6 +1207,8 @@ export function extractPersonEventFeatures(rounds, meta = null) {
           f.partnerFirstRoundYShare = shareOf.get(row.lKey) ?? null;
           l.panelJudgeKeys.final = finalJudgeKeys;
           f.panelJudgeKeys.final = finalJudgeKeys;
+          l.finalMarksByJudge = { ...marksByJudge };
+          f.finalMarksByJudge = { ...marksByJudge };
           const tierL = l.estimatedTier ?? estimateWsdcTier(finalRows.length);
           const tierF = f.estimatedTier ?? estimateWsdcTier(finalRows.length);
           l.estimatedTier = tierL;

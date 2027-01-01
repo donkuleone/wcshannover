@@ -138,7 +138,7 @@ describe('scoring.dance parsing', () => {
   });
 
   it('extracts RAM-only person features for Dataset B', () => {
-    const people = extractPersonEventFeatures([prelim, final], { eventDate: '2026-03-01', weekendKey: '2026-W09', countryCode: 'DE', region: 'EU' });
+    const people = extractPersonEventFeatures([prelim, final], { eventId: 'evt-330', eventDate: '2026-03-01', weekendKey: '2026-W09', countryCode: 'DE', region: 'EU' });
     const reachedFinal = [...people.values()].filter((p) => p.reached === 'final');
     expect(reachedFinal).toHaveLength(8);
     const winnerLeader = [...people.values()].find((p) => p.role === 'L' && p.finalPlace === 1);
@@ -148,12 +148,17 @@ describe('scoring.dance parsing', () => {
     expect(winnerLeader.partnerKey).toMatch(/^[0-9a-f]{64}$/);
     expect(winnerLeader.roundStates).toEqual({ prelim: 'CB', final: 'FINAL' });
     expect(winnerLeader.roundYShares.prelim).toBe(0.5);
+    expect(winnerLeader.roundsCount).toBe(2);
+    expect(winnerLeader.fieldSize).toBe(6);
     expect(winnerLeader.finalCouples).toBe(4);
     expect(winnerLeader.estimatedTier).toBe(1);
     expect(winnerLeader.estimatedPoints).toBe(3);
     expect(typeof winnerLeader.finalVoteSpread).toBe('number');
     expect(winnerLeader.panelJudgeKeys.first).toHaveLength(4);
     expect(winnerLeader.panelJudgeKeys.final).toHaveLength(4);
+    expect(Object.keys(winnerLeader.firstVotesByJudge)).toHaveLength(4);
+    expect(Object.keys(winnerLeader.finalMarksByJudge)).toHaveLength(4);
+    expect(winnerLeader.eventMeta.eventId).toBe('evt-330');
     expect(winnerLeader.eventMeta.countryCode).toBe('DE');
   });
 

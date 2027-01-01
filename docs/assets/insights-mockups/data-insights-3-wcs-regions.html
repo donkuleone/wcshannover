@@ -833,7 +833,8 @@
       </p>
       <div class="panel">
         <div class="toggle" id="timelineToggle">
-          <button type="button" class="active" data-tl="nov" data-i18n="tlNov">Novice → Intermediate</button>
+          <button type="button" class="active" data-tl="nov" data-i18n="tlNov">Novice → Int</button>
+          <button type="button" data-tl="adv" data-i18n="tlAdv">Bis Advanced</button>
           <button type="button" data-tl="als" data-i18n="tlAls">Bis All-Star</button>
         </div>
         <div class="legend-row">
@@ -843,6 +844,7 @@
         </div>
         <div class="rank-list" id="rankList"></div>
         <p class="punchline" id="b1Punch"></p>
+        <p class="quiet-note" style="margin-top:12px;" data-i18n="champNote">Champion lassen wir im Regionen-Vergleich bewusst weg — diesen Weg gehen pro Land so wenige, dass die Zahl mehr über Einzelpersonen als über die Szene verraten würde.</p>
       </div>
     </section>
 
@@ -1136,6 +1138,27 @@
           { labelDe: 'Finnland', labelEn: 'Finland', cls: 'fill-eu', val: 25, unitDe: '25 Mon.', unitEn: '25 mo.', meta: '5 Finals' },
         ],
       },
+      adv: {
+        max: 76,
+        punchDe: 'Zwischen Novice und All-Star zeigt sich dasselbe Bild: Deutschland (3,3 Jahre) liegt sogar knapp vor dem US Midwest (3,4 Jahre) — bis Advanced sind überall rund 12–14 Finals nötig.',
+        punchEn: 'Between Novice and All-Star the same pattern holds: Germany (3.3 yrs) actually edges out the US Midwest (3.4 yrs) — reaching Advanced takes roughly 12–14 finals everywhere.',
+        items: [
+          { labelDe: 'US South', labelEn: 'US South', cls: 'fill-na', val: 32, unitDe: '2,7 J.', unitEn: '2.7 yrs', meta: '13 Finals' },
+          { labelDe: 'Nordamerika', labelEn: 'North America', cls: 'fill-na', val: 35, unitDe: '2,9 J.', unitEn: '2.9 yrs', meta: '13 Finals' },
+          { labelDe: 'US West', labelEn: 'US West', cls: 'fill-na', val: 37, unitDe: '3,1 J.', unitEn: '3.1 yrs', meta: '13 Finals' },
+          { labelDe: 'US East', labelEn: 'US East', cls: 'fill-na', val: 39, unitDe: '3,3 J.', unitEn: '3.3 yrs', meta: '13 Finals' },
+          { labelDe: 'Deutschland', labelEn: 'Germany', cls: 'fill-eu', val: 40, unitDe: '3,3 J.', unitEn: '3.3 yrs', meta: '13 Finals' },
+          { labelDe: 'US Midwest', labelEn: 'US Midwest', cls: 'fill-na', val: 41, unitDe: '3,4 J.', unitEn: '3.4 yrs', meta: '14 Finals' },
+          { labelDe: 'Schweden', labelEn: 'Sweden', cls: 'fill-eu', val: 41.5, unitDe: '3,5 J.', unitEn: '3.5 yrs', meta: '13,5 Finals' },
+          { labelDe: 'Europa gesamt', labelEn: 'Europe overall', cls: 'fill-eu-dark', val: 43, unitDe: '3,6 J.', unitEn: '3.6 yrs', meta: '13 Finals' },
+          { labelDe: 'Frankreich & Polen', labelEn: 'France & Poland', cls: 'fill-eu', val: 43.5, unitDe: '3,6 J.', unitEn: '3.6 yrs', meta: '12–13 Finals' },
+          { labelDe: 'Australien', labelEn: 'Australia', cls: 'fill-apac', val: 47.5, unitDe: '4,0 J.', unitEn: '4.0 yrs', meta: '12 Finals' },
+          { labelDe: 'Ungarn', labelEn: 'Hungary', cls: 'fill-eu', val: 52, unitDe: '4,3 J.', unitEn: '4.3 yrs', meta: '13 Finals' },
+          { labelDe: 'Asien-Pazifik', labelEn: 'Asia-Pacific', cls: 'fill-apac', val: 54, unitDe: '4,5 J.', unitEn: '4.5 yrs', meta: '12 Finals' },
+          { labelDe: 'UK', labelEn: 'UK', cls: 'fill-eu', val: 57, unitDe: '4,8 J.', unitEn: '4.8 yrs', meta: '14 Finals' },
+          { labelDe: 'Kanada', labelEn: 'Canada', cls: 'fill-na', val: 72, unitDe: '6,0 J.', unitEn: '6.0 yrs', meta: '14 Finals' },
+        ],
+      },
       als: {
         max: 92,
         punchDe: 'Bis All-Star braucht man auf allen Kontinenten rund 25 Punkte-Finals — doch zwischen US South (4,3 Jahre) und UK (7,3 Jahre) liegen drei volle Kalenderjahre.',
@@ -1256,8 +1279,10 @@
         b1Kicker: 'Die erste Überraschung',
         b1Title: 'Überall 5 Finals — warum tickt die Uhr trotzdem anders?',
         b1Intro: 'Egal ob Texas, Berlin oder Singapur: Für den Sprung in Intermediate brauchst du in der Mitte genau 5 Punkte-Finals. Doch die Kalenderzeit dazwischen unterscheidet sich um fast ein ganzes Jahr.',
-        tlNov: 'Novice → Intermediate',
+        tlNov: 'Novice → Int',
+        tlAdv: 'Bis Advanced',
         tlAls: 'Bis All-Star',
+        champNote: 'Champion lassen wir im Regionen-Vergleich bewusst weg — diesen Weg gehen pro Land so wenige, dass die Zahl mehr über Einzelpersonen als über die Szene verraten würde.',
         legNa: 'Nordamerika',
         legEu: 'Europa',
         legApac: 'Asien-Pazifik',
@@ -1321,7 +1346,7 @@
         thAls: 'All-Star ↕',
         thTravel: '2+ Länder ↕',
         methodItems: [
-          '<strong>WSDC-Hauptdatensatz:</strong> 28.476 anonymisierte Profile (11.353 aktiv in den letzten 3 Jahren), 202.931 Punkte-Finals, 367 Events — ohne Namen gespeichert. Mediane erst ab n ≥ 10.',
+          '<strong>WSDC-Hauptdatensatz:</strong> 28.476 anonymisierte Profile (11.353 aktiv in den letzten 3 Jahren), 202.931 Punkte-Finals, 367 Events — ohne Namen gespeichert. Mediane erst ab n ≥ 10 (Champion-Vorrunden finden zudem fast nur auf großen Flagship-Events statt: 14 EU · 19 NA).',
           '<strong>Heimatregion &amp; Reiseanteil:</strong> Da das Register keine Wohnorte speichert, bestimmen wir die Heimatregion über die häufigsten Event-Länder. Belgien (BE, 98 Aktive) ist korrekt Europa zugeordnet.',
           '<strong>Vorrunden-Stichprobe (215 gültige Turniere, 2025–2026):</strong> 100 % aller 317 WSDC-Events auf <code>scoring.dance</code> (2018–2026) plus 92 gültige US-Turniere aus <code>eepro.com</code> (2019–2026) — zusammen 375 gültige Turniere (davon 160 historische 2018–2024 für die Mehrjahres-Zeitreihe: 2022→2025 Wachstum von Ø 104 auf 138, 2026 Plateau bei Ø 137). Ausschließlich aggregierte Zählwerte ohne Namen.',
           '<strong>Startpunkt der Stoppuhr:</strong> Gezählt wird ab dem ersten Novice-Punkt (wer zuvor über Newcomer kam, erlebt die gesamte Einstiegsphase etwas länger). Punktelose Vorrunden über mehrere Jahre fehlen im Register.',
@@ -1349,8 +1374,10 @@
         b1Kicker: 'The first surprise',
         b1Title: '5 finals everywhere — so why does the clock run differently?',
         b1Intro: 'Texas, Berlin, or Singapore: the middle dancer always needs 5 scoring finals to reach Intermediate. Yet calendar time stretches by almost a full year across scenes.',
-        tlNov: 'Novice → Intermediate',
+        tlNov: 'Novice → Int',
+        tlAdv: 'To Advanced',
         tlAls: 'To All-Star',
+        champNote: 'We intentionally leave Champion out of the regional timeline — so few dancers per country complete that path that a single value would tell more about individuals than the scene.',
         legNa: 'North America',
         legEu: 'Europe',
         legApac: 'Asia-Pacific',
@@ -1414,7 +1441,7 @@
         thAls: 'All-Star ↕',
         thTravel: '2+ countries ↕',
         methodItems: [
-          '<strong>WSDC core dataset:</strong> 28,476 anonymized profiles (11,353 active in the last 3 years), 202,931 scoring finals, 367 events — zero names stored. Medians require at least n ≥ 10.',
+          '<strong>WSDC core dataset:</strong> 28,476 anonymized profiles (11,353 active in the last 3 years), 202,931 scoring finals, 367 events — zero names stored. Medians require at least n ≥ 10 (Champion prelims also occur mostly at large flagship events: 14 EU · 19 NA).',
           '<strong>Home region &amp; travel share:</strong> Because the registry does not store addresses, home regions are inferred from most-frequent event countries. Belgium (BE, 98 active) is mapped to Europe.',
           '<strong>Prelim sample (215 valid events, 2025–2026):</strong> 100% of all 317 WSDC events on <code>scoring.dance</code> (2018–2026) plus 92 valid US events from <code>eepro.com</code> (2019–2026) — 375 valid events in total (incl. 160 historical 2018–2024 events showing growth from avg 104 in 2022 to 138 in 2025 and a 2026 plateau at 137). Aggregate counts only, zero names.',
           '<strong>Stopwatch start:</strong> Measured from a dancer’s first Novice point (dancers starting with Newcomer points experience a slightly longer total entry phase). Multi-year zero-point prelims are not in the registry.',

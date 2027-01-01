@@ -1,1 +1,94 @@
-{}
+{
+  "ev-wsdc-nysf-london-dec26": {
+    "url": "https://scoring.dance/events/466/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-swingvester-wels-dec26": {
+    "url": "https://scoring.dance/events/350/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-westie-gala-stockholm-dec26": {
+    "url": "https://scoring.dance/events/475/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-budafest-jan27": {
+    "url": "https://scoring.dance/events/481/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-cologne-calling-jan27": {
+    "url": "https://scoring.dance/events/451/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-avignon-city-swing-jan27": {
+    "url": "https://scoring.dance/events/484/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-swing-resolution-jan27": {
+    "url": "https://scoring.dance/events/483/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-euro-dance-fest-feb27": {
+    "url": "https://scoring.dance/events/478/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-arousa-westie-fest-feb27": {
+    "url": "https://scoring.dance/events/460/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-prague-alchemy-feb27": {
+    "url": "https://scoring.dance/events/459/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-valentine-swing-feb27": {
+    "url": "https://scoring.dance/events/480/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-global-rose-city-swing-feb27": {
+    "url": "https://scoring.dance/events/442/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-king-swing-krakow-mar27": {
+    "url": "https://scoring.dance/events/462/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-global-easter-swing-mar27": {
+    "url": "https://scoring.dance/events/458/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-swing-in-capital-apr27": {
+    "url": "https://scoring.dance/events/479/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-global-asia-wcs-open-2027-apr27": {
+    "url": "https://scoring.dance/events/430/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-swingin-bonn-apr27": {
+    "url": "https://scoring.dance/events/482/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-beemad-madrid-apr27": {
+    "url": "https://scoring.dance/events/461/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-global-city-of-angels-wcs-apr27": {
+    "url": "https://scoring.dance/events/434/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-global-soswing-may27": {
+    "url": "https://scoring.dance/events/464/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-global-nanaimo-dance-fusion-may27": {
+    "url": "https://scoring.dance/events/431/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-global-revitalise-wcs-jul27": {
+    "url": "https://scoring.dance/events/432/results/",
+    "source": "scoring.dance"
+  },
+  "ev-wsdc-lisbon-westie-fest-jul27": {
+    "url": "https://scoring.dance/events/477/results/",
+    "source": "scoring.dance"
+  }
+}

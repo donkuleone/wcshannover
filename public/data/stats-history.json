@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01T05:08:23.108Z",
+  "updatedAt": "2027-01-01T12:56:20.563Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -3031,8 +3031,8 @@
       "totals": {
         "total": 2267,
         "socials": 744,
-        "openWorkshopParties": 33,
-        "socialsTotal": 777,
+        "openWorkshopParties": 32,
+        "socialsTotal": 776,
         "kurse": 1136,
         "workshops": 144,
         "festivals": 52,
@@ -3057,7 +3057,7 @@
         "euMissing": 1
       },
       "quality": {
-        "missingCoords": 4,
+        "missingCoords": 3,
         "cityFallbackCoords": 153,
         "missingDescription": 0,
         "missingLinks": 0,
@@ -3226,7 +3226,7 @@
         ],
         "TW": [
           8,
-          7
+          6
         ],
         "UA": [
           2,

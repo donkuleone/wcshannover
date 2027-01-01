@@ -18,7 +18,7 @@
  */
 import crypto from 'node:crypto';
 
-export const PARSER_VERSION = '2.3.0';
+export const PARSER_VERSION = '2.4.0';
 export const EVENT_SCHEMA_VERSION = 2;
 
 const VOTE_WEIGHTS = { Y: 10, A1: 4.5, A2: 4.3, A3: 4.2, N: 0 };
@@ -587,15 +587,30 @@ export function finalTableMetrics(table) {
     mid: groupSums.mid[1] ? Number((groupSums.mid[0] / groupSums.mid[1]).toFixed(2)) : null,
     bottom: groupSums.bottom[1] ? Number((groupSums.bottom[0] / groupSums.bottom[1]).toFixed(2)) : null,
   };
+  const placementMatrix = {};
+  for (const r of rows) {
+    if (r.place === null || r.place === undefined) continue;
+    const pk = String(r.place);
+    const p = judgeIdx.map((i) => r.placements[i]);
+    if (!p.length) continue;
+    placementMatrix[pk] ||= {};
+    for (const mark of p) {
+      const mk = String(mark);
+      placementMatrix[pk][mk] = (placementMatrix[pk][mk] || 0) + 1;
+    }
+  }
   let skatingVsMeanRankDiff = null;
-  if (judgeIdx.length && couples >= 3) {
-    const officialTop3 = rows.slice(0, 3).map((r) => `${r.lKey}|${r.fKey}`);
-    const byMean = [...rows]
+  let winnerDiffersByMean = null;
+  if (judgeIdx.length && couples >= 2) {
+    const byMeanAll = [...rows]
       .map((r) => ({ id: `${r.lKey}|${r.fKey}`, mean: judgeIdx.reduce((s, i) => s + r.placements[i], 0) / judgeIdx.length, place: r.place ?? 99 }))
-      .sort((a, b) => a.mean - b.mean || a.place - b.place)
-      .slice(0, 3)
-      .map((x) => x.id);
-    skatingVsMeanRankDiff = officialTop3.some((id, i) => byMean[i] !== id);
+      .sort((a, b) => a.mean - b.mean || a.place - b.place);
+    winnerDiffersByMean = byMeanAll[0].id !== `${rows[0].lKey}|${rows[0].fKey}`;
+    if (couples >= 3) {
+      const officialTop3 = rows.slice(0, 3).map((r) => `${r.lKey}|${r.fKey}`);
+      const byMeanTop3 = byMeanAll.slice(0, 3).map((x) => x.id);
+      skatingVsMeanRankDiff = officialTop3.some((id, i) => byMeanTop3[i] !== id);
+    }
   }
   const headToHead = {};
   for (const [a, b] of [[1, 2], [3, 4], [5, 6]]) {
@@ -620,6 +635,7 @@ export function finalTableMetrics(table) {
     chiefJudgePresent: chiefIdx.length > 0,
     chiefJudgeActiveInFinal: chiefJudgeActiveCount > 0,
     chiefJudgeActiveCount,
+    placementMatrix,
     spreadBuckets,
     spreadByPlaceGroup,
     meanSpread: spreadCount ? Number((spreadSum / spreadCount).toFixed(2)) : null,
@@ -630,6 +646,7 @@ export function finalTableMetrics(table) {
     couplesWithMajorityFirst,
     decidedByTieBreak,
     skatingVsMeanRankDiff,
+    winnerDiffersByMean,
     winnerUnanimous,
     winnerMajorityFirsts: wp.length ? firsts > wp.length / 2 : null,
     winnerWithoutAnyFirst: wp.length ? firsts === 0 : null,

@@ -277,6 +277,8 @@ describe('eepro.com parsing', () => {
     expect(rec.divisions[0].final.spreadByPlaceGroup).toHaveProperty('top3');
     expect(typeof rec.divisions[0].final.extremeOutlierMarks).toBe('number');
     expect(typeof rec.divisions[0].final.skatingVsMeanRankDiff).toBe('boolean');
+    expect(typeof rec.divisions[0].final.winnerDiffersByMean).toBe('boolean');
+    expect(rec.divisions[0].final.placementMatrix['1']).toBeDefined();
     expect(rec.crossDivOverlaps).toEqual({});
   });
 

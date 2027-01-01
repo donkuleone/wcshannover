@@ -122,21 +122,21 @@ SEGMENTS = [
         "tts_en": (
             "Three quieter patterns stood out too. <short pause> "
             "Leaders and Followers move up at virtually the same pace. <short pause> "
-            "When the W-S-D-C raised the All-Star threshold from forty-five to sixty points in twenty twenty, "
-            "the median jumped right alongside it from forty-eight to sixty. <short pause> "
+            "When the W-S-D-C raised the All-Star threshold from forty-five to sixty points in twenty twenty-three, "
+            "the median jumped right alongside it from forty-nine to sixty-three. <short pause> "
             "And twenty-three percent of these pros hold official points in their secondary role too."
         ),
         "tts_de": (
             "Drei ruhigere Muster sind uns ebenfalls aufgefallen. <short pause> "
             "Leader und Follower steigen praktisch gleich schnell auf. <short pause> "
-            "Als die W-S-D-C die All-Star-Schwelle zweitausendzwanzig von fünfundvierzig auf sechzig Punkte anhob, "
-            "sprang der Median direkt von achtundvierzig auf sechzig mit. <short pause> "
+            "Als die W-S-D-C die All-Star-Schwelle zweitausenddreiundzwanzig von fünfundvierzig auf sechzig Punkte anhob, "
+            "sprang der Median direkt von neunundvierzig auf dreiundsechzig mit. <short pause> "
             "Und dreiundzwanzig Prozent dieser Pros sammeln auch offizielle Punkte in ihrer Nebenrolle."
         ),
-        "en": "Three quieter patterns stood out too. Leaders and Followers move up at virtually the same pace. When the WSDC raised the All-Star threshold from 45 to 60 points in 2020, the median jumped from 48 to 60. And 23% of these pros hold official points in their secondary role too.",
-        "de": "Drei ruhigere Muster fielen ebenfalls auf: Leader und Follower steigen praktisch gleich schnell auf. Als die WSDC 2020 die All-Star-Schwelle von 45 auf 60 Punkte anhob, sprang der Median von 48 auf 60 mit. Und 23 % sammeln auch offizielle Punkte in ihrer Nebenrolle.",
-        "pl": "Wyróżniają się też trzy spokojniejsze wzorce: Leaderzy i Followerzy awansują w niemal identycznym tempie. Gdy w 2020 r. WSDC podniosła próg All-Star z 45 do 60 punktów, mediana skoczyła z 48 do 60. A 23% tych Prosów ma też oficjalne punkty w drugiej roli.",
-        "fr": "Trois tendances plus discrètes ressortent aussi : Leaders et Followers progressent quasiment au même rythme. Quand la WSDC a relevé le seuil All-Star de 45 à 60 points en 2020, la médiane est passée de 48 à 60. Et 23 % de ces Pros ont aussi des points dans leur second rôle.",
+        "en": "Three quieter patterns stood out too. Leaders and Followers move up at virtually the same pace. When the WSDC raised the All-Star threshold from 45 to 60 points in 2023, the median jumped from 49 to 63. And 23% of these pros hold official points in their secondary role too.",
+        "de": "Drei ruhigere Muster fielen ebenfalls auf: Leader und Follower steigen praktisch gleich schnell auf. Als die WSDC 2023 die All-Star-Schwelle von 45 auf 60 Punkte anhob, sprang der Median von 49 auf 63 mit. Und 23 % sammeln auch offizielle Punkte in ihrer Nebenrolle.",
+        "pl": "Wyróżniają się też trzy spokojniejsze wzorce: Leaderzy i Followerzy awansują w niemal identycznym tempie. Gdy w 2023 r. WSDC podniosła próg All-Star z 45 do 60 punktów, mediana skoczyła z 49 do 63. A 23% tych Prosów ma też oficjalne punkty w drugiej roli.",
+        "fr": "Trois tendances plus discrètes ressortent aussi : Leaders et Followers progressent quasiment au même rythme. Quand la WSDC a relevé le seuil All-Star de 45 à 60 points en 2023, la médiane est passée de 49 à 63. Et 23 % de ces Pros ont aussi des points dans leur second rôle.",
     },
     {
         "id": "06_honest_context",

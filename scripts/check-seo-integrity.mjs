@@ -35,9 +35,9 @@ const CORE_ROUTES_EN_TO_LOCAL = {
   '/bpm/': { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   '/about/': { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   '/for-organizers/': { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
-  '/swap-board/': { fr: '/fr/swap-board/', pl: '/pl/swap-board/' },
-  '/ticket-swap/': { fr: '/fr/ticket-swap/', pl: '/pl/ticket-swap/' },
-  '/partner-search/': { fr: '/fr/partner-search/', pl: '/pl/partner-search/' },
+  '/swap-board/': { fr: '/fr/tableau/', pl: '/pl/tablica/' },
+  '/ticket-swap/': { fr: '/fr/revente-billets/', pl: '/pl/wymiana-biletow/' },
+  '/partner-search/': { fr: '/fr/recherche-partenaire/', pl: '/pl/szukaj-partnera/' },
 };
 
 // Explicit 4-locale parity specs for all Sugar Push platform/tool/info core routes
@@ -53,11 +53,11 @@ const SUGARPUSH_CORE_PARITY_ROUTES = [
   { en: '/insights/wsdc-progression/', de: '/de/insights/wsdc-progression/', fr: '/fr/insights/wsdc-progression/', pl: '/pl/insights/wsdc-progression/' },
   { en: '/insights/novice-division/', de: '/de/insights/novice-division/', fr: '/fr/insights/novice-division/', pl: '/pl/insights/novice-division/' },
   { en: '/bpm/', de: '/de/bpm/', fr: '/fr/bpm/', pl: '/pl/bpm/' },
-  { en: '/about/', de: '/de/about/', fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
-  { en: '/for-organizers/', de: '/de/for-organizers/', fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
-  { en: '/swap-board/', de: '/de/swap-board/', fr: '/fr/swap-board/', pl: '/pl/swap-board/' },
-  { en: '/ticket-swap/', de: '/de/ticket-swap/', fr: '/fr/ticket-swap/', pl: '/pl/ticket-swap/' },
-  { en: '/partner-search/', de: '/de/partner-search/', fr: '/fr/partner-search/', pl: '/pl/partner-search/' },
+  { en: '/about/', de: '/de/ueber-uns/', fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
+  { en: '/for-organizers/', de: '/de/fuer-veranstalter/', fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
+  { en: '/swap-board/', de: '/de/pinnwand/', fr: '/fr/tableau/', pl: '/pl/tablica/' },
+  { en: '/ticket-swap/', de: '/de/ticket-tausch/', fr: '/fr/revente-billets/', pl: '/pl/wymiana-biletow/' },
+  { en: '/partner-search/', de: '/de/partnersuche/', fr: '/fr/recherche-partenaire/', pl: '/pl/szukaj-partnera/' },
 ];
 
 // Temporarily exempt from FR/PL parity until the submit flow itself is localized

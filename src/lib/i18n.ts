@@ -83,11 +83,11 @@ const ROUTE_MAPPINGS_SUGARPUSH: readonly RouteMapping[] = [
   { key: 'melden', de: '/de/melden/', en: '/submit/', changefreq: 'monthly', priority: '0.7' },
   { key: 'veranstalter', de: '/veranstalter/', en: null, changefreq: 'weekly', priority: '0.85' },
   { key: 'netzwerk', de: '/de/netzwerk/', en: '/network/', changefreq: 'monthly', priority: '0.7' },
-  { key: 'about', de: '/de/about/', en: '/about/', changefreq: 'monthly', priority: '0.7' },
-  { key: 'forOrganizers', de: '/de/for-organizers/', en: '/for-organizers/', changefreq: 'monthly', priority: '0.7' },
-  { key: 'swapBoard', de: '/de/swap-board/', en: '/swap-board/', changefreq: 'weekly', priority: '0.8' },
-  { key: 'ticketSwap', de: '/de/ticket-swap/', en: '/ticket-swap/', changefreq: 'weekly', priority: '0.8' },
-  { key: 'partnerSearch', de: '/de/partner-search/', en: '/partner-search/', changefreq: 'weekly', priority: '0.8' },
+  { key: 'about', de: '/de/ueber-uns/', en: '/about/', changefreq: 'monthly', priority: '0.7' },
+  { key: 'forOrganizers', de: '/de/fuer-veranstalter/', en: '/for-organizers/', changefreq: 'monthly', priority: '0.7' },
+  { key: 'swapBoard', de: '/de/pinnwand/', en: '/swap-board/', changefreq: 'weekly', priority: '0.8' },
+  { key: 'ticketSwap', de: '/de/ticket-tausch/', en: '/ticket-swap/', changefreq: 'weekly', priority: '0.8' },
+  { key: 'partnerSearch', de: '/de/partnersuche/', en: '/partner-search/', changefreq: 'weekly', priority: '0.8' },
   { key: 'stats', de: '/stats/', en: null, changefreq: 'weekly', priority: '0.5' },
 ] as const;
 
@@ -2039,9 +2039,9 @@ export const SUGARPUSH_MULTILANG_ROUTE_SLUGS: Partial<
   bpm: { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   about: { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   forOrganizers: { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
-  swapBoard: { fr: '/fr/swap-board/', pl: '/pl/swap-board/' },
-  ticketSwap: { fr: '/fr/ticket-swap/', pl: '/pl/ticket-swap/' },
-  partnerSearch: { fr: '/fr/partner-search/', pl: '/pl/partner-search/' },
+  swapBoard: { fr: '/fr/tableau/', pl: '/pl/tablica/' },
+  ticketSwap: { fr: '/fr/revente-billets/', pl: '/pl/wymiana-biletow/' },
+  partnerSearch: { fr: '/fr/recherche-partenaire/', pl: '/pl/szukaj-partnera/' },
 };
 
 /**

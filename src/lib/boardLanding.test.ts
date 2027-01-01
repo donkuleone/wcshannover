@@ -50,7 +50,7 @@ describe('boardLanding', () => {
     expect(normalizeBoardLandingPreset('partner')).toBe('partner');
     expect(normalizeBoardLandingPreset('x')).toBe('all');
     expect(getBoardLandingPath('all', 'en')).toBe('/swap-board/');
-    expect(getBoardLandingPath('tickets', 'de')).toBe('/de/ticket-swap/');
+    expect(getBoardLandingPath('tickets', 'de')).toBe('/de/ticket-tausch/');
     expect(getBoardLandingPath('partner', 'en')).toBe('/partner-search/');
   });
 
@@ -58,7 +58,7 @@ describe('boardLanding', () => {
     expect(getBoardLandingCanonicalUrl('tickets', 'en')).toBe('https://sugarpush.dance/ticket-swap/');
     expect(
       buildBoardLandingShareUrl('tickets', 'de', { role: 'follower', event: 'abc-1', country: 'jp', radius: 300 }),
-    ).toBe('https://sugarpush.dance/de/ticket-swap/?role=follower&event=abc-1&country=JP&radius=300');
+    ).toBe('https://sugarpush.dance/de/ticket-tausch/?role=follower&event=abc-1&country=JP&radius=300');
     expect(buildBoardLandingShareUrl('all', 'en')).toBe('https://sugarpush.dance/swap-board/');
     expect(buildBoardLandingShareUrl('all', 'en', { event: '<script>', country: 'invalid', radius: 999 as 150 })).toBe(
       'https://sugarpush.dance/swap-board/',
@@ -175,7 +175,7 @@ describe('Vorschau & Einstellungen', () => {
     expect(parseBoardLandingPreview('?preview=INVITE')).toBe('invite');
     expect(parseBoardLandingPreview('?preview=x')).toBe('');
     expect(buildBoardLandingPreviewUrl('partner', 'de', 'empty')).toBe(
-      'https://sugarpush.dance/de/partner-search/?preview=empty',
+      'https://sugarpush.dance/de/partnersuche/?preview=empty',
     );
   });
 
@@ -385,7 +385,7 @@ describe('Motivations-Kacheln & Smart-Match („Ich tanze …“)', () => {
         iDance: 'leader',
         direction: 'seek',
       }),
-    ).toBe('https://sugarpush.dance/de/swap-board/?intent=strictly&purposes=registration%2Cstrictly&match=strict&iDance=leader&direction=seek');
+    ).toBe('https://sugarpush.dance/de/pinnwand/?intent=strictly&purposes=registration%2Cstrictly&match=strict&iDance=leader&direction=seek');
   });
 
   it('filtert und teilt nach WSDC-Level (inkl. Newcomer → Novice im rank-Modus)', () => {

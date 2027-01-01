@@ -103,10 +103,10 @@ test.describe('Pinnwand-Landingpages (/swap-board/, /ticket-swap/, /partner-sear
 
   test('Umschalter verlinkt alle drei Seiten, DE-Seite liegt unter /de/', async ({ page }) => {
     await mockBoard(page, []);
-    await page.goto('/de/ticket-swap/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/de/ticket-tausch/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     const hrefs = await page.locator('[data-board-switcher] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-    expect(hrefs).toEqual(['/de/swap-board/', '/de/ticket-swap/', '/de/partner-search/']);
+    expect(hrefs).toEqual(['/de/pinnwand/', '/de/ticket-tausch/', '/de/partnersuche/']);
     await expect(page.locator('[data-switch="tickets"]')).toHaveAttribute('aria-current', 'page');
   });
 

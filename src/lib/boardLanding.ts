@@ -41,9 +41,9 @@ export const BOARD_LANDING_ROUTE_KEYS = {
 } as const satisfies Record<BoardLandingPreset, string>;
 
 export const BOARD_LANDING_PATHS: Record<BoardLandingPreset, { en: string; de: string }> = {
-  all: { en: '/swap-board/', de: '/de/swap-board/' },
-  tickets: { en: '/ticket-swap/', de: '/de/ticket-swap/' },
-  partner: { en: '/partner-search/', de: '/de/partner-search/' },
+  all: { en: '/swap-board/', de: '/de/pinnwand/' },
+  tickets: { en: '/ticket-swap/', de: '/de/ticket-tausch/' },
+  partner: { en: '/partner-search/', de: '/de/partnersuche/' },
 };
 
 export const BOARD_LANDING_ORIGIN = 'https://sugarpush.dance';

@@ -746,7 +746,7 @@ export function renderBoardSectionHtml(params: {
           isEn
             ? 'Need a ticket transfer or registration partner?'
             : 'Ticket abzugeben oder Anmeldepartner:in gesucht?'
-        } <a class="board-all-link" href="${isEn ? '/swap-board/' : '/de/swap-board/'}" data-umami-event="Pinnwand-Landing-Link" data-umami-event-quelle="event-detail">${
+        } <a class="board-all-link" href="${isEn ? '/swap-board/' : '/de/pinnwand/'}" data-umami-event="Pinnwand-Landing-Link" data-umami-event-quelle="event-detail">${
           isEn ? 'See all posts across events →' : 'Alle Einträge aller Events ansehen →'
         }</a></p>
       </div>

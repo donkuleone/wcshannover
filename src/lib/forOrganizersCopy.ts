@@ -37,7 +37,7 @@ export const FOR_ORGANIZERS_COPY: Record<PublicLocale, ForOrganizersLocaleCopy> 
       homeLabel: 'Zur Startseite',
       events: '/de/events/',
       eventsLabel: 'Alle Events',
-      about: '/de/about/',
+      about: '/de/ueber-uns/',
       aboutLabel: 'Über das Projekt',
     },
   },

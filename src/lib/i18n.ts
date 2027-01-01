@@ -2039,6 +2039,9 @@ export const SUGARPUSH_MULTILANG_ROUTE_SLUGS: Partial<
   bpm: { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   about: { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   forOrganizers: { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
+  swapBoard: { fr: '/fr/swap-board/', pl: '/pl/swap-board/' },
+  ticketSwap: { fr: '/fr/ticket-swap/', pl: '/pl/ticket-swap/' },
+  partnerSearch: { fr: '/fr/partner-search/', pl: '/pl/partner-search/' },
 };
 
 /**

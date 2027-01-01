@@ -968,6 +968,12 @@ function applyBrandHtmlTransform(): Plugin {
         { file: path.resolve(process.cwd(), 'en/about/index.html'), key: 'about' },
         { file: path.resolve(process.cwd(), 'for-organizers/index.html'), key: 'forOrganizers' },
         { file: path.resolve(process.cwd(), 'en/for-organizers/index.html'), key: 'forOrganizers' },
+        { file: path.resolve(process.cwd(), 'swap-board/index.html'), key: 'swapBoard' },
+        { file: path.resolve(process.cwd(), 'en/swap-board/index.html'), key: 'swapBoard' },
+        { file: path.resolve(process.cwd(), 'ticket-swap/index.html'), key: 'ticketSwap' },
+        { file: path.resolve(process.cwd(), 'en/ticket-swap/index.html'), key: 'ticketSwap' },
+        { file: path.resolve(process.cwd(), 'partner-search/index.html'), key: 'partnerSearch' },
+        { file: path.resolve(process.cwd(), 'en/partner-search/index.html'), key: 'partnerSearch' },
       ];
       const matchedCore = coreRouteByFile.find((entry) => entry.file === resolvedFile);
       if (matchedCore) {
@@ -1951,6 +1957,27 @@ function generateEventDetailPages(): Plugin {
                 ogLocale: 'fr_FR',
                 ogImage: `${baseOrigin}/og/about.png`,
               },
+              swapBoard: {
+                title: 'Billets, partenaires & rencontres WCS | sugarpush.dance',
+                description:
+                  'Tableau communautaire West Coast Swing : échangez des billets, trouvez un partenaire pour la liste d’attente ou le Strictly, gratuitement et sans compte.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/swap-board.png`,
+              },
+              ticketSwap: {
+                title: 'Revente de billets West Coast Swing | sugarpush.dance',
+                description:
+                  'Un pass en trop ou encore à la recherche d’un billet WCS ? Échangez vos billets gratuitement et sans frais entre danseurs – transfert chez l’organisateur.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/ticket-swap.png`,
+              },
+              partnerSearch: {
+                title: 'Trouver un partenaire West Coast Swing | sugarpush.dance',
+                description:
+                  'Trouvez un partenaire pour l’inscription, le Strictly Swing ou les rencontres sociales WCS grâce au matching automatique Leaders / Followers.',
+                ogLocale: 'fr_FR',
+                ogImage: `${baseOrigin}/og/partner-search.png`,
+              },
             },
             pl: {
               home: {
@@ -2047,6 +2074,27 @@ function generateEventDetailPages(): Plugin {
                   'Osadź bezpłatną tablicę list oczekujących i biletów sugarpush.dance na stronie swojego wydarzenia – przez link bezpośredni, Web Component lub DIV + loader JS.',
                 ogLocale: 'pl_PL',
                 ogImage: `${baseOrigin}/og/about.png`,
+              },
+              swapBoard: {
+                title: 'Bilety, partnerzy i spotkania WCS | sugarpush.dance',
+                description:
+                  'Tablica społeczności West Coast Swing: wymieniaj bilety, szukaj partnera na listę rezerwową lub do Strictly – bezpłatnie, bez prowizji i bez konta.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/swap-board.png`,
+              },
+              ticketSwap: {
+                title: 'Wymiana biletów West Coast Swing | sugarpush.dance',
+                description:
+                  'Masz wolny pass albo szukasz biletu na wydarzenie WCS? Przekaż lub znajdź bilet bezpłatnie i bez prowizji – przepisanie danych obsługuje organizator.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/ticket-swap.png`,
+              },
+              partnerSearch: {
+                title: 'Znajdź partnera West Coast Swing | sugarpush.dance',
+                description:
+                  'Znajdź partnera do rejestracji, Strictly Swing lub spotkań na wydarzeniach WCS dzięki automatycznemu dopasowaniu ról Leader / Follower.',
+                ogLocale: 'pl_PL',
+                ogImage: `${baseOrigin}/og/partner-search.png`,
               },
             },
           };
@@ -2193,10 +2241,10 @@ function generateEventDetailPages(): Plugin {
                   }
                 } else {
                   // Rewrite static pre-hydration links inside <div id="app"> to localized FR/PL targets
-                  const bodyMarker = '<div id="app">';
+                  const bodyMarker = '<div id="app"';
                   const bodyIdx = html.indexOf(bodyMarker);
                   if (bodyIdx >= 0) {
-                    const headPart = html.slice(0, bodyIdx);
+                    let headPart = html.slice(0, bodyIdx);
                     let bodyPart = html.slice(bodyIdx);
                     // Core routes
                     for (const [k, pair] of Object.entries(SUGARPUSH_MULTILANG_ROUTE_SLUGS)) {
@@ -2252,6 +2300,9 @@ function generateEventDetailPages(): Plugin {
                         worldMap: '<main><h1>Carte mondiale West Coast Swing</h1><p>Carte mondiale interactive des festivals WSDC Registry, événements Pro, soirées et workshops West Coast Swing. Comparez les régions, découvrez de nouvelles villes et repérez les week-ends à venir partout dans le monde.</p><section><h2>Explorer à l’échelle mondiale, filtrer avec précision</h2><p>Combinez les filtres par continent, pays et période avec les catégories WSDC, Pro et soirées locales. Chaque repère renvoie vers la fiche complète de l’événement – gratuitement et sans compte.</p></section><p><a href="/fr/">Accueil</a> · <a href="/fr/wsdc/">Festivals WSDC</a> · <a href="/fr/evenements/">Tous les événements</a> · <a href="/fr/calendrier/">Calendrier mensuel</a></p></main>',
                         about: renderAboutStaticMainHtml('fr'),
                         forOrganizers: renderForOrganizersStaticMainHtml('fr'),
+                        swapBoard: renderBoardLandingStaticMainHtml('all', 'fr'),
+                        ticketSwap: renderBoardLandingStaticMainHtml('tickets', 'fr'),
+                        partnerSearch: renderBoardLandingStaticMainHtml('partner', 'fr'),
                       },
                       pl: {
                         bpm: '<main><h1>Licznik BPM West Coast Swing</h1><p>Zmierz tempo dowolnego utworu w kilka sekund przez dotyk, kliknięcie lub spację – bezpośrednio w przeglądarce, bezpłatnie i bez konta. Licznik wylicza średnią kroczącą, wygładza nierówne uderzenia i przypisuje piosenkę do typowych stref tempa West Coast Swing.</p><section><h2>Typowe strefy tempa w West Coast Swing</h2><ul><li>Wolne (poniżej 88 BPM): ballady, R&amp;B i utwory akustyczne dające przestrzeń na połączenie.</li><li>Klasyczny groove WCS (88–108 BPM): idealny zakres na sociale, zajęcia i większość rund turniejowych.</li><li>Up-tempo (109–120 BPM): szybsze utwory pop i funk wymagające bardziej zwartej pracy stóp.</li><li>Bardzo szybkie (powyżej 120 BPM): energiczne piosenki do precyzyjnego tańca.</li></ul></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/mapa/">Mapa wydarzeń</a> · <a href="/pl/kalendarz/">Kalendarz miesięczny</a></p></main>',
@@ -2260,8 +2311,32 @@ function generateEventDetailPages(): Plugin {
                         worldMap: '<main><h1>Mapa świata West Coast Swing</h1><p>Interaktywna mapa świata festiwali WSDC Registry, wydarzeń Pro, sociali i warsztatów West Coast Swing. Porównuj regiony, odkrywaj nowe miasta taneczne i sprawdzaj nadchodzące weekendowe wydarzenia na całym świecie.</p><section><h2>Odkrywaj globalnie, filtruj precyzyjnie</h2><p>Łącz filtry kontynentów, krajów i dat z kategoriami WSDC, Pro oraz lokalnymi socialami. Każdy znacznik prowadzi prosto do strony wydarzenia z terminami, miejscem i oficjalnymi linkami – bezpłatnie i bez konta.</p></section><p><a href="/pl/">Strona główna</a> · <a href="/pl/wsdc/">Festiwale WSDC</a> · <a href="/pl/wydarzenia/">Wszystkie wydarzenia</a> · <a href="/pl/kalendarz/">Kalendarz miesięczny</a></p></main>',
                         about: renderAboutStaticMainHtml('pl'),
                         forOrganizers: renderForOrganizersStaticMainHtml('pl'),
+                        swapBoard: renderBoardLandingStaticMainHtml('all', 'pl'),
+                        ticketSwap: renderBoardLandingStaticMainHtml('tickets', 'pl'),
+                        partnerSearch: renderBoardLandingStaticMainHtml('partner', 'pl'),
                       },
                     };
+                    if (
+                      routeKey === 'swapBoard' ||
+                      routeKey === 'ticketSwap' ||
+                      routeKey === 'partnerSearch'
+                    ) {
+                      const preset =
+                        routeKey === 'ticketSwap'
+                          ? 'tickets'
+                          : routeKey === 'partnerSearch'
+                            ? 'partner'
+                            : 'all';
+                      const faqJsonLd = JSON.stringify(
+                        buildBoardLandingFaqJsonLd(preset, extraLoc),
+                        null,
+                        2,
+                      );
+                      headPart = headPart.replace(
+                        /<script type="application\/ld\+json">[\s\S]*?<\/script>/i,
+                        `<script type="application/ld+json">\n${faqJsonLd}\n    </script>`,
+                      );
+                    }
                     const localMain = localizedMainMap[extraLoc][routeKey];
                     if (localMain) {
                       bodyPart = bodyPart.replace(/<main\b[^>]*>[\s\S]*?<\/main>/i, localMain);

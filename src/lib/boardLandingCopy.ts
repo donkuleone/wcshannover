@@ -188,6 +188,36 @@ function getNavLinks(locale: PublicLocale): {
       forOrgLabel: 'Für Veranstalter:innen',
     };
   }
+  if (locale === 'fr') {
+    return {
+      home: '/fr/',
+      homeLabel: 'Accueil',
+      all: '/fr/swap-board/',
+      allLabel: 'Toutes les annonces',
+      tickets: '/fr/ticket-swap/',
+      ticketsLabel: 'Revente de billets',
+      partner: '/fr/partner-search/',
+      partnerLabel: 'Recherche de partenaire',
+      faqHeading: 'Questions fréquentes',
+      forOrg: '/fr/pour-les-organisateurs/',
+      forOrgLabel: 'Pour les organisateurs',
+    };
+  }
+  if (locale === 'pl') {
+    return {
+      home: '/pl/',
+      homeLabel: 'Strona główna',
+      all: '/pl/swap-board/',
+      allLabel: 'Wszystkie ogłoszenia',
+      tickets: '/pl/ticket-swap/',
+      ticketsLabel: 'Wymiana biletów',
+      partner: '/pl/partner-search/',
+      partnerLabel: 'Szukanie partnera',
+      faqHeading: 'Często zadawane pytania',
+      forOrg: '/pl/dla-organizatorow/',
+      forOrgLabel: 'Dla organizatorów',
+    };
+  }
   return {
     home: '/',
     homeLabel: 'Home',
@@ -205,7 +235,7 @@ function getNavLinks(locale: PublicLocale): {
 
 export function renderBoardLandingStaticMainHtml(
   preset: BoardLandingPreset,
-  locale: 'de' | 'en',
+  locale: PublicLocale,
 ): string {
   const c = BOARD_LANDING_COPY[preset][locale];
   const allCopy = BOARD_LANDING_COPY.all[locale];
@@ -221,7 +251,7 @@ export function renderBoardLandingStaticMainHtml(
 
 export function buildBoardLandingFaqJsonLd(
   preset: BoardLandingPreset,
-  locale: 'de' | 'en',
+  locale: PublicLocale,
 ): Record<string, unknown> {
   const c = BOARD_LANDING_COPY[preset][locale];
   const items =

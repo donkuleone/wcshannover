@@ -53,6 +53,9 @@ export const EXTRA_SEO_CORE_ROUTES: readonly RouteKey[] = [
   'bpm',
   'about',
   'forOrganizers',
+  'swapBoard',
+  'ticketSwap',
+  'partnerSearch',
 ] as const;
 
 function escapeHtml(value: unknown): string {

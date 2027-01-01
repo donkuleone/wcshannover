@@ -35,7 +35,33 @@ const CORE_ROUTES_EN_TO_LOCAL = {
   '/bpm/': { fr: '/fr/bpm/', pl: '/pl/bpm/' },
   '/about/': { fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
   '/for-organizers/': { fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
+  '/swap-board/': { fr: '/fr/swap-board/', pl: '/pl/swap-board/' },
+  '/ticket-swap/': { fr: '/fr/ticket-swap/', pl: '/pl/ticket-swap/' },
+  '/partner-search/': { fr: '/fr/partner-search/', pl: '/pl/partner-search/' },
 };
+
+// Explicit 4-locale parity specs for all Sugar Push platform/tool/info core routes
+const SUGARPUSH_CORE_PARITY_ROUTES = [
+  { en: '/', de: '/de/', fr: '/fr/', pl: '/pl/' },
+  { en: '/events/', de: '/de/events/', fr: '/fr/evenements/', pl: '/pl/wydarzenia/' },
+  { en: '/calendar/', de: '/de/kalender/', fr: '/fr/calendrier/', pl: '/pl/kalendarz/' },
+  { en: '/map/', de: '/de/karte/', fr: '/fr/carte/', pl: '/pl/mapa/' },
+  { en: '/wsdc/', de: '/de/wsdc/', fr: '/fr/wsdc/', pl: '/pl/wsdc/' },
+  { en: '/world-map/', de: '/de/weltkarte/', fr: '/fr/carte-du-monde/', pl: '/pl/mapa-swiata/' },
+  { en: '/pros/', de: '/de/pros/', fr: '/fr/pros/', pl: '/pl/pros/' },
+  { en: '/insights/', de: '/de/insights/', fr: '/fr/insights/', pl: '/pl/insights/' },
+  { en: '/insights/wsdc-progression/', de: '/de/insights/wsdc-progression/', fr: '/fr/insights/wsdc-progression/', pl: '/pl/insights/wsdc-progression/' },
+  { en: '/insights/novice-division/', de: '/de/insights/novice-division/', fr: '/fr/insights/novice-division/', pl: '/pl/insights/novice-division/' },
+  { en: '/bpm/', de: '/de/bpm/', fr: '/fr/bpm/', pl: '/pl/bpm/' },
+  { en: '/about/', de: '/de/about/', fr: '/fr/a-propos/', pl: '/pl/o-projekcie/' },
+  { en: '/for-organizers/', de: '/de/for-organizers/', fr: '/fr/pour-les-organisateurs/', pl: '/pl/dla-organizatorow/' },
+  { en: '/swap-board/', de: '/de/swap-board/', fr: '/fr/swap-board/', pl: '/pl/swap-board/' },
+  { en: '/ticket-swap/', de: '/de/ticket-swap/', fr: '/fr/ticket-swap/', pl: '/pl/ticket-swap/' },
+  { en: '/partner-search/', de: '/de/partner-search/', fr: '/fr/partner-search/', pl: '/pl/partner-search/' },
+];
+
+// Temporarily exempt from FR/PL parity until the submit flow itself is localized
+const SUGARPUSH_CORE_PARITY_ALLOWLIST = new Set(['/submit/', '/de/melden/']);
 
 const FILE_WARN_LIMIT = 16000;
 const FILE_HARD_LIMIT = 19500;
@@ -439,6 +465,35 @@ for (const file of htmlFiles) {
         addError('links', `Wrong EN pro link in ${rel}: ${h} (localized /${loc}${h} exists)`);
       }
     }
+  }
+}
+
+// 3. Enforce 4-locale parity for all Sugar Push platform/tool/info core routes
+if (isSugarPush) {
+  const knownCorePaths = new Set();
+  for (const spec of SUGARPUSH_CORE_PARITY_ROUTES) {
+    for (const loc of ['en', 'de', 'fr', 'pl']) {
+      const p = spec[loc];
+      knownCorePaths.add(p);
+      const htmlFile = path.join(distDir, p.replace(/^\/+/, ''), 'index.html');
+      const fullUrl = `${origin}${p}`;
+      if (!fs.existsSync(htmlFile)) {
+        addError('locale-parity', `Missing core route HTML for ${loc} (${p}) [en=${spec.en}]`);
+      } else if (!sitemapEntries.has(fullUrl)) {
+        addError('locale-parity', `Core route missing from sitemap.xml for ${loc} (${fullUrl})`);
+      }
+    }
+  }
+  for (const fullUrl of sitemapEntries.keys()) {
+    const p = new URL(fullUrl).pathname;
+    if (/^\/(?:de\/|fr\/|pl\/)?(?:events|evenements|wydarzenia)\/[^/]+\/$/.test(p)) continue;
+    if (/^\/(?:de\/|fr\/|pl\/)?pros\/[^/]+\/$/.test(p)) continue;
+    if (/^\/(?:de\/|fr\/|pl\/)?wsdc\/[^/]+\/$/.test(p)) continue;
+    if (knownCorePaths.has(p) || SUGARPUSH_CORE_PARITY_ALLOWLIST.has(p)) continue;
+    addError(
+      'locale-parity',
+      `Indexable core route not registered in 4-locale parity specs or allowlist: ${p}`,
+    );
   }
 }
 

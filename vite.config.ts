@@ -862,6 +862,12 @@ function applyBrandHtmlTransform(): Plugin {
           enNew: '/insights/novice-division/',
         },
         {
+          deOld: '/insights/wcs-regions/',
+          enOld: '/en/insights/wcs-regions/',
+          deNew: '/de/insights/wcs-regions/',
+          enNew: '/insights/wcs-regions/',
+        },
+        {
           deOld: '/insights/',
           enOld: '/en/insights/',
           deNew: '/de/insights/',
@@ -1211,6 +1217,12 @@ function relocateSugarPushLocaleRoutes(outDir: string): void {
       deTo: 'de/insights/novice-division/index.html',
       enFrom: 'en/insights/novice-division/index.html',
       enTo: 'insights/novice-division/index.html',
+    },
+    {
+      deFrom: 'insights/wcs-regions/index.html',
+      deTo: 'de/insights/wcs-regions/index.html',
+      enFrom: 'en/insights/wcs-regions/index.html',
+      enTo: 'insights/wcs-regions/index.html',
     },
     {
       deFrom: 'bpm/index.html',
@@ -2843,6 +2855,7 @@ export default defineConfig({
         insights: path.resolve(process.cwd(), 'insights/index.html'),
         insightsWsdcProgression: path.resolve(process.cwd(), 'insights/wsdc-progression/index.html'),
         insightsNoviceDivision: path.resolve(process.cwd(), 'insights/novice-division/index.html'),
+        insightsWcsRegions: path.resolve(process.cwd(), 'insights/wcs-regions/index.html'),
         veranstalter: path.resolve(process.cwd(), 'veranstalter/index.html'),
         netzwerk: path.resolve(process.cwd(), 'netzwerk/index.html'),
         about: path.resolve(process.cwd(), 'about/index.html'),
@@ -2864,6 +2877,7 @@ export default defineConfig({
         enInsights: path.resolve(process.cwd(), 'en/insights/index.html'),
         enInsightsWsdcProgression: path.resolve(process.cwd(), 'en/insights/wsdc-progression/index.html'),
         enInsightsNoviceDivision: path.resolve(process.cwd(), 'en/insights/novice-division/index.html'),
+        enInsightsWcsRegions: path.resolve(process.cwd(), 'en/insights/wcs-regions/index.html'),
         enNetzwerk: path.resolve(process.cwd(), 'en/network/index.html'),
         enAbout: path.resolve(process.cwd(), 'en/about/index.html'),
         enForOrganizers: path.resolve(process.cwd(), 'en/for-organizers/index.html'),

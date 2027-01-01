@@ -1146,10 +1146,10 @@ export function NoviceDivisionPage() {
                     <p class="text-xs font-semibold text-wcsNavy-600 dark:text-slate-300">
                       {pickPublic(
                         {
-                          de: `Und in den Vorrunden? (${noviceFunnel.eventsCount}-Event-Stichprobe · Novice)`,
-                          en: `And in the prelims? (${noviceFunnel.eventsCount}-event EU sample · Novice)`,
-                          fr: `Et en préliminaires ? (échantillon de ${noviceFunnel.eventsCount} événements · Novice)`,
-                          pl: `A w eliminacjach? (próba ${noviceFunnel.eventsCount} eventów · Novice)`,
+                          de: `Und in den Vorrunden? (${noviceFunnel.eventsCount} EU-Events auf scoring.dance · Novice)`,
+                          en: `And in the prelims? (${noviceFunnel.eventsCount} EU events on scoring.dance · Novice)`,
+                          fr: `Et en préliminaires ? (${noviceFunnel.eventsCount} événements européens · Novice)`,
+                          pl: `A w eliminacjach? (${noviceFunnel.eventsCount} eventów z Europy · Novice)`,
                         },
                         pubLocale,
                       )}
@@ -1157,10 +1157,10 @@ export function NoviceDivisionPage() {
                     <p class="text-xs text-wcsNavy-600 dark:text-slate-300 leading-relaxed">
                       {pickPublic(
                         {
-                          de: `Warum ist das wichtig? Weil das WSDC-Register keine Vorrunden zeigt. In ${noviceFunnel.eventsCount} europäischen WSDC-Events standen +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} mehr Follower am Start — die Finale-Quote liegt trotzdem nah beieinander:`,
-                          en: `Why does this matter? Because the WSDC registry skips prelims. Across ${noviceFunnel.eventsCount} European WSDC events, +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} more Followers started — yet the odds of reaching the final are closer than many expect:`,
-                          fr: `Pourquoi c’est important ? Parce que le registre WSDC ne montre pas les préliminaires. Sur ${noviceFunnel.eventsCount} événements européens, +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} de Followers étaient au départ — mais l’accès à la finale reste proche :`,
-                          pl: `Dlaczego to ważne? Bo rejestr WSDC nie pokazuje eliminacji. W ${noviceFunnel.eventsCount} europejskich eventach wystartowało o +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} więcej Followerów — a szansa na finał jest bliższa, niż wielu myśli:`,
+                          de: `Das WSDC-Register zeigt keine Vorrunden. Über alle ${noviceFunnel.eventsCount} ausgewerteten europäischen WSDC-Events standen +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} mehr Follower am Start — die Finalquote liegt trotzdem nah beieinander. Und über die Jahre: Von 2022 bis 2025 wuchsen die Novice-Felder deutlich (Ø 104 → 138 Starter), 2026 blieb es erstmals stabil.`,
+                          en: `The WSDC registry does not track prelims. Across all ${noviceFunnel.eventsCount} European WSDC events on scoring.dance, +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} more Followers started — yet the odds of reaching the final remain close. Over time, Novice fields grew sharply from 2022 to 2025 (avg 104 → 138 starters) before leveling off in 2026.`,
+                          fr: `Le registre WSDC ne montre pas les préliminaires. Sur les ${noviceFunnel.eventsCount} événements européens analysés, +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} de Followers étaient au départ — mais l’accès à la finale reste proche. Entre 2022 et 2025, les catégories Novice ont fortement grandi (moy. 104 → 138), avant de se stabiliser en 2026.`,
+                          pl: `Rejestr WSDC nie pokazuje eliminacji. We wszystkich ${noviceFunnel.eventsCount} europejskich eventach wystartowało o +${formatPct(noviceFunnel.extraFollowerPct, pubLocale)} więcej Followerów — a szansa na finał pozostaje bliska. W latach 2022–2025 pola Novice wyraźnie rosły (śr. 104 → 138), a w 2026 ustabilizowały się.`,
                         },
                         pubLocale,
                       )}

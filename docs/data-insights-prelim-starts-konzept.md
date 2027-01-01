@@ -206,7 +206,7 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **NA-Subregionen (`US East`, `South`, `Midwest`, `West`, `CA`):** Analog zu den EU-Subregionen über das bereits vorhandene Feld `usSubRegion` aus `wsdc-round-funnels.json`.
 7. **Zusätzliche 0-Extra-Request-Dimensionen (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
    * **„Knapp vorbei als Alternate“ (`scoring.dance`-CSS-Klassen):** Anteil der `Alternate`-Platzierungen (`1–2` Plätze am Einzug vorbei) und Vergleich, ob *Alternates* beim **nächsten** Event deutlich öfter ins Finale kommen als klare Vorrunden-Abgänge.
-   * **Anonyme Panel- & Judging-Metriken *(strikt ohne Richter-Namen oder Kürzel — kein Cross-Event-Tracking einzelner Judges!)*:**
+   * **Anonyme Panel- & Judging-Metriken *(strikt ohne gespeicherte Richter-Namen oder Kürzel — keine Auswertung einzelner Judges; anonyme Laufzeit-IDs nur gemäß Punkt 13)*:**
      * *Paar-Einigkeit im Panel:* Wie oft geben zwei zufällige Judges im selben Panel dasselbe Urteil (`Yes` vs. `No`), getrennt nach `NOV`/`INT`/`ADV`/`ALS` und `prelim`/`final`?
      * *Ausreißer-Judge-Check:* Wie oft weicht ein einzelner Judge im Panel deutlich vom Panel-Schnitt ab (`> 20` Pkt.) — und wie oft hätte das überhaupt ein Weiterkommen verändert?
      * *Panel-Größe (`3` vs. `5` vs. `7` Judges):* Nimmt die Streuung bei größeren Panels messbar ab?
@@ -246,6 +246,14 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
     * **„Decke des Stärkeren“ vs. „Boden des Schwächeren“:** Bei Final-Paaren mit gleichem Vorrunden-Durchschnitt — bestimmt eher die stärkere oder die schwächere Hälfte die Platzierung?
     * **Chief-Judge-Spielraum (`10er` vs. `15er`-Finale bei gleicher Vorrundengröße):** Regionale Varianz der Finalgröße als Faktor „Finalchance“ für den **`WCS Season Planner`**.
     * **1. Finale = Podium vs. Platz 10+ als Tempo-Prädiktor:** Erreichen Tänzer:innen mit Podium im ersten Finale das Punkte-Ziel in messbar weniger Starts?
+13. **Anonyme Richter-Dynamik & Saison-Timing (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+    * **Befund Kürzel-Stabilität (Stichprobe 01.01.2027):** 24 Rundenseiten aus 12 scoring.dance-Events, 238 Name↔Kürzel-Paare (Judge-Name aus dem `TITLE`-Tooltip der `<th>`-Köpfe, nur im RAM, gesalzen gehasht). Ergebnis: **120 von 120 Judges (100 %) tragen stets dasselbe Kürzel**, 0 wechselnde Kürzel. Aber: **20 von 98 Kürzeln (≈ 20 %) werden von mehreren Personen geteilt** → Kürzel allein sind nicht eindeutig; stabil wiedererkennbar ist nur die Kombination Tooltip-Name + Kürzel. Eventübergreifende Stabilität und Pro-Runden-Sonderfälle sind im Vollausbau noch mit größerem `n` zu bestätigen.
+    * **Leitplanke (präzisiert):** Judges werden ausschließlich über eine **flüchtige, pro Lauf gesalzene Laufzeit-ID** (Hash aus Tooltip-Name + Kürzel) wiedererkannt; weder Namen, Kürzel noch Hashes werden gespeichert oder geloggt, keine Auswertung oder Veröffentlichung einzelner Judges — nur Aggregate mit `n ≥ 10`.
+    * **Neue vs. erfahrene Richter:** Werten Judges in ihren ersten Einsätzen strenger oder breiter gestreut als routinierte Judges?
+    * **Richter aus dem eigenen Land:** Schneiden Tänzer:innen besser ab, wenn mehr Judges aus ihrem Land im Panel sitzen *(nur falls das Judge-Land aus den Seiten ableitbar ist; feinere Matches wie Postleitzahl bewusst verworfen)*?
+    * **Einig in der Vorrunde, uneinig im Finale:** Bleibt ein in der Vorrunde einiges Panel auch im Finale einig?
+    * **Gleiches Panel am selben Wochenende:** Mehr Podien für Doppelstarter:innen (`NOV` + `INT`), wenn dieselben Judges beide Divisionen werten?
+    * **Saisonverlauf:** Sind `NOV`-Felder im Herbst erfahrener (mehr `3+`-Finalisten) als im Frühjahr? Timing-Faktor für den **`WCS Season Planner`**.
 
 
 

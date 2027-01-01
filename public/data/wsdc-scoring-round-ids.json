@@ -1,0 +1,792 @@
+{
+  "7": [
+    {
+      "roundId": "86",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "87",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "88",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "89",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "91",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "92",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "93",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "94",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "95",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "9": [
+    {
+      "roundId": "70",
+      "division": "NOV",
+      "round": "prelim"
+    }
+  ],
+  "10": [
+    {
+      "roundId": "127",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "128",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "129",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "130",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "131",
+      "division": "ADV",
+      "round": "final"
+    }
+  ],
+  "19": [
+    {
+      "roundId": "148",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "149",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "150",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "151",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "153",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "154",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "155",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "156",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "157",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "22": [
+    {
+      "roundId": "216",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "217",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "218",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "219",
+      "division": "INT",
+      "round": "semi"
+    },
+    {
+      "roundId": "220",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "221",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "222",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "223",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "224",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "23": [
+    {
+      "roundId": "176",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "177",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "178",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "179",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "180",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "181",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "182",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "183",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "184",
+      "division": "ALS",
+      "round": "final"
+    },
+    {
+      "roundId": "186",
+      "division": "CHMP",
+      "round": "final"
+    }
+  ],
+  "25": [
+    {
+      "roundId": "283",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "284",
+      "division": "NOV",
+      "round": "quarter"
+    },
+    {
+      "roundId": "285",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "286",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "287",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "288",
+      "division": "INT",
+      "round": "semi"
+    },
+    {
+      "roundId": "289",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "290",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "291",
+      "division": "ADV",
+      "round": "semi"
+    },
+    {
+      "roundId": "292",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "293",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "294",
+      "division": "ALS",
+      "round": "semi"
+    },
+    {
+      "roundId": "327",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "27": [
+    {
+      "roundId": "270",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "271",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "280",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "272",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "273",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "274",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "275",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "277",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "29": [
+    {
+      "roundId": "333",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "334",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "344",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "335",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "336",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "337",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "338",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "340",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "31": [
+    {
+      "roundId": "353",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "354",
+      "division": "NOV",
+      "round": "final"
+    }
+  ],
+  "44": [
+    {
+      "roundId": "428",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "429",
+      "division": "NOV",
+      "round": "quarter"
+    },
+    {
+      "roundId": "430",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "431",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "432",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "433",
+      "division": "INT",
+      "round": "semi"
+    },
+    {
+      "roundId": "434",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "435",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "436",
+      "division": "ADV",
+      "round": "semi"
+    },
+    {
+      "roundId": "437",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "438",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "439",
+      "division": "ALS",
+      "round": "semi"
+    },
+    {
+      "roundId": "440",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "45": [
+    {
+      "roundId": "365",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "366",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "367",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "368",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "369",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "370",
+      "division": "ADV",
+      "round": "final"
+    }
+  ],
+  "48": [
+    {
+      "roundId": "411",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "413",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "414",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "416",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "417",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "418",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "419",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "420",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "50": [
+    {
+      "roundId": "393",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "394",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "395",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "396",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "397",
+      "division": "INT",
+      "round": "semi"
+    },
+    {
+      "roundId": "398",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "399",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "400",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "401",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "402",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "51": [
+    {
+      "roundId": "525",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "526",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "527",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "528",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "529",
+      "division": "INT",
+      "round": "semi"
+    },
+    {
+      "roundId": "530",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "531",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "532",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "533",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "534",
+      "division": "ALS",
+      "round": "final"
+    }
+  ],
+  "52": [
+    {
+      "roundId": "459",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "460",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "466",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "461",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "462",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "456",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "467",
+      "division": "ADV",
+      "round": "final"
+    }
+  ],
+  "59": [
+    {
+      "roundId": "468",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "469",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "470",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "471",
+      "division": "ADV",
+      "round": "final"
+    }
+  ],
+  "60": [
+    {
+      "roundId": "472",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "473",
+      "division": "INT",
+      "round": "final"
+    }
+  ],
+  "61": [
+    {
+      "roundId": "479",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "481",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "482",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "484",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "485",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "486",
+      "division": "ADV",
+      "round": "final"
+    }
+  ],
+  "62": [
+    {
+      "roundId": "513",
+      "division": "NOV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "514",
+      "division": "NOV",
+      "round": "semi"
+    },
+    {
+      "roundId": "515",
+      "division": "NOV",
+      "round": "final"
+    },
+    {
+      "roundId": "516",
+      "division": "INT",
+      "round": "prelim"
+    },
+    {
+      "roundId": "517",
+      "division": "INT",
+      "round": "semi"
+    },
+    {
+      "roundId": "518",
+      "division": "INT",
+      "round": "final"
+    },
+    {
+      "roundId": "519",
+      "division": "ADV",
+      "round": "prelim"
+    },
+    {
+      "roundId": "520",
+      "division": "ADV",
+      "round": "final"
+    },
+    {
+      "roundId": "521",
+      "division": "ALS",
+      "round": "prelim"
+    },
+    {
+      "roundId": "522",
+      "division": "ALS",
+      "round": "final"
+    }
+  ]
+}

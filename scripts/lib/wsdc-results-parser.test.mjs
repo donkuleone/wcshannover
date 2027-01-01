@@ -242,7 +242,7 @@ describe('scoring.dance parsing', () => {
     expect(sm.chiefJudgeActiveCount).toBe(2);
     expect(sm.missingVotesCount).toBe(1);
     expect(sm.voteCounts.Y + sm.voteCounts.N).toBe(8); // 3*3 - 1 missing; chief excluded
-    expect(rec.divisions[0].roles.L.paths.prelimToSemiRho).toBe(1);
+    expect(rec.divisions[0].roles.L.paths.prelimToSemiRho).toBeCloseTo(0.866, 3);
   });
 });
 

@@ -287,3 +287,34 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 
 
 
+
+---
+
+## 8. Zwei-Datensatz-Strategie für die Round Funnels *(beschlossen am 01.01.2027; weiterhin strikt anonym, keine Pseudonymisierung)*
+
+**Grundsatz:** Delta-Läufe über Personen hinweg erfordern Wiedererkennung (= Pseudonymisierung) und sind deshalb ausgeschlossen (`Zero PII at Rest`, Archiv-Option am 01.01.2027 verworfen). Stattdessen zwei getrennte, anonyme Datensätze mit unterschiedlichem Lebenszyklus:
+
+| | **Datensatz A — Event-Ebene** | **Datensatz B — Verläufe** |
+|---|---|---|
+| Datei | [`wsdc-round-funnels.json`](../public/data/wsdc-round-funnels.json) (+ `-historical`) | [`wsdc-prelim-starts.json`](../public/data/wsdc-prelim-starts.json) |
+| Lebenszyklus | **fortgeschrieben (Delta)**, quartalsweise via [`sync-round-funnels.yml`](../.github/workflows/sync-round-funnels.yml) | **jedes Mal komplett neu gebaut** (optional: abgeschlossene Jahrgänge einfrieren, nur offenes Zeitfenster neu abrufen) |
+| Inhalt | nur Zählwerte/Verteilungen je Event × Division × Rolle × Runde; Verknüpfungen **nur innerhalb eines Events** (z. B. Startnummer Vorrunde → Finale), Ergebnis immer als Aggregat | Aggregate über Personen-Verläufe über mehrere Events (Namen nur im RAM, Salt pro Lauf, `n ≥ 10`) |
+| Verboten | Zeilen je Person (auch mit Zufalls-ID), Startnummern, Reihenfolgen, Wertungsvektoren (`Y,Y,N,A1`), alles Event-übergreifend Verknüpfbare | Namen, Kürzel, Hashes auf Disk/Log |
+
+* **Ein Abruf, zwei Ergebnisse:** Ein B-Vollauf frischt A im selben Durchgang mit auf (0 Extra-Requests).
+* **Getrennte Prüfung:** `assertNoPii()` je Datei; für A zusätzlich Prüfung „keine Arrays auf Personen-Ebene“.
+* **Backfill-Regel:** Neue A-Metriken fehlen bei bereits erfassten Events → A erhält `schemaVersion`/`parserVersion` je Event, damit gezielt nachgezogen werden kann. Deshalb A **von Anfang an großzügig** erfassen (Liste unten).
+* **Zuordnung der § 7-Punkte (Faustregel):** Alles, was nur **innerhalb einer Runde oder eines Events** verknüpft (Rundengröße, Alternates, 1-Stimmen-Entscheidungen, Finalgröße/Chief-Judge-Spielraum, Panel-Einigkeit in der Runde, Leader- vs. Follower-Panel, Alternate-Nachrücker, Prelim→Semi→Final-Warmstarter, Finalstreuung) → **A**. Alles, was Personen oder Judges **über mehrere Events** verfolgt (Starts bis Finals, Heim/Auswärts, Zweite Chance, Reproduzierbarkeit, Lernkurven, Judge-Erfahrung, eingespielte Judge-Paare, versteckte Profis) → **B**.
+
+### 8a. Zusätzliche Felder für Datensatz A (Kandidaten, *gesammelt am 01.01.2027*)
+
+Heute enthält A je Event `countryCode`, `region`, `usSubRegion`, `date`, `sizeBucket`, `totalEventDancers` und je Division × Rolle `prelim`, `prelimCallbacks`, `prelimAlternates`, `semi`, `semiCallbacks`, `semiAlternates`, `final`, `tier`. Kandidaten zur Ergänzung:
+*(Status: Vorschläge, Freigabe durch Projektleitung ausstehend.)*
+
+1. **Event-Rahmen:** Anzahl Wettkampftage, Wochentag der Vorrunden/Finals, Edition des Events (aus eigener Historie ableitbar), vorhandene Divisionen inkl. `NEW`, `MAS`/`SOPH`, `JUN`, `Strictly`, `Routines`, `Pro-Am`, `Invitational` (reine Ja/Nein- bzw. Teilnehmerzahlen).
+2. **Rundenstruktur:** Anzahl Runden je Division (inkl. Quarterfinal), Callback-Quote je Runde, Finalgröße vs. Vorrundengröße (Chief-Judge-Spielraum), Anzahl tatsächlich nachgerückter Alternates (innerhalb des Events verknüpft, nur als Zahl).
+3. **Panel-Struktur je Runde (anonym, keine Kürzel):** Anzahl Judges je Rolle, getrennte vs. gemeinsame Leader-/Follower-Panels, Chief Judge vorhanden, Anteil der Judges, die am selben Event mehrere Divisionen werten (nur Quote).
+4. **Wertungsverteilung Vorrunde:** Histogramm der Summen bzw. `Y-A-N`-Kombinationen, Anzahl einstimmiger `Yes`/`No`, Anzahl Entscheidungen mit 1 Stimme Abstand zur Cut-Linie, Punktgleichheiten an der Cut-Linie, Callback-Schwelle (Summe des letzten Weitergekommenen).
+5. **Wertungsverteilung Finale:** Verteilung der Judge-Streuung je Paar (Spannweite der Plätze), Anzahl Paare mit Mehrheit schon beim 1. Platz, Anzahl Entscheidungen per Tie-Break, „Sieger ohne Mehrheit der 1. Plätze“ (Ja/Nein).
+6. **Innerhalb-Event-Pfade (nur Aggregat):** Vorrunden-Perzentil-Bucket der späteren Finalist:innen bzw. Podiumsplätze, Anzahl Finalist:innen, die in der Vorrunde nur knapp bzw. als Alternate weiterkamen, Doppelstarter:innen (zwei Divisionen/Rollen am selben Event) als Zahl.
+7. **Datenqualität & Nachvollziehbarkeit:** `fetchedAt`, `parserVersion`, `schemaVersion`, Parse-Status/Format-Variante, Anteil nicht parsebarer Zeilen — Voraussetzung für gezielten Backfill.

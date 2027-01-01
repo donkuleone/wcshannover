@@ -719,6 +719,12 @@
     "query": "Olomoucká 14, 618 00 Brno",
     "updatedAt": "2026-12-18"
   },
+  "bruessel|complexe sportif d'evere, avenue des anciens combattants 300, 1140 evere": {
+    "lat": 50.86933,
+    "lng": 4.406773,
+    "query": "Avenue des Anciens Combattants 300, 1140 Evere (BE)",
+    "updatedAt": "2027-01-01"
+  },
   "bruessel|emergences, rue des cultivateurs 54, 1040 etterbeek": {
     "lat": 50.831437,
     "lng": 4.393624,
@@ -730,6 +736,12 @@
     "lng": 4.367048,
     "query": "Rue de Dublin 13, 1050 Ixelles, Brüssel (BE)",
     "updatedAt": "2026-12-18"
+  },
+  "bruessel|vrijetijdspunt comenius, gezusters brontëplein 20, 1081 brüssel": {
+    "lat": 50.86219,
+    "lng": 4.326826,
+    "query": "Gezusters Brontëplein 20, 1081 Brüssel (BE)",
+    "updatedAt": "2027-01-01"
   },
   "bruessel|vrijetijdspunt comenius, gezusters brontëplein 20, 1081 brüssel (belgien)": {
     "lat": 50.86219,
@@ -2315,6 +2327,12 @@
     "query": "Lexington, Kentucky, USA",
     "updatedAt": "2026-12-29"
   },
+  "liege|dance4you / swingside, avenue georges truffaut 48, 4020 liège": {
+    "lat": 50.650243,
+    "lng": 5.616233,
+    "query": "Avenue Georges Truffaut 48, 4020 Liège (BE)",
+    "updatedAt": "2027-01-01"
+  },
   "liege|dance4you, avenue georges truffaut 48, 4020 liège": {
     "lat": 50.650312,
     "lng": 5.616197,
@@ -2332,6 +2350,12 @@
     "lng": 3.111347,
     "query": "19 rue du Camp Français, 59260 Lezennes (Frankreich), Lezennes / Lille (FR)",
     "updatedAt": "2026-12-24"
+  },
+  "lille|btwin village, 4 rue du professeur langevin, 59000 lille": {
+    "lat": 50.617139,
+    "lng": 3.085785,
+    "query": "4 rue du Professeur Langevin, 59000 Lille (FR)",
+    "updatedAt": "2027-01-01"
   },
   "linkoping|dansarna, sankt larsgatan 3 (eingang järnvägsgatan), 582 24 linköping": {
     "lat": 58.409814,
@@ -2717,6 +2741,12 @@
     "query": "Jozef Verbertstraat 61, 2800 Mechelen, Mechelen (BE)",
     "updatedAt": "2026-12-18"
   },
+  "mechelen|ldc den abeel, mechelen": {
+    "lat": 51.000948,
+    "lng": 4.484556,
+    "query": "LDC Den Abeel, Mechelen (BE)",
+    "updatedAt": "2027-01-01"
+  },
   "melbourne|fitzroy, melbourne, vic": {
     "lat": -37.801038,
     "lng": 144.979261,
@@ -2950,6 +2980,18 @@
     "lng": -123.936157,
     "query": "Vancouver Island Conference Centre, Nanaimo, BC, Nanaimo (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "nantes|restaurant l'épicurien, 1 rue du bénélux, 44300 nantes": {
+    "lat": 47.253843,
+    "lng": -1.500173,
+    "query": "1 rue du Bénélux, 44300 Nantes (FR)",
+    "updatedAt": "2027-01-01"
+  },
+  "nantes|salle 2.7 du carré des services, 15 rue d'arras, 44800 saint-herblain": {
+    "lat": 47.212578,
+    "lng": -1.608918,
+    "query": "15 rue d'Arras, 44800 Saint-Herblain (FR)",
+    "updatedAt": "2027-01-01"
   },
   "napier|dance express, cnr austin street & taradale road, onekawa, napier": {
     "lat": -39.506931,
@@ -4157,11 +4199,29 @@
     "query": "Azimut City Hotel, St.Petersburg, St. Petersburg, St.Petersburg (RU)",
     "updatedAt": "2026-12-17"
   },
+  "strasbourg|centre culturel camille claus, 15 rue de la poste, 67114 eschau": {
+    "lat": 48.584614,
+    "lng": 7.750713,
+    "query": "Straßburg (FR)",
+    "updatedAt": "2027-01-01"
+  },
   "strasbourg|centre sportif et culturel, 17 rue du général de gaulle, 67640 fegersheim": {
     "lat": 48.491043,
     "lng": 7.682893,
     "query": "17 rue du Général de Gaulle, 67640 Fegersheim (FR)",
     "updatedAt": "2026-12-23"
+  },
+  "strasbourg|salle st joseph, 53 rue saint-urbain, 67100 strasbourg": {
+    "lat": 48.570192,
+    "lng": 7.764332,
+    "query": "53 rue Saint-Urbain, 67100 Strasbourg (FR)",
+    "updatedAt": "2027-01-01"
+  },
+  "strasbourg|salle st urbain (sous l'église), 53 rue saint-urbain, 67100 strasbourg": {
+    "lat": 48.570192,
+    "lng": 7.764332,
+    "query": "53 rue Saint-Urbain, 67100 Strasbourg (FR)",
+    "updatedAt": "2027-01-01"
   },
   "stuttgart|tanzloft stuttgart, leuschnerstraße 36, 70176 stuttgart": {
     "lat": 48.776601,
@@ -4445,11 +4505,29 @@
     "query": "291 Evans Ave, Etobicoke, ON (CA)",
     "updatedAt": "2026-12-29"
   },
+  "toulouse|king louis club, 19 bis avenue léonard de vinci, 31880 la salvetat-saint-gilles": {
+    "lat": 43.583552,
+    "lng": 1.274481,
+    "query": "King Louis Club, 19 bis Avenue Léonard de Vinci, 31880 La Salvetat-Saint-Gilles (FR)",
+    "updatedAt": "2027-01-01"
+  },
+  "toulouse|le mas tolosa, 79 rue des chênes, 31830 plaisance-du-touch": {
+    "lat": 43.588914,
+    "lng": 1.303221,
+    "query": "79 rue des Chênes, 31830 Plaisance-du-Touch (FR)",
+    "updatedAt": "2027-01-01"
+  },
   "toulouse|trac l'école, 43 rue alfred duméril, 31400 toulouse": {
     "lat": 43.592659,
     "lng": 1.448032,
     "query": "TRAC L'École, 43 rue Alfred Duméril, 31400 Toulouse (FR)",
     "updatedAt": "2026-12-25"
+  },
+  "tours|salle de la martinière, 1bis rue de la martinière, 37390 notre-dame-d'oé": {
+    "lat": 47.459098,
+    "lng": 0.703186,
+    "query": "1bis rue de la Martinière, 37390 Notre-Dame-d'Oé (FR)",
+    "updatedAt": "2027-01-01"
   },
   "tromso|lhl tromsø, storgata 132a (seiteneingang), 9008 tromsø": {
     "lat": 69.654092,

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2027-01-01T02:11:44.009Z",
-  "count": 792,
+  "generatedAt": "2027-01-01T03:09:32.202Z",
+  "count": 815,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -82,6 +82,10 @@
       "beschreibung": "Two-day masterclass weekend in Brussels featuring two top-tier guest couples: Teddy Sanchez & Dianéva Poirson (both All-Star; including Top 5 Showcase at The Open 2023–2026 and 1st place French Open Showcase 2025) as well as László Tárkányi & Judith Buschfeld (László: All-Star, including 3rd place AWS 2024 & 4th place German Open 2024). In addition to compact masterclass sessions on Saturday and Sunday, an evening social party is scheduled for attendees.\n\nDancing takes place at Vrijetijdspunt Comenius in Koekelberg in western Brussels (convenient metro/tram connections via Simonis/Elisabeth from Brussels-North and Brussels-Midi stations). For out-of-town guests, central hotels around Rogier, Sainte-Catherine, or Koekelberg are recommended; registration opens 4 to 6 weeks before the event according to the organizer.",
       "preis": "See organizer website"
     },
+    "be-pro-bruessel-masterclass-aymeline-mathieu-jan27": {
+      "beschreibung": "One-day BWCS masterclass in Brussels featuring French All-Star duo Aymeline Felmy & Mathieu Compagnon (both WSDC All-Star, including 2nd place Rising Star at The Open 2023; Mathieu Compagnon is the founder of Mafia du Swing in Lyon). Following the afternoon workshops, an evening social open to everyone will take place (€10 at the door, free for attendees of at least one workshop).\n\nThe venue is Vrijetijdspunt Comenius in Koekelberg, directly connected via metro and tram at Simonis/Elisabeth station from Brussels-North and Midi. According to the organizer, snacks and non-alcoholic drinks are included all day; for out-of-town guests, city hotels around Rogier, Sainte-Catherine, or Koekelberg are convenient options.",
+      "preis": "from €21 · Evening social €10 (free for workshop attendees)"
+    },
     "be-pro-bruessel-masterclass-daniel-pavlov-mar27": {
       "beschreibung": "One-day masterclass by Brussels West Coast Swing featuring international All-Star instructor Daniel Pavlov (including 1st place All-Stars Jack & Jill at Budafest 2025, over 10 years of teaching experience). Daniel blends influences from martial arts, psychology, and music into clear, practical workshops; followed by an open social party in the evening (included for workshop participants, otherwise €10).\n\nTaking place at Vrijetijdspunt Comenius in the Koekelberg district of Brussels with convenient metro/tram connections via Simonis/Elisabeth from Brussels-North and Midi stations. According to the organizer, snacks and non-alcoholic drinks are included all day; registration opens 4 to 6 weeks before the event.",
       "preis": "See registration form · Evening social €10"
@@ -90,9 +94,16 @@
       "beschreibung": "One-day masterclass by Brussels West Coast Swing featuring Berlin-based dancer, coach, and judge Stefanie Tschom (WSDC All-Star / Champions level). Drawing on her diverse background in ballet, jazz, hip-hop, ballroom dance, and fitness/health coaching, she places special emphasis on body mechanics, alignment, musicality, and playful expression. Followed by an open social party in the evening (free for workshop participants, otherwise €10).\n\nVenue is Vrijetijdspunt Comenius in Brussels-Koekelberg with convenient connections via the Simonis/Elisabeth station. According to the organizer, snacks and non-alcoholic drinks are included all day; registration opens 4 to 6 weeks in advance.",
       "preis": "See registration form · Evening social €10"
     },
+    "be-pro-liege-swingside-meets-friends-may27": {
+      "beschreibung": "Two-day special guest weekend by Swingside in Liège featuring French Champion/All-Star couple Olivier & Virginie Massart (including Champion Jack & Jill finalists, pro show dancers, and organizers of the French Open WCS). The program includes workshops across three levels, an additional focus session, and two socials on Friday and Saturday evening.\n\nThe event will be held at Dance4You dance studio in Liège-Jupille (Avenue Georges Truffaut 48), easily accessible by car via the E25/E40 or by bus from Liège-Guillemins/city center. For out-of-town guests, central hotels in downtown Liège around Place Saint-Lambert or near Guillemins station are ideal options."
+    },
     "be-social-bruessel-bwcs-sunday-socials": {
       "beschreibung": "Bi-monthly open Sunday socials by Brussels West Coast Swing (BWCS) in the heart of Ixelles: all levels welcome without prior registration, and the club's instructors also join the dance floor to ensure a friendly, international atmosphere (ages 14+). Exact dates are listed in the BWCS calendar. Centrally accessible via metro lines 2 and 6 as well as buses 54, 71, and 95 to the Porte de Namur stop.",
       "preis": "8 € non-members / free for members"
+    },
+    "be-social-bruessel-evere-quiero-bailar-20270227": {
+      "beschreibung": "Third edition of the Brussels 100% West Coast Swing event Quiero Bailar, organized by Westy Belgium at Complexe sportif d'Evere. Starting at 17:15, four workshops across two rooms with Brussels instructors, a potluck (auberge espagnole), and a Zouk/WCS taster precede a major 100% WCS social from 21:30 (party-only entry 13 €). Accessible via STIB lines serving Avenue des Anciens Combattants (Sportcomplex Evere) with nearby parking.",
+      "preis": "13 € party only / 25 € Full Pass"
     },
     "be-social-bruessel-friday-practice": {
       "beschreibung": "Weekly open West Coast Swing practice and social night hosted by the Brussels community in Etterbeek: from 19:00 to 20:30, moderate-tempo practice music (70–90 BPM) to work on clean patterns, followed by standard all-levels social dancing from 20:30 to 22:00 without a fixed partner. Excellent public transit access via metro line 5 (Thieffry), tram 81 (Acacia), trams 7/25 (Arsenal), and Etterbeek train station.",
@@ -148,6 +159,9 @@
     },
     "be-social-mechelen-12swing-matinee-20270530": {
       "beschreibung": "Open Sunday practice matinee hosted by 12swing vzw at Lokaal Dienstencentrum Den Abeel in Mechelen-Zuid for beginners and experienced Westies. Enjoy social dancing in a casual afternoon atmosphere with no partner required or pre-registration needed; on-site cafeteria available."
+    },
+    "be-workshop-liege-swingside-meets-friends-20270409": {
+      "beschreibung": "“Swingside Meets Friends” workshop weekend in Liège (Jupille) on April 9–10, 2027, featuring guest instructors Marina Villa Cobarsi & Rémi Khansa. The program includes workshops across three levels, three thematic Focus sessions, and two social parties on Friday and Saturday at Dance4You in Jupille."
     },
     "bg-social-sofia-wcs-sofia-practice": {
       "beschreibung": "Weekly Friday evening West Coast Swing practice at Abayomi Dance Studio in Sofia Center for open practice and dancing across all levels. Every second Friday, the session seamlessly transitions at 10:00 PM into the main WCS social until 2:00 AM. Centrally located on Aleksandar Stamboliyski Blvd, easily accessible by metro and tram."
@@ -2260,6 +2274,13 @@
       "beschreibung": "Open West Coast Swing taster and party night kicking off the 2027 season in the 185 m² hall JuhlaToppila in Oulu-Toppila. Following a beginner class (5:30 PM–6:30 PM) and the beginner-friendly My First WCS Party, open social dancing for all levels runs from 7:30 PM to 9:30 PM with no pre-registration required. Public transit: OSL city bus from Oulu city center to Toppila.",
       "preis": "€8 (disc. €6; taster class only €5)"
     },
+    "fr-festival-lille-westy-welsh-20270618": {
+      "beschreibung": "Annual 100% West Coast Swing festival weekend organized by the Lille association West in Lille, bringing together dancers from Northern France and Belgium from June 18 to 20, 2027. Three social parties and workshops with guest Champion instructors set the pace for this event renowned for its warm Northern French hospitality.\n\nThe festival takes place at Btwin Village in the heart of Lille, easily accessible from Lille Flandres and Lille Europe train stations via the metro (Porte de Valenciennes or Lille Grand Palais) and close to major highways."
+    },
+    "fr-festival-plaisance-du-touch-west-duck-swing-20270514": {
+      "beschreibung": "Major 100% West Coast Swing social festival in Southwestern France, organized since 2009 by the Toulouse dance school Encas-Danses, bringing together over 600 dancers across four days over Pentecost weekend. The program includes over 10 hours of workshops per level (from a dedicated beginner track to advanced levels), a fun battle, a stretch & relax workshop, and over 40 hours of social dancing from 6:00 PM to 5:00 AM.\n\nThe event takes place at Le Mas Tolosa in Plaisance-du-Touch, featuring four large halls up to 465 m², a 1.5-hectare park, and 250 free parking spaces just 10 minutes from Toulouse and 15 minutes from Toulouse-Blagnac Airport. Two 3-star partner hotels (Brit Hôtel Colomiers and Appart'City Colomiers/Saint-Simon) offer negotiated rates under a 10-minute drive away.",
+      "preis": "€195–255 (Duck Pass; Eco €155–215)"
+    },
     "fr-pro-besancon-amandine-lionel-jan27": {
       "beschreibung": "Two-day workshop weekend in Besançon with Amandine & Lionel Giannone from Grenoble. Amandine is the first French dancer to win the All-Star division at the US Open in California; together, both have also choreographed for “Danse avec les Stars”. The program features sessions for Intermediate 1 and 2, musicality, men's & women's styling, and a party on Saturday evening (included for workshop participants).\n\nThe venue is the dance studio Carrousel des Arts (19 rue Xavier Marmier) in Besançon, easily accessible via the Besançon Viotte and Franche-Comté TGV train stations as well as via the A36 motorway. Accommodation options across various price categories are available around the city center and along the tram line.",
       "preis": "See Billetweb"
@@ -2330,8 +2351,8 @@
       "preis": "€7"
     },
     "fr-social-lyon-gone-and-swing-20270116": {
-      "beschreibung": "Saturday social open to all as part of the 3rd edition of Gone & Swing at 100% Danse in Saint-Pierre-de-Chandieu, southeast of Lyon. All three weekend parties (January 15–17) are explicitly accessible without a workshop pass; bar, crêpes, and a large parking lot are available on site.",
-      "preis": "€15 Saturday party (Fri €10 / Sun €5)"
+      "beschreibung": "Saturday party open to everyone as part of the 3rd edition of Gone & Swing at 100% Danse in Saint-Pierre-de-Chandieu, southeast of Lyon. All three weekend parties (January 15–17) are accessible without a workshop pass; bar, crêpes, and a large parking lot are available on-site.",
+      "preis": "20 €"
     },
     "fr-social-lyon-ladc-20270122": {
       "beschreibung": "Monthly West Coast Swing party at Lyon Arts Dance Center (LADC) in Lyon's 7th arrondissement (Passage Faugier). Starting at 21:00, local and visiting dancers meet for open social dancing focused on flow and improvisation; additional dates are on the Swing Lyon calendar (notably 04.02., 20.02., 04.03., and 27.03.2027)."
@@ -2375,6 +2396,24 @@
     "fr-social-nantes-coueron-20270325": {
       "beschreibung": "Monthly Thursday WCS gathering by Nantes West in the large air-conditioned hall of La Fraterne in Couëron, west of Nantes: from 20:00 to 21:00, an all-levels workshop for dancers who have the basics, followed by four hours of social dancing until 01:00 (bar and food available on site).",
       "preis": "€5 party (+ €5 workshop)"
+    },
+    "fr-social-nantes-mydanceonwest-20270108": {
+      "beschreibung": "January monthly party featuring galettes des rois, organized by Nantes dance school MyDance On West at L'Épicurien (Nantes / Carquefou border). Beginners and experienced dancers enjoy a 150 m² parquet dance floor extended by a 120 m² terrace, from 22:00 to 02:00 with no partner required. Ample free on-site parking available in the evening."
+    },
+    "fr-social-nantes-mydanceonwest-20270205": {
+      "beschreibung": "February edition of the monthly 100% West Coast Swing party hosted by MyDance On West at L'Épicurien restaurant east of Nantes. Open to dancers of all levels from 22:00 on a large 150 m² parquet floor, in a welcoming atmosphere with no partner required. Ample free parking available directly at the Centre de Gros."
+    },
+    "fr-social-nantes-mydanceonwest-20270319": {
+      "beschreibung": "March monthly social by the Nantes-based association MyDance On West at L'Épicurien, dedicated to West Coast Swing dancers from across the metro area. Featuring a 150 m² hardwood floor and an adjoining 120 m² terrace, the floor stays open until 2:00 AM for all levels with no partner required. Free parking in the Est Entreprises business park lot."
+    },
+    "fr-social-nantes-mydanceonwest-20270402": {
+      "beschreibung": "April gathering for the Nantes West Coast Swing community with MyDance On West, from 10:00 PM to 2:00 AM at restaurant L'Épicurien. Whether you are a beginner or an experienced social dancer, the 150 m² hardwood floor offers a welcoming space for everyone to practice and dance. Easy car access from the eastern ring road (périphérique est) with free parking."
+    },
+    "fr-social-nantes-mydanceonwest-20270514": {
+      "beschreibung": "May social organized by MyDance On West at restaurant L'Épicurien in Nantes, bringing together beginners and experienced dancers for West Coast Swing. Starting at 10:00 PM, take advantage of the 150 m² hardwood floor and the large 120 m² terrace for late-night social dancing until 2:00 AM. Ample free parking right in front of the venue."
+    },
+    "fr-social-nantes-mydanceonwest-20270618": {
+      "beschreibung": "The season's final monthly social open to all with MyDance On West at L'Épicurien, ahead of the summer break in Nantes. From 10:00 PM to 2:00 AM, enjoy the 150 m² hardwood floor and the 120 m² outdoor terrace to dance West Coast Swing in a summery atmosphere. Free on-site parking."
     },
     "fr-social-palaiseau-wip-20270108": {
       "beschreibung": "Monthly 100% West Coast Swing party at Belle Fée Danse school south of Paris, featuring 250 m² of parquet floor. Following a Beginner class (20:00) and an Intermediate class (20:45), enjoy open social dancing from 21:30 to 02:00 with no prior registration required; soft drinks and snacks included (bring your own cup or €1 on site). Parking available nearby.",
@@ -2443,6 +2482,26 @@
       "beschreibung": "Saturday 100% West Coast Swing party open to all, organized by En Bal, et Vous ? in the Strasbourg area, featuring a show by guest pros Marina Motronenko & Pavel Katunin at 23:00 (optional solo styling workshop beforehand at 20:30, tickets at the door). Public transit: TER train from Strasbourg to Fegersheim-Lipsheim (< 10 min) as well as buses 62/63.",
       "preis": "€10 party / €20 including workshop (members €8/€15, students €6/€12)"
     },
+    "fr-social-strasbourg-w2c-20270227": {
+      "beschreibung": "Monthly 100% West Coast Swing party by the West Coast Connexion association at Salle St Joseph in the Neudorf district of Strasbourg. From 21:00 to 01:00, the dance floor welcomes all levels for social dancing without prior registration; please bring your own refreshments. Accessible by tram lines C, D, and E (Landsberg stop).",
+      "preis": "5 €"
+    },
+    "fr-social-strasbourg-w2c-20270424": {
+      "beschreibung": "April edition of the 100% West Coast Swing social organized by West Coast Connexion at Salle St Joseph in Strasbourg-Neudorf. From 9:00 PM to 1:00 AM, four hours of social dancing open to visitors and local dancers of all levels with no partner required, for €5 at the door. Quick access via tram lines C, D, and E to Landsberg.",
+      "preis": "€5"
+    },
+    "fr-social-strasbourg-w2c-20270626": {
+      "beschreibung": "End-of-season party hosted by the Strasbourg association West Coast Connexion at the Centre Culturel Camille Claus in Eschau, south of Strasbourg. Starting at 21:00: an opening workshop, 100% WCS social dancing until 01:00, and summer surprises for 5 €. Accessible from Strasbourg via CTS bus line 63 or by car via the D468.",
+      "preis": "5 €"
+    },
+    "fr-social-strasbourg-w2c-sunday-20270110": {
+      "beschreibung": "Sunday afternoon 100% West Coast Swing social organized by the Strasbourg association West Coast Connexion at Salle St Joseph in Neudorf. Open to dancers of all levels with no partner required, starting at 15:30 for four hours of social dancing in a friendly atmosphere. Accessible by tram lines C, D, and E to Landsberg or Jean Jaurès.",
+      "preis": "5 €"
+    },
+    "fr-social-strasbourg-w2c-sunday-20270530": {
+      "beschreibung": "The season's final Sunday & Swing afternoon before the summer break with West Coast Connexion in Strasbourg-Neudorf. Free admission from 3:30 PM to 7:30 PM for four hours of all-levels West Coast Swing social dancing in a relaxed atmosphere. Easily accessible via Strasbourg tramway (lines C, D, and E, Landsberg stop).",
+      "preis": "Free admission"
+    },
     "fr-social-taverny-party-time-20270115": {
       "beschreibung": "West Coast Swing social open to all, organized by Cortina Café at the Salle des Fêtes in Taverny, in Val-d'Oise northwest of Paris. On a 300 m² dance floor, dancers of all levels gather from 20:00 to 00:00 for a friendly social dancing session. No credit card payments on site. Street parking and a paid underground car park are located directly around Place Charles de Gaulle.",
       "preis": "€10 (cash only)"
@@ -2454,11 +2513,24 @@
     "fr-social-toulouse-encas-20270102": {
       "beschreibung": "Monthly 100% West Coast Swing event by Encas-Danses Studio (organizers of West Duck Swing) at L'Annexe in the Purpan district, featuring an intensive, workshop, and WCS party right after. Online registration required in advance; accessible via bus lines 63, 46, and L2 (Flambère) with 250 parking spaces."
     },
+    "fr-social-toulouse-kinglouis-1-sa": {
+      "beschreibung": "Monthly 100% West Coast Swing party by King Louis Club west of Toulouse, usually scheduled every first Saturday of the month and open to all without reservation. Hosted by DJs Bass and Lexia, with complimentary soft drinks, cloakroom, and on-site parking. Accessible by car via the N124 (exit Léguevin / La Salvetat) with a large parking lot in front of the school.",
+      "preis": "Reduced rate (-2 € for members/students)"
+    },
     "fr-social-toulouse-trac-20270130": {
       "beschreibung": "West Coast Swing party in central Toulouse organized by Bouge ton Swing at TRAC L'École, in the Busca district. Starting at 19:30, the evening kicks off with workshops, followed by open social dancing until 02:00 with no fixed partner required. Conveniently located on Rue Alfred Duméril, the venue is easily accessible by metro and bus from the city center."
     },
     "fr-social-toulouse-trac-20270424": {
       "beschreibung": "Spring edition of Bouge ton Swing's West Coast Swing party at TRAC L'École in Toulouse. Starting at 19:30, workshops prepare dancers for the open WCS social that follows, bringing together local dancers and visitors from across the Occitanie region. The central Toulouse location offers very easy access by public transit."
+    },
+    "fr-social-tours-westintours-20270108": {
+      "beschreibung": "First monthly 100% West Coast Swing party of 2027 organized by the West In Tours association north of Tours. From 21:15 to 01:30, dancers from the Centre-Val de Loire region and visitors gather at Salle de la Martinière for a dedicated WCS dance floor. Accessible via Notre-Dame-d'Oé train station (3 min) or Fil Bleu bus line 56 (Bévénières stop)."
+    },
+    "fr-social-tours-westintours-20270205": {
+      "beschreibung": "February edition of the monthly 100% West Coast Swing party by the Tours-based association West In Tours, from 21:15 to 01:30 in Notre-Dame-d'Oé. Open to all levels in a friendly atmosphere, no partner required, on a multi-purpose floor north of the metropolitan area. Accessible by train (Notre-Dame-d'Oé station 3 min away) or Fil Bleu bus line 56 (Bévénières)."
+    },
+    "fr-social-tours-westintours-20270305": {
+      "beschreibung": "Monthly 100% West Coast Swing social for March organized by West In Tours at Salle de la Martinière, just a few minutes north of Tours. From 9:15 PM to 1:30 AM, enjoy a large dedicated dance floor for social dancing and practice across all levels. Convenient access via Notre-Dame-d'Oé train station (a 3-minute walk) or Fil Bleu bus line 56."
     },
     "fr-social-valence-sunday-swing-20270103": {
       "beschreibung": "Casual Sunday afternoon social from the Sunday Swing series (RDV WCS) in the Rhône Valley, near Valence. From 14:00 to 18:00, Loreto & Lilou's community gathers to dance West Coast Swing in a friendly atmosphere with complimentary hot drinks and treats; online presale until midnight the day before is €5 instead of €7 at the door.",
@@ -2500,13 +2572,21 @@
       "beschreibung": "Weekly West Coast Swing dance night every Tuesday from 21:00 to 23:30 at Fit'N Gym Danse Club in Villeneuve-Loubet, on the French Riviera between Nice and Antibes. Following the regular evening classes by Nat & Ludo, the floor is open to all levels for a 5 € entry fee; no partner required. Private on-site parking and public transit stop within 500 m.",
       "preis": "5 €"
     },
-    "fr-workshop-lezennes-westieschtis-20270205": {
-      "beschreibung": "West Coast Swing weekend \"Les Westies chez les Ch'tis 2027\" from February 5 to 7, 2027 in Lezennes (Lille metropolitan area), organized by Les Westies d'Elisaline. Workshops, practices, and socials.",
-      "preis": "See website for details"
-    },
     "fr-workshop-lille-pavel-perrine-20270110": {
       "beschreibung": "Fourth West in Lille workshop featuring Pavel Katunin (All-Star dancer) and Perrine at Halle de Glisse in Lille. 2:00 PM to 4:00 PM advanced level (from 3 years of WCS), followed by 4:15 PM to 6:00 PM invitational level (minimum Intermediate competitors).",
       "preis": "25 € / workshop"
+    },
+    "fr-workshop-nantes-musicalite-resolutions-20270131": {
+      "beschreibung": "West Coast Swing themed workshop led by Eva & Gilles from the Nantes West association at Carré des Services in Saint-Herblain, designed for Intermediate level and above. Practical work on applied musicality to identify transitions and hit the big 1, with immediate practice. Clean indoor shoes required.",
+      "preis": "Up to 15 €"
+    },
+    "fr-workshop-nantes-switch-20270627": {
+      "beschreibung": "A fun and technical role-switching workshop (Switch Leader/Follower) organized by Nantes West at the Carré des Services in Saint-Herblain. Designed for dancers comfortable in their primary role with at least one year of classes in their secondary role to learn how to seamlessly take and hand over the lead. Indoor shoes required.",
+      "preis": "Up to 15 €"
+    },
+    "fr-workshop-nantes-tabata-20270530": {
+      "beschreibung": "Comprehensive West Coast Swing workshop hosted by Nantes West (Eva & Gilles) at Carré des Services in Saint-Herblain, for intermediate level and above. The session focuses on musical structure, connection, creativity, and letting go to enhance your social dancing. Please bring clean indoor dance shoes.",
+      "preis": "Up to €15"
     },
     "fr-workshop-strasbourg-storkandswing-20270312": {
       "beschreibung": "First edition of the “Stork & Swing” West Coast Swing weekend organized by West Coast Connexion in Strasbourg starting Friday, March 12, 2027. Workshops, socials, and dancing with attendees from near and far.",

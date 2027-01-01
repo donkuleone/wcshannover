@@ -130,3 +130,34 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 | **Gesamtlauf (beide Domains getrennt, parallel je 1 Req/2 s)** | **`354`** | **`~1.306` *(schlank)* / `~2.855` *(voll)*** | **~40–45 Min. *(schlank)* / ~90–100 Min. *(voll)*** |
 
 > **Empfehlung:** Schlanke Variante (`NOV prelim/final` + `INT prelim`) spart **> 55 % Traffic & Zeit** auf `scoring.dance` (~40–45 Min. statt ~95 Min.), während `eepro.com` ohnehin komplett in ~6 Min. nebenher mitläuft.
+
+---
+
+## 6. Ergebnisse des kombinierten Vollausbau-Laufs (01.01.2027)
+
+* **Ausgabedatei:** [`public/data/wsdc-prelim-starts.json`](../public/data/wsdc-prelim-starts.json) (**`3,7 KB`**, Commit `8dd8021`)
+* **Datenschutz:** `assertNoPii(): PASSED` — `0` Namen, `0` IDs, `0` Hashes, `0` Salt gespeichert.
+* **Umfang & Qualität:**
+  * **`scoring.dance`:** `270` Events | `2.310` Runden-Seiten | `2.581` Requests | `33.566` Prelim- & `7.332` Final-Zeilen | **`finalistMatchPct = 98,8 %`**
+  * **`eepro.com`:** `84` Events | `172` Dateien | `175` Requests | `11.867` Prelim- & `2.312` Final-Zeilen | **`finalistMatchPct = 99,6 %`**
+  * **Kollisionsquote:** EU **`1,2 %`** (`gatePassed: true`, `0` Wochenend-Kollisionen, `81` `higherBeforeNov`) | NA **`1,0 %`** (`gatePassed: true`, `0` Wochenend-Kollisionen, `55` `higherBeforeNov`)
+  * **Reise-Abgleich:** `448` `mixedTravelers` + `349` `APAC`-Treffer sauber aus den Regional-Schnitten herausgehalten.
+
+### 6a. Echte Event-Starts in `Novice` *(Starter-Kohorte `2023–2025`, `2022` als Vorlauf ausgeschlossen)*
+
+| Ziel | EU (`≥ 70 %` EU-Starts, Hauptwert) | NA (`≥ 70 %` NA-Starts, Untergrenze) |
+|---|---:|---:|
+| **Bis zum 1. Punkte-Finale** | **Median `2` Starts** *(`n = 1.549` — `1`: `535`, `2–3`: `506`, `4–6`: `336`, `7+`: `172`)* | **Median `2` Starts** *(`n = 1.307` — `1`: `615`, `2–3`: `452`, `4–6`: `190`, `7+`: `50`)* |
+| **Bis zum 5. Punkte-Finale** | **Median `9` Starts** *(`n = 205` — **`L: 9`**, **`F: 10`**; `5`: `15`, `6–8`: `71`, `9–12`: `68`, `13–20`: `44`)* | **Median `9` Starts** *(`n = 39` — `L: 10`, `F: 8`; `6–8`: `14`, `9–12`: `14`)* |
+
+### 6b. Heimvorteil vs. Auswärts (`INT` / `ADV` / `ALS` / `CHMP`, `≥ 60 %` Heimatregion)
+
+| Division | Tänzer:innen | Zuhause (Final-Einzug) | Auswärts (Final-Einzug) | Differenz |
+|---|---:|---:|---:|---:|
+| **`INT`** | `345` | **`29,1 %`** *(`3.311` Starts)* | `23,6 %` *(`537` Starts)* | **`+5,5` Pkt.** |
+| **`ADV`** | `306` | **`35,0 %`** *(`4.159` Starts)* | `25,9 %` *(`567` Starts)* | **`+9,1` Pkt.** |
+| **`ALS`** | `219` | **`51,0 %`** *(`3.804` Starts)* | `42,9 %` *(`557` Starts)* | **`+8,1` Pkt.** |
+| **`CHMP`** | `55` | `52,8 %` *(`485` Starts)* | **`66,2 %`** *(`130` Starts)* | **`−13,4` Pkt.** *(kleine Gruppe)* |
+
+* **Einordnung (Guardrail):** In `INT`, `ADV` und `ALS` liegt die Final-Einzugsquote in der Heimatregion messbar über der Auswärtsquote (`+5,5` bis `+9,1` Prozentpunkte). In künftigen Data Stories sauber als **Korrelation** einordnen — ohne unbelegte Behauptungen zu Staff, Aussehen, Kleidung oder Charme.
+

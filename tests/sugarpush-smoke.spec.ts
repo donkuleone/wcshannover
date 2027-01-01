@@ -278,17 +278,27 @@ test.describe('Sugar Push (VITE_BRAND=sugarpush) Phase 3 SEO & Smoke Tests', () 
       expect(builtOg.equals(brandOg)).toBe(true);
     }
 
-    // Pinnwand-Landingpages: EN-Root + DE unter /de/, self-canonical (parameterlos), index,follow, in der Sitemap
-    for (const slug of ['swap-board', 'ticket-swap', 'partner-search']) {
-      const enHtml = fs.readFileSync(path.join(distDir, slug, 'index.html'), 'utf8');
-      const deHtml = fs.readFileSync(path.join(distDir, 'de', slug, 'index.html'), 'utf8');
-      expect(enHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/${slug}/"`);
-      expect(deHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/de/${slug}/"`);
+    // Pinnwand-Landingpages: EN-Root + lokalisierte DE/FR/PL-Slugs, self-canonical, index,follow, in der Sitemap
+    for (const pair of [
+      { en: 'swap-board', de: 'pinnwand', fr: 'tableau', pl: 'tablica' },
+      { en: 'ticket-swap', de: 'ticket-tausch', fr: 'revente-billets', pl: 'wymiana-biletow' },
+      { en: 'partner-search', de: 'partnersuche', fr: 'recherche-partenaire', pl: 'szukaj-partnera' },
+    ]) {
+      const enHtml = fs.readFileSync(path.join(distDir, pair.en, 'index.html'), 'utf8');
+      const deHtml = fs.readFileSync(path.join(distDir, 'de', pair.de, 'index.html'), 'utf8');
+      const frHtml = fs.readFileSync(path.join(distDir, 'fr', pair.fr, 'index.html'), 'utf8');
+      const plHtml = fs.readFileSync(path.join(distDir, 'pl', pair.pl, 'index.html'), 'utf8');
+      expect(enHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/${pair.en}/"`);
+      expect(deHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/de/${pair.de}/"`);
+      expect(frHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/fr/${pair.fr}/"`);
+      expect(plHtml).toContain(`<link rel="canonical" href="https://sugarpush.dance/pl/${pair.pl}/"`);
       expect(enHtml).toContain('content="index, follow"');
       expect(enHtml).not.toContain('noindex');
       expect(enHtml).not.toContain('Hannover');
-      expect(sitemap).toContain(`<loc>https://sugarpush.dance/${slug}/</loc>`);
-      expect(sitemap).toContain(`<loc>https://sugarpush.dance/de/${slug}/</loc>`);
+      expect(sitemap).toContain(`<loc>https://sugarpush.dance/${pair.en}/</loc>`);
+      expect(sitemap).toContain(`<loc>https://sugarpush.dance/de/${pair.de}/</loc>`);
+      expect(sitemap).toContain(`<loc>https://sugarpush.dance/fr/${pair.fr}/</loc>`);
+      expect(sitemap).toContain(`<loc>https://sugarpush.dance/pl/${pair.pl}/</loc>`);
     }
 
     // Verify Sugar Push 404.html has no Hannover branding leak

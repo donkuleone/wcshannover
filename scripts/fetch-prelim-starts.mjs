@@ -953,7 +953,7 @@ async function run() {
         eventsCount: datasetARecords.length,
         events: datasetARecords,
       };
-      await fs.writeFile(FUNNELS_V2_OUTPUT_PATH, JSON.stringify(funnelsPayload, null, 2) + '\n', 'utf8');
+      await fs.writeFile(FUNNELS_V2_OUTPUT_PATH, JSON.stringify(funnelsPayload) + '\n', 'utf8');
       console.log(`Saved Dataset-A v2 staging JSON (${datasetARecords.length} events) to ${FUNNELS_V2_OUTPUT_PATH}`);
     }
     if (roundIdCacheDirty) {

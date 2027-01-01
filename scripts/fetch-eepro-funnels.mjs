@@ -507,7 +507,7 @@ async function run() {
       source: 'scoring.dance+eepro.com',
       eventsCount: merged.length,
       events: merged,
-    }, null, 2) + '\n', 'utf8');
+    }) + '\n', 'utf8');
     console.log(`Merged ${v2Records.length} Dataset-A v2 event(s) into ${V2_OUTPUT_PATH} (${merged.length} total).`);
   }
 

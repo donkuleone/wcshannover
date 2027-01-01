@@ -198,7 +198,8 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **EU-Subregionen (`Nordics`, `Central`, `UK/IE`, `South/SE`):** Gruppierung über `countryCode` aus `wsdc-round-funnels.json`, um zu prüfen, ob offenere Felder (z. B. `UK/IE`) sich auch in weniger Gesamt-Starts bis zu 5 Finals zeigen.
    * **`homeVsAway` inkl. Ø Feldgröße (H1-Test):** Für jede Division mitschreiben, ob die besuchten **Auswärts-Events im Schnitt größer** waren als die Heim-Events (prüft Hypothese **H1 *Reise-Magneten*** direkt im selben Lauf).
 6. **Zusätzliche 0-Extra-Request-Story-Metriken (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
-   * **Schritt `NOV → INT` („Bin ich bereit für Intermediate?“):** Wie viele Events liegen zwischen dem 5. `NOV`-Finale und dem allerersten `INT`-Start — und wie oft schaffen Aufsteiger:innen im **allerersten `INT`-Start** direkt das Finale?
+   * **Der „härteste Sprung“ (`NOV → INT` vs. `INT → ADV` vs. `ADV → ALS`):** Für alle drei Aufstiege messen, wie oft Aufsteiger:innen im **allerersten Start der neuen Division** direkt das Finale schaffen — plus bei `NOV → INT`, wie viele Events zwischen 5. `NOV`-Finale und 1. `INT`-Start liegen.
+   * **Nach dem 1. Finale — Zufall oder Durchbruch?** Final-Einzugsquote direkt beim **nächsten** Turnier nach dem allerersten `NOV`-Finale (*Back-to-Back*-Quote vs. erneutes Vorrunden-Aus).
    * **Frühes Aus vs. Dranbleiben:** Rückkehrquote zum **2. und 3. Turnier** für `2023–2024`-Erststarter:innen, getrennt nach *„1. Start = Finale“* vs. *„1. Start = Vorrunden-Aus“*.
    * **Reise-Vielfalt in Europa (`1` Land vs. `2–3` Länder vs. `4+` Länder):** Wie viele verschiedene Länder bereisen `NOV`-Tänzer:innen bis zu den 5 Finals — und unterscheidet sich die benötigte Start-Zahl zwischen *Heim-Tänzer:innen* und *Vielreisenden*?
    * **Saison-Quartal (`Q1`–`Q4`):** Final-Einzugsquote nach Jahreszeit (*Winter / Frühjahr / Sommer / Herbst*).

@@ -213,6 +213,15 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
      * *„Einstimmig weiter“ vs. „Knapp drin“:* Anteil der `NOV`-Finalist:innen mit einstimmigem `Yes` in der Vorrunde vs. knapper Mehrheit / Tie-Break.
    * **„Feld-Härte“ (Neulinge vs. Wiederholungstäter):** Anteil eines typischen `NOV`-Feldes aus *allerersten Starts* vs. *erfahrenen `3+`-Starter:innen*.
    * **Richtung beim Rollenwechsel (`Leader → Follower` vs. `Follower → Leader`):** Ob häufiger Follower ins Leading oder Leader ins Following wechseln — und in welcher Rolle sie dabei zuerst ins Finale kommen.
+8. **Final-Mechanik, Punkte-Strategie & Feld-Struktur (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+   * **Partner-Losglück im Finale:** Wie stark hängt der Final-Platz von der **eigenen Vorrunden-Stärke** (`Yes`-Quote) vs. der **Vorrunden-Stärke des zugelosten Partners** ab (`NOV`/`INT`/`ADV`/`ALS`)?
+   * **Wer zieht wen im Finale (Leader vs. Follower)?** Bestimmt in `Novice` stärker die Vorrunden-Stärke des Leaders oder des Followers den Paar-Platz — und dreht sich das in `Advanced` / `All-Star` um?
+   * **Vorrunden-Dominanz → Podium (`1.–3.`):** Wie oft landen Tänzer:innen mit einstimmigem Vorrunden-`Yes` wirklich auf dem Podium — und wie oft gewinnt jemand, der nur knapp ins Finale gerutscht ist?
+   * **Die „Semi-Final-Falle“ (`Prelim → Semi → Final`):** Wie oft scheidet jemand trotz einstimmigem Vorrunden-`Yes` im Halbfinale noch aus?
+   * **„Konstanz schlägt Platz 1“ vs. „Polarisierer“ (Skating-System):** Wie oft erreicht jemand das Podium ohne einen einzigen `1.` Platz — und wie schneiden „Polarisierer“ (gleichzeitig Top- und Schlussplätze im selben Finale) ab?
+   * **Viele `1`-Punkt-Finals vs. großer Podium-Treffer (echte WSDC-Punkte im RAM):** Wie viele steigen über stetige `1`-Punkt-Finals auf vs. über Top-3-Treffer auf großen Events — und wer braucht weniger Gesamt-Starts?
+   * **Follower-Überhang (`50/50` vs. `≥ 55 %` / `≥ 60 %` Follower):** Wie stark sinkt die persönliche Final-Chance bei starkem Rollen-Überhang (direkter Faktor für den **`WCS Season Planner`**)?
+   * **Back-to-Back-Wochenenden (`≤ 14 Tage` Abstand):** Bringt das direkte Durchtanzen an zwei aufeinanderfolgenden Wochenenden einen „Warmgetanzt“-Vorteil oder drückt Reisemüdigkeit die Quote?
 
 
 

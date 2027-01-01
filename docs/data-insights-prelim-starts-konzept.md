@@ -177,9 +177,10 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 
 **Grundprinzip:** Bei einem künftigen Lauf von [`scripts/fetch-prelim-starts.mjs`](../scripts/fetch-prelim-starts.mjs) nach Möglichkeit **alle sinnvollen anonymen Aggregate/Metadaten behalten** (nichts unnötig im RAM verwerfen, solange `assertNoPii()` grün und `n ≥ 10` eingehalten bleibt):
 
-1. **Event-Größen-Split (`small` / `medium` / `large`):**
-   * *Starts bis zum 1. Finale* und *Starts bis zum 5. Finale* getrennt nach typischer Event-Größe ausweisen (*meist/nur kleine Events*, *gemischt*, *meist/nur große Events* — auf Basis von `sizeBucket` bzw. realer `NOV`-Vorrundengröße).
-   * Prüfen, ob die höhere Einzel-Event-Chance bei kleinen Events sich auch in **weniger Gesamt-Antritten** bis zum 1. bzw. 5. Finale niederschlägt.
+1. **Event-Größen-Split & Größen-Mix-Faktor (`small` / `medium` / `large`):**
+   * **Nach Event-Typ:** *Starts bis zum 1. Finale* und *Starts bis zum 5. Finale* getrennt nach typischer Event-Größe ausweisen (*meist/nur kleine Events `≥ 60 %`*, *gemischt*, *meist/nur große Events `≥ 60 %`* — auf Basis von `sizeBucket` bzw. realer `NOV`-Vorrundengröße).
+   * **Nach Tempo (Vergleichsfaktor):** Für *schnelle* (`1` Start bis 1. Finale / `5–8` Starts bis 5. Finale) vs. *langsamere* (`7+` / `13–20+` Starts) den jeweiligen Anteil an `small`-, `medium`- und `large`-Starts gegenüberstellen.
+   * **Einordnung (Guardrail):** Als **Korrelation** kennzeichnen (bessere Einzel-Chance bei kleineren Feldern vs. Reiseverhalten erfahrener Tänzer:innen).
 2. **Richtungs-Split bei `homeVsAway`:**
    * Zusätzlich zu `INT` / `ADV` / `ALS` / `CHMP` gesamt auch die Richtung **`EU → NA`** vs. **`NA → EU`** getrennt aggregieren (um **H2** direkt sauber zu prüfen).
 3. **Weitere nützliche Aggregate (`n ≥ 10`):**

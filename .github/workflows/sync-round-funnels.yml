@@ -76,10 +76,14 @@ jobs:
             --body-file /tmp/funnel-drift-issue.md \
             --label "data-insight-drift"
 
+      - name: Rebuild event-to-scoring URL mapping (0 D1-Reads)
+        if: inputs.dry_run != 'true'
+        run: node scripts/build-event-scoring-links.mjs
+
       - name: Refresh baseline & commit only if funnel data changed
         if: inputs.dry_run != 'true'
         run: |
-          CHANGED=$(git status --porcelain public/data/wsdc-round-funnels.json scripts/fetch-scoring-funnels.mjs 2>/dev/null || true)
+          CHANGED=$(git status --porcelain public/data/wsdc-round-funnels.json public/data/event-scoring-links.json scripts/fetch-scoring-funnels.mjs 2>/dev/null || true)
           if [ -z "$CHANGED" ]; then
             echo "Keine neuen Round-Funnel-Daten gefunden."
             exit 0
@@ -88,7 +92,7 @@ jobs:
           node scripts/check-funnel-drift.mjs --write-baseline
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/wsdc-round-funnels.json public/data/wsdc-round-funnels-baseline.json scripts/fetch-scoring-funnels.mjs
+          git add public/data/wsdc-round-funnels.json public/data/wsdc-round-funnels-baseline.json public/data/event-scoring-links.json scripts/fetch-scoring-funnels.mjs
           git commit -m "chore(data): quarterly round-funnel sync (scoring.dance & eepro.com)"
           git pull --rebase origin main
           git push

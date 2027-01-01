@@ -20,16 +20,16 @@ export function getEventScoringLink(eventId: string | undefined | null): EventSc
 }
 
 /**
- * Normalizes a scoring.dance URL for display.
- * scoring.dance redirects bare `/events/<id>/` to the homepage `/`, while
- * `/events/<id>/results/` returns HTTP 200 directly for both upcoming and past events.
+ * Normalizes a scoring.dance URL for display:
+ * - past events -> .../events/<id>/results/
+ * - upcoming events -> .../events/<id>/wall/ (live info & check-in status)
  */
-export function resolveScoringUrl(link: EventScoringLink, _past: boolean): string {
+export function resolveScoringUrl(link: EventScoringLink, past: boolean): string {
   const url = String(link.url || '').trim();
   if (link.source !== 'scoring.dance') return url;
-  const match = url.match(/^(https:\/\/scoring\.dance\/events\/\d+)(?:\/results)?\/?$/i);
+  const match = url.match(/^(https:\/\/scoring\.dance\/events\/\d+)(?:\/(?:results|wall))?\/?$/i);
   if (!match) return url;
-  return `${match[1]}/results/`;
+  return past ? `${match[1]}/results/` : `${match[1]}/wall/`;
 }
 
 export function isEventPast(

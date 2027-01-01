@@ -173,6 +173,14 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
 
 ---
 
+### 6d. Fachlicher Hintergrund: So werten Judges im Wettbewerb *(Schilderung aus der Community, festgehalten am 01.01.2027; verbindlich für alle Richter-Auswertungen & Stories)*
+
+* **Gemeinsam auf der Fläche:** Die Judges stehen während der Runde gemeinsam auf bzw. mitten in der Tanzfläche und schauen sich die Paare live an.
+* **Unabhängige, relative Bewertung per App:** Jeder Judge gibt seine Wertung für sich in einer App ab — relativ (Callbacks in der Vorrunde, Reihung im Finale). Die Judges sehen dabei nicht, wie die anderen werten.
+* **Automatische Platzberechnung:** Die Platzierungen errechnet das System am Ende automatisch aus allen Einzelwertungen (Relative Placement / Skating). Einzelne Judges können deshalb **nicht bewusst „gegen das Panel“ werten** oder taktisch eine „klare Meinung“ setzen.
+* **Nur kurze Momentaufnahmen:** Jeder Judge sieht jedes Paar nur für einen kurzen Moment. Je mehr Paare gleichzeitig auf der Fläche sind, desto mehr muss jeder Judge bewerten und desto eingeschränkter ist der Eindruck pro Paar. Dadurch entstehen zufällige Momentaufnahmen: Ein Fehler wird manchmal gar nicht gesehen — oder genau dann, wenn der Judge hinschaut (dasselbe gilt für starke Momente).
+* **Konsequenz für Auswertung & Sprache:** Einigkeit im Panel ist echte, unabhängige Übereinstimmung; Abweichungen bedeuten „anders gesehen“ (Blickwinkel, Moment, Stil-Geschmack), **nie** Taktik oder Absicht. Feldgröße bzw. Paare pro Judge sind als Zufallsfaktor immer mitzudenken (→ § 7 Punkt 14, „Momentaufnahme“-Effekt).
+
 ## 7. Erweiterungs-Wünsche für den nächsten Lauf *(geplant z. B. in ~1 Woche; weiterhin `Zero PII at Rest`)*
 
 **Grundprinzip:** Bei einem künftigen Lauf von [`scripts/fetch-prelim-starts.mjs`](../scripts/fetch-prelim-starts.mjs) nach Möglichkeit **alle sinnvollen anonymen Aggregate/Metadaten behalten** (nichts unnötig im RAM verwerfen, solange `assertNoPii()` grün und `n ≥ 10` eingehalten bleibt):

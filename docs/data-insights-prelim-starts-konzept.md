@@ -222,6 +222,12 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
    * **Viele `1`-Punkt-Finals vs. großer Podium-Treffer (echte WSDC-Punkte im RAM):** Wie viele steigen über stetige `1`-Punkt-Finals auf vs. über Top-3-Treffer auf großen Events — und wer braucht weniger Gesamt-Starts?
    * **Follower-Überhang (`50/50` vs. `≥ 55 %` / `≥ 60 %` Follower):** Wie stark sinkt die persönliche Final-Chance bei starkem Rollen-Überhang (direkter Faktor für den **`WCS Season Planner`**)?
    * **Back-to-Back-Wochenenden (`≤ 14 Tage` Abstand):** Bringt das direkte Durchtanzen an zwei aufeinanderfolgenden Wochenenden einen „Warmgetanzt“-Vorteil oder drückt Reisemüdigkeit die Quote?
+9. **Regel-Strategie, Kalender-Kollisionen & knappe Entscheidungen (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+   * **Sofort aufsteigen (`16–20 Pkt.`) vs. freiwillig bis `25–30 Pkt.` bleiben:** Wer schneidet beim **allerersten `Intermediate`-Start** besser ab — diejenigen, die sofort ab der Mindestgrenze wechseln, oder diejenigen, die `Novice` bis zur Pflichtgrenze ausreizen?
+   * **Kollisions-Wochenenden (`1` Festival allein vs. `2–3` parallele Festivals in derselben Region):** Teilen sich Vielstarter:innen an Doppel-/Dreifach-Wochenenden auf, sodass Vorrunden kleiner und Final-Quoten höher ausfallen (direkter Faktor für den **`WCS Season Planner`**)?
+   * **Echter Wert von `A1`/`A2`/`A3`-Stimmen in Prelims/Semis:** Wie oft gibt erst eine `Alternate`-Markierung eines Judges den Ausschlag im Tie-Break fürs Weiterkommen vs. reine Anzahl harter `Yes`-Stimmen?
+   * **Hauchdünne Kanten im Finale („Um 1 Richterstimme entschieden“):** Anteil der Finals, bei denen Sieg (`1. vs. 2.`), Podium (`3. vs. 4.`) oder höhere Punktestufe (`5. vs. 6.`) durch eine einzige Richterstimme entschieden werden.
+   * **Doppel-Start am *selben* Festival-Wochenende (beide Rollen parallel):** Schneiden Switcher an Wochenenden mit Start in beiden Rollen in ihrer Hauptrolle besser (*Flow*) oder schlechter (*geteilte Energie*) ab als an Ein-Rollen-Wochenenden?
 
 
 

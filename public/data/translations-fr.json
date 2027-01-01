@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "fr",
-  "generatedAt": "2026-12-31T08:25:41.137Z",
-  "count": 343,
+  "generatedAt": "2027-01-01T01:09:51.814Z",
+  "count": 341,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Week-end de West Coast Swing non-WSDC de trois jours dans les Alpes tyroliennes, organisé par DER TANZBOGEN (Vienne) avec les Alpine Westies. Cinq All-Stars WSDC – Chris Piffel & Stella Noldin, Joscha Brick ainsi qu'Attila Kobori & Rahel Greiner – encadrent six niveaux de cours avec un choix d'orientation entre Camp Entraînement (préparation à la compétition) et Camp Social (musicalité, créativité & styling), accompagnés de trois soirées et de deux shows.\n\nL'événement a lieu dans la grande salle (Großer Saal) du Kulturhaus VIER UND EINZIG (Hallerstraße 41), accessible directement depuis la gare centrale d'Innsbruck par les lignes de bus 502/504 jusqu'à l'arrêt « Ferdinand-Weyrer-Straße / VIER UND EINZIG ». Pour l'hébergement, l'organisateur recommande le Hotel Dollinger, le Austria Trend Hotel Congress, le Basic Hotel Innsbruck ou l'ibis Innsbruck am Hauptbahnhof.",
@@ -99,9 +99,9 @@
       "preis": "CHF 165.– (déjeuner et eau minérale inclus)"
     },
     "de-pro-hamburg-christmas-swing-dez27": {
-      "beschreibung": "Festival de West Coast Swing d'avant-Noël de quatre jours à Hamburg-Niendorf avec plus de 30 workshops répartis sur trois niveaux (Level 2, 3 et Level 4 sur audition) ainsi que quatre longues soirées du samedi au mardi. Le line-up des enseignants pour 2027 sera annoncé ultérieurement ; en 2026, les All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner et Stefanie Tschom ont notamment enseigné.\n\nL'événement se déroule à la Tanzschule Heiko Stender directement sur le Tibarg (U2 Niendorf Markt, à seulement quelques minutes de l'aéroport de Hambourg). Selon l'organisateur, le débit pour les inscriptions anticipées n'aura lieu qu'à partir d'octobre 2027 ; des hôtels bien desservis se trouvent autour de Niendorf, Lokstedt et de l'aéroport.",
-      "highlight": "Quatre jours de WCS jusqu'à la veille de Noël (du samedi au mardi) avec réservation Super Early Bird sans paiement avant octobre 2027.",
-      "preis": "140 € Super Early Bird (jusqu'au 31.12.2026, ensuite 150–170 €) / Party Pass 50 €"
+      "beschreibung": "Festival de West Coast Swing d'avant-Noël de quatre jours à Hamburg-Niendorf, comprenant plus de 30 workshops sur trois niveaux (niveaux 2, 3 et niveau 4 sur audition) ainsi que quatre longues soirées du samedi au mardi. Le line-up des professeurs pour 2027 sera annoncé prochainement ; en 2026, les All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner et Stefanie Tschom y ont notamment enseigné.\n\nL'événement se déroule à la Tanzschule Heiko Stender, directement sur le Tibarg (U2 Niendorf Markt, à seulement quelques minutes de l'aéroport de Hambourg). Selon l'organisateur, le débit pour les réservations Early Bird n'intervient qu'à partir d'octobre 2027 ; des hôtels bien desservis se trouvent autour de Niendorf, Lokstedt et de l'aéroport.",
+      "highlight": "Quatre jours de WCS jusqu'à la veille de Noël (samedi–mardi) avec réservation Early Bird sans paiement avant octobre 2027.",
+      "preis": "150 € Early Bird (jusqu'au 31.05.2027, puis 160–170 €) / Day Pass 90–100 € / Party Pass 50 €"
     },
     "de-workshop-berlin-werk36-easter-20270327": {
       "beschreibung": "Week-end de stages de Pâques à l'école de danse weRK36 à Berlin-Schöneberg avec les invités américains Larisa Tingle (Championne de West Coast Swing) et son partenaire Za Thomaier. Au programme : des stages pour différents niveaux ainsi que, le samedi soir dès 20h30, la soirée prolongée 36 GRAD WCS Party Special (jusqu'à 00h00) ; le week-end se termine le dimanche par un après-midi dansant convivial.\n\nLe week-end se déroule dans la salle erst.werk (Ella-Barowsky-Straße 70, Berlin-Schöneberg), juste à côté de la gare S-Bahn Schöneberg (S1, S41, S42, S46) et à seulement quelques minutes à pied de la gare ICE Berlin Südkreuz. De nombreux hôtels se trouvent à proximité immédiate de Südkreuz et de Schöneberg, comme le B&B Hotel Berlin-Südkreuz et l'Hôtel Mercure Berlin Wittenbergplatz.",
@@ -1081,10 +1081,6 @@
       "beschreibung": "Soirée 100 % West Coast Swing ouverte à tous à Mérignac, près de Bordeaux, avec une initiation débutant gratuite de 20:00 à 21:00 suivie de Social dancing jusqu'à minuit. Pensez à apporter votre propre gourde ; accès facile en Tram A (Fontaine d'Arlac, à 650 m) ou en voiture.",
       "preis": "Initiation gratuite (20:00–21:00) / Soirée jusqu'à 10 €"
     },
-    "fr-social-bordeaux-msv-ny-20261231": {
-      "beschreibung": "Soirée WCS de la Saint-Sylvestre organisée par l'association bordelaise Modern Swing Vibes à la Maison des Habitants de Mérignac-Arlac de 20h30 à 02h00 (pensez à apporter votre gourde/gobelet). Facilement accessible en tram A jusqu'à l'arrêt Fontaine d'Arlac (environ 650 m à pied) et parkings voitures sur place.",
-      "preis": "8 – 10 €"
-    },
     "fr-social-chessy-capdanse-20270109": {
       "beschreibung": "Soirée mensuelle West Coast Swing à l'école de danse CAPDANSE à Chessy, près de Val d'Europe dans l'est parisien. La soirée s'ouvre sur un workshop évolutif (20:30–21:15) et se prolonge jusqu'à 02:00 par du Social dancing libre avec DJ Triple Steph ; softs inclus dans le tarif (écocup bienvenu). Parking gratuit sur place.",
       "preis": "12 € (softs inclus)"
@@ -1291,9 +1287,6 @@
     "fr-social-villeneuve-loubet-fitngym-di": {
       "beschreibung": "Soirée dansante hebdomadaire West Coast Swing chaque mardi de 21h00 à 23h30 au Fit'N Gym Danse Club à Villeneuve-Loubet, sur la Côte d'Azur entre Nice et Antibes. À la suite des cours du soir réguliers de Nat & Ludo, la piste est ouverte à tous les niveaux pour 5 € d'entrée sans partenaire imposé ; parking privé sur place et arrêt de transports en commun à moins de 500 m.",
       "preis": "5 €"
-    },
-    "fr-social-viry-chatillon-west2move-20261231": {
-      "beschreibung": "Édition du réveillon de la série populaire West 2Move chez New Dance Generation à Viry-Châtillon, au sud de Paris. Dans un studio climatisé doté d'un parquet soigné, les Westies célèbrent le passage à la nouvelle année le 31 décembre de 20h15 à 02h00 avec 100 % de West Coast Swing ; les informations relatives aux inscriptions sont disponibles sur le site du studio."
     },
     "gb-pro-london-connection-sessions-feb27": {
       "beschreibung": "Week-end intensif de West Coast Swing non-WSDC de trois jours proposé par EastonSwing à Londres avec deux couples Champion : Lee & Fabienne Easton (Londres) rencontrent le duo phare australien Zac Skinner (Champion, Annie Hirsch Award 2025) & Maddy Platts. Deux tracks distincts (Level 2/3 et Level 4) proposent chacun 8 heures de workshops axés sur la technique, la connexion et la créativité, ainsi que trois sessions de soirées.\n\nLe coup d'envoi est donné le vendredi soir avec le social « SwingTing » à Holborn (19h30–22h45) ; les workshops et soirées du samedi et dimanche ont lieu à la Haverstock School à Chalk Farm (NW3, directement sur la Northern Line, tout près de Camden). Depuis Londres Heathrow ou St Pancras International (Eurostar), le nord de Londres est rapidement accessible en métro ; de nombreux hôtels sont situés autour de Camden, King's Cross et Holborn.",

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "pl",
-  "generatedAt": "2026-12-31T08:25:41.137Z",
-  "count": 287,
+  "generatedAt": "2027-01-01T01:09:51.814Z",
+  "count": 286,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Trzydniowy weekend West Coast Swing (poza WSDC) w Alpach Tyrolskich, organizowany przez DER TANZBOGEN (Wiedeń) we współpracy z Alpine Westies. Pięcioro tancerzy WSDC All-Star – Chris Piffel & Stella Noldin, Joscha Brick oraz Attila Kobori & Rahel Greiner – poprowadzi zajęcia na sześciu poziomach zaawansowania z możliwością wyboru profilu: Trainings-Camp (przygotowanie turniejowe) lub Social-Camp (muzykalność, kreatywność i styling), uzupełnione o trzy sociale i dwa pokazy.\n\nMiejscem wydarzenia jest Duża Sala w centrum kultury Kulturhaus VIER UND EINZIG (Hallerstraße 41), dostępna bezpośrednio z dworca głównego w Innsbrucku liniami autobusowymi 502/504 do przystanku „Ferdinand-Weyrer-Straße / VIER UND EINZIG”. Wśród pobliskich hoteli organizator poleca Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck oraz ibis Innsbruck przy dworcu głównym.",
@@ -49,9 +49,9 @@
       "preis": "CHF 165.– (w tym obiad i woda mineralna)"
     },
     "de-pro-hamburg-christmas-swing-dez27": {
-      "beschreibung": "Czterodniowy przedświąteczny festiwal West Coast Swing w Hamburgu-Niendorf z ponad 30 warsztatami na trzech poziomach (Level 2, 3 oraz Level 4 po audition) i czterema długimi wieczorami imprezowymi od soboty do wtorku. Line-up instruktorów na 2027 rok zostanie jeszcze opublikowany; w 2026 roku uczyli m.in. All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner oraz Stefanie Tschom.\n\nWydarzenie odbywa się w szkole tańca Tanzschule Heiko Stender bezpośrednio przy Tibarg (stacja metra U2 Niendorf Markt, zaledwie kilka minut od lotniska w Hamburgu). Płatność za wcześniejszą rejestrację pobierana jest według organizatora dopiero od października 2027 r.; hotele z dobrym dojazdem znajdują się wokół Niendorf, Lokstedt i lotniska.",
-      "highlight": "Cztery dni WCS aż do samej Wigilii (sob.–wt.) z rejestracją Super Early Bird bez konieczności płatności przed październikiem 2027 r.",
-      "preis": "140 € Super Early Bird (do 31.12.2026, później 150–170 €) / Party Pass 50 €"
+      "beschreibung": "Czterodniowy przedświąteczny festiwal West Coast Swing w Hamburg-Niendorf z ponad 30 warsztatami na trzech poziomach (Level 2, 3 oraz Level 4 z audycją) i czterema długimi wieczorami social dance od soboty do wtorku. Line-up instruktorów na 2027 rok zostanie jeszcze ogłoszony; w 2026 roku uczyli m.in. tancerze All-Star Fabio Zanardelli & Melina Voglhuber, Lea Hörner oraz Stefanie Tschom.\n\nWydarzenie odbywa się w Tanzschule Heiko Stender bezpośrednio przy Tibarg (stacja U2 Niendorf Markt, zaledwie kilka minut od lotniska w Hamburgu). Pobranie opłat za rejestrację Early Bird nastąpi według organizatora dopiero od października 2027 roku; hotele z dogodnym dojazdem znajdują się wokół Niendorf, Lokstedt i lotniska.",
+      "highlight": "Cztery dni WCS aż do samej Wigilii (sob.–wt.) z rejestracją Early Bird bez konieczności płatności przed październikiem 2027.",
+      "preis": "150 € Early Bird (do 31.05.2027, potem 160–170 €) / Day Pass 90–100 € / Party Pass 50 €"
     },
     "de-workshop-berlin-werk36-easter-20270327": {
       "beschreibung": "Wielkanocny weekend warsztatowy w szkole tańca weRK36 w Berlin-Schöneberg z gośćmi z USA: Larisą Tingle (West Coast Swing Champion) i jej partnerem Za Thomaierem. W programie warsztaty na różnych poziomach zaawansowania oraz w sobotni wieczór od 20:30 przedłużona impreza 36 GRAD WCS Party Special (do 00:00); w niedzielę weekend zakończy wspólne taneczne popołudnie.\n\nWydarzenie odbędzie się w sali erst.werk (Ella-Barowsky-Straße 70, Berlin-Schöneberg), bezpośrednio przy stacji S-Bahn Schöneberg (S1, S41, S42, S46) i zaledwie kilka minut pieszo od dworca ICE Berlin Südkreuz. W bliskiej odległości od stacji Südkreuz i Schöneberg znajduje się wiele hoteli, np. B&B Hotel Berlin-Südkreuz oraz Hotel Mercure Berlin Wittenbergplatz.",
@@ -1139,10 +1139,6 @@
     "pl-social-lodz-lda-mittwoch": {
       "beschreibung": "Cotygodniowy, otwarty praktis West Coast Swing w środowe wieczory w Sali T Latin Dance Academy w centrum Łodzi dla wszystkich poziomów ze znajomością podstaw. Ćwiczenia i swobodny taniec odbywają się bez stałego partnera pod okiem Przemka i Kasi; obowiązują pojedyncze wejściówki oraz karty sportowe. Komunikacja miejska: ok. 2 minuty pieszo od przystanku Gdańska-Struga (tramwaje 15, 17 oraz autobus 83).",
       "preis": "49 PLN (pojedyncze wejście) / MultiSport / karnet"
-    },
-    "pl-social-posen-sylwester-20261231": {
-      "beschreibung": "Przetańczona sylwestrowa noc West Coast Swing organizowana przez Poznań Westie Team we własnym studiu tańca, z ciepłym i zimnym bufetem, napojami oraz noworocznym szampanem w cenie biletu. Rejestracja możliwa solo, w parach lub w grupach; ograniczona liczba miejsc, obowiązuje wcześniejsza rezerwacja. Bezpośredni dojazd poznańskim tramwajem do przystanku Os. Oświecenia.",
-      "preis": "260 zł (w tym bufet i napoje)"
     },
     "pl-social-poznan-maly-praktis": {
       "beschreibung": "Cotygodniowy, kameralny praktis West Coast Swing w czwartkowe wieczory na poznańskiej Wildzie, organizowany przez Poznań Tańczy Westa w siedzibie Stowarzyszenia KLANZA (do 25.03.2027). W luźnej atmosferze można doszlifować figury z zajęć, przetestować nowe wariacje i potańczyć ze zmieniającymi się partnerami. Komunikacja miejska: tramwaje 2, 9 i 10 do przystanku Rynek Wildecki.",

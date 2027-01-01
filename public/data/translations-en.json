@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2026-12-31T08:25:41.137Z",
-  "count": 800,
+  "generatedAt": "2027-01-01T01:09:51.814Z",
+  "count": 791,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -570,9 +570,6 @@
       "beschreibung": "Starting in January 2027, weekly open West Coast Swing social hosted by Brno dance school ROZTANC for all levels including beginners. Regularly held at Studio BODY ROCKERS on Zvonařka, and every second Tuesday of the month at Kulturní centrum Babylon (Kounicova 686/22). Public transit (BODY ROCKERS): Tram 12 and buses 40, 44, 48, 77, and 84 to stop Autobusové nádraží.",
       "preis": "100 CZK"
     },
-    "cz-social-brno-roztanc-silwestr-20261231": {
-      "beschreibung": "Open New Year's Eve West Coast Swing social dance hosted by the Brno community at Studio BODY ROCKERS featuring non-stop WCS music, a midnight toast, and a relaxed dress code ranging from festive to casual. Feel free to bring your own snacks and drinks. Public transit: Tram 12 as well as bus lines 40, 44, 48, 77, and 84 directly to the stop Autobusové nádraží at Zvonařka."
-    },
     "cz-social-brno-wob-stolarna-mittwoch": {
       "beschreibung": "Weekly 100% West Coast Swing social dance by the Brno community Westies of Brno (WoB) every Wednesday evening at Taneční studio Stolárna (Sál č. 1) right after WCS classes. Open to all levels and curious guests in a relaxed atmosphere for a recommended contribution of 50 CZK; quick advance registration in the Stolárna system is recommended.",
       "preis": "50 CZK (recommended)"
@@ -587,9 +584,9 @@
       "preis": "3-day pass from 175 € (Early Bird until Feb 15, 2027; 1-day 80 €; parties Fri free / Sat & Sun 25 € adv., 29 € at the door each)"
     },
     "de-pro-hamburg-christmas-swing-dez27": {
-      "beschreibung": "Four-day pre-Christmas West Coast Swing festival in Hamburg-Niendorf featuring over 30 workshops across three levels (Level 2, 3, and auditioned Level 4) alongside four long party nights from Saturday through Tuesday. The instructor lineup for 2027 will be announced later; the 2026 edition featured All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner, and Stefanie Tschom, among others.\n\nThe event takes place at Tanzschule Heiko Stender directly on the Tibarg (U-Bahn U2 Niendorf Markt, just minutes away from Hamburg Airport). According to the organizer, payments for early bookings won't be charged until October 2027; well-connected hotels are located around Niendorf, Lokstedt, and the airport.",
-      "highlight": "Four days of WCS leading right up to Christmas Eve (Sat–Tue) with Super Early Bird booking requiring no payment before October 2027.",
-      "preis": "€140 Super Early Bird (until Dec 31, 2026, then €150–170) / Party Pass €50"
+      "beschreibung": "Four-day pre-Christmas West Coast Swing festival in Hamburg-Niendorf featuring over 30 workshops across three levels (Level 2, 3, and Level 4 via audition) as well as four long party nights from Saturday to Tuesday. The instructor lineup for 2027 is yet to be announced; 2026 instructors included All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner, and Stefanie Tschom.\n\nThe event takes place at Tanzschule Heiko Stender directly on Tibarg (U2 Niendorf Markt, just minutes from Hamburg Airport). According to the organizer, payments for early bookings will not be charged until October 2027; well-connected hotels are located around Niendorf, Lokstedt, and the airport.",
+      "highlight": "Four days of WCS right up to Christmas Eve (Sat–Tue) with early booking and no payment due before October 2027.",
+      "preis": "150 € Early Bird (until May 31, 2027, then 160–170 €) / Day Pass 90–100 € / Party Pass 50 €"
     },
     "de-social-aachen-dfa-1-freitag": {
       "beschreibung": "Monthly West Coast Swing and Zouk practice night across two dance floors every first Friday of the month in Aachen (except on public holidays like New Year's Day). Prior to the open social starting at 20:00, an intermediate workshop takes place at 19:00 (prerequisite: five basics); afterwards, the floor belongs to relaxed social dancing. Public transit: Bus lines 2, 5, 12, 15, 22, 23, 25, 35, 45, 55, 65, 73 to the stop Josefskirche (Justizzentrum).",
@@ -671,10 +668,6 @@
     "de-social-bonn-tanzhaus-20270123": {
       "beschreibung": "Open West Coast Swing party at Tanzhaus Bonn-Beuel following the three-hour SwingIntensive with Fabian Stein (\"How To Use Your Legs\", 17:30–20:30). The party starting at 20:30 can be booked separately and is open to all Westies from Bonn and the Rhineland. Easily accessible by tram/bus towards Bonn-Beuel (stop Konrad-Adenauer-Platz / Beuel Bahnhof).",
       "preis": "€7.50 party only (members free) / €39 full pass"
-    },
-    "de-social-denzlingen-letsmove-20261231": {
-      "beschreibung": "Festive New Year's Eve dance party across two floors at Tanzstudio Let's Move near Freiburg featuring West Coast Swing as well as Ballroom, Latin, and Discofox, including midnight sparkling wine. Registration requested by email to info@tanzstudio-letsmove.de by December 28, 2026; discounts for members and Hansefit check-in. Accessible via the B3 and a five-minute walk from the Leimenstoll bus stop.",
-      "preis": "€17 (incl. midnight sparkling wine; discounts for members & Hansefit)"
     },
     "de-social-dresden-fischer-wcs-party": {
       "beschreibung": "Monthly West Coast Swing party by Tanzschule Fischer on every 3rd Saturday of the month at Dresdner Felsenkeller, usually featuring a 1-hour pre-party workshop starting at 18:30 followed by an open-end social for the entire Central German scene. Advance registration available via the dance school website; discounted admission applies to workshop participants and students. Public transit: Easily accessible via tram line 3 (stop Nöthnitzer Straße) and bus lines 62, 63, and 85 (Plauen, Rathaus).",
@@ -1155,8 +1148,8 @@
       "preis": "€13 per person"
     },
     "ev-bi-westiefeld-beginners-jan27": {
-      "beschreibung": "Four-hour beginner workshop day with Franzi and Marvin for complete beginners with no prior experience in Bielefeld. Spread across two blocks, the curriculum covers walking, connection, Sugar Push, the slot concept, Left Side Pass, and Underarm Turn, with regular partner rotation, free choice of dance role, and discounted admission to the party on January 30. Public transit: Directly accessible from Bielefeld Hauptbahnhof via StadtBahn line 4 (direction Lohmannshof) to the stop \"Wellensiek\".",
-      "preis": "€40 solo · €80 couple (until 31.12.2026, thereafter €48 / €96 · Follower currently on hold)"
+      "beschreibung": "Four-hour beginner workshop day with Franzi and Marvin for complete beginners with no previous experience in Bielefeld. Across two sessions, the schedule covers walking, connection, Sugar Push, the slot concept, Left Side Pass, and Underarm Turn, featuring regular partner rotation, free choice of role, and discounted admission to the party on January 30. Public transit: Directly accessible from Bielefeld Hauptbahnhof with StadtBahn line 4 (direction Lohmannshof) to the \"Wellensiek\" stop.",
+      "preis": "48 € Solo · 96 € Couple (Follower currently paused / waitlist)"
     },
     "ev-bi-westiefeld-satswing-jan27": {
       "beschreibung": "Westiefeld invites dancers in Bielefeld to the fifth edition of the quarterly Saturday Swing at AlarmTheater near Siegfriedplatz. Two workshop hours in the afternoon (15:45–18:00) are followed by four hours of West Coast Swing social dancing from 18:00 to 22:00 in a relaxed atmosphere. Public transit: Stadtbahn stops Siegfriedplatz (Line 4) and Wittekindstraße (Line 3), each approx. 5 minutes walk.",
@@ -1173,10 +1166,6 @@
     "ev-bs-hoffmann-practicenight-jan27": {
       "beschreibung": "Open practice night across three dance floors with a dedicated West Coast Swing party room in downtown Braunschweig. While ballroom dancing is hosted in rooms 1 and 2, and salsa in room 4, room 3 offers open space for practicing, reinforcing new patterns, and social dancing together; doors open at 18:30, cash payment on site for guests. Public transit: Located in the Magniviertel – quickly accessible from Braunschweig Hauptbahnhof via tram lines 1, 2, 3, 5, or 10 as well as bus 420 to \"Schloss\" or \"Am Magnitor\".",
       "preis": "Course participants free · Guests €8.50"
-    },
-    "ev-bs-hoffmann-silvester-dec26": {
-      "beschreibung": "New Year's Eve party across three dance floors, including West Coast Swing, Discofox, and Salsa in Hall 3 (until 12:00 AM), followed by a party in the RambaZamBar and on the rooftop terrace. Public transit: Located in the Magniviertel – quickly accessible from Braunschweig Hauptbahnhof via tram lines 1, 2, 3, 5, or 10 and bus 420 to \"Schloss\" or \"Am Magnitor\".",
-      "preis": "€85 per person (ages 18+ · cash only at the dance school office)"
     },
     "ev-bs-letsdance-party-jan27": {
       "beschreibung": "Open WCS party at Let's Dance e.V. Braunschweig (4th floor) including a free taster class from 19:00 to 20:00 with no prior experience required. From 20:00 to 01:00, groovy music from pop and R'n'B to blues will play for all levels; both solos and couples are welcome with free admission. Public transit: Directly accessible from Braunschweig Hauptbahnhof via tram lines 1 and 2 to \"John-F.-Kennedy-Platz\" or \"Bürgerpark\".",
@@ -2234,10 +2223,6 @@
       "highlight": "Dedicated West Coast Swing room as part of the 2-room Social Fridays in Helsinki-Vallila; snacks and soft drinks are included, and the CheapSleep Hostel is located directly in the same building.",
       "preis": "€12 at the door (€17 incl. class) / €10 per person online couple ticket"
     },
-    "fi-social-helsinki-comets-20261231": {
-      "beschreibung": "Open West Coast Swing New Year's Eve party hosted by Rock'n'Swing Dance Club Comets ry at the DOWN UNDER dance center in Helsinki-Pasila. Celebrating on New Year's Eve until shortly before midnight in a relaxed community atmosphere (bring your own water bottle; contributions to the snack buffet welcome). Guests pay €5 at the door; entrance is on level P4 of Mall of Tripla directly at Pasila railway station.",
-      "preis": "€5 guests (free for members; MobilePay/card)"
-    },
     "fi-social-helsinki-comets-20270116": {
       "beschreibung": "Open West Coast Swing party hosted by dance club Comets ry in Studio 2 at Mall of Tripla for all levels from beginners to experienced dancers – music often continues past 22:00 if the floor is buzzing. Non-members should ring the doorbell and pay 5 € via MobilePay; please bring your own water bottle. Public transit: directly at the Pasila transport hub (trains, tram, and buses; take the yellow DOWN-UNDER elevators to P4).",
       "preis": "5 € guests (MobilePay at the door; free for members)"
@@ -2306,10 +2291,6 @@
     "fr-social-bordeaux-msv-20270108": {
       "beschreibung": "100% West Coast Swing party open to all in Mérignac, near Bordeaux, featuring a free beginner taster class from 20:00 to 21:00 followed by social dancing until midnight. Please bring your own water bottle; easy access via Tram A (Fontaine d'Arlac, 650 m away) or by car.",
       "preis": "Free taster class (20:00–21:00) / Party up to €10"
-    },
-    "fr-social-bordeaux-msv-ny-20261231": {
-      "beschreibung": "New Year's Eve WCS party organized by the Bordeaux association Modern Swing Vibes at the Maison des Habitants in Mérignac-Arlac from 20:30 to 02:00 (remember to bring your own cup/water bottle). Easily accessible via tram A to the Fontaine d'Arlac stop (approx. 650 m walk) with on-site car parking.",
-      "preis": "8 – 10 €"
     },
     "fr-social-chessy-capdanse-20270109": {
       "beschreibung": "Monthly West Coast Swing party at CAPDANSE dance school in Chessy, near Val d'Europe east of Paris. The evening kicks off with a progressive workshop (20:30–21:15) and continues until 02:00 with open social dancing featuring DJ Triple Steph; soft drinks included in the admission (ecocup welcome). Free parking on site.",
@@ -2518,9 +2499,6 @@
       "beschreibung": "Weekly West Coast Swing dance night every Tuesday from 21:00 to 23:30 at Fit'N Gym Danse Club in Villeneuve-Loubet, on the French Riviera between Nice and Antibes. Following the regular evening classes by Nat & Ludo, the floor is open to all levels for a 5 € entry fee; no partner required. Private on-site parking and public transit stop within 500 m.",
       "preis": "5 €"
     },
-    "fr-social-viry-chatillon-west2move-20261231": {
-      "beschreibung": "New Year's Eve edition of the popular West 2Move series at New Dance Generation in Viry-Châtillon, south of Paris. In an air-conditioned studio with a dedicated parquet floor, Westies ring in the New Year on December 31 from 20:15 to 02:00 with 100% West Coast Swing; registration details are available on the studio's website."
-    },
     "fr-workshop-lezennes-westieschtis-20270205": {
       "beschreibung": "West Coast Swing weekend \"Les Westies chez les Ch'tis 2027\" from February 5 to 7, 2027 in Lezennes (Lille metropolitan area), organized by Les Westies d'Elisaline. Workshops, practices, and socials.",
       "preis": "See website for details"
@@ -2709,17 +2687,9 @@
       "beschreibung": "Regular West Coast Swing party night by the Goldance dance school in Budapest every 1st and 3rd Friday of the month in the modern ballroom on Etele út. Dancers of all levels and visiting guests gather on the spacious parquet floor for a diverse mix of WCS music until 02:00. Easily accessible via Tram 1 (Bártfai utca / Etele út) and Metro M4 (Bikás park).",
       "preis": "2,990 Ft (party only) / 3,990 Ft (incl. workshop)"
     },
-    "hu-social-budapest-new-year-swing-20261231": {
-      "beschreibung": "Community-organized, non-profit West Coast Swing New Year's Eve party at EveryDance Táncstúdió in Budapest's Újbuda district with a Beach Party theme in the middle of winter. Open to local dancers and international guests wishing to ring in the New Year on the WCS dance floor. Easily accessible via the tram hub Etele út / Fehérvári út (lines 1, 17, 41, 47).",
-      "preis": "10,000 Ft (from Dec 21, 2026 / at the door; Early Bird 8,500 Ft ended)"
-    },
     "hu-social-budapest-oktogon-sunday-westie": {
       "beschreibung": "Monthly Sunday WCS party by Oktogon Tánc Centrum on the first Sunday of each month from February through June 2027 (07.02, 07.03, 04.04, 02.05, 06.06). Practice what you've learned to relaxed social music hosted by instructor Anikó Hajagos; takes place with a minimum of 20 participants. Location: centrally located on Aradi utca near Oktogon square in the 6th district.",
       "preis": "2,800 Ft"
-    },
-    "hu-social-debrecen-szilveszter-20261231": {
-      "beschreibung": "Open New Year's Eve dance night in Debrecen featuring West Coast Swing at Studio Turn Termek (TURN 2) until 4:00 AM. For dancers in eastern Hungary, this New Year's Eve provides a welcoming opportunity for social dancing outside of Budapest; latest details and the Facebook event link can be found on WCSHírek.hu.",
-      "preis": "See organizer website"
     },
     "is-social-reykjavik-haskoladansinn-montag": {
       "beschreibung": "Weekly Monday social dancing for West Coast Swing and Country Swing in Reykjavík, organized by university dance club Háskóladansinn in cooperation with Iceland West Coast Swing (during semester terms). International guests and non-members are welcome drop-in for 1,500 ISK without a dance partner. Public transit: central downtown directly at the Lækjartorg bus hub.",
@@ -3042,10 +3012,6 @@
     "pl-social-lodz-lda-mittwoch": {
       "beschreibung": "Weekly open West Coast Swing practice on Wednesday evenings in Room T at Latin Dance Academy in central Łódź for all levels with knowledge of the basics. Practice and social dancing take place without a fixed partner under the guidance of Przemek and Kasia; single drop-ins and sports cards accepted. Public transit: approx. 2 minutes on foot from the Gdańska-Struga stop (trams 15, 17 and bus 83).",
       "preis": "49 PLN (single drop-in) / MultiSport / class pass"
-    },
-    "pl-social-posen-sylwester-20261231": {
-      "beschreibung": "A full night of West Coast Swing social dancing on New Year's Eve, organized by Poznań Westie Team at their own dance studio, featuring a hot and cold buffet, drinks, and New Year's champagne included in the ticket price. Registration is open solo, as a couple, or in groups; limited spots, advance booking required. Direct access via Poznań tram to the Os. Oświecenia stop.",
-      "preis": "260 zł (including buffet and drinks)"
     },
     "pl-social-poznan-maly-praktis": {
       "beschreibung": "Weekly, cozy West Coast Swing practice on Thursday evenings in Poznań's Wilda district, organized by Poznań Tańczy Westa at the Stowarzyszenie KLANZA venue (until March 25, 2027). In a relaxed atmosphere, you can polish class patterns, test new variations, and dance with rotating partners. Public transit: trams 2, 9, and 10 to the Rynek Wildecki stop.",

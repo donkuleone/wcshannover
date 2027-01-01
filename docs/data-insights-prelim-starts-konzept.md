@@ -234,6 +234,12 @@ Um `scoring.dance` und `eepro.com` **nicht doppelt** abzurufen (weil der Einmal-
     * **„Kurz-vor-dem-Ziel“-Effekt:** Knickt die persönliche Final-Quote direkt vor dem Aufstieg (`4. → 5.` Finale bzw. `14–15` Punkte) durch Nervosität ein oder zieht sie weiter an?
     * **2 Runden (`Prelim → Final`) vs. 3 Runden (`Prelim → Semi → Final`) — *kontrolliert auf gleiche Feldgröße*:** Filtert ein Semifinale konstante Viel-Finalist:innen stärker nach oben als ein direkter Finaleinzug?
     * **Event-Pyramide („Breiten-Festival“ vs. „All-Star-Magnet“) — *kontrolliert auf gleiche `NOV`-Feldgröße*:** Sind gleich große `NOV`-Felder auf Events mit hoher `ADV`/`ALS`-Dichte messbar stärker mit erfahrenen `3+`-Novice-Reisenden besetzt (direkter Faktor für den **`WCS Season Planner`**)?
+11. **Tanz-Dialekte, Nachrücker & All-Skate-Dichte (`n ≥ 10`, *aufgenommen am 01.01.2027*):**
+    * **„Gleicher Tanz-Dialekt“ im J&J-Finale *(kontrolliert auf Vorrunden-Stärke)*:** Schneiden zufällig zugeloste Final-Paare aus demselben Heimatland / derselben Subregion besser ab als länder- bzw. kontinentübergreifende Zufallspaare?
+    * **Echte `Alternate`-Nachrücker ins Finale:** Wie oft rückt eine als `alternate` markierte Person durch Ausfälle real ins Finale nach — und wie oft holt sie dort Punkte oder Top-5?
+    * **Überfüllte All-Skate-Finals (`≤ 10` Paare vs. `15+` Paare):** Steigt die Richter-Streuung pro Paar in sehr großen All-Skate-Finals messbar gegenüber kompakten `10er`-Finals?
+    * **„Schnell-Durchmarschierer“ vs. „Spätzünder“ beim Sprung nach `Intermediate`:** Halten `5–7`-Start-Aufsteiger ihr Tempo in den ersten 3 `INT`-Starts, oder starten `12+`-Start-Aufsteiger dort mit stabilerem Fundament?
+    * **„Turnier-Warmstarter“ vs. „Prelim-Sprinter“ (`Prelim → Semi → Final`):** Wie oft drehen Tänzer:innen, die in der ersten Vorrunde nur knapp weiterkamen, erst im Semifinale auf und landen am Ende noch auf dem Podium?
 
 
 

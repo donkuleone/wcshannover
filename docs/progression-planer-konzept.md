@@ -1,0 +1,38 @@
+# Progression-Planer (MVP) — Konzept & Iterations-Notizen
+
+**Status:** Klickbares MVP-Mockup erstellt (01.01.2027) — **noch kein Produktiv-Code / noch nicht in der App verlinkt.**
+**Mockup:** [`docs/assets/insights-mockups/progression-planer-mock.html`](./assets/insights-mockups/progression-planer-mock.html)
+
+---
+
+## 1. Produktidee & Alleinstellungsmerkmal
+* Während reine Reiseplaner (wie `wcsfinder.com`) nur zeigen, *wo* Events stattfinden, verbindet der **Progression-Planer** auf `sugarpush.dance` drei vorhandene Datenschätze — **100 % client-seitig, 0 D1-Reads**:
+  1. Live-Eventkalender (`public/data/events.json`)
+  2. Reale Vorrunden-Quoten (`public/data/wsdc-round-funnels.json`, `375` gültige Events)
+  3. Echte Event-Starts bis zu den 5 Finals (`public/data/wsdc-prelim-starts.json`: EU-Median **`2` Starts** bis 1. Finale, **`9` Starts** bis 5 Finals — `L: 9` · `F: 10`)
+
+---
+
+## 2. Definierte Parameter (MVP)
+* **Startort** (dynamische Entfernungsberechnung via `calculateHaversineKm` aus `src/lib/geo.ts` — **keine** statischen Hannover-Entfernungen)
+* **Reisebereitschaft / Umkreis** (z. B. `≤ 150 km`, `≤ 400 km`, `≤ 1.000 km`, `weltweit`)
+* **Optionale Länder-Auswahl** (z. B. *„da war ich noch nie“*)
+* **Rolle** (`Leader` / `Follower`) & **Division** (MVP: `Novice`, später erweiterbar)
+* **Priorität** (*Zügig vorankommen / hohe Frequenz*, *Ausgewogener Mix inkl. Highlight*, *Möglichst kurze Wege*)
+* **Optionales `+1 Highlight-Event`** (ein großes Flagship-Event außerhalb der kleinen Empfehlungen einplanen)
+* **Parallele Wochenenden:** Laufen zwei empfehlenswerte Events gleichzeitig, werden **beide als wählbare Alternativen** gezeigt, statt eins still auszublenden.
+
+---
+
+## 3. Verbindliche Guardrails
+* **Tonfall:** Niemals abwertend über kleine Szenen (*„leichte Punkte“*, *„schwache Konkurrenz“*), sondern positiv als **smartes Pacing & persönliche Event-Planung**.
+* **Ehrliche Einordnung:** Alle Erwartungswerte (`~9 Starts`, `~Y Monate`) sind ausdrücklich **Orientierungswerte aus dem historischen Median**, keine Garantien.
+* **Datensparsamkeit:** 100 % client-seitig auf bestehenden statischen JSON-Dateien (`0` zusätzliche D1-Reads, `0` PII; optionale Merkliste nur lokal via `localStorage`).
+
+---
+
+## 4. Offene Punkte für die nächste Iteration
+1. **Echte Event-Daten anbinden** (statt Demo-Einträgen im Mockup direkt `events.json` filtern + mit `wsdc-round-funnels.json` für reale `NOV`-Größenklassen matchen).
+2. **Design & Marken-Integration** (Hannover-Pink vs. Sugar-Push-Teal, mobile Darstellung prüfen, normale Groß-/Kleinschreibung ohne reflexhaftes ALL CAPS).
+3. **Export / Merkliste:** Ausgewählte 12-Monats-Events optional per `localStorage` merken oder als einfache Kalender-Liste (`.ics`) exportieren.
+4. **Spätere Verknüpfung mit dem nächsten `prelim-starts`-Lauf:** Sobald der `small / medium / large`-Split aus [`docs/data-insights-prelim-starts-konzept.md`](./data-insights-prelim-starts-konzept.md) § 7 vorliegt, kann die Zeit-Prognose noch präziser nach Event-Größen-Mix abgestuft werden.

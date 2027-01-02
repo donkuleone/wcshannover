@@ -2,7 +2,7 @@
  * Shared Zero-PII results parser for scoring.dance & eepro.com (WSDC Jack & Jill).
  *
  * Used by BOTH data paths (see docs/data-insights-prelim-starts-konzept.md § 8):
- *   - Dataset A (event level, delta-able): `wsdc-round-funnels.json`
+ *   - Dataset A (event level, delta-able): `wsdc-round-funnels-v2.json` (+ `wsdc-round-funnels-summary.json`)
  *   - Dataset B (trajectories, rebuilt):   `wsdc-prelim-starts.json`
  *
  * Privacy contract (verbindlich):

@@ -62,8 +62,7 @@ const EEPRO_BASE = 'https://eepro.com/results';
 const MIN_DELAY_MS = 2000;
 const MIN_BUCKET_N = 10;
 
-const FUNNELS_CUR_PATH = path.resolve('public/data/wsdc-round-funnels.json');
-const FUNNELS_HIST_PATH = path.resolve('public/data/wsdc-round-funnels-historical.json');
+const REGISTRY_PATH = path.resolve('public/data/wsdc-event-registry.json');
 const FUNNELS_V2_OUTPUT_PATH = path.resolve('public/data/wsdc-round-funnels-v2.json');
 const OUTPUT_PATH = path.resolve('public/data/wsdc-prelim-starts.json');
 const ROUND_IDS_CACHE_PATH = path.resolve('public/data/wsdc-scoring-round-ids.json');
@@ -289,9 +288,8 @@ function assertNoPii(obj) {
 }
 
 async function loadEvents({ dryTest, includeHistoricalA = false }) {
-  const cur = JSON.parse(await fs.readFile(FUNNELS_CUR_PATH, 'utf8'));
-  const hist = JSON.parse(await fs.readFile(FUNNELS_HIST_PATH, 'utf8'));
-  const all = [...(cur.events || []), ...(hist.events || [])];
+  const registry = JSON.parse(await fs.readFile(REGISTRY_PATH, 'utf8'));
+  const all = registry.events || [];
 
   // Compute cross-event metadata across the FULL known event union (not just dry-test slice)
   const editions = computeEventEditions(all);
@@ -306,8 +304,10 @@ async function loadEvents({ dryTest, includeHistoricalA = false }) {
     const sourceId = String(e.sourceId);
     const key = `${source}:${sourceId}`;
     if (seen.has(key)) continue;
-    const divs = Array.isArray(e.divisions) ? e.divisions : [];
-    if (!divs.length) continue;
+    const hasDivisions = typeof e.hasDivisions === 'boolean'
+      ? e.hasDivisions
+      : Array.isArray(e.divisions) && e.divisions.length > 0;
+    if (!hasDivisions) continue;
 
     const { year, dateMs, isYearOnly } = parseEventDate(e.date);
     const minYear = includeHistoricalA ? 2018 : 2022;

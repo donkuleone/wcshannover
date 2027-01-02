@@ -821,14 +821,7 @@ async function run() {
     console.log(`Merged ${v2Records.length} Dataset-A v2 event(s) into ${V2_OUTPUT_PATH} (${merged.length} total).`);
   }
 
-  if (onlyMissing || historical || limit >= targetList.length) {
-    await fs.mkdir(path.dirname(outputPath), { recursive: true });
-    await fs.writeFile(outputPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-    console.log(`\nSaved ${events.length} events (${requestCount} new requests, ${prevRequests + requestCount} total) to ${outputPath}`);
-  } else {
-    console.log('\nDry test result (not overwriting production file):');
-    console.log(JSON.stringify(payload, null, 2));
-  }
+  console.log(`\nDone (${requestCount} new requests, ${v2Records.length} v2 record(s) processed; v1 output disabled).`);
 }
 
 run().catch((err) => {

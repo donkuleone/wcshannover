@@ -2,7 +2,7 @@
 /**
  * Zero-PII drift detector for WSDC round-funnel datasets.
  *
- * Compares live aggregate metrics from wsdc-round-funnels.json (+ historical)
+ * Compares live aggregate metrics from wsdc-round-funnels-summary.json
  * against public/data/wsdc-round-funnels-baseline.json and flags only genuine
  * surprises:
  *   1. Value drift >= 1.5 percentage points (final rate, n >= 5)

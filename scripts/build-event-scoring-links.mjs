@@ -3,10 +3,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const EVENTS_PATH = path.join(ROOT, 'public/data/events.json');
-const FUNNELS_PATHS = [
-  path.join(ROOT, 'public/data/wsdc-round-funnels.json'),
-  path.join(ROOT, 'public/data/wsdc-round-funnels-historical.json'),
-];
+const REGISTRY_PATH = path.join(ROOT, 'public/data/wsdc-event-registry.json');
 const OUT_PATH = path.join(ROOT, 'public/data/event-scoring-links.json');
 const META_PATH = path.join(ROOT, 'data/scoring-links-meta.json');
 
@@ -122,12 +119,10 @@ async function main() {
     });
   };
 
-  // 1. Local funnel files (0 requests)
-  for (const p of FUNNELS_PATHS) {
-    const data = readJsonSafe(p, { events: [] });
-    for (const item of data.events || []) {
-      addSource(item.sourceUrl, item.name, item.date, item.countryCode);
-    }
+  // 1. Local event registry (0 requests)
+  const registry = readJsonSafe(REGISTRY_PATH, { events: [] });
+  for (const item of registry.events || []) {
+    addSource(item.sourceUrl, item.name, item.date, item.countryCode);
   }
 
   // 2. Live scoring.dance index (at most 1x per 24h via timestamp gate)

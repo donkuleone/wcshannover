@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Datenfluss-Übersicht — WCS Hannover & Sugar Push</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-hover: #263449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --teal: #14b8a6;
+    --teal-bg: rgba(20, 184, 166, 0.14);
+    --pink: #ec4899;
+    --pink-bg: rgba(236, 72, 153, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --blue: #38bdf8;
+    --blue-bg: rgba(56, 189, 248, 0.14);
+    --red: #f87171;
+    --red-bg: rgba(248, 113, 113, 0.14);
+    --green: #4ade80;
+    --green-bg: rgba(74, 222, 128, 0.14);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+  }
+  h1 { margin: 0; font-size: 1.35rem; font-weight: 700; }
+  .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.875rem; }
+  .updated {
+    font-size: 0.8rem;
+    color: var(--teal);
+    background: var(--teal-bg);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 1.4rem; font-weight: 700; margin-top: 2px; }
+  .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .flow-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .flow-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 12px; }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr 24px 1fr 24px 1.25fr 24px 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+  @media (max-width: 860px) {
+    .flow-grid { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); text-align: center; }
+  }
+  .flow-col {
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: rgba(148, 163, 184, 0.04);
+  }
+  .flow-col h3 {
+    margin: 0 0 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pill {
+    display: block;
+    font-size: 0.78rem;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .pill:last-child { margin-bottom: 0; }
+  .pill strong { display: block; font-weight: 600; }
+  .pill span { color: var(--muted); font-size: 0.72rem; }
+  .arrow { color: var(--teal); font-weight: 700; font-size: 1.1rem; text-align: center; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #042f2e;
+  }
+  input[type="search"] {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    min-width: 240px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 820px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 0.78rem;
+    background: rgba(148, 163, 184, 0.06);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--card-hover); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+    background: rgba(148, 163, 184, 0.14);
+    padding: 2px 5px;
+    border-radius: 4px;
+    word-break: break-all;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .b-insights { background: var(--teal-bg); color: var(--teal); }
+  .b-wsdc { background: var(--blue-bg); color: var(--blue); }
+  .b-events { background: var(--pink-bg); color: var(--pink); }
+  .b-i18n { background: var(--amber-bg); color: var(--amber); }
+  .b-ok { background: var(--green-bg); color: var(--green); }
+  .b-removed { background: var(--red-bg); color: var(--red); }
+
+  .note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .note strong { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Datenfluss-Übersicht: WCS Hannover &amp; Sugar Push</h1>
+      <p class="subtitle">Welche Daten holen wir von wo, wann werden sie aktualisiert, wo liegen sie, und wer liest sie?</p>
+    </div>
+    <span class="updated">Stand: 02.01.2027 (nach Funnel-v1-Entfernung)</span>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">JSON-Artefakte in public/data/</div>
+      <div class="kpi-val">25</div>
+      <div class="kpi-sub">Gesamtgröße ~17 MB (ohne v1)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Round-Funnels-Archiv (v2)</div>
+      <div class="kpi-val">375 Events</div>
+      <div class="kpi-sub">8,6 MB → Summary 904 KB</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Event-Register (neu)</div>
+      <div class="kpi-val">411 Events</div>
+      <div class="kpi-sub">172 KB (ersetzt v1-Arbeitsliste)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Entfernte Altlasten</div>
+      <div class="kpi-val">2 Dateien</div>
+      <div class="kpi-sub">v1 &amp; -historical (~1,1 MB frei)</div>
+    </div>
+  </section>
+
+  <section class="flow-box">
+    <h2 class="flow-title">Datenfluss auf einen Blick (Data Insights &amp; Kern-Plattform)</h2>
+    <div class="flow-grid">
+      <div class="flow-col">
+        <h3>1. Externe &amp; interne Quellen</h3>
+        <div class="pill"><strong>scoring.dance &amp; eepro.com</strong><span>Turnier-Ergebnisse (Zero PII)</span></div>
+        <div class="pill"><strong>WSDC Registry / R2</strong><span>28.476 anonyme Profile (Snapshot)</span></div>
+        <div class="pill"><strong>Cloudflare D1</strong><span>Events, Kurse, Pros, Übersetzungen</span></div>
+        <div class="pill"><strong>YouTube Data API</strong><span>Pro-Video-Highlights (offline)</span></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-col">
+        <h3>2. Pipelines &amp; Zeitpläne</h3>
+        <div class="pill"><strong>sync-round-funnels.yml</strong><span>Quartalsweise (1. Jan/Apr/Jul/Okt)</span></div>
+        <div class="pill"><strong>sync-wsdc-analytics.yml</strong><span>Täglich (rolling Daily-Sync)</span></div>
+        <div class="pill"><strong>sync-events.yml</strong><span>Alle 4 Std. (inkl. Übersetzung)</span></div>
+        <div class="pill"><strong>sync-wsdc-points.yml</strong><span>Periodisch (Pro-Historie)</span></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-col">
+        <h3>3. Gespeicherte Dateien</h3>
+        <div class="pill"><strong>wsdc-event-registry.json (172 KB)</strong><span>Arbeitsliste &amp; ID-Register</span></div>
+        <div class="pill"><strong>wsdc-round-funnels-v2.json (8,6 MB)</strong><span>Vollarchiv (nicht im Browser)</span></div>
+        <div class="pill"><strong>wsdc-round-funnels-summary.json (904 KB)</strong><span>Frontend-Aggregate (aus v2)</span></div>
+        <div class="pill"><strong>wsdc-prelim-starts.json (25 KB)</strong><span>Starts bis 1./5. Finale &amp; Home/Away</span></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-col">
+        <h3>4. Abnehmer (Frontend &amp; Checks)</h3>
+        <div class="pill"><strong>/insights/wcs-regions/ &amp; novice-division/</strong><span>Reports (EN/DE/FR/PL)</span></div>
+        <div class="pill"><strong>AdminTournamentData.tsx</strong><span>Admin-Qualitätsansicht</span></div>
+        <div class="pill"><strong>check-funnel-drift.mjs</strong><span>Drift-Wächter → GitHub Issue</span></div>
+        <div class="pill"><strong>Eventkalender &amp; Pro-Radar</strong><span>0 D1-Reads im Browser</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">Alle</button>
+      <button class="tab" data-cat="insights">Data Insights &amp; Funnels</button>
+      <button class="tab" data-cat="wsdc">WSDC &amp; Pros</button>
+      <button class="tab" data-cat="events">Events &amp; Kurse</button>
+      <button class="tab" data-cat="i18n">Übersetzungen</button>
+      <button class="tab" data-cat="removed">Entfernt (v1)</button>
+    </div>
+    <input type="search" id="search" placeholder="Datei, Quelle oder Abnehmer suchen…" />
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Datei</th>
+          <th>Größe</th>
+          <th>Kategorie</th>
+          <th>Quelle</th>
+          <th>Erzeuger / Zeitplan</th>
+          <th>Daraus erzeugt / Abnehmer</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>Hinweis zur Pflege:</strong> Diese Übersicht bildet den Stand nach Commit <code>7a13d97</code> (Entkopplung &amp; Entfernung von Funnel-v1) ab. Alle Browser-Abnehmer arbeiten mit den schlanken JSON-Dateien — <code>wsdc-round-funnels-v2.json</code> liegt ausschließlich als Vollarchiv für künftige Auswertungen und den Summary-Neuaufbau im Repo.
+  </div>
+</div>
+
+<script>
+const ROWS = [
+  {
+    file: 'public/data/wsdc-event-registry.json',
+    size: '172 KB',
+    cat: 'insights',
+    catLabel: 'Insights',
+    source: 'v2 + Overrides + scoring.dance',
+    producer: 'sync-round-funnels.mjs (Quartals-Sync) — 411 Events (375 mit Divisions)',
+    consumers: 'sync-round-funnels.mjs, fetch-prelim-starts.mjs, build-event-scoring-links.mjs',
+    status: 'Aktiv (NEU)',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/wsdc-round-funnels-v2.json',
+    size: '8,6 MB',
+    cat: 'insights',
+    catLabel: 'Insights',
+    source: 'scoring.dance & eepro.com',
+    producer: 'fetch-scoring-funnels.mjs / fetch-eepro-funnels.mjs (--v2, quartalsweise) & fetch-prelim-starts.mjs (--write-funnels)',
+    consumers: 'build-round-funnel-summary.mjs (nicht direkt im Browser geladen)',
+    status: 'Vollarchiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/wsdc-round-funnels-summary.json',
+    size: '904 KB',
+    cat: 'insights',
+    catLabel: 'Insights',
+    source: 'wsdc-round-funnels-v2.json',
+    producer: 'build-round-funnel-summary.mjs (nach jedem v2-Sync)',
+    consumers: 'WcsRegionsPage.tsx, NoviceDivisionPage.tsx, AdminTournamentData.tsx, check-funnel-drift.mjs',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/wsdc-round-funnels-baseline.json',
+    size: '3,0 KB',
+    cat: 'insights',
+    catLabel: 'Insights',
+    source: 'wsdc-round-funnels-summary.json',
+    producer: 'check-funnel-drift.mjs --write-baseline (im Quartals-Workflow)',
+    consumers: 'check-funnel-drift.mjs (öffnet GitHub Issue bei ≥ 1,5 Pp. Drift)',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/wsdc-prelim-starts.json',
+    size: '25 KB',
+    cat: 'insights',
+    catLabel: 'Insights',
+    source: 'scoring.dance & eepro.com (Zero PII at Rest)',
+    producer: 'fetch-prelim-starts.mjs --combined (manuell / Batch)',
+    consumers: 'Starts-bis-5-Finals, Home-vs.-Away, Progression-Planer (MVP)',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/wsdc-scoring-round-ids.json',
+    size: '223 KB',
+    cat: 'insights',
+    catLabel: 'Insights',
+    source: 'scoring.dance',
+    producer: 'fetch-prelim-starts.mjs (Cache für Runden-IDs)',
+    consumers: 'fetch-prelim-starts.mjs (spart wiederholte Requests)',
+    status: 'Cache',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/event-scoring-links.json',
+    size: '3,0 KB',
+    cat: 'insights',
+    catLabel: 'Insights',
+    source: 'wsdc-event-registry.json + scoring.dance index',
+    producer: 'build-event-scoring-links.mjs (im Quartals-Sync / max. 1×/24h live)',
+    consumers: 'Event-Detailseiten (Link zu Ergebnissen)',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/wsdc-community-insights.json',
+    size: '33 KB',
+    cat: 'wsdc',
+    catLabel: 'WSDC & Pros',
+    source: 'wcs-private R2 snapshot.json.gz (28.476 Profile)',
+    producer: 'build-insights / sync-wsdc-analytics.yml (täglich)',
+    consumers: '/insights/wsdc-progression/ & /insights/novice-division/',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/pro-profiles.json',
+    size: '759 KB',
+    cat: 'wsdc',
+    catLabel: 'WSDC & Pros',
+    source: 'Cloudflare D1 + YouTube Data API (optional)',
+    producer: 'sync-events.yml / sync-pro-videos.yml',
+    consumers: '/pros/ Hub & Pro-Profilseiten (SSG)',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/pro-wsdc-history.json',
+    size: '463 KB',
+    cat: 'wsdc',
+    catLabel: 'WSDC & Pros',
+    source: 'WSDC Registry (via D1 / Sync)',
+    producer: 'sync-wsdc-points.yml',
+    consumers: 'Pro-Profilseiten (Punkte-Chart & Turnierhistorie)',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/events.json',
+    size: '1,8 MB',
+    cat: 'events',
+    catLabel: 'Events & Kurse',
+    source: 'Cloudflare D1',
+    producer: 'sync-events.yml (alle 4 Std.)',
+    consumers: 'Eventkalender, Karte, SSG-Eventseiten, Sugar Push',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/courses.json',
+    size: '1,8 MB',
+    cat: 'events',
+    catLabel: 'Events & Kurse',
+    source: 'Cloudflare D1',
+    producer: 'sync-events.yml (alle 4 Std.)',
+    consumers: 'Kurs-Verzeichnis & Stadt-Landingpages',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/stats-history.json',
+    size: '52 KB',
+    cat: 'events',
+    catLabel: 'Events & Kurse',
+    source: 'Cloudflare D1 / Analytics',
+    producer: 'weekly-stats-report.yml (wöchentlich)',
+    consumers: '/stats/ Admin-Verlauf',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/translations-{de,en,fr,pl}.json',
+    size: '19–495 KB',
+    cat: 'i18n',
+    catLabel: 'Übersetzungen',
+    source: 'Cloudflare D1 (event_translations, Gemini Flash)',
+    producer: 'translate-d1.mjs im 4h-Sync (sync-events.yml)',
+    consumers: 'Mehrsprachige Event-Beschreibungen (EN/DE/FR/PL)',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/courses-translations-{de,en}.json',
+    size: '5–254 KB',
+    cat: 'i18n',
+    catLabel: 'Übersetzungen',
+    source: 'Cloudflare D1 (Übersetzungen)',
+    producer: 'translate-d1.mjs im 4h-Sync',
+    consumers: 'Kurs-Beschreibungen (DE/EN)',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/pro-profiles-translations-{fr,pl}.json',
+    size: '39–41 KB',
+    cat: 'i18n',
+    catLabel: 'Übersetzungen',
+    source: 'Cloudflare D1 / Gemini Flash',
+    producer: 'translate-d1.mjs',
+    consumers: 'Pro-Bios auf FR/PL',
+    status: 'Aktiv',
+    statusClass: 'b-ok',
+  },
+  {
+    file: 'public/data/wsdc-round-funnels.json',
+    size: '650 KB',
+    cat: 'removed',
+    catLabel: 'v1 entfernt',
+    source: 'Ehem. scoring.dance & eepro.com (v1)',
+    producer: 'Deaktiviert am 02.01.2027 (Commit 7a13d97)',
+    consumers: 'Ersetzt durch wsdc-event-registry.json & wsdc-round-funnels-summary.json',
+    status: 'Gelöscht',
+    statusClass: 'b-removed',
+  },
+  {
+    file: 'public/data/wsdc-round-funnels-historical.json',
+    size: '470 KB',
+    cat: 'removed',
+    catLabel: 'v1 entfernt',
+    source: 'Ehem. 2018–2024 historische Paare (v1)',
+    producer: 'Deaktiviert am 02.01.2027 (Commit 7a13d97)',
+    consumers: 'Ersetzt durch wsdc-round-funnels-v2.json (beinhaltet 2018–2026)',
+    status: 'Gelöscht',
+    statusClass: 'b-removed',
+  },
+];
+
+let activeCat = 'all';
+const tbody = document.getElementById('tbody');
+const searchInput = document.getElementById('search');
+
+function catBadgeClass(cat) {
+  if (cat === 'insights') return 'b-insights';
+  if (cat === 'wsdc') return 'b-wsdc';
+  if (cat === 'events') return 'b-events';
+  if (cat === 'i18n') return 'b-i18n';
+  return 'b-removed';
+}
+
+function render() {
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = ROWS.filter((r) => {
+    if (activeCat !== 'all' && r.cat !== activeCat) return false;
+    if (!q) return true;
+    return [r.file, r.source, r.producer, r.consumers, r.status, r.catLabel]
+      .join(' ')
+      .toLowerCase()
+      .includes(q);
+  });
+  tbody.innerHTML = filtered.map((r) => `
+    <tr>
+      <td><code>${r.file}</code></td>
+      <td style="white-space:nowrap">${r.size}</td>
+      <td><span class="badge ${catBadgeClass(r.cat)}">${r.catLabel}</span></td>
+      <td>${r.source}</td>
+      <td>${r.producer}</td>
+      <td>${r.consumers}</td>
+      <td><span class="badge ${r.statusClass}">${r.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  btn.classList.add('active');
+  activeCat = btn.dataset.cat;
+  render();
+});
+
+searchInput.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>

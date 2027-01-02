@@ -13,10 +13,13 @@ Lies zuerst verbindlich `prompts/event_rules.md` und alle vorhandenen Einträge 
    * Prüfe bestehende regionale `aktiv`-Einträge stichprobenartig bzw. bei konkreten Änderungen: Sind für ein `aktiv`-Event keine aktuellen Informationen mehr auffindbar oder wurde es abgesagt, setze es auf `noinfo`. Bei jedem stichprobenartig/anlassbezogen live bestätigten Eintrag `lastVerifiedAt` (`YYYY-MM-DD`) und `verifyStatus = "ok"` auffrischen (`prompts/event_rules.md` §2c).
    * **Nachfass-Check fehlende Links (täglich, alle regionalen `aktiv`-Events ab heute):** Filtere alle künftigen regionalen `aktiv`-Events mit **(a) `website` leer UND `anmeldung` leer** oder **(b) `anmeldung` leer und `anmeldung_modus` mit Hinweis auf ausstehenden Link** (z. B. *„noch nicht“*, *„folgt“*, *„TBA“*, *„demnächst“*; **nicht** nach „folgt“ im Freitext `beschreibung` scannen). Prüfe für jeden Treffer: (1) falls eine interne `quelle` (z. B. `fomo.dance`-iCal-Feed) hinterlegt ist, ob dort inzwischen ein Link ergänzt wurde, und (2) kurz per Websuche (Veranstalter, Eventname + Stadt, `site:eventfrog.de` o. Ä.), ob die offizielle Veranstalter-/Ticketseite online ist. Sobald live verifiziert, `website` bzw. `anmeldung` (und ggf. `preis`/`anmeldung_modus`) nachtragen und **`quelle` auf diese offizielle URL umstellen** (ersetzt z. B. `fomo.dance`).
    * **`manuell`-Schutz:** Zeilen mit `status = manuell` **niemals** auf `noinfo` setzen (nur Quelle/Website ergänzen, falls neu online auffindbar).
+   * **Feste Ankerquellen (Feedback `#67`, `#85`, 02.01.2027):**
+     * Hamburg: `https://westcoastswing-hamburg.net/termine/` (Torsten Hauschildt — Masterclasses & Community-Partys).
+     * Mühlhausen (`~139 km` von Hannover): `https://tanzkonzept-erfurt.de/` (prüft Standort Mühlhausen auf WCS-Kurse; Erfurt `> 175 km` gehört zu `maintain_de_nord_ost`).
 
 ## Bewusst NICHT Teil dieses Laufs
 * Keine WSDC-Europa-/Weltweit-Recherche und keine Recherche deutschlandweiter Pro-Events (`> 175 km`) — dafür gibt es `prompts/update_wsdc_pro.txt` und `prompts/update_wsdc_global.txt`.
-* Keine europaweiten Socials außerhalb des 175-km-Luftlinien-Radius — dafür gibt es die Cluster-Prompts `prompts/update_socials_*.txt`.
+* Keine europaweiten Socials/Kurse außerhalb des 175-km-Luftlinien-Radius — dafür gibt es `prompts/maintain_*.txt` und `prompts/radar_non_wsdc.txt`.
 * Keine Massen-Anreicherung alter Beschreibungen oder Voll-Audit aller Bestandszeilen — dafür gibt es `prompts/update_qa_enrichment.txt`.
 
 ## Abschluss

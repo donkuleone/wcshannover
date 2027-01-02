@@ -42,6 +42,7 @@ Lies zuerst verbindlich `prompts/event_rules.md` sowie bestehende Pro-Events (`p
    * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).
 
    * **Verifikation (§2c):** Bei jeder Neuanlage und jeder Live-Prüfung bestehender Pro-Events verbindlich `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` mitsenden.
+   * **Watch-Quelle (Feedback `#70`, 02.01.2027):** Lettland / Riga — `https://rigaswingsback.com/` (*Riga Swings Back*, Non-WSDC Pro-Festival prüfen).
 
 ## Bewusst NICHT Teil dieses Laufs
 * Keine **regelmäßigen Wochenkurse**, keine **reinen Lokal-Partys/Socials** (`prompts/update_socials_eu_ost.txt` / `update_socials_eu_sued.txt`) und keine **kleinen Abend-/Drop-in-Specials**.

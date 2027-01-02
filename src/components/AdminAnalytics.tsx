@@ -237,6 +237,19 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const [detailLoading, setDetailLoading] = useState(false);
   const [pillarFilter, setPillarFilter] = useState<'all' | AutomationPillar>('all');
   const [activeTab, setActiveTab] = useState<'overview' | 'health' | 'schedules' | 'feedback' | 'runs'>('overview');
+  const [runsSort, setRunsSort] = useState<{
+    key: 'started_at' | 'source' | 'status' | 'created' | 'updated' | 'removed' | 'urls_checked' | 'duration_ms';
+    dir: 'asc' | 'desc';
+  }>({ key: 'started_at', dir: 'desc' });
+  const toggleRunsSort = (
+    key: 'started_at' | 'source' | 'status' | 'created' | 'updated' | 'removed' | 'urls_checked' | 'duration_ms',
+  ) => {
+    setRunsSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+        : { key, dir: key === 'source' || key === 'status' ? 'asc' : 'desc' },
+    );
+  };
   const [openFeedbackCount, setOpenFeedbackCount] = useState<number | null>(null);
   const [sourceHealth, setSourceHealth] = useState<{
     counts: { active: number; stale_1y: number; broken: number; paused: number };
@@ -940,19 +953,65 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           <p class="px-4 py-4 text-xs text-wcsNavy-500 dark:text-slate-400">{ta('Noch keine Läufe erfasst. Läufe erscheinen, sobald Prompts')}{' '}<code>{ta('POST /api/admin/runs')}</code>{' '}{ta('nutzen.')}</p>
         ) : (
           <table class="w-full text-left text-xs mt-2">
-            <thead class="border-y border-wcsNavy-200 dark:border-slate-700 text-[11px] uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">
+            <thead class="border-y border-wcsNavy-200 dark:border-slate-700 text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400">
               <tr>
-                <th class="px-4 py-2">{ta('Start')}</th>
-                <th class="px-4 py-2">{ta('Quelle')}</th>
-                <th class="px-4 py-2">{ta('Status')}</th>
-                <th class="px-4 py-2 text-right">{ta('+ neu')}</th>
-                <th class="px-4 py-2 text-right">{ta('~ geändert')}</th>
-                <th class="px-4 py-2 text-right">{ta('− entfernt')}</th>
-                <th class="px-4 py-2 text-right">{ta('Dauer')}</th>
+                {(
+                  [
+                    { key: 'started_at', label: ta('Start'), align: 'left' },
+                    { key: 'source', label: ta('Quelle'), align: 'left' },
+                    { key: 'status', label: ta('Status'), align: 'left' },
+                    { key: 'created', label: ta('+ neu'), align: 'right' },
+                    { key: 'updated', label: ta('~ geändert'), align: 'right' },
+                    { key: 'removed', label: ta('− entfernt'), align: 'right' },
+                    { key: 'urls_checked', label: 'URLs', align: 'right' },
+                    { key: 'duration_ms', label: ta('Dauer'), align: 'right' },
+                  ] as const
+                ).map((col) => {
+                  const active = runsSort.key === col.key;
+                  return (
+                    <th key={col.key} class={`px-4 py-2 ${col.align === 'right' ? 'text-right' : ''}`}>
+                      <button
+                        type="button"
+                        onClick={() => toggleRunsSort(col.key)}
+                        class={`inline-flex items-center gap-1 cursor-pointer hover:text-wcsNavy-900 dark:hover:text-white ${col.align === 'right' ? 'flex-row-reverse' : ''}`}
+                      >
+                        <span>{col.label}</span>
+                        {active && (
+                          <span class="text-[10px]" aria-hidden="true">
+                            {runsSort.dir === 'asc' ? '▲' : '▼'}
+                          </span>
+                        )}
+                      </button>
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody class="divide-y divide-wcsNavy-200/70 dark:divide-slate-700/70">
-              {defaultRuns.map((r) => (
+              {defaultRuns
+                .slice()
+                .sort((a, b) => {
+                  const mul = runsSort.dir === 'asc' ? 1 : -1;
+                  switch (runsSort.key) {
+                    case 'started_at':
+                      return mul * (Date.parse(a.started_at) - Date.parse(b.started_at));
+                    case 'source':
+                      return mul * a.source.localeCompare(b.source);
+                    case 'status':
+                      return mul * a.status.localeCompare(b.status);
+                    case 'created':
+                      return mul * (a.created + a.reactivated - (b.created + b.reactivated));
+                    case 'updated':
+                      return mul * (a.updated + a.enriched - (b.updated + b.enriched));
+                    case 'removed':
+                      return mul * (a.archived + a.deleted - (b.archived + b.deleted));
+                    case 'urls_checked':
+                      return mul * ((a.urls_checked ?? -1) - (b.urls_checked ?? -1));
+                    case 'duration_ms':
+                      return mul * ((a.duration_ms ?? -1) - (b.duration_ms ?? -1));
+                  }
+                })
+                .map((r) => (
                 <Fragment key={r.run_id}>
                   <tr
                     class="cursor-pointer hover:bg-white/60 dark:hover:bg-wcsNavy-900/40"
@@ -964,11 +1023,12 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                     <td class="px-4 py-2 text-right tabular-nums">{r.created + r.reactivated}</td>
                     <td class="px-4 py-2 text-right tabular-nums">{r.updated + r.enriched}</td>
                     <td class="px-4 py-2 text-right tabular-nums">{r.archived + r.deleted}</td>
+                    <td class="px-4 py-2 text-right tabular-nums">{typeof r.urls_checked === 'number' ? r.urls_checked : '–'}</td>
                     <td class="px-4 py-2 text-right tabular-nums">{fmtDuration(r.duration_ms)}</td>
                   </tr>
                   {openRun === r.run_id && (
                     <tr key={`${r.run_id}-detail`}>
-                      <td colSpan={7} class="px-4 py-3 bg-white/60 dark:bg-wcsNavy-900/40">
+                      <td colSpan={8} class="px-4 py-3 bg-white/60 dark:bg-wcsNavy-900/40">
                         {detailLoading && <p>{ta('Lade Details…')}</p>}
                         {detail && (
                           <div class="space-y-2">

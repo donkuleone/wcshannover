@@ -6,6 +6,8 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Erledigte Kurz-To-Dos
 
+- ☑ **Kurs-Radar-Lücke Deutschschweiz & Tessin (`CH`, `LI`)** *(✅ Erledigt am 02.01.2027)* — als 3. Rotations-Cluster `CH-DE-TI-LI` (`isoWeek % 3`) in `prompts/update_courses_at.txt` und `CRAWLER_SOURCES` (`src/lib/coverageScope.ts`) integriert (Romandie bleibt in `courses_fr`).
+
 - ☑ **Länderkennung bei sprachübergreifenden Events (`countryCode`, Option A)** *(✅ Erledigt am 02.01.2027)* — `shouldShowCountryBadge()` in `src/lib/geo.ts` für beide Brands; ISO-Badge in `EventCard.tsx` und `YearTimeline.tsx`.
 
 - ☑ **Automations-Doku-Sync (`docs/automations.md` & `GEMINI.md`)** *(✅ Erledigt am 02.01.2027)* — `docs/automations.md` auf alle 44 Trigger (43 aktiv + 1 pausiert, D1 statt Google Sheet) aktualisiert und Präfix `WCS – ` in `GEMINI.md` nachgezogen.

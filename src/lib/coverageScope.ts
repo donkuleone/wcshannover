@@ -354,9 +354,9 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
   {
     source: 'courses_at',
     radar: 'course',
-    countries: ['AT'],
+    countries: ['AT', 'CH', 'LI'],
     expectedRunHours: 24 * 9,
-    rotationSlots: 2,
+    rotationSlots: 3,
     scheduleStatus: 'active',
     promptFile: 'prompts/update_courses_at.txt',
   },

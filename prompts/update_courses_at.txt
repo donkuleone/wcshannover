@@ -1,22 +1,23 @@
-# Auftrag: Wöchentlicher Kurs-Radar Österreich (rotierend)
+# Auftrag: Wöchentlicher Kurs-Radar Österreich, Deutschschweiz, Tessin & Liechtenstein (rotierend)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=AT` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs&country=AT` sowie analog `&country=CH` und `&country=LI` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Cluster pro Lauf, deterministisch nach ISO-Kalenderwoche)
-Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
+Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
 * **`0` → Cluster `AT-Ost`:** Wien, Niederösterreich (St. Pölten, Ober-Grafendorf, Baden, Wiener Neustadt), Burgenland (Eisenstadt), Steiermark (Graz, Leoben).
 * **`1` → Cluster `AT-West-Süd`:** Oberösterreich (Linz, Wels, Regau, Steyr), Salzburg, Kärnten (Klagenfurt, Villach), Tirol (Innsbruck, Imst, Kufstein), Vorarlberg (Dornbirn, Bregenz, Feldkirch).
+* **`2` → Cluster `CH-DE-TI-LI`:** **Deutschschweiz** (Zürich, Basel, Bern, Winterthur, Luzern, St. Gallen, Zug, Aarau, Chur), **Tessin** (Lugano, Bellinzona, Locarno) und **Liechtenstein** (Vaduz, Schaan). *(Romandie `CH` – Genf, Lausanne, Neuenburg, Fribourg, Sion – bleibt exklusiv in `prompts/update_courses_fr.txt`!)*
 
 *(Bei einem expliziten Initial-Seed darf ein Cluster gezielt übersteuert werden.)*
 
 ## Abgrenzung (wichtig!)
-* **Nur Kurse (`kategorie = kurs`) in Österreich (`countryCode = "AT"`).**
+* **Nur Kurse (`kategorie = kurs`) in Österreich (`AT`), der Deutschschweiz/Tessin (`CH`) und Liechtenstein (`LI`).** Keine Kurse in der französischsprachigen Romandie (`CH`, gehört zu `prompts/update_courses_fr.txt`).
 * Keine offenen Partys/Socials und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`) anlegen – dafür gibt es `prompts/update_socials_at_ch.txt` und `prompts/update_wsdc_pro.txt` / `prompts/update_pro_dach_benelux.txt`.
 * **Optionaler Beifang:** Substanzielle offene Non-Pro-Workshops (`kategorie = workshop`, `≥ 2–3 h`) oder einmalige Schnupper-/Teaser-Termine (`kategorie = sonstiges`), die auf derselben live geprüften Kursseite stehen.
 * **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
 ## Aufgaben pro Lauf (Sweet Spot: Qualität & Token-Sparsamkeit)
 1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**
-   * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`- und `party`-Zeilen mit `countryCode = "AT"` in D1).
+   * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`- und `party`-Zeilen mit `countryCode = "AT"`, `"CH"` bzw. `"LI"` in D1).
    * **Verifizierte Ankerquellen (`AT-Ost`):**
      * Wien: Der Tanzbogen (`https://www.dertanzbogen.at/stundenplan`, `/angebot` — **JS/Supabase-SPA, Live-Browser nötig!**), USI Wien (`https://musi.usi.at/local/musi/sparten.php` — JS-Buchung), Tanzschule Schwebach (`https://schwebach.at/kursangebot/wien/paare/west-coast-swing-grundstufe/` — **JS-Widget, Live-Browser nötig**).
      * Niederösterreich: einfach tanzen / Susanne Paschinger (`https://www.einfachtanzen.com/west-coast-swing`, `/preis`), Salsa y Sol Baden (`https://salsaysol.life/west-coast-swing-classes/`), Tanzschule Weninger / New Town Swing (`https://www.tanzschule-weninger.at/kurse/west-coast-swing/`), Dance & Connect Wr. Neustadt (`https://tanzschule-dc.at/west-coast-swing/`).
@@ -31,9 +32,9 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
    * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
    * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan hinter einem Buchungs-Widget (Nimbuscloud, Eversports, Fitogram) oder rein auf Social Media liegt und nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.
 2. **Pflichtfelder bei jeder Kurs-Zeile (vollständig nach `prompts/sheet_rules.md`):**
-   * `kategorie = "kurs"`, `countryCode = "AT"`, `wsdc = false`, `pro = false`, `source_lang = "de"`.
-   * `id` nach Schema `at-kurs-<stadt>-<anbieter>-<kurzname>` (ohne Umlaute, kleingeschrieben; bei Einzelterminen optional `-<jjjjmmtt>`).
-   * `regionLabel` = reiner Ortsname **ohne** `· ~… km` und ohne `(AT)`.
+   * `kategorie = "kurs"`, `countryCode = "AT"` / `"CH"` / `"LI"`, `wsdc = false`, `pro = false`, `source_lang = "de"` (im Tessin ggf. `"it"`).
+   * `id` nach Schema `<cc>-kurs-<stadt>-<anbieter>-<kurzname>` (ohne Umlaute, kleingeschrieben; bei Einzelterminen optional `-<jjjjmmtt>`).
+   * `regionLabel` = reiner Ortsname **ohne** `· ~… km` und ohne `(AT)`/`(CH)`/`(LI)`.
    * `beschreibung`: ≥ 180 Zeichen (Richtwert 180–350 Zeichen, Lead-First, inklusive Level-Fokus, Ablauf/Partnerwechsel und verifiziertem ÖPNV-/Standort-Hinweis, wenn belegt – niemals raten!).
    * **`wiederholung` (WICHTIG für Timeline-Ausrollung!):** Bei allen laufenden wöchentlichen Kursen **und befristeten Mehrfach-Kursen** (`course_format = laufend` oder mehrwöchige `kursreihe` mit festem Wochentag) **immer** setzen (z. B. `Montags`, `Dienstags`, …). Bei einmaligen Schnupperterminen oder einzelnen Wochenend-Workshops (z. B. `Sa/So` mit `endDatum`) **leer** lassen.
    * **Alle strukturierten Kursfelder (§2b):**
@@ -43,7 +44,7 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
      * `course_format` (`laufend`, `kursreihe`, `schnupperkurs`, `probestunde`)
      * `course_entry` (`jederzeit`, `fester_start`, `probestunde`, `auf_anfrage`)
      * `course_partner` (`rotation`, `egal`, `fester_partner`, `unbekannt`)
-     * `course_language` (`de`, ggf. `en` für englischsprachige Kurse z. B. bei Der Tanzbogen)
+     * `course_language` (`de`, ggf. `it` im Tessin oder `en` für englischsprachige Kurse z. B. bei Der Tanzbogen)
      * `last_verified_at` = heutiges Datum (`YYYY-MM-DD`)
      * `verify_status` = `"ok"`
    * **`lat` / `lng`:** über Nominatim (max. 1 Request/s) aus dem verifizierten `ort` ergänzen, damit Umkreissuche und Karte sofort funktionieren.
@@ -52,5 +53,5 @@ Berechne zu Beginn `isoWeek % 2` (z. B. via `date +%V`):
 ## Abschluss
 * Alle Änderungen über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Header `X-Run-Id: <runId>`).
 * Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen (exportiert D1 → `courses.json` + `courses-translations-en.json` und übersetzt neue Kurse automatisch `DE → EN`).
-* Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1, §5) mit **`source = courses_at`** ausführen (im Summary das bearbeitete Cluster `AT-Ost` / `AT-West-Süd` nennen!).
+* Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1, §5) mit **`source = courses_at`** ausführen (im Summary das bearbeitete Cluster `AT-Ost` / `AT-West-Süd` / `CH-DE-TI-LI` nennen!).
 * **Run-Feedback (`prompts/sheet_rules.md` §5):** Bis zu 3 wiederverwendbare Hinweise (z. B. Widget-Anbieter, gute Sammelkalender, tote URLs) per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id`.

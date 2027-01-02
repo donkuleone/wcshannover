@@ -56,7 +56,7 @@ Alle 24 folgenden Quellen sind seit dem **31.12.2026** sowohl in `CRAWLER_SOURCE
 
 | # | Status | `source` | Prompt-Datei | Region |
 | :-- | :-- | :-- | :-- | :-- |
-| 21 | Aktiv | `courses_at` | `prompts/update_courses_at.txt` | Österreich (`AT`) |
+| 21 | Aktiv | `courses_at` | `prompts/update_courses_at.txt` | Österreich (`AT`), Deutschschweiz & Tessin (`CH`), Liechtenstein (`LI`) |
 | 22 | Aktiv | `courses_benelux` | `prompts/update_courses_benelux.txt` | Benelux (`NL, BE, LU`) |
 | 23 | Aktiv | `courses_pl` | `prompts/update_courses_pl.txt` | Polen (`PL`) |
 | 24 | Aktiv | `courses_fr` | `prompts/update_courses_fr.txt` | Frankreich & Romandie (`FR, CH` Romandie) |

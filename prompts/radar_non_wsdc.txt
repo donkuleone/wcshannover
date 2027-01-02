@@ -43,4 +43,4 @@ Berechne zu Beginn `dayOfYear % 4` (z. B. via `date +%-j`, `(( $(date +%-j) % 4 
      3. `[kleiner_markt]` in winzigen Märkten (nur wenn noch ein Slot frei ist; keine Wiederholung bereits bekannter Hinweise).
 6. **Abschluss:**
    * Bei ≥ 1 Neuanlage: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
-   * Lauf beenden: `POST https://sugarpush.dance/api/admin/runs/<runId>` mit kurzer `summary` (aktives Rotations-Cluster, Anzahl neuer Domains & angelegter Events/Kurse, abgegebene Feedback-Einträge).
+   * Lauf beenden: `POST https://sugarpush.dance/api/admin/runs/<runId>` mit kurzer `summary`, die **immer** exakt mit `Cluster <0|1|2|3> (<Name>):` beginnt (z. B. `Cluster 0 (DACH): …`, `Cluster 1 (Übriges Europa): …`, `Cluster 2 (Nordamerika): …`, `Cluster 3 (APAC & Levante): …`), gefolgt von Anzahl neuer Domains, angelegter Events/Kurse und Feedback-Einträgen.

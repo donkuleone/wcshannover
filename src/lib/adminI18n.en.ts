@@ -502,6 +502,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Automation': 'Automation',
   'Bestandspflege (18)': 'Maintenance (18)',
   'Discovery-Radar (1)': 'Discovery radar (1)',
+  'Discovery-Radar nach Bereich': 'Discovery radar by region',
   'Gesundheits-Ampel, 3-Säulen-Überblick, Prompt-Feedback und Lauf-Protokoll.': 'Health indicator, 3-pillar overview, prompt feedback, and run log.',
   'Letzter Lauf': 'Last run',
   'Spezial-Jobs': 'Specialist jobs',

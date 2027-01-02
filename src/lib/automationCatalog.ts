@@ -8,6 +8,34 @@
 export type AutomationPillar = 'maintain' | 'radar' | 'specialist';
 export type AutomationStatus = 'active' | 'paused' | 'temporary';
 
+export interface RadarClusterSpec {
+  id: 0 | 1 | 2 | 3;
+  name: string;
+  regions: string;
+  /** Erwartete Maximalpause je Cluster in Stunden (4-Tage-Rotation + Puffer). */
+  expectedHours: number;
+}
+
+export const RADAR_CLUSTERS: readonly RadarClusterSpec[] = [
+  { id: 0, name: 'Cluster 0 · DACH', regions: 'DE > 175 km, AT, CH, LI', expectedHours: 24 * 6 },
+  { id: 1, name: 'Cluster 1 · Übriges Europa', regions: 'FR, Benelux, UK/IE, PL, Nord, Ost, Süd', expectedHours: 24 * 6 },
+  { id: 2, name: 'Cluster 2 · Nordamerika', regions: 'US, CA', expectedHours: 24 * 6 },
+  { id: 3, name: 'Cluster 3 · APAC & Levante', regions: 'AU, NZ, JP, KR, SEA, TR, IL, AE, AM', expectedHours: 24 * 6 },
+];
+
+/** Ordnet eine `radar_non_wsdc`-Lauf-Summary dem jeweiligen Rotations-Cluster (0–3) zu. */
+export function matchRadarCluster(summary: string | null | undefined): 0 | 1 | 2 | 3 | null {
+  const s = (summary ?? '').trim();
+  if (!s) return null;
+  const numMatch = s.match(/(?:cluster|rotation|tag)\s*([0-3])\b/i);
+  if (numMatch) return Number(numMatch[1]) as 0 | 1 | 2 | 3;
+  if (/\bDACH\b/i.test(s)) return 0;
+  if (/übriges\s+europa/i.test(s)) return 1;
+  if (/nordamerika/i.test(s)) return 2;
+  if (/ozeanien|apac|levante/i.test(s)) return 3;
+  return null;
+}
+
 export interface AutomationCatalogEntry {
   /** Primärer `source`-Schlüssel in `sync_runs` (bei Dispatchern ein Array von Cluster-Sources). */
   source: string;

@@ -44,7 +44,7 @@ Jede Automation zieht zuerst den aktuellen Stand des Repositories (`git pull`), 
 | 17 | **Pausiert** | WCS – Prompt-Feedback & Triage | `feedback_triage` | `prompts/update_feedback_triage.txt` | Pausiert seit 26.12.2026 | — | Pro | Triage läuft on-demand in Chat-Sessions direkt gegen D1 (`GET /api/admin/feedback?status=open`). |
 | 18 | Aktiv | WCS – Weekly Top-1 Seeding-Worker | `seeding_weekly` | `prompts/update_seeding_weekly.txt` | Mo, 09:00 | 9 Tage | Flash | Wählt 1 priorisiertes EU-Land pro Woche (`events.json` + `seeding_cooldown.json`) und führt `<CC>-SEED` + `<CC>-ORGS` / `<CC>-CHECK` aus. |
 | 19 | Aktiv | WCS [04 Pro EU] Europa-Rotation (2×/Woche) | `pro_dach_benelux`, `pro_eu_west`, `pro_eu_nord`, `pro_eu_ost_sued` | `prompts/update_pro_eu_rotation.txt` | Mo & Do, 07:00 (`0 7 * * 1,4`) | 18 Tage / Cluster | Flash | Least-Recently-Run-Dispatcher über 4 EU-Pro-Cluster (max. 10 Events/Lauf). |
-| 20 | Aktiv | WCS [05 Pro Global] Weltweit-Rotation (wöchentlich) | `pro_oceania`, `pro_asia`, `pro_na`, `pro_latam_other` | `prompts/update_pro_global_rotation.txt` | So, 09:00 (`0 9 * * 0`) | 35 Tage / Cluster | Flash | Dispatcher für globale Non-WSDC Pro-Events außerhalb Europas. Trigger: `8f8919e4-5f06-492e-9fe3-37f08859c768`. |
+| 20 | Aktiv | WCS – Weltweit-Rotation (wöchentlich) | `pro_oceania`, `pro_asia`, `pro_na`, `pro_latam_other` | `prompts/update_pro_global_rotation.txt` | So, 09:00 (`0 9 * * 0`) | 35 Tage / Cluster | Flash | Dispatcher für globale Non-WSDC Pro-Events außerhalb Europas. Trigger: `c761b91a-bd74-53be-a565-3759e604c304`. |
 
 ---
 

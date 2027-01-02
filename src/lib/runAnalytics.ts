@@ -388,6 +388,7 @@ export interface RunRow {
   tokens_in: number | null;
   tokens_out: number | null;
   cost_estimate: number | null;
+  urls_checked?: number | null;
   summary?: string | null;
 }
 

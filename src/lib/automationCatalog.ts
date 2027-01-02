@@ -23,6 +23,13 @@ export const RADAR_CLUSTERS: readonly RadarClusterSpec[] = [
   { id: 3, name: 'Cluster 3 · APAC & Levante', regions: 'AU, NZ, JP, KR, SEA, TR, IL, AE, AM', expectedHours: 24 * 6 },
 ];
 
+/** Ab so vielen geprüften URLs im letzten Lauf zeigt Bestandspflege eine Kapazitäts-Warnung. */
+export const MAINTAIN_URLS_WARN_THRESHOLD = 60;
+
+export function isMaintainUrlWarning(pillar: AutomationPillar, urlsChecked: number | null | undefined): boolean {
+  return pillar === 'maintain' && typeof urlsChecked === 'number' && urlsChecked >= MAINTAIN_URLS_WARN_THRESHOLD;
+}
+
 /** Ordnet eine `radar_non_wsdc`-Lauf-Summary dem jeweiligen Rotations-Cluster (0–3) zu. */
 export function matchRadarCluster(summary: string | null | undefined): 0 | 1 | 2 | 3 | null {
   const s = (summary ?? '').trim();

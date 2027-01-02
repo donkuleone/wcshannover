@@ -4,7 +4,9 @@ import type { OverdueEntry, RunRow, SourceRanking } from '../lib/runAnalytics.ts
 import {
   AUTOMATION_CATALOG,
   AUTOMATION_PILLAR_META,
+  MAINTAIN_URLS_WARN_THRESHOLD,
   RADAR_CLUSTERS,
+  isMaintainUrlWarning,
   matchRadarCluster,
   type AutomationCatalogEntry,
   type AutomationPillar,
@@ -331,6 +333,22 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       radarLastByCluster.set(cid, r);
     }
   }
+  const lastUrlsBySource = new Map<string, number>();
+  for (const r of data.runs) {
+    if (r.status === 'running' || typeof r.urls_checked !== 'number') continue;
+    if (!lastUrlsBySource.has(r.source)) {
+      lastUrlsBySource.set(r.source, r.urls_checked);
+    }
+  }
+  const maintainUrlWarnings = AUTOMATION_CATALOG.filter(
+    (entry) =>
+      entry.status === 'active' &&
+      isMaintainUrlWarning(entry.pillar, lastUrlsBySource.get(entry.source)),
+  ).map((entry) => ({
+    source: entry.source,
+    name: entry.name,
+    urlsChecked: lastUrlsBySource.get(entry.source)!,
+  }));
   const nowMs = Date.now();
 
   return (
@@ -365,7 +383,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         {(
           [
             { id: 'overview', label: ta('Übersicht') },
-            { id: 'health', label: ta('Gesundheit'), badge: overdueAlerts.length > 0 ? overdueAlerts.length : null },
+            { id: 'health', label: ta('Gesundheit'), badge: overdueAlerts.length > 0 ? overdueAlerts.length : maintainUrlWarnings.length > 0 ? maintainUrlWarnings.length : null, badgeTone: overdueAlerts.length > 0 ? 'rose' : 'amber' },
             { id: 'schedules', label: ta('Automations & Zeitpläne') },
             { id: 'feedback', label: ta('Feedback'), badge: openFeedbackCount && openFeedbackCount > 0 ? openFeedbackCount : null },
             { id: 'runs', label: ta('Läufe') },
@@ -389,7 +407,11 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
               {tab.label}
               {'badge' in tab && tab.badge ? (
                 <span class={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
-                  isActive ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'
+                  isActive
+                    ? 'bg-white/25 text-white'
+                    : 'badgeTone' in tab && tab.badgeTone === 'amber'
+                      ? 'bg-amber-500 text-white'
+                      : 'bg-rose-500 text-white'
                 }`}>
                   {tab.badge}
                 </span>
@@ -404,7 +426,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       <div
         data-automation-health
         class={`rounded-2xl border p-4 space-y-3 ${
-          overdueAlerts.length > 0
+          overdueAlerts.length > 0 || maintainUrlWarnings.length > 0
             ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/70'
             : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
         }`}
@@ -413,7 +435,11 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           <div class="flex items-center gap-2">
             <span
               class={`inline-block w-2.5 h-2.5 rounded-full ${
-                overdueAlerts.length > 0 ? 'bg-rose-500' : 'bg-emerald-500'
+                overdueAlerts.length > 0
+                  ? 'bg-rose-500'
+                  : maintainUrlWarnings.length > 0
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-500'
               }`}
               aria-hidden="true"
             />
@@ -424,10 +450,16 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
             </h3>
           </div>
           <span class="text-[11px] font-semibold text-wcsNavy-600 dark:text-slate-300 tabular-nums">
-            {ta('{ok} ok · {overdue} überfällig', {
-              ok: overdueEntries.length - overdueAlerts.length,
-              overdue: overdueAlerts.length,
-            })}
+            {maintainUrlWarnings.length > 0
+              ? ta('{ok} ok · {warn} Warnung · {overdue} überfällig', {
+                  ok: overdueEntries.length - overdueAlerts.length,
+                  warn: maintainUrlWarnings.length,
+                  overdue: overdueAlerts.length,
+                })
+              : ta('{ok} ok · {overdue} überfällig', {
+                  ok: overdueEntries.length - overdueAlerts.length,
+                  overdue: overdueAlerts.length,
+                })}
           </span>
         </div>
 
@@ -444,6 +476,30 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                 </span>
               </div>
             ))}
+          </div>
+        )}
+
+        {maintainUrlWarnings.length > 0 && (
+          <div class="pt-2 border-t border-amber-200/80 dark:border-amber-800/50 space-y-2" data-maintain-url-warnings>
+            <div class="text-xs font-semibold text-amber-800 dark:text-amber-300">
+              {ta('Bestandspflege mit vielen URLs (≥ {threshold})', { threshold: MAINTAIN_URLS_WARN_THRESHOLD })}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+              {maintainUrlWarnings
+                .slice()
+                .sort((a, b) => b.urlsChecked - a.urlsChecked)
+                .map((w) => (
+                  <div
+                    key={w.source}
+                    class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-amber-200 dark:border-amber-800/70 px-3 py-2 flex items-center justify-between gap-2"
+                  >
+                    <span class="font-semibold text-wcsNavy-900 dark:text-white truncate">{w.name}</span>
+                    <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
+                      {ta('{n} URLs', { n: w.urlsChecked })}
+                    </span>
+                  </div>
+                ))}
+            </div>
           </div>
         )}
 
@@ -537,6 +593,14 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                   </h4>
                   <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{meta.subtitle}</span>
                 </div>
+                {pillar === 'maintain' && maintainUrlWarnings.length > 0 && (
+                  <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+                    {ta('{n} Bestandspflege-Läufe prüfen aktuell ≥ {threshold} URLs (nah am ~65-Domain-Budget).', {
+                      n: maintainUrlWarnings.length,
+                      threshold: MAINTAIN_URLS_WARN_THRESHOLD,
+                    })}
+                  </div>
+                )}
                 <div class="overflow-x-auto rounded-xl border border-wcsNavy-200/80 dark:border-slate-700/80 bg-white dark:bg-wcsNavy-900/60">
                   <table class="w-full text-left text-xs">
                     <thead class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 border-b border-wcsNavy-200/70 dark:border-slate-700/70">
@@ -552,6 +616,8 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                         const h = resolveCatalogHealth(entry);
                         const isPaused = entry.status === 'paused';
                         const isTemp = entry.status === 'temporary';
+                        const lastUrls = lastUrlsBySource.get(entry.source);
+                        const hasUrlWarn = isMaintainUrlWarning(entry.pillar, lastUrls);
                         return (
                           <tr
                             key={entry.source}
@@ -581,27 +647,37 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                                 </span>
                               ) : (
                                 <div class="inline-flex flex-col items-end gap-0.5">
-                                  <span
-                                    class={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                                      h.anyOverdue
-                                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                  <div class="inline-flex items-center gap-1">
+                                    {hasUrlWarn && typeof lastUrls === 'number' && (
+                                      <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 tabular-nums">
+                                        {ta('Viele URLs ({n})', { n: lastUrls })}
+                                      </span>
+                                    )}
+                                    <span
+                                      class={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                                        h.anyOverdue
+                                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                          : isTemp
+                                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                            : h.lastRunAt
+                                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                              : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
+                                      }`}
+                                    >
+                                      {h.anyOverdue
+                                        ? ta('überfällig')
                                         : isTemp
-                                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                          ? ta('temporär')
                                           : h.lastRunAt
-                                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                            : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
-                                    }`}
-                                  >
-                                    {h.anyOverdue
-                                      ? ta('überfällig')
-                                      : isTemp
-                                        ? ta('temporär')
-                                        : h.lastRunAt
-                                          ? ta('ok')
-                                          : ta('wartet')}
-                                  </span>
+                                            ? ta('ok')
+                                            : ta('wartet')}
+                                    </span>
+                                  </div>
                                   <span class="text-[10px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
                                     {h.lastRunAt ? fmtDateTime(h.lastRunAt) : ta('noch kein Lauf')}
+                                    {!hasUrlWarn && entry.pillar === 'maintain' && typeof lastUrls === 'number'
+                                      ? ` · ${ta('{n} URLs', { n: lastUrls })}`
+                                      : ''}
                                   </span>
                                 </div>
                               )}
@@ -640,6 +716,11 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                   ? ta('{n} überfällig', { n: overdueAlerts.length })
                   : ta('Alle im Takt')}
               </div>
+              {maintainUrlWarnings.length > 0 && (
+                <div class="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-0.5 tabular-nums">
+                  {ta('{n} mit Warnung (viele URLs)', { n: maintainUrlWarnings.length })}
+                </div>
+              )}
               <div class="text-[11px] text-wcsPink-600 dark:text-wcsPink-400 font-semibold mt-1">
                 {ta('Details öffnen →')}
               </div>

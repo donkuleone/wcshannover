@@ -174,9 +174,9 @@ TL;DR: As a dead end, “Novice Hell” isn't really true — as a feeling, it t
 ## 10. Lokalisierte Titel & Beschreibungen (`FR` / `PL` — EN-Timeline)
 
 ### Français (`fr`)
-**Titel (`54 Zeichen`):**
+**Titel (`48 Zeichen`):**
 ```text
-Le « Novice Hell » existe-t-il ? 28 476 danseurs WCS
+« Novice Hell » : analyse de 28 476 profils WSDC
 ```
 **Beschreibung:**
 ```text
@@ -201,9 +201,9 @@ Chapitres :
 ```
 
 ### Polski (`pl`)
-**Titel (`53 Zeichen`):**
+**Titel (`42 Zeichen`):**
 ```text
-Czy „Novice Hell” istnieje? 28 476 tancerzy WCS
+„Novice Hell”: analiza 28 476 profili WSDC
 ```
 **Beschreibung:**
 ```text

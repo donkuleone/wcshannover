@@ -264,4 +264,14 @@ Wenn man Sugar Push selbstbewusst zeigt, kommt völlig zu Recht schnell die Frag
   * Kostenlose Event-Seite auf `sugarpush.dance` direkt verlinken + einladen, lokale Socials/Kurse in 30 Sekunden mitzumelden, damit Reisende aus Europa sie finden.
   * Sobald Data Insights Teil 3 (`/insights/wcs-regions/`) live ist: *„Wir haben 20 europäische Länder ausgewertet — auch euer Festival war Teil der europäischen Perspektive!“*
 
+### 4f. Reddit- & Social-Post-Leitplanken *(Erfahrung aus Data Story #2 „Novice Hell“, 02.01.2027)*
+
+* **Beobachtung (`r/WestCoastSwing`, 400+ Aufrufe in ~1 Std.):** Die Mock-Grafik (*Same 5 Finals. Very Different Calendars.*) erzielte im Feed schnell Reichweite (USA/DE/UK/CA), null Gegenwind und eine echte Fachfrage (`fireheart337`). Da das Bild die Kernaussage jedoch bereits vollständig zeigte, blieben die meisten Leser:innen im Reddit-Feed statt extern auf YouTube oder die Website weiterzuklicken.
+* **Verbindliche Veröffentlichungs-Regeln für künftige Data Stories:**
+  1. **Im Bild nicht alles spoilern:** Die Social-Grafik liefert weiter echten, ehrlichen Mehrwert — zeigt aber bewusst **nur einen überraschenden Ausschnitt** und lässt das *„Warum ist das so?“* sowie den Rest der Auswertung offen für Video & interaktive Seite.
+  2. **Ruhiger Kanal-Split:** **Reddit** dient primär für **Sichtbarkeit, Markenvertrauen & ehrliches Community-Feedback** (nicht als Klick-Maschine für lange YouTube-Videos). Für direkte **Website-/Video-Klicks** vorrangig **WCS-Facebook-Gruppen & Discord** nutzen.
+  3. **Kein Zahlen-Alarm im Titel & ruhige Quellenangabe:** Im Titel ohne große Gesamt-Datenbankzahlen (z. B. *„Was die Daten zeigen“* statt *„28.476 Profile durchforstet“*). Anonymisierung (*null Namen, null WSDC-IDs, kein individuelles Tracking*) klar betonen; Quellen respektvoll im unteren Abschnitt nennen.
+  4. **Natürliches Timing:** Zwischen zwei Data-Story-Posts ca. **5–7 Tage Abstand** lassen, damit sich Themen nicht überschneiden und das Format ruhig wirkt.
+  5. **YouTube-Cockpit & 4-Sprachen-Matrix:** Titel & Beschreibung immer für **alle 4 Sprachen (`EN`, `DE`, `FR`, `PL`)** pflegen (inkl. EN-Timeline-Kapiteln); eigene Tonspur & eigenes Thumbnail nur für **DE** (`-de-dub-for-en.m4a`); **FR & PL** nutzen `.vtt`-Untertitel (im `youtube-nocookie.com`-Embed per `cc_load_policy=1&cc_lang_pref=fr|pl` automatisch aktiv).
+
 

@@ -911,6 +911,24 @@
     "query": "6550 Bonsor Ave, Burnaby, BC V5H 3G4 (CA)",
     "updatedAt": "2026-12-29"
   },
+  "calgary|ballroom & country dance studio (top floor, window side), 121c 17th ave ne, calgary, ab": {
+    "lat": 51.045606,
+    "lng": -114.057541,
+    "query": "Calgary, AB (CA)",
+    "updatedAt": "2027-01-02"
+  },
+  "calgary|ballroom & country dance studio, 121c 17 ave ne, calgary, ab t2e 1l7": {
+    "lat": 51.045606,
+    "lng": -114.057541,
+    "query": "Calgary, AB T2E 1L7 (CA)",
+    "updatedAt": "2027-01-02"
+  },
+  "calgary|ballroom & country dance studio, 121c 17th ave ne, calgary, ab": {
+    "lat": 51.045606,
+    "lng": -114.057541,
+    "query": "Calgary, AB (CA)",
+    "updatedAt": "2027-01-02"
+  },
   "calgary|calgary, ab": {
     "lat": 51.045606,
     "lng": -114.057541,
@@ -4978,6 +4996,12 @@
     "lng": null,
     "query": "Ramada Inn Windsor Locks, CT, Windsor Locks, Connecticut, Windsor Locks (US)",
     "updatedAt": "2026-12-17"
+  },
+  "winnipeg|active living centre (studio 268), university of manitoba fort garry campus, winnipeg, mb": {
+    "lat": 49.895537,
+    "lng": -97.138458,
+    "query": "Winnipeg, MB (CA)",
+    "updatedAt": "2027-01-02"
   },
   "winnipeg|ted motyka dance studio, 460 main street, winnipeg, mb": {
     "lat": 49.897485,

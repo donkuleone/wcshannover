@@ -236,6 +236,10 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const [pillarFilter, setPillarFilter] = useState<'all' | AutomationPillar>('all');
   const [activeTab, setActiveTab] = useState<'overview' | 'health' | 'schedules' | 'feedback' | 'runs'>('overview');
   const [openFeedbackCount, setOpenFeedbackCount] = useState<number | null>(null);
+  const [sourceHealth, setSourceHealth] = useState<{
+    counts: { active: number; stale_1y: number; broken: number; paused: number };
+    flagged: { domain: string; status: string; consecutive_errors: number; diagnosis: string }[];
+  } | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -250,6 +254,19 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       if (typeof fb?.counts?.open === 'number') setOpenFeedbackCount(fb.counts.open);
     } catch {
       // Optionaler Zähler – Fehler blockiert die Übersicht nicht
+    }
+    try {
+      const sh = await fetchJson<{
+        ok?: boolean;
+        counts?: { active: number; stale_1y: number; broken: number; paused: number };
+        items?: { domain: string; status: string; consecutive_errors: number; diagnosis: string }[];
+      }>('/api/admin/sources/report?limit=100');
+      if (sh?.ok && sh.counts) {
+        const flagged = (sh.items || []).filter((i) => i.status === 'broken' || i.status === 'stale_1y');
+        setSourceHealth({ counts: sh.counts, flagged });
+      }
+    } catch {
+      // Optional – Migration 037 ggf. noch nicht aktiv
     }
   }, [days, fetchJson]);
 
@@ -541,6 +558,50 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
             })}
           </div>
         </div>
+
+        {sourceHealth && (
+          <div class="pt-2 border-t border-wcsNavy-200/70 dark:border-slate-700/70 space-y-2" data-source-health>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <span class="text-xs font-semibold text-wcsNavy-800 dark:text-slate-200">
+                {ta('Quellen-Gesundheit')}
+              </span>
+              <span class="text-[11px] text-wcsNavy-600 dark:text-slate-300 tabular-nums">
+                {ta('{active} aktiv · {stale} ≥1 Jahr ohne Update · {broken} defekt · {paused} pausiert', {
+                  active: sourceHealth.counts.active,
+                  stale: sourceHealth.counts.stale_1y,
+                  broken: sourceHealth.counts.broken,
+                  paused: sourceHealth.counts.paused,
+                })}
+              </span>
+            </div>
+            {sourceHealth.flagged.length > 0 && (
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                {sourceHealth.flagged.slice(0, 12).map((s) => (
+                  <div
+                    key={s.domain}
+                    class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-amber-200 dark:border-amber-800/70 px-3 py-2 flex flex-col gap-0.5"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold text-wcsNavy-900 dark:text-white truncate">{s.domain}</span>
+                      <span class={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                        s.status === 'broken'
+                          ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                          : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                      }`}>
+                        {s.status === 'broken'
+                          ? ta('defekt ({n}×)', { n: s.consecutive_errors })
+                          : ta('≥1 Jahr still')}
+                      </span>
+                    </div>
+                    {s.diagnosis && (
+                      <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400 truncate">{s.diagnosis}</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       )}
 

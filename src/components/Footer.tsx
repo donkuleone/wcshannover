@@ -75,6 +75,22 @@ export function Footer({ isSubpage = false }: FooterProps) {
                 </a>
               );
             })}
+            {ACTIVE_BRAND.id === 'sugarpush' && (
+              <>
+                <a
+                  href={resolveHref('/about/', false)}
+                  class="hover:text-wcsPink-500 transition-colors"
+                >
+                  {t('nav.about', locale)}
+                </a>
+                <a
+                  href={resolveHref('#impressum', false)}
+                  class="hover:text-wcsPink-500 transition-colors"
+                >
+                  {t('nav.imprint', locale)}
+                </a>
+              </>
+            )}
           </nav>
         </div>
 

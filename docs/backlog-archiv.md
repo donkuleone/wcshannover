@@ -62,6 +62,9 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Onboarding, Video & Reichweite
 
+* **YouTube Stufe 3 „Erweiterte Funktionen“ freischalten (6-Sekunden-Video-Verifizierung) *(erledigt am 02.01.2027)*:**
+  * Bestätigungs-E-Mail von YouTube für die erweiterten Funktionen liegt vor; das Gate für Multi-Language Audio & weitere Kanal-Features ist damit erfüllt.
+
 * **Teaser-Video („Kurz-Tour“) nativ per HTML5 auf `wcs-hannover.de` einbinden — *Umgesetzt (19.12.2026)*:**
   * Live über Cloudflare R2 (`https://media.sugarpush.dance/hannover/videos/wcs-hannover-teaser-v1.mp4` + `.webp` + `.en.vtt`), eingebunden als Hero-Pill (`#open-teaser-video-hero`), HTML5-Video-Modal (`#teaser-video-modal`) und Zweit-Anker (`#kurz-tour`) über `#geschichte` (nur `wcs-hannover.de`, Details in `docs/cloudflare-r2.md`).
 

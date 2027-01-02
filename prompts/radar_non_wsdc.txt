@@ -30,6 +30,7 @@ Berechne zu Beginn `dayOfYear % 4` (z. B. via `date +%-j`, `(( $(date +%-j) % 4 
 4. **Live-Prüfung & Neuanlage:**
    * Prüfe jede neue Fund-URL direkt live vom Server (`curl -sL` oder Live-Browser).
    * Lege verifizierte neue Socials, Kurse und Non-WSDC-Workshops vollständig nach `prompts/event_rules.md` an (Beschreibung ≥ 180 Zeichen, bei Kursen `course_*`-Felder §2b, `lastVerifiedAt` heute `YYYY-MM-DD`, `verifyStatus = "ok"`).
+   * **Quellen-Qualitätsgate:** Keine generischen Suchseiten (`eventbrite.com/d/...`, `meetup.com/find/...`), Branchenverzeichnisse (`thedancestudiofinder.com`, `6amcity.com`) oder alten News-Artikel als Hauptquelle für wiederkehrende Serien speichern — zuerst die dauerhafte offizielle Club-/Studio-Website ermitteln.
    * Sobald eine neue Quelle in D1 steht, übernimmt sie ab dem nächsten Lauf automatisch der zuständige `maintain_*`-Job! Falls ein Fund zu einer zuvor pausierten/defekten Domain gehört, zusätzlich `POST https://sugarpush.dance/api/admin/sources/report` mit `{"items":[{"domain":"...","outcome":"updated","httpStatus":200}]}` senden (automatische Reaktivierung).
 5. **Feedback-Gate (verbindlich bei `0` Treffern & bei neuen Erkenntnissen):**
    * **Zero-Result-Pflicht (`category = "prompt_gap"`):** Liefert ein relevanter Markt oder eine gezielt gesuchte Stadt **`0` neue verifizierte Quellen**, sende **genau 1 kurzes Feedback** per `POST https://sugarpush.dance/api/admin/feedback` (Header `Authorization: Bearer $ADMIN_API_TOKEN` + `X-Run-Id: <runId>`) mit:

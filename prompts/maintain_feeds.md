@@ -9,6 +9,7 @@
 * **UA-Fallback bei `403`/`502`/`503`:** Manche WAFs (z. B. `frankfurt-tanzt.de`, `symphonyswing.de`, `choreocamp.com`, `fairbanksballroom.dance`, `michelledance.com`, `vmacpdx.com`) blockieren gespoofte Chrome-UAs mit `502`/`503`/`403`, liefern aber mit **Standard-`curl`-UA** sofort `HTTP 200 OK`. Bei `403`/`502`/`503` einmal ohne gespooften UA erneut testen; bei unvollständiger SSL-Kette (`manfred-s.de`, `pulse-dance.co.uk`) optional `curl -k`.
 * **Stille 302-Fallbacks prüfen:** HTTP `200` allein genügt bei Ticketing-Links nicht (z. B. `passport.dance`: gültige Eventseite ~6 KB mit Datum im `<title>`, fehlende Termine leiten per `302` auf die ~185-KB-Übersichtsseite um).
 * **Meta-Refresh & JS-Container:** Auf leere HTML-Stubs mit `<meta http-equiv="refresh">` (z. B. `dancefanatics.com` → `WannaDance/News.html`), Inertia.js `data-page`-JSON, eingebettete JSON-Arrays, JSON-LD oder versteckte Google-Calendar-ICS-IDs achten.
+* **Bekannte `JS-only`/Wix-Kalender (Browser-Check / QA-Feed-Suche):** `westcoastswing-tokyo.com`, `dertanzbogen.at`, `tuetanzt.de`, `dfdancestudio.com`, `nextgenswingdance.com`, `hollywoodballroomdc.com` liefern per `curl` nur leere JS-Shells — in `maintain_*` nicht alle 2 Tage nutzlos blind stempeln; einmalige Suche nach versteckten `.ics`-/RSS-/`wp-json`-Feeds über `prompts/update_qa_enrichment.txt`.
 
 ---
 

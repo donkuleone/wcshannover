@@ -228,4 +228,46 @@ describe('wsdcCommunityInsights', () => {
     const jp = out.regionalAllStarAndProgression.byCountry.find((c) => c.countryCode === 'JP')!;
     expect(jp.drivers).toBeNull();
   });
+
+  it('computes dualRoleNoviceSplit for F->L vs L->F off-role Novice->INT', () => {
+    const snap = buildSyntheticSnapshot();
+    // 11 primary Followers already INT+ before dancing NOV as Leader (F->L)
+    for (let i = 0; i < 11; i++) {
+      snap.dancers[String(400 + i)] = {
+        r: 'F',
+        req: 'ADV',
+        ry: 2026,
+        c: [
+          [202201, 1, 'INT', 'F', '1', 10],
+          [202301, 1, 'NOV', 'L', '1', 12],
+          [202307, 1, 'INT', 'L', 'F', 1], // 6 months
+        ],
+      };
+    }
+    // 10 primary Leaders already INT+ before dancing NOV as Follower (L->F)
+    for (let i = 0; i < 10; i++) {
+      snap.dancers[String(500 + i)] = {
+        r: 'L',
+        req: 'ADV',
+        ry: 2026,
+        c: [
+          [202201, 1, 'INT', 'L', '1', 10],
+          [202301, 1, 'NOV', 'F', '2', 8],
+          [202401, 1, 'INT', 'F', 'F', 1], // 12 months
+        ],
+      };
+    }
+    snap.dancerCount = Object.keys(snap.dancers).length;
+
+    const out = buildWsdcCommunityInsights(snap, { nowYear: 2026 });
+    expect(() => assertInsightsPrivacyAndSampleFloor(out, MIN_MEDIAN_SAMPLE_SIZE)).not.toThrow();
+
+    const split = out.dualRoleNoviceSplit!;
+    expect(split.fToLAlreadyHigher?.n).toBe(11);
+    expect(split.fToLAlreadyHigher?.medianMonths).toBe(6);
+    expect(split.lToFAlreadyHigher?.n).toBe(10);
+    expect(split.lToFAlreadyHigher?.medianMonths).toBe(12);
+    expect(split.counts.fToLAlreadyHigherStarters).toBe(11);
+    expect(split.counts.lToFAlreadyHigherStarters).toBe(10);
+  });
 });

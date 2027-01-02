@@ -235,12 +235,28 @@ export interface WsdcCommunityInsightsPayload {
     byCountry: CountryProgressionEntry[];
   };
   eventSizeAndFrequency: MilestoneTierAndFrequency[];
+  dualRoleNoviceSplit?: DualRoleNoviceSplit;
   methodology: {
     leftCensoredExcluded: number;
     minStartYearForProgression: number;
     minStartYearForTiers: number;
     activeWindowYears: number;
     caveats: string[];
+  };
+}
+
+export interface DualRoleNoviceSplit {
+  fToLAll: ProgressionBucket | null;
+  lToFAll: ProgressionBucket | null;
+  fToLAlreadyHigher: ProgressionBucket | null;
+  lToFAlreadyHigher: ProgressionBucket | null;
+  singleRoleLeader: ProgressionBucket | null;
+  singleRoleFollower: ProgressionBucket | null;
+  counts: {
+    fToLStarters: number;
+    lToFStarters: number;
+    fToLAlreadyHigherStarters: number;
+    lToFAlreadyHigherStarters: number;
   };
 }
 
@@ -819,6 +835,16 @@ export function buildWsdcCommunityInsights(
   // Novice progression collectors
   const novToIntAll: DurationSample[] = [];
   const novToIntByRole: { L: DurationSample[]; F: DurationSample[] } = { L: [], F: [] };
+  const novToIntSingleRole: { L: DurationSample[]; F: DurationSample[] } = { L: [], F: [] };
+  const dualNovToIntAll: { FtoL: DurationSample[]; LtoF: DurationSample[] } = { FtoL: [], LtoF: [] };
+  const dualNovToIntAlreadyHigher: { FtoL: DurationSample[]; LtoF: DurationSample[] } = {
+    FtoL: [],
+    LtoF: [],
+  };
+  let dualFtoLStarters = 0;
+  let dualLtoFStarters = 0;
+  let dualFtoLAlreadyHigherStarters = 0;
+  let dualLtoFAlreadyHigherStarters = 0;
   const novToIntByRegion = new Map<WsdcGeoRegion, DurationSample[]>();
   const novToIntByCohort = new Map<string, DurationSample[]>();
   const matureAll: MatureRecord[] = [];
@@ -927,15 +953,17 @@ export function buildWsdcCommunityInsights(
       if (ys.roles === 3) yb.dualRole++;
     }
 
-    // Filter primary role rows & sort chronologically ascending
-    const primaryRows = rows
-      .filter((r) => r[3] === dancer.r && r[0] > 0)
-      .sort((a, b) => {
-        if (a[0] !== b[0]) return a[0] - b[0];
-        const da = DIV_RANK[a[2]] ?? -1;
-        const db = DIV_RANK[b[2]] ?? -1;
-        return da - db;
-      });
+    // Filter primary & secondary role rows & sort chronologically ascending
+    const secondaryRole = dancer.r === 'L' ? 'F' : 'L';
+    const sortRowsAsc = (a: WsdcAnalyticsRow, b: WsdcAnalyticsRow) => {
+      if (a[0] !== b[0]) return a[0] - b[0];
+      const da = DIV_RANK[a[2]] ?? -1;
+      const db = DIV_RANK[b[2]] ?? -1;
+      return da - db;
+    };
+    const primaryRows = rows.filter((r) => r[3] === dancer.r && r[0] > 0).sort(sortRowsAsc);
+    const secondaryRows = rows.filter((r) => r[3] === secondaryRole && r[0] > 0).sort(sortRowsAsc);
+    const hasSecondaryPoints = secondaryRows.length > 0;
 
     if (primaryRows.length === 0) continue;
 
@@ -945,6 +973,42 @@ export function buildWsdcCommunityInsights(
       const d = normalizeMainDivision(primaryRows[i][2]);
       if (d && firstIdx[d] === undefined) {
         firstIdx[d] = i;
+      }
+    }
+
+    // Dual-role off-role Novice -> INT split (F->L vs L->F)
+    if (hasSecondaryPoints) {
+      const secFirstIdx: Partial<Record<MainDivisionCode, number>> = {};
+      for (let i = 0; i < secondaryRows.length; i++) {
+        const d = normalizeMainDivision(secondaryRows[i][2]);
+        if (d && secFirstIdx[d] === undefined) {
+          secFirstIdx[d] = i;
+        }
+      }
+      const secNovIdx = secFirstIdx.NOV;
+      const secIntIdx = secFirstIdx.INT;
+      if (secNovIdx !== undefined && secondaryRows[secNovIdx][0] >= minStartYmProg) {
+        const secNovYm = secondaryRows[secNovIdx][0];
+        const primFirstHigherIdx = [firstIdx.INT, firstIdx.ADV, firstIdx.ALS, firstIdx.CHMP]
+          .filter((idx): idx is number => idx !== undefined)
+          .sort((a, b) => a - b)[0];
+        const primAlreadyHigher =
+          primFirstHigherIdx !== undefined && primaryRows[primFirstHigherIdx][0] <= secNovYm;
+        const dirKey = dancer.r === 'F' ? 'FtoL' : 'LtoF';
+        if (dirKey === 'FtoL') {
+          dualFtoLStarters++;
+          if (primAlreadyHigher) dualFtoLAlreadyHigherStarters++;
+        } else {
+          dualLtoFStarters++;
+          if (primAlreadyHigher) dualLtoFAlreadyHigherStarters++;
+        }
+        if (secIntIdx !== undefined && secIntIdx >= secNovIdx) {
+          const secSample = buildSample(secondaryRows, secNovIdx, secIntIdx);
+          dualNovToIntAll[dirKey].push(secSample);
+          if (primAlreadyHigher) {
+            dualNovToIntAlreadyHigher[dirKey].push(secSample);
+          }
+        }
       }
     }
 
@@ -978,6 +1042,9 @@ export function buildWsdcCommunityInsights(
         const sample = buildSample(primaryRows, novStartIdx, intStartIdx);
         novToIntAll.push(sample);
         novToIntByRole[dancer.r].push(sample);
+        if (!hasSecondaryPoints) {
+          novToIntSingleRole[dancer.r].push(sample);
+        }
         const regList = novToIntByRegion.get(geo.region) ?? [];
         regList.push(sample);
         novToIntByRegion.set(geo.region, regList);
@@ -1204,6 +1271,20 @@ export function buildWsdcCommunityInsights(
       byCountry,
     },
     eventSizeAndFrequency,
+    dualRoleNoviceSplit: {
+      fToLAll: summarizeBucket(dualNovToIntAll.FtoL, minK),
+      lToFAll: summarizeBucket(dualNovToIntAll.LtoF, minK),
+      fToLAlreadyHigher: summarizeBucket(dualNovToIntAlreadyHigher.FtoL, minK),
+      lToFAlreadyHigher: summarizeBucket(dualNovToIntAlreadyHigher.LtoF, minK),
+      singleRoleLeader: summarizeBucket(novToIntSingleRole.L, minK),
+      singleRoleFollower: summarizeBucket(novToIntSingleRole.F, minK),
+      counts: {
+        fToLStarters: dualFtoLStarters,
+        lToFStarters: dualLtoFStarters,
+        fToLAlreadyHigherStarters: dualFtoLAlreadyHigherStarters,
+        lToFAlreadyHigherStarters: dualLtoFAlreadyHigherStarters,
+      },
+    },
     methodology: {
       leftCensoredExcluded,
       minStartYearForProgression: DEFAULT_MIN_START_YEAR_PROGRESSION,

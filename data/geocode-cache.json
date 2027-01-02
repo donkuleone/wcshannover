@@ -1715,6 +1715,12 @@
     "query": "Fun and Dance, Hamburg-Neugraben",
     "updatedAt": "2026-12-14"
   },
+  "hamburg|hamburg (genaue location via westcoastswing-hamburg.net)": {
+    "lat": 53.550172,
+    "lng": 10.001317,
+    "query": "Hamburg (DE)",
+    "updatedAt": "2027-01-02"
+  },
   "hamburg|hamburg dance academy, stader str. 2–4, 21075 hamburg-harburg": {
     "lat": 53.469878,
     "lng": 9.96255,

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2027-01-01T05:08:21.295Z",
-  "count": 817,
+  "generatedAt": "2027-01-02T01:12:29.913Z",
+  "count": 822,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -601,6 +601,24 @@
       "beschreibung": "Four-day pre-Christmas West Coast Swing festival in Hamburg-Niendorf featuring over 30 workshops across three levels (Level 2, 3, and Level 4 via audition) as well as four long party nights from Saturday to Tuesday. The instructor lineup for 2027 is yet to be announced; 2026 instructors included All-Stars Fabio Zanardelli & Melina Voglhuber, Lea Hörner, and Stefanie Tschom.\n\nThe event takes place at Tanzschule Heiko Stender directly on Tibarg (U2 Niendorf Markt, just minutes from Hamburg Airport). According to the organizer, payments for early bookings will not be charged until October 2027; well-connected hotels are located around Niendorf, Lokstedt, and the airport.",
       "highlight": "Four days of WCS right up to Christmas Eve (Sat–Tue) with early booking and no payment due before October 2027.",
       "preis": "150 € Early Bird (until May 31, 2027, then 160–170 €) / Day Pass 90–100 € / Party Pass 50 €"
+    },
+    "de-pro-hamburg-masterclass-fabio-20270214": {
+      "beschreibung": "WSDC All-Star Fabio Zanardelli kicks off his Hamburg masterclass series with an intensive Sunday workshop focused on precise technique and modern musicality. The popular Berlin instructor from Tanzschule weRK36 combines his extensive experience in hip-hop, urban styles, and ballroom/Latin with intuitive didactics and personalized feedback. The focus is on clear connection, musical finesse, and seamless transitions.\n\nThe masterclass is geared toward motivated dancers of various levels, complemented by an optional practice hour afterward. For guests traveling from Northern Germany, Hamburg is easily accessible by ICE train. Central accommodations such as Motel One Hamburg-Alster or IntercityHotel Dammtor offer convenient access to public transit. Details regarding the location and registration will follow on the organizer's website."
+    },
+    "de-pro-hamburg-masterclass-fabio-20270314": {
+      "beschreibung": "The second edition of the masterclass series with WSDC All-Star Fabio Zanardelli is dedicated to deeper partner connection and dynamic movement control in West Coast Swing. Fabio, who teaches at Berlin's Tanzschule weRK36 and competes across Europe, places special emphasis on body mechanics, clean momentum, and musical accents that elevate your dancing to the next level.\n\nThe intensive Sunday training is rounded off with an optional open practice hour. Out-of-town attendees can conveniently reach Hamburg via the main train station (Hauptbahnhof) with quick connections to the U-Bahn and S-Bahn. Good lodging options near the main station include Premier Inn Hamburg City Zentrum or Motel One am Michel. Current info on workshop levels and registration is available directly from the organizer."
+    },
+    "de-pro-hamburg-masterclass-fabio-20270418": {
+      "beschreibung": "In April, the Hamburg intensive series with WSDC All-Star Fabio Zanardelli enters its third round, focusing on creative role play and musical phrasing. With his versatile background in urban styles, contemporary dance, and competitive ballroom, Fabio delivers clear concepts for lead-follow dialogue and smooth dynamic changes, backed by practical drills and individual feedback.\n\nAlongside the intensive workshop sessions, a practice session is planned afterward, subject to room availability. For traveling to Hamburg, taking the train to Hauptbahnhof or Bahnhof Dammtor is recommended. Hotels such as ibis Hamburg City or Novotel Suites Hamburg City are conveniently situated for an easy weekend trip. Schedules and booking links will be published soon on the website."
+    },
+    "de-pro-hamburg-masterclass-fabio-20270530": {
+      "beschreibung": "The May edition of the masterclass with WSDC All-Star Fabio Zanardelli centers on refined footwork, frame stability, and varied rhythmic patterns. As an experienced head instructor at weRK36 Berlin, Fabio masterfully breaks down challenging movement concepts, giving dancers of all experience levels new confidence for social dancing and competition.\n\nThis Sunday workshop offers compact group training and the opportunity for focused practice within an inspiring community. Those traveling from Hanover, Bremen, or Schleswig-Holstein can take advantage of fast train connections to Hamburg. Recommended modern hotel options include Hampton by Hilton Hamburg City Centre or Scandic Hamburg Emporio. Registration details will follow online."
+    },
+    "de-pro-hamburg-masterclass-fabio-20270627": {
+      "beschreibung": "Heading into early summer, WSDC All-Star Fabio Zanardelli hosts the fifth Hamburg masterclass, focusing on complex turns, flow, and musical surprises. Fabio's holistic teaching approach draws on deep dance training and urban styles, helping leaders and followers achieve greater freedom on the floor and expressive styling.\n\nThe format combines structured class blocks with individual feedback and an opportunity for practice afterward. Hamburg is easily reachable thanks to frequent train connections and highway access. For a relaxed dance weekend, accommodations such as Prizeotel Hamburg-City or IntercityHotel Hamburg Hauptbahnhof are solid options. Exact times and venue details will be announced soon."
+    },
+    "de-pro-hamburg-masterclass-fabio-20270711": {
+      "beschreibung": "The summer finale of the masterclass series with WSDC All-Star Fabio Zanardelli wraps up the first half-year cycle with sophisticated social dance concepts and styling nuances. With his contagious energy and precise troubleshooting, the Berlin pro instructor ensures that attendees thoroughly internalize the techniques and bring them confidently to the social dance floor.\n\nBefore the summer break, this intensive day offers another opportunity for high-caliber training right in Hamburg, including open practice time. Traveling Westies from surrounding areas can reach the city quickly by regional or long-distance train. Nearby city hotels like Motel One Hamburg-Fleetinsel or Holiday Inn Express Hamburg City Centre provide convenient access. Registration opening online soon."
     },
     "de-social-aachen-dfa-1-freitag": {
       "beschreibung": "Monthly West Coast Swing and Zouk practice night across two dance floors every first Friday of the month in Aachen (except on public holidays like New Year's Day). Prior to the open social starting at 20:00, an intermediate workshop takes place at 19:00 (prerequisite: five basics); afterwards, the floor belongs to relaxed social dancing. Public transit: Bus lines 2, 5, 12, 15, 22, 23, 25, 35, 45, 55, 65, 73 to the stop Josefskirche (Justizzentrum).",
@@ -2882,10 +2900,6 @@
     },
     "nl-social-amsterdam-ams2dance-do": {
       "beschreibung": "Weekly open West Coast Swing practice evening by Ams2dance on Thursday night in the heart of Amsterdam's center (first hour hosted). Beginners and experienced dancers come together in a relaxed atmosphere for social dancing. Located right by metro station Waterlooplein (lines 51, 53, 54) and Tram 14.",
-      "preis": "See organizer website"
-    },
-    "nl-social-amsterdam-westie-resolution-20270101": {
-      "beschreibung": "Big New Year's WCS party by Westie Dance Camp at the well-known CanDance Studios in Amsterdam-West: On January 1st, swing into the new dance year for five hours – open to local Westies and international guests with no partner required. Directly accessible via Metro 50/51 to Isolatorweg station, with free and convenient parking available in the surrounding area.",
       "preis": "See organizer website"
     },
     "nl-social-denhaag-party-sa": {

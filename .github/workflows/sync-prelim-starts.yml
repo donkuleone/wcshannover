@@ -1,0 +1,70 @@
+name: Sync WSDC Prelim Starts (Dataset B)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode'
+        required: false
+        default: 'combined'
+        type: choice
+        options:
+          - combined
+          - dry-test
+      delay_ms:
+        description: 'Polite delay per domain in ms (min. 2000)'
+        required: false
+        default: '2000'
+        type: string
+      apply:
+        description: 'Commit updated wsdc-prelim-starts.json to main'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  sync-prelim-starts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    concurrency:
+      group: sync-prelim-starts
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run zero-PII prelim-starts aggregator
+        run: |
+          MODE="${{ inputs.mode || 'combined' }}"
+          DELAY_MS="${{ inputs.delay_ms || '2000' }}"
+          if [ "$MODE" = "dry-test" ]; then
+            node scripts/fetch-prelim-starts.mjs --dry-test --delay-ms="$DELAY_MS"
+            exit 0
+          fi
+
+          node scripts/fetch-prelim-starts.mjs --combined --delay-ms="$DELAY_MS"
+
+          if [ "${{ inputs.apply }}" = "false" ]; then
+            echo "apply=false — skipping commit."
+            exit 0
+          fi
+
+          CHANGED=$(git status --porcelain public/data/wsdc-prelim-starts.json 2>/dev/null || true)
+          if [ -z "$CHANGED" ]; then
+            echo "No changes to public/data/wsdc-prelim-starts.json."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/wsdc-prelim-starts.json
+          git commit -m "chore(insights): update wsdc-prelim-starts.json (Dataset B)"
+          git push origin HEAD:main

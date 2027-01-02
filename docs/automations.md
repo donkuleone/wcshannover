@@ -6,7 +6,7 @@
 
 Für die automatisierte Pflege der Event- und Pro-Daten in **Cloudflare D1** (`https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Lauf-Header `X-Run-Id`) sind **44 Antigravity-Automations** angelegt (**43 aktiv**, **1 pausiert**). Das frühere Google Sheet ist abgeschafft.
 
-Jede Automation zieht zuerst den aktuellen Stand des Repositories (`git pull`), liest die gemeinsame Regelbasis `prompts/sheet_rules.md` sowie ihren eigenen Fokus-Prompt und protokolliert das Ergebnis serverseitig in Cloudflare D1 (`sync_runs` & `event_changes`, einsehbar im Admin-Tab [`/admin/?tab=automations`](https://sugarpush.dance/admin/?tab=automations)).
+Jede Automation zieht zuerst den aktuellen Stand des Repositories (`git pull`), liest die gemeinsame Regelbasis `prompts/event_rules.md` sowie ihren eigenen Fokus-Prompt und protokolliert das Ergebnis serverseitig in Cloudflare D1 (`sync_runs` & `event_changes`, einsehbar im Admin-Tab [`/admin/?tab=automations`](https://sugarpush.dance/admin/?tab=automations)).
 
 **Namenskonvention:** Alle Automations folgen einheitlich dem Schema **`WCS – <Thema> (<Rhythmus>)`**. Dieses Präfix steht verbindlich auch am Anfang jedes Trigger-Prompt-Texts (`WCS – <Thema> (<Rhythmus>): ...`), damit per API angelegte Automations (die in der UI zunächst nur eine ID als Namen tragen) direkt per Copy & Paste sprechend benannt werden können. *(Hinweis: Bei den älteren Legacy-Triggern läuft die Bereinigung von `WCS Hannover – ` / „Google Sheet“ separat gemäß `docs/backlog.md`.)*
 
@@ -91,7 +91,7 @@ Alle 24 folgenden Quellen sind seit dem **31.12.2026** sowohl in `CRAWLER_SOURCE
 ## 4. Standard-Prompt-Muster (D1)
 
 ```text
-WCS – <Thema> (<Rhythmus>): Dies ist ein geplanter Auftrag für Cloudflare D1 (Admin-API https://sugarpush.dance/api/admin/events). Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/sheet_rules.md und prompts/<update_datei>.txt und führe den Auftrag vollständig aus (inkl. POST /api/admin/runs mit source & X-Run-Id).
+WCS – <Thema> (<Rhythmus>): Dies ist ein geplanter Auftrag für Cloudflare D1 (Admin-API https://sugarpush.dance/api/admin/events). Führe zuerst git pull im Repo /home/antigravity/donkuleone/wcshannover aus, lies dann prompts/event_rules.md und prompts/<update_datei>.txt und führe den Auftrag vollständig aus (inkl. POST /api/admin/runs mit source & X-Run-Id).
 ```
 
 ---

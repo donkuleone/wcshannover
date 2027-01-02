@@ -82,7 +82,7 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
   * **Wichtig:** `classifyScope()` in `runAnalytics.ts` und `isRegionalEvent()` in `filter.ts` / `seo.ts` nutzen **`distance_km`**, nicht `region_label`! Solange `distance_km` bestehen bleibt (bis Phase 3), sind Run-Analytics, SEO-Canonicals und Sitemaps 100 % stabil.
 * **Geocoding:** [`scripts/geocode-d1.mjs`](file:///home/antigravity/donkuleone/wcshannover/scripts/geocode-d1.mjs) berechnet `distance_km` ab Hannover automatisch aus `lat`/`lng`.
 * **Prompts (23 Dateien unter `prompts/`):**
-  * Zentrale Regel: [`prompts/sheet_rules.md`](file:///home/antigravity/donkuleone/wcshannover/prompts/sheet_rules.md#L96) schreibt heute explizit `Stadt · ~XXX km` bzw. `Stadt (XX) · ~XXX km` vor.
+  * Zentrale Regel: [`prompts/event_rules.md`](file:///home/antigravity/donkuleone/wcshannover/prompts/event_rules.md#L96) schreibt heute explizit `Stadt · ~XXX km` bzw. `Stadt (XX) · ~XXX km` vor.
   * Weitere betroffene Prompts: `update_wsdc_pro.txt`, `update_wsdc_global.txt`, `update_qa_enrichment.txt`, alle 7 `update_pro_*.txt`, alle 11 `update_socials_*.txt`.
   * **Ohne Prompt-Update** schreiben die Automations beim nächsten Lauf sofort wieder `· ~XXX km` in D1 zurück!
 
@@ -102,7 +102,7 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
   * [`src/lib/plannerFilter.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/plannerFilter.ts) (`withHomeCityDistances`) überschreibt `regionLabel` nicht mehr mit Entfernungen; [`src/lib/plannerFilter.test.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/plannerFilter.test.ts) entsprechend angepasst.
   * [`src/components/EventCard.tsx`](file:///home/antigravity/donkuleone/wcshannover/src/components/EventCard.tsx) nutzt `cleanRegionLabel()` + neues Prop `showDistance` (Standard `ACTIVE_BRAND.id !== 'sugarpush'`; auf `sugarpush.dance` in [`src/pages/PlannerPage.tsx`](file:///home/antigravity/donkuleone/wcshannover/src/pages/PlannerPage.tsx) nur bei aktivem `homeCity`).
   * [`src/lib/weekendDigest.ts`](file:///home/antigravity/donkuleone/wcshannover/src/lib/weekendDigest.ts) (`formatPlaceLabel`) nutzt `cleanRegionLabel()` + `formatCityDisplayName()`-Fallback.
-  * [`prompts/sheet_rules.md`](file:///home/antigravity/donkuleone/wcshannover/prompts/sheet_rules.md) + alle 21 Einzel-Prompts (`update_wsdc_pro.txt`, `update_wsdc_global.txt`, 8× `update_pro_*.txt`, 11× `update_socials_*.txt`) auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt.
+  * [`prompts/event_rules.md`](file:///home/antigravity/donkuleone/wcshannover/prompts/event_rules.md) + alle 21 Einzel-Prompts (`update_wsdc_pro.txt`, `update_wsdc_global.txt`, 8× `update_pro_*.txt`, 11× `update_socials_*.txt`) auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt.
 
 ### Phase 2: Einmalige D1-Bereinigung (`region_label`) *(vollständig umgesetzt 24.12.2026)*
 * **Umgesetzt (24.12.2026, Run `5c554306-9470-41f1-91d8-6905f4ab7e64`):**
@@ -147,7 +147,7 @@ Historisch war `wcs-hannover.de` das einzige Portal. In der Spalte `regionLabel`
 
 * **24.12.2026 (Initial):** Bestandsaufnahme & Impact-Analyse auf Branch `main` erstellt (`777` Events, `775`× `km` in `regionLabel`, `476`× `(XX)`, `0` `countryCode`-Inkonsistenzen, `1` Event ohne Koordinaten, `7` Drift-Fälle `> 10 km`). Dokument als Living Doc angelegt.
 * **24.12.2026 (Entscheidung & Phase 1 Code):** Nutzer stimmt **E1 (Option A)**, **E2 (Option A)** und **E3 (Phase 1–2 behalten, später entkoppeln)** zu. Phase-1-Code (`cleanRegionLabel`, Guardrail in `d1Admin.ts`, `EventCard.tsx`, `plannerFilter.ts`, `events.ts`, `weekendDigest.ts`, Tests) umgesetzt und gepusht (`acdbba8`).
-* **24.12.2026 (Phase 1 Prompts abgeschlossen):** `prompts/sheet_rules.md` sowie alle 21 Einzel-Prompts auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt und gepusht (`8648a62`).
+* **24.12.2026 (Phase 1 Prompts abgeschlossen):** `prompts/event_rules.md` sowie alle 21 Einzel-Prompts auf reines `regionLabel` (ohne `· ~XXX km` und ohne `(XX)`) umgestellt und gepusht (`8648a62`).
 * **24.12.2026 (Phase 2 abgeschlossen):** `lu-social-luxemburg-wcslux-social-20270625` per Nominatim exakt geokodiert (`49.607792, 6.123132`, `398 km`) und alle `809/809` D1-Zeilen bereinigt (Run `5c554306-9470-41f1-91d8-6905f4ab7e64`, 0 Fehler). `sync-events.yml` angestoßen (Run `51622216586`). Nebenfund: 4× `lu-social-luxemburg-wcslux-practice-*` mit falschen Nominatim-Koordinaten (`48.794615, 8.486307`).
 * **24.12.2026 (Phase 3a abgeschlossen):** Legacy-km-Regexes aus `extractDistanceKm()` (`geo.ts`) und `isRegionalEvent()` (`filter.ts`, jetzt `CITY_COORDS`-Fallback) entfernt; Tests & beide Brand-Builds grün. `detectEventCountryCode()` (`\(([A-Z]{2})\)`) bleibt bewusst als Defense-in-Depth. **Offen:** Phase 3b (`distance_km`-Entkopplung, bewusst als separates Ticket geparkt) + optionaler Nebenfund Luxemburg-Practice-Koordinaten.
 * **24.12.2026 (Beobachtungsguide & Luxemburg-Fix):** Alle 6 fehlgeokodierten Luxemburg-Einträge in D1 korrigiert (`808f354`) und Beobachtungsguide (Abschnitt 7) ergänzt.

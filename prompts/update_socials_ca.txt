@@ -1,6 +1,6 @@
 # Auftrag: Wöchentlicher Social-Radar Kanada – CA (Pilot, rotierend)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=CA` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/event_rules.md` (insbesondere §1, §3 Sprachregel, §4 Social-Regeln und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=CA` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Region pro Lauf, 2×/Woche, deterministisch per Halb-Wochen-Slot)
 Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu Beginn den Halb-Wochen-Slot (alle 3,5 Tage, ohne Jahreswechsel-Sprung; passt kollisionsfrei auf den 2×/Woche-Takt) via `node -e "console.log(Math.floor((Date.now() + 201600000) / 302400000) % 5)"`:
@@ -42,7 +42,7 @@ Bewusst als **eine** gemeinsame Automation für ganz Kanada (Pilot). Berechne zu
 * `beschreibung`: ≥ 180 Zeichen auf Englisch, Lead-First (Ablauf, Pre-Party-Lesson, Musik, Preis/Mitgliedschaft, Schuhe/Etikette).
 * `wiederholung`: bei regelmäßigen Socials immer setzen (z. B. `Dienstags`, `Mittwochs`, `Freitags`, `Freitags (14-tägig)`, `Jeden 1. Samstag im Monat`).
 * `lat`/`lng` über Nominatim (max. 1 Request/s) — **immer Provinz/Kanada mitgeben**. `status = manuell` niemals anfassen.
-* `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` bei jeder Neuanlage und jeder Live-Prüfung bestehender Einträge mitsenden (`prompts/sheet_rules.md` §2c).
+* `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` bei jeder Neuanlage und jeder Live-Prüfung bestehender Einträge mitsenden (`prompts/event_rules.md` §2c).
 
 ## Abschluss
 * Alle Änderungen per D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events`, `Authorization: Bearer $ADMIN_API_TOKEN`, Header `X-Run-Id: <runId>`).

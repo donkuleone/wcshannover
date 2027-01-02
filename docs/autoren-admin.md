@@ -70,7 +70,7 @@ Unbekannt ──► Vertraut (automatisch / Schalter) ──► Autoren-Admin (A
 * **Datenfluss:** D1 → `scripts/export-d1.mjs` → `events.json` (`hero: true`) → `d1Mirror`/Typen → Event-Card (hinter „Mehr anzeigen“) & statische Detailseite (neben dem Veranstalter), Tooltip erklärt die Rolle; keine Änderung an Karte/Timeline. Auf der Website erscheint das Badge nach dem nächsten Daten-Sync (alle 4 h).
 * **Wortwahl:** bewusst nicht „verifiziert“ (siehe Hinweis zu Fremdveranstalter-Events); Tooltip: *„Dieses Event wird von einem Community Hero betreut – Änderungen gehen direkt live.“*
 ### 4.5 Phase 5 – Doku & Rollout *(~1 h)*
-* `GEMINI.md` (Abschnitt Magic-Edit-Link & Trust first, Rollen/Stufen), `docs/cloudflare-d1.md`, `docs/backlog.md`-Status, `.agents/skills/regression-check/SKILL.md`, Prompt-/Run-Analytics-Quellen (`prompts/sheet_rules.md` §5 falls neue Quelle).
+* `GEMINI.md` (Abschnitt Magic-Edit-Link & Trust first, Rollen/Stufen), `docs/cloudflare-d1.md`, `docs/backlog.md`-Status, `.agents/skills/regression-check/SKILL.md`, Prompt-/Run-Analytics-Quellen (`prompts/event_rules.md` §5 falls neue Quelle).
 * Rollout: Phase 1+2 zuerst (geringes Risiko), Phase 3 danach separat testen (Double-Opt-in), Phase 4 zuletzt.
 
 ## 5. Risiken & Gegenmaßnahmen

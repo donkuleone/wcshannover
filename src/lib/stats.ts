@@ -306,7 +306,7 @@ export function buildBatchSeedingPrompt(actions: readonly SeedingAction[]): stri
   if (actions.length === 1) return actions[0].prompt;
 
   const lines: string[] = [
-    `Führe im Repo donkuleone/wcshannover (Event-Daten in Cloudflare D1 über die Admin-API, siehe prompts/sheet_rules.md) folgende ${actions.length} Seeding-Maßnahmen nacheinander aus. Lies zuerst prompts/sheet_rules.md und schließe jeden Lauf gemäß der dortigen Lauf-Protokollierung ab:`,
+    `Führe im Repo donkuleone/wcshannover (Event-Daten in Cloudflare D1 über die Admin-API, siehe prompts/event_rules.md) folgende ${actions.length} Seeding-Maßnahmen nacheinander aus. Lies zuerst prompts/event_rules.md und schließe jeden Lauf gemäß der dortigen Lauf-Protokollierung ab:`,
     '',
   ];
   actions.forEach((action, index) => {
@@ -392,7 +392,7 @@ export function buildCountrySeedingRecommendation(params: {
     : `On-Demand-Seeding für ${countryName}: Einmaligen Suchlauf mit prompts/update_socials_bundesland.txt direkt im Chat starten.`;
   const seedPrompt = `[${seedId}] Führe im Repo donkuleone/wcshannover ein einmaliges On-Demand-Seeding für ${countryName}${
     focusCities ? ` (Fokus-Städte: ${focusCities})` : ''
-  } durch. Lies prompts/sheet_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt über die D1-Admin-API ein (Lauf-Protokollierung gemäß prompts/sheet_rules.md §1/§5).`;
+  } durch. Lies prompts/event_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt über die D1-Admin-API ein (Lauf-Protokollierung gemäß prompts/event_rules.md §1/§5).`;
   actions.push(createSeedingAction(seedId, 'seed', seedLabel, seedPrompt));
 
   if (cluster) {
@@ -415,7 +415,7 @@ export function buildCountrySeedingRecommendation(params: {
   if (breakdown.wsdcEvents > 0 || breakdown.proEvents > 0) {
     const orgsId = `${countryCode}-ORGS`;
     const orgsLabel = `Veranstalter der bestehenden WSDC-/Pro-Events in ${countryName} abklopfen: Deren Websites und Social-Media-Kanäle verweisen fast immer auf lokale wöchentliche oder monatliche Socials.`;
-    const orgsPrompt = `[${orgsId}] Prüfe im Repo donkuleone/wcshannover die Veranstalter der bereits erfassten WSDC-/Pro-Events in ${countryName} (aus public/data/events.json) auf regelmäßige lokale WCS-Socials (Websites, Social Media). Lies prompts/sheet_rules.md, trage verifizierte offene Socials direkt über die D1-Admin-API ein (Lauf-Protokollierung gemäß prompts/sheet_rules.md §1/§5).`;
+    const orgsPrompt = `[${orgsId}] Prüfe im Repo donkuleone/wcshannover die Veranstalter der bereits erfassten WSDC-/Pro-Events in ${countryName} (aus public/data/events.json) auf regelmäßige lokale WCS-Socials (Websites, Social Media). Lies prompts/event_rules.md, trage verifizierte offene Socials direkt über die D1-Admin-API ein (Lauf-Protokollierung gemäß prompts/event_rules.md §1/§5).`;
     actions.push(createSeedingAction(orgsId, 'orgs', orgsLabel, orgsPrompt));
   }
 
@@ -436,11 +436,11 @@ export function buildMissingCountrySeedingRecommendation(
 
   const checkId = `${countryCode}-CHECK`;
   const checkLabel = `Kurz-Check auf aktive WCS-Szene: Gezielt nach „West Coast Swing ${hubs}“ (Websites, Facebook-Gruppen, Instagram) suchen.`;
-  const checkPrompt = `[${checkId}] Prüfe im Repo donkuleone/wcshannover per Web-Recherche, ob es in ${countryName} (insbesondere ${hubs}) eine aktive West-Coast-Swing-Szene (Websites, Facebook-Gruppen, Instagram, Tanzschulen) gibt. Fasse das Ergebnis kurz zusammen und trage verifizierte offene Socials gemäß prompts/sheet_rules.md direkt über die D1-Admin-API ein.`;
+  const checkPrompt = `[${checkId}] Prüfe im Repo donkuleone/wcshannover per Web-Recherche, ob es in ${countryName} (insbesondere ${hubs}) eine aktive West-Coast-Swing-Szene (Websites, Facebook-Gruppen, Instagram, Tanzschulen) gibt. Fasse das Ergebnis kurz zusammen und trage verifizierte offene Socials gemäß prompts/event_rules.md direkt über die D1-Admin-API ein.`;
 
   const seedId = `${countryCode}-SEED`;
   const seedLabel = `Bei Treffern Erstbefüllung über prompts/update_socials_bundesland.txt für ${countryName} (${hubs}) durchführen.`;
-  const seedPrompt = `[${seedId}] Führe im Repo donkuleone/wcshannover eine Erstbefüllung für ${countryName} (${hubs}) durch. Lies prompts/sheet_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt über die D1-Admin-API ein (Lauf-Protokollierung gemäß prompts/sheet_rules.md §1/§5).`;
+  const seedPrompt = `[${seedId}] Führe im Repo donkuleone/wcshannover eine Erstbefüllung für ${countryName} (${hubs}) durch. Lies prompts/event_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt über die D1-Admin-API ein (Lauf-Protokollierung gemäß prompts/event_rules.md §1/§5).`;
 
   const actions: SeedingAction[] = [
     createSeedingAction(checkId, 'check', checkLabel, checkPrompt),
@@ -1092,7 +1092,7 @@ export function buildEnrichmentLeverPrompt(
   const focusHint = focusContinent ? ` (Schwerpunkt: ${focusContinent})` : '';
 
   const footer =
-    'Halte dich strikt an prompts/sheet_rules.md (Live-Verifikation statt Raten, bestehende Felder 1:1 erhalten, status="manuell" nicht anfassen), starte einen Lauf via POST /api/admin/runs (source="qa_enrichment"), sende bei jedem PUT/POST den Header X-Run-Id mit, schließe den Lauf ab und stoße bei Änderungen `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an.';
+    'Halte dich strikt an prompts/event_rules.md (Live-Verifikation statt Raten, bestehende Felder 1:1 erhalten, status="manuell" nicht anfassen), starte einen Lauf via POST /api/admin/runs (source="qa_enrichment"), sende bei jedem PUT/POST den Header X-Run-Id mit, schließe den Lauf ab und stoße bei Änderungen `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an.';
 
   switch (leverId) {
     case 'wsdc-lineups':

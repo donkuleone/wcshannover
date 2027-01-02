@@ -290,7 +290,7 @@ Wenn `sugarpush.dance/fr/` (bzw. später `/pl/`) als echte SEO-Präsenz live geh
   * `wcs-hannover.de` & Admin-UI: unveränderter binärer **`DE | EN`**-Schalter.
   * `sugarpush.dance`: neues **Globe-Dropdown** (`🌐 EN ▾` mit Inline-SVG, Escape/Outside-Click) für `EN`, `DE`, `FR (Bientôt)` und `PL (Wkrótce)` sowie kompakte Vorschau-Chips im Mobil-Menü (keine 404-Links vor dem SSG-Rollout).
 * **Automations-Prompts aktualisiert (`prompts/`):**
-  * `sheet_rules.md`: Leitlinie *„Global × Alle Sprachen, Lokal × 2“* + `source_lang`-Zuordnung ergänzt.
+  * `event_rules.md`: Leitlinie *„Global × Alle Sprachen, Lokal × 2“* + `source_lang`-Zuordnung ergänzt.
   * `update_socials_eu_west_fr_be.txt`, `update_socials_at_ch.txt`, `update_socials_eu_ost.txt`: neue FR-/Romandie-/Wallonie-Socials nativ mit `source_lang = 'fr'`, neue PL-Socials nativ mit `source_lang = 'pl'` (ohne DE-Übersetzungspflicht).
 
 ### 11.9 PR 2b umgesetzt: Statische `/fr/`- & `/pl/`-Seiten, OG-Images & reziprokes `hreflang` (27.12.2026)

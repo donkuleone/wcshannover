@@ -24,7 +24,7 @@ describe('runFeedback helpers', () => {
 
   it('sanitizes target_file paths', () => {
     expect(normalizeTargetFile('prompts/update_regional.txt')).toBe('prompts/update_regional.txt');
-    expect(normalizeTargetFile('/prompts/sheet_rules.md')).toBe('prompts/sheet_rules.md');
+    expect(normalizeTargetFile('/prompts/event_rules.md')).toBe('prompts/event_rules.md');
     expect(normalizeTargetFile('../secrets.env')).toBe('');
     expect(normalizeTargetFile('bad path with spaces.txt')).toBe('');
   });

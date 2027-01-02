@@ -4,7 +4,7 @@ WCS Hannover – Pro-Radar Profile & Anreicherung (wöchentlich): Dies ist ein g
 Pflege die kuratierten Profile in **Cloudflare D1** (Tabelle `pro_profiles`, Admin-API `https://sugarpush.dance/api/admin/pro-profiles`; `public/data/pro-profiles.json` ist nur noch das **Export-Artefakt** und wird vom Sync geschrieben – niemals von Hand ändern oder committen) mit kompakten, faktisch belegten, zweisprachigen (DE/EN) Profiltexten zu aktiven West-Coast-Swing-Pros (**Einzelpersonen**, keine neuen Duo-Profile anlegen), die in `public/data/events.json` im Feld `trainer` vorkommen.
 
 ## Ablauf: Lauf-Protokoll & Auth
-- Lauf starten und beenden gemäß `prompts/sheet_rules.md` §5 mit `source = pro_profiles` (`POST /api/admin/runs`, `X-Run-Id` bei jedem Schreibzugriff, Abschluss mit `POST /api/admin/runs/<runId>`).
+- Lauf starten und beenden gemäß `prompts/event_rules.md` §5 mit `source = pro_profiles` (`POST /api/admin/runs`, `X-Run-Id` bei jedem Schreibzugriff, Abschluss mit `POST /api/admin/runs/<runId>`).
 - Alle Aufrufe mit `Authorization: Bearer $ADMIN_API_TOKEN`.
 
 ## Priorisierung je Lauf
@@ -81,4 +81,4 @@ Suche gezielt nach der **öffentlichen Tanz-/Unterrichtspersona** (keine private
 3. **Veröffentlichen:** Nur wenn mindestens ein Profil geschrieben wurde: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` (exportiert D1 → `public/data/pro-profiles.json`, committet und deployt beide Seiten; Sync-Mail inklusive). **Kein** eigener Commit/Push von `pro-profiles.json` mehr. Falls dabei bestehende, bereits auf FR/PL übersetzte Profile geändert wurden, lassen sich die Sprachdateien danach gezielt auffrischen via `node scripts/translate-pro-profiles.mjs --lang fr,pl --slugs <slug1,slug2>`.
 4. Lauf-Abschluss (`POST /api/admin/runs/<runId>`) – Pflicht, auch bei 0 Änderungen.
 
-* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).
+* **Run-Feedback (`prompts/event_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

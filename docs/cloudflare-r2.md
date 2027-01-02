@@ -332,7 +332,7 @@ bucket_name = "wcs-private"
 2. Client-Resize + Checkbox in `/melden/`, `submissions.ts` speichert Flag.
 3. Freigabe-Pfad `private → public` + Cleanup.
 4. `EventCard`/Detailseite: Thumb + Lightbox, OG-Image.
-5. Edit-Link-Stufen, Admin-Vorschau, Tests (Vitest Resize/Flag, Playwright Lightbox), Doku-Sync (`GEMINI.md`, `sheet_rules.md`).
+5. Edit-Link-Stufen, Admin-Vorschau, Tests (Vitest Resize/Flag, Playwright Lightbox), Doku-Sync (`GEMINI.md`, `event_rules.md`).
 
 ### Offene Entscheidungen
 | ID | Frage | Empfehlung |

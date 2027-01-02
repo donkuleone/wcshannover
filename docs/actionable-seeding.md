@@ -56,7 +56,7 @@ Jedes SeedingAction-Objekt trägt vier Felder: id (z. B. AT-SEED), kind ('seed' 
 
 `Beispiel-Prompt für AT-SEED (wird kopiert bzw. per antigravity://open?prompt=... übergeben):`
 
-`[AT-SEED] Führe im Repo donkuleone/wcshannover ein einmaliges On-Demand-Seeding für Österreich (Fokus-Städte: Wien, Graz) durch. Lies prompts/sheet_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt ins Google Sheet „WCS Region Hannover Events“ (Tab Events) ein und protokolliere den Lauf im SyncLog.`
+`[AT-SEED] Führe im Repo donkuleone/wcshannover ein einmaliges On-Demand-Seeding für Österreich (Fokus-Städte: Wien, Graz) durch. Lies prompts/event_rules.md und prompts/update_socials_bundesland.txt, recherchiere offene WCS-Socials, trage verifizierte Treffer direkt ins Google Sheet „WCS Region Hannover Events“ (Tab Events) ein und protokolliere den Lauf im SyncLog.`
 
 In der UI auf /stats/ (src/pages/StatsPage.tsx) bleibt das Design bewusst ruhig und der Design-Leitlinie treu (keine verspielten Icons): Neben jeder Maßnahme stehen ein kompaktes Monospace-ID-Badge (z. B. AT-SEED), ein dezenter Button „Prompt kopieren“ und ein optionaler Link „In Antigravity öffnen ↗“ (href="antigravity://open?prompt=..."). Zusätzlich erlaubt eine optionale Mehrfachauswahl (Checkbox pro Maßnahme), mehrere gewählte Maßnahmen als gebündelten Sammel-Prompt oder als reine ID-Liste („AT-SEED, BE-ORGS, DK-CHECK“) mit einem Klick zu kopieren. Im wöchentlichen E-Mail-Report (formatStatsPlainTextReport) erscheinen die IDs direkt vor jeder Empfehlung (z. B. \[AT-SEED\]), sodass man direkt vom Handy aus per Antwort im Chat starten kann.
 

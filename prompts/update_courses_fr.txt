@@ -1,6 +1,6 @@
 WCS Hannover – Kurs-Radar Frankreich, Romandie & Wallonie (wöchentlich): Dies ist ein geplanter Auftrag für den wöchentlichen West-Coast-Swing-Kurs-Radar im französischsprachigen Raum (`FR`, Romandie `CH`, Wallonie/Brüssel `BE`).
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel „Global × Alle Sprachen, Lokal × 2“ und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate.
+Lies zuerst verbindlich `prompts/event_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel „Global × Alle Sprachen, Lokal × 2“ und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&kategorie=kurs` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate.
 
 ## Schwerpunkt & Cluster-Rotation (1 Cluster pro Lauf, nach ISO-Kalenderwoche)
 Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
@@ -16,7 +16,7 @@ Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
   2. Einmalige **Teaser-/Schnupperveranstaltungen** (`kategorie = "sonstiges"`, `wsdc = false`, `pro = false`, `source_lang = "fr"`, ID `<land>-sonstiges-<stadt>-<kurzname>-<jjjjmmtt>`, z. B. *Portes ouvertes*, *Open House*, *Tag der offenen Tür*, Eröffnungs- oder Schnupperabend / *initiation*).
 * Keine regulären Partys/Socials und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`) anlegen – dafür gibt es `prompts/update_socials_eu_west_fr_be.txt`, `prompts/update_socials_at_ch.txt` und `prompts/update_wsdc_pro.txt`.
 * **Sprachregel (`v5.0.0`, verbindlich):** Alle neuen französischsprachigen Kurse **und** Beifang-Einträge (`workshop`, `sonstiges`) werden **ausschließlich** in **Französisch (`source_lang = "fr"`) + Englisch** abgebildet (`scripts/translate-d1.mjs --lang en` übersetzt automatisch `fr → en`). **Keine** Übersetzung ins Deutsche (`de`)!
-* **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
+* **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/event_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
 ## Aufgaben pro Lauf (Sweet Spot: Qualität & Token-Sparsamkeit)
 1. **Neue & bestehende Kurs-Anbieter prüfen (Deckel: max. ~15–20 Anbieter-URLs / bis zu ~25 Änderungen pro Lauf):**
    * Starte mit den bereits bekannten Veranstalter-URLs im aktiven Cluster (aus bestehenden `kurs`- und `party`-Zeilen in D1).
@@ -32,7 +32,7 @@ Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
      * **Wallonie & Brüssel (`BE`):** Swingside Liège (`https://www.swingside.be/cours-stages-pratiques/`), BWCS (`https://www.brusselswcs.be/cours`), Friday Swing Brussels (`https://fridayswing.brussels/`), WestyBelgium (`https://westybelgium.wixsite.com/westy`).
    * Vor jeder Neuanlage oder Änderung die offizielle Website **direkt live prüfen** (nicht nur aus Such-Snippets).
    * **Widgets / PDFs / Instagram-only:** Wenn ein Kursplan nicht zuverlässig auslesbar ist, keine Fakten raten – als kurzes `run_feedback` (`source_discovery` oder `tool_hint`) vermerken.
-2. **Pflichtfelder bei jeder Kurs-Zeile (vollständig nach `prompts/sheet_rules.md`):**
+2. **Pflichtfelder bei jeder Kurs-Zeile (vollständig nach `prompts/event_rules.md`):**
    * `kategorie = "kurs"`, `country_code` = `"FR"` / `"CH"` / `"BE"`, `wsdc = false`, `pro = false`, **`source_lang = "fr"`**.
    * `id` nach Schema `<land>-kurs-<stadt>-<anbieter>-<kurzname>` (ohne Akzente/Sonderzeichen, kleingeschrieben).
    * `region_label` = reiner Ortsname **ohne** `· ~… km` und ohne `(FR)`/`(CH)`/`(BE)`.
@@ -54,5 +54,5 @@ Berechne zu Beginn `isoWeek % 3` (z. B. via `date +%V`):
 ## Abschluss
 * Alle Änderungen über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN` und Header `X-Run-Id: <runId>`).
 * Bei ≥ 1 Änderung: `gh workflow run sync-events.yml --repo donkuleone/wcshannover` anstoßen (exportiert D1 → `courses.json` + `courses-translations-en.json` und übersetzt neue Kurse automatisch **`FR → EN`**).
-* Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1, §5) mit **`source = courses_fr`** ausführen (im Summary das bearbeitete Cluster nennen!).
-* **Run-Feedback (`prompts/sheet_rules.md` §5):** Bis zu 3 wiederverwendbare Hinweise per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id`.
+* Lauf-Start und -Abschluss nach `prompts/event_rules.md` (§1, §5) mit **`source = courses_fr`** ausführen (im Summary das bearbeitete Cluster nennen!).
+* **Run-Feedback (`prompts/event_rules.md` §5):** Bis zu 3 wiederverwendbare Hinweise per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id`.

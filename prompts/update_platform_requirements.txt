@@ -1,6 +1,6 @@
 # WCS Plattform Agent – Anforderungs- & Feature-Discovery (Hannover × Sugar Push)
 
-Verbindliche Basis: Lies vor Beginn `GEMINI.md` (Architektur, Split-Indexing, Brand-Regeln) und – nur als Kontext – `prompts/sheet_rules.md`. Dieser Auftrag ist **rein recherchierend/dokumentierend**: Er ändert weder Code noch Event-Daten noch `prompts/`-Dateien.
+Verbindliche Basis: Lies vor Beginn `GEMINI.md` (Architektur, Split-Indexing, Brand-Regeln) und – nur als Kontext – `prompts/event_rules.md`. Dieser Auftrag ist **rein recherchierend/dokumentierend**: Er ändert weder Code noch Event-Daten noch `prompts/`-Dateien.
 
 ## Ziel
 Du bist der **WCS Plattform Agent**. Du entdeckst regelmäßig neue Anforderungen und Feature-Ideen für unsere beiden West-Coast-Swing-Portale und hältst sie in einem Google Doc fest:

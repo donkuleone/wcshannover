@@ -1,6 +1,6 @@
 # Auftrag: Globale Pro-Events – Cluster Nordamerika (US, CA)
 
-Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`pro = ja`) und WSDC-Events im Cluster `US, CA` in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate mit bestehenden `wsdc = ja`-Events!
+Lies zuerst verbindlich `prompts/event_rules.md` sowie bestehende Pro-Events (`pro = ja`) und WSDC-Events im Cluster `US, CA` in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren bis alle Seiten geladen sind). Vermeide Duplikate mit bestehenden `wsdc = ja`-Events!
 
 ## Geografischer Zuständigkeitsbereich (`pro_na`)
 * **Länder:** Vereinigte Staaten (`US`), Kanada (`CA`).
@@ -28,7 +28,7 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
    * `wsdc` (`P`): **leer** · `pro` (`W`): **`ja`**.
    * `land` (`S`): ISO-2-Code (`US` oder `CA`) · `regionLabel` (`H`): reiner Ortsname ohne km-Angabe und ohne `(XX)`-Länderkürzel (Land steht in `land` / `countryCode`, Entfernungen kommen aus `lat`/`lng`).
    * `id` (`N`): eindeutig & stabil, z. B. `us-pro-austin-<kurzname>-<mmmjj>` bzw. `ca-pro-toronto-<kurzname>-<mmmjj>`.
-   * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/sheet_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps; Preise in USD/CAD).
+   * `beschreibung` (`M`): **2-Absatz-Text auf Deutsch (ca. 550–900 Zeichen)** nach `prompts/event_rules.md` (Absatz 1: Profil & verifiziertes Trainer-Porträt; Absatz 2: Venue, konkrete Partner-/nahe Hotels ohne Negativ-Floskel „ohne eigenes Eventhotel“, Anreise-/Praxistipps; Preise in USD/CAD).
    * Belegte Zusatzspalten `AB–AH` direkt mitbefüllen: `hotel_url` (ohne Tracking-Parameter), `trainer` (Komma-getrennt, Paare mit `&` zusammenlassen), `ticket_status`, `video_url`, `anmeldung_modus`, `location_details`, ggf. `highlight` (nur echte Besonderheit ohne Dopplung zu `M`).
 
    * **Verifikation (§2c):** Bei jeder Neuanlage und jeder Live-Prüfung bestehender Pro-Events verbindlich `lastVerifiedAt` (heutiges Datum `YYYY-MM-DD`) und `verifyStatus = "ok"` mitsenden.
@@ -39,6 +39,6 @@ Lies zuerst verbindlich `prompts/sheet_rules.md` sowie bestehende Pro-Events (`p
 * Keine anderen Weltregionen (Europa: `update_pro_eu_rotation.txt`; Ozeanien: `update_pro_oceania.txt`; Asien/SEA: `update_pro_asia.txt`; LatAm/Rest: `update_pro_latam_other.txt`).
 
 ## Abschluss
-Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/sheet_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = pro_na`** aus (Header `X-Run-Id` bei jedem Schreibzugriff).
+Führe alle Änderungen direkt über die D1-Admin-API (`POST`/`PUT https://sugarpush.dance/api/admin/events` mit `Authorization: Bearer $ADMIN_API_TOKEN`) aus, stoße bei ≥ 1 Änderung `gh workflow run sync-events.yml --repo donkuleone/wcshannover` an und führe Lauf-Start und -Abschluss nach `prompts/event_rules.md` (§1 Lauf-Protokollierung, §5) mit **`source = pro_na`** aus (Header `X-Run-Id` bei jedem Schreibzugriff).
 
-* **Run-Feedback (`prompts/sheet_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).
+* **Run-Feedback (`prompts/event_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).

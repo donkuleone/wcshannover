@@ -343,7 +343,7 @@ function isValidIsoOrEmpty(value: string): boolean {
 }
 
 /**
- * Automations legen Events nur nach Live-Prüfung an (prompts/sheet_rules.md §1/§2c). Vergessen sie
+ * Automations legen Events nur nach Live-Prüfung an (prompts/event_rules.md §1/§2c). Vergessen sie
  * `lastVerifiedAt`, setzt die API es bei einer **Neuanlage mit Lauf-ID** (`X-Run-Id`) automatisch auf
  * das heutige Datum + `verifyStatus = "ok"`. Manuelle Admin-Einträge (ohne Lauf-ID), Updates (PUT)
  * und bereits gesetzte Werte bleiben unberührt.

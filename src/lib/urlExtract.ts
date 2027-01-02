@@ -375,7 +375,7 @@ export function buildAntigravityExtractDeepLink(params: {
   note?: string;
 }): string {
   const lines = [
-    `Bitte extrahiere die Event-Daten aus folgender Link-Tipp-Meldung (${params.submissionId}) gemäß prompts/sheet_rules.md:`,
+    `Bitte extrahiere die Event-Daten aus folgender Link-Tipp-Meldung (${params.submissionId}) gemäß prompts/event_rules.md:`,
     `URL: ${params.url}`,
     ...(params.note ? [`Hinweis aus der Meldung: ${params.note}`] : []),
     'Prüfe Duplikate gegen D1 und trage das Event vollständig mit verifizierten Angaben ein.',

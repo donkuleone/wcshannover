@@ -61,7 +61,7 @@ Admin (/admin/) & Formulare (/api/submit) & 15 Automations (/api/admin/events)
 1. **`db/schema.sql`** erweitern + einmalig `ALTER TABLE events ADD COLUMN ...;` auf der Live-D1 ausführen.
 2. **`src/lib/d1.ts`** aktualisieren (`D1_EVENT_COLUMNS`, `D1EventRow`, `D1ApiEvent`, `mapEventToD1Row`, `mapD1RowToApiEvent`).
 3. **`src/lib/d1Mirror.ts`** aktualisieren (`normalizeExportEvent`, Sichtbarkeit/Sortierung).
-4. **`prompts/sheet_rules.md`** (neues JSON-Feld) & **`GEMINI.md`** synchron anpassen.
+4. **`prompts/event_rules.md`** (neues JSON-Feld) & **`GEMINI.md`** synchron anpassen.
 5. Tests & Dry-Runs ausführen (`npm test`, `npx tsc --noEmit`, `node scripts/export-d1.mjs --dry-run`).
 
 ## Lokal testen (ohne Cloudflare-Zugang)

@@ -35,11 +35,11 @@ Is “Novice Hell” Real? 28,476 WCS Dancers Analyzed
 Zeile 1–2 bringen Haupt-Keywords und den klickbaren Link direkt oberhalb der *„…mehr“*-Klappe. Die Kapitel starten bei `0:00` und schalten YouTubes automatische Chapters frei.
 
 ```text
-Explore every interactive chart live at https://sugarpush.dance/insights/novice-division/ — a calm look at 28,476 anonymized WSDC dancers and 12 European prelims on scoring.dance.
+Explore every interactive chart live at https://sugarpush.dance/insights/novice-division/ — a calm look at 28,476 anonymized WSDC profiles and 12 European prelims (no names, no IDs).
 
 If you dance West Coast Swing, you've heard the phrase “Novice Hell.” We checked the real questions dancers ask: how big is Novice (64.2% of all registered dancers, 67.6% of the five regular divisions), how long moving up actually takes (5,781 graduates: 16 months & 5 scoring finals, Rule of Thirds: under 1 year, 1–2 years, over 2 years), whether Followers face a harder climb (16 vs. 16 months in the registry, plus 17.1% vs. 15.5% reaching finals across 12 European prelims), what happened to the 2015–2019 starting class (46% moved up, 46% paused/social, 7.5% still active in Novice), why event frequency changes the calendar (9 vs. 18 vs. 40 months for the same 5 finals), and whether Novice takes longer today after the 2020–2021 event pause.
 
-Privacy & honest sources: zero names, zero WSDC IDs — only anonymized aggregate numbers from the public WSDC registry and aggregate round counts from 12 European WSDC events on scoring.dance. Two honest limits: multi-year individual 0-point prelims aren't tracked in the registry yet, and our clock starts at the first Novice point (you may dance Novice without a Newcomer point, and must move to Novice once you earn one).
+Privacy & sources: strictly anonymized — zero names, zero WSDC IDs, no individual tracking. Everything is based purely on anonymized aggregate numbers from public WSDC registry records and aggregate round counts from 12 European events on scoring.dance. Two honest limits: multi-year individual 0-point prelims aren't tracked in the registry yet, and our clock starts at the first Novice point (you may dance Novice without a Newcomer point, and must move to Novice once you earn one).
 
 Chapters:
 0:00 Hi from Rolf – Is “Novice Hell” real?
@@ -117,11 +117,11 @@ Die deutsche Version bleibt im Drive — praktisch zum direkten Weitergeben an d
 
 **DE-Beschreibung:**
 ```text
-Alle interaktiven Diagramme live auf https://sugarpush.dance/de/insights/novice-division/ — eine ruhige Auswertung von 28.476 anonymisierten WSDC-Tänzern und 12 europäischen Vorrunden auf scoring.dance.
+Alle interaktiven Diagramme live auf https://sugarpush.dance/de/insights/novice-division/ — eine ruhige Auswertung von 28.476 anonymisierten WSDC-Profilen und 12 europäischen Vorrunden (ohne Namen, ohne IDs).
 
 Die häufigsten Fragen aus der Community, ruhig und ehrlich beantwortet: Wie groß ist Novice (64,2 % aller registrierten Tänzer, 67,6 % der fünf regulären Divisionen), wie lange dauert der Aufstieg wirklich (5.781 Aufsteiger: 16 Monate & 5 Punkte-Finals, Drittel-Regel: unter 1 Jahr, 1–2 Jahre, über 2 Jahre), haben es Follower schwerer (16 vs. 16 Monate im Register; 17,1 % vs. 15,5 % Finale-Quote in 12 europäischen Vorrunden), was wurde aus dem Jahrgang 2015–2019 (46 % aufgestiegen, 46 % pausiert/Social, 7,5 % noch aktiv in Novice), warum Turnier-Frequenz alles verändert (9 vs. 18 vs. 40 Monate für dieselben 5 Finals) und ob Novice nach der Pause 2020–2021 länger dauert.
 
-Datenschutz & ehrliche Grenzen: null Namen, null WSDC-IDs — nur anonyme Zählungen aus dem öffentlichen WSDC-Register und aggregierte Rundenzahlen aus 12 europäischen Events auf scoring.dance. Einzelne punktelose Vorrunden über mehrere Jahre fehlen im Register noch, und unsere Stoppuhr startet beim ersten Novice-Punkt (ohne Newcomer-Punkt ist Novice erlaubt, ab 1 Newcomer-Punkt Pflicht).
+Datenschutz & Quellen: streng anonymisiert — null Namen, null WSDC-IDs, kein individuelles Tracking. Alle Ergebnisse basieren ausschließlich auf anonymisierten, aggregierten Zahlen aus dem öffentlichen WSDC-Register sowie aggregierten Rundenzahlen aus 12 europäischen Events auf scoring.dance. Einzelne punktelose Vorrunden über mehrere Jahre fehlen im Register noch, und unsere Stoppuhr startet beim ersten Novice-Punkt (ohne Newcomer-Punkt ist Novice erlaubt, ab 1 Newcomer-Punkt Pflicht).
 
 Kapitel:
 0:00 Hi von Rolf – Gibt es „Novice Hell“ wirklich?
@@ -180,11 +180,11 @@ TL;DR: As a dead end, “Novice Hell” isn't really true — as a feeling, it t
 ```
 **Beschreibung:**
 ```text
-Explore tous les graphiques interactifs en direct sur https://sugarpush.dance/fr/insights/novice-division/ — une analyse calme de 28 476 danseurs WSDC anonymisés et de 12 préliminaires européens sur scoring.dance.
+Explore tous les graphiques interactifs en direct sur https://sugarpush.dance/fr/insights/novice-division/ — une analyse calme de 28 476 profils WSDC anonymisés et de 12 préliminaires européens (sans noms, sans ID).
 
 Les vraies questions de la communauté : quelle est la taille de Novice (64,2 % de tous les danseurs inscrits, 67,6 % des cinq divisions régulières), combien de temps dure vraiment la montée (5 781 montées : 16 mois & 5 finales primées, règle des tiers : moins d'1 an, 1–2 ans, plus de 2 ans), les Followers ont-ils un parcours plus dur (16 vs. 16 mois dans le registre ; 17,1 % vs. 15,5 % de passage en finale sur 12 préliminaires européens), qu'est devenue la promotion 2015–2019 (46 % montés, 46 % en pause/social, 7,5 % encore actifs en Novice), et pourquoi la fréquence des événements change tout (9 vs. 18 vs. 40 mois pour les mêmes 5 finales).
 
-Confidentialité & limites honnêtes : zéro nom, zéro ID WSDC — uniquement des chiffres agrégés anonymes. Les préliminaires sans point sur plusieurs années ne sont pas encore dans le registre, et notre chrono démarre au premier point Novice.
+Confidentialité & sources : strictement anonymisé — zéro nom, zéro ID WSDC, aucun suivi individuel. Chiffres agrégés issus de données publiques (registre WSDC & 12 préliminaires européens sur scoring.dance). Les préliminaires sans point sur plusieurs années ne sont pas encore dans le registre, et notre chrono démarre au premier point Novice.
 
 Chapitres :
 0:00 Salut de Rolf – Le « Novice Hell » existe-t-il ?
@@ -207,11 +207,11 @@ Chapitres :
 ```
 **Beschreibung:**
 ```text
-Wszystkie interaktywne wykresy na żywo: https://sugarpush.dance/pl/insights/novice-division/ — spokojna analiza 28 476 zanonimizowanych tancerzy WSDC oraz 12 europejskich rund wstępnych z scoring.dance.
+Wszystkie interaktywne wykresy na żywo: https://sugarpush.dance/pl/insights/novice-division/ — spokojna analiza 28 476 zanonimizowanych profili WSDC oraz 12 europejskich rund wstępnych (bez nazwisk, bez ID).
 
 Najczęstsze pytania społeczności: jak duża jest dywizja Novice (64,2% wszystkich zarejestrowanych tancerzy, 67,6% pięciu regularnych dywizji), ile naprawdę trwa awans (5 781 awansów: 16 miesięcy i 5 punktowanych finałów, zasada trzech trzecich: poniżej roku, 1–2 lata, ponad 2 lata), czy Followerzy mają trudniej (16 vs. 16 miesięcy w rejestrze; 17,1% vs. 15,5% awansu do finałów w 12 europejskich rundach), co stało się z rocznikiem 2015–2019 (46% awansowało, 46% przerwa/social, 7,5% wciąż aktywne w Novice) oraz dlaczego częstotliwość startów zmienia wszystko (9 vs. 18 vs. 40 miesięcy dla tych samych 5 finałów).
 
-Prywatność i uczciwe granice: zero nazwisk, zero ID WSDC — wyłącznie anonimowe dane zagregowane. Wielosezonowe rundy wstępne bez punktów nie są jeszcze w rejestrze, a nasz licznik startuje od pierwszego punktu Novice.
+Prywatność i źródła: ściśle zanonimizowane — zero nazwisk, zero ID WSDC, brak śledzenia indywidualnego. Wyłącznie zagregowane dane z publicznego rejestru WSDC oraz 12 europejskich rund na scoring.dance. Wielosezonowe rundy wstępne bez punktów nie są jeszcze w rejestrze, a nasz licznik startuje od pierwszego punktu Novice.
 
 Rozdziały:
 0:00 Cześć, tu Rolf – Czy „Novice Hell” istnieje?

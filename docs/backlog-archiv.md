@@ -110,6 +110,13 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Betrieb & Skalierung
 
+* **Trennung Bestandspflege vs. Discovery-Radar *(✅ umgesetzt am 02.01.2027)*:**
+  * **Architektur (3 Säulen, 27 aktive Trigger statt 43):** 18 kombinierte wöchentliche Bestandspflege-Prompts (`prompts/maintain_*.txt`, Events **und** Kurse zusammen, **0 Websuchen**, eliminiert 184 doppelt geprüfte Kurs-/Event-Domains) + 1 wöchentlich rotierender Non-WSDC Discovery-Radar (`prompts/radar_non_wsdc.txt`, `isoWeek % 4` über 4 Makroregionen) + 8 unveränderte Spezial-Jobs (`regional`, `wsdc_pro`, `wsdc_global`, `qa_enrichment`, `pro_profiles`, `pro_eu_rotation`, `pro_global_rotation`, `seeding_weekly`).
+  * **Synced im Repo:** `src/lib/coverageScope.ts`, `src/lib/runAnalytics.ts`, `tests/regression.spec.ts` & `docs/automations.md`.
+
+* **Prompt-Architektur & Umbenennung `prompts/sheet_rules.md` → `prompts/event_rules.md` & 1-Datei-Einstiegspunkt *(✅ umgesetzt am 02.01.2027, Commit `26ea856`)*:**
+  * `prompts/sheet_rules.md` nach `prompts/event_rules.md` umbenannt und alle 72 Referenzen im Repo aktualisiert (`0` Reste). Alle Trigger nutzen den 1-Datei-Standard mit `WCS – <Kurztitel>` in Zeile 1.
+
 * **Kurs-Radar-Lücke Deutschschweiz & Tessin (`CH`, ggf. `LI`) prüfen *(✅ Erledigt am 02.01.2027)*:** Als 3. Rotations-Cluster `CH-DE-TI-LI` (`isoWeek % 3`) in `prompts/update_courses_at.txt` und `CRAWLER_SOURCES` (`src/lib/coverageScope.ts`, `['AT', 'CH', 'LI']`) integriert; Romandie (`CH`) bleibt in `courses_fr`.
 
 * **Automations-Code-, Monitoring- & Doku-Sync nach Aktivierung der 24 Data-Seeding-Automations *(✅ Erledigt am 02.01.2027)*:**

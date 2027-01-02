@@ -274,5 +274,6 @@ Wenn man Sugar Push selbstbewusst zeigt, kommt völlig zu Recht schnell die Frag
   4. **Natürliches Timing:** Zwischen zwei Data-Story-Posts ca. **5–7 Tage Abstand** lassen, damit sich Themen nicht überschneiden und das Format ruhig wirkt.
   5. **YouTube-Cockpit & 4-Sprachen-Matrix:** Titel & Beschreibung immer für **alle 4 Sprachen (`EN`, `DE`, `FR`, `PL`)** pflegen (inkl. EN-Timeline-Kapiteln); eigene Tonspur & eigenes Thumbnail nur für **DE** (`-de-dub-for-en.m4a`); **FR & PL** nutzen `.vtt`-Untertitel (im `youtube-nocookie.com`-Embed per `cc_load_policy=1&cc_lang_pref=fr|pl` automatisch aktiv).
   6. **Dezenter Marken-Anker im Chart:** Offizielles Sugar-Push-Logo + `sugarpush.dance` immer klein, sauber und ruhig in einer freien Ecke (z. B. oben links oder unten rechts) platzieren — kein großes Wasserzeichen, aber sofortige Wiedererkennung im Feed.
+  7. **Keine KI-generierten Bilder für Social-Posts:** Diagramme und Chart-Grafiken für Reddit, Facebook & Co. niemals mit einem KI-Bildgenerator erstellen (vermeidet automatische `KI-Informationen`-Labels durch C2PA-/Herkunfts-Metadaten und sorgt für pixelgenaue Zahlen), sondern immer per Code rendern (z. B. HTML/SVG + Playwright-Screenshot oder Python/`Pillow`, analog `render_cards.py`).
 
 

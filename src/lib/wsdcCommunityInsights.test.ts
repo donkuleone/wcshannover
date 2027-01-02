@@ -267,7 +267,8 @@ describe('wsdcCommunityInsights', () => {
     expect(split.fToLAlreadyHigher?.medianMonths).toBe(6);
     expect(split.lToFAlreadyHigher?.n).toBe(10);
     expect(split.lToFAlreadyHigher?.medianMonths).toBe(12);
-    expect(split.counts.fToLAlreadyHigherStarters).toBe(11);
+    // 11 added above + 20 US East Followers from buildSyntheticSnapshot() who start NOV L after ALS F
+    expect(split.counts.fToLAlreadyHigherStarters).toBe(31);
     expect(split.counts.lToFAlreadyHigherStarters).toBe(10);
   });
 });

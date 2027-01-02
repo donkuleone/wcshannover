@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-02T16:56:38.095Z",
+  "generatedAt": "2027-01-02T17:10:48.565Z",
   "todayIso": "2027-01-02",
   "count": 1181,
   "regionalCount": 1181,
@@ -25126,7 +25126,7 @@
       "kategorie": "kurs",
       "region": "amsterdam",
       "regionLabel": "Amsterdam",
-      "distanceKm": null,
+      "distanceKm": 328,
       "countryCode": "NL",
       "ort": "VROG, Mr. Visserplein 7, 1011 RD Amsterdam",
       "veranstalter": "Ams2dance",
@@ -25153,9 +25153,9 @@
       "website": "https://ams2dance.nl/schedule",
       "anmeldung": "https://ams2dance.nl/schedule",
       "wiederholung": "Donnerstags",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.367925,
+      "lng": 4.904246,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -27168,7 +27168,7 @@
       "kategorie": "kurs",
       "region": "montgomery",
       "regionLabel": "Montgomery",
-      "distanceKm": null,
+      "distanceKm": 7593,
       "countryCode": "US",
       "ort": "Learning Arts Center, 1018 Madison Ave., Montgomery, AL 36104",
       "veranstalter": "Tango Salon / Lynda Wilson",
@@ -27195,9 +27195,9 @@
       "website": "https://tangosalon.com/events.html",
       "anmeldung": "",
       "wiederholung": "Thursdays",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 32.380247,
+      "lng": -86.295009,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

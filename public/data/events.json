@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-02T16:56:38.095Z",
+  "generatedAt": "2027-01-02T17:10:48.565Z",
   "todayIso": "2027-01-02",
   "count": 1206,
   "regionalCount": 1037,
@@ -14139,7 +14139,7 @@
       "kategorie": "party",
       "region": "mercer-island",
       "regionLabel": "Mercer Island",
-      "distanceKm": null,
+      "distanceKm": 8004,
       "countryCode": "US",
       "ort": "Veterans of Foreign Wars, 1836 72nd Ave SE, Mercer Island, WA 98040, USA",
       "veranstalter": "Rassamy",
@@ -14157,9 +14157,9 @@
       "website": "https://rassamy.com/events/mercer-island-west-coast-swing-january-27",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.576632,
+      "lng": -122.227638,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -17139,7 +17139,7 @@
       "kategorie": "party",
       "region": "montgomery",
       "regionLabel": "Montgomery",
-      "distanceKm": null,
+      "distanceKm": 7593,
       "countryCode": "US",
       "ort": "Learning Arts Center, 1018 Madison Ave., Montgomery, AL 36104",
       "veranstalter": "Tango Salon / Lynda Wilson",
@@ -17158,9 +17158,9 @@
       "website": "https://tangosalon.com/events.html",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 32.380247,
+      "lng": -86.295009,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -17433,7 +17433,7 @@
       "kategorie": "workshop",
       "region": "Wrocław",
       "regionLabel": "Wrocław",
-      "distanceKm": null,
+      "distanceKm": 518,
       "countryCode": "PL",
       "ort": "Szkoła Tańca No Limits, ul. Tęczowa 25, 53-601 Wrocław (Sala 4)",
       "veranstalter": "Szkoła Tańca No Limits",
@@ -17451,9 +17451,9 @@
       "website": "https://www.nolimits.art.pl/zajecia/west-coast-swing",
       "anmeldung": "https://www.nolimits.art.pl/zajecia/west-coast-swing",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.126311,
+      "lng": 16.978196,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -17763,7 +17763,7 @@
       "kategorie": "workshop",
       "region": "Cherry Hill",
       "regionLabel": "Cherry Hill",
-      "distanceKm": null,
+      "distanceKm": 6289,
       "countryCode": "US",
       "ort": "The Dance Loft NJ, 1652 Kings Hwy N, Cherry Hill Township, NJ 08034, USA",
       "veranstalter": "The Dance Loft NJ",
@@ -17781,9 +17781,9 @@
       "website": "https://jerseywesties.com/",
       "anmeldung": "https://jerseywesties.com/",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 39.934835,
+      "lng": -75.030726,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -19615,7 +19615,7 @@
       "kategorie": "workshop",
       "region": "newcastle",
       "regionLabel": "Newcastle",
-      "distanceKm": null,
+      "distanceKm": 16297,
       "countryCode": "AU",
       "ort": "Newcastle, NSW (venue TBC)",
       "veranstalter": "Newcastle West Coast Swing",
@@ -19634,9 +19634,9 @@
       "website": "https://www.newcastlewcs.com.au/whatson",
       "anmeldung": "https://www.newcastlewcs.com.au/whatson",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": -32.919295,
+      "lng": 151.779535,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -19682,7 +19682,7 @@
       "kategorie": "party",
       "region": "tukwila",
       "regionLabel": "Tukwila",
-      "distanceKm": null,
+      "distanceKm": 8016,
       "countryCode": "US",
       "ort": "Sullivan Center, Tukwila Village, 14350 Tukwila International Blvd., Tukwila, WA 98168",
       "veranstalter": "Upbeat Events, LLC",
@@ -19701,9 +19701,9 @@
       "website": "https://upbeateventswa.com/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 47.462736,
+      "lng": -122.255916,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -23398,7 +23398,7 @@
       "kategorie": "workshop",
       "region": "bonn",
       "regionLabel": "Bonn",
-      "distanceKm": null,
+      "distanceKm": 257,
       "countryCode": "DE",
       "ort": "bonn tanzt, Belderberg 24, 53111 Bonn",
       "veranstalter": "bonn tanzt GmbH",
@@ -23416,9 +23416,9 @@
       "website": "https://www.bonntanzt.de/kursauswahl_erwachsene_west_coast_swing.html",
       "anmeldung": "https://www.bonntanzt.de/kursauswahl_erwachsene_west_coast_swing.html",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 50.735382,
+      "lng": 7.10489,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -28541,7 +28541,7 @@
       "kategorie": "party",
       "region": "muelheim-an-der-ruhr",
       "regionLabel": "Mülheim an der Ruhr",
-      "distanceKm": null,
+      "distanceKm": 222,
       "countryCode": "DE",
       "ort": "Tanzhaus Mülheim, Löhberg 22, 45468 Mülheim an der Ruhr",
       "veranstalter": "WCS Ruhrgebiet",
@@ -28558,9 +28558,9 @@
       "website": "https://www.wcs-ruhrgebiet.de/kalender/",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.428422,
+      "lng": 6.881541,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -33717,7 +33717,7 @@
       "kategorie": "party",
       "region": "esslingen",
       "regionLabel": "Esslingen am Neckar",
-      "distanceKm": null,
+      "distanceKm": 405,
       "countryCode": "DE",
       "ort": "TEAMWERK Esslingen, Esslingen am Neckar",
       "veranstalter": "TANZ ES Esslingen",
@@ -33737,9 +33737,9 @@
       "website": "https://www.tanzes.com/friday-dance-nights",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 48.742758,
+      "lng": 9.307169,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -34555,7 +34555,7 @@
       "kategorie": "party",
       "region": "berlin",
       "regionLabel": "Berlin",
-      "distanceKm": null,
+      "distanceKm": 232,
       "countryCode": "DE",
       "ort": "Tanzschule Allround, Berlin",
       "veranstalter": "Tanzschule Allround",
@@ -34572,9 +34572,9 @@
       "website": "https://tanzschule-allround.de/veranstaltungen/allround-social-mix",
       "anmeldung": "",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 52.524743,
+      "lng": 13.142454,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",
@@ -34650,7 +34650,7 @@
       "kategorie": "party",
       "region": "bordon",
       "regionLabel": "Bordon",
-      "distanceKm": null,
+      "distanceKm": 742,
       "countryCode": "GB",
       "ort": "Forest Community Centre, Bordon GU35 0BS",
       "veranstalter": "EnerJive",
@@ -34667,9 +34667,9 @@
       "website": "https://www.enerjive.co.uk/events.php#flux",
       "anmeldung": "https://www.enerjive.co.uk/events.php",
       "wiederholung": "",
-      "lat": null,
-      "lng": null,
-      "coordSource": ""
+      "lat": 51.107994,
+      "lng": -0.857328,
+      "coordSource": "nominatim"
     },
     {
       "status": "aktiv",

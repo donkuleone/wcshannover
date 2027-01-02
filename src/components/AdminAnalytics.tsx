@@ -1,6 +1,12 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { OverdueEntry, RunRow, SourceRanking } from '../lib/runAnalytics.ts';
+import {
+  AUTOMATION_CATALOG,
+  AUTOMATION_PILLAR_META,
+  type AutomationCatalogEntry,
+  type AutomationPillar,
+} from '../lib/automationCatalog.ts';
 import { ta } from '../lib/adminI18n.ts';
 import { getBcp47Locale, getCurrentLocale } from '../lib/i18n.ts';
 import { AdminFeedback } from './AdminFeedback.tsx';
@@ -223,6 +229,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const [openRun, setOpenRun] = useState<string | null>(null);
   const [detail, setDetail] = useState<RunDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [pillarFilter, setPillarFilter] = useState<'all' | AutomationPillar>('all');
 
   const load = useCallback(async () => {
     setError(null);
@@ -288,13 +295,29 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const overdueEntries = data.overdue ?? [];
   const overdueAlerts = overdueEntries.filter((o) => o.overdue);
 
+  const overdueBySource = new Map<string, OverdueEntry>();
+  for (const o of overdueEntries) overdueBySource.set(o.source, o);
+
+  const resolveCatalogHealth = (entry: AutomationCatalogEntry) => {
+    const keys = entry.memberSources ?? [entry.source];
+    const matched = keys.map((k) => overdueBySource.get(k)).filter((v): v is OverdueEntry => Boolean(v));
+    const latest = matched
+      .filter((m) => m.lastRunAt)
+      .sort((a, b) => Date.parse(b.lastRunAt!) - Date.parse(a.lastRunAt!))[0];
+    const anyOverdue = matched.some((m) => m.overdue);
+    return { lastRunAt: latest?.lastRunAt ?? null, hoursSince: latest?.hoursSince ?? null, anyOverdue };
+  };
+
+  const pillarOrder: AutomationPillar[] = ['maintain', 'radar', 'specialist'];
+  const visiblePillars = pillarFilter === 'all' ? pillarOrder : [pillarFilter];
+
   return (
     <section class="space-y-4" data-admin-analytics>
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div class="space-y-0.5">
           <h2 class="text-lg font-extrabold text-wcsNavy-900 dark:text-white">{ta('Automations & Läufe')}</h2>
           <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
-            {ta('Gesundheits-Ampel, Prompt-Feedback und Lauf-Protokoll der geplanten Automations.')}
+            {ta('Gesundheits-Ampel, 3-Säulen-Überblick, Prompt-Feedback und Lauf-Protokoll.')}
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
@@ -315,7 +338,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         </div>
       </div>
 
-      {/* 1. Automations-Gesundheit (ganz oben, statt eingeklappt am Seitenende) */}
+      {/* 1. Kompakte Gesundheits-Ampel */}
       <div
         data-automation-health
         class={`rounded-2xl border p-4 space-y-3 ${
@@ -361,33 +384,138 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
             ))}
           </div>
         )}
-
-        <details class="text-xs text-wcsNavy-700 dark:text-slate-300">
-          <summary class="cursor-pointer select-none font-semibold text-wcsNavy-700 dark:text-slate-200">
-            {ta('Alle {p0} überwachten Automations anzeigen', { p0: overdueEntries.length })}
-          </summary>
-          <table class="w-full text-left mt-2">
-            <tbody>
-              {overdueEntries.map((o) => (
-                <tr key={o.source} class="border-t border-wcsNavy-200/70 dark:border-slate-700/70">
-                  <td class="py-1 pr-3 font-semibold">{o.source}</td>
-                  <td class="py-1 pr-3">{o.lastRunAt ? fmtDateTime(o.lastRunAt) : ta('noch nie')}</td>
-                  <td class="py-1 pr-3 text-right tabular-nums">
-                    {o.hoursSince === null ? '–' : ta('vor {hoursSince} h', { hoursSince: o.hoursSince })}{' '}{ta('/ erwartet ≤')}{' '}{o.expectedHours} h
-                  </td>
-                  <td class="py-1 text-right">
-                    <span class={o.overdue ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold'}>
-                      {o.overdue ? ta('● überfällig') : ta('● ok')}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
       </div>
 
-      {/* 2. Prompt-Feedback & Verbesserungen (direkt sichtbar statt ganz am Ende) */}
+      {/* 2. Neuer 3-Säulen-Überblick (Klartext-Zeitpläne, keine Cron-Ausdrücke) */}
+      <div class={`${CARD} p-4 space-y-4`} data-automation-catalog>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <h3 class="text-sm font-bold text-wcsNavy-900 dark:text-white">
+              {ta('Aktive Automations & Zeitpläne')}
+            </h3>
+            <p class="text-xs text-wcsNavy-600 dark:text-slate-400">
+              {ta('Alle Zeiten in Europe/Berlin · ohne Cron-Ausdrücke')}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: ta('Alle') },
+                { id: 'maintain', label: ta('Bestandspflege (18)') },
+                { id: 'radar', label: ta('Discovery-Radar (1)') },
+                { id: 'specialist', label: ta('Spezial-Jobs') },
+              ] as const
+            ).map((btn) => (
+              <button
+                key={btn.id}
+                type="button"
+                onClick={() => setPillarFilter(btn.id)}
+                class={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
+                  pillarFilter === btn.id
+                    ? 'bg-wcsPink-500 text-white'
+                    : 'bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200'
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          {visiblePillars.map((pillar) => {
+            const meta = AUTOMATION_PILLAR_META[pillar];
+            const items = AUTOMATION_CATALOG.filter((e) => e.pillar === pillar);
+            return (
+              <div key={pillar} class="space-y-2">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 class="text-xs font-bold text-wcsNavy-900 dark:text-white">
+                    {meta.title} <span class="font-normal text-wcsNavy-500 dark:text-slate-400">({items.length})</span>
+                  </h4>
+                  <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{meta.subtitle}</span>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-wcsNavy-200/80 dark:border-slate-700/80 bg-white dark:bg-wcsNavy-900/60">
+                  <table class="w-full text-left text-xs">
+                    <thead class="text-[11px] font-semibold text-wcsNavy-500 dark:text-slate-400 border-b border-wcsNavy-200/70 dark:border-slate-700/70">
+                      <tr>
+                        <th class="py-2 pl-3 pr-3">{ta('Automation')}</th>
+                        <th class="py-2 pr-3 whitespace-nowrap">{ta('Wann')}</th>
+                        <th class="py-2 pr-3 hidden md:table-cell">{ta('Was sie tut')}</th>
+                        <th class="py-2 pr-3 text-right whitespace-nowrap">{ta('Letzter Lauf')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {items.map((entry) => {
+                        const h = resolveCatalogHealth(entry);
+                        const isPaused = entry.status === 'paused';
+                        const isTemp = entry.status === 'temporary';
+                        return (
+                          <tr
+                            key={entry.source}
+                            class="border-t border-wcsNavy-100 dark:border-slate-800/80 align-top"
+                          >
+                            <td class="py-2 pl-3 pr-3">
+                              <div class="font-semibold text-wcsNavy-900 dark:text-white">{entry.name}</div>
+                              <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400 md:hidden mt-0.5">
+                                {entry.description}
+                              </div>
+                              {entry.statusNote && (
+                                <div class="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
+                                  {entry.statusNote}
+                                </div>
+                              )}
+                            </td>
+                            <td class="py-2 pr-3 whitespace-nowrap text-wcsNavy-700 dark:text-slate-200">
+                              {entry.schedule}
+                            </td>
+                            <td class="py-2 pr-3 hidden md:table-cell text-wcsNavy-600 dark:text-slate-300">
+                              {entry.description}
+                            </td>
+                            <td class="py-2 pr-3 text-right whitespace-nowrap">
+                              {isPaused ? (
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-600 dark:text-slate-300">
+                                  {ta('pausiert')}
+                                </span>
+                              ) : (
+                                <div class="inline-flex flex-col items-end gap-0.5">
+                                  <span
+                                    class={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                                      h.anyOverdue
+                                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                        : isTemp
+                                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                          : h.lastRunAt
+                                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                            : 'bg-slate-500/15 text-slate-600 dark:text-slate-300'
+                                    }`}
+                                  >
+                                    {h.anyOverdue
+                                      ? ta('überfällig')
+                                      : isTemp
+                                        ? ta('temporär')
+                                        : h.lastRunAt
+                                          ? ta('ok')
+                                          : ta('wartet')}
+                                  </span>
+                                  <span class="text-[10px] text-wcsNavy-500 dark:text-slate-400 tabular-nums">
+                                    {h.lastRunAt ? fmtDateTime(h.lastRunAt) : ta('noch kein Lauf')}
+                                  </span>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 3. Prompt-Feedback & Verbesserungen */}
       <AdminFeedback fetchJson={fetchJson} />
 
       {/* 3. Lauf-KPIs */}

@@ -66,8 +66,8 @@ export const EXPECTED_RUN_INTERVAL_HOURS: Record<string, number> = {
   maintain_us_northeast: 24 * 9,
   maintain_us_midwest: 24 * 9,
   maintain_us_south: 24 * 9,
-  // Rotierender Non-WSDC Discovery-Radar (wöchentlich, 4 Makroregionen)
-  radar_non_wsdc: 24 * 9,
+  // Rotierender Non-WSDC Discovery-Radar (täglich, 4-Tage-Rotation)
+  radar_non_wsdc: 48,
 };
 
 /** Läufe, die länger als diese Zeit auf `running` stehen, gelten als abgebrochen. */

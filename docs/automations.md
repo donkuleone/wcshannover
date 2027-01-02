@@ -51,7 +51,7 @@ Alle Automations ziehen ausschließlich **eine** Prompt-Datei (`prompts/<DATEI>`
 
 | # | Titel | `source` | Prompt-Datei | Cron (`Europe/Berlin`) | Intervall | Trigger-ID |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| 19 | WCS – Non-WSDC Discovery-Radar | `radar_non_wsdc` | `prompts/radar_non_wsdc.txt` | `0 8 * * 6` (Sa, 08:00) | 9 Tage | `4bc8358d-1de3-53ed-a9d8-3253cc9b898b` |
+| 19 | WCS – Non-WSDC Discovery-Radar | `radar_non_wsdc` | `prompts/radar_non_wsdc.txt` | `0 8 * * *` (Täglich, 08:00) | 48 h | `4bc8358d-1de3-53ed-a9d8-3253cc9b898b` |
 
 ---
 

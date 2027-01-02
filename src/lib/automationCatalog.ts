@@ -33,7 +33,7 @@ export const AUTOMATION_PILLAR_META: Record<
   },
   radar: {
     title: 'Discovery-Radar',
-    subtitle: 'Wöchentlich rotierend nach neuen Veranstaltern & Tanzschulen außerhalb WSDC',
+    subtitle: 'Täglich rotierend (alle 4 Tage pro Region) nach neuen Veranstaltern & Tanzschulen außerhalb WSDC',
   },
   specialist: {
     title: 'Spezial-Jobs',
@@ -211,8 +211,8 @@ export const AUTOMATION_CATALOG: readonly AutomationCatalogEntry[] = [
     source: 'radar_non_wsdc',
     pillar: 'radar',
     name: 'Non-WSDC Discovery-Radar',
-    schedule: 'Samstags, 08:00 Uhr (4-Wochen-Rotation)',
-    description: 'Sucht nur nach neuen Veranstaltern & Schulen (Woche 1: DACH, 2: übriges EU, 3: Nordamerika, 4: AU/NZ + Asien + Levante)',
+    schedule: 'Täglich, 08:00 Uhr (4-Tage-Rotation)',
+    description: 'Sucht nur nach neuen Veranstaltern & Schulen (Tag 0: DACH, 1: übriges EU, 2: Nordamerika, 3: AU/NZ + Asien + Levante)',
     promptFile: 'prompts/radar_non_wsdc.txt',
     status: 'active',
   },

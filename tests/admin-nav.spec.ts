@@ -126,6 +126,8 @@ test.describe('Admin-Navigation', () => {
     await page.goto('/admin/?lang=de&tab=analytics');
     await expect(page).toHaveURL(/tab=automations/);
     await expect(page.getByRole('heading', { name: 'Automations & Läufe' })).toBeVisible();
+    await expect(page.locator('[data-automation-overview]')).toBeVisible();
+    await page.locator('[data-automation-subtab="health"]').click();
     await expect(page.locator('[data-automation-health]')).toContainText('1 überfällig');
   });
 

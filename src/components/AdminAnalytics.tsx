@@ -232,6 +232,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const [detail, setDetail] = useState<RunDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [pillarFilter, setPillarFilter] = useState<'all' | AutomationPillar>('all');
+  const [activeTab, setActiveTab] = useState<'overview' | 'health' | 'schedules' | 'feedback' | 'runs'>('overview');
 
   const load = useCallback(async () => {
     setError(null);
@@ -352,7 +353,47 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         </div>
       </div>
 
-      {/* 1. Kompakte Gesundheits-Ampel */}
+      {/* Sub-Tabs */}
+      <div class="flex flex-wrap items-center gap-1.5 border-b border-wcsNavy-200 dark:border-slate-700 pb-3" role="tablist" data-automation-subtabs>
+        {(
+          [
+            { id: 'overview', label: ta('Übersicht') },
+            { id: 'health', label: ta('Gesundheit'), badge: overdueAlerts.length > 0 ? overdueAlerts.length : null },
+            { id: 'schedules', label: ta('Automations & Zeitpläne') },
+            { id: 'feedback', label: ta('Feedback') },
+            { id: 'runs', label: ta('Läufe') },
+          ] as const
+        ).map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => setActiveTab(tab.id)}
+              data-automation-subtab={tab.id}
+              class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                isActive
+                  ? 'bg-wcsPink-500 text-white'
+                  : 'bg-white dark:bg-wcsNavy-900 border border-wcsNavy-200 dark:border-slate-700 text-wcsNavy-700 dark:text-slate-200 hover:bg-wcsNavy-50 dark:hover:bg-wcsNavy-800'
+              }`}
+            >
+              {tab.label}
+              {'badge' in tab && tab.badge ? (
+                <span class={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                  isActive ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'
+                }`}>
+                  {tab.badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab: Gesundheit */}
+      {activeTab === 'health' && (
       <div
         data-automation-health
         class={`rounded-2xl border p-4 space-y-3 ${
@@ -438,8 +479,10 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           </div>
         </div>
       </div>
+      )}
 
-      {/* 2. Neuer 3-Säulen-Überblick (Klartext-Zeitpläne, keine Cron-Ausdrücke) */}
+      {/* Tab: Automations & Zeitpläne */}
+      {activeTab === 'schedules' && (
       <div class={`${CARD} p-4 space-y-4`} data-automation-catalog>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="space-y-0.5">
@@ -567,33 +610,41 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           })}
         </div>
       </div>
+      )}
 
-      {/* 3. Prompt-Feedback & Verbesserungen */}
-      <AdminFeedback fetchJson={fetchJson} />
+      {/* Tab: Feedback */}
+      {activeTab === 'feedback' && <AdminFeedback fetchJson={fetchJson} />}
 
-      {/* 3. Lauf-KPIs */}
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Kpi label={ta('Neu')} value={t.created + t.reactivated} hint={ta('{reactivated} reaktiviert', { reactivated: t.reactivated })} tone="text-emerald-600 dark:text-emerald-400" />
-        <Kpi label={ta('Geändert')} value={t.updated + t.enriched} hint={ta('{enriched} nur angereichert', { enriched: t.enriched })} tone="text-blue-600 dark:text-blue-400" />
-        <Kpi label={ta('Entfernt')} value={removed} hint={ta('{archived} archiviert · {deleted} gelöscht', { archived: t.archived, deleted: t.deleted })} tone="text-rose-600 dark:text-rose-400" />
-        <Kpi label={ta('Aktive Events')} value={data.quality.active} hint={ta('{runs} Läufe · {failedRuns} mit Fehler', { runs: t.runs, failedRuns: t.failedRuns })} />
-      </div>
+      {/* Tab: Übersicht (Default) */}
+      {activeTab === 'overview' && (
+        <div class="space-y-4" data-automation-overview>
+          {/* Lauf-KPIs */}
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <Kpi label={ta('Neu')} value={t.created + t.reactivated} hint={ta('{reactivated} reaktiviert', { reactivated: t.reactivated })} tone="text-emerald-600 dark:text-emerald-400" />
+            <Kpi label={ta('Geändert')} value={t.updated + t.enriched} hint={ta('{enriched} nur angereichert', { enriched: t.enriched })} tone="text-blue-600 dark:text-blue-400" />
+            <Kpi label={ta('Entfernt')} value={removed} hint={ta('{archived} archiviert · {deleted} gelöscht', { archived: t.archived, deleted: t.deleted })} tone="text-rose-600 dark:text-rose-400" />
+            <Kpi label={ta('Aktive Events')} value={data.quality.active} hint={ta('{runs} Läufe · {failedRuns} mit Fehler', { runs: t.runs, failedRuns: t.failedRuns })} />
+          </div>
 
-      {/* 4. Änderungen im Zeitverlauf */}
-      <div class={`${CARD} p-4`}>
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">{ta('Änderungen im Zeitverlauf')}</h3>
-          <div class="flex gap-3 text-[11px]">
-            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-emerald-500" />{ta('neu')}</span>
-            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-blue-500" />{ta('geändert')}</span>
-            <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-rose-500" />{ta('entfernt')}</span>
+          {/* Änderungen im Zeitverlauf */}
+          <div class={`${CARD} p-4`}>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">{ta('Änderungen im Zeitverlauf')}</h3>
+              <div class="flex gap-3 text-[11px]">
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-emerald-500" />{ta('neu')}</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-blue-500" />{ta('geändert')}</span>
+                <span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm bg-rose-500" />{ta('entfernt')}</span>
+              </div>
+            </div>
+            <StackedBars series={series} />
+            {days > 120 && <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{ta('Balken = Wochensummen.')}</p>}
           </div>
         </div>
-        <StackedBars series={series} />
-        {days > 120 && <p class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{ta('Balken = Wochensummen.')}</p>}
-      </div>
+      )}
 
-      {/* 5. Läufe-Protokoll */}
+      {/* Tab: Läufe */}
+      {activeTab === 'runs' && (
+      <div class="space-y-4" data-automation-runs>
       <div class={`${CARD} overflow-x-auto`}>
         <div class="flex items-center justify-between px-4 pt-3">
           <h3 class="text-xs font-bold text-wcsNavy-900 dark:text-white">{ta('Läufe')}{' '}{showAllRuns ? ta('({days} Tage)', { days: data.days }) : ta('(letzte 14 Tage)')}
@@ -720,6 +771,8 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
             <strong>{data.tokens.cost.toLocaleString(getBcp47Locale(getCurrentLocale()), { style: 'currency', currency: 'USD' })}</strong>
           </p>
         </Fold>
+      )}
+      </div>
       )}
     </section>
   );

@@ -377,6 +377,12 @@
     "query": "Bend, Oregon, USA",
     "updatedAt": "2026-12-29"
   },
+  "bergen|scandic flesland airport, lønningsvegen 9, 5258 blomsterdalen, bergen": {
+    "lat": 60.282874,
+    "lng": 5.235981,
+    "query": "Lønningsvegen 9, 5258 Blomsterdalen, Bergen (NO)",
+    "updatedAt": "2027-01-02"
+  },
   "bergen|ulriken bydelssenter, landåsveien 31a, 5097 bergen": {
     "lat": 60.36325,
     "lng": 5.3684,
@@ -562,6 +568,12 @@
     "lng": -0.857328,
     "query": "Forest Community Centre, Pinehill Road, Bordon, Hampshire, GU35 0BS (GB)",
     "updatedAt": "2026-12-23"
+  },
+  "borlange|dala dansstudio, hantverkargatan 12, 784 33 borlänge": {
+    "lat": 60.477033,
+    "lng": 15.433954,
+    "query": "Hantverkargatan 12, 784 33 Borlänge (SE)",
+    "updatedAt": "2027-01-02"
   },
   "boston|dance boston venue, lexington, ma, usa": {
     "lat": 42.447317,
@@ -1613,6 +1625,12 @@
     "query": "Vikingsgatan 7, 411 04 Göteborg, Göteborg (SE)",
     "updatedAt": "2026-12-15"
   },
+  "goteborg|vinga yellow rockers, kyrkbytorget, 418 73 göteborg": {
+    "lat": 57.711804,
+    "lng": 11.907388,
+    "query": "Kyrkbytorget, 418 73 Göteborg (SE)",
+    "updatedAt": "2027-01-02"
+  },
   "goteborg|wartagården, södra sälöfjordsgatan 29, 418 73 göteborg": {
     "lat": 57.710873,
     "lng": 11.903317,
@@ -1859,6 +1877,12 @@
     "query": "Sturenkatu 27, 00510 Helsinki",
     "updatedAt": "2026-12-18"
   },
+  "helsinki|comets studio (mall of tripla, p4 down under), fredikanterassi 1, 00520 helsinki": {
+    "lat": 60.198376,
+    "lng": 24.930295,
+    "query": "Fredikanterassi 1, 00520 Helsinki (FI)",
+    "updatedAt": "2027-01-02"
+  },
   "herndon|tba, herndon, va (usa)": {
     "lat": null,
     "lng": null,
@@ -2026,6 +2050,12 @@
     "lng": -81.704091,
     "query": "FL 32257, USA (US)",
     "updatedAt": "2026-12-29"
+  },
+  "jonkoping|talavidskolan, jönköping": {
+    "lat": 57.787254,
+    "lng": 14.150617,
+    "query": "Talavidskolan, Jönköping (SE)",
+    "updatedAt": "2027-01-02"
   },
   "joure|party- en zalencentrum 't haske, vegelinsweg 20, 8501 ba joure": {
     "lat": 52.974786,
@@ -2230,6 +2260,12 @@
     "lng": 101.71903,
     "query": "Vivatel Kuala Lumpur, Kuala Lumpur, Kuala Lumpur (MY)",
     "updatedAt": "2026-12-17"
+  },
+  "lahti|vuorisali, vuorikatu 25, 15110 lahti": {
+    "lat": 60.981151,
+    "lng": 25.654577,
+    "query": "Vuorikatu 25, 15110 Lahti (FI)",
+    "updatedAt": "2027-01-02"
   },
   "lancaster|lancaster, lancaster, ca (usa)": {
     "lat": 34.696592,
@@ -3160,6 +3196,12 @@
     "lng": 5.838247,
     "query": "De Kolk 16, 6541 AV Nijmegen, Nijmegen (NL)",
     "updatedAt": "2026-12-18"
+  },
+  "norrfjarden|norrfjärdens folkets hus, porsnästorget 6, 945 32 norrfjärden": {
+    "lat": 65.421999,
+    "lng": 21.495419,
+    "query": "Porsnästorget 6, 945 32 Norrfjärden (SE)",
+    "updatedAt": "2027-01-02"
   },
   "norwalk|norwalk, ct 06850, usa": {
     "lat": 41.117597,
@@ -4583,6 +4625,12 @@
     "query": "Storgata 132A, 9008 Tromsø, Tromsø (NO)",
     "updatedAt": "2026-12-19"
   },
+  "tromso|lhl tromsø, storgata 132a, 9008 tromsø": {
+    "lat": 69.654092,
+    "lng": 18.960361,
+    "query": "Storgata 132A, 9008 Tromsø (NO)",
+    "updatedAt": "2027-01-02"
+  },
   "trondheim|trondheim swingklubb, østre rosten 4c, trondheim": {
     "lat": 63.367766,
     "lng": 10.380584,
@@ -4630,6 +4678,12 @@
     "lng": 7.683437,
     "query": "Piazza della Repubblica 25, 10152 Torino",
     "updatedAt": "2026-12-18"
+  },
+  "turku|tanssistudio centro, pitkämäenkatu 6 a (4. og), 20250 turku": {
+    "lat": 60.451593,
+    "lng": 22.266999,
+    "query": "Turku (FI)",
+    "updatedAt": "2027-01-02"
   },
   "twinsburg|hilton garden inn twinsburg, twinsburg, oh (usa)": {
     "lat": 41.313974,

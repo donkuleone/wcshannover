@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2027-01-02T01:12:29.913Z",
-  "count": 822,
+  "generatedAt": "2027-01-02T03:14:16.847Z",
+  "count": 826,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -2247,6 +2247,10 @@
       "highlight": "Complements classic workshops and WSDC competitions with a dedicated wellness track featuring yoga and mindfulness, alongside a warm, family-like hosting culture.",
       "preis": "See organizer website"
     },
+    "fi-pro-turku-ville-matleena-mar27": {
+      "beschreibung": "Two-day West Coast Swing intensive weekend with an evening party (Bileet) at Tanssistudio Centro in Turku. Guest instructors are Finnish WSDC All-Star leader Ville Immonen (over 140 WSDC points up to All-Star) and dance instructor Matleena Haapalainen from Oulu, combining technique, musicality, and smooth partner dynamics.\n\nThe workshop takes place at the Tanssistudio Centro studios in Pitkämäki (Pitkämäenkatu 6 A, 4th floor), about two kilometers northwest of Turku's city center and main railway station. Traveling by train to Turku päärautatieasema is convenient for out-of-town guests, and early registration via the studio's portal is recommended, as spots for weekend intensive courses (tiiviskurssit) are usually limited.",
+      "preis": "See organizer website"
+    },
     "fi-social-helsinki-avec-party-20270117": {
       "beschreibung": "Four-hour open Sunday afternoon West Coast Swing party at Avec Dance Club in Helsinki-Vallila, hosted by Tuomas and Reetta at an open level. Perfect for relaxed social dancing without late-night hours; snacks and soft drinks are included, please bring clean dance shoes or socks. Public transit: tram and bus stops at Sturenkatu and Aleksis Kiven katu within a few minutes' walk.",
       "preis": "From €10"
@@ -2962,6 +2966,10 @@
       "beschreibung": "New Year's theme party hosted by WCS DJ John (DJ Little John) at the De Arend community center in Winssen, west of Nijmegen. Four and a half hours of West Coast Swing focusing exclusively on the best beats of the 90s. Advance tickets are available via WeTicket; no fixed partner needed to attend.",
       "preis": "€8.50"
     },
+    "no-pro-bergen-floyenrock-mai27": {
+      "beschreibung": "Major 30th-anniversary Pentecost dance festival in Bergen featuring up to eight parallel halls, evening parties across multiple rooms, and a dedicated West Coast Swing track. The WCS track is led by Finnish WSDC All-Star dancers Tuomas Sillanpää and Reetta Koivuniemi from Helsinki, known for their analytical yet playful instruction and dedicated WCS evening parties every night of the festival.\n\nAll workshops and parties are hosted under one roof at the modern congress hotel Scandic Flesland Airport, just a five-minute walk from Bergen Airport (full-board room block bookable directly by email/phone until April 16, 2027 using code BKOM140527). The dance program intentionally pauses on May 17 so guests can experience Norwegian Constitution Day in Bergen; non-hotel guests are subject to a Scandic service fee.",
+      "preis": "1,400 NOK advance booking (At the door 1,550 NOK; evening tickets 300–500 NOK; +225/+75 NOK Scandic service fee without hotel room)"
+    },
     "no-pro-kristiansand-captain-swing-jan27": {
       "beschreibung": "Three-day West Coast Swing weekend hosted by Kom og Dans Kristiansand featuring WSDC Champions and All-Stars Philipp Wolff & Ekaterina Wolff along with Norwegian All-Star Petter Fossheim and Anne Lill Lyssand. The schedule includes a total of eight hours of instructed workshops across multiple skill levels for solo dancers and couples from Friday evening to Sunday afternoon.\n\nThe event is held on two dance floors at Vågsbygd kultursenter (Kirsten Flagstads vei 30, Kristiansand). From Kristiansand stasjon and the city center, city buses M1, M2, and 12 run directly towards Vågsbygd; time-limited free parking with registration is available on site. Overnight guests can also quickly reach the centrally located Thon Hotel Kristiansand on Markensgate by bus.",
       "highlight": "Maritime-themed weekend “Groove by the Seven Seas” in Kristiansand featuring pro shows, over 20 hours of social dancing, plus optional on-site group accommodation and dinner.",
@@ -2979,6 +2987,10 @@
     "no-pro-stavanger-west-coast-fever-feb27": {
       "beschreibung": "Three-day February weekender in Stavanger (continuing a local tradition under the new name West Coast Fever), featuring Finnish WSDC All-Stars and eleven-time national champions Tuomas Sillanpää & Reetta Koivuniemi according to their tour schedule. Alongside multi-level workshops, the weekend features a theme party on Friday, two dance floors on Saturday, and optional lunch and dinner pre-orders.\n\nThe venue is the dance center Siddis Stova at Rektor Oldens gate 17 in Stavanger, conveniently accessible via Stavanger stasjon and local Kolumbus bus routes towards Tjensvoll/Ullandhaug. According to organizers, a partner hotel offering discounted rates is located 500 meters away; central options also include Clarion Hotel Stavanger, Thon Hotel Stavanger, and Radisson Blu Atlantic Hotel.",
       "preis": "1,600 NOK (Regular until Jan 14, 2027) / 1,900 NOK (Late from Jan 15, 2027); Early Bird 1,400 NOK (students 1,200 NOK)"
+    },
+    "no-pro-tromso-tom-elbin-my-hanh-feb27": {
+      "beschreibung": "Three-day pro weekend in Tromsø under the polar sky featuring seven hours of open-level workshops, a pro show, and three social sessions running late into the night. Guest instructors are Norwegian WSDC All-Star dancers Tom-Elbin Bendheim and My Hanh Tu (including 1st and 2nd place finishers in the All-Star finals at Winter White 2026); the level is aimed at dancers who have completed at least one beginner course.\n\nDancing takes place at the LHL Tromsø venue at Storgata 132A in the city center, kicking off Friday evening with a pre-party before Saturday and Sunday follow with workshops, show, and parties. Affordable single-night and combo party passes are available for external party guests, and thanks to the central location on Storgata, hotels in the harbor and downtown areas are within easy walking distance.",
+      "preis": "1,500 NOK (Members/students 1,300 NOK; party pass 100 NOK/night or 150 NOK Fri+Sat)"
     },
     "no-pro-verdalsora-verdal-westie-weekend-feb27": {
       "beschreibung": "Compact winter workshop weekend north of Trondheim featuring Norwegian WSDC All-Star Petter Fossheim and Anne Lill Lyssand (WSDC Novice/Sophisticated). The schedule features weekend workshops focused on musicality, technique, and partner connection, as well as friendly social evenings for the local and regional Westie community in Trøndelag.\n\nThe event takes place in Verdalsøra (Verdal Municipality), reachable by direct Trønderbanen regional train from Trondheim and Trondheim Airport Værnes to Verdal stasjon. In close proximity to the train station are Verdal Hotell on Jernbanegata and the historic Stiklestad Park Hotell.",
@@ -3196,6 +3208,10 @@
     },
     "ro-social-bukarest-westies-mittwoch": {
       "beschreibung": "Weekly West Coast Swing practice-party by the long-standing Bucharest Westies community (active since 2010) every Wednesday evening at Club Rio following classes. A relaxed opportunity for local dancers and visitors to practice new moves and get to know the Bucharest scene. Public transit: approx. 5 minutes' walk from Piața Unirii metro station (M1/M2/M3)."
+    },
+    "se-pro-goteborg-andreas-claudia-feb27": {
+      "beschreibung": "Full-day WCS Saturday in Gothenburg featuring two separate level blocks (Basbyggare in the morning, Utvecklare in the afternoon), followed by a party workshop and three hours of social dancing until 23:00. Guest instructors are Swedish-German scene favorites Andreas Danielsson (WSDC All-Star) and Claudia Beyer (WSDC Advanced), sharing practical guidance on technique, musicality, and clear partnering.\n\nThe day event is hosted by Vinga Yellow Rockers at Kyrkbytorget on Hisingen; 50 spots are available per level, and separate party tickets for the evening are not sold. Getting there is straightforward by tram or bus from Göteborgs Centralstation to Eriksberg/Kyrkbytorget, with ample parking around the club venue.",
+      "preis": "550 SEK guests (500 SEK members; incl. party workshop & social dancing)"
     },
     "se-pro-motala-wayne-aggi-powell-mar27": {
       "beschreibung": "Spring weekend workshop in Östergötland featuring Agnieszka “Aggi” Powell (WSDC All-Star) and Wayne Powell (WSDC Advanced). Saturday's schedule features a Basic+ block in the morning, three workshops for Improver/Intermediate in the afternoon, and an open social dance party until midnight (100 SEK drop-in), followed by a 90-minute solo technique session on Sunday morning taught in English.\n\nThe venue is the club hall of SDK Wetternbuggarna at Södra allén 23C in central Motala, with Swedish fika included during breaks. Motala Station is only about 430 meters or a six-minute walk away (Östgötatrafiken buses including 303, 305, 520, 612, and 613 also stop at the Södra Allén stop); accommodation options include Hotell Nostalgi at Lake Vättern harbor.",

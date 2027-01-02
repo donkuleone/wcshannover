@@ -81,6 +81,27 @@ export const EXPECTED_RUN_INTERVAL_HOURS: Record<string, number> = {
   pro_asia: 24 * 35,
   pro_na: 24 * 35,
   pro_latam_other: 24 * 35,
+  // Kombinierte Bestandspflege (Events + Kurse, wöchentlich, 0 Websuchen, ab 02.01.2027)
+  maintain_de_nord_ost: 24 * 9,
+  maintain_de_west: 24 * 9,
+  maintain_de_sued: 24 * 9,
+  maintain_at_ch_li: 24 * 9,
+  maintain_benelux: 24 * 9,
+  maintain_fr: 24 * 9,
+  maintain_gb_ie: 24 * 9,
+  maintain_pl: 24 * 9,
+  maintain_eu_nord: 24 * 9,
+  maintain_eu_ost: 24 * 9,
+  maintain_eu_sued: 24 * 9,
+  maintain_ca: 24 * 9,
+  maintain_au_nz: 24 * 9,
+  maintain_asia_east_sea_levant: 24 * 9,
+  maintain_us_west: 24 * 9,
+  maintain_us_northeast: 24 * 9,
+  maintain_us_midwest: 24 * 9,
+  maintain_us_south: 24 * 9,
+  // Rotierender Non-WSDC Discovery-Radar (wöchentlich, 4 Makroregionen)
+  radar_non_wsdc: 24 * 9,
 };
 
 /** Läufe, die länger als diese Zeit auf `running` stehen, gelten als abgebrochen. */

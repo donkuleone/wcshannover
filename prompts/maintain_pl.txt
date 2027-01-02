@@ -1,0 +1,29 @@
+# Auftrag: Wöchentliche Bestandspflege – Polen (PL)
+
+Lies zuerst verbindlich `prompts/event_rules.md` (insbesondere §1 Lauf-Protokollierung, §2b strukturierte Kursfelder, §2c Live-Verifikation, §3 & §5).
+
+## Prinzip: Reine Bestandspflege (**0 Websuchen!**)
+Dieser Lauf prüft **ausschließlich bereits bekannte Veranstalter- und Schul-URLs** aus Cloudflare D1 (Events **und** Kurse zusammen in einem einzigen Durchgang, keine doppelten Domain-Checks mehr).
+* **Keine offenen Websuchen** nach neuen Veranstaltern — neue Quellen entdeckt separat `prompts/radar_non_wsdc.txt`.
+* **Ein Besuch pro Domain:** Rufe jede eindeutige Veranstalter-/Quell-URL nur einmal live ab (`curl -sL` oder Live-Browser) und prüfe dabei **alle** dort gelisteten Termine (Socials/Partys, Kurse, Non-WSDC-Workshops & lokale Non-WSDC-Pro-Events).
+
+## Geografischer Zuständigkeitsbereich
+* **Eingeschlossen:** Polen (`PL`). Schwerpunkt-Städte: Warschau, Krakau, Breslau (Wrocław), Danzig (Gdańsk/Trójmiasto), Posen (Poznań), Łódź, Kattowitz (Katowice), Stettin (Szczecin), Lublin, Bydgoszcz.
+* **Strikt ausgeschlossen:** Alle Orte außerhalb von `PL`.
+* **Filter in D1:** `country_code = PL`.
+* **Zielsprache der Einträge:** PL
+
+## Ablauf
+1. **Lauf starten:** `POST https://sugarpush.dance/api/admin/runs` mit `source = "maintain_pl"` (`Authorization: Bearer $ADMIN_API_TOKEN`). Die zurückgegebene `runId` bei jedem Schreibzugriff im Header `X-Run-Id` mitsenden.
+2. **Bekannte URLs aus D1 laden (Events + Kurse zusammen):**
+   * Paginiere `GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` (`limit` ist serverseitig auf `500` gedeckelt; bei `total > offset + count` weiter paginieren).
+   * Filtere auf deinen Zuständigkeitsbereich und bilde die Menge der **eindeutigen Nicht-Social-Domains** (`website` / `quelle`; `facebook.com`, `instagram.com`, `points.worldsdc.com`, `wcs-hannover.de`, `sugarpush.dance` ignorieren).
+   * **Reihenfolge / Budget:** Prüfe zuerst Domains mit dem ältesten oder fehlendem `lastVerifiedAt` (sowie kürzlich abgelaufene Serien, für die evtl. neue Folgetermine veröffentlicht wurden). Maximal **~65 eindeutige Domains** pro Lauf.
+3. **Live-Check & Aktualisierung (je Domain):**
+   * **Bestehende Events & Kurse:** Stimmen Datum, Uhrzeit, Ort, Preis, Ticket-Status, Anmeldung, Website & Wiederholung noch? Aktualisiere geänderte Felder und setze verbindlich `lastVerifiedAt` (heute `YYYY-MM-DD`) + `verifyStatus = "ok"`. Abgesagte/dauerhaft beendete Termine sauber nach `prompts/event_rules.md` markieren.
+   * **Neue Termine auf *derselben* Domain:** Veröffentlicht der Veranstalter neue Socials, Workshops oder Kurse auf seiner Website, lege sie direkt vollständig nach `prompts/event_rules.md` an (inkl. Beschreibung ≥ 180 Zeichen, `kategorie`, bei Kursen alle `course_*`-Felder aus §2b, bei Pro-Workshops `pro = "ja"`, `lastVerifiedAt`, `verifyStatus = "ok"`).
+   * **`status = "manuell"`** niemals anfassen oder überschreiben.
+   * **WSDC-Events (`wsdc = "ja"`)** nicht inhaltlich umbauen (werden über `wsdc_pro`/`wsdc_global` gepflegt).
+4. **Abschluss:**
+   * Bei ≥ 1 Änderung in D1: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
+   * Lauf beenden: `POST https://sugarpush.dance/api/admin/runs/<runId>` mit kurzer `summary` (Anzahl geprüfter Domains, aktualisierte/neue/abgesagte Einträge, ggf. `keine_aenderungen` bei 0 Änderungen).

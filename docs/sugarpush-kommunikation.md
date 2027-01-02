@@ -273,5 +273,6 @@ Wenn man Sugar Push selbstbewusst zeigt, kommt völlig zu Recht schnell die Frag
   3. **Kein Zahlen-Alarm im Titel & ruhige Quellenangabe:** Im Titel ohne große Gesamt-Datenbankzahlen (z. B. *„Was die Daten zeigen“* statt *„28.476 Profile durchforstet“*). Anonymisierung (*null Namen, null WSDC-IDs, kein individuelles Tracking*) klar betonen; Quellen respektvoll im unteren Abschnitt nennen.
   4. **Natürliches Timing:** Zwischen zwei Data-Story-Posts ca. **5–7 Tage Abstand** lassen, damit sich Themen nicht überschneiden und das Format ruhig wirkt.
   5. **YouTube-Cockpit & 4-Sprachen-Matrix:** Titel & Beschreibung immer für **alle 4 Sprachen (`EN`, `DE`, `FR`, `PL`)** pflegen (inkl. EN-Timeline-Kapiteln); eigene Tonspur & eigenes Thumbnail nur für **DE** (`-de-dub-for-en.m4a`); **FR & PL** nutzen `.vtt`-Untertitel (im `youtube-nocookie.com`-Embed per `cc_load_policy=1&cc_lang_pref=fr|pl` automatisch aktiv).
+  6. **Dezenter Marken-Anker im Chart:** Offizielles Sugar-Push-Logo + `sugarpush.dance` immer klein, sauber und ruhig in einer freien Ecke (z. B. oben links oder unten rechts) platzieren — kein großes Wasserzeichen, aber sofortige Wiedererkennung im Feed.
 
 

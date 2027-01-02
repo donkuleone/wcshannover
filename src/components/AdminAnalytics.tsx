@@ -4,8 +4,10 @@ import type { OverdueEntry, RunRow, SourceRanking } from '../lib/runAnalytics.ts
 import {
   AUTOMATION_CATALOG,
   AUTOMATION_PILLAR_META,
+  MAINTAIN_DURATION_WARN_MINUTES,
   MAINTAIN_URLS_WARN_THRESHOLD,
   RADAR_CLUSTERS,
+  isMaintainHealthWarning,
   isMaintainUrlWarning,
   matchRadarCluster,
   type AutomationCatalogEntry,
@@ -357,6 +359,34 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       lastUrlsBySource.set(r.source, r.urls_checked);
     }
   }
+  const lastFinishedBySource = new Map<string, { status: string; durationMs: number | null; urlsChecked: number | null }>();
+  for (const r of data.runs) {
+    if (r.status === 'running') continue;
+    if (!lastFinishedBySource.has(r.source)) {
+      const startMs = Date.parse(r.started_at);
+      const endMs = r.finished_at ? Date.parse(r.finished_at) : NaN;
+      const durationMs = Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs ? endMs - startMs : null;
+      lastFinishedBySource.set(r.source, {
+        status: r.status,
+        durationMs,
+        urlsChecked: typeof r.urls_checked === 'number' ? r.urls_checked : null,
+      });
+    }
+  }
+  const maintainHealthWarnings = AUTOMATION_CATALOG.filter((entry) => {
+    if (entry.status !== 'active') return false;
+    const last = lastFinishedBySource.get(entry.source);
+    return last ? isMaintainHealthWarning(entry.pillar, last) : false;
+  }).map((entry) => {
+    const last = lastFinishedBySource.get(entry.source)!;
+    return {
+      source: entry.source,
+      name: entry.name,
+      status: last.status,
+      durationMin: last.durationMs !== null ? Math.round((last.durationMs / 60_000) * 10) / 10 : null,
+      urlsChecked: last.urlsChecked,
+    };
+  });
   const maintainUrlWarnings = AUTOMATION_CATALOG.filter(
     (entry) =>
       entry.status === 'active' &&
@@ -496,15 +526,15 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
           </div>
         )}
 
-        {maintainUrlWarnings.length > 0 && (
+        {maintainHealthWarnings.length > 0 && (
           <div class="pt-2 border-t border-amber-200/80 dark:border-amber-800/50 space-y-2" data-maintain-url-warnings>
             <div class="text-xs font-semibold text-amber-800 dark:text-amber-300">
-              {ta('Bestandspflege mit vielen URLs (≥ {threshold})', { threshold: MAINTAIN_URLS_WARN_THRESHOLD })}
+              {ta('Bestandspflege mit Laufzeit-/Status-Warnung (≥ {minutes} Min. oder Fehler)', { minutes: MAINTAIN_DURATION_WARN_MINUTES })}
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-              {maintainUrlWarnings
+              {maintainHealthWarnings
                 .slice()
-                .sort((a, b) => b.urlsChecked - a.urlsChecked)
+                .sort((a, b) => (b.durationMin ?? 0) - (a.durationMin ?? 0))
                 .map((w) => (
                   <div
                     key={w.source}
@@ -512,7 +542,10 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                   >
                     <span class="font-semibold text-wcsNavy-900 dark:text-white truncate">{w.name}</span>
                     <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
-                      {ta('{n} URLs', { n: w.urlsChecked })}
+                      {w.status === 'error' || w.status === 'stale'
+                        ? w.status
+                        : `${w.durationMin ?? '–'} min`}
+                      {w.urlsChecked !== null ? ` · ${w.urlsChecked} URLs` : ''}
                     </span>
                   </div>
                 ))}
@@ -655,10 +688,11 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                   <span class="text-[11px] text-wcsNavy-500 dark:text-slate-400">{meta.subtitle}</span>
                 </div>
                 {pillar === 'maintain' && maintainUrlWarnings.length > 0 && (
-                  <div class="rounded-xl bg-amber-50/80 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
-                    {ta('{n} Bestandspflege-Läufe prüfen aktuell ≥ {threshold} URLs (nah am ~65-Domain-Budget).', {
+                  <div class="rounded-xl bg-wcsNavy-50/70 dark:bg-slate-800/50 border border-wcsNavy-200/80 dark:border-slate-700/80 px-3 py-2 text-xs text-wcsNavy-600 dark:text-slate-300">
+                    {ta('Info: {n} Bestandspflege-Läufe liegen über dem Referenz-Budget von {threshold} URLs (Warnung erst bei Fehler/Laufzeit ≥ {minutes} Min.).', {
                       n: maintainUrlWarnings.length,
                       threshold: MAINTAIN_URLS_WARN_THRESHOLD,
+                      minutes: MAINTAIN_DURATION_WARN_MINUTES,
                     })}
                   </div>
                 )}

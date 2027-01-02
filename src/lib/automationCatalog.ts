@@ -23,11 +23,28 @@ export const RADAR_CLUSTERS: readonly RadarClusterSpec[] = [
   { id: 3, name: 'Cluster 3 · APAC & Levante', regions: 'AU, NZ, JP, KR, SEA, TR, IL, AE, AM', expectedHours: 24 * 6 },
 ];
 
-/** Ab so vielen geprüften URLs im letzten Lauf zeigt Bestandspflege eine Kapazitäts-Warnung. */
+/** Referenz-Budget (nur als ruhige Info-Marke): ab so vielen URLs pro Lauf lohnt sich ein Blick auf Laufzeit & Status. */
 export const MAINTAIN_URLS_WARN_THRESHOLD = 60;
+
+/** Ab dieser Laufzeit (Minuten) meldet die Bestandspflege eine echte Laufzeit-Warnung. */
+export const MAINTAIN_DURATION_WARN_MINUTES = 5;
 
 export function isMaintainUrlWarning(pillar: AutomationPillar, urlsChecked: number | null | undefined): boolean {
   return pillar === 'maintain' && typeof urlsChecked === 'number' && urlsChecked >= MAINTAIN_URLS_WARN_THRESHOLD;
+}
+
+export interface MaintainHealthSignal {
+  status?: string | null;
+  durationMs?: number | null;
+}
+
+export function isMaintainHealthWarning(pillar: AutomationPillar, signal: MaintainHealthSignal): boolean {
+  if (pillar !== 'maintain') return false;
+  if (signal.status === 'error' || signal.status === 'stale') return true;
+  return (
+    typeof signal.durationMs === 'number' &&
+    signal.durationMs >= MAINTAIN_DURATION_WARN_MINUTES * 60_000
+  );
 }
 
 /** Ordnet eine `radar_non_wsdc`-Lauf-Summary dem jeweiligen Rotations-Cluster (0–3) zu. */

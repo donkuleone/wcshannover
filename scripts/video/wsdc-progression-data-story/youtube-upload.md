@@ -163,3 +163,64 @@ Ich habe mich mal gefragt, wie lange aktive WCS-Pros eigentlich im Schnitt brauc
 ```text
 I got curious about how long active WCS pros actually take to reach All-Star, so I looked through the public WSDC records of 217 touring pros (median: about 4.4 years to All-Star, with a clear 2020–21 Covid dip). I put together a short, calm walkthrough in case anyone else enjoys the numbers: https://youtu.be/Uyj1_KLIoWI — the interactive charts are free as part of my small community project at https://sugarpush.dance/insights/wsdc-progression/
 ```
+
+---
+
+## 10. Lokalisierte Titel & Beschreibungen (`FR` / `PL` — EN-Timeline)
+
+### Français (`fr`)
+**Titel (`58 Zeichen`):**
+```text
+Combien de temps faut-il aux Pros WCS pour être All-Star ?
+```
+**Beschreibung:**
+```text
+Explore tous les graphiques interactifs en direct sur https://sugarpush.dance/fr/insights/wsdc-progression/ — une analyse calme de 217 Pros internationaux de West Coast Swing et 13 508 finales officielles WSDC.
+
+En toute transparence : il s'agit d'une cohorte Pro active (96 Champions, 90 All-Stars, 31 Advanced), pas du danseur amateur moyen. Depuis leur premier point WSDC, la médiane est de 2,3 ans jusqu'à Advanced, 4,4 ans jusqu'à All-Star et 7,3 ans jusqu'à Champion — avec le creux Covid (2020–2021), le changement de règle 2023 et 23 % de Pros dual-role.
+
+Correction (à 1:45) : dans l'audio anglais j'ai dit « 2020 » pour le passage du seuil ADV → ALS de 45 à 60 points. La WSDC l'a en fait relevé de 45/60 (fenêtre 36 mois) à 60/90 (à vie) en 2023, avec 2023 comme année de transition — à partir de 2024, chaque passage est à 60+ points (médiane 49 → 63). La page interactive ci-dessus est déjà à jour.
+
+Chapitres :
+0:00 Salut de Rolf – Que disent les chiffres WSDC ?
+0:12 Étapes & médianes (217 Pros · 13 508 finales)
+0:48 Marche par marche entre les divisions
+1:06 Le creux Covid-19 (2020–2021) & le retour
+1:35 Leaders vs. Followers, règle WSDC 2023 & Dual-Role
+2:00 Contexte honnête & méthodologie ouverte
+2:18 Chaque piste compte
+2:32 Explorer & proposer la prochaine Data Story
+
+Sous-titres disponibles en anglais, allemand, polonais et français.
+
+#WestCoastSwing #WCS #WSDC #WSDCPoints #SugarPush
+```
+
+### Polski (`pl`)
+**Titel (`56 Zeichen`):**
+```text
+Ile czasu zajmuje Prosom WCS dotarcie do All-Star?
+```
+**Beschreibung:**
+```text
+Wszystkie interaktywne wykresy na żywo: https://sugarpush.dance/pl/insights/wsdc-progression/ — spokojna analiza 217 międzynarodowych Prosów West Coast Swing i 13 508 oficjalnych finałów WSDC.
+
+Uczciwie na początek: to aktywna kohorta Pro (96 Champions, 90 All-Stars, 31 Advanced), nie przeciętny tancerz rekreacyjny. Od pierwszego punktu WSDC mediana drogi to 2,3 roku do Advanced, 4,4 roku do All-Star i 7,3 roku do Champion — z przerwą covidową (2020–2021), zmianą zasad WSDC w 2023 r. i 23% Prosów dual-role.
+
+Sprostowanie (1:45): w angielskim nagraniu powiedziałem „2020” dla podniesienia progu ADV → ALS z 45 do 60 punktów. W rzeczywistości WSDC podniosła próg z 45/60 (okno 36 mies.) do 60/90 (dożywotnio) w 2023 r., z rokiem przejściowym 2023 — od 2024 r. każdy awans to 60+ pkt (mediana 49 → 63). Strona interaktywna powyżej jest już zaktualizowana.
+
+Rozdziały:
+0:00 Cześć, tu Rolf – Co mówią liczby WSDC?
+0:12 Kamienie milowe i mediany (217 Prosów · 13 508 finałów)
+0:48 Krok po kroku między dywizjami
+1:06 Przerwa Covid-19 (2020–2021) i powrót
+1:35 Leaderzy vs. Followerzy, zmiana zasad WSDC 2023 i Dual-Role
+2:00 Uczciwy kontekst i otwarta metodologia
+2:18 Każdy parkiet ma znaczenie
+2:32 Przeglądaj i zaproponuj kolejną Data Story
+
+Napisy dostępne po angielsku, niemiecku, polsku i francusku.
+
+#WestCoastSwing #WCS #WSDC #WSDCPoints #SugarPush
+```
+

@@ -105,3 +105,111 @@ Thanks for stopping by — we’re just getting started on this channel! Missing
 - [ ] Video (`1:46 Min.`, `-16,3 LUFS`), 8 Chapters (`0:00`–`1:40`) & 4 Untertitelspuren final gegenprüfen
 - [ ] Abspann ab **`01:40:00`** bis Ende mit rundem `@sugarpushdance`-Abo-Button rechts aktiv
 - [ ] **Nach Fernandas Okay:** Sichtbarkeit auf **`Öffentlich`**, als **Kanal-Trailer** gesetzt & ersten Kommentar **angepinnt**
+
+---
+
+## 8. Lokalisierte Titel & Beschreibungen (`DE` / `FR` / `PL` — EN-Timeline)
+
+### Deutsch (`de`)
+**Titel (`53 Zeichen`):**
+```text
+West Coast Swing Kurse, Socials & WSDC – Sugar Push
+```
+**Beschreibung:**
+```text
+Finde 2.000+ West Coast Swing Kurse, Socials, Pro-Workshops & WSDC-Festivals in 40+ Ländern — kostenlos & werbefrei:
+👉 https://sugarpush.dance/de/
+
+Heute Abend West Coast Swing tanzen oder Monate voraus planen? Entdecke 200+ Pro-Profile mit Unterrichtsfokus, Tanz-Highlights, WSDC-Punktehistorie & Reiserouten, synchronisiere Apple oder Google Kalender und plane deine Saison ganz entspannt. Ohne Account, ohne Werbung, ohne Cookies.
+
+Kapitel:
+0:00 Willkommen bei Sugar Push
+0:08 Suche, In der Nähe, 2×2-Kategorien & 4 Sprachen (EN / DE / FR / PL)
+0:24 Live-WCS-Weltkarte (2.000+ Events · 40+ Länder)
+0:36 Einheitliche Filter, Tourline, Preise, Überschneidungen & Details
+0:53 Kalender-Sync (Apple / Google) & 200+ Pro-Profile
+1:11 Tempo, Handwerk & null Werbung
+1:26 Jede Tanzfläche zählt – Willkommen bei Sugar Push
+1:40 Fehlt ein Event, Bug entdeckt oder eine Idee?
+
+Nützliche Links:
+• Events & Jahres-Tourline: https://sugarpush.dance/de/events/
+• WCS-Weltkarte: https://sugarpush.dance/de/weltkarte/
+• Pro- & Trainer-Radar: https://sugarpush.dance/de/pros/
+• WSDC-Festivals: https://sugarpush.dance/de/wsdc/
+• Community-Pinnwand (Tickets & Partner): https://sugarpush.dance/de/pinnwand/
+• Event melden (kostenlos, ohne Login): https://sugarpush.dance/de/melden/
+
+Untertitel verfügbar in Englisch, Deutsch, Polnisch & Französisch.
+
+#WestCoastSwing #WCS #WSDC #SugarPush #WestCoastSwingEvents
+```
+
+### Français (`fr`)
+**Titel (`52 Zeichen`):**
+```text
+Cours, soirées & WSDC West Coast Swing – Sugar Push
+```
+**Beschreibung:**
+```text
+Trouve 2 000+ cours, soirées, stages Pro & festivals WSDC de West Coast Swing dans 40+ pays — gratuit & sans pub :
+👉 https://sugarpush.dance/fr/
+
+Envie de danser ce soir ou de planifier ta saison ? Explore 200+ profils Pro avec spécialités, vidéos, historique de points WSDC et tournées, synchronise Apple ou Google Agenda et organise tes événements sereinement. Sans compte, sans pub, sans cookies.
+
+Chapitres :
+0:00 Bienvenue sur Sugar Push
+0:08 Recherche, Autour de moi, catégories 2×2 & 4 langues (EN / DE / FR / PL)
+0:24 Carte mondiale WCS en direct (2 000+ événements · 40+ pays)
+0:36 Filtres unifiés, Tourline, tarifs, chevauchements & détails
+0:53 Synchro calendrier (Apple / Google) & 200+ profils Pro
+1:11 Rapidité, soin et zéro publicité
+1:26 Chaque piste compte – Bienvenue sur Sugar Push
+1:40 Un événement manquant, un bug ou une idée ?
+
+Liens utiles :
+• Événements & Tourline : https://sugarpush.dance/fr/evenements/
+• Carte mondiale WCS : https://sugarpush.dance/fr/carte-du-monde/
+• Radar Pros & profs : https://sugarpush.dance/fr/pros/
+• Festivals WSDC : https://sugarpush.dance/fr/wsdc/
+• Tableau d’annonces (billets & partenaires) : https://sugarpush.dance/fr/revente-billets/
+
+Sous-titres disponibles en anglais, allemand, polonais et français.
+
+#WestCoastSwing #WCS #WSDC #SugarPush #WestCoastSwingEvents
+```
+
+### Polski (`pl`)
+**Titel (`52 Zeichen`):**
+```text
+Kursy, sociale i WSDC West Coast Swing – Sugar Push
+```
+**Beschreibung:**
+```text
+Znajdź ponad 2 000 kursów, sociali, warsztatów Pro i festiwali WSDC West Coast Swing w 40+ krajach — za darmo i bez reklam:
+👉 https://sugarpush.dance/pl/
+
+Chcesz zatańczyć dziś wieczorem albo zaplanować sezon z wyprzedzeniem? Przeglądaj 200+ profili Prosów z tematami zajęć, nagraniami, historią punktów WSDC i trasami, synchronizuj Kalendarz Apple lub Google i planuj spokojnie. Bez konta, bez reklam, bez ciasteczek.
+
+Rozdziały:
+0:00 Witaj w Sugar Push
+0:08 Wyszukiwarka, W pobliżu, kategorie 2×2 i 4 języki (EN / DE / FR / PL)
+0:24 Mapa świata WCS na żywo (2 000+ wydarzeń · 40+ krajów)
+0:36 Jednolite filtry, Tourline, ceny, kolizje terminów i szczegóły
+0:53 Synchronizacja kalendarza (Apple / Google) i 200+ profili Prosów
+1:11 Szybkość, jakość i zero reklam
+1:26 Każdy parkiet ma znaczenie – Witaj w Sugar Push
+1:40 Brakuje wydarzenia, widzisz błąd albo masz pomysł?
+
+Przydatne linki:
+• Wydarzenia i Tourline: https://sugarpush.dance/pl/wydarzenia/
+• Mapa świata WCS: https://sugarpush.dance/pl/mapa-swiata/
+• Radar Prosów i instruktorów: https://sugarpush.dance/pl/pros/
+• Festiwale WSDC: https://sugarpush.dance/pl/wsdc/
+• Tablica ogłoszeń (bilety i partnerzy): https://sugarpush.dance/pl/szukaj-partnera/
+
+Napisy dostępne po angielsku, niemiecku, polsku i francusku.
+
+#WestCoastSwing #WCS #WSDC #SugarPush #WestCoastSwingEvents
+```
+

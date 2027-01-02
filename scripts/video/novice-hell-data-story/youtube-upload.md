@@ -168,3 +168,62 @@ Man hört ja ständig den Begriff „Novice Hell“ – also wollten wir wissen,
 ```text
 TL;DR: As a dead end, “Novice Hell” isn't really true — as a feeling, it totally makes sense. We looked at anonymized point histories for all 28,476 dancers in the WSDC registry (zero names, zero IDs) plus aggregate round counts from 12 European WSDC events on scoring.dance. Half of the 5,781 dancers who moved up cleared Novice in 16 months & 5 scoring finals (Rule of Thirds: under 1 year, 1–2 years, over 2 years), Leaders and Followers tie at 16 vs. 16 months (17.1% vs. 15.5% reaching finals in Europe), and from the 2015–2019 class only 7.5% are still actively competing in Novice today. The biggest lever is simply how often you compete (9 vs. 18 vs. 40 months for the same 5 finals). Calm walkthrough video: https://youtu.be/29SVQn-B0A4 — interactive charts (free, ad-free): https://sugarpush.dance/insights/novice-division/
 ```
+
+---
+
+## 10. Lokalisierte Titel & Beschreibungen (`FR` / `PL` — EN-Timeline)
+
+### Français (`fr`)
+**Titel (`54 Zeichen`):**
+```text
+Le « Novice Hell » existe-t-il ? 28 476 danseurs WCS
+```
+**Beschreibung:**
+```text
+Explore tous les graphiques interactifs en direct sur https://sugarpush.dance/fr/insights/novice-division/ — une analyse calme de 28 476 danseurs WSDC anonymisés et de 12 préliminaires européens sur scoring.dance.
+
+Les vraies questions de la communauté : quelle est la taille de Novice (64,2 % de tous les danseurs inscrits, 67,6 % des cinq divisions régulières), combien de temps dure vraiment la montée (5 781 montées : 16 mois & 5 finales primées, règle des tiers : moins d'1 an, 1–2 ans, plus de 2 ans), les Followers ont-ils un parcours plus dur (16 vs. 16 mois dans le registre ; 17,1 % vs. 15,5 % de passage en finale sur 12 préliminaires européens), qu'est devenue la promotion 2015–2019 (46 % montés, 46 % en pause/social, 7,5 % encore actifs en Novice), et pourquoi la fréquence des événements change tout (9 vs. 18 vs. 40 mois pour les mêmes 5 finales).
+
+Confidentialité & limites honnêtes : zéro nom, zéro ID WSDC — uniquement des chiffres agrégés anonymes. Les préliminaires sans point sur plusieurs années ne sont pas encore dans le registre, et notre chrono démarre au premier point Novice.
+
+Chapitres :
+0:00 Salut de Rolf – Le « Novice Hell » existe-t-il ?
+0:37 Taille de Novice & règle des tiers (28 476 danseurs)
+1:21 Leaders vs. Followers & 12 préliminaires européens (scoring.dance)
+2:09 L'autre moitié : qu'est devenue la classe 2015–2019 ?
+2:46 Toutes les divisions & l'effet de la fréquence
+3:20 Novice est-il plus long aujourd'hui ? (2020–2021)
+3:51 Limites honnêtes, règle Newcomer & confidentialité
+4:08 Pas une impasse – Chaque piste compte
+4:28 Explorer & proposer la prochaine Data Story
+
+#WestCoastSwing #WCS #WSDC #NoviceHell #SugarPush
+```
+
+### Polski (`pl`)
+**Titel (`53 Zeichen`):**
+```text
+Czy „Novice Hell” istnieje? 28 476 tancerzy WCS
+```
+**Beschreibung:**
+```text
+Wszystkie interaktywne wykresy na żywo: https://sugarpush.dance/pl/insights/novice-division/ — spokojna analiza 28 476 zanonimizowanych tancerzy WSDC oraz 12 europejskich rund wstępnych z scoring.dance.
+
+Najczęstsze pytania społeczności: jak duża jest dywizja Novice (64,2% wszystkich zarejestrowanych tancerzy, 67,6% pięciu regularnych dywizji), ile naprawdę trwa awans (5 781 awansów: 16 miesięcy i 5 punktowanych finałów, zasada trzech trzecich: poniżej roku, 1–2 lata, ponad 2 lata), czy Followerzy mają trudniej (16 vs. 16 miesięcy w rejestrze; 17,1% vs. 15,5% awansu do finałów w 12 europejskich rundach), co stało się z rocznikiem 2015–2019 (46% awansowało, 46% przerwa/social, 7,5% wciąż aktywne w Novice) oraz dlaczego częstotliwość startów zmienia wszystko (9 vs. 18 vs. 40 miesięcy dla tych samych 5 finałów).
+
+Prywatność i uczciwe granice: zero nazwisk, zero ID WSDC — wyłącznie anonimowe dane zagregowane. Wielosezonowe rundy wstępne bez punktów nie są jeszcze w rejestrze, a nasz licznik startuje od pierwszego punktu Novice.
+
+Rozdziały:
+0:00 Cześć, tu Rolf – Czy „Novice Hell” istnieje?
+0:37 Rozmiar Novice i zasada trzech trzecich (28 476 tancerzy)
+1:21 Leaderzy vs. Followerzy i 12 europejskich rund (scoring.dance)
+2:09 Druga połowa: co z rocznikiem 2015–2019?
+2:46 Wszystkie dywizje i dlaczego częstotliwość zmienia wszystko
+3:20 Czy Novice trwa dziś dłużej? (2020–2021)
+3:51 Uczciwe granice, zasada Newcomer i prywatność
+4:08 To nie ślepy zaułek – Każdy parkiet ma znaczenie
+4:28 Przeglądaj i zaproponuj kolejną Data Story
+
+#WestCoastSwing #WCS #WSDC #NoviceHell #SugarPush
+```
+

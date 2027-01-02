@@ -24,7 +24,7 @@ export const RADAR_CLUSTERS: readonly RadarClusterSpec[] = [
 ];
 
 /** Referenz-Budget (nur als ruhige Info-Marke): ab so vielen URLs pro Lauf lohnt sich ein Blick auf Laufzeit & Status. */
-export const MAINTAIN_URLS_WARN_THRESHOLD = 60;
+export const MAINTAIN_URLS_WARN_THRESHOLD = 100;
 
 /** Ab dieser Laufzeit (Minuten) meldet die Bestandspflege eine echte Laufzeit-Warnung. */
 export const MAINTAIN_DURATION_WARN_MINUTES = 5;

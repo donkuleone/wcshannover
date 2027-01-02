@@ -3,6 +3,7 @@ import { Footer } from '../components/Footer.tsx';
 import { Header } from '../components/Header.tsx';
 import { BpmModal } from '../components/BpmModal.tsx';
 import { SubmitEventModal } from '../components/SubmitEventModal.tsx';
+import { buildYouTubeEmbedUrl } from '../components/TeaserVideoModal.tsx';
 import { INFO_ICON_SVG } from '../lib/brandIcons.ts';
 import {
   getCurrentLocale,
@@ -678,7 +679,7 @@ export function NoviceDivisionPage() {
                 {videoLoaded ? (
                   <iframe
                     class="w-full h-full border-0"
-                    src={`https://www.youtube-nocookie.com/embed/${NOVICE_STORY_YOUTUBE_ID}?autoplay=1&rel=0`}
+                    src={buildYouTubeEmbedUrl(NOVICE_STORY_YOUTUBE_ID, pubLocale)}
                     title="Is “Novice Hell” Real? 28,476 WCS Dancers Analyzed"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

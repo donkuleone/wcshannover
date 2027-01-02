@@ -11,6 +11,23 @@ const SUBTITLE_LABELS: Record<'de' | 'en' | 'fr' | 'pl', string> = {
   pl: 'Polski',
 };
 
+/**
+ * Baut die YouTube-nocookie-Embed-URL mit passender Player-Sprache (`hl`).
+ * Für FR/PL (Original-Audio EN) werden passende Untertitel automatisch aktiviert.
+ */
+export function buildYouTubeEmbedUrl(videoId: string, pubLocale: PublicLocale): string {
+  const params = new URLSearchParams({
+    autoplay: '1',
+    rel: '0',
+    hl: pubLocale,
+  });
+  if (pubLocale === 'fr' || pubLocale === 'pl') {
+    params.set('cc_load_policy', '1');
+    params.set('cc_lang_pref', pubLocale);
+  }
+  return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+}
+
 function resolveTeaserVariant(
   video: TeaserVideoConfig,
   pubLocale: PublicLocale,
@@ -274,7 +291,7 @@ export function TeaserVideoModal({
                   id="teaser-video-player"
                   key={resolved.youtubeId}
                   class="w-full h-full border-0"
-                  src={`https://www.youtube-nocookie.com/embed/${resolved.youtubeId}?autoplay=1&rel=0`}
+                  src={buildYouTubeEmbedUrl(resolved.youtubeId, pubLocale)}
                   title={video.titleEn ?? ACTIVE_BRAND.title}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen

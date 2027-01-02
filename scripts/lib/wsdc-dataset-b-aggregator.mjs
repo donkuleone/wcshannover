@@ -286,6 +286,12 @@ export function createDatasetBAggregator({ minN = DEFAULT_MIN_N } = {}) {
     const switcherToFirst = { switcher: [], single: [] };
     const switcherToFive = { switcher: [], single: [] };
     const switcherNovFirstByOtherRole = { otherRoleHigher: [], otherRoleNovOnly: [] };
+    const switcherNovByDir = {
+      fToLHigher: { starts: [], hit: 0, total: 0 },
+      lToFHigher: { starts: [], hit: 0, total: 0 },
+      singleRoleL: { starts: [], hit: 0, total: 0 },
+      singleRoleF: { starts: [], hit: 0, total: 0 },
+    };
     const firstFinalPredToFive = { podium: [], place10plus: [], mid: [] };
     const earlyYSharePredToFive = { lt30: [], '30to50': [], gt50: [] };
     const fastClimber12mToIntFinal = { le12m: { hits: 0, total: 0 }, gt12m: { hits: 0, total: 0 } };
@@ -628,6 +634,19 @@ export function createDatasetBAggregator({ minN = DEFAULT_MIN_N } = {}) {
       }
 
       const isSwitcher = Boolean(entries[0].nameKey && switcherNameKeys.has(entries[0].nameKey));
+      const entryRole = entries[0].role;
+      const isHigherOtherForDir = isSwitcher && switcherHasHigherOtherRoleKeys.has(entries[0].nameKey);
+      const dirSlot = !isSwitcher
+        ? (entryRole === 'L' ? switcherNovByDir.singleRoleL : entryRole === 'F' ? switcherNovByDir.singleRoleF : null)
+        : (isHigherOtherForDir
+          ? (entryRole === 'L' ? switcherNovByDir.fToLHigher : entryRole === 'F' ? switcherNovByDir.lToFHigher : null)
+          : null);
+      if (dirSlot) {
+        for (const e of entries) {
+          dirSlot.total++;
+          if (e.madeFinal) dirSlot.hit++;
+        }
+      }
       const yrKey = String(firstYear);
       // First abroad event in NOV (relative to inferred home country)
       const myHomeCountry = homeCountryByPerson.get(pk);
@@ -648,6 +667,9 @@ export function createDatasetBAggregator({ minN = DEFAULT_MIN_N } = {}) {
         if (isSwitcher) {
           const isHigherOther = switcherHasHigherOtherRoleKeys.has(entries[0].nameKey);
           switcherNovFirstByOtherRole[isHigherOther ? 'otherRoleHigher' : 'otherRoleNovOnly'].push(starts);
+        }
+        if (dirSlot) {
+          dirSlot.starts.push(starts);
         }
         if (!entries[0].isYearOnly && !entries[firstFinalIdx].isYearOnly) {
           novMonthsToFirst.push((entries[firstFinalIdx].dateMs - entries[0].dateMs) / (30.44 * DAY_MS));
@@ -923,6 +945,32 @@ export function createDatasetBAggregator({ minN = DEFAULT_MIN_N } = {}) {
         novStartsToFirstByOtherRole: {
           otherRoleHigher: summaryStats(switcherNovFirstByOtherRole.otherRoleHigher, minN),
           otherRoleNovOnly: summaryStats(switcherNovFirstByOtherRole.otherRoleNovOnly, minN),
+        },
+        novByDirectionAndRole: {
+          fToLHigher: {
+            startsToFirstFinal: summaryStats(switcherNovByDir.fToLHigher.starts, minN),
+            prelimHitRate: switcherNovByDir.fToLHigher.total >= minN
+              ? { n: switcherNovByDir.fToLHigher.total, pct: pct(switcherNovByDir.fToLHigher.hit, switcherNovByDir.fToLHigher.total) }
+              : null,
+          },
+          lToFHigher: {
+            startsToFirstFinal: summaryStats(switcherNovByDir.lToFHigher.starts, minN),
+            prelimHitRate: switcherNovByDir.lToFHigher.total >= minN
+              ? { n: switcherNovByDir.lToFHigher.total, pct: pct(switcherNovByDir.lToFHigher.hit, switcherNovByDir.lToFHigher.total) }
+              : null,
+          },
+          singleRoleL: {
+            startsToFirstFinal: summaryStats(switcherNovByDir.singleRoleL.starts, minN),
+            prelimHitRate: switcherNovByDir.singleRoleL.total >= minN
+              ? { n: switcherNovByDir.singleRoleL.total, pct: pct(switcherNovByDir.singleRoleL.hit, switcherNovByDir.singleRoleL.total) }
+              : null,
+          },
+          singleRoleF: {
+            startsToFirstFinal: summaryStats(switcherNovByDir.singleRoleF.starts, minN),
+            prelimHitRate: switcherNovByDir.singleRoleF.total >= minN
+              ? { n: switcherNovByDir.singleRoleF.total, pct: pct(switcherNovByDir.singleRoleF.hit, switcherNovByDir.singleRoleF.total) }
+              : null,
+          },
         },
       },
       retention2023to2024: {

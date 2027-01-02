@@ -53,7 +53,8 @@ const WSDC_PROGRESSION_VIDEO: TeaserVideoConfig = {
       src: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.mp4',
       poster:
         'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de-poster.webp',
-      durationStamp: '2:42',
+      durationStamp: '2:38',
+      youtubeId: 'Uyj1_KLIoWI',
       subtitles: {
         de: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.de.vtt',
         en: 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-wsdc-progression-v1-de.en.vtt',

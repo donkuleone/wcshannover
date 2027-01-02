@@ -674,31 +674,7 @@ export function NoviceDivisionPage() {
               </a>
             </div>
 
-            {pubLocale === 'de' ? (
-              <div class="relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-950 border border-wcsNavy-200/70 dark:border-slate-700/80">
-                <video
-                  controls
-                  preload="none"
-                  playsInline
-                  crossOrigin="anonymous"
-                  poster={NOVICE_DE_VIDEO.poster}
-                  onPlay={() => {
-                    trackUmamiEvent('Data-Story-Video', {
-                      story: 'novice-division',
-                      action: 'play-r2-de',
-                    });
-                  }}
-                  class="w-full h-full object-cover"
-                >
-                  <source src={NOVICE_DE_VIDEO.src} type="video/mp4" />
-                  <track kind="subtitles" srcLang="de" label="Deutsch" src={NOVICE_DE_VIDEO.subtitles.de} />
-                  <track kind="subtitles" srcLang="en" label="English" src={NOVICE_DE_VIDEO.subtitles.en} />
-                  <track kind="subtitles" srcLang="fr" label="Français" src={NOVICE_DE_VIDEO.subtitles.fr} />
-                  <track kind="subtitles" srcLang="pl" label="Polski" src={NOVICE_DE_VIDEO.subtitles.pl} />
-                </video>
-              </div>
-            ) : (
-              <div class="relative aspect-video w-full overflow-hidden rounded-2xl bg-gradient-to-br from-wcsNavy-900 via-wcsNavy-950 to-teal-950 border border-wcsNavy-200/70 dark:border-slate-700/80">
+            <div class="relative aspect-video w-full overflow-hidden rounded-2xl bg-gradient-to-br from-wcsNavy-900 via-wcsNavy-950 to-teal-950 border border-wcsNavy-200/70 dark:border-slate-700/80">
                 {videoLoaded ? (
                   <iframe
                     class="w-full h-full border-0"
@@ -754,7 +730,6 @@ export function NoviceDivisionPage() {
                   </button>
                 )}
               </div>
-            )}
 
             <p class="text-xs text-wcsNavy-500 dark:text-slate-400">
               {pickPublic(

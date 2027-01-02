@@ -18,8 +18,22 @@ import { trackUmamiEvent } from '../lib/analytics.ts';
 import { formatInteger } from '../lib/wsdcInsights.ts';
 import type { WsdcCommunityInsightsPayload } from '../lib/wsdcCommunityInsights.ts';
 
-const NOVICE_STORY_YOUTUBE_ID = '29SVQn-B0A4';
-const NOVICE_STORY_YOUTUBE_URL = `https://youtu.be/${NOVICE_STORY_YOUTUBE_ID}`;
+const NOVICE_STORY_VIDEO: TeaserVideoConfig = {
+  src: '',
+  poster: '',
+  durationLabelDe: '4:34 Min',
+  durationLabelEn: '4:34 min',
+  durationStamp: '4:34',
+  badgeDe: 'Data Story #2',
+  badgeEn: 'Data Story #2',
+  titleDe: '„Novice Hell“ im Check: Was die Daten zeigen',
+  titleEn: 'Is “Novice Hell” Real? What the WCS Data Shows',
+  trackLabel: 'novice-division-v1',
+  variants: {
+    en: { src: '', poster: '', durationStamp: '4:34', youtubeId: '29SVQn-B0A4', subtitles: {} },
+    de: { src: '', poster: '', durationStamp: '4:34', youtubeId: '29SVQn-B0A4', subtitles: {} },
+  },
+};
 
 function formatMonths(months: number, locale: PublicLocale): string {
   const num = Number.isInteger(months)

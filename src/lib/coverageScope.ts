@@ -323,7 +323,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
   {
     source: 'socials_asia_east_sea',
     radar: 'social',
-    countries: ['JP', 'SG', 'KR', 'TW', 'HK', 'MY'],
+    countries: ['JP', 'SG', 'KR', 'TW', 'HK', 'MY', 'TH', 'ID', 'VN', 'PH'],
     expectedRunHours: 24 * 5,
     rotationSlots: 6,
     scheduleStatus: 'active',
@@ -489,7 +489,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
   {
     source: 'courses_asia_east_sea',
     radar: 'course',
-    countries: ['JP', 'SG', 'KR', 'TW', 'HK', 'MY'],
+    countries: ['JP', 'SG', 'KR', 'TW', 'HK', 'MY', 'TH', 'ID', 'VN', 'PH'],
     expectedRunHours: 24 * 9,
     rotationSlots: 6,
     scheduleStatus: 'active',

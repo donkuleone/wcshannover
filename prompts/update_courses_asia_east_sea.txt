@@ -1,20 +1,20 @@
-# Auftrag: Wöchentlicher Kurs-, Workshop- & Festival-Radar Ost- & Südostasien – JP, SG, KR, TW, HK & MY (rotierend)
+# Auftrag: Wöchentlicher Kurs-, Workshop- & Festival-Radar Ost- & Südostasien – JP, SG, KR, TW, HK, MY + TH, ID, VN, PH (rotierend)
 
 Lies zuerst verbindlich `prompts/sheet_rules.md` (insbesondere §1, §2b strukturierte Kursfelder, §3 Sprachregel, §4 und §5) sowie die bestehenden Einträge in Cloudflare D1 (`GET https://sugarpush.dance/api/admin/events?limit=500&offset=0&country=<CC>` mit `Authorization: Bearer $ADMIN_API_TOKEN`; **`limit` ist serverseitig auf `500` gedeckelt**, daher bei `total > offset + count` weiter paginieren). Vermeide Duplikate.
 
 ## Cluster-Rotation (1 Land pro Lauf, deterministisch nach ISO-Kalenderwoche)
-Bewusst als **eine** gemeinsame Automation für alle 6 Länder. Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
+Bewusst als **eine** gemeinsame Automation für Ost- & Südostasien. Berechne zu Beginn `isoWeek % 6` (z. B. via `date +%V`):
 * **`0` → Cluster `JP` (Japan):** Tokio, Yokohama, Osaka *(sowie Watch-Check auf Kyoto, Kobe, Nagoya, Fukuoka, Sapporo)*.
 * **`1` → Cluster `SG` (Singapur):** Singapur *(Rhythm Room / ZiggyFeet & weitere Studios)*.
 * **`2` → Cluster `KR` (Südkorea):** Seoul, Incheon *(sowie Watch-Check auf Busan, Daegu, Daejeon)*.
 * **`3` → Cluster `TW` (Taiwan):** Taipeh *(sowie Watch-Check auf Taichung, Kaohsiung)*.
 * **`4` → Cluster `HK` (Hongkong):** Watch-Check auf neu entstehende **echte** WCS-Kurse *(Pole-/Lindy-only-/SoulZouk-Fusion-Gruppen streng aussortieren!)*.
-* **`5` → Cluster `MY` (Malaysia):** Petaling Jaya / Kuala Lumpur (Damansara Perdana), Penang *(sowie Watch-Check auf Johor Bahru, Melaka)*.
+* **`5` → Cluster `MY` (Malaysia + Watch-Check `TH`, `ID`, `VN`, `PH`):** Petaling Jaya / Kuala Lumpur (Damansara Perdana), Penang *(sowie Watch-Check auf Johor Bahru, Melaka)*. **Gelegentlicher Sammel-Check:** Thailand (`TH`, z. B. Bangkok), Indonesien (`ID`, z. B. Jakarta/Bali), Vietnam (`VN`, z. B. Ho-Chi-Minh-Stadt/Hanoi), Philippinen (`PH`, z. B. Manila).
 
 ## Abgrenzung (wichtig!)
-* **Strukturierte WCS-Kurse (`kategorie = kurs`) in `JP`, `SG`, `KR`, `TW`, `HK` und `MY`.**
+* **Strukturierte WCS-Kurse (`kategorie = kurs`) in `JP`, `SG`, `KR`, `TW`, `HK`, `MY` sowie `TH`, `ID`, `VN`, `PH`.**
 * Keine offenen Partys/Socials (`update_socials_asia_east_sea.txt`) und keine offiziellen WSDC-Festivals (`wsdc = true`) bzw. Pro-Festivals (`pro = true`, `update_wsdc_global.txt`, `update_pro_asia.txt`) anlegen. **Niemals `bailaspot.com` verwenden!**
-* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `JP`, `SG`, `KR`, `TW`, `HK` und `MY` auf **Englisch (`sourceLang = "en"`)** erfassen. `wiederholung` immer mit **deutschen** Wochentagen (`Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`) pflegen.
+* **Sprachregel (`v5.0.0`):** Alle neuen lokalen Kurse in `JP`, `SG`, `KR`, `TW`, `HK`, `MY`, `TH`, `ID`, `VN` und `PH` auf **Englisch (`sourceLang = "en"`)** erfassen. `wiederholung` immer mit **deutschen** Wochentagen (`Montags`, `Dienstags`, `Mittwochs`, `Donnerstags`, `Freitags`, `Samstags`, `Sonntags`) pflegen.
 * **Workshops & Non-WSDC-Festivals aktiv mitnehmen (verbindlich laut `prompts/sheet_rules.md` §4):** Werden auf den live geprüften Schul-/Community-Seiten oder bei der Discovery-Suche (1) **substanzielle Non-Pro-Workshops** (`kategorie = "workshop"`, `wsdc = false`, `pro = false`, ≥ 2–3 h, z. B. Tages-/Themen-Workshops, Bootcamps, *Beginners Days*, ID `<cc>-workshop-<stadt>-<kurzname>-<jjjjmmtt>`) oder (2) **Non-WSDC-Festivals / mehrtägige Community-Weekender** (`kategorie = "festival"`, `wsdc = false`, `pro = false`, `datum` + `endDatum`, `wiederholung` leer, ID `<cc>-festival-<stadt>-<kurzname>-<jjjjmmtt>`) gefunden, diese **aktiv erfassen** (vorher Duplikatscheck in D1 gegen bestehende `workshop`-/`festival`-Einträge des Landes!). Nur offizielle **WSDC-Festivals (`wsdc = true`)** und **Pro-Events (`pro = true`)** bleiben exklusiv bei den WSDC-/Pro-Prompts.
 
 ## Verifizierte Ankerquellen (max. ~15–20 URLs / Lauf)

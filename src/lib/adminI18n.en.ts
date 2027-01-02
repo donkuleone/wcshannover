@@ -220,6 +220,7 @@ export const ADMIN_EN: Record<string, string> = {
   'Turnierdaten': 'Tournament data',
   'Seeding & Karte': 'Seeding & Map',
   'Automations': 'Automations',
+  'YouTube-Cockpit': 'YouTube Cockpit',
   'Datenbestand & Seeding': 'Inventory & Seeding',
   '{count} offen': '{count} open',
   '{submissions} Event-Prüfung · {whatsapp} WhatsApp · {pro} Pro · {live} Live': '{submissions} event review · {whatsapp} WhatsApp · {pro} pro · {live} live',

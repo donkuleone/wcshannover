@@ -19,17 +19,6 @@ import type { WsdcCommunityInsightsPayload } from '../lib/wsdcCommunityInsights.
 
 const NOVICE_STORY_YOUTUBE_ID = '29SVQn-B0A4';
 const NOVICE_STORY_YOUTUBE_URL = `https://youtu.be/${NOVICE_STORY_YOUTUBE_ID}`;
-const NOVICE_DE_R2_BASE = 'https://media.sugarpush.dance/sugarpush/videos/sugarpush-novice-hell-v1-de';
-const NOVICE_DE_VIDEO = {
-  src: `${NOVICE_DE_R2_BASE}.mp4`,
-  poster: `${NOVICE_DE_R2_BASE}-poster.webp`,
-  subtitles: {
-    de: `${NOVICE_DE_R2_BASE}.de.vtt`,
-    en: `${NOVICE_DE_R2_BASE}.en.vtt`,
-    fr: `${NOVICE_DE_R2_BASE}.fr.vtt`,
-    pl: `${NOVICE_DE_R2_BASE}.pl.vtt`,
-  },
-} as const;
 
 function formatMonths(months: number, locale: PublicLocale): string {
   const num = Number.isInteger(months)

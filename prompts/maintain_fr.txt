@@ -23,6 +23,10 @@ Dieser Lauf prüft **ausschließlich bereits bekannte Veranstalter- und Schul-UR
    * **Bestehende Events & Kurse:** Stimmen Datum, Uhrzeit, Ort, Preis, Ticket-Status, Anmeldung, Website & Wiederholung noch? Aktualisiere geänderte Felder und setze verbindlich `lastVerifiedAt` (heute `YYYY-MM-DD`) + `verifyStatus = "ok"`. Abgesagte/dauerhaft beendete Termine sauber nach `prompts/event_rules.md` markieren.
    * **Neue Termine auf *derselben* Domain:** Veröffentlicht der Veranstalter neue Socials, Workshops oder Kurse auf seiner Website, lege sie direkt vollständig nach `prompts/event_rules.md` an (inkl. Beschreibung ≥ 180 Zeichen, `kategorie`, bei Kursen alle `course_*`-Felder aus §2b, bei Pro-Workshops `pro = "ja"`, `lastVerifiedAt`, `verifyStatus = "ok"`).
    * **`status = "manuell"`** niemals anfassen oder überschreiben.
+   * **Sprache (`source_lang`):** Bei Neuanlagen explizit `source_lang` setzen (Standard hier: `fr`), damit `translate-d1.mjs` korrekt übersetzt.
+   * **Workshops & Non-WSDC-Weekender:** Substanzielle Non-Pro-Workshops (≥ 2–3 h, `kategorie = "workshop"`) und Non-WSDC-Community-Weekender (`kategorie = "festival"`, `wsdc = false`, `pro = false`) auf derselben Domain aktiv mitnehmen.
+   * **`noinfo`-Reaktivierung & Bestandsschutz:** Eindeutig bestätigte früher auf `noinfo` gesetzte Einträge wieder auf `status = "aktiv"` setzen; `status = "manuell"` niemals auf `noinfo` zurücksetzen.
+   * **Spezial-Feeds & Bot-Checks:** Falls eine Domain in `prompts/maintain_feeds.md` gelistet ist, direkt deren Sitemap/`.ics`/`/wp-json/`-Feed abrufen. Bei `403`/Cloudflare/Bot-Check nicht hängen bleiben — kurz überspringen und bei wiederholtem Ausfall 1× als `source_broken` per Run-Feedback melden.
    * **WSDC-Events (`wsdc = "ja"`)** nicht inhaltlich umbauen (werden über `wsdc_pro`/`wsdc_global` gepflegt).
 4. **Abschluss:**
    * Bei ≥ 1 Änderung in D1: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.

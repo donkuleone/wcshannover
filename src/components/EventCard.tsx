@@ -30,7 +30,7 @@ import {
   isProEvent,
   type EventRelationIndex,
 } from '../lib/filter.ts';
-import { cleanRegionLabel, formatRadiusKm } from '../lib/geo.ts';
+import { cleanRegionLabel, formatRadiusKm, shouldShowCountryBadge } from '../lib/geo.ts';
 import { getOrganizerAnchorHref } from '../lib/organizers.ts';
 import {
   getCurrentLocale,
@@ -817,13 +817,26 @@ export function EventCard({
           const cityLabel = cleanRegionLabel(event.regionLabel);
           const hasDistance =
             showDistance && typeof event.distanceKm === 'number' && Number.isFinite(event.distanceKm);
-          if (!cityLabel && !hasDistance) return null;
+          const cc = String(event.countryCode || '').trim().toUpperCase();
+          const showBadge = shouldShowCountryBadge({
+            countryCode: cc,
+            locale: getCurrentPublicLocale(),
+            isSugarPush: ACTIVE_BRAND.id === 'sugarpush',
+          });
+          if (!cityLabel && !hasDistance && !showBadge) return null;
           return (
-            <span class="text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0">
-              {cityLabel}
-              {hasDistance
-                ? `${cityLabel ? ' · ' : ''}${event.distanceKm === 0 ? '0 km' : `~${formatRadiusKm(event.distanceKm!)}`}`
-                : ''}
+            <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-wcsNavy-500 dark:text-slate-400 shrink-0">
+              <span>
+                {cityLabel}
+                {hasDistance
+                  ? `${cityLabel ? ' · ' : ''}${event.distanceKm === 0 ? '0 km' : `~${formatRadiusKm(event.distanceKm!)}`}`
+                  : ''}
+              </span>
+              {showBadge && (
+                <span class="inline-flex items-center px-1 py-px rounded bg-wcsNavy-100 dark:bg-wcsNavy-900 border border-wcsNavy-200/80 dark:border-slate-700 font-mono text-[10px] font-bold text-wcsNavy-600 dark:text-slate-300">
+                  {cc}
+                </span>
+              )}
             </span>
           );
         })()}

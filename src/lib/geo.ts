@@ -492,3 +492,40 @@ export function getAddressLookupKey(ort: string, region: string): string | null 
 
   return `${normalizedRegion}|${cleanOrt.toLowerCase().replace(/\s+/g, ' ')}`;
 }
+
+/**
+ * Liefert das naheliegende Standardland einer UI-Sprache (Option A für Länder-Badges).
+ * Bei Englisch (`en`) gibt es kein einzelnes Standardland → `null`.
+ */
+export function getLocaleHomeCountryCode(locale: string | null | undefined): string | null {
+  const norm = String(locale || '').trim().toLowerCase();
+  if (norm === 'de') return 'DE';
+  if (norm === 'fr') return 'FR';
+  if (norm === 'pl') return 'PL';
+  return null;
+}
+
+/**
+ * Entscheidet nach Option A, ob ein ISO-Länderbadge (`DE`, `FR`, `PL`, …) angezeigt wird:
+ * - Auf `sugarpush.dance`: bei gemischten Listen (> 1 Land) ODER sobald das Event nicht zur
+ *   Seitensprache passt (`de → DE`, `fr → FR`, `pl → PL`).
+ * - Auf `wcs-hannover.de`: nur wenn mindestens ein Event `!== 'DE'` in der Liste vorkommt.
+ */
+export function shouldShowCountryBadge(options: {
+  countryCode: string | null | undefined;
+  locale: string | null | undefined;
+  isSugarPush: boolean;
+  hasMultipleCountries?: boolean;
+  hasNonDeEvent?: boolean;
+}): boolean {
+  const cc = String(options.countryCode || '').trim().toUpperCase();
+  if (!cc) return false;
+  if (!options.isSugarPush) {
+    return options.hasNonDeEvent ?? cc !== 'DE';
+  }
+  if (options.hasMultipleCountries) return true;
+  const home = getLocaleHomeCountryCode(options.locale);
+  if (home !== null) return cc !== home;
+  return false;
+}
+

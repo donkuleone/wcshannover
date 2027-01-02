@@ -6,6 +6,8 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Erledigte Kurz-To-Dos
 
+- ☑ **Länderkennung bei sprachübergreifenden Events (`countryCode`, Option A)** *(✅ Erledigt am 02.01.2027)* — `shouldShowCountryBadge()` in `src/lib/geo.ts` für beide Brands; ISO-Badge in `EventCard.tsx` und `YearTimeline.tsx`.
+
 - ☑ **Automations-Doku-Sync (`docs/automations.md` & `GEMINI.md`)** *(✅ Erledigt am 02.01.2027)* — `docs/automations.md` auf alle 44 Trigger (43 aktiv + 1 pausiert, D1 statt Google Sheet) aktualisiert und Präfix `WCS – ` in `GEMINI.md` nachgezogen.
 
 - ☑ **Nach Vollausbau: alle 4 Abnahmestellen von Funnel-v1 auf `wsdc-round-funnels-v2.json` umstellen** *(erledigt am 02.01.2027)* — [`WcsRegionsPage.tsx`](../src/pages/WcsRegionsPage.tsx), [`NoviceDivisionPage.tsx`](../src/pages/NoviceDivisionPage.tsx), [`AdminTournamentData.tsx`](../src/components/AdminTournamentData.tsx) und [`check-funnel-drift.mjs`](../scripts/check-funnel-drift.mjs) lesen die schlanke **`wsdc-round-funnels-summary.json`** (`904 KB`), die per [`scripts/build-round-funnel-summary.mjs`](../scripts/build-round-funnel-summary.mjs) aus dem minifizierten `wsdc-round-funnels-v2.json`-Archiv (`8,6 MB`) erzeugt wird. Die alten v1-Dateien (`wsdc-round-funnels.json`, `wsdc-round-funnels-historical.json`) wurden entfernt.

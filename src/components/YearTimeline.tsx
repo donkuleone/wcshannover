@@ -22,7 +22,8 @@ import {
   isProEvent,
   type EventRelationIndex,
 } from '../lib/filter.ts';
-import { formatRadiusKm } from '../lib/geo.ts';
+import { ACTIVE_BRAND } from '../lib/config.ts';
+import { formatRadiusKm, shouldShowCountryBadge } from '../lib/geo.ts';
 import {
   getCurrentLocale,
   getCurrentPublicLocale,
@@ -908,13 +909,30 @@ export function YearTimeline({
     [visibleMonthGroups],
   );
 
-  const showCountryFlags = useMemo(
-    () =>
-      visibleMonthGroups.some((g) =>
-        g.items.some((item) => item.countryCode.toUpperCase() !== 'DE'),
-      ),
-    [visibleMonthGroups],
-  );
+  const showCountryFlags = useMemo(() => {
+    const isSugarPush = ACTIVE_BRAND.id === 'sugarpush';
+    const locale = getCurrentPublicLocale();
+    const countries = new Set<string>();
+    let hasNonDeEvent = false;
+    for (const g of visibleMonthGroups) {
+      for (const item of g.items) {
+        const cc = String(item.countryCode || '').trim().toUpperCase();
+        if (!cc) continue;
+        countries.add(cc);
+        if (cc !== 'DE') hasNonDeEvent = true;
+      }
+    }
+    const hasMultipleCountries = countries.size > 1;
+    return Array.from(countries).some((cc) =>
+      shouldShowCountryBadge({
+        countryCode: cc,
+        locale,
+        isSugarPush,
+        hasMultipleCountries,
+        hasNonDeEvent,
+      }),
+    );
+  }, [visibleMonthGroups]);
 
   const conflictMonthCount = useMemo(
     () => allMonthGroups.reduce((sum, g) => sum + (g.conflictCount > 0 ? 1 : 0), 0),

@@ -2951,11 +2951,23 @@
     "query": "310 S Curtis St, Missoula, MT 59801, USA",
     "updatedAt": "2026-12-29"
   },
+  "moncton|club d'âge d'or de dieppe, 445 acadie ave, dieppe, nb (greater moncton)": {
+    "lat": 46.098568,
+    "lng": -64.800426,
+    "query": "Moncton (CA)",
+    "updatedAt": "2027-01-02"
+  },
   "moncton|mary cain dance, 80 lockhart ave, moncton, nb": {
     "lat": 46.0955,
     "lng": -64.798273,
     "query": "80 Lockhart Ave, Moncton, NB (CA)",
     "updatedAt": "2026-12-29"
+  },
+  "moncton|st. james anglican church, 101 fairview dr, moncton, nb": {
+    "lat": 46.083554,
+    "lng": -64.800577,
+    "query": "101 Fairview Dr, Moncton, NB (CA)",
+    "updatedAt": "2027-01-02"
   },
   "monterey|monterey hyatt regency, monterey, ca (usa)": {
     "lat": 36.591749,
@@ -3100,6 +3112,12 @@
     "lng": -123.936157,
     "query": "Vancouver Island Conference Centre, Nanaimo, BC, Nanaimo (CA)",
     "updatedAt": "2026-12-17"
+  },
+  "nanaimo|wellington hall, 3922 corunna ave, nanaimo, bc v9t 3j7": {
+    "lat": 49.207097,
+    "lng": -124.01498,
+    "query": "Wellington Hall, 3922 Corunna Ave, Nanaimo, BC V9T 3J7 (CA)",
+    "updatedAt": "2027-01-02"
   },
   "nantes|restaurant l'épicurien, 1 rue du bénélux, 44300 nantes": {
     "lat": 47.253843,

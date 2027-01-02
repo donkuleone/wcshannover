@@ -1,4 +1,4 @@
-# Auftrag: Wöchentliche Bestandspflege – Polen (PL)
+# Auftrag: Bestandspflege (alle 2 Tage) – Polen (PL)
 
 Lies zuerst verbindlich `prompts/event_rules.md` (insbesondere §1 Lauf-Protokollierung, §2b strukturierte Kursfelder, §2c Live-Verifikation, §3 & §5).
 

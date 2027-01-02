@@ -1,4 +1,4 @@
-# Auftrag: Wöchentliche Bestandspflege – UK & Irland (GB, IE)
+# Auftrag: Bestandspflege (alle 2 Tage) – UK & Irland (GB, IE)
 
 Lies zuerst verbindlich `prompts/event_rules.md` (insbesondere §1 Lauf-Protokollierung, §2b strukturierte Kursfelder, §2c Live-Verifikation, §3 & §5).
 

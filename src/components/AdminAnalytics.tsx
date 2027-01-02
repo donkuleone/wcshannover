@@ -233,6 +233,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
   const [detailLoading, setDetailLoading] = useState(false);
   const [pillarFilter, setPillarFilter] = useState<'all' | AutomationPillar>('all');
   const [activeTab, setActiveTab] = useState<'overview' | 'health' | 'schedules' | 'feedback' | 'runs'>('overview');
+  const [openFeedbackCount, setOpenFeedbackCount] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -241,6 +242,12 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       setData(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : ta('Analytics konnten nicht geladen werden.'));
+    }
+    try {
+      const fb = await fetchJson<{ counts?: { open?: number } }>('/api/admin/feedback?status=open&limit=1');
+      if (typeof fb?.counts?.open === 'number') setOpenFeedbackCount(fb.counts.open);
+    } catch {
+      // Optionaler Zähler – Fehler blockiert die Übersicht nicht
     }
   }, [days, fetchJson]);
 
@@ -360,7 +367,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
             { id: 'overview', label: ta('Übersicht') },
             { id: 'health', label: ta('Gesundheit'), badge: overdueAlerts.length > 0 ? overdueAlerts.length : null },
             { id: 'schedules', label: ta('Automations & Zeitpläne') },
-            { id: 'feedback', label: ta('Feedback') },
+            { id: 'feedback', label: ta('Feedback'), badge: openFeedbackCount && openFeedbackCount > 0 ? openFeedbackCount : null },
             { id: 'runs', label: ta('Läufe') },
           ] as const
         ).map((tab) => {
@@ -618,12 +625,80 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       {/* Tab: Übersicht (Default) */}
       {activeTab === 'overview' && (
         <div class="space-y-4" data-automation-overview>
-          {/* Lauf-KPIs */}
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Kpi label={ta('Neu')} value={t.created + t.reactivated} hint={ta('{reactivated} reaktiviert', { reactivated: t.reactivated })} tone="text-emerald-600 dark:text-emerald-400" />
-            <Kpi label={ta('Geändert')} value={t.updated + t.enriched} hint={ta('{enriched} nur angereichert', { enriched: t.enriched })} tone="text-blue-600 dark:text-blue-400" />
-            <Kpi label={ta('Entfernt')} value={removed} hint={ta('{archived} archiviert · {deleted} gelöscht', { archived: t.archived, deleted: t.deleted })} tone="text-rose-600 dark:text-rose-400" />
-            <Kpi label={ta('Aktive Events')} value={data.quality.active} hint={ta('{runs} Läufe · {failedRuns} mit Fehler', { runs: t.runs, failedRuns: t.failedRuns })} />
+          {/* Klickbare Status- & Schnellzugriffs-Boxen */}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('health')}
+              class={`${CARD} p-4 text-left cursor-pointer hover:border-wcsPink-400 dark:hover:border-wcsPink-500 transition-colors`}
+            >
+              <div class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">{ta('Gesundheit')}</div>
+              <div class={`text-2xl font-extrabold tabular-nums mt-1 ${
+                overdueAlerts.length > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+              }`}>
+                {overdueAlerts.length > 0
+                  ? ta('{n} überfällig', { n: overdueAlerts.length })
+                  : ta('Alle im Takt')}
+              </div>
+              <div class="text-[11px] text-wcsPink-600 dark:text-wcsPink-400 font-semibold mt-1">
+                {ta('Details öffnen →')}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('feedback')}
+              class={`${CARD} p-4 text-left cursor-pointer hover:border-wcsPink-400 dark:hover:border-wcsPink-500 transition-colors`}
+            >
+              <div class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">{ta('Offenes Feedback')}</div>
+              <div class={`text-2xl font-extrabold tabular-nums mt-1 ${
+                openFeedbackCount && openFeedbackCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-wcsNavy-900 dark:text-white'
+              }`}>
+                {openFeedbackCount === null ? '–' : openFeedbackCount}
+              </div>
+              <div class="text-[11px] text-wcsPink-600 dark:text-wcsPink-400 font-semibold mt-1">
+                {ta('Zum Feedback-Log →')}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('schedules')}
+              class={`${CARD} p-4 text-left cursor-pointer hover:border-wcsPink-400 dark:hover:border-wcsPink-500 transition-colors`}
+            >
+              <div class="text-xs font-semibold text-wcsNavy-500 dark:text-slate-400">{ta('Automations & Zeitpläne')}</div>
+              <div class="text-2xl font-extrabold tabular-nums mt-1 text-wcsNavy-900 dark:text-white">
+                {AUTOMATION_CATALOG.length}
+              </div>
+              <div class="text-[11px] text-wcsPink-600 dark:text-wcsPink-400 font-semibold mt-1">
+                {ta('Zeitpläne ansehen →')}
+              </div>
+            </button>
+          </div>
+
+          {/* Lauf-KPIs (mit klarem Zeitraum-Hinweis) */}
+          <div class="space-y-2">
+            <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400">
+              {ta('Neu, Geändert und Entfernt beziehen sich auf den gewählten Zeitraum ({range}). Aktive Events = aktueller Gesamtbestand.', {
+                range: ta(RANGES.find((r) => r.days === days)?.label ?? '14 Tage'),
+              })}
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <Kpi label={ta('Neu')} value={t.created + t.reactivated} hint={ta('{reactivated} reaktiviert', { reactivated: t.reactivated })} tone="text-emerald-600 dark:text-emerald-400" />
+              <Kpi label={ta('Geändert')} value={t.updated + t.enriched} hint={ta('{enriched} nur angereichert', { enriched: t.enriched })} tone="text-blue-600 dark:text-blue-400" />
+              <Kpi label={ta('Entfernt')} value={removed} hint={ta('{archived} archiviert · {deleted} gelöscht', { archived: t.archived, deleted: t.deleted })} tone="text-rose-600 dark:text-rose-400" />
+              <button
+                type="button"
+                onClick={() => setActiveTab('runs')}
+                class={`${CARD} p-4 text-left cursor-pointer hover:border-wcsPink-400 dark:hover:border-wcsPink-500 transition-colors`}
+              >
+                <div class="text-[11px] uppercase tracking-wide text-wcsNavy-500 dark:text-slate-400">{ta('Aktive Events')}</div>
+                <div class="text-2xl font-extrabold mt-1 tabular-nums text-wcsNavy-900 dark:text-white">{data.quality.active}</div>
+                <div class="text-[11px] text-wcsNavy-500 dark:text-slate-400 mt-0.5">
+                  {ta('{runs} Läufe · {failedRuns} mit Fehler', { runs: t.runs, failedRuns: t.failedRuns })} →
+                </div>
+              </button>
+            </div>
           </div>
 
           {/* Änderungen im Zeitverlauf */}

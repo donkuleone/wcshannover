@@ -6,6 +6,8 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Erledigte Kurz-To-Dos
 
+- ☑ **Automations-Doku-Sync (`docs/automations.md` & `GEMINI.md`)** *(✅ Erledigt am 02.01.2027)* — `docs/automations.md` auf alle 44 Trigger (43 aktiv + 1 pausiert, D1 statt Google Sheet) aktualisiert und Präfix `WCS – ` in `GEMINI.md` nachgezogen.
+
 - ☑ **Nach Vollausbau: alle 4 Abnahmestellen von Funnel-v1 auf `wsdc-round-funnels-v2.json` umstellen** *(erledigt am 02.01.2027)* — [`WcsRegionsPage.tsx`](../src/pages/WcsRegionsPage.tsx), [`NoviceDivisionPage.tsx`](../src/pages/NoviceDivisionPage.tsx), [`AdminTournamentData.tsx`](../src/components/AdminTournamentData.tsx) und [`check-funnel-drift.mjs`](../scripts/check-funnel-drift.mjs) lesen die schlanke **`wsdc-round-funnels-summary.json`** (`904 KB`), die per [`scripts/build-round-funnel-summary.mjs`](../scripts/build-round-funnel-summary.mjs) aus dem minifizierten `wsdc-round-funnels-v2.json`-Archiv (`8,6 MB`) erzeugt wird. Die alten v1-Dateien (`wsdc-round-funnels.json`, `wsdc-round-funnels-historical.json`) wurden entfernt.
 
 - ☑ **Funnel-Pipeline aufräumen: Event-Register statt v1 als Arbeitsliste** *(erledigt am 02.01.2027)* — `public/data/wsdc-event-registry.json` (`411` Events, `375` mit Divisions, `171,2 KB`) ersetzt v1 als Event-Liste & Arbeitsliste. Alle 3 Leser ([`sync-round-funnels.mjs`](../scripts/sync-round-funnels.mjs), [`fetch-prelim-starts.mjs`](../scripts/fetch-prelim-starts.mjs), [`build-event-scoring-links.mjs`](../scripts/build-event-scoring-links.mjs)) sowie [`sync-round-funnels.yml`](../.github/workflows/sync-round-funnels.yml) sind auf das neue Register umgestellt; v1 + `-historical` sind gelöscht, Kommentare in `check-funnel-drift.mjs` & `wsdc-results-parser.mjs` nachgezogen.
@@ -103,6 +105,12 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
   * Cloudflare Pages Function `functions/api/feed.ics.ts` + reine Helfer in `src/lib/dynamicFeed.ts` auf Basis von `filterPlannerEvents` (`src/lib/plannerFilter.ts`) und `buildMultiEventIcsContent` (`src/lib/calendarFeeds.ts`), gecacht (`s-maxage=14400`), nutzt exakt dieselben Planer-Query-Parameter (ohne `date`).
 
 ## Betrieb & Skalierung
+
+* **Automations-Code-, Monitoring- & Doku-Sync nach Aktivierung der 24 Data-Seeding-Automations *(✅ Erledigt am 02.01.2027)*:**
+  * *(✅ Umgesetzt am 31.12.2026)* `src/lib/coverageScope.ts` (`CRAWLER_SOURCES`): alle **24** neu aktivierten Quellen (`courses_at`, `courses_benelux`, `courses_pl`, `courses_fr`, `courses_uk`, `courses_eu_nord`, `courses_eu_ost`, `courses_eu_sued`, `courses_ca`, `socials_ca`, `courses_au_nz`, `socials_au_nz`, `courses_us_west`, `socials_us_west`, `courses_us_northeast`, `socials_us_northeast`, `courses_us_midwest`, `socials_us_midwest`, `courses_us_south`, `socials_us_south`, `courses_asia_east_sea`, `socials_asia_east_sea`, `courses_east_levant`, `socials_east_levant`) auf `scheduleStatus: 'active'` umgestellt; Unit- & Playwright-Tests (`src/lib/countryFreshness.test.ts`, `tests/regression.spec.ts`) angepasst.
+  * *(✅ Umgesetzt am 31.12.2026)* `src/lib/runAnalytics.ts` (`EXPECTED_RUN_INTERVAL_HOURS`): alle **24** neuen `source`-Kennungen mit `24 * 9` h ergänzt (alle 24 liefen in den letzten ≤ 94 h → 0 Fehlalarme).
+  * *(✅ Umgesetzt am 02.01.2027)* `docs/automations.md`: vollständig von Stand 18.12.2026 (14–19 Automations) auf alle **44 Automations** (43 aktiv + 1 pausiert) inkl. `source`-Kennungen, Crons (`Europe/Berlin`), Modell (`Flash`/`Pro`), D1-Architektur und neuem Präfix `WCS – ` aktualisiert; alte „Google Sheet“-Texte bereinigt.
+  * *(✅ Umgesetzt am 02.01.2027)* `GEMINI.md`: verbindliche Automations-/Trigger-Namenskonvention von `WCS Hannover – <Thema/Aufgabe> (<Rhythmus>)` auf **`WCS – <Thema/Aufgabe> (<Rhythmus>)`** aktualisiert.
 
 * **GitHub Pages komplett abschalten *(Erledigt 22.12.2026)*:** Automatischer Deploy aus `.github/workflows/deploy.yml` entfernt (`cb586cc`), `public/CNAME` entfernt, Step-Name in `.github/workflows/sync-events.yml` auf Cloudflare Pages aktualisiert, Custom Domain entfernt und GitHub Pages in den Repo-Settings deaktiviert (`Deploy from a branch → None`). *(Optional: alten `_github-pages-challenge-...` TXT-Eintrag in Cloudflare DNS aufräumen.)*
 

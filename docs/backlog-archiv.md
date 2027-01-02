@@ -110,6 +110,8 @@ Vollständig erledigte Einträge aus [`docs/backlog.md`](./backlog.md) (nach Ber
 
 ## Betrieb & Skalierung
 
+* **Kurs-Radar-Lücke Deutschschweiz & Tessin (`CH`, ggf. `LI`) prüfen *(✅ Erledigt am 02.01.2027)*:** Als 3. Rotations-Cluster `CH-DE-TI-LI` (`isoWeek % 3`) in `prompts/update_courses_at.txt` und `CRAWLER_SOURCES` (`src/lib/coverageScope.ts`, `['AT', 'CH', 'LI']`) integriert; Romandie (`CH`) bleibt in `courses_fr`.
+
 * **Automations-Code-, Monitoring- & Doku-Sync nach Aktivierung der 24 Data-Seeding-Automations *(✅ Erledigt am 02.01.2027)*:**
   * *(✅ Umgesetzt am 31.12.2026)* `src/lib/coverageScope.ts` (`CRAWLER_SOURCES`): alle **24** neu aktivierten Quellen (`courses_at`, `courses_benelux`, `courses_pl`, `courses_fr`, `courses_uk`, `courses_eu_nord`, `courses_eu_ost`, `courses_eu_sued`, `courses_ca`, `socials_ca`, `courses_au_nz`, `socials_au_nz`, `courses_us_west`, `socials_us_west`, `courses_us_northeast`, `socials_us_northeast`, `courses_us_midwest`, `socials_us_midwest`, `courses_us_south`, `socials_us_south`, `courses_asia_east_sea`, `socials_asia_east_sea`, `courses_east_levant`, `socials_east_levant`) auf `scheduleStatus: 'active'` umgestellt; Unit- & Playwright-Tests (`src/lib/countryFreshness.test.ts`, `tests/regression.spec.ts`) angepasst.
   * *(✅ Umgesetzt am 31.12.2026)* `src/lib/runAnalytics.ts` (`EXPECTED_RUN_INTERVAL_HOURS`): alle **24** neuen `source`-Kennungen mit `24 * 9` h ergänzt (alle 24 liefen in den letzten ≤ 94 h → 0 Fehlalarme).

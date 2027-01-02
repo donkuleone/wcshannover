@@ -2143,7 +2143,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
           })),
           ranking: [
             {
-              source: 'socials_eu_nord',
+              source: 'maintain_eu_nord',
               runs: 5,
               emptyRuns: 5,
               emptyRate: 100,
@@ -2177,7 +2177,7 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     // Schedule-Check zeigt Quelle mit hoher Leerlauf-Quote
     const idleGroup = freshnessRadar.locator('[data-freshness-group="idle-sources"]');
     await idleGroup.locator('summary').click();
-    await expect(idleGroup).toContainText('socials_eu_nord');
+    await expect(idleGroup).toContainText('maintain_eu_nord');
     await expect(idleGroup).toContainText('100 %');
 
     // Länder-Tabelle: Spalte Aktualität + Drilldown Crawler-Box + Filter „Überfällig / Alt“

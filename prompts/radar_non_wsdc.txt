@@ -1,12 +1,12 @@
 # Auftrag: Wöchentlicher Non-WSDC Discovery-Radar (rotierend, nur neue Quellen)
 
-Lies zuerst verbindlich `prompts/event_rules.md` (insbesondere §1 Lauf-Protokollierung, §2b strukturierte Kursfelder, §2c Live-Verifikation, §3 & §5).
+Lies zuerst verbindlich `prompts/event_rules.md` (insbesondere §1 Lauf-Protokollierung, §2b strukturierte Kursfelder, §2c Live-Verifikation, §3 & §5) sowie **`prompts/radar_queries.md`** (bewährte landessprachliche Suchbegriffe, Negativ-Filter & bekannte Bot-Check-Hinweise für dein aktives Cluster).
 
 ## Prinzip: Reine Neuentdeckung (Discovery)
 Dieser Lauf sucht **ausschließlich nach neuen Veranstaltern, Tanzschulen und Community-Kalendern**, die noch **nicht** in Cloudflare D1 stehen.
 * **Keine Bestandspflege bekannter URLs** — das übernehmen wöchentlich die `prompts/maintain_*.txt`-Läufe.
 * **WSDC-Events** werden separat über `wsdc_pro` und `wsdc_global` von `worldsdc.com` gezogen und sind hier nicht Fokus.
-* **Budget:** Pro Lauf gezielt **8–12 landessprachliche Websuchen**, Fokus auf **bis zu 15 neue, live verifizierte Events/Kurse** (Qualität vor Masse).
+* **Budget:** Pro Lauf gezielt **8–12 landessprachliche Websuchen** (auf Basis von `prompts/radar_queries.md`), Fokus auf **bis zu 15 neue, live verifizierte Events/Kurse** (Qualität vor Masse).
 
 ## Deterministische Cluster-Rotation (1×/Monat pro Makroregion)
 Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
@@ -20,13 +20,19 @@ Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
 2. **Bekannte Domains laden (Deduplizierung):**
    * Paginiere `GET https://sugarpush.dance/api/admin/events?limit=500&offset=0` (alle Seiten bis `total`) und merke dir alle bereits bekannten Domains im aktuellen Rotations-Cluster.
 3. **Gezielte Websuche nach *neuen* Quellen:**
-   * Suche in den Landessprachen nach Begriffen wie *West Coast Swing classes / social / party / weekly / Tanzkurs / cours / zajęcia / イベント* in Städten mit bisher wenigen oder 0 Treffern.
+   * Nutze die erprobten landessprachlichen Queries & Negativ-Filter aus **`prompts/radar_queries.md`** für dein aktives Rotations-Cluster.
    * Ignoriere Domains, die schon in D1 existieren.
 4. **Live-Prüfung & Neuanlage:**
    * Prüfe jede neue Fund-URL direkt live vom Server (`curl -sL` oder Live-Browser).
    * Lege verifizierte neue Socials, Kurse und Non-WSDC-Workshops vollständig nach `prompts/event_rules.md` an (Beschreibung ≥ 180 Zeichen, bei Kursen `course_*`-Felder §2b, `lastVerifiedAt` heute `YYYY-MM-DD`, `verifyStatus = "ok"`).
    * Sobald eine neue Quelle in D1 steht, übernimmt sie ab der nächsten Woche automatisch der zuständige `maintain_*`-Lauf!
-5. **Abschluss:**
+5. **Feedback-Gate (verbindlich bei `0` Treffern & bei neuen Erkenntnissen):**
+   * **Zero-Result-Pflicht (`category = "prompt_gap"`):** Liefert ein relevanter Markt oder eine gezielt gesuchte Stadt **`0` neue verifizierte Quellen**, sende **genau 1 kurzes Feedback** per `POST https://sugarpush.dance/api/admin/feedback` (Header `Authorization: Bearer $ADMIN_API_TOKEN` + `X-Run-Id: <runId>`) mit:
+     * Land / Stadt
+     * getestete Suchqueries
+     * genau eine Ursachen-Einschätzung: `[kleiner_markt]` (wirklich ausgescannt → Backoff später ok), `[rauschen]` (Negativ-Filter nötig), `[social_only]` (Szene vermutlich auf Instagram/Facebook/WhatsApp oder hinter Bot-Check) oder `[keywords_fehlen]` (weitere landessprachliche Begriffe testen).
+   * **Positive Erkenntnisse (`category = "tool_hint"` / `"source_discovery"`):** Funktioniert eine neue Suchquery, ein Negativ-Filter oder ein Community-Kalender besonders gut, kurz melden, damit er in `prompts/radar_queries.md` übernommen wird.
+   * Maximal 3–5 Feedback-Einträge pro Lauf (keine Wiederholung bereits bekannter Hinweise).
+6. **Abschluss:**
    * Bei ≥ 1 Neuanlage: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
-   * **Run-Feedback (`prompts/event_rules.md` §5, Schritt 3):** Bei echten, wiederverwendbaren Erkenntnissen (z. B. `prompt_gap`, `source_discovery`, `source_broken`, `data_anomaly`, `tool_hint`) bis zu 3 Einträge per `POST https://sugarpush.dance/api/admin/feedback` mit Header `X-Run-Id: <runId>` melden (0 Einträge bei reiner Routine sind okay).
-   * Lauf beenden: `POST https://sugarpush.dance/api/admin/runs/<runId>` mit kurzer `summary` (aktives Rotations-Cluster, Anzahl neuer Domains & angelegter Events/Kurse).
+   * Lauf beenden: `POST https://sugarpush.dance/api/admin/runs/<runId>` mit kurzer `summary` (aktives Rotations-Cluster, Anzahl neuer Domains & angelegter Events/Kurse, abgegebene Feedback-Einträge).

@@ -17,6 +17,7 @@ import { AdminProRequests } from '../components/AdminProRequests.tsx';
 import { AdminBoard } from '../components/AdminBoard.tsx';
 import { AdminStats, type AdminEventsFilter } from '../components/AdminStats.tsx';
 import { AdminTournamentData } from '../components/AdminTournamentData.tsx';
+import { AdminYouTubeCockpit } from '../components/AdminYouTubeCockpit.tsx';
 import { DiffValue } from '../components/DiffValue.tsx';
 import { UrlRiskBanner } from '../components/UrlRiskBanner.tsx';
 import type { FieldsRisk } from '../lib/urlRisk.ts';
@@ -258,6 +259,7 @@ function getInitialAdminTab(): AdminTab {
     param === 'tournaments' ||
     param === 'seeding' ||
     param === 'automations' ||
+    param === 'youtube' ||
     param === 'edits' ||
     param === 'pros' ||
     param === 'board'
@@ -1407,6 +1409,7 @@ export function AdminPage() {
             {activeTab === 'tournaments' && <AdminTournamentData />}
             {activeTab === 'seeding' && <AdminStats key={`seed-${refreshNonce}`} section="seeding" fetchJson={fetchAdminJson} />}
             {activeTab === 'automations' && <AdminAnalytics key={refreshNonce} fetchJson={fetchAdminJson} />}
+            {activeTab === 'youtube' && <AdminYouTubeCockpit />}
             {activeTab === 'pros' && <AdminProProfiles key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} />}
             {activeTab === 'proRequests' && <AdminProRequests key={refreshNonce} fetchJson={fetchAdminJson} onFeedback={onProsFeedback} onNavigate={setActiveTab} />}
             {activeTab === 'board' && (

@@ -13,7 +13,8 @@ export type AdminTab =
   | 'edits'
   | 'pros'
   | 'proRequests'
-  | 'board';
+  | 'board'
+  | 'youtube';
 
 export type AdminAreaId = 'home' | 'moderation' | 'data' | 'ops';
 
@@ -103,6 +104,7 @@ export function buildAdminAreas(counts: AdminNavCounts): NavArea[] {
         { tab: 'tournaments', label: ta('Turnierdaten') },
         { tab: 'seeding', label: ta('Seeding & Karte') },
         { tab: 'automations', label: ta('Automations'), count: counts.automations },
+        { tab: 'youtube', label: ta('YouTube-Cockpit') },
       ],
     },
   ];

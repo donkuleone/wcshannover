@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2027-01-01T02:11:44.009Z",
-  "count": 609,
+  "generatedAt": "2027-01-02T16:24:49.245Z",
+  "count": 620,
   "translations": {
     "at-kurs-baden-salsaysol-level2": {
       "beschreibung": "Four to five-week intermediate West Coast Swing course (Level 2) at Salsa y Sol in Kolpinghaus Baden. Geared toward dancers with prior experience; singles and couples are welcome. Starts upon reaching sufficient pre-registrations.",
@@ -314,6 +314,9 @@
       "beschreibung": "New West Coast Swing beginner class (8 x 60-minute lessons, from January 6 to February 24, 2027) at O2Dance in Marin-Epagnier (Neuchâtel). Partner registration required (starts with a minimum of 3 couples). Pop, R&B, and hip-hop music.",
       "preis": "170 CHF / person (8 lessons)"
     },
+    "ch-kurs-stgallen-pivot-basiskurs3": {
+      "beschreibung": "Weekly Level 3 basic West Coast Swing class at Tanzraum PIVOT in St. Gallen. C&E Events GmbH combines modern music and creative interpretation on a spacious dance floor with guest parking directly in front of the venue. Since exact series start dates, end times, and prices vary by session, the organizer recommends inquiring in advance."
+    },
     "de-kurs-aachen-tanzforum-anfaenger-jan27": {
       "beschreibung": "Seven-week beginner course at Tanzforum Aachen led by Johannes. Teaches the 5 fundamental WCS basics, leading, sense of rhythm, and relaxed social dancing to modern pop and R&B music. No prior experience needed, partner rotation in class. Public transit: Bus lines 1, 11, 21 to stop Liebigstraße or Talbot.",
       "preis": "76 € (7 sessions, 65 € discounted)"
@@ -485,6 +488,18 @@
       "beschreibung": "Highest regular West Coast Swing training level (Level 8) at Tanzschule Dresen in Düsseldorf – participation by personal invitation only. Tuesdays from 20:00 to 20:45, aimed at highly experienced dancers and invited guests.",
       "preis": "€9 / month (plus club membership fee); guests €20–35"
     },
+    "de-kurs-erfurt-tanzkonzept-basic": {
+      "beschreibung": "Weekly West Coast Swing beginner class at Tanzkonzept Erfurt, meeting you every Friday right where you are. The syllabus covers the basic step and the four fundamental patterns: Left Side Pass, Right Side Pass, Sugar Push, and Whip, with a focus on good connection. Bookable as a trial class, 10-class punch card, or flexible Flex60 subscription for both singles and couples.",
+      "preis": "From €13.50"
+    },
+    "de-kurs-erfurt-tanzkonzept-club": {
+      "beschreibung": "Weekly 90-minute beyond-basics class for dancers comfortable with West Coast Swing fundamentals. Fundamental patterns are varied, expanded, and creatively linked to the music, including room for active follower styling/play and optional role reversal. Registration is available individually or as a couple via trial class, 10-class punch card, or Flex90/term subscription.",
+      "preis": "From €16.50"
+    },
+    "de-kurs-erfurt-tanzkonzept-drill": {
+      "beschreibung": "Technique and training format for West Coast Swing couples focusing on deliberate, quality-driven practice. Through intensive repetitions, footwork, connection, controlled turns, slot control, flow, and musicality are analyzed and refined. The drill takes place weekly on late Friday evenings and can be booked using Flex60 or FlexPlus 10-class punch cards.",
+      "preis": "From €130.00 (10-class pass)"
+    },
     "de-kurs-erlangen-ssm-level2-do": {
       "beschreibung": "Thursday Level 2 improver class (Springclass Erlangen) by Super Secret Moves at Treffpunkt Röthelheimpark in Erlangen. 90 minutes of targeted WCS training with partner rotation and in-depth technique work. Good bus connections from Erlangen train station, parking available on site.",
       "mitgliedschaft": "€28/month reduced (students/trainees up to age 25), €40/month regular; monthly flat rate for all classes; cancelable monthly at the end of the month; free trial class"
@@ -551,6 +566,14 @@
     "de-kurs-freiburg-time-beg-mo": {
       "beschreibung": "10-week West Coast Swing beginner course at Time in Freiburg with no prior experience needed. Covers all basics, patterns, connection, and core concepts for the social dance floor. A non-binding trial class without registration is available during the first two weeks; partners rotate regularly in class, no fixed partner required.",
       "preis": "€80 / €60 students (10 weeks)"
+    },
+    "de-kurs-jena-naeder-stufe1-20270113": {
+      "beschreibung": "Four-week West Coast Swing beginner course at ADTV-Tanzschule Näder in the heart of Jena. Across four 60-minute sessions, you will learn the smooth basic movements of this modern US dance style, which can be danced to almost any music in 4/4 time. A discounted rate applies to university students, apprentices, and participants in concurrent WTP or Medaillen courses.",
+      "preis": "€70 per person (€65 students/apprentices)"
+    },
+    "de-kurs-jena-naeder-stufe2-20270217": {
+      "beschreibung": "Four-part course series following directly on from Level 1 at ADTV-Tanzschule Näder on Engelplatz in Jena. Across four 60-minute evenings, you will deepen your West Coast Swing basics and prepare for the dance school's ongoing weekly WCS Club. University students, apprentices, and concurrent WTP or Medaillen course participants benefit from a discounted rate.",
+      "preis": "€70 per person (€65 students/apprentices)"
     },
     "de-kurs-karlsruhe-tanzloft-l1": {
       "beschreibung": "Beginner level (Level 1) at Tanzloft Karlsruhe with flexible attendance across two time slots per week (Wed 17:50 in Hall 3, Fri 20:10 in Hall 1). Entry possible every 4 weeks (entry week 11–17 Jan 2027). Suitable for couples and singles; flexible switching included in the monthly subscription.",
@@ -620,6 +643,13 @@
       "beschreibung": "Ongoing WCS club classes on Monday evenings at ADTV-Tanzzentrum Weißhausstraße (Köln-Sülz) with Wilhelmine Wendeling. Solid fundamentals (Left Side Pass, Underarm Turn, Sugar Push, Whip) are required. Classes run year-round, including during school holidays, with regular partner rotation.",
       "mitgliedschaft": "3 mo. 48 €/mo. · 6 mo. 45 €/mo. · 12 mo. 42 €/mo. · thereafter cancelable monthly at 50 €/mo. Flexible option with a 10-class pass (174 € direct debit / 180 € PayPal, valid for 1 year).",
       "preis": "42–50 €/mo. · 10-class pass 174 € (direct debit)"
+    },
+    "de-kurs-konstanz-tanzwerk-level1-20270124": {
+      "beschreibung": "Six-part absolute beginner course series at Tanzwerk Konstanz for anyone looking to learn West Coast Swing with no prior experience. Covers the basic elements and initial patterns as a foundation for the studio's continuing Improver and Club classes. Dates are 24.01., 07.02., 21.02., 28.02., 07.03., and 14.03.2027; parking is available at C&C Netzhammer."
+    },
+    "de-kurs-konstanz-troesch-einsteiger-20270124": {
+      "beschreibung": "Themed dance course for couples with no prior experience at Tanzschule Trösch in Konstanz. Across four 90-minute sessions including active social dance practice on 24.01., 31.01., 14.02., and 21.02.2027, you will step into this modern partner dance that adapts flexibly to current music. Payment of the one-time fee of €98 per person is made via direct debit; no classes take place during school holidays.",
+      "preis": "€98 per person (4 × 90 min.)"
     },
     "de-kurs-leipzig-grundkurs-di-jan27": {
       "beschreibung": "Eight-week West Coast Swing fundamental course in German at West Coast Swing Leipzig (starting in odd-numbered months). Covers the five basics along with frame, connection, and technique. Directly following or concurrently, the Open Practice invites everyone to practice on Tuesdays from 7:30 pm.",
@@ -1405,6 +1435,14 @@
     "fr-kurs-hyeres-minniti-je-inter": {
       "beschreibung": "Weekly intermediate West Coast Swing class at École de danse Viviane Minniti (Room 2, Hyères) for the 2026–2027 season. Designed for dancers who already have a solid grasp of the basics, the class explores connection, flow, and variations with partner rotation.",
       "preis": "See Minniti pricing"
+    },
+    "fr-kurs-illkirch-swingtogether-tue-beg": {
+      "beschreibung": "Weekly beginner West Coast Swing class in Illkirch-Graffenstaden (2026/2027 season), offered by the Strasbourg association Swing Together at La Villa. The teaching approach focuses on learning both roles—leader and follower—simultaneously from the very first year, working on connection, musicality, and regular partner rotation. No prior experience or partner required.",
+      "preis": "Rates set by La Villa"
+    },
+    "fr-kurs-illkirch-swingtogether-tue-int": {
+      "beschreibung": "Weekly intermediate and advanced dual-role West Coast Swing class in Illkirch-Graffenstaden (2026/2027 season), run by Swing Together. Intended for dancers who have already mastered the fundamentals in at least one role, the class delves into leading, following, role switching, and musicality. Minimum of 30 sessions per year outside of school holidays; no partner required.",
+      "preis": "Rates set by La Villa"
     },
     "fr-kurs-lacollesurloup-purdanse-je-deb": {
       "beschreibung": "Weekly Beginner West Coast Swing class in La Colle-sur-Loup (38 Rue George Clemenceau) with Riviera Dance Center / Purdanse. Progressive learning of fundamentals and leading/following in the Nice area.",
@@ -2359,6 +2397,9 @@
     "pl-kurs-lodz-lda-wt-p2": {
       "beschreibung": "Regular two-hour West Coast Swing course at basic level P2 at Latin Dance Academy in Łódź (ul. Gdańska 79, Room T). Classes taught by Przemek; no partner required.",
       "preis": "According to LDA price list"
+    },
+    "pl-kurs-lodz-tondance-mon-p1": {
+      "beschreibung": "Weekly partnered West Coast Swing classes at beginner level P1 at the TONdance dance school in central Łódź. Lessons last 95 minutes and are taught by Anna Majchrowska in room 3 at al. Tadeusza Kościuszki 116. The classes are part of the studio's regular schedule alongside other social and swing dance styles, such as hustle and salsa."
     },
     "pl-kurs-lublin-danceflow-sr-wcs1": {
       "beschreibung": "West Coast Swing I course (in couples, 18+) at DanceFlow Studio Tańca in Lublin (ul. Nałęczowska 24). The cycle includes 24 lessons running from 13.01 to 23.06.2027 (39 zł per class).",

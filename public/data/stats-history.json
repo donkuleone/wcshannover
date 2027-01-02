@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-02T15:29:23.648Z",
+  "updatedAt": "2027-01-02T16:24:50.530Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -3245,48 +3245,52 @@
     {
       "date": "2027-01-02",
       "totals": {
-        "total": 2317,
-        "socials": 755,
+        "total": 2347,
+        "socials": 765,
         "openWorkshopParties": 40,
-        "socialsTotal": 795,
-        "kurse": 1143,
+        "socialsTotal": 805,
+        "kurse": 1163,
         "workshops": 169,
         "festivals": 55,
         "sonstiges": 26,
         "proEvents": 117,
         "wsdcEvents": 169,
-        "recurring": 1431
+        "recurring": 1457
       },
       "scopes": {
         "regionalHannover": 163,
-        "overregionalDe": 282,
-        "dach": 650,
-        "europe": 1667,
-        "globalNonEurope": 650
+        "overregionalDe": 289,
+        "dach": 658,
+        "europe": 1680,
+        "globalNonEurope": 667
       },
       "coverage": {
-        "countries": 45,
-        "cities": 575,
+        "countries": 47,
+        "cities": 589,
         "euWithSocials": 25,
         "euNoSocials": 6,
         "euLowSocials": 6,
         "euMissing": 0
       },
       "quality": {
-        "missingCoords": 3,
+        "missingCoords": 6,
         "cityFallbackCoords": 156,
         "missingDescription": 0,
         "missingLinks": 0,
         "manualStatus": 2
       },
       "byCountry": {
+        "AM": [
+          4,
+          2
+        ],
         "AT": [
           69,
           17
         ],
         "AU": [
-          53,
-          25
+          56,
+          27
         ],
         "BE": [
           47,
@@ -3309,7 +3313,7 @@
           30
         ],
         "CH": [
-          118,
+          119,
           92
         ],
         "CZ": [
@@ -3317,7 +3321,7 @@
           4
         ],
         "DE": [
-          463,
+          470,
           145
         ],
         "DK": [
@@ -3329,7 +3333,7 @@
           1
         ],
         "ES": [
-          36,
+          38,
           12
         ],
         "FI": [
@@ -3337,7 +3341,7 @@
           11
         ],
         "FR": [
-          308,
+          310,
           70
         ],
         "GB": [
@@ -3355,6 +3359,10 @@
         "HU": [
           46,
           3
+        ],
+        "ID": [
+          3,
+          1
         ],
         "IE": [
           1,
@@ -3409,7 +3417,7 @@
           2
         ],
         "PL": [
-          123,
+          124,
           18
         ],
         "PT": [
@@ -3453,8 +3461,8 @@
           0
         ],
         "US": [
-          405,
-          161
+          412,
+          166
         ],
         "ZA": [
           1,

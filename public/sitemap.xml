@@ -2923,6 +2923,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-01-13-west-coast-swing-stufe-1-jena-1tvk95/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-13-west-coast-swing-stufe-1-beginner-regau-cbf6i7/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-13-west-coast-swing-stufe-1-beginner-regau-cbf6i7/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-13-west-coast-swing-stufe-1-beginner-regau-cbf6i7/" />
@@ -4507,6 +4525,42 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-fuer-einsteiger-konstanz-1x36a0/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-level-1-konstanz-9kh20t/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-sunday-social-hannover-1x9gqx/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-01-24-west-coast-swing-sunday-social-hannover-1x9gqx/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-01-24-west-coast-swing-sunday-social-hannover-1x9gqx/" />
@@ -6086,6 +6140,24 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-02-17-wcs-party-im-club-silbando-zuerich-10ky44/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-02-17-wcs-party-im-club-silbando-zuerich-10ky44/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-02-17-wcs-party-im-club-silbando-zuerich-10ky44/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/2027-02-17-west-coast-swing-stufe-2-jena-ddj5om/" />
     <lastmod>2027-01-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -11995,6 +12067,42 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-basic-erfurt-jf506/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basic-erfurt-jf506/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-basic-erfurt-jf506/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basic-erfurt-jf506/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-basic-erfurt-jf506/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basic-erfurt-jf506/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-basic-erfurt-jf506/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basic-erfurt-jf506/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-basiskurs-3-st-gallen-1uxgmi/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/2026-11-04-west-coast-swing-beginner-hochschulsport-fu-berl-berlin-160gsk/" />
@@ -12044,6 +12152,24 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-casino-club-fortlaufend-hildesheim-1ql4om/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-casino-club-fortlaufend-hildesheim-1ql4om/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-casino-club-fortlaufend-hildesheim-1ql4om/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-club-erfurt-4e4esk/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-club-erfurt-4e4esk/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-club-erfurt-4e4esk/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-club-erfurt-4e4esk/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-club-erfurt-4e4esk/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-club-erfurt-4e4esk/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-club-erfurt-4e4esk/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-club-erfurt-4e4esk/" />
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -12188,6 +12314,24 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-debutants-8-lecons-mercredi-marin-epagnier-185od1/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-debutants-8-lecons-mercredi-marin-epagnier-185od1/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-debutants-8-lecons-mercredi-marin-epagnier-185od1/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/" />
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.wcs-hannover.de/en/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.wcs-hannover.de/events/kurs-west-coast-swing-drill-erfurt-w7g3ui/" />
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>

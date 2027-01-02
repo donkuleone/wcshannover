@@ -83,6 +83,12 @@
     "query": "5506 Coal Ave SE, Albuquerque, NM 87108, USA",
     "updatedAt": "2026-12-29"
   },
+  "alicante|just joy estudio, avinguda de la diagonal, 4, d, 03550 sant joan d’alacant": {
+    "lat": 38.343637,
+    "lng": -0.488171,
+    "query": "Alicante (ES)",
+    "updatedAt": "2027-01-02"
+  },
   "allentown|allentown area swing dance society venue, allentown, pa 18103, usa": {
     "lat": 40.602255,
     "lng": -75.471611,
@@ -520,6 +526,12 @@
     "lng": 7.162517,
     "query": "Hattinger Straße 821, 44879 Bochum-Linden",
     "updatedAt": "2026-12-18"
+  },
+  "boise|boise valley dance center, 6534 w. diamond st, boise, id 83709": {
+    "lat": 43.567362,
+    "lng": -116.262341,
+    "query": "6534 W. Diamond St, Boise, ID 83709 (US)",
+    "updatedAt": "2027-01-02"
   },
   "boise|solid grill & bar, 405 s 8th st, boise, id 83702, usa": {
     "lat": 43.613333,
@@ -1433,6 +1445,12 @@
     "query": "Rennweg 59, 85435 Erding (DE)",
     "updatedAt": "2026-12-23"
   },
+  "erfurt|tanzkonzept erfurt, paul-schäfer-str. 97a, 99086 erfurt": {
+    "lat": 50.99986,
+    "lng": 11.041284,
+    "query": "Paul-Schäfer-Str. 97a, 99086 Erfurt (DE)",
+    "updatedAt": "2027-01-02"
+  },
   "essen|adtv tanzschule overrath, essen": {
     "lat": 51.458224,
     "lng": 7.015817,
@@ -2015,6 +2033,12 @@
     "query": "Huskvarna (SE)",
     "updatedAt": "2026-12-26"
   },
+  "illkirchgraffenstaden|la villa, 35 a domaine de l’île, 67400 illkirch-graffenstaden": {
+    "lat": 48.52443,
+    "lng": 7.704228,
+    "query": "35 A Domaine de l’Île, 67400 Illkirch-Graffenstaden (FR)",
+    "updatedAt": "2027-01-02"
+  },
   "incheon|best western premier incheon airport hotel, incheon (südkorea)": {
     "lat": 37.438311,
     "lng": 126.459703,
@@ -2080,6 +2104,12 @@
     "lng": -81.704091,
     "query": "FL 32257, USA (US)",
     "updatedAt": "2026-12-29"
+  },
+  "jena|adtv-tanzschule näder, engelplatz 8, 07743 jena": {
+    "lat": 50.926286,
+    "lng": 11.583195,
+    "query": "Engelplatz 8, 07743 Jena (DE)",
+    "updatedAt": "2027-01-02"
   },
   "jonkoping|talavidskolan, jönköping": {
     "lat": 57.787254,
@@ -2248,6 +2278,18 @@
     "lng": 6.88037,
     "query": "Venloer Str. 1031, 50829 Köln",
     "updatedAt": "2026-12-16"
+  },
+  "konstanz|tanzwerk konstanz, max-stromeyer-straße 170c, 78467 konstanz": {
+    "lat": 47.679546,
+    "lng": 9.154289,
+    "query": "Max-Stromeyer-Straße 170c, 78467 Konstanz (DE)",
+    "updatedAt": "2027-01-02"
+  },
+  "konstanz|trösch – tanzschule in konstanz, markgrafenstraße 26, 78467 konstanz": {
+    "lat": 47.671774,
+    "lng": 9.175367,
+    "query": "Markgrafenstraße 26, 78467 Konstanz (DE)",
+    "updatedAt": "2027-01-02"
   },
   "kopenhagen|øster farimagsgade skole (den gule sal), øster farimagsgade 40, 2100 københavn ø": {
     "lat": 55.692564,
@@ -2579,6 +2621,12 @@
     "query": "Łódź (PL)",
     "updatedAt": "2026-12-26"
   },
+  "lodz|tondance – szkoła tańca, al. tadeusza kościuszki 116, sala 3, łódź": {
+    "lat": 51.777603,
+    "lng": 19.4425,
+    "query": "sala 3, Łódź (PL)",
+    "updatedAt": "2027-01-02"
+  },
   "london|christ church united reformed church, chase side, enfield, en2 6nj": {
     "lat": 51.658752,
     "lng": -0.088148,
@@ -2891,6 +2939,12 @@
     "query": "VIC 3083, Australia (AU)",
     "updatedAt": "2026-12-29"
   },
+  "melbourne|the victoria hotel, 188 hyde st, yarraville vic 3013": {
+    "lat": -37.816927,
+    "lng": 144.89635,
+    "query": "The Victoria Hotel, 188 Hyde St, Yarraville VIC 3013, Melbourne (AU)",
+    "updatedAt": "2027-01-02"
+  },
   "melbourne|the victoria hotel, 188 hyde st, yarraville, vic 3013, australia": {
     "lat": -31.972355,
     "lng": 115.895451,
@@ -3100,6 +3154,12 @@
     "lng": 7.623149,
     "query": "Aegidiistraße 14, 48143 Münster",
     "updatedAt": "2026-12-15"
+  },
+  "murcia|onthefloor* studio, av. ciclista mariano rojas, 14, 30009 murcia": {
+    "lat": 38.000327,
+    "lng": -1.145192,
+    "query": "Av. Ciclista Mariano Rojas, 14, 30009 Murcia (ES)",
+    "updatedAt": "2027-01-02"
   },
   "nanaimo|nanaimo, bc": {
     "lat": 49.163877,
@@ -3334,6 +3394,12 @@
     "lng": 8.195342,
     "query": "26127 Oldenburg",
     "updatedAt": "2026-12-15"
+  },
+  "olympia|eagles olympia (3rd floor), 805 4th ave. e., olympia, wa": {
+    "lat": 47.045102,
+    "lng": -122.895007,
+    "query": "805 4th Ave. E., Olympia, WA (US)",
+    "updatedAt": "2027-01-02"
   },
   "omaha|candlelight bar & grill, omaha, ne, usa": {
     "lat": 40.82735,
@@ -4217,6 +4283,12 @@
     "query": "#02-03, Singapore 179021 (SG)",
     "updatedAt": "2026-12-29"
   },
+  "siouxfalls|barre3, 5035 s louise ave, sioux falls, sd 57108": {
+    "lat": 43.498887,
+    "lng": -96.772693,
+    "query": "barre3, 5035 S Louise Ave, Sioux Falls, SD 57108 (US)",
+    "updatedAt": "2027-01-02"
+  },
   "skien|herkules idrettspark, skien": {
     "lat": 59.182891,
     "lng": 9.597222,
@@ -4301,6 +4373,12 @@
     "query": "Marriott at Springwoods Village, Spring, Texas, Spring (US)",
     "updatedAt": "2026-12-17"
   },
+  "springfield|springfield social dance club, 501 w elliott ave, springfield, il 62702": {
+    "lat": 39.81466,
+    "lng": -89.66088,
+    "query": "501 W Elliott Ave, Springfield, IL 62702 (US)",
+    "updatedAt": "2027-01-02"
+  },
   "squamish|squamish dance centre, bay 4, 38924 queens way, squamish, bc": {
     "lat": 49.698074,
     "lng": -123.155861,
@@ -4336,6 +4414,12 @@
     "lng": 5.694131,
     "query": "Rektor Oldens gate 17, 4022 Stavanger (NO)",
     "updatedAt": "2026-12-31"
+  },
+  "stgallen|pivot, lerchentalstrasse 19, 9016 st. gallen": {
+    "lat": 47.444629,
+    "lng": 9.41713,
+    "query": "Lerchentalstrasse 19, 9016 St. Gallen (CH)",
+    "updatedAt": "2027-01-02"
   },
   "stlouis|hilton st. louis at the ballpark, st. louis, mo (usa)": {
     "lat": 38.625146,
@@ -4408,6 +4492,12 @@
     "lng": 151.11853,
     "query": "Ashfield RSL, 374 Liverpool Road, Ashfield, Sydney, NSW (AU)",
     "updatedAt": "2026-12-29"
+  },
+  "sydney|elevate dance studio, 1/89 great north road, five dock nsw 2046": {
+    "lat": -33.87253,
+    "lng": 151.127471,
+    "query": "1/89 Great North Road, Five Dock NSW 2046 (AU)",
+    "updatedAt": "2027-01-02"
   },
   "sydney|elevate dance studio, 1/89 great north road, five dock, sydney, nsw": {
     "lat": -33.869964,
@@ -4769,6 +4859,12 @@
     "query": "Hilton Garden Inn Twinsburg, Twinsburg, OH, Twinsburg (US)",
     "updatedAt": "2026-12-17"
   },
+  "ubud|ubud studio, jalan tirta tawar no. 66, kutuh kaja, ubud, bali 80571": {
+    "lat": -8.496175,
+    "lng": 115.269654,
+    "query": "Jalan Tirta Tawar No. 66, Kutuh Kaja, Ubud, Bali 80571 (ID)",
+    "updatedAt": "2027-01-02"
+  },
   "ufa|art hall \"cherdak\", ufa (russland)": {
     "lat": null,
     "lng": null,
@@ -5104,6 +5200,18 @@
     "lng": 7.141063,
     "query": "ADTV Tanzschule Schäfer-Koch, Laurentiusstraße 27, 42103 Wuppertal (DE)",
     "updatedAt": "2026-12-27"
+  },
+  "yerevan|41/4 abovyan st., kentron, yerevan (lower hall, street entrance)": {
+    "lat": 40.177711,
+    "lng": 44.512623,
+    "query": "Yerevan (AM)",
+    "updatedAt": "2027-01-02"
+  },
+  "yerevan|41/4 abovyan st., kentron, yerevan (upper hall, park side entrance)": {
+    "lat": 40.177711,
+    "lng": 44.512623,
+    "query": "Yerevan (AM)",
+    "updatedAt": "2027-01-02"
   },
   "yokohama|near jr kannai station, naka-ku, yokohama (exact venue via swinghustle@gmail.com)": {
     "lat": 35.450338,

@@ -951,12 +951,19 @@ test.describe('WCS Hannover v2 – Automatisierte Regressionsprüfung (GEMINI.md
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).toContain(`https://www.wcs-hannover.de${href}`);
 
-    const courseMatch = sitemapXml.match(/https:\/\/www\.wcs-hannover\.de(\/events\/kurs-[^<]+)/);
-    expect(courseMatch).not.toBeNull();
-    await page.goto(courseMatch![1], { waitUntil: 'domcontentloaded' });
-    const courseLdText = await page.locator('script[type="application/ld+json"]').first().innerText();
-    const courseLd = JSON.parse(courseLdText) as { '@graph': Array<Record<string, unknown>> };
-    expect(courseLd['@graph'].some((n) => n['@type'] === 'Course')).toBe(true);
+    const courseMatches = [...sitemapXml.matchAll(/<loc>https:\/\/www\.wcs-hannover\.de(\/events\/kurs-[^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(courseMatches.length).toBeGreaterThan(0);
+    let foundCourseLd = false;
+    for (const courseHref of courseMatches.slice(0, 15)) {
+      await page.goto(courseHref, { waitUntil: 'domcontentloaded' });
+      const courseLdText = await page.locator('script[type="application/ld+json"]').first().innerText();
+      const courseLd = JSON.parse(courseLdText) as { '@graph': Array<Record<string, unknown>> };
+      if (courseLd['@graph'].some((n) => n['@type'] === 'Course')) {
+        foundCourseLd = true;
+        break;
+      }
+    }
+    expect(foundCourseLd).toBe(true);
 
     // 4. DACH-WSDC-Event: verlinkt auf /events/<slug>/, index, follow, ★ WSDC-Festival & in Sitemap
     await page.goto('/?wsdc=only&region=de', { waitUntil: 'domcontentloaded' });

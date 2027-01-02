@@ -430,7 +430,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         {(
           [
             { id: 'overview', label: ta('Übersicht') },
-            { id: 'health', label: ta('Gesundheit'), badge: overdueAlerts.length > 0 ? overdueAlerts.length : maintainUrlWarnings.length > 0 ? maintainUrlWarnings.length : null, badgeTone: overdueAlerts.length > 0 ? 'rose' : 'amber' },
+            { id: 'health', label: ta('Gesundheit'), badge: overdueAlerts.length + maintainHealthWarnings.length > 0 ? overdueAlerts.length + maintainHealthWarnings.length : maintainUrlWarnings.length > 0 ? maintainUrlWarnings.length : null, badgeTone: overdueAlerts.length > 0 || maintainHealthWarnings.length > 0 ? 'rose' : 'amber' },
             { id: 'schedules', label: ta('Automations & Zeitpläne') },
             { id: 'feedback', label: ta('Feedback'), badge: openFeedbackCount && openFeedbackCount > 0 ? openFeedbackCount : null },
             { id: 'runs', label: ta('Läufe') },
@@ -473,16 +473,18 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       <div
         data-automation-health
         class={`rounded-2xl border p-4 space-y-3 ${
-          overdueAlerts.length > 0 || maintainUrlWarnings.length > 0
-            ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/70'
-            : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
+          overdueAlerts.length > 0 || maintainHealthWarnings.length > 0
+            ? 'bg-rose-50/70 dark:bg-rose-950/25 border-rose-300 dark:border-rose-700/70'
+            : maintainUrlWarnings.length > 0
+              ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/70'
+              : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
         }`}
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span
               class={`inline-block w-2.5 h-2.5 rounded-full ${
-                overdueAlerts.length > 0
+                overdueAlerts.length > 0 || maintainHealthWarnings.length > 0
                   ? 'bg-rose-500'
                   : maintainUrlWarnings.length > 0
                     ? 'bg-amber-500'
@@ -527,8 +529,8 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
         )}
 
         {maintainHealthWarnings.length > 0 && (
-          <div class="pt-2 border-t border-amber-200/80 dark:border-amber-800/50 space-y-2" data-maintain-url-warnings>
-            <div class="text-xs font-semibold text-amber-800 dark:text-amber-300">
+          <div class="pt-2 border-t border-rose-200/80 dark:border-rose-800/50 space-y-2" data-maintain-health-warnings>
+            <div class="text-xs font-semibold text-rose-800 dark:text-rose-300">
               {ta('Bestandspflege mit Laufzeit-/Status-Warnung (≥ {minutes} Min. oder Fehler)', { minutes: MAINTAIN_DURATION_WARN_MINUTES })}
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
@@ -538,14 +540,38 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
                 .map((w) => (
                   <div
                     key={w.source}
-                    class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-amber-200 dark:border-amber-800/70 px-3 py-2 flex items-center justify-between gap-2"
+                    class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-rose-200 dark:border-rose-800/70 px-3 py-2 flex items-center justify-between gap-2"
                   >
                     <span class="font-semibold text-wcsNavy-900 dark:text-white truncate">{w.name}</span>
-                    <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
+                    <span class="text-[11px] font-bold text-rose-700 dark:text-rose-300 tabular-nums shrink-0">
                       {w.status === 'error' || w.status === 'stale'
                         ? w.status
                         : `${w.durationMin ?? '–'} min`}
                       {w.urlsChecked !== null ? ` · ${w.urlsChecked} URLs` : ''}
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {maintainUrlWarnings.length > 0 && (
+          <div class="pt-2 border-t border-amber-200/80 dark:border-amber-800/50 space-y-2" data-maintain-url-warnings>
+            <div class="text-xs font-semibold text-amber-800 dark:text-amber-300">
+              {ta('Bestandspflege mit vielen URLs (≥ {threshold})', { threshold: MAINTAIN_URLS_WARN_THRESHOLD })}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+              {maintainUrlWarnings
+                .slice()
+                .sort((a, b) => b.urlsChecked - a.urlsChecked)
+                .map((w) => (
+                  <div
+                    key={w.source}
+                    class="rounded-xl bg-white dark:bg-wcsNavy-900 border border-amber-200 dark:border-amber-800/70 px-3 py-2 flex items-center justify-between gap-2"
+                  >
+                    <span class="font-semibold text-wcsNavy-900 dark:text-white truncate">{w.name}</span>
+                    <span class="text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
+                      {ta('{n} URLs', { n: w.urlsChecked })}
                     </span>
                   </div>
                 ))}

@@ -509,6 +509,7 @@ export const ADMIN_EN: Record<string, string> = {
   '{n} mit Warnung (viele URLs)': '{n} with warning (many URLs)',
   '{n} URLs': '{n} URLs',
   'Viele URLs ({n})': 'Many URLs ({n})',
+  'Bestandspflege mit vielen URLs (≥ {threshold})': 'Maintenance runs with many URLs (≥ {threshold})',
   'Bestandspflege mit Laufzeit-/Status-Warnung (≥ {minutes} Min. oder Fehler)': 'Maintenance runs with duration/status warning (≥ {minutes} min or error)',
   '{ok} ok · {warn} Warnung · {overdue} überfällig': '{ok} ok · {warn} warning · {overdue} overdue',
   'Info: {n} Bestandspflege-Läufe liegen über dem Referenz-Budget von {threshold} URLs (Warnung erst bei Fehler/Laufzeit ≥ {minutes} Min.).': 'Info: {n} maintenance runs exceed the {threshold}-URL reference budget (warning only on error or duration ≥ {minutes} min).',

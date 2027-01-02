@@ -110,9 +110,9 @@ Die deutsche Version bleibt im Drive — praktisch zum direkten Weitergeben an d
 * **DE VTTs:** [`.de`](https://drive.google.com/file/d/1jBYrvsZd1-B-5lyvbTGnmAFnoSTYOkB3/view) (`42` Cues) · [`.en`](https://drive.google.com/file/d/1sGvjqe1R5zz2pS6V2i_YDb9HdED0ZWQ2/view) (`42` Cues) · [`.pl`](https://drive.google.com/file/d/12l4FTQgdXuk3uIA3Flk3CkjzrFpl22GA/view) (`44` Cues) · [`.fr`](https://drive.google.com/file/d/1eSvRKCWG24xId-tR34KDst7adPl6QbpO/view) (`41` Cues)
 * **DE Endscreen:** `04:30:00` – `04:36`
 
-**DE-Titel (`49 Zeichen`):**
+**DE-Titel (`43 Zeichen`):**
 ```text
-Gibt es „Novice Hell“ wirklich? 28.476 WCS-Tänzer
+„Novice Hell“ im Check: 28.476 WSDC-Profile
 ```
 
 **DE-Beschreibung:**

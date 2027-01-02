@@ -4,6 +4,8 @@
 
 ## 1. Überblick & Architektur (3 Säulen ab 02.01.2027)
 
+Der interne Arbeitsname für diese gesamte Datenbeschaffungs-Architektur lautet **Radar- und Maintenance-Pipeline** (Kurzform: **Event-Pipeline**).
+
 Statt getrennter Social- und Kurs-Trigger (bei denen **184 von 375 Kurs-Domains** doppelt geprüft wurden) sind die Automations in **drei klare Säulen** gegliedert:
 
 1. **Bestandspflege (`maintain_*`, 18 Trigger, wöchentlich, 0 Websuchen):**

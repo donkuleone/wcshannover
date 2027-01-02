@@ -448,7 +448,21 @@ export function InsightsHubPage() {
                     {pickPublic({ de: '5 Punkte-Finals', en: '5 scoring finals', fr: '5 finales primées', pl: '5 finałów' }, pubLocale)}
                   </span>
                 </div>
-                <div class="pt-1">
+                <div class="pt-1 flex flex-wrap items-center gap-4">
+                  <div class="inline-flex items-center gap-1.5 text-sm font-bold text-wcsPink-600 dark:text-wcsPink-400">
+                    <span>
+                      {pickPublic(
+                        {
+                          de: 'Daten-Story lesen',
+                          en: 'Explore the Data Story',
+                          fr: 'Découvrir l’analyse',
+                          pl: 'Zobacz całą analizę',
+                        },
+                        pubLocale,
+                      )}
+                    </span>
+                    <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+                  </div>
                   <button
                     type="button"
                     onClick={(e) => {

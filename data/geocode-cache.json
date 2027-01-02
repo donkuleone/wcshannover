@@ -1589,6 +1589,12 @@
     "query": "Hurstweg 8, 9000 Gent, Gent (BE)",
     "updatedAt": "2026-12-18"
   },
+  "gliwice|let's dance studio, al. jana nowaka-jeziorańskiego 5g, 44-102 gliwice": {
+    "lat": 50.304999,
+    "lng": 18.649548,
+    "query": "al. Jana Nowaka-Jeziorańskiego 5G, 44-102 Gliwice (PL)",
+    "updatedAt": "2027-01-02"
+  },
   "goettingen|kulturzentrum kaz (freiraum), bürgerstraße 15, 37073 göttingen": {
     "lat": 51.530652,
     "lng": 9.928265,
@@ -2015,6 +2021,12 @@
     "query": "Innsbruck (AT)",
     "updatedAt": "2026-12-24"
   },
+  "inwald|parkhotel łysoń, ul. wadowicka 169a, 34-120 inwałd": {
+    "lat": 49.863906,
+    "lng": 19.397887,
+    "query": "Inwałd (PL)",
+    "updatedAt": "2027-01-02"
+  },
   "iowacity|old brick, 26 e market st, iowa city, ia 52245, usa": {
     "lat": 41.663913,
     "lng": -91.534925,
@@ -2122,6 +2134,18 @@
     "lng": 9.483023,
     "query": "Damaschkestraße 10, 34121 Kassel",
     "updatedAt": "2026-12-15"
+  },
+  "katowice|szkoła tańca good mood (sala monroe), ul. paderewskiego 35, 40-282 katowice": {
+    "lat": 50.213732,
+    "lng": 19.005885,
+    "query": "Katowice (PL)",
+    "updatedAt": "2027-01-02"
+  },
+  "katowice|szkoła tańca good mood (sala swayze), ul. paderewskiego 35, 40-282 katowice": {
+    "lat": 50.213732,
+    "lng": 19.005885,
+    "query": "Katowice (PL)",
+    "updatedAt": "2027-01-02"
   },
   "kelowna|the german club, 1696 cary rd, kelowna, bc": {
     "lat": 49.892007,
@@ -3641,11 +3665,23 @@
     "query": "Friedrich-Engels-Straße 22, 14473 Potsdam (DE)",
     "updatedAt": "2026-12-23"
   },
+  "poznan|poznań (lokalizacja wkrótce)": {
+    "lat": 52.400663,
+    "lng": 16.919733,
+    "query": "Poznań (PL)",
+    "updatedAt": "2027-01-02"
+  },
   "prag|simply the west (friendly dance studio), náměstí kinských 601/3, 150 00 praha 5": {
     "lat": 50.079494,
     "lng": 14.404224,
     "query": "náměstí Kinských 601, 150 00 Praha 5, Prag (CZ)",
     "updatedAt": "2026-12-18"
+  },
+  "prag|top dance prague (ballroom 1), štorchova 1555/5, 180 00 praha 8": {
+    "lat": 50.104155,
+    "lng": 14.464219,
+    "query": "Štorchova 1555/5, 180 00 Praha 8 (CZ)",
+    "updatedAt": "2027-01-02"
   },
   "prag|top dance prague, štorchova 1555/5, 180 00 praha 8": {
     "lat": 50.103987,
@@ -3802,6 +3838,12 @@
     "lng": -74.024919,
     "query": "Ridgefield Park, New Jersey, USA",
     "updatedAt": "2026-12-29"
+  },
+  "riga|riga islande hotel, ķīpsalas iela 2, rīga, lv-1048": {
+    "lat": 56.951201,
+    "lng": 24.083953,
+    "query": "Ķīpsalas iela 2, Rīga, LV-1048",
+    "updatedAt": "2027-01-02"
   },
   "rochester|rochester / finger lakes dance venues (see fingerlakeswcs.com), rochester, ny, usa": {
     "lat": 43.157285,

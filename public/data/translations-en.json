@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2027-01-02T03:14:16.847Z",
-  "count": 826,
+  "generatedAt": "2027-01-02T05:10:12.452Z",
+  "count": 837,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -591,6 +591,10 @@
     "cz-social-prag-wcs-prague-di": {
       "beschreibung": "Regular weekly West Coast Swing dance party by WCS Prague for local dancers and international guests at dance studio Top Dance Prague. Admission is paid directly to the DJ; regular Tuesday parties resume on January 5, 2027. Easily accessible by tram to Libeňský most or from the Palmovka metro station.",
       "preis": "80 CZK (60 CZK with credit)"
+    },
+    "cz-workshop-prag-wip-joshua-maina-20270424": {
+      "beschreibung": "Two-day intensive weekend in the WCS Intensives Prague (WIP) series featuring top international couple Joshua Schubert (WSDC All-Star) and Maïna Vila Cobarsi (WSDC Champion). Taught in English, Saturday focuses on Level 2 (solid basics and fine-tuning technique) and Sunday on Level 3 (tempo control, variations, blues, and musicality); Saturday night features a WCS party from 20:00 to 02:00, also accessible with a separate 150 CZK ticket.\n\nThe event will take place in Ballroom 1 of Top Dance Prague at Štorchova 1555/5 in Prague 8 (buzzer \"Taneční sály\", non-marking dance shoes required; registration opens on January 13, 2027). Convenient public transit connections via tram to the Libeňský most stop or a short walk from the Palmovka metro station (Line B).",
+      "preis": "3,000–3,800 CZK (Full Pass) / 1,900–2,300 CZK (Level Pass) / 150 CZK (Sat Party)"
     },
     "de-festival-landsberg-bbdancecamp-20270514": {
       "beschreibung": "Long-running four-day Pentecost dance festival by Boogie-Bären München e.V. in Landsberg am Lech featuring three workshop days that also include West Coast Swing alongside Lindy Hop, Boogie-Woogie, Balboa, Shag, and Blues. In addition to classes with international instructors, attendees can look forward to three themed parties (Friday Hop is free; Saturday and Sunday also offer separate party tickets at the door).\n\nAll workshops and evening parties take place together at Sportzentrum Landsberg am Lech; accommodation tips and catering options are detailed on the festival website. Landsberg is located about 60 km west of Munich along the A96 and is easily accessible by regional train (BRB from Munich Hbf or Augsburg via Kaufering) and city bus.",
@@ -2881,6 +2885,11 @@
     "lu-social-luxemburg-wcslux-social-20270625": {
       "beschreibung": "Kick-off evening for the WCSLux June weekend at Centre Culturel Altrimenti featuring an open all-level workshop by the local teaching team, followed by a social dance for guests from the SaarLorLux Greater Region. Public transit: Bus and tram are free throughout Luxembourg, Parking Monterey approx. 100 m."
     },
+    "lv-festival-riga-swings-back-20270520": {
+      "beschreibung": "Five-day non-WSDC social festival in the Baltics with a relaxed focus on late-night social dancing (until 04:00, including a Thursday pre-party, Saturday White Garden Party with live music, and a Latvian theme night on Sunday). The pro lineup includes Champions Fabienne & Lee Easton, Inga Kurciša & Browly Adjavon (All-Star & Champion), and Paula Gammon Wilson; rather than rigid level auditions, participants choose between morning/evening and small/large group formats during registration.\n\nEverything takes place under one roof at the 4-star superior Riga Islande Hotel on the Daugava river island of Ķīpsala (event rooms starting at 55 EUR single / 60 EUR double incl. breakfast and parking). The Old Town is just across the Vanšu Bridge (approx. 15–20 minutes on foot or by trolleybus/bus via the Ķīpsala stop); Riga Airport (RIX) is accessible in about 15 minutes by taxi or bus.",
+      "highlight": "Dedicated workshop for crafting traditional Latvian pastalas dance shoes with shoemaker Irina Kokmane on Friday, plus a Latvian theme night on Sunday.",
+      "preis": "150 EUR (Full Pass) / 140 EUR (Group Pass) / 110 EUR (Party / Adv. & All-Star Pass) / 5 EUR (Pre-Party)"
+    },
     "my-pro-petaling-jaya-dance-camp-jordan-tatiana-mar27": {
       "beschreibung": "Exclusive boutique weekend by West Coast Swing Malaysia featuring Jordan Frisbee and Tatiana Mollmann – one of the most defining Champion couples in international WCS history and multiple-time US Open winners. Saturday features tiered workshops from 12:30 to 18:00 (ranging from single blocks to a day pass incl. social), followed by an evening party starting at 20:30 with a pro demo at 22:30. Sunday is dedicated to a 4.5-hour intensive (14:00–18:30) limited to 30 Leaders and 30 Followers, followed by a closing social until midnight.\n\nThe venue is Swango Dance Studio in Damansara Perdana, Greater Kuala Lumpur (Petaling Jaya). Traveling guests can find nearby hotels in Damansara Perdana, Mutiara Damansara (connected via MRT Mutiara Damansara and ride-hailing via Grab), or the nearby TTDI neighborhood. All prices include the Malaysian 8% SST; early booking is recommended due to strict capacity limits.",
       "highlight": "Intimate boutique camp with a strictly capped ratio of just 30 Leaders and 30 Followers, including a Saturday evening pro demo by Jordan & Tatiana at 22:30.",
@@ -3088,6 +3097,14 @@
       "beschreibung": "Weekly open West Coast Swing practice on Thursday evenings at Dance Fusion in Gdynia (Tricity), hosted in cooperation with the Baltic Swing team run by Wayne and Agnieszka Powell. Joining without a fixed partner is possible at any time; MultiSport, Medicover, and FitProfit cards accepted. Public transit: approx. 10 minutes on foot from the SKM station in Gdynia.",
       "preis": "50 PLN (or MultiSport / class pass)"
     },
+    "pl-social-katowice-goodmood-donnerstag": {
+      "beschreibung": "Weekly open Thursday West Coast Swing practice at Szkoła Tańca Good Mood in Katowice, held in the Monroe Room between the P3–P5 and P2 class blocks. This friendly format lets you practice class material and social dance freely with rotating partners. Single entry 35 PLN or included with sports cards. Access: approx. a 10-minute walk from stops on ul. Francuska or al. Górnośląska (Osiedle Paderewskiego).",
+      "preis": "35 PLN (or MultiSport / Medicover / FitProfit / PZU Sport)"
+    },
+    "pl-social-katowice-goodmood-sonntag": {
+      "beschreibung": "Sunday open West Coast Swing practice for all levels in the larger Swayze Hall (110 m²) at Szkoła Tańca Good Mood on ul. Paderewskiego 35 in Katowice. Hosted by Monia and Kuba between the Sunday P1–P4 and P5 class blocks; single entry 35 PLN or included without extra charge with MultiSport, Medicover, FitProfit, and PZU Sport cards. Accessible by public transit to Osiedle Paderewskiego in Katowice.",
+      "preis": "35 PLN (or MultiSport / Medicover / FitProfit / PZU Sport)"
+    },
     "pl-social-krakow-skalski-20270103": {
       "beschreibung": "An additional Sunday West Coast Swing practice to kick off 2027 in the Main Room (Sala Duża) at Skalski Dance School in Kraków (preceded by a separate P1 beginner practice in the Small Room from 17:45 to 18:30). Two hours of casual practice and social dancing for all levels without a fixed partner in the Zwierzyniec district near the Vistula boulevards; free admission for SDS students.",
       "preis": "20 PLN (free for SDS students)"
@@ -3140,6 +3157,11 @@
       "beschreibung": "First West Coast Swing practice & social party following the 8-week beginner course at Kalifornia Dance Studio in Bydgoszcz (ul. Fordońska 12). A relaxed space to try out your first patterns on the dance floor.",
       "preis": "Included in the course fee"
     },
+    "pl-sonstiges-gliwice-letsdance-roztanczenie": {
+      "beschreibung": "Weekly one-hour West Coast Swing dance practice for adults (17+) every Tuesday evening right after regular WCS classes at Let's Dance Studio in Gliwice. Participation via class passes or a seasonal contract with registration through the ActiveNow schedule (guest drop-ins should be confirmed with the front desk beforehand). Accessible by ZTM buses towards al. Nowaka-Jeziorańskiego and DK88.",
+      "mitgliedschaft": "Class pass or seasonal contract required (until June 26, 2027); MultiSport and Medicover cards not accepted.",
+      "preis": "Class pass / seasonal contract per price list (no sports cards accepted)"
+    },
     "pl-sonstiges-poznan-wcs-probna-20270110": {
       "beschreibung": "One-off West Coast Swing trial class from scratch in Poznań (os. Oświecenia 59, Poznań Westie Team). Taught by Grzegorz W.; an ideal opportunity to learn the basics in a small group before joining a regular course.",
       "preis": "50 zł / person"
@@ -3148,12 +3170,28 @@
       "beschreibung": "West Coast Swing trial lesson in an intimate group setting at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. Over an hour and a half, learn basic patterns and see if this style suits you – no partner and no prior experience needed.",
       "preis": "50 PLN"
     },
+    "pl-workshop-inwald-poronin2027-adv-20270226": {
+      "beschreibung": "Three-day intensive camp by Skalski Dance School for intermediate and advanced West Coast Swing dancers, featuring structured concept classes, supervised practice, and evening parties. Guest pro Attila Pártos (WSDC All-Star, Hungary) joins resident Kraków duo Kasia and Marcin Skalski to deliver fresh inspiration on technique, dynamics, and higher-level partnering.\n\nThe camp takes place at ParkHotel Łysoń at ul. Wadowicka 169A in Inwałd near Andrychów (approx. 60 km southwest of Kraków), bringing workshops, lodging, and meals conveniently together under one roof. Easily accessible by car via national road DK52, or by regional train and bus via Wadowice and Andrychów.",
+      "preis": "According to SDS travel package offer (accommodation + meals)"
+    },
+    "pl-workshop-inwald-poronin2027-beg-20270212": {
+      "beschreibung": "West Coast Swing weekend getaway workshop XXV Poronin Zima 2027 for beginners at ParkHotel Łysoń in Inwałd near Andrychów. A single coherent workshop track with Kasia and Marcin Skalski covers fundamental technique and connection step by step, alongside evening practices and social parties. Convenient access via national road 52 between Kraków and Bielsko-Biała; on-site hotel parking.",
+      "preis": "Per SDS trip offer (accommodation + meals)"
+    },
     "pl-workshop-inwald-poronin2027-int-20270219": {
       "beschreibung": "West Coast Swing weekend camp XXV Poronin Winter 2027 (February 19–21, 2027) for intermediate level (2–5 years of dance experience) at ParkHotel Łysoń in Inwałd. 11 hours of workshops with Kasia and Marcin Skalski, 2.5 hours of guided practice with feedback, 2 parties, and 2 nights accommodation with board.",
       "preis": "810–850 PLN (2 nights + board)"
     },
     "pl-workshop-krakow-skalski-basic-variations-20270124": {
       "beschreibung": "A 2-hour Sunday themed workshop, Basic Variations vol. 2, at Skalski Dance School at ul. Tatarska 5 in Kraków. Tomek Woś and Magda Kudła demonstrate practical variations on basic West Coast Swing patterns, ready to use on the social dance floor."
+    },
+    "pl-workshop-krakow-skalski-silka-20270124": {
+      "beschreibung": "A 2-hour Sunday workshop: \"West Gym – Resistance Band Training\" in the Large Room at Skalski Dance School on ul. Tatarska 5 in Kraków (P2 level and above). Tomek Woś and Magda Kudła combine resistance band drills with muscle awareness, tension, and partner connection work. Accessible by public transit in the Zwierzyniec district near ul. Kościuszki and the Vistula boulevards.",
+      "preis": "Per SDS workshop price list (20 PLN discount with class pass)"
+    },
+    "pl-workshop-krakow-skalski-starter-20270206": {
+      "beschreibung": "Winter weekend intensive West Coast Swing crash course from scratch in the Large Room at Skalski Dance School on ul. Tatarska 5 in Kraków – two months of curriculum covered in a single weekend. Guided by the SDS instructor team, participants learn core patterns, connection, and timing, with the option to continue into a regular progressive class. Accessible by public transit to Zwierzyniec near ul. Kościuszki.",
+      "preis": "Per SDS workshop price list"
     },
     "pl-workshop-poznan-wcs-lets-blues-20270108": {
       "beschreibung": "Friday BASIC+ Let's Blues thematic workshop at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. The session focuses on slower blues music, smooth connection, and musicality for dancers who already know WCS basics.",
@@ -3167,13 +3205,21 @@
       "beschreibung": "Saturday open dance technique and musicality workshop at West Coast Swing Dance Studio at os. Oświecenia 59 in Poznań. The class develops movement awareness, lead/follow precision, and creative expression to musical accents.",
       "preis": "160 PLN"
     },
+    "pl-workshop-poznan-westynki-20270212": {
+      "beschreibung": "Valentine's weekend West Coast Swing workshop and party event in Poznań, organized by the Poznań Tańczy Westa community from February 12–14, 2027. The program includes themed workshops, evening social dancing, and community gathering for local and visiting Westies; full schedule, instructor lineup, and venue address will be announced when registration opens.",
+      "preis": "Pricing coming soon (registration opens Jan 4, 2027)"
+    },
     "pl-workshop-rzeszow-springintoswing-20270423": {
-      "beschreibung": "The fourth edition of the West Coast Swing social weekend in Podkarpacie (April 23–25, 2027, Kamień near Rzeszów). 6 hours of workshops across L2–L4 levels, additional Open Level sessions, and 2 parties. Instructors: Ardena & Leo, Kasia & Marcin Skalscy, Ania & Damian Gruszczyńscy.",
-      "preis": "Price coming soon (Full / Basic / Party Pass)"
+      "beschreibung": "Fourth edition of the Podkarpackie WCS community weekender Spring into Swing in Kamień near Rzeszów, featuring three days of workshops (6 hours per level L2–L4 plus open-level sessions) and two social parties. Ardena Gojani Neumayr & Léo Lorenzo (WSDC All-Star & Champion), Anna & Damian Gruszczyński (WSDC Advanced & All-Star), and Kasia & Marcin Skalski form a strong international and Polish pro team in a relaxed camp atmosphere.\n\nThe venue is Gminne Centrum Kultury, Sportu i Rekreacji and the nearby school in Kamień (approx. a 120-meter walk through the park), where simple dorm accommodations and full board are available with the Basic/Full Pass; ample free on-site parking is available. For those traveling from Kraków or Warsaw, Kamień can be reached by train/bus via Rzeszów or by car via expressway S19.",
+      "preis": "Price TBA (Full / Basic / Party Pass)"
     },
     "pl-workshop-szczecin-kimama-starter-20270116": {
       "beschreibung": "Intensive beginner West Coast Swing weekend (January 16–17, 2027) at Kimama Dance Studio in Szczecin (CH Nowy Turzyn, al. Bohaterów Warszawy 40). Taught by Gosia and Artur; MultiSport, FitProfit, Medicover, and PZU Sport cards accepted.",
       "preis": "40 zł / entry (80 zł for 3h) / MultiSport"
+    },
+    "pl-workshop-warschau-wsc-aggi-wayne-20270116": {
+      "beschreibung": "Three-hour Saturday intensive program followed by an open practical session (praktis) at Warsaw Salsa Club for dancers with at least six months of West Coast Swing experience. Featuring guest instructor duo Agnieszka \"Aggi\" Powell and Wayne Powell (WSDC Advanced, Dance Fusion Gdynia, and organizers of Baltic Swing and Warsaw Halloween Swing), bringing over 30 years of combined teaching experience focused on body mechanics, connection, and playfulness.\n\nClasses will be held in Sala 3 at ul. Nowowiejska 37B in central Warsaw; the subsequent practical session from 14:30 to 16:00 can also be booked separately (20–30 zł). Accessible by public transit via the Nowowiejska stop (trams 10, 14, 15, 17, 33 and bus 174) or about a 15-minute walk from the M1 Politechnika metro station.",
+      "preis": "200 zł (until Jan 3) / 220 zł (until Jan 15) + 20–30 zł praktis"
     },
     "pl-workshop-wroclaw-nolimits-levelup-20270109": {
       "beschreibung": "Saturday intensive West Coast Swing LEVEL UP workshop (P1 level, January 9, 2027, 13:30–17:20) at No Limits Dance School in Wrocław (ul. Tęczowa 25, Room 4). Taught by Anna Sikora and Damian Trepka.",

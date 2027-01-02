@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-02T03:14:18.114Z",
+  "updatedAt": "2027-01-02T05:10:14.085Z",
   "snapshots": [
     {
       "date": "2026-12-14",
@@ -3245,36 +3245,36 @@
     {
       "date": "2027-01-02",
       "totals": {
-        "total": 2290,
-        "socials": 749,
-        "openWorkshopParties": 35,
-        "socialsTotal": 784,
+        "total": 2301,
+        "socials": 751,
+        "openWorkshopParties": 39,
+        "socialsTotal": 790,
         "kurse": 1136,
-        "workshops": 157,
-        "festivals": 54,
-        "sonstiges": 25,
-        "proEvents": 112,
+        "workshops": 164,
+        "festivals": 55,
+        "sonstiges": 26,
+        "proEvents": 117,
         "wsdcEvents": 169,
-        "recurring": 1417
+        "recurring": 1420
       },
       "scopes": {
         "regionalHannover": 163,
         "overregionalDe": 282,
         "dach": 650,
-        "europe": 1656,
+        "europe": 1667,
         "globalNonEurope": 634
       },
       "coverage": {
-        "countries": 44,
-        "cities": 573,
-        "euWithSocials": 24,
+        "countries": 45,
+        "cities": 575,
+        "euWithSocials": 25,
         "euNoSocials": 6,
-        "euLowSocials": 5,
-        "euMissing": 1
+        "euLowSocials": 6,
+        "euMissing": 0
       },
       "quality": {
         "missingCoords": 3,
-        "cityFallbackCoords": 153,
+        "cityFallbackCoords": 156,
         "missingDescription": 0,
         "missingLinks": 0,
         "manualStatus": 2
@@ -3313,8 +3313,8 @@
           92
         ],
         "CZ": [
-          23,
-          3
+          24,
+          4
         ],
         "DE": [
           463,
@@ -3388,6 +3388,10 @@
           13,
           6
         ],
+        "LV": [
+          1,
+          1
+        ],
         "MY": [
           16,
           5
@@ -3405,8 +3409,8 @@
           2
         ],
         "PL": [
-          114,
-          14
+          123,
+          18
         ],
         "PT": [
           9,

@@ -485,13 +485,7 @@ export function AdminAnalytics({ fetchJson }: { fetchJson: FetchJson }) {
       {activeTab === 'health' && (
       <div
         data-automation-health
-        class={`rounded-2xl border p-4 space-y-3 ${
-          overdueAlerts.length > 0 || maintainHealthWarnings.length > 0
-            ? 'bg-rose-50/70 dark:bg-rose-950/25 border-rose-300 dark:border-rose-700/70'
-            : maintainUrlWarnings.length > 0
-              ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-700/70'
-              : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60'
-        }`}
+        class="rounded-2xl border border-wcsNavy-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-wcsNavy-900/40 p-4 space-y-3"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">

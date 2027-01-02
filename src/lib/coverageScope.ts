@@ -249,7 +249,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
   {
     source: 'socials_eu_sued',
     radar: 'social',
-    countries: ['IT', 'SI', 'HR', 'RO', 'BG', 'GR'],
+    countries: ['IT', 'SI', 'HR', 'RO', 'BG', 'GR', 'RS', 'BA', 'ME', 'MK', 'AL', 'CY', 'MT'],
     expectedRunHours: 24 * 9,
     rotationSlots: 1,
     scheduleStatus: 'active',
@@ -417,7 +417,7 @@ export const CRAWLER_SOURCES: readonly CrawlerSourceSpec[] = [
   {
     source: 'courses_eu_sued',
     radar: 'course',
-    countries: ['IT', 'ES', 'PT', 'SI', 'HR', 'RO', 'BG', 'GR'],
+    countries: ['IT', 'ES', 'PT', 'SI', 'HR', 'RO', 'BG', 'GR', 'RS', 'BA', 'ME', 'MK', 'AL', 'CY', 'MT'],
     expectedRunHours: 24 * 9,
     rotationSlots: 6,
     scheduleStatus: 'active',

@@ -32,7 +32,10 @@ Berechne zu Beginn `isoWeek % 4` (z. B. via `date +%V`):
      * getestete Suchqueries
      * genau eine Ursachen-Einschätzung: `[kleiner_markt]` (wirklich ausgescannt → Backoff später ok), `[rauschen]` (Negativ-Filter nötig), `[social_only]` (Szene vermutlich auf Instagram/Facebook/WhatsApp oder hinter Bot-Check) oder `[keywords_fehlen]` (weitere landessprachliche Begriffe testen).
    * **Positive Erkenntnisse (`category = "tool_hint"` / `"source_discovery"`):** Funktioniert eine neue Suchquery, ein Negativ-Filter oder ein Community-Kalender besonders gut, kurz melden, damit er in `prompts/radar_queries.md` übernommen wird.
-   * Maximal 3–5 Feedback-Einträge pro Lauf (keine Wiederholung bereits bekannter Hinweise).
+   * **Maximal 3 Feedback-Einträge pro Lauf (serverseitig auf `MAX_FEEDBACK_PER_RUN = 3` gedeckelt; ab dem 4. HTTP `429`).** Nutze die 3 Slots **priorisiert** in dieser Reihenfolge:
+     1. Neue funktionierende Quellen / Community-Kalender (`source_discovery` / `tool_hint`) oder konkrete `[rauschen]`-Negativ-Filter (`prompt_gap`), die künftige Läufe direkt verbessern.
+     2. `[keywords_fehlen]` oder `[social_only]` in großen Märkten.
+     3. `[kleiner_markt]` in winzigen Märkten (nur wenn noch ein Slot frei ist; keine Wiederholung bereits bekannter Hinweise).
 6. **Abschluss:**
    * Bei ≥ 1 Neuanlage: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.
    * Lauf beenden: `POST https://sugarpush.dance/api/admin/runs/<runId>` mit kurzer `summary` (aktives Rotations-Cluster, Anzahl neuer Domains & angelegter Events/Kurse, abgegebene Feedback-Einträge).

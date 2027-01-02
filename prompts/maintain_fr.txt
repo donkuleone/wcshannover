@@ -26,7 +26,7 @@ Dieser Lauf prüft **ausschließlich bereits bekannte Veranstalter- und Schul-UR
    * **Sprache (`source_lang`):** Bei Neuanlagen explizit `source_lang` setzen (Standard hier: `fr`), damit `translate-d1.mjs` korrekt übersetzt.
    * **Workshops & Non-WSDC-Weekender:** Substanzielle Non-Pro-Workshops (≥ 2–3 h, `kategorie = "workshop"`) und Non-WSDC-Community-Weekender (`kategorie = "festival"`, `wsdc = false`, `pro = false`) auf derselben Domain aktiv mitnehmen.
    * **`noinfo`-Reaktivierung & Bestandsschutz:** Eindeutig bestätigte früher auf `noinfo` gesetzte Einträge wieder auf `status = "aktiv"` setzen; `status = "manuell"` niemals auf `noinfo` zurücksetzen.
-   * **Spezial-Feeds & Bot-Checks:** Falls eine Domain in `prompts/maintain_feeds.md` gelistet ist, direkt deren Sitemap/`.ics`/`/wp-json/`-Feed abrufen. Bei `403`/Cloudflare/Bot-Check nicht hängen bleiben — kurz überspringen und bei wiederholtem Ausfall 1× als `source_broken` per Run-Feedback melden.
+   * **Spezial-Feeds, UA-Fallback & Bot-Checks:** Falls eine Domain in `prompts/maintain_feeds.md` gelistet ist, direkt deren Sitemap/`.ics`/`/wp-json/`-Feed bzw. kanonische Unterseite abrufen. Bei `403`/`502`/`503` einmal ohne gespooften Chrome-UA (Standard-`curl`-UA) nachtesten; stille `302`-Fallbacks auf Übersichtsseiten nicht blind als `ok` stempeln. Für die Admin-API immer `curl` nutzen (kein Python-`urllib`-Default-UA → Cloudflare `1010`). Bei hartnäckigem Bot-Check kurz überspringen und bei wiederholtem Ausfall 1× als `source_broken` melden.
    * **WSDC-Events (`wsdc = "ja"`)** nicht inhaltlich umbauen (werden über `wsdc_pro`/`wsdc_global` gepflegt).
 4. **Abschluss:**
    * Bei ≥ 1 Änderung in D1: `gh workflow run sync-events.yml --repo donkuleone/wcshannover`.

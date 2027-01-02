@@ -61,9 +61,11 @@ const ALL_NAV_ITEMS = [
     ? [{ label: 'Geschichte', href: '#geschichte', external: false }]
     : []),
   ...(ACTIVE_BRAND.id === 'sugarpush'
-    ? [{ label: 'Über uns', href: '/about/', external: false }]
+    ? [{ label: 'Insights', href: '/insights/', external: false }]
     : []),
-  { label: 'Impressum & Kontakt', href: '#impressum', external: false },
+  ...(ACTIVE_BRAND.id !== 'sugarpush'
+    ? [{ label: 'Impressum & Kontakt', href: '#impressum', external: false }]
+    : []),
   ...(ACTIVE_BRAND.features.spreadshop && ACTIVE_BRAND.spreadshopUrl
     ? [{ label: 'Shop', href: ACTIVE_BRAND.spreadshopUrl, external: true }]
     : []),

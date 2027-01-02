@@ -58,6 +58,9 @@ export function Header({
   const resolveHref = (href: string, external: boolean) => {
     if (external) return href;
     if (href === '/about/') return getLocalizedRoute('about', locale);
+    if (href === '/insights/') {
+      return publicLocale === 'en' ? '/insights/' : `/${publicLocale}/insights/`;
+    }
     if (isSubpage && href.startsWith('#')) {
       return `${homeHref}${href}`;
     }

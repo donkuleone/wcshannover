@@ -452,12 +452,10 @@ export const ADMIN_EN: Record<string, string> = {
   'Meldungen': 'Reports',
   'Lade Automations…': 'Loading automations…',
   'Automations & Läufe': 'Automations & Runs',
-  'Gesundheits-Ampel, Prompt-Feedback und Lauf-Protokoll der geplanten Automations.':
     'Health status, prompt feedback, and run log for scheduled automations.',
   'Automations-Gesundheit: {p0} überfällig': 'Automation health: {p0} overdue',
   'Automations-Gesundheit: Alle {p0} im Takt': 'Automation health: all {p0} on schedule',
   '{ok} ok · {overdue} überfällig': '{ok} ok · {overdue} overdue',
-  'Alle {p0} überwachten Automations anzeigen': 'Show all {p0} monitored automations',
   'Neu': 'New',
   '{reactivated} reaktiviert': '{reactivated} reactivated',
   'Geändert': 'Changed',
@@ -500,9 +498,6 @@ export const ADMIN_EN: Record<string, string> = {
   'Leerlauf': 'Idle',
   'noch nie': 'never',
   'vor {hoursSince} h': '{hoursSince} h ago',
-  '/ erwartet ≤': '/ expected ≤',
-  '● überfällig': '● overdue',
-  '● ok': '● ok',
   'Token- & Kosten-Tracking': 'Token & cost tracking',
   'Läufe mit Angaben · Eingabe': 'runs with data · input',
   '· Ausgabe': '· output',
@@ -1167,6 +1162,23 @@ export const ADMIN_RISK_EN: Record<string, string> = {
   'Typische Phishing-Begriffe im Domainnamen (z. B. login, verify, secure)':
     'Typical phishing terms in the domain name (e.g. login, verify, secure)',
   'Weiterleitungs-Parameter auf fremde Adresse': 'Redirect parameter pointing to a foreign address',
+  'Aktive Automations & Zeitpläne': 'Active automations & schedules',
+  'Alle Zeiten in Europe/Berlin · ohne Cron-Ausdrücke': 'All times in Europe/Berlin · no cron expressions',
+  'Automation': 'Automation',
+  'Bestandspflege (18)': 'Maintenance (18)',
+  'Discovery-Radar (1)': 'Discovery radar (1)',
+  'Gesundheits-Ampel, 3-Säulen-Überblick, Prompt-Feedback und Lauf-Protokoll.': 'Health indicator, 3-pillar overview, prompt feedback, and run log.',
+  'Letzter Lauf': 'Last run',
+  'Spezial-Jobs': 'Specialist jobs',
+  'Wann': 'Schedule',
+  'Was sie tut': 'Purpose',
+  'noch kein Lauf': 'no run yet',
+  'ok': 'ok',
+  'pausiert': 'paused',
+  'temporär': 'temporary',
+  'wartet': 'pending',
+  'überfällig': 'overdue',
+
 };
 
 export const ADMIN_RISK_PATTERNS: Array<[RegExp, string]> = [

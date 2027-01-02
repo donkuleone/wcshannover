@@ -79,7 +79,7 @@ describe('coverageScope central crawler registry', () => {
     for (const cc of ['DE', 'AT', 'CH', 'NL', 'BE', 'LU', 'FR', 'GB', 'US', 'CA', 'AU', 'NZ', 'JP', 'BR', 'BY', 'UA']) {
       expect(PRO_MONITORED_COUNTRIES.has(cc), `pro missing ${cc}`).toBe(true);
     }
-    for (const cc of ['DE', 'AT', 'CH', 'LI', 'NL', 'FR', 'BE', 'LU', 'GB', 'IE', 'ES', 'PT', 'SE', 'NO', 'DK', 'FI', 'IS', 'GL', 'PL', 'CZ', 'HU', 'SK', 'EE', 'LV', 'LT', 'IT', 'SI', 'HR', 'RO', 'BG', 'GR', 'CA', 'AU', 'NZ', 'US', 'UA', 'BY', 'MD', 'TR', 'IL', 'JP', 'SG', 'KR', 'TW', 'HK', 'MY']) {
+    for (const cc of ['DE', 'AT', 'CH', 'LI', 'NL', 'FR', 'BE', 'LU', 'GB', 'IE', 'ES', 'PT', 'SE', 'NO', 'DK', 'FI', 'IS', 'PL', 'CZ', 'HU', 'SK', 'EE', 'LV', 'LT', 'IT', 'SI', 'HR', 'RO', 'BG', 'GR', 'CA', 'AU', 'NZ', 'US', 'UA', 'BY', 'MD', 'TR', 'IL', 'JP', 'SG', 'KR', 'TW', 'HK', 'MY']) {
       expect(SOCIAL_MONITORED_COUNTRIES.has(cc), `social missing ${cc}`).toBe(true);
     }
     for (const cc of ['DE', 'AT', 'PL', 'FR', 'CH', 'BE', 'SE', 'NO', 'FI', 'DK', 'IS', 'NL', 'LU', 'GB', 'IE', 'HU', 'CZ', 'SK', 'EE', 'LV', 'LT', 'IT', 'ES', 'PT', 'SI', 'HR', 'RO', 'BG', 'GR', 'CA', 'AU', 'NZ', 'US', 'UA', 'BY', 'MD', 'TR', 'IL', 'JP', 'SG', 'KR', 'TW', 'HK', 'MY']) {
@@ -339,10 +339,10 @@ describe('countryFreshness helpers', () => {
       lastRunAt: RECENT_RUN,
     });
     const hints = computeIdleCrawlerHints([
-      mk('socials_nl', 4, 80),
-      mk('socials_eu_nord', 5, 100, 0),
-      mk('socials_at_ch', 2, 100, 0),
-      mk('socials_west', 6, 40, 2.5),
+      mk('maintain_benelux', 4, 80),
+      mk('maintain_eu_nord', 5, 100, 0),
+      mk('maintain_at_ch_li', 2, 100, 0),
+      mk('maintain_de_west', 6, 40, 2.5),
       mk('courses_pilot_seed', 5, 100, 0), // seed-only -> ignored
     ], [
       ...CRAWLER_SOURCES,
@@ -356,6 +356,6 @@ describe('countryFreshness helpers', () => {
         promptFile: 'prompts/pilot.txt',
       },
     ]);
-    expect(hints.map((h) => h.source)).toEqual(['socials_eu_nord', 'socials_nl']);
+    expect(hints.map((h) => h.source)).toEqual(['maintain_eu_nord', 'maintain_benelux']);
   });
 });

@@ -287,6 +287,12 @@
     "query": "Tanzschule Stüwe-Weissenberg, Bad Driburg",
     "updatedAt": "2026-12-14"
   },
+  "badhomburg|taktgefühl, siemensstraße 21, 61352 bad homburg": {
+    "lat": 50.217252,
+    "lng": 8.615993,
+    "query": "Siemensstraße 21, 61352 Bad Homburg (DE)",
+    "updatedAt": "2027-01-02"
+  },
   "badhomburg|tanzschule taktgefühl, siemensstraße 21, 61352 bad homburg v. d. h.": {
     "lat": null,
     "lng": null,
@@ -460,6 +466,12 @@
     "lng": -77.123359,
     "query": "Bethesda (US)",
     "updatedAt": "2026-12-29"
+  },
+  "biaystok|studio tańca feniks, ul. poleska 85 (sala iii), białystok": {
+    "lat": 53.132398,
+    "lng": 23.159168,
+    "query": "Białystok (PL)",
+    "updatedAt": "2027-01-02"
   },
   "bielefeld|adtv tanzschule weissenberg, breite straße 47, 33602 bielefeld": {
     "lat": 52.016633,
@@ -833,6 +845,12 @@
     "query": "Hegyalja út 34, 1118 Budapest",
     "updatedAt": "2026-12-18"
   },
+  "budapest|ifjúsági ház, istván út 17-19, 1042 budapest": {
+    "lat": 47.562551,
+    "lng": 19.090806,
+    "query": "István út 17-19, 1042 Budapest (HU)",
+    "updatedAt": "2027-01-02"
+  },
   "budapest|mta irodaház (goldance), etele út 59-61, 1119 budapest": {
     "lat": 47.464464,
     "lng": 19.029515,
@@ -1018,6 +1036,18 @@
     "lng": 12.897129,
     "query": "Neefestraße 58, 09119 Chemnitz (DE)",
     "updatedAt": "2026-12-28"
+  },
+  "chemnitz|die tanzfabrik chemnitz, raum 1, chemnitz": {
+    "lat": 50.832353,
+    "lng": 12.918914,
+    "query": "Chemnitz (DE)",
+    "updatedAt": "2027-01-02"
+  },
+  "chemnitz|die tanzfabrik chemnitz, raum 2, chemnitz": {
+    "lat": 50.832353,
+    "lng": 12.918914,
+    "query": "Chemnitz (DE)",
+    "updatedAt": "2027-01-02"
   },
   "chessy|capdanse, 16 rue des quilles, 77700 chessy": {
     "lat": 48.878451,
@@ -1745,6 +1775,12 @@
     "query": "1STEP.dance, Schleiermacherstraße 15, 06114 Halle (Saale) (DE)",
     "updatedAt": "2026-12-28"
   },
+  "hallesaale|1step.dance, schleiermacherstraße 15, 06114 halle (saale)": {
+    "lat": 51.493744,
+    "lng": 11.973391,
+    "query": "1STEP.dance, Schleiermacherstraße 15, 06114 Halle (Saale) (DE)",
+    "updatedAt": "2027-01-02"
+  },
   "hamburg|adtv tanzschule fun & dance, cuxhavener str. 344, 21149 hamburg": {
     "lat": 53.473281,
     "lng": 9.852387,
@@ -2309,6 +2345,12 @@
     "query": "ul. Tatarska 5, 30 Kraków",
     "updatedAt": "2026-12-18"
   },
+  "krakow|skalski dance school, ul. tatarska 5 (sala mała), kraków": {
+    "lat": 50.046943,
+    "lng": 19.997153,
+    "query": "Kraków (PL)",
+    "updatedAt": "2027-01-02"
+  },
   "krakow|skalski dance spot, buma square, ul. wadowicka 6, 30-415 kraków": {
     "lat": null,
     "lng": null,
@@ -2506,6 +2548,12 @@
     "lng": 15.624525,
     "query": "Linköping (SE)",
     "updatedAt": "2026-12-23"
+  },
+  "linkoping|dansarna, st larsgatan 3, linköping (entrance from järnvägsgatan)": {
+    "lat": 58.409814,
+    "lng": 15.624525,
+    "query": "Linköping (SE)",
+    "updatedAt": "2027-01-02"
   },
   "linz|last by schachermayer, lastenstraße 42, 4020 linz": {
     "lat": 48.289794,
@@ -3113,6 +3161,12 @@
     "query": "Kizztalk Dance Academy, München",
     "updatedAt": "2026-12-18"
   },
+  "muenchen|kizztalk dance academy, arnulfstraße 195 (5. og), 80634 münchen": {
+    "lat": 48.137108,
+    "lng": 11.575382,
+    "query": "München (DE)",
+    "updatedAt": "2027-01-02"
+  },
   "muenchen|tanzsportclub savoy münchen e.v., neumarkter straße 71, 81673 münchen": {
     "lat": 48.132895,
     "lng": 11.623948,
@@ -3509,6 +3563,12 @@
     "query": "1574 Walkley Rd, Ottawa, ON (CA)",
     "updatedAt": "2026-12-29"
   },
+  "ottawa|dancetown, ottawa, on": {
+    "lat": 45.420878,
+    "lng": -75.690111,
+    "query": "Ottawa, ON (CA)",
+    "updatedAt": "2027-01-02"
+  },
   "ottawa|ottawa marriott hotel, ottawa, ontario (kanada)": {
     "lat": 45.419774,
     "lng": -75.70343,
@@ -3773,6 +3833,12 @@
     "query": "Poznań (PL)",
     "updatedAt": "2027-01-02"
   },
+  "poznan|poznań westie team, os. oświecenia 59 (wejście od ul. piłsudskiego), poznań": {
+    "lat": 52.400663,
+    "lng": 16.919733,
+    "query": "Poznań (PL)",
+    "updatedAt": "2027-01-02"
+  },
   "prag|simply the west (friendly dance studio), náměstí kinských 601/3, 150 00 praha 5": {
     "lat": 50.079494,
     "lng": 14.404224,
@@ -3934,6 +4000,12 @@
     "lng": -77.493608,
     "query": "6004-A West Broad St, Richmond, VA 23230, USA",
     "updatedAt": "2026-12-29"
+  },
+  "richmond|the dance space, 6004-a west broad street, richmond, va 23230": {
+    "lat": 37.575653,
+    "lng": -77.486322,
+    "query": "6004-A West Broad Street, Richmond, VA 23230 (US)",
+    "updatedAt": "2027-01-02"
   },
   "ridgefieldpark|1 teaneck rd, ridgefield park, nj 07660, usa": {
     "lat": 40.856386,
@@ -4811,6 +4883,12 @@
     "query": "Tucson, Arizona, USA",
     "updatedAt": "2026-12-29"
   },
+  "tucson|dream dance, 405 e. wetmore, suite 125, tucson, az 85705, usa": {
+    "lat": 32.222877,
+    "lng": -110.974847,
+    "query": "Tucson (US)",
+    "updatedAt": "2027-01-02"
+  },
   "tucson|invictus dancesport, 1980 w river rd, suite 140, tucson, az 85704, usa": {
     "lat": 32.222876,
     "lng": -110.974847,
@@ -5020,6 +5098,12 @@
     "lng": null,
     "query": "ul. Nowowiejska 37B, 02 Warszawa, Warschau",
     "updatedAt": "2026-12-18"
+  },
+  "warschau|warsaw salsa club, ul. nowowiejska 37b, 02-010 warszawa": {
+    "lat": 52.233374,
+    "lng": 21.071149,
+    "query": "Warszawa (PL)",
+    "updatedAt": "2027-01-02"
   },
   "warwick|the dancing feeling, 2429 post rd, warwick, ri 02886, usa": {
     "lat": 41.716981,

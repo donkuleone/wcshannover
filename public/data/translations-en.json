@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "lang": "en",
-  "generatedAt": "2027-01-02T05:10:12.452Z",
-  "count": 837,
+  "generatedAt": "2027-01-02T16:56:38.095Z",
+  "count": 854,
   "translations": {
     "at-pro-innsbruck-the-camp-apr27": {
       "beschreibung": "Three-day non-WSDC West Coast Swing weekend in the Tyrolean Alps, organized by DER TANZBOGEN (Vienna) together with Alpine Westies. Five WSDC All-Stars – Chris Piffel & Stella Noldin, Joscha Brick, as well as Attila Kobori & Rahel Greiner – teach six class levels with a selectable track focus on Training Camp (competition prep) or Social Camp (musicality, creativity & styling), accompanied by three socials and two shows.\n\nThe venue is the Great Hall at Kulturhaus VIER UND EINZIG (Hallerstraße 41), directly accessible from Innsbruck Main Station via bus lines 502/504 to \"Ferdinand-Weyrer-Straße / VIER UND EINZIG\". Nearby hotels recommended by the organizers include Hotel Dollinger, Austria Trend Hotel Congress, Basic Hotel Innsbruck, and ibis Innsbruck at the main station.",
@@ -44,6 +44,26 @@
     "at-social-salzburg-dancebase-20270227": {
       "beschreibung": "Monthly West Coast Swing dance night in February hosted by WCS Salzburg at Dance Base, ideal for social dancing, practicing, and connecting. All levels are welcome; discounted tickets are available online in advance or spontaneously at the door. Accessible from Salzburg Hauptbahnhof by city bus towards Itzling, with parking available on Ziegeleistraße.",
       "preis": "12 € advance / 15 € at the door"
+    },
+    "at-social-salzburg-dancebase-20270320": {
+      "beschreibung": "Monthly West Coast Swing social in March at WCS Salzburg at Dance Base, ideal for open dancing, practicing, and socializing. All levels are welcome; online registration is available via the organizer's website, or alternatively at the door. Accessible from Salzburg Hauptbahnhof via city bus toward Itzling, with parking available on Ziegeleistraße.",
+      "preis": "12 € advance / 15 € at the door"
+    },
+    "at-social-salzburg-dancebase-20270410": {
+      "beschreibung": "Open West Coast Swing dance night in April at WCS Salzburg at Dance Base for five and a half hours of relaxed social dancing. Beginners and experienced Westies alike are invited to try out new patterns directly on the dance floor. Accessible from Salzburg Hauptbahnhof via city bus toward Itzling, with parking available on Ziegeleistraße.",
+      "preis": "12 € advance / 15 € at the door"
+    },
+    "at-social-salzburg-dancebase-20270508": {
+      "beschreibung": "Monthly West Coast Swing social in May at WCS Salzburg at Dance Base, this time in a later evening slot extending into the night. Dancers of all levels come together for open social dancing in a casual community atmosphere. Accessible from Salzburg Hauptbahnhof via city bus toward Itzling, with parking available on Ziegeleistraße.",
+      "preis": "12 € advance / 15 € at the door"
+    },
+    "at-social-salzburg-dancebase-20270605": {
+      "beschreibung": "Summer West Coast Swing social in June at WCS Salzburg at Dance Base running past midnight. All levels are warmly welcome, whether to practice class material or simply enjoy a relaxed evening with the Salzburg Westie community. Accessible from Salzburg Hauptbahnhof via city bus toward Itzling, with parking available on Ziegeleistraße.",
+      "preis": "12 € advance / 15 € at the door"
+    },
+    "at-social-salzburg-dancebase-20270807": {
+      "beschreibung": "Monthly West Coast Swing social evening in August hosted by WCS Salzburg at Dance Base, open to all experience levels and running late into the night. An ideal opportunity to social dance with the local community and guests during the summer months. Accessible from Salzburg Hauptbahnhof by city bus towards Itzling, with parking available on Ziegeleistraße.",
+      "preis": "€12 in advance / €15 at the door"
     },
     "at-social-wien-nacht-des-tanzes-20270109": {
       "beschreibung": "Festive ball night in the heart of Vienna featuring a dedicated West Coast Swing floor in the Schönberg Saal of the Wiener Konzerthaus, hosted by the Viennese WCS studio Der Tanzbogen. A unique opportunity to dance West Coast Swing within an elegant Viennese ball setting. Centrally located and directly accessible via U-Bahn (U4 Stadtpark) and Ring tram lines.",
@@ -376,6 +396,18 @@
       "beschreibung": "Free 100% West Coast Swing social every other Wednesday at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with P+R parking on site.",
       "preis": "Free"
     },
+    "ch-social-thonex-beyou-20270602": {
+      "beschreibung": "Free, 100% West Coast Swing Wednesday social night in early June at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a relaxed atmosphere following evening classes, dancers of all levels can practice freely until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "Free admission"
+    },
+    "ch-social-thonex-beyou-20270612": {
+      "beschreibung": "Big monthly 100% West Coast Swing Saturday night party in June at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU until 02:00. Open to all levels, it brings together the WCS community from French-speaking Switzerland and neighboring France on the parquet floor of the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270616": {
+      "beschreibung": "Free, 100% West Coast Swing mid-June social night at BeYou Dance Studio in Thônex (Geneva) with DJ BEYOU. In a friendly atmosphere following Wednesday classes, dancers of all levels dance freely on the floor until midnight at the Centre Sportif Sous-Moulin. Accessible via TPG bus lines 5, 25, 31, and C (Sous-Moulin stop), with on-site P+R parking.",
+      "preis": "Free admission"
+    },
     "ch-social-winterthur-hegi-20270122": {
       "beschreibung": "Popular West Coast Swing party in Winterthur-Hegi held in the timber hall of the Giesserei right by Eulachpark. Free water is provided; additional drinks are available at Restaurant Ida next door or you may bring your own. Conveniently accessible from Winterthur Hegi S-Bahn station in about a five-minute walk.",
       "preis": "See organizer website"
@@ -560,6 +592,14 @@
       "beschreibung": "June Friday party by West Coast Swing Zürich at Club Silbando in Zurich's Kreis 5 for a relaxed start to the weekend. Four hours of modern WCS social dancing for the local community and visiting Westies, no partner required. Direct public transit connection from Zürich HB via S-Bahn to Hardbrücke or Tram 4.",
       "preis": "See organizer website"
     },
+    "ch-social-zuerich-silbando-20270626": {
+      "beschreibung": "Saturday party by West Coast Swing Zürich at the end of June at Club Silbando in Zurich's Kreis 5. Four hours of modern WCS social dancing for the local community and visiting Westies, no partner required. Direct public transit connection from Zürich HB via S-Bahn to Hardbrücke or Tram 4.",
+      "preis": "See organizer website"
+    },
+    "ch-social-zuerich-silbando-20270629": {
+      "beschreibung": "Tuesday evening party by West Coast Swing Zürich at the end of June at Club Silbando in Zurich's Kreis 5. Over five hours of relaxed WCS social dancing starting in the early evening for dancers of all levels, no partner required. Direct public transit connection from Zürich HB via S-Bahn to Hardbrücke or Tram 4.",
+      "preis": "See organizer website"
+    },
     "ch-sonstiges-geneve-beyou-po-20270112": {
       "beschreibung": "Free West Coast Swing taster session during the Open House at BeYou Dance Studio in Thônex (Geneva) with Ludovic & partner. 45-minute introductory class followed by 15 minutes of discussion; open to complete beginners.",
       "preis": "Free"
@@ -642,6 +682,10 @@
     "de-social-berlin-allround-20270306": {
       "beschreibung": "March edition of the \"Allround Social Mix\" at Tanzschule Allround in Berlin-Spandau with a focus on West Coast Swing. The event kicks off with a one-hour WCS workshop (18:00–19:00) featuring new patterns and inspiration, followed by an open social dance party (Discofox, Salsa, West Coast Swing, and Argentine Tango) from 19:30 onwards.",
       "preis": "Social party €10 (members €5) · Combined ticket incl. workshop €20 (members €15)"
+    },
+    "de-social-berlin-allround-20270904": {
+      "beschreibung": "Evening event from the Allround Social Mix series at Tanzschule Allround in Berlin, focusing on West Coast Swing. Following a one-hour WCS workshop from 18:00 to 19:00 covering new patterns and technique, the floor opens at 19:30 for an open, mixed social dance party until 21:30. Non-members are also welcome to attend both the workshop and the party.",
+      "preis": "Dance party €10 (members €5) · Combined ticket incl. workshop €20 (members €15)"
     },
     "de-social-berlin-keller-wcs-party": {
       "beschreibung": "Monthly West Coast Swing party by Tanzschule Keller on every 3rd Saturday of the month at Atrium 44 in Berlin-Friedenau. The DJ plays an eclectic mix of blues, R&B, pop, country, hip-hop, soul, and funk; whether solo or with a partner, the welcoming community ensures you'll get right into dancing. Advance registration appreciated. Public transit: U-Bahn station Walther-Schreiber-Platz (U9), S-Bahn station Feuerbachstraße (S1), and bus X76 are in close proximity.",
@@ -757,6 +801,22 @@
       "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (June edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In an informal setting, beginners and experienced dancers alike can enjoy social dancing and practice starting at 21:00, often complemented by pre-party workshops according to the website. Centrally located in downtown Esslingen, close to Esslingen train station.",
       "preis": "10 €"
     },
+    "de-social-esslingen-tanzes-20270731": {
+      "beschreibung": "Summer open-air edition of Friday Dance Night by TANZ ES Esslingen at TEAMWERK Esslingen (July date on Saturday, July 31, 2027 according to the organizer's schedule). Alongside Bachata and Salsa, the dance school offers a dedicated West Coast Swing floor in a relaxed, familiar community atmosphere. Updated details regarding schedule and potential pre-party workshops will be published by the organizer shortly before the event.",
+      "preis": "10 €"
+    },
+    "de-social-esslingen-tanzes-20270924": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (September edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In a friendly atmosphere, beginners and experienced dancers alike can social dance and practice starting at 21:00, often preceded by workshops as announced on the website. Centrally located in downtown Esslingen near Esslingen train station.",
+      "preis": "€10"
+    },
+    "de-social-esslingen-tanzes-20271029": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (October edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In a friendly atmosphere, beginners and experienced dancers alike can social dance and practice starting at 21:00, often preceded by workshops as announced on the website. Centrally located in downtown Esslingen near Esslingen train station.",
+      "preis": "€10"
+    },
+    "de-social-esslingen-tanzes-20271126": {
+      "beschreibung": "Monthly Friday Dance Night at TANZ ES Esslingen (November edition) across two separate dance floors, featuring a dedicated West Coast Swing floor alongside Bachata and Salsa. In a friendly atmosphere, beginners and experienced dancers alike can social dance and practice starting at 21:00, often preceded by workshops as announced on the website. Centrally located in downtown Esslingen near Esslingen train station.",
+      "preis": "€10"
+    },
     "de-social-flensburg-tangothek": {
       "beschreibung": "Weekly West Coast Swing social dancing (swing party) at Tanzschule Tangothek in Flensburg-Engelsby. The focus is on social dancing with rotating partners to diverse 4/4 music, reinforcing newly learned patterns in a relaxed atmosphere, and connecting with the local WCS community."
     },
@@ -857,6 +917,10 @@
     },
     "de-social-mannheim-tanzloft-eroeffnung-20270109": {
       "beschreibung": "Grand opening dance party at Tanzloft Mannheim's new location in Neckarau from 21:00 with a dedicated West Coast Swing floor alongside the Salsa floor. Free taster workshops run during the day starting at 15:00, including West Coast Swing at 18:00. Excellent public transport connections via Mannheim tram line 1 directly to the Isarweg stop."
+    },
+    "de-social-muelheim-ruhrgebiet-pottswing-20270505": {
+      "beschreibung": "Monthly PottSwing event by WCS Ruhrgebiet at Tanzhaus Mülheim am Löhberg. The series combines relaxed social dancing and practice time with workshops for beginners and experienced dancers from the regional West Coast Swing community in the Ruhr area.",
+      "preis": "See website"
     },
     "de-social-muenchen-dancewithus-mi": {
       "beschreibung": "Weekly open West Coast Swing social of the Munich community at Kizztalk Dance Academy, returning after the winter break starting January 13, 2027. This relaxed Wednesday evening offers three hours of social dancing for beginners and experienced Westies alike. Public transit access via S-Bahn station München-Hirschgarten (S1–S6, S8, approx. 7 minutes on foot) or Tram 16/17 to Briefzentrum.",
@@ -1044,6 +1108,10 @@
       "beschreibung": "Compact three-hour beginner crash course for West Coast Swing in February at bonn tanzt at Belderberg. Without prior experience, the basics of footwork, connection, and initial patterns are built step by step — ideal for getting to know this modern partner dance on a Saturday afternoon.",
       "preis": "€42 per person"
     },
+    "de-workshop-bonn-bonntanzt-crashkurs-20270313": {
+      "beschreibung": "Three-hour beginner crash course at bonn tanzt for anyone looking to discover West Coast Swing without prior experience. The course covers basic rhythms, first foundational patterns, and the relaxed interplay of connection and distance in the partnership. Frequent partner rotations make it easy to join without a fixed dance partner in downtown Bonn.",
+      "preis": "42 € per person"
+    },
     "de-workshop-chemnitz-tanzfabrik-basic-20270130": {
       "beschreibung": "Four-hour beginner dance weekend (2 × 120 minutes on Saturday and Sunday) at TanzFabrik Chemnitz for participants with no prior experience. Covers West Coast Swing basic footwork and initial fundamental patterns as a compact entry point into regular intermediate and club classes. Public transit: Bus line 23 (Richard-Wagner-Straße) and tram line 1 (Kappler Drehe); free parking on site.",
       "preis": "€30"
@@ -1089,7 +1157,8 @@
       "preis": "Full Pass €50 (+ €1.25 fee, incl. party)"
     },
     "de-workshop-schwerin-tanzfestival-mv-jan27": {
-      "beschreibung": "Three-day mixed dance festival at Tanzstudio Schlebusch in Schwerin's old town, featuring dedicated West Coast Swing workshops in Level 1, 2, and 3 with Knut Tänzer. In addition, the schedule includes workshops in Salsa, Bachata, Lindy Hop, Discofox, Standard, and Latin, making it especially worthwhile for versatile dancers from Mecklenburg-Vorpommern.\n\nThe workshop days are accompanied by a Welcome Party (Latin Night) on Friday evening from 20:00, as well as a large dance night on Saturday evening at Tanzstudio Schlebusch (Geschwister-Scholl-Straße 2). According to the organizer website, an Early Bird rate is available for the full weekend."
+      "beschreibung": "Three-day multi-dance festival at Tanzstudio Schlebusch in the old town of Schwerin, featuring dedicated West Coast Swing workshops for Level 1, 2, and 3 with Knut Tänzer. Additional workshops in Salsa, Bachata, Lindy Hop, Discofox, Ballroom, and Latin are also on the schedule, making it especially appealing for versatile dancers across Mecklenburg-Western Pomerania.\n\nThe workshop days are accompanied by a Welcome Party (Latin Night) on Friday evening starting at 20:00 and the Grand Dance Night on Saturday evening at Tanzstudio Schlebusch (Geschwister-Scholl-Straße 2). According to the organizer website, an Early Bird rate is available for the full weekend.",
+      "preis": "€190–220 per couple (5 workshops + parties), Party Sat €20 per person"
     },
     "dk-pro-aarhus-wayne-aggi-powell-mar27": {
       "beschreibung": "West Coast Swing Aarhus brings a compact pro weekend with Wayne and Agnieszka (\"Aggi\") Powell to Risskov in March 2027. Agnieszka Powell officially competes in WSDC All-Stars (30 Follower points) and works as a dance school director, judge, and event director in Poland; Wayne Powell competes in WSDC Advanced (50 Leader points) and is well known as an MC and coach focusing on clean body mechanics. Details regarding tracks and pricing to follow.\n\nWorkshops and dancing take place at Strandskolen in Risskov (bus lines 12, 16, 17, 18, 100, 123 to Spergelvej/Lystrupvej, approx. 2 min walk, or Letbane from Vestre Strandallé, approx. 16 min walk). Nearby accommodations include Danhostel Aarhus Risskov and Risskov Bellevue Guesthouse, or in the city center CABINN Aarhus, Wakeup Aarhus, or Radisson RED Aarhus.",
@@ -2344,9 +2413,17 @@
       "beschreibung": "Monthly West Coast Swing party at CAPDANSE dance school in Chessy, near Val d'Europe east of Paris. The evening kicks off with a progressive workshop (20:30–21:15) and continues until 02:00 with open social dancing featuring DJ Triple Steph; soft drinks included in the admission (ecocup welcome). Free parking on site.",
       "preis": "€12 (soft drinks included)"
     },
+    "fr-social-colomiers-melodic-motion-20270122": {
+      "beschreibung": "Monthly Friday night West Coast Swing practice session hosted by Melodic Motion at the Centre Associatif Lucien Blazy in Colomiers, near Toulouse. From 20:00 to 23:00, this open floor allows you to review figures learned in class, ask for advice, and dance freely. A one-time €10 membership fee for the September 2026 to May 2027 season grants access to all practice sessions.",
+      "preis": "€10 (season membership for all practice sessions)"
+    },
     "fr-social-colomiers-melodic-motion-20270226": {
       "beschreibung": "Monthly Friday practice party (pratique dansante) organized by Melodic Motion at the Centre Associatif Lucien Blazy in Colomiers, west of Toulouse. From 20:00 to 23:00, come refine your patterns, share tips, and dance West Coast Swing in a relaxed setting. A one-time annual membership of €10 (September to May) grants access to all practice sessions of the season.",
       "preis": "€10 (annual membership for all practice sessions)"
+    },
+    "fr-social-colomiers-melodic-motion-20270319": {
+      "beschreibung": "Monthly Friday practice session dedicated to West Coast Swing with Melodic Motion at the Centre Associatif Lucien Blazy in Colomiers, west of Toulouse. Between 20:00 and 23:00, enjoy a friendly open floor to work on your technique, connect with other dancers, and share the floor. The €10 membership covers all practice sessions for the September 2026 to May 2027 season.",
+      "preis": "€10 (season membership for all practice sessions)"
     },
     "fr-social-colomiers-melodic-motion-20270423": {
       "beschreibung": "April edition of the monthly West Coast Swing practice session organized by Melodic Motion (Julien & Clémence) in Colomiers, near Toulouse. From 20:00 to 23:00, the evening at Centre Associatif Lucien Blazy offers a great space for open practice, feedback, and social dancing. The €10 annual membership grants access to all sessions through May 2027.",
@@ -2357,8 +2434,8 @@
       "preis": "€10 (season membership for all practice sessions)"
     },
     "fr-social-fabregues-new-year-swing-20270102": {
-      "beschreibung": "Major New Year's party as part of the New Year Swing Weekend at L'Atelier Danses in Fabrègues near Montpellier, featuring 380 m² of parquet floor. Starting at 20:30, dance West Coast Swing and Carolina Shag with champagne and punch until 01:00; a potluck kicks off the evening beforehand at 19:00. The single ticket for the Saturday night party is €15.",
-      "preis": "€15 (party only)"
+      "beschreibung": "Big New Year's party as part of the New Year Swing Weekend at L'Atelier Danses in Fabrègues near Montpellier on a 380 m² parquet dance floor. Starting at 20:30, dance to West Coast Swing and Carolina Shag with champagne and punch until 01:00; a potluck dinner kicks things off at 19:00. The single ticket for the Saturday night party is €15.",
+      "preis": "€10 (Party only)"
     },
     "fr-social-lyon-evidance-20270123": {
       "beschreibung": "Saturday night WCS social at Evi'dance in the Le Chapotin commercial zone in Chaponnay, southeast of Lyon. The dance school, specializing in swing dances, welcomes dancers of all levels from the Lyon area starting at 22:00 for an open social dancing evening for €7.",
@@ -2676,18 +2753,6 @@
       "beschreibung": "Saturday Westie Party by EastonSwing in the Performance Hall at Haverstock School in London Chalk Farm: Three and a half hours of West Coast Swing social dancing with DJ Lee Easton (20:00–23:30) following the Connection Sessions weekend, open to all levels.",
       "preis": "See booking page"
     },
-    "gb-social-london-enfield-westieparty-20270320": {
-      "beschreibung": "March edition of EastonSwing's popular Saturday Westie party in Enfield, North London: three hours of non-stop West Coast Swing with a versatile DJ mix and a beginner-friendly first hour. Ideal for dancers from the Greater London area as well as visiting Westies looking for a relaxed social evening away from the big festivals.",
-      "preis": "See booking website"
-    },
-    "gb-social-london-enfield-westieparty-20270410": {
-      "beschreibung": "April edition of EastonSwing's three-hour West Coast Swing party in Enfield (North London): No class, just pure focus on open social dancing, great lighting, and music ranging from smooth R&B to current pop tracks. Open to all levels with no partner needed; tickets and pre-registration are handled directly via Passport.dance.",
-      "preis": "See booking page"
-    },
-    "gb-social-london-enfield-westieparty-20270508": {
-      "beschreibung": "May edition of the EastonSwing Westie Party at Christ Church Hall in Enfield (North London): Three hours of non-stop West Coast Swing social dancing for beginners and experienced dancers, starting with relaxed tempos in the first hour and featuring a wide range of music from the UK WCS scene. Direct booking available via Passport.dance.",
-      "preis": "See booking page"
-    },
     "gb-social-london-swingting-20270115": {
       "beschreibung": "January kickoff of SwingTing, EastonSwing's popular Friday WCS party in Holborn (Central London): From 19:45 to 22:45, Catherine and Lee Easton bring modern and classic music for three hours of lively social dancing at Dragon Hall in Covent Garden.",
       "preis": "See booking page"
@@ -2980,14 +3045,14 @@
       "preis": "1,400 NOK advance booking (At the door 1,550 NOK; evening tickets 300–500 NOK; +225/+75 NOK Scandic service fee without hotel room)"
     },
     "no-pro-kristiansand-captain-swing-jan27": {
-      "beschreibung": "Three-day West Coast Swing weekend hosted by Kom og Dans Kristiansand featuring WSDC Champions and All-Stars Philipp Wolff & Ekaterina Wolff along with Norwegian All-Star Petter Fossheim and Anne Lill Lyssand. The schedule includes a total of eight hours of instructed workshops across multiple skill levels for solo dancers and couples from Friday evening to Sunday afternoon.\n\nThe event is held on two dance floors at Vågsbygd kultursenter (Kirsten Flagstads vei 30, Kristiansand). From Kristiansand stasjon and the city center, city buses M1, M2, and 12 run directly towards Vågsbygd; time-limited free parking with registration is available on site. Overnight guests can also quickly reach the centrally located Thon Hotel Kristiansand on Markensgate by bus.",
-      "highlight": "Maritime-themed weekend “Groove by the Seven Seas” in Kristiansand featuring pro shows, over 20 hours of social dancing, plus optional on-site group accommodation and dinner.",
-      "preis": "Full Pass 1,400 NOK (students/youth 900 NOK) until Jan 9, 2027; individual parties Fri 300 / Sat 400 NOK"
+      "beschreibung": "Three-day West Coast Swing weekend organized by Kom og Dans Kristiansand featuring WSDC Champions and All-Stars Philipp Wolff & Ekaterina Wolff, alongside Norwegian All-Star Petter Fossheim and Anne Lill Lyssand. The schedule includes a total of eight hours of guided workshops across multiple levels for solo dancers and couples from Friday evening to Sunday afternoon.\n\nThe event takes place across two dance floors at Vågsbygd kultursenter (Kirsten Flagstads vei 30, Kristiansand). City buses M1, M2, and 12 run directly toward Vågsbygd from Kristiansand stasjon and the city center; time-limited free parking with registration is available on site. Overnight guests can also quickly reach the centrally located Thon Hotel Kristiansand on Markensgate by bus.",
+      "highlight": "Maritime-themed weekend “Groove by the Seven Seas” in Kristiansand with pro shows, over 20 hours of social dancing, plus optional on-site group accommodation and dinner.",
+      "preis": "Early Bird 1,200 NOK (Student/Youth 800 NOK) until 09.01.2027; Regular 1,400 NOK (Student/Youth 900 NOK); Individual parties Fri 300 / Sat 400 NOK"
     },
     "no-pro-oslo-sol-swing-aug27": {
-      "beschreibung": "Sixth edition of the decidedly competition-free late-summer weekender in Oslo featuring over 20 hours of social dancing, 7 hours of workshops per level (4 levels, L4/L5 auditioned), solo classes, pro shows, and a relaxed Fun Pro Jack & Jill. The 2027 lineup is TBA; the 2026 edition featured international pros Jesse & Ariel, Leo Lorenzo, Lotte & Florian, and Clem & Evi, among others.\n\nThe weekend takes place across three halls at the centrally located Bygdelagssamskipnaden (BLS) cultural center, roughly a 10–15 minute walk from Oslo Central Station (Oslo S) or Nationaltheatret. Nearby partner hotels include Scandic St. Olavs Plass and Scandic Holberg; travel from Oslo Airport (OSL) is convenient by train.",
-      "highlight": "100% competition-free festival featuring a Soul Train entrance and waffles on Friday evening, plus outdoor dancing with a fjord plunge at Aker Brygge on Sunday afternoon.",
-      "preis": "Social Pass approx. 1,000 NOK (2026 benchmark; 2027 pricing TBA)"
+      "beschreibung": "Sixth edition of this strictly non-competitive late-summer weekender in Oslo, featuring over 20 hours of social dancing, 7 hours of workshops per level (4 levels, L4/L5 with audition), solo classes, pro shows, and a relaxed fun Pro Jack & Jill. The 2027 lineup will be announced soon; the 2026 instructor lineup included international pros Jesse & Ariel, Leo Lorenzo, Lotte & Florian, and Clem & Evi.\n\nThe weekend takes place across three halls at the central cultural center Bygdelagssamskipnaden (BLS), about a 10–15 minute walk from Oslo Central Station (Oslo S) or Nationaltheatret. Partner hotels in the immediate vicinity include Scandic St. Olavs Plass and Scandic Holberg; travel from Oslo Airport (OSL) is easy by train. Registration opens on January 18, 2027 at 18:00 CET via DanceApp (limited to 250 spots, no day passes; two masterclasses with Jesse & Ariel available as optional add-ons).",
+      "highlight": "100% competition-free festival featuring a Soul Train entrance and waffles on Friday evening, plus outdoor dancing and a fjord dip at Aker Brygge on Sunday afternoon.",
+      "preis": "Full Pass: 2,200 NOK (Sunrise, first 100) / 2,400 NOK (until April 30) / 2,700 NOK (from May 1); Social Pass 1,200 NOK (from May 1)"
     },
     "no-pro-skien-tb-swing-festival-jan27": {
       "beschreibung": "Intensive West Coast Swing edition of the TB Swing Festival in Skien featuring US pro PJ Turner (WSDC Champion), teaching the entire weekend in English. The format specifically targets advanced dancers at Nivå 3 (2–3+ years of WCS experience) and combines in-depth daytime workshop sessions with evening socials on Friday and Saturday until midnight.\n\nWorkshops and parties take place at Herkules Idrettspark in Skien, accessible by regional train via Skien stasjon and Farte local buses towards Fritidsparken/Kjørbekk (including lines M3 and P10). Nearby accommodation options include Hotell Fritidsparken (Moflatvegen 59) as well as Thon Hotel Høyers and Home Hotel Bryggeparken in the city center.",
@@ -3220,6 +3285,10 @@
     "pl-workshop-warschau-wsc-aggi-wayne-20270116": {
       "beschreibung": "Three-hour Saturday intensive program followed by an open practical session (praktis) at Warsaw Salsa Club for dancers with at least six months of West Coast Swing experience. Featuring guest instructor duo Agnieszka \"Aggi\" Powell and Wayne Powell (WSDC Advanced, Dance Fusion Gdynia, and organizers of Baltic Swing and Warsaw Halloween Swing), bringing over 30 years of combined teaching experience focused on body mechanics, connection, and playfulness.\n\nClasses will be held in Sala 3 at ul. Nowowiejska 37B in central Warsaw; the subsequent practical session from 14:30 to 16:00 can also be booked separately (20–30 zł). Accessible by public transit via the Nowowiejska stop (trams 10, 14, 15, 17, 33 and bus 174) or about a 15-minute walk from the M1 Politechnika metro station.",
       "preis": "200 zł (until Jan 3) / 220 zł (until Jan 15) + 20–30 zł praktis"
+    },
+    "pl-workshop-wroclaw-nolimits-choreo-20270206": {
+      "beschreibung": "A one-day, nearly four-hour West Coast Swing choreography workshop at OPEN level at No Limits dance school in Wrocław (Room 7). Taught by Anna Sikora and Damian Trepka, welcoming dancers of all levels to learn choreography together and work on stage expression.",
+      "preis": "According to No Limits price list"
     },
     "pl-workshop-wroclaw-nolimits-levelup-20270109": {
       "beschreibung": "Saturday intensive West Coast Swing LEVEL UP workshop (P1 level, January 9, 2027, 13:30–17:20) at No Limits Dance School in Wrocław (ul. Tęczowa 25, Room 4). Taught by Anna Sikora and Damian Trepka.",

@@ -1,9 +1,17 @@
 {
   "schemaVersion": 1,
   "lang": "de",
-  "generatedAt": "2027-01-01T02:11:44.009Z",
-  "count": 42,
+  "generatedAt": "2027-01-02T16:56:38.095Z",
+  "count": 51,
   "translations": {
+    "au-pro-newcastle-nwcs-jnw-20270220": {
+      "beschreibung": "Newcastle West Coast Swing lädt zu einem speziellen Samstags-Workshop-Tag und einer abendlichen Tanzparty mit dem WSDC All-Star Gasttrainer Jean-Nicolas Winter ein. Das Programm umfasst drei niveaugestufte Workshops in zwei separaten Sälen mit weiteren Gasttrainern, gefolgt von einer abendlichen Social-Dance-Party von 19:00 bis 23:00 Uhr. Jean-Nicolas Winter stammt ursprünglich aus Tahiti, lernte West Coast Swing in Lyon bei Virginie Massart und Arnaud Perga, tanzt in der WSDC All-Star Division und belegte 2022 den 3. Platz in Rising Star.\n\nAuf dem Weg zu Southern Lights Swing in Melbourne macht er Zwischenstopp in Newcastle – eine seltene Gelegenheit für Tänzer aus New South Wales außerhalb von Sydney, vor Ort mit einem internationalen All-Star-Trainer zu lernen. Die genauen Workshopzeiten, Preise und die endgültige Bestätigung der Location werden vor dem Februartermin über die Website des Veranstalters und den Newsletter bekannt gegeben.",
+      "preis": "Siehe Veranstalterseite"
+    },
+    "ca-pro-ottawa-rsc-3rd-birthday-jan27": {
+      "beschreibung": "Das Rideau Swing Collective feiert seinen 3. Geburtstag gemeinsam mit Westie Underground und heißt die Champion-Level WCS-Trainerin Sonya Dessureault für einen kompletten Tag voller Workshops und abendlichem Social Dancing im DanceTown wieder in Ottawa willkommen. Sonya ist international bekannt für ihren Cross-Training-Hintergrund, ihren geschulten analytischen Blick für Technik und Connection sowie ihre kollaborative Partnerschaftsphilosophie.\n\nAuf dem Programm stehen zwei All-Level-Workshops am Nachmittag (13:00–15:15 Uhr), eine Novice-Plus-Session (15:30–17:00 Uhr; offen für WCS-Trainer, Tänzer mit 5+ WSDC-Novice-Punkten oder nach Absprache mit den Veranstaltern), ein unterhaltsamer Abendworkshop mit Sonya und Maria (19:00–20:30 Uhr) sowie Social Dancing bis 00:30 Uhr. Ein reines Social-Ticket ($15 CAD) ist an der Abendkasse erhältlich.",
+      "preis": "$85 CAD Full Pass / $65 CAD All-Levels / $30 CAD Abend / $15 CAD Social (Abendkasse)"
+    },
     "ch-pro-thonex-beyou-maxence-ninie-20270123": {
       "beschreibung": "Intensiv-Wochenende für West Coast Swing in Genf mit den international renommierten französischen WSDC Champions/All-Stars Maxence Martin und Virginie Grondin. Fünf aufeinander aufbauende Module werden im Paar-Format (Leader + Follower) angeboten, vom Intermediate-Niveau ab einem Jahr Tanzerfahrung bis hin zu Advanced-Sessions, Vertiefung und Masterclass für WSDC-Turniertänzer. Beide WCS-Partys am Freitag und Samstag (Jubiläumsparty) sind in den Workshop-Pässen enthalten.\n\nDie Kurse finden im BeYou Dance Studio im Centre Sportif de Sous-Moulin in Thônex statt, ab Genf bequem mit den öffentlichen Verkehrsmitteln der TPG erreichbar (Linien 5, 25, 31 und C, Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden. Für auswärtige Tänzer befinden sich zahlreiche Hotels rund um Genève-Cornavin, Annemasse und Thônex, die in kurzer Zeit per Tram oder Bus erreichbar sind.",
       "preis": "CHF 60–75 pro Workshop (Duo-Pass CHF 120–150, inklusive Partys)"
@@ -92,6 +100,18 @@
       "beschreibung": "Kostenlose 100 % West Coast Swing Social Party jeden zweiten Mittwoch im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels frei bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
       "preis": "Eintritt frei"
     },
+    "ch-social-thonex-beyou-20270602": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Night am Mittwochabend Anfang Juni im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In entspannter Atmosphäre nach den Abendkursen tanzen Tänzer aller Levels bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
+    "ch-social-thonex-beyou-20270612": {
+      "beschreibung": "Große monatliche 100 % West Coast Swing Party am Samstagabend im Juni im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU bis 02:00 Uhr morgens. Offen für alle Levels, bringt sie die WCS-Community der Westschweiz und des benachbarten Frankreichs auf dem Parkett des Centre Sportif Sous-Moulin zusammen. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "CHF 10"
+    },
+    "ch-social-thonex-beyou-20270616": {
+      "beschreibung": "Kostenlose 100 % West Coast Swing Social Night Mitte Juni im BeYou Dance Studio in Thônex (Genf) mit DJ BEYOU. In geselliger Atmosphäre nach den Mittwochskursen tanzen Tänzer aller Levels bis Mitternacht im Centre Sportif Sous-Moulin. Erreichbar mit den TPG-Buslinien 5, 25, 31 und C (Haltestelle Sous-Moulin), P+R-Parkplätze vor Ort vorhanden.",
+      "preis": "Eintritt frei"
+    },
     "ch-sonstiges-geneve-beyou-po-20270112": {
       "beschreibung": "Kostenlose West Coast Swing Schnupperstunde im Rahmen der Tage der offenen Tür im BeYou Dance Studio in Thônex (Genf) mit Ludovic & Partnerin. 45 Minuten Einführungskurs gefolgt von 15 Minuten Austausch; offen für absolute Anfänger.",
       "preis": "Kostenlos"
@@ -104,6 +124,14 @@
       "beschreibung": "West Coast Swing Workshop-Tag bei K'Danse in Lausanne mit Trainerinnen und Trainern aus der Schweiz und den Nachbarregionen (Onya, Laurence, Cédric, Estelle, Gérard Kuster), gefolgt von der großen Party ab 20:30 Uhr. Fünf Stunden Workshops decken Anfänger, Drehungen & Balance, Solo Styling für Leader/Follower, Musikalität und Social-Dance-Variationen ab; Tanzpartner bei der Anmeldung garantiert. Bequem mit der Métro M2 und städtischen Bussen aus dem Zentrum von Lausanne erreichbar.",
       "preis": "Full Pass CHF 100 (5 Std. Workshops + Party) · 2-Std.-Workshop CHF 50 · 1-Std.-Workshop CHF 25"
     },
+    "us-party-ridgefieldpark-bergen-westies-3rd-fri": {
+      "beschreibung": "Monatlicher West Coast Swing Workshop und Social an jedem 3. Freitag in Northern New Jersey, veranstaltet von Bergen Westies in den WeDance Studios in Ridgefield Park. Am 15. Januar 2027 leitet WSDC Champion Arjay Centeno von 19:30 bis 20:30 Uhr einen Kurs (Grundkenntnisse erforderlich), gefolgt von Social Dancing mit DJ Arjay Centeno bis 23:00 Uhr. BYOB willkommen; Wasserflaschen für $1 erhältlich.",
+      "preis": "$30 (Kurs + Social) / $20 (nur Social)"
+    },
+    "us-social-baltimore-westies-promenade": {
+      "beschreibung": "Mitreißende West Coast Swing Party im Raum Baltimore, präsentiert von Amanda Stearns & Corey Von Ginkel (Baltimore Westies) im The Promenade Dance Studio. Geboten werden Workshops und ausgiebiges WCS Social Dancing bis spät in die Nacht (nächster bestätigter Termin: 30. Januar 2027, 19:00–03:00 Uhr), ergänzend zu den wöchentlichen Abenden der Baltimore Westies.",
+      "preis": "$25 regulär / $20 Studierende, Militär & unter 16 Jahren"
+    },
     "us-ws-atlanta-peach-state-20270318": {
       "beschreibung": "37. jährliches Peach State Dance Festival in Atlanta, Georgia (18.–21. März 2027) mit über 27 Stunden Workshops in West Coast Swing, Country und Line Dance sowie abendlichem Social Dancing, Shows und Competitions."
     },
@@ -114,6 +142,10 @@
     "us-ws-blueash-de-dance-pj-lamarr-20270423": {
       "beschreibung": "Fünftes jährliches D&E Dance WCS-Workshop-Wochenende im StudioZ in Blue Ash (Großraum Cincinnati) mit WSDC Champion PJ Turner und Lamarr Williford. Für individuellen Unterricht ist das Wochenende auf 30 Leader und 30 Follower limitiert. Es umfasst einen Freitags-Workshop mit Lamarr Williford, vier Samstags-Workshops mit PJ Turner sowie abendliche Socials an beiden Tagen (Einzeltickets/À-la-carte-Pässe erhältlich).",
       "preis": "$110 Early Bird bis 1. April (danach $135); $25 Einzelworkshop / $20 Social / $35 Kombipaket"
+    },
+    "us-ws-cherryhill-danceloft-benji-20270208": {
+      "beschreibung": "WSDC Champion Benji Schwimmer kehrt für seine Swingin' Monday West Coast Swing Workshops am 8. Februar 2027 ins The Dance Loft NJ (ehemals Storm Ballroom) in Cherry Hill Township zurück. Der Abend umfasst Intermediate WCS um 19:00 Uhr, gefolgt von Intermediate/Advanced WCS um 19:45 Uhr. Für alle offen; Privatstunden können telefonisch unter (856) 770-4294 angefragt werden.",
+      "preis": "$30 (1 Workshop) / $50 (beide Workshops)"
     },
     "us-ws-columbus-jammin-in-july-20270715": {
       "beschreibung": "Reines viertägiges West Coast Swing Social-Wochenende in Columbus, Ohio (15.–18. Juli 2027, limitiert auf 400 Pässe). Beinhaltet Workshops mit Pros, Meet & Greet am Donnerstag, Abendbuffets am Freitag & Samstag, Show-Auftritte und über 35 Stunden Social Dancing auf zwei Floors."
@@ -155,6 +187,10 @@
     },
     "us-ws-seattle-choreo-camp-20270128": {
       "beschreibung": "Viertägiges West Coast Swing-Choreografie- und Intensiv-Trainingscamp in Seattle, Washington (28. Januar – 1. Februar 2027). Bringt WCS-Pros und Tänzer für intensive Choreografie-Einheiten, Technik-Workshops und abendliches Social Dancing zusammen."
+    },
+    "us-ws-tucson-tsdc-conor-mcclure-20270107": {
+      "beschreibung": "Der Tucson Swing Dance Club startet ins Jahr 2027 mit einer speziellen Workshop-Nacht am Donnerstag mit WCS Champion Conor McClure im Dream Dance. Zwei aufeinander aufbauende Workshops finden von 19:00 bis 20:00 Uhr und von 20:00 bis 21:00 Uhr statt, gefolgt von offenem Social Dance von 21:00 bis 22:30 Uhr mit DJ Rosanne Crago. Tänzer sollten die WCS-Grundlagen beherrschen, um optimal von den Workshops zu profitieren; ein fester Partner ist nicht erforderlich.",
+      "preis": "$10 Mitglieder / $15 Nicht-Mitglieder (inkl. Social)"
     },
     "us-ws-woodlands-souk-keerigan-mia-20270508": {
       "beschreibung": "Besondere West Coast Swing Workshops am Samstag mit anschließender Social Party in North Houston (The Woodlands) am 8. Mai 2027 mit den Champions Keerigan Rudd & Mia Primavera im Souk Dance Studio."
